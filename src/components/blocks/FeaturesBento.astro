@@ -151,10 +151,14 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
   .tile-title a:focus-visible {
     outline: none;
   }
-  /* The tile clips its overflow, so the ring sits just inside its edge. */
+  /* The tile clips its overflow, so the ring sits just inside its edge. On an accent tile it takes the on-accent
+     color, because the default focus color can match the tile. */
   .tile-title a:focus-visible::after {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: -3px;
+  }
+  .tone-accent .tile-title a:focus-visible::after {
+    outline-color: var(--color-on-accent, #ffffff);
   }
   .tile-text {
     margin: 0.5rem 0 0;

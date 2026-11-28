@@ -30,19 +30,23 @@ npm run shots -- --themes default --css ":root{--radius-sm:0px;--radius-lg:0px}"
 - `--css` injects a site's own tokens. The example above writes a square theme as `0px`, which behaves differently from a unitless `0`.
 - `qa/` is gitignored. Record what matters in the audit row, and name the run folder.
 
-**Installed check:** for a block whose structure changed, and before each release, check it outside the gallery too. The gallery's global CSS can hide a dependency that a plain project doesn't share.
+**Installed check:** run this right after tagging a release, and for any structural change once its release is tagged. It installs from the published tag, so every dependency is exactly what users get. The gallery's global CSS can hide a dependency that a plain project doesn't share.
 
 ```sh
 site=$(mktemp -d)/site    # outside the repo, so astro check never scans it
+v=v0.1.3                  # the release tag under test
 npm create astro@latest "$site" -- --template minimal --no-install --no-git --yes && (cd "$site" && npm install)
-(cd "$site" && npx shadcn@4.23.1 add http://localhost:4321/r/tokens.json http://localhost:4321/r/<name>.json --yes)
+(cd "$site" && npx shadcn@4.23.1 add lambda-curry/astro-blocks/{tokens,header-floating,<name>,footer-cta}#$v --yes)
 node scripts/compose.mjs src/data/catalog.json "$site" header-floating <name> footer-cta   # writes /, /square (0px radii), /bare (no tokens)
-(cd "$site" && npx astro build && npx astro preview --port 4400) &
+(cd "$site" && npx astro build && npx astro preview --port 4400) > "$site/preview.log" 2>&1 &
+for i in $(seq 90); do curl -sf -o /dev/null http://localhost:4400/ && break; sleep 1; done
+curl -sf -o /dev/null http://localhost:4400/ || { cat "$site/preview.log"; exit 1; }
 npm run shots -- --base http://localhost:4400 --paths /,/square,/bare --interact --stress --sheet --out qa/<run>-installed
 ```
 
-- shadcn writes the item's files byte for byte and resolves its dependencies from GitHub at their pinned tag.
-- The usage examples point at gallery images (`/gallery/*.svg`), so they show as broken in an installed copy. A block has to survive that.
+- shadcn writes each item's files byte for byte and resolves dependencies from GitHub at the pinned tag.
+- Before a tag exists, you can install from the dev server (`http://localhost:4321/r/<name>.json`) only for items with no registry dependencies.
+- The usage examples inline their placeholder art. Stage files use gallery images, but they aren't installed. The stress pass still breaks every image, because a site's own images can fail.
 
 ## Look for
 

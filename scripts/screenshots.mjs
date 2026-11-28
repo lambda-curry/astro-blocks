@@ -16,6 +16,11 @@ const option = (flag, fallback) => {
   const index = args.indexOf(flag);
   if (index === -1) return fallback;
   const [value] = args.splice(index, 2).slice(1);
+  // A flag given without its value is a mistake, not a request for the default.
+  if (value === undefined || value.startsWith("--")) {
+    console.error(`${flag} needs a value`);
+    process.exit(2);
+  }
   return value;
 };
 const flag = (name) => args.includes(name);
@@ -49,14 +54,14 @@ const overflowOf = (page) => page.evaluate(() => document.documentElement.scroll
 // Long copy a real site writes: wordier headings, two-word nav labels, longer actions and paragraphs.
 const stress = () => {
   const longer = { H1: " for teams that ship every single week", H2: " and everything else your visitors ask", H3: " with a longer label", A: " today", BUTTON: " now" };
-  for (const element of document.querySelectorAll("main h1, main h2, main h3, header a, header button, main a, footer a, main p, main li"))
+  for (const element of document.querySelectorAll("h1, h2, h3, a, button, p, li"))
     for (const node of element.childNodes)
       if (node.nodeType === 3 && node.textContent.trim()) {
         node.textContent += element.tagName === "P" || element.tagName === "LI" ? ` ${node.textContent.trim()}` : (longer[element.tagName] ?? "");
         break;
       }
   // A pasted URL is one unbreakable word, and an image that fails to load leaves only its alt text.
-  document.querySelector("main p, footer p")?.append(" https://example.com/reservations/spring/the-long-weekend-retreat-for-two");
+  document.querySelector("p")?.append(" https://example.com/reservations/spring/the-long-weekend-retreat-for-two");
   for (const image of document.querySelectorAll("img")) image.src = "/missing-image.png";
 };
 
@@ -140,9 +145,14 @@ if (flag("--contrast")) {
     await open(page, targets[0], theme);
     const ratios = await page.evaluate((pairs) => {
       const probe = document.body.appendChild(document.createElement("i"));
+      // A canvas resolves any CSS color (oklch, color-mix, hex) to sRGB channels.
+      const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
       const rgb = (token) => {
         probe.style.color = `var(--color-${token})`;
-        return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+        pixel.clearRect(0, 0, 1, 1);
+        pixel.fillStyle = getComputedStyle(probe).color;
+        pixel.fillRect(0, 0, 1, 1);
+        return [...pixel.getImageData(0, 0, 1, 1).data.slice(0, 3)];
       };
       const luminance = (channels) => {
         const [r, g, b] = channels.map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
