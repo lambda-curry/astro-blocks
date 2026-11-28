@@ -23,7 +23,7 @@ Pick by the site's material, not by preference. If the brand already has fonts, 
 Type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display` and some `--step-*`. Colors, space and shape stay the site's own.
 
 - **Editorial:** display weight 400 (Instrument Serif has only one weight; a higher value makes the browser fake a bold), tracking -0.012em, leading 1, and larger `--step-4`/`--step-5`. The display face has `size-adjust: 112%`, because its small x-height reads a size smaller than a grotesk. This also reaches heading sizes that a block fixes instead of taking from a step, such as the HeroSplit title.
-- **Product:** display 600, tracking -0.035em, leading 1.02, and larger `--step-4`/`--step-5`.
+- **Product:** display 600, tracking -0.035em, leading 1.02, and larger `--step-4`/`--step-5`. Funnel Display has `size-adjust: 95%`: it runs wide at display weights, and at full size two-word card headings broke at a hyphen.
 - **Warm:** one family for `--font-display` and `--font-body`, display 700, tracking -0.03em, leading 1.02, and larger `--step-4`/`--step-5`.
 
 Fallbacks, used only for characters outside the embedded Latin subset:

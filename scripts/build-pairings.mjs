@@ -68,6 +68,9 @@ const pairings = [
         role: "display",
         family: "Funnel Display",
         pkg: "@fontsource-variable/funnel-display",
+        // Wide at display weights; a touch smaller keeps two-word headings like "plain-language report"
+        // from breaking at the hyphen in narrow cards. Display steps below still grow the hero.
+        sizeAdjust: "95%",
         faces: [{ file: "funnel-display-latin-wght-normal.woff2", weight: "300 800", style: "normal" }],
       },
       {
