@@ -71,12 +71,15 @@ const hasMedia = Boolean(image) || Astro.slots.has("media");
 
 <style>
   .hero-split {
+    overflow-wrap: anywhere;
     container-type: inline-size;
     padding-block: clamp(2rem, 6vw, 6rem);
     color: var(--color-text, #1b1f22);
   }
   .inner {
     display: grid;
+    /* minmax(0, 1fr): an unbreakable string or a broken image's alt text can't widen the column. */
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(2rem, 5cqi, 4.5rem);
   }
   .copy {

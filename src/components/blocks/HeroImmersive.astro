@@ -71,6 +71,7 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     margin-block: 0;
   }
   .hero-immersive {
+    overflow-wrap: anywhere;
     --_height: min(88svh, 54rem);
     position: relative;
     isolation: isolate;
@@ -108,14 +109,32 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     z-index: -1;
     background: linear-gradient(to top, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.14) 100%);
   }
+  /* The strong scrim also darkens behind the text itself: at least 60% from the first line down, eased in over
+     8rem above it, so white text keeps 4.5:1 over any image however tall the copy runs. Beside start-aligned copy on
+     a wide hero it feathers out past the text column, so a subject next to the copy keeps its light. Soft keeps
+     only the lighter section gradient. */
+  .scrim-strong .content::before {
+    --_text-end: calc(max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100vw - var(--width-content, 72rem)) / 2) + 42rem);
+    content: "";
+    position: absolute;
+    inset: calc(var(--_pad-top) - 8rem) calc(50% - 50vw) 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 3rem, rgb(0 0 0 / 0.52) 6rem, rgb(0 0 0 / 0.6) 8rem, rgb(0 0 0 / 0.7));
+    mask-image: linear-gradient(to right, #000 var(--_text-end), rgb(0 0 0 / 0.45) calc(var(--_text-end) + 14rem), transparent calc(var(--_text-end) + 38rem));
+  }
+  .align-center.scrim-strong .content::before {
+    mask-image: none;
+  }
   .scrim-soft::before {
     background: linear-gradient(to top, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.22) 50%, transparent 100%);
   }
   .content {
+    position: relative;
     container-type: inline-size;
     inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin-inline: auto;
-    padding-block: clamp(7rem, 22svh, 12rem) clamp(2.75rem, 8vw, 5.5rem);
+    --_pad-top: clamp(7rem, 22svh, 12rem);
+    padding-block: var(--_pad-top) clamp(2.75rem, 8vw, 5.5rem);
     text-shadow: 0 1px 28px rgb(0 0 0 / 0.28);
   }
   .align-center .content {

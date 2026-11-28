@@ -67,6 +67,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
 
 <style>
   .header-editorial {
+    overflow-wrap: anywhere;
     container-type: inline-size;
     color: var(--color-text, #1b1f22);
   }
@@ -99,6 +100,9 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     text-align: center;
   }
   .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
     color: inherit;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: clamp(2.25rem, 0.9rem + 6.2cqi, 6rem);

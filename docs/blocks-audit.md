@@ -2,7 +2,9 @@
 
 **2026-11-28.** This audits `main` at `4753988`, where the items are at v0.1.2. It follows [quality-playbook.md](quality-playbook.md).
 
-**Verdicts for the 18 items:** 11 keep, 7 polish, 0 redesign, 0 hold. header-floating's polish is done in this branch.
+**Verdicts for the 18 items:** 11 keep, 7 polish, 0 redesign, 0 hold.
+
+**Status:** all seven polish items and the shared fixes shipped in **v0.1.3**. Decisions 1–3 were taken, 4 is deferred, and 5 keeps the button as it is.
 
 Most fixes come from shared causes, listed under "System findings". Fix those once and most rows clear. No item needs a redesign. The defaults are sound, and the problems are about robustness, accessibility and shape consistency.
 
@@ -88,26 +90,26 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 
 These passed for every item in all three themes: HTTP 200, menus that open and close on Escape, and no overflow with long copy. Exceptions are in the rows. Evidence is in `qa/audit-before/sheet-<item>.png` unless a row says otherwise.
 
-The shared fix for pasted URLs (finding 2) applies to the listed blocks whatever their verdict.
+The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roots. The usage examples now inline their placeholder art (finding 5).
 
 | Item | Verdict | Evidence | Next action |
 |---|---|---|---|
 | tokens | keep | Contrast table | Decision 4 (unused spacing and border tokens) |
 | button | keep | Every variant holds in square, round and dark themes, with long labels | Optional: make `lg` clearly larger than `md`; it's 52px against 44px |
-| header-floating | polish, **fixed here** | Before/after table below; `qa/fix-after` passes every check | Ship in v0.1.3 |
-| header-editorial | polish | Wordmark link 37px at 390. The nav wraps to two rows and holds | `.wordmark`: `display: inline-flex; align-items: center; min-block-size: 44px` |
-| header-transparent | polish | Its mobile panel has the same nesting as header-floating's: a `--radius-lg` panel around a `--radius-sm` CTA, with 0.5rem padding. The scrolled state needs `animation-timeline` and stays non-fixed without it, which is correct | Apply the same concentric radius to `.links:popover-open` |
+| header-floating | polish, **fixed in v0.1.3** | Before/after table below; `qa/fix-after` passes every check | Ship in v0.1.3 |
+| header-editorial | polish, **fixed in v0.1.3** | Wordmark link 37px at 390. The nav wraps to two rows and holds | `.wordmark`: `display: inline-flex; align-items: center; min-block-size: 44px` |
+| header-transparent | polish, **fixed in v0.1.3** | Its mobile panel has the same nesting as header-floating's: a `--radius-lg` panel around a `--radius-sm` CTA, with 0.5rem padding. The scrolled state needs `animation-timeline` and stays non-fixed without it, which is correct | Apply the same concentric radius to `.links:popover-open` |
 | header-minimal | keep | Clean at both widths. With long copy at 390, the brand is squeezed beside the CTA | Optional: let the CTA wrap below the brand under 22rem |
-| hero-split | polish | Broken image overflows 78px when installed, 50px in the gallery (`qa/installed-check`) | `.inner { grid-template-columns: minmax(0, 1fr) }` for the narrow layout |
-| hero-immersive | polish | At 390 the headline sits over the light sail, under about a 50% scrim | Under about 40rem, keep the scrim above 70% across the copy block. Verify with a light image |
+| hero-split | polish, **fixed in v0.1.3** | Broken image overflows 78px when installed, 50px in the gallery (`qa/installed-check`) | `.inner { grid-template-columns: minmax(0, 1fr) }` for the narrow layout |
+| hero-immersive | polish, **fixed in v0.1.3** | At 390 the headline sits over the light sail, under about a 50% scrim | Under about 40rem, keep the scrim above 70% across the copy block. Verify with a light image |
 | hero-typographic | keep | Strong in every theme | |
 | steps-numbered | keep | Four columns at 1440, a ruled list at 390 | |
 | timeline | keep | The rail, years and "Now" marker read at both widths | |
 | alternating-rows | keep | Media and text alternate; the stat tile works as media; broken images hold | |
-| features-bento | polish (accessibility) | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile |
+| features-bento | polish (accessibility), **fixed in v0.1.3** | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile |
 | features-editorial | keep | The intro and ruled list read well; long copy holds | |
 | footer-minimal | keep | One line at 1440, stacked at 390 | |
-| footer-columns | polish | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
+| footer-columns | polish, **fixed in v0.1.3** | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
 | footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | |
 | footer-cta | keep | Inverted primary plus outline secondary is the right hierarchy | |
 
@@ -148,16 +150,14 @@ These are for judgment, not for copying. No third-party code is in the registry.
 
 ## Decisions
 
-1. **Release v0.1.3 as one mechanical robustness batch.** It would carry:
-   - this shape fix;
-   - `overflow-wrap: anywhere` on the 10 blocks;
-   - the bento focus ring;
-   - the two brand targets;
+1. **Taken: v0.1.3 shipped as one batch.** It carries:
+   - the header-floating shape fix;
+   - `overflow-wrap: anywhere` on every block root;
+   - the bento ring, inset inside its tile;
+   - 44px brand links in header-editorial and footer-columns;
    - hero-split's `minmax(0, 1fr)`;
    - header-transparent's concentric panel.
-
-   Each is a line or two, verified by `npm run shots -- --interact --stress`. After the merge: bump the version and the `#v…` references, tag, and pin the new version in Site Boulder. I'd ship it as one batch.
-2. **Usage example images:** use portable placeholders instead of `/gallery/*.svg`, so pasted usage never ships a broken image. For example, the `media` slot with a small inline SVG, or a data URI. The alternative is to keep the gallery paths and say "replace this image". I lean toward portable placeholders, because agents paste usage as-is.
-3. **hero-immersive scrim:** guarantee 4.5:1 behind the copy by default, and keep today's look as `scrim="soft"`. This is a look decision.
-4. **Spacing and border tokens:** either have blocks read `--space-*` and `--color-border` in a later minor release, one category at a time with before/after sheets, or remove them from the contract. I lean toward adopting them, because they make a site's theme carry further.
-5. **The button's `lg` size:** keep it subtle (52px against 44px), or make it a distinct hero size. This is low priority and purely a look decision.
+2. **Taken: usage examples inline their placeholder art.** Pasted or installed copies never show a broken image. Stage files keep the gallery's own images, because they only render in the gallery.
+3. **Taken: hero-immersive's strong scrim darkens at least 60% behind the copy itself.** That holds white text at 4.5:1 over any image. `scrim="soft"` keeps the lighter look.
+4. **Deferred: spacing and border tokens.** Blocks don't read `--space-1…8` or `--color-border` yet, and the README says so. Adopt them later, one category at a time.
+5. **Kept: the button's `lg` size stays as it is.**

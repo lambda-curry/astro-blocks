@@ -33,7 +33,7 @@ Design rules the build cannot check:
 - Use no client JavaScript unless the platform cannot do it. The popover attribute, `<details>` and CSS cover menus and disclosure.
 - Give every target at least 44px, including brand links, and keep visible focus. A ring inside a clipping card needs a negative offset. Respect `prefers-reduced-motion` through `--duration`. Use one `h1` per page; heroes expose `headingLevel`.
 - Set `overflow-wrap: anywhere` on a block's root, so a pasted URL or email wraps instead of overflowing. `break-word` doesn't shrink flex or grid items.
-- Nest shapes concentrically. A container's radius is its children's radius plus the inset between them, and it stays square when the theme is square, whether written as `0` or `0px`. Never add a constant to a radius token.
+- Nest shapes concentrically. A container's radius is its children's radius plus the inset between them, and it stays square when the theme is square, whether written as `0` or `0px`. Use the guarded pattern in `HeaderFloating.astro`, `calc(r + min(inset, r * 100))`, never a bare `radius + constant`.
 - Props carry content (agents fill them reliably). Slots carry rich media.
 - Before changing a block's defaults, follow [`docs/quality-playbook.md`](docs/quality-playbook.md) and update its row in [`docs/blocks-audit.md`](docs/blocks-audit.md).
 

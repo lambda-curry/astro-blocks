@@ -1,5 +1,8 @@
 ---
 import AlternatingRows from "../blocks/AlternatingRows.astro";
+// Placeholder art, inlined so this example renders in any project. Replace it with your own image.
+const atelier = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1500' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e3d8'/%3E%3Cstop offset='1' stop-color='%23cfc6b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='glass' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bcd3d6'/%3E%3Cstop offset='1' stop-color='%23eef3ee'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff8e8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23fff8e8' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='floor' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239c8f7b'/%3E%3Cstop offset='1' stop-color='%236f6453'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1500' fill='url(%23wall)'/%3E%3Cpath d='M300 1080 V520 A300 300 0 0 1 900 520 V1080Z' fill='url(%23glass)'/%3E%3Cpath d='M600 220 V1080 M300 760 H900' stroke='%23cfc6b6' stroke-width='16'/%3E%3Cpath d='M300 1080 L120 1500 H1080 L900 1080Z' fill='url(%23beam)'/%3E%3Crect y='1080' width='1200' height='420' fill='url(%23floor)' opacity='.55'/%3E%3Crect x='160' y='1150' width='520' height='34' fill='%233d352c'/%3E%3Crect x='200' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Crect x='620' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Ccircle cx='860' cy='1110' r='96' fill='%235d7356'/%3E%3Crect x='845' y='1150' width='30' height='190' fill='%234a5c45'/%3E%3Crect x='800' y='1330' width='120' height='90' fill='%238a6f55'/%3E%3C/svg%3E";
+const fields = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4d3'/%3E%3Cstop offset='1' stop-color='%23f5f0e1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='900' cy='230' r='90' fill='%23e8b24a'/%3E%3Cpath d='M0 420 C300 360 600 400 900 380 S1150 360 1200 370 V900 H0Z' fill='%237d9a5b'/%3E%3Cpath d='M0 520 C320 470 640 520 1200 470 V900 H0Z' fill='%235f7f45'/%3E%3Cpath d='M0 640 C360 590 760 650 1200 600 V900 H0Z' fill='%233f5f33'/%3E%3Cg stroke='%232e4826' stroke-width='10' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M100 900 L420 640'/%3E%3Cpath d='M300 900 L520 640'/%3E%3Cpath d='M520 900 L620 640'/%3E%3Cpath d='M740 900 L720 640'/%3E%3Cpath d='M960 900 L820 640'/%3E%3Cpath d='M1160 900 L920 640'/%3E%3C/g%3E%3Crect x='180' y='330' width='120' height='80' fill='%23a5452f'/%3E%3Cpath d='M170 335 L240 285 L310 335Z' fill='%236f2a1d'/%3E%3C/svg%3E";
 ---
 
 <AlternatingRows
@@ -15,13 +18,13 @@ import AlternatingRows from "../blocks/AlternatingRows.astro";
     {
       title: "Design",
       text: "Drawings and a light study for every main room, revised with you until the plan feels obvious.",
-      image: { src: "/gallery/atelier.svg", alt: "A sunlit room with an arched window and a long table", width: 1200, height: 1500 },
+      image: { src: atelier, alt: "A sunlit room with an arched window and a long table", width: 1200, height: 1500 },
       link: { label: "See a finished study", href: "/work/light-study" },
     },
     {
       title: "Build",
       text: "We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day.",
-      image: { src: "/gallery/field.svg", alt: "A small farmhouse in rolling green fields", width: 1200, height: 900 },
+      image: { src: fields, alt: "A small farmhouse in rolling green fields", width: 1200, height: 900 },
     },
   ]}
 />
