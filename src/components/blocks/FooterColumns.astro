@@ -82,6 +82,7 @@ const { name, homeHref = "/", description, action, columns, legal = [], credit, 
 
 <style>
   .footer-columns {
+    overflow-wrap: anywhere;
     container-type: inline-size;
     color: var(--color-text, #1b1f22);
   }
@@ -101,6 +102,10 @@ const { name, homeHref = "/", description, action, columns, legal = [], credit, 
     padding-block: clamp(2.5rem, 6cqi, 4.5rem);
   }
   .name {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
     color: inherit;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));

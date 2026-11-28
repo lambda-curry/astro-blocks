@@ -9,6 +9,7 @@
 // renders the exact registry files. Gallery files are written with revisioned edit_site batches.
 // Nothing is overwritten that the draft changed since it was last synced from here, except gallery
 // files this script owns. Tokens live in ~/.config/astro-blocks, never in the repository.
+import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -201,6 +202,33 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const bytes = (text) => Buffer.byteLength(text);
 const maxBatchBytes = 120 * 1024;
 
+// Upgrading to a new release replaces only the files that are untouched copies of an earlier release
+// (identical to that file at some v* tag). A customized file stops the sync instead of being overwritten.
+async function upgrade(siteId, batch, version, conflicts = []) {
+  const tags = execFileSync("git", ["tag", "--list", "v*"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+  const released = (path) =>
+    new Set(
+      tags.flatMap((tag) => {
+        try {
+          return [execFileSync("git", ["show", `${tag}:${path}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })];
+        } catch {
+          return [];
+        }
+      }),
+    );
+  const contents = new Map();
+  for (let start = 0; start < conflicts.length; start += 6) {
+    const read = await tool("inspect_site", { siteId, paths: conflicts.slice(start, start + 6).map(({ path }) => path) });
+    if (read.isError) throw new Error(`inspect_site: ${read.error} ${read.message ?? ""}`);
+    for (const file of read.files) contents.set(file.path, file.content);
+  }
+  const customized = conflicts.filter(({ path, reason }) => reason !== "differs" || !released(path).has(contents.get(path)));
+  if (customized.length) throw new Error(`Not overwriting customized files: ${customized.map(({ path }) => path).join(", ")}. Merge them by hand or pass them to registry_add as keep.`);
+  console.log(`upgrading ${conflicts.map(({ path }) => path).join(", ")} (untouched copies of an earlier release)`);
+  const replace = conflicts.map(({ path, current }) => ({ path, expectedFileId: current.fileId, expectedRevision: current.revision }));
+  return tool("registry_add", { siteId, items: batch, version, replace });
+}
+
 async function sites() {
   const listed = await tool("list_sites", { ...(option("--query") && { query: option("--query") }), limit: 50 });
   if (listed.isError) throw new Error(`list_sites: ${listed.error} ${listed.message ?? ""}`);
@@ -228,7 +256,9 @@ async function sync() {
   if (!dryRun)
     await phase("registry", async () => {
       for (let start = 0; start < items.length; start += 4) {
-        const added = await tool("registry_add", { siteId, items: items.slice(start, start + 4), version: catalog.version });
+        const batch = items.slice(start, start + 4);
+        let added = await tool("registry_add", { siteId, items: batch, version: catalog.version });
+        if (added.isError && added.error === "registry_conflict") added = await upgrade(siteId, batch, catalog.version, added.conflicts);
         if (added.isError) throw new Error(`registry_add ${items.slice(start, start + 4).join(", ")}: ${added.error} ${added.message ?? ""} ${JSON.stringify(added.conflicts ?? added.available ?? "")}`);
         const written = added.files.filter(({ status }) => status !== "identical");
         console.log(`registry_add ${items.slice(start, start + 4).join(", ")}: ${added.status}${written.length ? ` (${written.map(({ path, status }) => `${status} ${path}`).join(", ")})` : ""}`);
