@@ -6,13 +6,15 @@ Three heading and body pairings we like, each built only from free fonts and pac
 | --- | --- | --- | --- | --- |
 | **Editorial** | Instrument Serif 400, plus italic | Instrument Sans, 400–700 | [`editorial.css`](../src/styles/pairings/editorial.css), 102 KB | Editorial (`?theme=paper`) |
 | **Product** | Funnel Display, 300–800 | Funnel Sans, 300–800 | [`product.css`](../src/styles/pairings/product.css), 52 KB | Product (`?theme=ink`) |
-| **Warm** | Bricolage Grotesque, 200–800 with optical sizes | Figtree, 300–900 | [`warm.css`](../src/styles/pairings/warm.css), 133 KB | Warm (`?theme=grove`) |
+| **Warm** | Bricolage Grotesque, 96pt optical cut, 200–800 | Bricolage Grotesque, text optical cut | [`warm.css`](../src/styles/pairings/warm.css), 106 KB | Warm (`?theme=grove`) |
 
 ## Choosing one
 
 - **Editorial** suits publications, studios, practices, hospitality, and any brand whose authority comes from writing. Instrument Serif is a narrow, high-contrast display face with one weight. It works when the page leans on scale contrast: a very large headline over quiet, small text. Avoid it for dense dashboards, long button labels, and UI-heavy pages. It is a display face, so never set body copy in it.
 - **Product** suits software, tools, services and fintech. The two Funnel faces share a skeleton, so headings and body feel like one voice at two volumes. Display uses tight tracking (-0.035em) at 600. Avoid it where warmth matters more than precision, for example food, kids or craft.
-- **Warm** suits community, food, wellness, education and local businesses. Bricolage Grotesque has optical sizes: headings get its tight 96pt cut and small sizes get the open one, which gives it character without gimmick. Figtree keeps body text plain and friendly. Avoid it for luxury, legal and finance.
+- **Warm** suits community, food, wellness, education and local businesses. One family with two voices: Bricolage Grotesque's optical-size axis gives headings its tight, inky 96pt cut and body text its open text cut. The browser picks the cut from the font size, and measured widths confirm it does. Avoid it for luxury, legal and finance.
+
+  It started with Figtree for body, but Fontsource's static and `wght` Bricolage files are the 14pt text cut; only the optical-size file has the display cut. With a second family, that file would pass Site Boulder's 131,072-character limit per file. The generator now fails any pairing over that limit.
 
 Pick by the site's material, not by preference. If the brand already has fonts, use them; a pairing is for sites that don't.
 
@@ -22,7 +24,7 @@ Type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight
 
 - **Editorial:** display weight 400 (Instrument Serif has only one weight; a higher value makes the browser fake a bold), tracking -0.012em, leading 1, and larger `--step-4`/`--step-5`. The display face has `size-adjust: 112%`, because its small x-height reads a size smaller than a grotesk. This also reaches heading sizes that a block fixes instead of taking from a step, such as the HeroSplit title.
 - **Product:** display 600, tracking -0.035em, leading 1.02, and larger `--step-4`/`--step-5`.
-- **Warm:** display 700, tracking -0.03em, leading 1.02, and larger `--step-4`/`--step-5`.
+- **Warm:** one family for `--font-display` and `--font-body`, display 700, tracking -0.03em, leading 1.02, and larger `--step-4`/`--step-5`.
 
 Fallbacks, used only for characters outside the embedded Latin subset:
 
@@ -58,7 +60,7 @@ Replace `<ref>` with `main` once this lands, or with a release tag. The fonts ar
 
 ## Licenses
 
-All six fonts use the SIL Open Font License 1.1, which allows free commercial use, embedding and redistribution. None of them declares a Reserved Font Name, so the Latin subsets keep their names.
+All five fonts use the SIL Open Font License 1.1, which allows free commercial use, embedding and redistribution. None of them declares a Reserved Font Name, so the Latin subsets keep their names.
 
 | Font | Copyright | Upstream |
 | --- | --- | --- |
@@ -66,7 +68,6 @@ All six fonts use the SIL Open Font License 1.1, which allows free commercial us
 | Instrument Sans | 2022 The Instrument Sans Project Authors | https://github.com/Instrument/instrument-sans |
 | Funnel Display, Funnel Sans | 2023 The Funnel Project Authors | https://github.com/Dicotype/Funnel |
 | Bricolage Grotesque | 2022 The Bricolage Grotesque Project Authors | https://github.com/ateliertriay/bricolage |
-| Figtree | 2022 The Figtree Project Authors | https://github.com/erikdkennedy/figtree |
 
 - Each CSS file starts with the copyright lines and the full OFL text. Keep that header when you copy the file.
 - A production build strips CSS comments, including `/*!` ones in Vite. The built site still complies, because each WOFF2 keeps its copyright notice and the OFL URL in its own metadata (name IDs 0 and 14). The OFL FAQ (1.10) calls a link legally sufficient, though it recommends shipping the full text where you can. The source file in your repository does that.
