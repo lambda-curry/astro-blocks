@@ -40,6 +40,7 @@ async function manifest() {
     "src/data/catalog.json",
     "src/data/gallery-themes.json",
     "src/styles/theme.css",
+    "src/styles/gallery-fonts.css",
     "src/styles/gallery-base.css",
     "src/styles/gallery-themes.css",
     "src/layouts/Canvas.astro",
