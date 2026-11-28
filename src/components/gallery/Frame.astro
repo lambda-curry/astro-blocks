@@ -138,7 +138,7 @@ const width = device === "phone" ? 390 : 1280;
   /* The steps above leave a gap beside the frame at most column widths. Where the browser can
      divide two lengths (tan(atan2(a, b)) is a / b as a number), the frame fills its column
      exactly, border included, and never scales past the device's real size. */
-  @supports (scale: tan(atan2(1px, 1px))) {
+  @supports (scale: tan(atan2(1px, 1px))) and (width: 1cqi) {
     .frame .viewport {
       --s: min(1, tan(atan2(100cqi - 2 * var(--bw), var(--w) * 1px)));
     }
