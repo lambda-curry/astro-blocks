@@ -641,6 +641,77 @@
       ]
     },
     {
+      "name": "facts",
+      "type": "registry:item",
+      "title": "Facts",
+      "description": "A detail or spec sheet: labelled values in titled groups, beside the object's image or as ruled columns, with an optional short summary and the full record under All details.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Facts.astro. Pass groups of { label, value } facts; add href, datetime or note per fact. variant=\"sheet\" puts the media slot beside the record, variant=\"ledger\" sets the groups as columns. summaryCount shows that many facts first and keeps the whole record in a native <details>.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "details",
+          "specifications",
+          "record",
+          "museum",
+          "product",
+          "property",
+          "course",
+          "data",
+          "key figures"
+        ],
+        "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning.",
+        "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Facts.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Facts.astro"
+        }
+      ]
+    },
+    {
+      "name": "schedule",
+      "type": "registry:item",
+      "title": "Schedule",
+      "description": "Days, times and places: each day under its own heading with a time gutter, parallel sessions in track columns on wide screens, quiet break rows and a sticky bar of day links. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Schedule.astro. Pass days of sessions with time, title and optional end, place, people, tag and track; kind: \"break\" makes a quiet row. variant=\"tracks\" with two or more tracks sets parallel sessions in columns on wide containers and falls back to the agenda, grouped by start time, when narrow. State the timezone with timezone.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "programme",
+          "agenda",
+          "timetable",
+          "event",
+          "conference",
+          "festival",
+          "course",
+          "itinerary",
+          "venue",
+          "times"
+        ],
+        "useWhen": "Visitors need to find a time or a place: a festival or conference programme, a course timetable, an itinerary or a venue's programme. Every day stays on the page, so it prints and works with find-in-page.",
+        "avoidWhen": "Dates tell a story, such as a history or a project's phases; use timeline. More than four parallel tracks, or a programme that changes daily, belongs in a real listings page.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Schedule.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Schedule.astro"
+        }
+      ]
+    },
+    {
       "name": "footer-minimal",
       "type": "registry:item",
       "title": "Minimal footer",

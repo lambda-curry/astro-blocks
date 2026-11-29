@@ -1,0 +1,42 @@
+---
+import Facts from "../blocks/Facts.astro";
+// Placeholder art, inlined so this example renders in any project. Replace it with a photograph of the object.
+const jar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4da'/%3E%3Cstop offset='1' stop-color='%23d9d2c4'/%3E%3C/linearGradient%3E%3ClinearGradient id='j' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236b5440'/%3E%3Cstop offset='.38' stop-color='%23a88a68'/%3E%3Cstop offset='.62' stop-color='%2394775a'/%3E%3Cstop offset='1' stop-color='%234c3b2d'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.4' cy='.35' r='.6'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1000' height='1200' fill='url(%23b)'/%3E%3Crect y='930' width='1000' height='270' fill='%23cdc4b3'/%3E%3Cellipse cx='500' cy='955' rx='270' ry='34' fill='%233a2d22' opacity='.22'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23j)'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23g)'/%3E%3Crect x='380' y='232' width='240' height='30' rx='12' fill='%235a4636'/%3E%3Cpath d='M190 560c200 40 420 40 620 0' fill='none' stroke='%233f3125' stroke-width='5' opacity='.45'/%3E%3Cpath d='M200 600c200 36 400 36 600 0' fill='none' stroke='%233f3125' stroke-width='3' opacity='.35'/%3E%3Cg fill='%23f3ead9' opacity='.16'%3E%3Ccircle cx='330' cy='440' r='7'/%3E%3Ccircle cx='410' cy='700' r='5'/%3E%3Ccircle cx='620' cy='480' r='6'/%3E%3Ccircle cx='560' cy='760' r='4'/%3E%3Ccircle cx='300' cy='650' r='4'/%3E%3Ccircle cx='690' cy='640' r='5'/%3E%3C/g%3E%3C/svg%3E";
+---
+
+<Facts
+  title="Salt-glazed storage jar"
+  intro="Thrown at the Harlow pottery for a Fenmouth fishmonger, it held pickled herring behind the same counter for sixty years."
+  summaryCount={5}
+  groups={[
+    {
+      title: "Identification",
+      facts: [
+        { label: "Object number", value: "FM.1987.42" },
+        { label: "Object type", value: "Storage jar" },
+        { label: "Maker", value: "Harlow Pottery", href: "/makers/harlow-pottery" },
+        { label: "Date", value: "About 1912", datetime: "1912", note: "From the maker's stamp under the rim" },
+        { label: "On view", value: "Gallery 2, The working harbour" },
+      ],
+    },
+    {
+      title: "Material and technique",
+      facts: [
+        { label: "Material", value: "Stoneware, salt glaze" },
+        { label: "Technique", value: "Thrown in two sections, joined at the shoulder" },
+        { label: "Dimensions", value: "41 × 33 cm", note: "Height × diameter" },
+        { label: "Weight", value: "6.2 kg" },
+      ],
+    },
+    {
+      title: "Acquisition and rights",
+      facts: [
+        { label: "Credit", value: "Gift of the Marr family" },
+        { label: "Acquired", value: "14 March 1987", datetime: "1987-03-14" },
+        { label: "Image rights", value: "Public domain (CC0)", href: "https://creativecommons.org/publicdomain/zero/1.0/" },
+      ],
+    },
+  ]}
+>
+  <img slot="media" src={jar} alt="A tall brown stoneware jar with a speckled salt glaze and a narrow rim" width="1000" height="1200" />
+</Facts>

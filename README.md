@@ -31,7 +31,7 @@ import HeroSplit from "../components/blocks/HeroSplit.astro";
 | Heroes | `hero-split`, `hero-immersive`, `hero-typographic` |
 | Walkthroughs | `steps-numbered`, `timeline`, `alternating-rows` |
 | Features | `features-bento`, `features-editorial` |
-| Content | `collection`, `article` |
+| Content | `collection`, `article`, `facts`, `schedule` |
 | Footers | `footer-minimal`, `footer-columns`, `footer-wordmark`, `footer-cta` |
 | Foundation | `button`, `tokens` |
 
