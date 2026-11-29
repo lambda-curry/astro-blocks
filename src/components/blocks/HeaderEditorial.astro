@@ -19,9 +19,11 @@ interface Props {
   links?: Link[];
   /** One action at the top right, such as Subscribe. */
   action?: Link;
+  /** Names the section navigation for screen readers, such as "Sections". */
+  navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, tagline, meta, links = [], action } = Astro.props;
+const { brand, homeHref = "/", logo, tagline, meta, links = [], action, navLabel = "Sections" } = Astro.props;
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
@@ -49,7 +51,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     </div>
     {
       links.length > 0 && (
-        <nav aria-label="Sections">
+        <nav aria-label={navLabel}>
           <ul>
             {links.map(({ label, href }) => (
               <li>
@@ -76,6 +78,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     margin-inline: auto;
   }
   .topline {
+    box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

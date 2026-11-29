@@ -1,5 +1,7 @@
 ---
 import Timeline from "../blocks/Timeline.astro";
+// Placeholder art, inlined so this example renders in any project. Replace it with your own image.
+const shop = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='800' fill='%23e9dfcf'/%3E%3Crect y='640' width='1200' height='160' fill='%23b9ab95'/%3E%3Crect x='240' y='170' width='720' height='470' fill='%235b4636'/%3E%3Crect x='280' y='300' width='380' height='300' fill='%23f3e3c0'/%3E%3Crect x='700' y='300' width='220' height='340' fill='%233b2d23'/%3E%3Ccircle cx='880' cy='470' r='9' fill='%23e8b24a'/%3E%3Cpath d='M220 220 H980 L940 300 H260Z' fill='%23a5452f'/%3E%3Cpath d='M260 300 h85 v26 h-85z M430 300 h85 v26 h-85z M600 300 h85 v26 h-85z M770 300 h85 v26 h-85z' fill='%23f3e3c0' opacity='.85'/%3E%3Crect x='300' y='190' width='600' height='26' fill='%233b2d23'/%3E%3Cg fill='%23c98b4f'%3E%3Cellipse cx='370' cy='560' rx='52' ry='28'/%3E%3Cellipse cx='470' cy='566' rx='46' ry='24'/%3E%3Cellipse cx='565' cy='558' rx='50' ry='28'/%3E%3Cellipse cx='420' cy='510' rx='44' ry='24'/%3E%3Cellipse cx='520' cy='512' rx='46' ry='24'/%3E%3C/g%3E%3Crect x='280' y='584' width='380' height='16' fill='%238a6f55'/%3E%3C/svg%3E";
 ---
 
 <Timeline
@@ -7,7 +9,7 @@ import Timeline from "../blocks/Timeline.astro";
   intro="Quarry Bread grew one bake at a time."
   items={[
     { label: "2016", title: "A borrowed oven", text: "Weekend loaves baked overnight in a friend's restaurant kitchen and sold from a market table." },
-    { label: "2018", title: "Mill Lane opens", text: "Our own shop and a wood-fired deck oven, open four mornings a week." },
+    { label: "2018", title: "Mill Lane opens", text: "Our own shop and a wood-fired deck oven, open four mornings a week.", image: { src: shop, alt: "The Mill Lane shopfront under a red awning, loaves in the window", width: 1200, height: 800 } },
     { label: "2021", title: "Wholesale", text: "Bread for twelve cafés within cycling distance, delivered before seven." },
     { label: "Now", title: "A second bakery", text: "A night-bake kitchen across town so the shop can open every day.", current: true },
   ]}

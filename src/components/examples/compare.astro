@@ -1,0 +1,70 @@
+---
+import Compare from "../blocks/Compare.astro";
+---
+
+<Compare
+  title="Three ways up Ben Arran"
+  intro="All three start from the glen and meet at the summit cairn. They differ in how much hill you want under your hands."
+  caption="The three main routes to the summit, compared"
+  options={[
+    { name: "The pony track", note: "From the Glen Arran car park", href: "/routes/pony-track", recommended: true },
+    { name: "North ridge", note: "From Inverlair bridge", href: "/routes/north-ridge" },
+    { name: "Coire na Creige scramble", note: "From Inverlair bridge", href: "/routes/coire-scramble" },
+  ]}
+  groups={[
+    {
+      title: "The route",
+      rows: [
+        { label: "Distance, there and back", values: ["14.2 km", "12.8 km", "11.5 km"] },
+        { label: "Total ascent", values: ["1,120 m", "1,180 m", "1,210 m"], note: 1 },
+        { label: "Time", values: ["6–7 hours", "6–8 hours", "7–9 hours"], note: 2 },
+        { label: "Waymarked", values: [true, false, false] },
+        { label: "Scrambling", values: [null, "Grade 1, short steps", "Grade 2, sustained"] },
+      ],
+    },
+    {
+      title: "Getting there",
+      rows: [
+        { label: "Parking", values: ["Pay and display, 120 spaces", "Verge, 12 cars", "Verge, 12 cars"] },
+        { label: "Bus to the start", values: ["Daily, from Kinloch", "Summer weekends", "Summer weekends"] },
+      ],
+    },
+    {
+      title: "Who it suits",
+      rows: [
+        { label: "Dogs", values: [true, true, false] },
+        { label: "Children under 12", values: [true, false, false] },
+        { label: "In winter", values: ["With an axe and crampons", "Mountaineers only", "Not advised"], note: 3 },
+      ],
+    },
+  ]}
+  notes={[
+    "Measured from the car park or bridge to the summit cairn by the visitor centre's rangers in 2025.",
+    "For a steady walker with short stops. Allow an hour more in poor visibility.",
+    "Snow lies on the upper mountain from November to April. Check the avalanche report before you set out.",
+  ]}
+/>
+
+<Compare
+  variant="cards"
+  headingLevel={3}
+  caption="Crossings to the island"
+  options={[
+    { name: "Ardmore car ferry", note: "Ardmore pier to Port Sorne", recommended: true },
+    { name: "Kilbride foot ferry", note: "Kilbride slip to North Bay" },
+    { name: "Summer fast boat", note: "Kinloch harbour to Port Sorne" },
+  ]}
+  groups={[
+    {
+      rows: [
+        { label: "Crossing", values: ["35 minutes", "15 minutes", "50 minutes"] },
+        { label: "Sailings a day", values: ["9", "14, on demand after 6pm", "2"] },
+        { label: "Takes cars", values: [true, false, false] },
+        { label: "Takes bikes", values: [true, true, "Two per sailing"] },
+        { label: "Booking", values: ["Needed for cars in July and August", "Not taken", "Needed"], note: 1 },
+        { label: "Runs in winter", values: [true, true, null] },
+      ],
+    },
+  ]}
+  notes={["Book online or at the pier office. Foot passengers can always turn up and go."]}
+/>

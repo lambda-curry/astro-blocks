@@ -1,6 +1,7 @@
 ---
 // Astro Blocks — collection — MIT — https://github.com/lambda-curry/astro-blocks
 import Button from "../ui/Button.astro";
+import Pager from "../ui/Pager.astro";
 
 interface Item {
   title: string;
@@ -19,6 +20,23 @@ interface Item {
   /** How the date reads, such as "14 March 2026" or "Thu 14 Mar, 7.30pm". Without it the ISO date shows. */
   dateLabel?: string;
 }
+interface Pages {
+  /** The page being shown, from 1. */
+  current: number;
+  total: number;
+  /** Each page's address, with {n} for its number, such as "/journal/page/{n}/". */
+  href: string;
+  /** Page 1's address when it isn't the template's, such as "/journal/". */
+  firstHref?: string;
+  /** Names the navigation for screen readers. */
+  label?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  /** Read aloud before each number, as in "Page 3". */
+  pageLabel?: string;
+  /** Shown in narrow containers in place of the numbers, such as "Page {current} of {total}". */
+  statusLabel?: string;
+}
 interface Props {
   title?: string;
   intro?: string;
@@ -30,10 +48,12 @@ interface Props {
   action?: { label: string; href: string };
   /** The things a visitor opens: articles, events, projects, people, records. */
   items: Item[];
+  /** Numbered pages after the items, for an index split across pages. */
+  pages?: Pages;
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, layout = "cards", ratio = "4 / 3", action, items, headingLevel = 2 } = Astro.props;
+const { title, intro, layout = "cards", ratio = "4 / 3", action, items, pages, headingLevel = 2 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 // Without a section title, item titles take the section's level so the outline skips nothing.
 const ItemHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
@@ -61,7 +81,7 @@ const cards = layout === "cards";
   <ul class="items">
     {
       items.map((item) => {
-        const when = item.date || item.dateLabel ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : null;
+        const when = item.date ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : item.dateLabel ? <span>{item.dateLabel}</span> : null;
         const meta = item.meta?.length ? (
           <ul class="meta">
             {item.meta.map((entry) => (
@@ -95,6 +115,13 @@ const cards = layout === "cards";
       })
     }
   </ul>
+  {
+    pages && pages.total > 1 && (
+      <div class="pagination">
+        <Pager {...pages} />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -133,6 +160,9 @@ const cards = layout === "cards";
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
     line-height: 1.45;
     text-wrap: pretty;
+  }
+  .pagination {
+    margin-block-start: clamp(2.5rem, 6cqi, 4rem);
   }
   .items {
     margin: 0;

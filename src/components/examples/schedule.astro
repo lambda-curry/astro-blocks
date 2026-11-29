@@ -1,0 +1,38 @@
+---
+import Schedule from "../blocks/Schedule.astro";
+---
+
+<Schedule
+  title="Programme"
+  intro="Two days of talks and workshops on making things for the web. Doors open at 9:00 each morning."
+  timezone="British Summer Time (BST)"
+  variant="tracks"
+  tracks={["Main hall", "Studio", "Garden room"]}
+  days={[
+    {
+      label: "Thursday 11 June",
+      date: "2026-06-11",
+      sessions: [
+        { time: "09:00", end: "09:45", title: "Doors, coffee and badges", kind: "break" },
+        { time: "09:45", end: "10:30", title: "Opening keynote: the slow web", people: "Mira Okafor", place: "Main hall", href: "/talks/the-slow-web" },
+        { time: "10:45", end: "11:30", title: "Type that survives translation", people: "Jonas Weller", track: "Main hall", href: "/talks/type-in-translation" },
+        { time: "10:45", end: "12:15", title: "Container queries, hands on", people: "Priya Nair", track: "Studio", tag: "Workshop", text: "Bring a laptop. We rebuild one card layout four ways." },
+        { time: "10:45", end: "11:30", title: "Maps without a map library", people: "Sam Ortiz", track: "Garden room" },
+        { time: "12:15", end: "13:30", title: "Lunch in the courtyard", kind: "break" },
+        { time: "13:30", end: "14:15", title: "What screen readers hear", people: "Ada Lindqvist", track: "Main hall" },
+        { time: "13:30", end: "14:15", title: "Designing for slow phones", people: "Tomás Ruiz and Hana Sato", track: "Garden room" },
+      ],
+    },
+    {
+      label: "Friday 12 June",
+      date: "2026-06-12",
+      sessions: [
+        { time: "09:30", end: "10:15", title: "Print stylesheets are back", people: "Oona Baird", track: "Main hall" },
+        { time: "09:30", end: "11:00", title: "Accessible forms clinic", people: "Kwame Asante", track: "Studio", tag: "Booking needed" },
+        { time: "10:30", end: "11:15", title: "The view transitions field guide", people: "Lena Fischer", track: "Main hall" },
+        { time: "11:15", end: "11:45", title: "Coffee", kind: "break" },
+        { time: "11:45", end: "12:30", title: "Closing keynote: build less", people: "Rafael Costa", place: "Main hall" },
+      ],
+    },
+  ]}
+/>

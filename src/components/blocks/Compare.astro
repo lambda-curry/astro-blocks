@@ -1,0 +1,704 @@
+---
+// Astro Blocks — compare — MIT — https://github.com/lambda-curry/astro-blocks
+interface Option {
+  name: string;
+  /** One short line under the name, such as "From the Glen car park" or "Members only". */
+  note?: string;
+  /** Links the name to the option's own page. */
+  href?: string;
+  /** Marks the option the guide recommends: a quiet tint down its column and a visible label. Mark one at most. */
+  recommended?: boolean;
+}
+interface Row {
+  label: string;
+  /** One value per option, in option order. true and false read as yes and no; null means the row doesn't apply. */
+  values: (string | boolean | null)[];
+  /** The number of a note in notes, starting at 1. Its marker follows the label. */
+  note?: number;
+}
+interface Group {
+  /** Such as "The route", "Getting there" or "Access". Leave it out for one untitled group. */
+  title?: string;
+  rows: Row[];
+}
+interface Props {
+  /** Names the comparison for every reader, such as "Three routes up Ben Arran, compared". Shown above it. */
+  caption: string;
+  title?: string;
+  intro?: string;
+  /** The things compared, two to six. */
+  options: Option[];
+  /** Rows every option shares, in groups. */
+  groups: Group[];
+  /** Footnotes, such as a source or how a figure was measured. Rows point at them by number. */
+  notes?: string[];
+  /** table: a real table that scrolls sideways when narrow. cards: one card per option, for two to four. */
+  variant?: "table" | "cards";
+  headingLevel?: 2 | 3;
+  /** A prefix for the ids notes link to. Defaults to the caption, slugged; set it when two comparisons share a caption. */
+  id?: string;
+  yesLabel?: string;
+  noLabel?: string;
+  /** Read aloud for a null value, which shows as a dash. */
+  notApplicableLabel?: string;
+  recommendedLabel?: string;
+  notesLabel?: string;
+  /** Read aloud before a note's number, as in "Note 1". */
+  noteLabel?: string;
+  /** Read aloud before the row a note returns to, as in "Back to Total ascent". */
+  backLabel?: string;
+}
+
+const {
+  caption,
+  title,
+  intro,
+  options,
+  groups,
+  notes = [],
+  variant = "table",
+  headingLevel = 2,
+  id,
+  yesLabel = "Yes",
+  noLabel = "No",
+  notApplicableLabel = "Not applicable",
+  recommendedLabel = "Recommended",
+  notesLabel = "Notes",
+  noteLabel = "Note",
+  backLabel = "Back to",
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const NameHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
+const GroupHeading = `h${title ? headingLevel + 2 : headingLevel + 1}` as "h3" | "h4" | "h5";
+
+// Letters and digits in any script survive the slug, so a caption in Greek or Japanese still gives an id.
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+const prefix = (id ?? slug(caption)) || "compare";
+const captionId = `${prefix}-caption`;
+const cards = variant === "cards";
+
+// Every row gets one value per option, so a short array can't shift a value into the wrong column.
+// Each row also gets its position in the table, so two rows with the same label keep their own note links.
+let position = 0;
+const rowsOf = groups.map((group) => ({ ...group, rows: group.rows.map((row) => ({ ...row, index: position++, values: options.map((_, index) => row.values[index] ?? null) })) }));
+const all = rowsOf.flatMap(({ rows }) => rows);
+// Each note returns to every row that cites it. In cards the first card holds the marker the note returns to.
+const usedNotes = notes.map((text, index) => ({ text, number: index + 1, rows: all.filter(({ note }) => note === index + 1) }));
+const noteId = (number: number) => `${prefix}-note-${number}`;
+const refId = (number: number, row: number) => `${prefix}-ref-${number}-${row}`;
+const rowIndex = (row: { index: number }) => row.index;
+// The last word and its marker stay on one line, so a marker never wraps alone.
+const split = (label: string) => {
+  const at = label.trimEnd().lastIndexOf(" ");
+  return at === -1 ? ["", label] : [label.slice(0, at + 1), label.slice(at + 1)];
+};
+const hasNote = (row: Row) => row.note !== undefined && Number.isInteger(row.note) && row.note >= 1 && row.note <= notes.length;
+// A card's rows: its head, each group's title and each row, so every card spans the same tracks and rows align.
+const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + group.rows.length, 0);
+---
+
+<section class:list={["compare", `variant-${variant}`]} style={`--_options: ${options.length}; --_span: ${span}`}>
+  {
+    (title || intro) && (
+      <div class="head">
+        {title && <Heading class="title">{title}</Heading>}
+        {intro && <p class="intro">{intro}</p>}
+      </div>
+    )
+  }
+  {
+    cards ? (
+      <div class="cards">
+        <p class="caption" id={captionId}>
+          {caption}
+        </p>
+        <ul class="card-list" aria-labelledby={captionId}>
+          {options.map((option, optionIndex) => (
+            <li class:list={["card", { recommended: option.recommended }]}>
+              <div class="card-head">
+                {option.recommended && <p class="flag">{recommendedLabel}</p>}
+                <NameHeading class="name">{option.href ? <a href={option.href}>{option.name}</a> : option.name}</NameHeading>
+                {option.note && <p class="option-note">{option.note}</p>}
+              </div>
+              {rowsOf.map((group) => (
+                <>
+                  {group.title && <GroupHeading class="card-group">{group.title}</GroupHeading>}
+                  {group.rows.length > 0 && (
+                  <dl class="pairs" style={`--_rows: ${group.rows.length}`}>
+                    {group.rows.map((row) => (
+                      <div class="pair">
+                        <dt class="pair-label">
+                          {hasNote(row) ? (
+                            <>
+                              {split(row.label)[0]}
+                              <span class="glue">
+                                {split(row.label)[1]}
+                                <a class="ref" href={`#${noteId(row.note!)}`} id={optionIndex === 0 ? refId(row.note!, rowIndex(row)) : undefined}>
+                                  <span class="sr-only">{noteLabel} </span>
+                                  {row.note}
+                                </a>
+                              </span>
+                            </>
+                          ) : (
+                            row.label
+                          )}
+                        </dt>
+                        <dd class="pair-value">
+                          {row.values[optionIndex] === true ? (
+                            <span class="yes">{yesLabel}</span>
+                          ) : row.values[optionIndex] === false ? (
+                            <span class="no">{noLabel}</span>
+                          ) : row.values[optionIndex] === null ? (
+                            <span class="none">
+                              <span aria-hidden="true">—</span>
+                              <span class="sr-only">{notApplicableLabel}</span>
+                            </span>
+                          ) : (
+                            row.values[optionIndex]
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  )}
+                </>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : (
+      <div class="frame">
+      <div class="region" role="region" tabindex="0" aria-labelledby={captionId}>
+        <table class="table">
+          <caption id={captionId}>
+            <span class="caption">{caption}</span>
+          </caption>
+          <thead>
+            <tr>
+              <td class="corner" />
+              {options.map((option) => (
+                <th scope="col" class:list={["option", { recommended: option.recommended }]}>
+                  {option.recommended && <span class="flag">{recommendedLabel}</span>}
+                  <span class="name">{option.href ? <a href={option.href}>{option.name}</a> : option.name}</span>
+                  {option.note && <span class="option-note">{option.note}</span>}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {rowsOf.map((group) => (
+            <tbody>
+              {group.title && (
+                <tr class="group-row">
+                  <th scope="rowgroup" colspan={options.length + 1} class="group">
+                    <span class="group-title">{group.title}</span>
+                  </th>
+                </tr>
+              )}
+              {group.rows.map((row) => (
+                <tr>
+                  <th scope="row" class="label">
+                    {hasNote(row) ? (
+                      <>
+                        {split(row.label)[0]}
+                        <span class="glue">
+                          {split(row.label)[1]}
+                          <a class="ref" href={`#${noteId(row.note!)}`} id={refId(row.note!, rowIndex(row))}>
+                            <span class="sr-only">{noteLabel} </span>
+                            {row.note}
+                          </a>
+                        </span>
+                      </>
+                    ) : (
+                      row.label
+                    )}
+                  </th>
+                  {row.values.map((value, index) => (
+                    <td class:list={["value", { recommended: options[index].recommended }]}>
+                      {value === true ? (
+                        <span class="yes">{yesLabel}</span>
+                      ) : value === false ? (
+                        <span class="no">{noLabel}</span>
+                      ) : value === null ? (
+                        <span class="none">
+                          <span aria-hidden="true">—</span>
+                          <span class="sr-only">{notApplicableLabel}</span>
+                        </span>
+                      ) : (
+                        value
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      </div>
+    )
+  }
+  {
+    notes.length > 0 && (
+      <div class="notes">
+        <p class="notes-title" id={`${prefix}-notes`}>
+          {notesLabel}
+        </p>
+        <ol aria-labelledby={`${prefix}-notes`}>
+          {usedNotes.map((note) => (
+            <li id={noteId(note.number)}>
+              {note.text}
+              {note.rows.map((row) => (
+                <>
+                  {" "}
+                  <a class="back" href={`#${refId(note.number, rowIndex(row))}`}>
+                    <span aria-hidden="true">↑ </span>
+                    <span class="sr-only">{backLabel} </span>
+                    {row.label}
+                  </a>
+                </>
+              ))}
+            </li>
+          ))}
+        </ol>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .compare {
+    --_rule: color-mix(in oklab, currentColor 16%, transparent);
+    --_strong: color-mix(in oklab, currentColor 55%, transparent);
+    --_muted: var(--color-muted, #555c62);
+    --_accent: var(--color-accent, #1f4f5f);
+    --_tint: color-mix(in oklab, var(--color-accent, #1f4f5f) 7%, transparent);
+    /* The sticky label column covers values that scroll under it, so it paints the page background.
+       On a tinted section, set --compare-bg to that section's background. */
+    --_bg: var(--compare-bg, var(--color-bg, #ffffff));
+    --_shade: color-mix(in oklab, currentColor 16%, transparent);
+    --_label-width: clamp(7.5rem, 26cqi, 15rem);
+    --_option-width: 8.5rem;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    /* Half the section gap on each side, so adjacent sections add up to one gap. */
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    color: var(--color-text, #1b1f22);
+  }
+  .head {
+    max-inline-size: 40rem;
+    margin-block-end: clamp(1.75rem, 5cqi, 3rem);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .intro {
+    margin: 1rem 0 0;
+    max-inline-size: 46ch;
+    color: var(--_muted);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .caption {
+    display: block;
+    margin: 0 0 1rem;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.4;
+    text-align: start;
+    text-wrap: pretty;
+  }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Values: a dot and a word for yes and no, a quiet dash for a row that doesn't apply. */
+  .yes,
+  .no {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+  .yes::before,
+  .no::before {
+    content: "";
+    flex: none;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    border: 0.125em solid currentColor;
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+  .yes::before {
+    border-color: var(--_accent);
+    background: var(--_accent);
+  }
+  .no {
+    color: var(--_muted);
+  }
+  .none {
+    color: color-mix(in oklab, currentColor 45%, transparent);
+  }
+
+  /* A note marker after a label: a small figure in a 1.75em slot. Its 44px target opens up neither the row
+     nor the label: negative margins give the height, an invisible layer the width. */
+  .ref {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.75em;
+    min-block-size: 44px;
+    margin-block: calc((1lh - 44px) / 2);
+    color: var(--color-link, #1f4f5f);
+    font-size: 0.8em;
+    font-weight: var(--weight-action, 600);
+    font-variant-numeric: lining-nums;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: 0.35em;
+  }
+  /* An inline block wraps as one piece, yet still breaks inside when a single word is wider than the line. */
+  .glue {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+  .ref::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: max(100%, 44px);
+    translate: -50% 0;
+  }
+  .ref:hover {
+    text-decoration: underline;
+  }
+  .back:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .ref:focus-visible,
+  .name a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  /* Padding makes a one-line name a 44px target; the negative margin gives that height back, so a
+     long name that wraps never overlaps the line under it with its text, only with empty padding. */
+  .name a {
+    display: inline-block;
+    padding-block: max(0px, (44px - 1lh) / 2);
+    margin-block: min(0px, (1lh - 44px) / 2);
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 0.18em;
+  }
+  .name a:hover {
+    text-decoration-color: currentColor;
+  }
+  .flag {
+    display: block;
+    margin: 0 0 0.375rem;
+    color: var(--_accent);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  .name {
+    display: block;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.15;
+    text-wrap: balance;
+    hyphens: auto;
+  }
+  .option-note {
+    display: block;
+    margin: 0.375rem 0 0;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 400;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  /* Table: a keyboard-scrollable region. Shadows at an edge say more columns wait there. */
+  .region {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-timeline: --ab-compare inline;
+    /* The cover rides with the content (local) and hides the shadow (scroll) once the last column is in view. */
+    background:
+      linear-gradient(to left, var(--_bg) 35%, transparent) 100% 0 / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, var(--_shade), transparent) 100% 0 / 0.875rem 100% no-repeat scroll;
+  }
+  /* The focus ring is drawn by the frame, over the sticky labels and inside the edges, so nothing covers
+     or clips it. A pill theme's radius would make a tall ring a capsule, so it stays a softened rectangle. */
+  .frame {
+    position: relative;
+  }
+  .region:focus-visible {
+    outline: none;
+  }
+  .frame:has(> .region:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 3px solid var(--color-focus, #1f4f5f);
+    border-radius: min(var(--radius-sm, 0.375rem), 0.75rem);
+    pointer-events: none;
+  }
+  .table {
+    /* Fixed layout: the label column has its width and the options share the rest equally, so no
+       option looks favoured by width. Below that minimum the table scrolls instead of crushing. */
+    table-layout: fixed;
+    inline-size: max(100%, calc(var(--_label-width) + var(--_options) * var(--_option-width)));
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.45;
+  }
+  .table caption {
+    text-align: start;
+  }
+  /* The caption stays in view while the table scrolls under it. */
+  .table .caption {
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: fit-content;
+    max-inline-size: 100cqi;
+  }
+  .table :is(th, td) {
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid var(--_rule);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: top;
+  }
+  .table :is(.corner, .label, .group) {
+    inline-size: var(--_label-width);
+    padding-inline-start: 0;
+  }
+  .table thead :is(th, td) {
+    padding-block: 0.75rem 1rem;
+    border-block-end: 2px solid currentColor;
+    vertical-align: bottom;
+  }
+  /* The recommended option: a rule in the accent over its name and a quiet tint down its column. */
+  .table .recommended {
+    background: var(--_tint);
+  }
+  .table thead .recommended {
+    box-shadow: inset 0 3px 0 var(--_accent);
+    padding-block-start: 1.25rem;
+  }
+  .group {
+    padding-block: 1.75rem 0.5rem;
+    border-block-end-color: var(--_strong);
+  }
+  .group-title {
+    position: sticky;
+    inset-inline-start: 0;
+    display: inline-block;
+    max-inline-size: 100cqi;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.25;
+  }
+  .label {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    padding-inline-end: 1.25rem;
+    background: var(--_bg);
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+  }
+  .corner {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--_bg);
+  }
+  /* Once values scroll under the labels, the label column casts a soft edge. Where scroll-driven
+     animation isn't supported, values simply pass under it. */
+  @supports (animation-timeline: scroll()) {
+    .label,
+    .corner {
+      animation: ab-compare-edge linear both;
+      animation-timeline: --ab-compare;
+      animation-range: 0 2rem;
+    }
+  }
+  @keyframes ab-compare-edge {
+    from {
+      box-shadow: 0 0 0 0 transparent;
+    }
+    to {
+      box-shadow: 0.625rem 0 0.625rem -0.625rem var(--_shade);
+    }
+  }
+  .value {
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+  .table tbody:last-of-type tr:last-child > * {
+    border-block-end-color: var(--_strong);
+  }
+  @container (max-width: 30rem) {
+    .table {
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    }
+    .table :is(th, td) {
+      padding-inline: 0.75rem;
+    }
+    .table :is(.corner, .label, .group) {
+      padding-inline-start: 0;
+    }
+    .table .name {
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+  }
+
+  /* Cards: one per option, every card's rows on shared tracks so the same row lines up across them. */
+  .card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    column-gap: clamp(1rem, 2.5cqi, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* No container on a card: containment would stop it sharing the list's rows. */
+  .card {
+    display: grid;
+    grid-row: span var(--_span);
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
+    padding: 1.25rem 1rem 1.5rem;
+    border-block-start: 2px solid currentColor;
+    margin-block-end: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .card.recommended {
+    border-block-start: 3px solid var(--_accent);
+    /* Capped, so a pill theme softens the card's foot instead of rounding it into a blob. */
+    border-end-start-radius: min(var(--radius-sm, 0.375rem), 0.75rem);
+    border-end-end-radius: min(var(--radius-sm, 0.375rem), 0.75rem);
+    background: var(--_tint);
+  }
+  .card-head {
+    align-self: end;
+    padding-block-end: 1rem;
+  }
+  .card .flag {
+    margin-block-end: 0.375rem;
+  }
+  .card-group {
+    align-self: end;
+    margin: 0;
+    padding-block: 1.25rem 0.5rem;
+    border-block-end: 1px solid var(--_strong);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+  .pairs {
+    display: grid;
+    grid-row: span var(--_rows);
+    grid-template-rows: subgrid;
+    margin: 0;
+  }
+  .pair {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem 1rem;
+    padding-block: 0.625rem;
+    border-block-end: 1px solid var(--_rule);
+  }
+  .pair-label {
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+  }
+  .pair-value {
+    margin: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @container (min-width: 17rem) {
+    .pair {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  /* Notes: numbered as their markers, each with a way back to the row that cites it. */
+  .notes {
+    max-inline-size: var(--width-text, 68ch);
+    margin-block-start: 1.5rem;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+  }
+  .variant-cards .notes {
+    margin-block-start: 0;
+  }
+  .notes-title {
+    margin: 0 0 0.5rem;
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+  }
+  .notes ol {
+    margin: 0;
+    padding-inline-start: 1.5em;
+  }
+  .notes li + li {
+    margin-block-start: 0.25rem;
+  }
+  .notes li::marker {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .notes li:target {
+    color: var(--color-text, #1b1f22);
+  }
+  /* A link inside the note's sentence, so it wraps with the text. */
+  .back {
+    color: var(--color-link, #1f4f5f);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+</style>

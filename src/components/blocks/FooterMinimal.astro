@@ -13,9 +13,11 @@ interface Props {
   credit?: Link;
   /** The copyright year. Defaults to the current year. */
   year?: number;
+  /** Names the footer's navigation for screen readers, such as "Footer". */
+  navLabel?: string;
 }
 
-const { name, links = [], note, credit, year = new Date().getFullYear() } = Astro.props;
+const { name, links = [], note, credit, year = new Date().getFullYear(), navLabel = "Footer" } = Astro.props;
 ---
 
 <footer class="footer-minimal">
@@ -24,7 +26,7 @@ const { name, links = [], note, credit, year = new Date().getFullYear() } = Astr
     {note && <p class="note">{note}</p>}
     {
       links.length > 0 && (
-        <nav aria-label="Footer">
+        <nav aria-label={navLabel}>
           <ul>
             {links.map(({ label, href }) => (
               <li>

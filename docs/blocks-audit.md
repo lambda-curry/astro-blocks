@@ -6,6 +6,14 @@
 
 **Status:** all seven polish items and the shared fixes shipped in **v0.1.3**. Decisions 1–3 were taken, 4 is deferred, and 5 keeps the button as it is.
 
+**v0.1.7 (2026-11-29):** design pass on ten blocks from an independent pixel critique, judged on paired before/after renders at 390 and 1440 in all four gallery themes (`qa/before`, `qa/after`). `qa/after-stress` (interact and stress) reports no problems. The rows say what changed. Shared fixes: the inverse band (footer-cta, footer-wordmark) reads two new tokens, `--color-inverse-bg` and `--color-inverse-text` (default: the text/background swap), so the theme decides it and the visitor's OS colour scheme does not; dark themes set them to their surface and text. A new `--sticky-top` (default 6rem) clears a sticky site header for every sticky part and anchor target in article, timeline, features-editorial, facts and schedule.
+
+**v0.1.7 new items, `facts` and `schedule`:** in the `content` category for visitor jobs that aren't marketing: inspecting one thing, and finding a time or a place. Judged in all four gallery themes at 390 and 1440, with `--interact --stress`, plus scratch pages for varied content (a ledger with key figures and an untitled group, a sheet without media, one day with one track, five days with two tracks, long titles, unparsed times): 0 problems. `timeline` hands event programmes to `schedule` in its registry text; its source is unchanged.
+
+**v0.1.7 review fixes** (from the review of the v0.1.6 pin): blocks no longer assume the site sets `box-sizing: border-box`. Without that reset, v0.1.6 buttons were 68px tall (lg 85px), and the floating and transparent headers opened their menus 5px and 16px over the bar; now buttons are 46px (lg 56px) and the menus clear the bar by 7px and 8px, as with a reset. The same applies to header-editorial's topline, article's contents, facts' disclosure, timeline's marker and bento tiles. Button also sets a 44px minimum width. The header control radius caps at 22px instead of 1.375rem, so a pill theme at a 20px root nests exactly (a 30.5px bar around 22px controls; it was 36px). Article and collection use `<time>` only with an ISO date; article's contents follow `headingLevel` (h3 and h4 when embedded) and keep two leading h3s level; an embedded iframe keeps its height. Visible and announced English became props: `menuLabel`, `navLabel` on every header and footer, and article's `updatedText`. With the gallery's reset, 200 of 216 renders match the release head pixel for pixel; the other 16 are the collection example's corrected weekdays. The release review (#15) then fixed edge cases in the new items: schedule groups equal clock times however they are written, sorts a slot without a readable time after the slot before it, emits no `T24:00`, keeps day ids unique and explicit ids as written, lets a long time label wrap in its gutter, and keeps trackless sessions full-width and breaks quiet; compare ties note links to each row, ignores fractional note numbers and skips empty groups in cards; facts ignores a fractional `summaryCount`; note markers, fact links, crumbs and pager steps are 44px wide as well as tall. The catalog now lists nested types such as `Fact`, `Session` and `Row`.
+
+**v0.1.7 new items, `compare`, `breadcrumbs` and `pager`:** a section for choosing between a few things on the same rows, and two wayfinding primitives that `article` (`trail`, `previous`/`next`) and `collection` (`pages`) now render. Neither block changes when the new props are absent: their unchanged examples render byte-identical to the base in all four themes at 390 and 1440 (16 of 16). Judged with `--interact --stress` in all four themes, 0 problems, plus a scratch page with six options and long names, values and URLs, a 20rem column, pill radii (`999px`), one-page and last-page pagers, a lone next, and a trail with a current page.
+
 **v0.1.6 (2026-11-29):** one control system for the headers, from an independent critique of every block. **button:** fixed text sizes per size (md `--step-0`, lg 1.0625x) and a new `sm` size (`--step--1`, still a 44px target), so a button no longer changes size with its context. Only the headers render differently today: the other Button-using blocks are byte-identical before and after (65 of 98 renders). **Headers:** every header action uses `sm`, and header-minimal's links share its text size. In themes whose `--radius-sm` is below the 7px inset (Product's 4px), header controls take 7px so they nest in the bar, while buttons elsewhere on the page keep the theme's radius. header-floating and header-transparent share one geometry: each control sits the same 7px inset from its surface, its radius is at least that inset and at most half the 44px control height, and the bar and menu panel take control radius + inset + border. That gives Stock 14/7, Product 14/7, Warm 19/12, Editorial 0/0, and pill themes true stadiums with a 29px menu card instead of a 1008px capsule. Gaps are even and both panels align to their gutters. The floating toggle is a quiet tint, and nav links fill their shape on hover. **New:** `collection` (an index of things to open, as cards or a dated list) and `article` (long-form reading with a sticky contents rail), in a new `content` category.
 
 **v0.1.5 (2026-11-29):** design pass on two workhorse blocks, judged against paired before/after renders at 390 and 1440 in Stock and Editorial. **features-bento:** content before the picture, which now runs off the tile's bottom edge, anchored at its top, instead of being letterboxed. Stat tiles hold their label at the top and the figure at the bottom in tabular numerals. A spanning tile of words holds its title at the top and its text at the bottom, the same grammar. A large tile without a picture uses step-4. Surfaces get a hairline edge. **hero-split:** the media gets a hairline and the meta row more room. The gallery example uses the default 4/5 frame. A tried `min-block-size: min(80svh, 50rem)` was dropped because it pushed the media past the fold below a header.
@@ -45,8 +53,10 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 
 | Item | Kind | Depends on | Example | Tokens read |
 |---|---|---|---|---|
-| tokens | foundation | | | defines 40 |
+| tokens | foundation | | | defines 44 |
 | button | primitive | | ✓ | 7 |
+| breadcrumbs | primitive | | ✓ | 7 |
+| pager | primitive | | ✓ | 12 |
 | header-floating | header | button | ✓ + stage | 16 |
 | header-editorial | header | button | ✓ + stage | 12 |
 | header-transparent | header | button | ✓ + stage | 14 |
@@ -55,16 +65,19 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | hero-immersive | hero | button | ✓ | 8 |
 | hero-typographic | hero | button | ✓ | 8 |
 | steps-numbered | walkthrough | | ✓ | 14 |
-| timeline | walkthrough | | ✓ | 13 |
+| timeline | walkthrough | | ✓ | 14 |
 | alternating-rows | walkthrough | | ✓ | 18 |
 | features-bento | features | | ✓ | 16 |
-| features-editorial | features | button | ✓ | 13 |
-| collection | content | button | ✓ | 19 |
-| article | content | | ✓ | 24 |
+| features-editorial | features | button | ✓ | 14 |
+| collection | content | button, pager | ✓ | 19 |
+| article | content | breadcrumbs, pager | ✓ | 25 |
+| facts | content | | ✓ | 21 |
+| schedule | content | | ✓ | 22 |
+| compare | content | | ✓ | 19 |
 | footer-minimal | footer | | ✓ | 7 |
 | footer-columns | footer | button | ✓ | 13 |
 | footer-wordmark | footer | | ✓ | 9 |
-| footer-cta | footer | button | ✓ | 13 |
+| footer-cta | footer | button | ✓ | 14 |
 
 ## System findings
 
@@ -104,24 +117,29 @@ The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roo
 |---|---|---|---|
 | tokens | keep | Contrast table | Decision 4 (unused spacing and border tokens) |
 | button | keep | Every variant holds in square, round and dark themes, with long labels | Optional: make `lg` clearly larger than `md`; it's 52px against 44px v0.1.4: a passed `type` wins, so `type="submit"` submits. |
+| breadcrumbs | new, 0.1.0 | Ends at the parent (GOV.UK); `current` optional and hidden under 30rem. Each line is a 44px target, given back by the list's negative margin. Under 30rem the middle folds to an ellipsis, keeping the first crumb and the parent | |
+| pager | new, 0.1.0 | Numbered: first, last, current and neighbours; a one-page gap shows the page, not an ellipsis; the current page is a 3px mark on the rule; under 32rem it becomes "Page 4 of 12". Sequence: neighbour titles in display type, side by side from 36rem. Renders nothing for one page | |
 | header-floating | polish, **fixed in v0.1.3** | Before/after table below; `qa/fix-after` passes every check | Ship in v0.1.3 |
 | header-editorial | polish, **fixed in v0.1.3** | Wordmark link 37px at 390. The nav wraps to two rows and holds | `.wordmark`: `display: inline-flex; align-items: center; min-block-size: 44px` |
 | header-transparent | polish, **fixed in v0.1.3** | Its mobile panel has the same nesting as header-floating's: a `--radius-lg` panel around a `--radius-sm` CTA, with 0.5rem padding. The scrolled state needs `animation-timeline` and stays non-fixed without it, which is correct | Apply the same concentric radius to `.links:popover-open` |
 | header-minimal | keep | Clean at both widths. With long copy at 390, the brand is squeezed beside the CTA | Optional: let the CTA wrap below the brand under 22rem |
-| hero-split | polish, **fixed in v0.1.3** | Broken image overflows 78px when installed, 50px in the gallery (`qa/installed-check`) | `.inner { grid-template-columns: minmax(0, 1fr) }` for the narrow layout v0.1.4: title reads `--leading-tight`. v0.1.5: hairline media edge, roomier meta row; example uses the default 4/5 frame. |
-| hero-immersive | polish, **fixed in v0.1.3** | At 390 the headline sits over the light sail, under about a 50% scrim | Under about 40rem, keep the scrim above 70% across the copy block. Verify with a light image v0.1.4: title reads `--leading-tight`. |
-| hero-typographic | keep | Strong in every theme | v0.1.4: title reads `--leading-tight`. |
-| steps-numbered | keep | Four columns at 1440, a ruled list at 390 | |
-| timeline | keep | The rail, years and "Now" marker read at both widths | |
-| alternating-rows | keep | Media and text alternate; the stat tile works as media; broken images hold | |
-| features-bento | polish (accessibility), **fixed in v0.1.3** | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile. v0.1.5: recomposed tiles (bottom-anchored media, label-top stats, title-top spanning text tiles, hairlines). |
-| features-editorial | keep | The intro and ruled list read well; long copy holds | v0.1.4: title reads `--leading-tight`. |
+| hero-split | polish, **fixed in v0.1.3** | Broken image overflows 78px when installed, 50px in the gallery (`qa/installed-check`) | `.inner { grid-template-columns: minmax(0, 1fr) }` for the narrow layout v0.1.4: title reads `--leading-tight`. v0.1.5: hairline media edge, roomier meta row; example uses the default 4/5 frame. v0.1.7: beside the media on wide containers, the lede drops to step-0 in a 40ch measure. |
+| hero-immersive | polish, **fixed in v0.1.3** | At 390 the headline sits over the light sail, under about a 50% scrim | Under about 40rem, keep the scrim above 70% across the copy block. Verify with a light image v0.1.4: title reads `--leading-tight`. v0.1.7: narrow containers (under 40rem) turn the picture into a band above the copy, framed by the new optional `narrowPosition`, so the subject clears the headline; lighter overall shade, with the strong scrim still behind the text; the narrow band is in the flow and takes the height the copy leaves, so a short headline in a tall hero shows more picture instead of a dark gap; stacked actions share one width; a fixed dark ground, so a broken image in a dark theme keeps white text legible. |
+| hero-typographic | keep | Strong in every theme | v0.1.4: title reads `--leading-tight`. v0.1.7: on containers over 60rem the proof row grows to step-1 with wider spacing. |
+| steps-numbered | keep | Four columns at 1440, a ruled list at 390 | v0.1.7: the step detail is a tinted chip with tabular figures. |
+| timeline | keep | The rail, years and "Now" marker read at both widths | v0.1.7: labels set as display type (step-4 wide, step-2 narrow); text measure 44ch; optional `image` per entry; on containers over 60rem the heading sits sticky in its own column. |
+| alternating-rows | keep | Media and text alternate; the stat tile works as media; broken images hold | v0.1.7: 7/5 split with bigger media; copy hangs from a rule level with the media's top; optional `numbered` (01, 02…) inside the row heading; tighter row gap; body text at step-0 in a 42ch measure. |
+| features-bento | polish (accessibility), **fixed in v0.1.3** | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile. v0.1.5: recomposed tiles (bottom-anchored media, label-top stats, title-top spanning text tiles, hairlines). v0.1.7: large tile titles drop to step-2, a step below the section heading, with or without an image. Stat figures stay at step-3 as data. |
+| features-editorial | keep | The intro and ruled list read well; long copy holds | v0.1.4: title reads `--leading-tight`. v0.1.7: heading at step-3 like every other section; each description runs under its title across the list column; a linked item is one whole-row target with a hover fill, an arrow and an inset focus ring, instead of an underlined title. |
 | collection | new, review | `sheet-collection.png`: cards and list in four themes at 390/1440, interact and stress, 0 problems. Also checked: imageless cards, undated rows (meta moves to the rail), no title, unlinked items, keyboard ring around a card | Design review of the contact sheet |
 | article | new, review | `sheet-article.png`: same run, 0 problems. Also checked: no headings (no contents), a 120-character title, no image, code blocks scrolling at 390, `headingLevel={2}`, the narrow disclosure open | Design review; Safari and Firefox for the sticky rail |
+| facts | new, 0.1.0 | Sheet: media beside the record, sticky on wide containers, media first when narrow. Ledger: auto-fit ruled columns; a ledger's summary becomes key figures on one baseline (subgrid rows). Value links keep the row's rhythm with a 44px target | Review fixes: sticky parts clear `--sticky-top`; `moreLabel` replaces the fixed "All details". The disclosure keeps the whole record, summary facts included, so every group stays intact; the registry text says so. |
+| schedule | new, 0.1.0 | Agenda: one time gutter per day, shared by every slot through subgrid. Tracks: columns from 52rem, cards placed by an inline `--track`, rows per start time; narrow falls back to the agenda grouped by time with the track as a label. Day links stay sticky; no JavaScript | Review fixes: one time gutter for the whole programme (every day subgrids `.days`); day bar at `--sticky-top`, track names sticky below it from 52rem; day ids slug any script and append the position only when repeated or empty, with an `id` prop for the prefix; track names trimmed; the dash is hidden and a visually hidden `toLabel` is read; `timezoneLabel`, `untilLabel`, `daysLabel` replace fixed English. |
+| compare | new, 0.1.0 | Table: a real `<table>`, a `tbody` per group under a spanning `rowgroup` header, fixed layout so options share the width equally, scrolling sideways below label + 8.5rem per option. Labels, caption and group titles stay in view while it scrolls; the label column's edge shadow is scroll-driven where supported; the right-edge shadow is the `local`/`scroll` background. The keyboard ring is drawn by a frame above the sticky cells. Recommended: a 3px accent rule over the name, a 7% accent tint down the column and the word. Cards: rows on shared subgrid tracks, so a row lines up across every card. No sticky header: the region is the sticky scrollport, so it couldn't stick to the page | Design review of `sheet-compare.png`. Safari and Firefox: the label edge shadow (scroll-driven) |
 | footer-minimal | keep | One line at 1440, stacked at 390 | |
 | footer-columns | polish, **fixed in v0.1.3** | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
-| footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | |
-| footer-cta | keep | Inverted primary plus outline secondary is the right hierarchy | v0.1.4: title reads `--leading-tight`. |
+| footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | v0.1.6: the name is measured in the site's own face with pure CSS (a hidden copy plus container units) and fills the content width exactly; the shell aligns to `--width-content`, the 144px edge at 1440; `fit` now defaults to 1. In dark themes the inverse tone lifts to the surface; v0.1.7 reads it from `--color-inverse-bg`/`--color-inverse-text` instead of `light-dark()`. An optical-size face (Bricolage) lands about 3% short at 390. |
+| footer-cta | keep | Inverted primary plus outline secondary is the right hierarchy | v0.1.4: title reads `--leading-tight`. v0.1.6: in a `color-scheme: dark` theme the inverse band lifted to the surface. v0.1.7: that keyed off the visitor's OS scheme (a light site declaring `light dark` got a pale band in dark mode) and missed dark themes without `color-scheme`, so the band now reads `--color-inverse-bg`/`--color-inverse-text`, which a dark theme sets. No `light-dark()`, no hairline. |
 
 ## Reference fix: header-floating shape
 

@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme. Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "theme",
           "tokens",
@@ -132,7 +132,7 @@
       ],
       "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "action",
           "cta",
@@ -151,6 +151,74 @@
       ]
     },
     {
+      "name": "breadcrumbs",
+      "type": "registry:item",
+      "title": "Breadcrumbs",
+      "description": "A trail of the pages above this one, ending at the parent: quiet links with drawn chevrons and 44px targets, folding the middle into an ellipsis in narrow containers.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/Breadcrumbs.astro. Pass items from the top of the site down to the parent page, as { label, href }. The trail ends at the parent; pass current only when it should name this page too, which renders unlinked with aria-current=\"page\" and hides in narrow containers. Below 30rem the crumbs between the first and the parent fold into an ellipsis. It fills its parent's width, which it measures.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "breadcrumb",
+          "wayfinding",
+          "navigation",
+          "trail",
+          "hierarchy",
+          "collection record",
+          "docs"
+        ],
+        "useWhen": "A page sits deep in a hierarchy visitors move up through: a collection record, a docs page, a course lesson or a product in a category.",
+        "avoidWhen": "The site is one or two levels deep, or the page is the home page; the header already says where the visitor is. Don't use it as a history of pages visited.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/Breadcrumbs.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Breadcrumbs.astro"
+        }
+      ]
+    },
+    {
+      "name": "pager",
+      "type": "registry:item",
+      "title": "Pager",
+      "description": "Pagination two ways: numbered pages with previous and next, first, last and the current page's neighbours, narrowing to \"Page 4 of 12\"; or a sequence that names the previous and next page, for chapters, lessons and docs.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/Pager.astro. Numbered: pass current, total and an href template with {n}, such as \"/journal/page/{n}/\", plus firstHref when page 1 lives elsewhere. Build a query string into the template to keep a search or filter. Sequence: pass previous and next as { label, href }. Both render a nav with rel=\"prev\" and rel=\"next\"; every word is a prop.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "pagination",
+          "pages",
+          "previous next",
+          "sequence",
+          "lessons",
+          "chapters",
+          "docs",
+          "archive",
+          "wayfinding"
+        ],
+        "useWhen": "An index runs across numbered pages, such as a journal archive or search results; or pages are read in order, such as lessons, chapters, docs or an exhibition tour.",
+        "avoidWhen": "Everything fits on one page; show it all. A feed visitors skim rather than page through may read better with a single \"Older posts\" link.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/Pager.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Pager.astro"
+        }
+      ]
+    },
+    {
       "name": "header-floating",
       "type": "registry:item",
       "title": "Floating header",
@@ -160,11 +228,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "navigation",
           "floating",
@@ -196,11 +264,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "navigation",
           "masthead",
@@ -232,11 +300,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "navigation",
           "transparent",
@@ -269,11 +337,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "navigation",
           "minimal",
@@ -304,11 +372,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "opening",
           "image",
@@ -338,11 +406,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "opening",
           "full bleed",
@@ -375,11 +443,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "opening",
           "type led",
@@ -410,7 +478,7 @@
       ],
       "docs": "Import from src/components/blocks/StepsNumbered.astro.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "process",
           "how it works",
@@ -442,7 +510,7 @@
       ],
       "docs": "Import from src/components/blocks/Timeline.astro.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "history",
           "milestones",
@@ -474,7 +542,7 @@
       ],
       "docs": "Import from src/components/blocks/AlternatingRows.astro.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "walkthrough",
           "zigzag",
@@ -506,7 +574,7 @@
       ],
       "docs": "Import from src/components/blocks/FeaturesBento.astro. Give the most important item size large.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "features",
           "grid",
@@ -538,11 +606,11 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "features",
           "services",
@@ -574,11 +642,12 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7",
+        "lambda-curry/astro-blocks/pager#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "index",
           "archive",
@@ -612,9 +681,13 @@
       "categories": [
         "content"
       ],
-      "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. Depth 2 and 3 headings form the contents; without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.7",
+        "lambda-curry/astro-blocks/pager#v0.1.7"
+      ],
+      "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "article",
           "blog",
@@ -641,6 +714,114 @@
       ]
     },
     {
+      "name": "facts",
+      "type": "registry:item",
+      "title": "Facts",
+      "description": "A detail or spec sheet: labelled values in titled groups, beside the object's image or as ruled columns, with an optional short summary and the full record under All details.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Facts.astro. Pass groups of { label, value } facts; add href, datetime or note per fact. variant=\"sheet\" puts the media slot beside the record, variant=\"ledger\" sets the groups as columns. summaryCount shows that many facts first and keeps the whole record in a native <details>.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "details",
+          "specifications",
+          "record",
+          "museum",
+          "product",
+          "property",
+          "course",
+          "data",
+          "key figures"
+        ],
+        "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning. With summaryCount, the first facts lead and the disclosure still holds the whole record in its groups, those facts included.",
+        "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Facts.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Facts.astro"
+        }
+      ]
+    },
+    {
+      "name": "schedule",
+      "type": "registry:item",
+      "title": "Schedule",
+      "description": "Days, times and places: each day under its own heading with a time gutter, parallel sessions in track columns on wide screens, quiet break rows and a sticky bar of day links. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Schedule.astro. Pass days of sessions with time, title and optional end, place, people, tag and track; kind: \"break\" makes a quiet row. variant=\"tracks\" with two or more tracks sets parallel sessions in columns on wide containers and falls back to the agenda, grouped by start time, when narrow. State the timezone with timezone.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "programme",
+          "agenda",
+          "timetable",
+          "event",
+          "conference",
+          "festival",
+          "course",
+          "itinerary",
+          "venue",
+          "times"
+        ],
+        "useWhen": "Visitors need to find a time or a place: a festival or conference programme, a course timetable, an itinerary or a venue's programme. Every day stays on the page, so it prints and works with find-in-page.",
+        "avoidWhen": "Dates tell a story, such as a history or a project's phases; use timeline. More than four parallel tracks, or a programme that changes daily, belongs in a real listings page.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Schedule.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Schedule.astro"
+        }
+      ]
+    },
+    {
+      "name": "compare",
+      "type": "registry:item",
+      "title": "Compare",
+      "description": "Compare a few options on the same rows: a real table with grouped rows, a sticky label column, a quietly tinted recommendation and numbered notes, or one card per option with the rows aligned across them.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Compare.astro. Pass a caption that names the comparison, options as { name, note?, href?, recommended? } and groups of rows, each with one value per option in option order: a string, true or false (shown as a dot and Yes or No), or null for a row that doesn't apply (a dash, read as Not applicable). A row's note is the number of an entry in notes. variant=\"table\" scrolls sideways in narrow columns, keyboard included, with the labels kept in view; variant=\"cards\" suits two to four options. On a tinted section, set --compare-bg to its background so the sticky labels match. Pass id when two comparisons on a page share a caption.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "comparison",
+          "table",
+          "decision guide",
+          "review",
+          "routes",
+          "venues",
+          "courses",
+          "editions",
+          "support matrix",
+          "options",
+          "choose"
+        ],
+        "useWhen": "Visitors choose between two to six things on the same measures: routes, crossings, venues, courses, editions, tools, or what a version supports. Decision guides, reviews and reports.",
+        "avoidWhen": "More than about six options; use collection and let each have a page. Rows that most options don't share read better as facts per option. Don't use it for tier pricing with a checkmark grid.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Compare.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Compare.astro"
+        }
+      ]
+    },
+    {
       "name": "footer-minimal",
       "type": "registry:item",
       "title": "Minimal footer",
@@ -651,7 +832,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterMinimal.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "footer",
           "minimal",
@@ -681,7 +862,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -717,7 +898,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterWordmark.astro. Use a short name; tune fit if the face is unusually wide.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "footer",
           "wordmark",
@@ -749,11 +930,11 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.7"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "footer",
           "call to action",
