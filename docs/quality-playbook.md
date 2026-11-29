@@ -34,7 +34,7 @@ npm run shots -- --themes default --css ":root{--radius-sm:0px;--radius-lg:0px}"
 
 ```sh
 site=$(mktemp -d)/site    # outside the repo, so astro check never scans it
-v=v0.1.6                  # the release tag under test
+v=v0.1.7                  # the release tag under test
 npm create astro@latest "$site" -- --template minimal --no-install --no-git --yes && (cd "$site" && npm install)
 (cd "$site" && npx shadcn@4.23.1 add lambda-curry/astro-blocks/{tokens,header-floating,<name>,footer-cta}#$v --yes)
 node scripts/compose.mjs src/data/catalog.json "$site" header-floating <name> footer-cta   # writes /, /square (0px radii), /bare (no tokens)
