@@ -6,6 +6,8 @@
 
 **Status:** all seven polish items and the shared fixes shipped in **v0.1.3**. Decisions 1–3 were taken, 4 is deferred, and 5 keeps the button as it is.
 
+**v0.1.6 (2026-11-29):** one control system for the headers, from an independent critique of every block. **button:** fixed text sizes per size (md `--step-0`, lg 1.0625x) and a new `sm` size (`--step--1`, still a 44px target), so a button no longer changes size with its context. Only the headers render differently today: the other Button-using blocks are byte-identical before and after (65 of 98 renders). **Headers:** every header action uses `sm`, and header-minimal's links share its text size. In themes whose `--radius-sm` is below the 7px inset (Product's 4px), header controls take 7px so they nest in the bar, while buttons elsewhere on the page keep the theme's radius. header-floating and header-transparent share one geometry: each control sits the same 7px inset from its surface, its radius is at least that inset and at most half the 44px control height, and the bar and menu panel take control radius + inset + border. That gives Stock 14/7, Product 14/7, Warm 19/12, Editorial 0/0, and pill themes true stadiums with a 29px menu card instead of a 1008px capsule. Gaps are even and both panels align to their gutters. The floating toggle is a quiet tint, and nav links fill their shape on hover. **New:** `collection` (an index of things to open, as cards or a dated list) and `article` (long-form reading with a sticky contents rail), in a new `content` category.
+
 **v0.1.5 (2026-11-29):** design pass on two workhorse blocks, judged against paired before/after renders at 390 and 1440 in Stock and Editorial. **features-bento:** content before the picture, which now runs off the tile's bottom edge, anchored at its top, instead of being letterboxed. Stat tiles hold their label at the top and the figure at the bottom in tabular numerals. A spanning tile of words holds its title at the top and its text at the bottom, the same grammar. A large tile without a picture uses step-4. Surfaces get a hairline edge. **hero-split:** the media gets a hairline and the meta row more room. The gallery example uses the default 4/5 frame. A tried `min-block-size: min(80svh, 50rem)` was dropped because it pushed the media past the fold below a header.
 
 **v0.1.4 (2026-11-28):** large multi-line titles in the three heroes, footer-cta and features-editorial now read `--leading-tight` (default 1, so heroes immersive and typographic loosen from 0.98), so a type pairing can give its display face the leading it needs. Evidence: `qa/iter-pr8` (18 items, 4 themes, 390/1440, interact and stress, 0 problems) and the new heading-collision check. Button: a passed `type` now wins; before, `type="submit"` rendered after a default `type="button"` and never submitted (found by the Lake weekend form). Three type pairings became `foundation` items.
@@ -57,6 +59,8 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | alternating-rows | walkthrough | | ✓ | 18 |
 | features-bento | features | | ✓ | 16 |
 | features-editorial | features | button | ✓ | 13 |
+| collection | content | button | ✓ | 19 |
+| article | content | | ✓ | 24 |
 | footer-minimal | footer | | ✓ | 7 |
 | footer-columns | footer | button | ✓ | 13 |
 | footer-wordmark | footer | | ✓ | 9 |
@@ -112,6 +116,8 @@ The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roo
 | alternating-rows | keep | Media and text alternate; the stat tile works as media; broken images hold | |
 | features-bento | polish (accessibility), **fixed in v0.1.3** | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile. v0.1.5: recomposed tiles (bottom-anchored media, label-top stats, title-top spanning text tiles, hairlines). |
 | features-editorial | keep | The intro and ruled list read well; long copy holds | v0.1.4: title reads `--leading-tight`. |
+| collection | new, review | `sheet-collection.png`: cards and list in four themes at 390/1440, interact and stress, 0 problems. Also checked: imageless cards, undated rows (meta moves to the rail), no title, unlinked items, keyboard ring around a card | Design review of the contact sheet |
+| article | new, review | `sheet-article.png`: same run, 0 problems. Also checked: no headings (no contents), a 120-character title, no image, code blocks scrolling at 390, `headingLevel={2}`, the narrow disclosure open | Design review; Safari and Firefox for the sticky rail |
 | footer-minimal | keep | One line at 1440, stacked at 390 | |
 | footer-columns | polish, **fixed in v0.1.3** | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
 | footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | |

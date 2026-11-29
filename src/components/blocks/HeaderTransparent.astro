@@ -55,17 +55,19 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
         </nav>
       )
     }
-    {action && <Button class="action" variant="outline" href={action.href}>{action.label}</Button>}
+    {action && <Button class="action" size="sm" variant="outline" href={action.href}>{action.label}</Button>}
   </div>
 </header>
 
 <style>
   .header-transparent {
     overflow-wrap: anywhere;
-    /* Concentric corners: the menu panel's radius is its controls' radius plus its inset and 1px border,
-       and stays square in a square theme whether it writes 0 or 0px. */
-    --_control-radius: var(--radius-sm, 0.375rem);
-    --_panel-inset: 0.5rem;
+    /* One geometry for the menu panel and its controls, shared with header-floating: each control sits
+       the same inset from the panel edge with a radius at least that inset, and the panel's radius is the
+       control radius plus the inset and its 1px border. A square theme stays square, as 0 or 0px. */
+    --_inset: 0.375rem;
+    --_control-radius: min(max(var(--radius-sm, 0.375rem), var(--_inset) + 1px), 1.375rem, var(--radius-sm, 0.375rem) * 100);
+    --_surface-radius: calc(var(--_control-radius) + min(var(--_inset) + 1px, var(--_control-radius) * 100));
     --_ink: #ffffff;
     --color-focus: var(--_ink);
     container-type: inline-size;
@@ -115,7 +117,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     min-block-size: 44px;
     padding-inline: 1rem;
     border: 1px solid color-mix(in oklab, currentColor 45%, transparent);
-    border-radius: var(--radius-sm, 0.375rem);
+    border-radius: var(--_control-radius);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -144,14 +146,15 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   }
   .links:popover-open {
     position: fixed;
-    inset: 5rem 0.75rem auto;
+    /* Aligned to the row's gutter. */
+    inset: 5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) auto;
     display: grid;
     gap: 0.125rem;
     inline-size: auto;
     margin: 0;
-    padding: var(--_panel-inset);
+    padding: var(--_inset);
     border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent);
-    border-radius: calc(var(--_control-radius) + min(var(--_panel-inset) + 1px, var(--_control-radius) * 100));
+    border-radius: var(--_surface-radius);
     background: var(--color-bg, #ffffff);
     color: var(--color-text, #1b1f22);
     box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.35);
@@ -159,14 +162,25 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   }
   .links:popover-open .nav-link {
     padding-inline: 1rem;
+    border-radius: var(--_control-radius);
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     font-weight: 400;
+  }
+  /* In the open panel, hover fills the link's nested shape instead of underlining it. */
+  .links:popover-open .nav-link:hover {
+    background: color-mix(in oklab, currentColor 7%, transparent);
+    text-decoration: none;
   }
   .links::backdrop {
     background: transparent;
   }
   .menu-action {
     display: none;
+  }
+  /* Scoped one level deeper than Button's own rule, so the header's radius wins in any bundle order. */
+  .row > .action,
+  .links .menu-action > :global(*) {
+    border-radius: var(--_control-radius);
   }
   .action {
     white-space: nowrap;
