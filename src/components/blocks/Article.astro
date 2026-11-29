@@ -1,9 +1,16 @@
 ---
 // Astro Blocks — article — MIT — https://github.com/lambda-curry/astro-blocks
+import Breadcrumbs from "../ui/Breadcrumbs.astro";
+import Pager from "../ui/Pager.astro";
+
 interface Heading {
   depth: number;
   slug: string;
   text: string;
+}
+interface Link {
+  label: string;
+  href: string;
 }
 interface Props {
   title: string;
@@ -31,6 +38,18 @@ interface Props {
   caption?: string;
   /** The contents list's name, such as "On this page". */
   contentsLabel?: string;
+  /** The pages above this one, from the top, ending at the parent, such as Home, Journal, Conservation. Shown above the label. */
+  trail?: Link[];
+  /** Names the trail for screen readers. */
+  trailLabel?: string;
+  /** The page before this one in a series, a guide or a course, shown by name after the body. */
+  previous?: Link;
+  /** The page after this one. */
+  next?: Link;
+  /** Names the previous and next navigation for screen readers. */
+  pagerLabel?: string;
+  previousLabel?: string;
+  nextLabel?: string;
   /** 1 when the article is the page; 2 when it sits inside a page that has its own h1. At 2, start the body's headings at h3. */
   headingLevel?: 1 | 2;
 }
@@ -49,6 +68,13 @@ const {
   image,
   caption,
   contentsLabel = "Contents",
+  trail,
+  trailLabel,
+  previous,
+  next,
+  pagerLabel,
+  previousLabel,
+  nextLabel,
   headingLevel = 1,
 } = Astro.props;
 const Title = `h${headingLevel}` as "h1" | "h2";
@@ -68,6 +94,13 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
 
 <article class:list={["article", { "has-contents": hasContents }]}>
   <header class="masthead">
+    {
+      trail?.length ? (
+        <div class="trail">
+          <Breadcrumbs items={trail} label={trailLabel} />
+        </div>
+      ) : null
+    }
     {label && <p class="label">{label}</p>}
     <Title class="title">{title}</Title>
     {dek && <p class="dek">{dek}</p>}
@@ -155,6 +188,13 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
       <slot />
     </div>
   </div>
+  {
+    (previous || next) && (
+      <div class="neighbours">
+        <Pager previous={previous} next={next} label={pagerLabel} previousLabel={previousLabel} nextLabel={nextLabel} />
+      </div>
+    )
+  }
 </article>
 
 <style>
@@ -176,6 +216,10 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
   /* Masthead: a strong title and dek over quiet facts, on the text column's left edge. */
   .masthead {
     max-inline-size: var(--_measure);
+  }
+  /* The trail sits on the title column, a step above the label. */
+  .trail {
+    margin-block-end: clamp(1.25rem, 3cqi, 2rem);
   }
   .label {
     margin: 0 0 1rem;
@@ -264,6 +308,11 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
 
   .main {
     margin-block-start: clamp(2.5rem, 6cqi, 4rem);
+  }
+  /* Previous and next close the body on its measure. */
+  .neighbours {
+    max-inline-size: var(--_measure);
+    margin-block-start: clamp(3rem, 7cqi, 4.5rem);
   }
 
   /* Contents. Narrow: a disclosure above the body. Wide: a sticky rail beside it. */

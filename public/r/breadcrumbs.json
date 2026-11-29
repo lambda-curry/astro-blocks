@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "breadcrumbs",
+  "title": "Breadcrumbs",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "A trail of the pages above this one, ending at the parent: quiet links with drawn chevrons and 44px targets, folding the middle into an ellipsis in narrow containers.",
+  "files": [
+    {
+      "path": "src/components/ui/Breadcrumbs.astro",
+      "content": "---\n// Astro Blocks — breadcrumbs — MIT — https://github.com/lambda-curry/astro-blocks\ninterface Crumb {\n  label: string;\n  href: string;\n}\ninterface Props {\n  /** The pages above this one, from the top. End at the parent page: the page's own title already says where the visitor is. */\n  items: Crumb[];\n  /** This page's name, when the trail should end on it. It renders unlinked, marked as the current page. */\n  current?: string;\n  /** Names the navigation for screen readers. */\n  label?: string;\n}\n\nconst { items, current, label = \"Breadcrumb\" } = Astro.props;\n// Narrow containers keep the first crumb and the parent; the ones between fold into an ellipsis.\nconst folds = items.length > 2;\n---\n\n<nav class:list={[\"breadcrumbs\", { folds, trail: items.length > 0 }]} aria-label={label}>\n  <ol>\n    {\n      items.map((item, index) => (\n        <>\n          {folds && index === items.length - 1 && (\n            <li class=\"fold\" aria-hidden=\"true\">\n              …\n            </li>\n          )}\n          <li class:list={[\"crumb\", { middle: folds && index > 0 && index < items.length - 1, parent: index === items.length - 1 }]}>\n            <a href={item.href}>{item.label}</a>\n          </li>\n        </>\n      ))\n    }\n    {\n      current && (\n        <li class=\"crumb current\">\n          <span aria-current=\"page\">{current}</span>\n        </li>\n      )\n    }\n  </ol>\n</nav>\n\n<style>\n  .breadcrumbs {\n    overflow-wrap: anywhere;\n    container-type: inline-size;\n    color: var(--color-muted, #555c62);\n    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));\n    line-height: 1.4;\n  }\n  /* Each line is a full 44px target tall; the list pulls that extra height back so the trail reads as one quiet line. */\n  ol {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    margin: calc((1lh - 44px) / 2) 0;\n    padding: 0;\n    list-style: none;\n  }\n  li {\n    display: flex;\n    align-items: center;\n    min-inline-size: 0;\n  }\n  /* The last crumb takes the rest of the line and wraps inside it, rather than dropping to a line of its own. */\n  li:last-child {\n    flex: 1 1 8rem;\n  }\n  /* A chevron drawn in the text color, quiet and the same in every font. Generated content is not read aloud. */\n  li + li::before {\n    content: \"\";\n    flex: none;\n    inline-size: 0.4em;\n    block-size: 0.4em;\n    margin-inline: 0.55em 0.7em;\n    border-block-start: 1.5px solid color-mix(in oklab, currentColor 55%, transparent);\n    border-inline-end: 1.5px solid color-mix(in oklab, currentColor 55%, transparent);\n    rotate: 45deg;\n  }\n  li:dir(rtl) + li::before {\n    rotate: -135deg;\n  }\n  a,\n  .current span {\n    display: inline-flex;\n    align-items: center;\n    min-block-size: 44px;\n  }\n  a {\n    color: inherit;\n    text-decoration-line: underline;\n    text-decoration-thickness: 1px;\n    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);\n    text-underline-offset: 0.22em;\n    transition:\n      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),\n      text-decoration-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));\n  }\n  a:hover {\n    color: var(--color-text, #1b1f22);\n    text-decoration-color: currentColor;\n  }\n  a:focus-visible {\n    outline: 3px solid var(--color-focus, #1f4f5f);\n    outline-offset: -3px;\n    border-radius: var(--radius-sm, 0.375rem);\n    /* Room inside the ring, so it doesn't sit on the text. */\n    padding-inline: 0.375rem;\n    margin-inline: -0.375rem;\n  }\n  .current span {\n    color: var(--color-text, #1b1f22);\n  }\n  .fold {\n    display: none;\n    letter-spacing: 0.05em;\n  }\n  /* Narrow: first crumb, an ellipsis, then the parent. The parent is never folded, so the way back stays. */\n  @container (max-width: 30rem) {\n    .folds .middle {\n      display: none;\n    }\n    .folds .fold {\n      display: flex;\n    }\n    /* The page's own title sits just below; a narrow trail needn't repeat it. */\n    .trail .current {\n      display: none;\n    }\n    .parent {\n      flex: 1 1 8rem;\n    }\n  }\n</style>\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/Breadcrumbs.astro"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "breadcrumb",
+      "wayfinding",
+      "navigation",
+      "trail",
+      "hierarchy",
+      "collection record",
+      "docs"
+    ],
+    "useWhen": "A page sits deep in a hierarchy visitors move up through: a collection record, a docs page, a course lesson or a product in a category.",
+    "avoidWhen": "The site is one or two levels deep, or the page is the home page; the header already says where the visitor is. Don't use it as a history of pages visited.",
+    "placement": "inline"
+  },
+  "docs": "Import from src/components/ui/Breadcrumbs.astro. Pass items from the top of the site down to the parent page, as { label, href }. The trail ends at the parent; pass current only when it should name this page too, which renders unlinked with aria-current=\"page\" and hides in narrow containers. Below 30rem the crumbs between the first and the parent fold into an ellipsis. It fills its parent's width, which it measures.",
+  "categories": [
+    "primitive"
+  ],
+  "type": "registry:item"
+}
