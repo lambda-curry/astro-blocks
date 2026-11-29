@@ -5,7 +5,8 @@ import type { HTMLAttributes } from "astro/types";
 type Look = {
   /** solid: filled with the accent. outline: a quiet border in the current text color. quiet: an underlined text link with an arrow. */
   variant?: "solid" | "outline" | "quiet";
-  size?: "md" | "lg";
+  /** sm: compact, for headers and dense rows (still a 44px target). md: the default. lg: hero and closing actions. */
+  size?: "sm" | "md" | "lg";
 };
 type Props = Look &
   (
@@ -50,6 +51,8 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     background: var(--_bg);
     color: var(--_fg);
     font: inherit;
+    /* A fixed size per size, so a button reads the same in a header, a hero and a footer. */
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     font-weight: var(--weight-action, 600);
     line-height: 1.2;
     text-align: center;
@@ -88,11 +91,16 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
   .quiet:hover::after {
     translate: 0.2em 0;
   }
+  .sm {
+    padding: 0.5em 1em;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
   .lg {
     min-block-size: 52px;
     padding: 0.8em 1.45em;
-    font-size: 1.0625em;
+    font-size: calc(var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)) * 1.0625);
   }
+  .quiet.sm,
   .quiet.lg {
     padding-inline: 0;
   }
