@@ -32,7 +32,8 @@ const defaultMusts = ["everyone"];
 const musts = (Astro.props.musts?.length ? Astro.props.musts : defaultMusts).filter((id) => mustList.some((must) => must.id === id));
 const sorts = { cost: "Cost each, lowest first", water: "Closest to the water", town: "Closest to town" } as const;
 const requestedSort = Astro.props.sort ?? "cost";
-const sort: keyof typeof sorts = requestedSort in sorts ? (requestedSort as keyof typeof sorts) : "cost";
+// Own keys only: a URL can carry "__proto__" or "toString", which `in` would accept.
+const sort: keyof typeof sorts = Object.hasOwn(sorts, requestedSort) ? (requestedSort as keyof typeof sorts) : "cost";
 const { photos = {}, creditHref = "/" } = Astro.props;
 
 // The same arithmetic runs in the page script: total = (rate × nights + cleaning) × (1 + tax), rounded.
@@ -233,7 +234,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
       const values = new FormData(form);
       const guests = Math.min(guide.trip.maxGuests, Math.max(guide.trip.minGuests, Math.round(Number(values.get("guests"))) || guide.trip.defaultGuests));
       const nights = Number(values.get("nights")) || guide.trip.defaultNights;
-      return { guests, nights, musts: values.getAll("must").map(String).filter((id) => id in meets), sort: String(values.get("sort") ?? "cost") };
+      return { guests, nights, musts: values.getAll("must").map(String).filter((id) => Object.hasOwn(meets, id)), sort: String(values.get("sort") ?? "cost") };
     };
 
     const render = () => {
@@ -243,16 +244,23 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
         const misses = guide.musts.filter(({ id }) => musts.includes(id) && !meets[id](cabin, guests)).map(({ label }) => label);
         return { cabin, index, total, each: Math.round(total / guests), misses };
       });
-      const key = { cost: (row: (typeof rows)[number]) => row.each, water: (row: (typeof rows)[number]) => row.cabin.water, town: (row: (typeof rows)[number]) => row.cabin.town }[sort] ?? ((row: (typeof rows)[number]) => row.each);
+      const keys: Record<string, (row: (typeof rows)[number]) => number> = { cost: (row) => row.each, water: (row) => row.cabin.water, town: (row) => row.cabin.town };
+      const key = Object.hasOwn(keys, sort) ? keys[sort] : keys.cost;
       const ordered = [...rows].sort((a, b) => Number(a.misses.length > 0) - Number(b.misses.length > 0) || key(a) - key(b) || a.index - b.index);
       const fitting = rows.filter(({ misses }) => !misses.length);
       const cheapest = fitting.length ? fitting.reduce((best, row) => (row.each < best.each ? row : best)).cabin.id : null;
       const listed = shortlist.size ? rows.filter(({ cabin }) => shortlist.has(cabin.id)) : fitting;
 
+      const current = [...cards.querySelectorAll<HTMLElement>("[data-cabin]")].map((card) => card.dataset.cabin).join();
+      if (current !== ordered.map(({ cabin }) => cabin.id).join()) {
+        // Moving a card blurs whatever was focused inside it; put focus back without scrolling.
+        const focused = document.activeElement as HTMLElement | null;
+        for (const { cabin } of ordered) cards.append(cards.querySelector(`[data-cabin="${cabin.id}"]`)!);
+        if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
+      }
       for (const row of ordered) {
         const card = cards.querySelector<HTMLElement>(`[data-cabin="${row.cabin.id}"]`);
         if (!card) continue;
-        cards.append(card);
         card.classList.toggle("excluded", row.misses.length > 0);
         card.querySelector("[data-each]")!.textContent = money.format(row.each);
         card.querySelector("[data-total]")!.textContent = money.format(row.total);
