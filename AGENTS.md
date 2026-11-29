@@ -61,8 +61,8 @@ Release: set `version` in `package.json`, update every `#v…` dependency ref an
   4. Would it survive a legitimate refactor?
 - Add a rule to `scripts/build-registry.mjs` only when breaking it breaks installs or consumers. Taste stays with the [quality playbook](docs/quality-playbook.md).
 - **CI** (`check.yml`) runs `npm run check`, `npm run validate` and `astro build`.
-- **On demand**, with the dev server running, `npm run shots -- … --interact --stress` covers 390/1440 renders, focus, 44px targets, menus, overflow and heading collisions. Run it before changing a block's defaults or tokens.
-- After a gallery sync, Site Boulder's hosted `check_site` runs `astro check` with Cloudflare's Workers types, which shadow the DOM's `Element.append`. Move nodes with `appendChild` in client scripts.
+- **On demand**, run `npm run shots` (see Commands) before changing a block's defaults or tokens.
+- Every site that installs a block faces Site Boulder's hosted `check_site`, which runs `astro check` with Cloudflare's Workers types. Their `Element.append` shadows the DOM's, so move nodes with `appendChild` in client scripts.
 - Retire a check only after its replacement fails on the same defect, and say which check now owns it.
 - TypeScript stays on 6.x: `astro check` (`@astrojs/check` 0.9.x) needs TypeScript's JavaScript API and doesn't support TypeScript 7. Revisit when it does.
 
