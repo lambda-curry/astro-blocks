@@ -44,8 +44,10 @@ const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
     inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
     margin-inline: auto;
   }
+  /* Matches the draft's global.css, so a pasted URL wraps here exactly as it does there. */
   .workbench .site-main {
     flex-grow: 1;
+    overflow-wrap: anywhere;
   }
   .workbench .skip-link {
     position: absolute;

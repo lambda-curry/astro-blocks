@@ -4,6 +4,9 @@ import "../styles/tokens.css";
 import "../styles/gallery-base.css";
 import "../styles/gallery-themes.css";
 import galleryThemes from "../data/gallery-themes.json";
+import editorial from "../styles/pairings/editorial.css?url";
+import product from "../styles/pairings/product.css?url";
+import warm from "../styles/pairings/warm.css?url";
 
 interface Props {
   title: string;
@@ -12,6 +15,9 @@ interface Props {
 
 const { title, theme } = Astro.props;
 const known = galleryThemes.some(({ id }) => id === theme && id !== "default");
+// Each pairing is one large file of embedded fonts, so a canvas links only the one its theme uses.
+const pairings: Record<string, string> = { editorial, product, warm };
+const pairing = galleryThemes.find(({ id }) => id === theme)?.pairing;
 ---
 
 <!doctype html>
@@ -23,6 +29,8 @@ const known = galleryThemes.some(({ id }) => id === theme && id !== "default");
     <title>{title} · Astro Blocks canvas</title>
   </head>
   <body class="canvas">
+    {/* After the bundled styles, so its tokens win over tokens.css. It still blocks rendering of what follows. */}
+    {pairing && <link rel="stylesheet" href={pairings[pairing]} data-pairing={pairing} />}
     <slot />
   </body>
 </html>

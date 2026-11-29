@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme. Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "theme",
           "tokens",
@@ -32,6 +32,96 @@
       ]
     },
     {
+      "name": "pairing-editorial",
+      "type": "registry:item",
+      "title": "Type pairing: Editorial",
+      "description": "Instrument Serif headings over Instrument Sans text, self-hosted with their OFL licenses. About 103 KB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/editorial.css\"; The file embeds its own Latin fonts and sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "fonts",
+          "serif",
+          "editorial",
+          "pairing"
+        ],
+        "useWhen": "The site earns trust through writing and scale contrast: publications, studios, practices, hospitality, cultural work. Headings can be large and few.",
+        "avoidWhen": "Dense product UI, long button labels or many small headings; a brand that already has fonts; text that needs non-Latin scripts."
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/editorial.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/editorial.css"
+        }
+      ]
+    },
+    {
+      "name": "pairing-product",
+      "type": "registry:item",
+      "title": "Type pairing: Product",
+      "description": "Funnel Display headings over Funnel Sans text, one superfamily at two volumes, self-hosted with their OFL licenses. About 53 KB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/product.css\"; The file embeds its own Latin fonts and sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "fonts",
+          "sans",
+          "software",
+          "pairing"
+        ],
+        "useWhen": "Software, tools, services and fintech that want precise, confident type without a serif.",
+        "avoidWhen": "Warm, handmade or literary brands, where it reads cold; a brand that already has fonts; non-Latin text."
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/product.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/product.css"
+        }
+      ]
+    },
+    {
+      "name": "pairing-warm",
+      "type": "registry:item",
+      "title": "Type pairing: Warm",
+      "description": "Bricolage Grotesque in two optical sizes, a tight display cut and an open text cut, self-hosted with its OFL license. About 106 KB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/warm.css\"; The file embeds its own Latin fonts and sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "fonts",
+          "grotesque",
+          "friendly",
+          "pairing"
+        ],
+        "useWhen": "Community, food, education, wellness and local businesses that want a characterful, approachable voice.",
+        "avoidWhen": "Luxury, legal or finance sites that need restraint; a brand that already has fonts; non-Latin text; a source budget too tight for a 106 KB file."
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/warm.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/warm.css"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:item",
       "title": "Button",
@@ -42,7 +132,7 @@
       ],
       "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "action",
           "cta",
@@ -70,7 +160,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -106,7 +196,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -142,7 +232,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
@@ -179,7 +269,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro.",
       "meta": {
@@ -214,11 +304,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "opening",
           "image",
@@ -248,11 +338,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "opening",
           "full bleed",
@@ -285,11 +375,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "opening",
           "type led",
@@ -448,11 +538,11 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "features",
           "services",
@@ -515,7 +605,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -583,11 +673,11 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.3"
+        "lambda-curry/astro-blocks/button#v0.1.4"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "footer",
           "call to action",

@@ -40,6 +40,7 @@ async function manifest() {
     "src/data/catalog.json",
     "src/data/gallery-themes.json",
     "src/styles/theme.css",
+    "src/styles/gallery-fonts.css",
     "src/styles/gallery-base.css",
     "src/styles/gallery-themes.css",
     "src/layouts/Canvas.astro",
@@ -205,16 +206,20 @@ const maxBatchBytes = 120 * 1024;
 // Upgrading to a new release replaces only the files that are untouched copies of an earlier release
 // (identical to that file at some v* tag). A customized file stops the sync instead of being overwritten.
 async function upgrade(siteId, batch, version, conflicts = []) {
-  const tags = execFileSync("git", ["tag", "--list", "v*"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+  // A draft file that equals any version this repository ever committed (a release, or a branch the
+  // gallery once synced) is untouched, so it can be replaced. Anything else was customized on the draft.
   const released = (path) =>
     new Set(
-      tags.flatMap((tag) => {
-        try {
-          return [execFileSync("git", ["show", `${tag}:${path}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })];
-        } catch {
-          return [];
-        }
-      }),
+      execFileSync("git", ["log", "--all", "--format=%H", "--", path], { cwd: root, encoding: "utf8" })
+        .split("\n")
+        .filter(Boolean)
+        .flatMap((commit) => {
+          try {
+            return [execFileSync("git", ["show", `${commit}:${path}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 24 })];
+          } catch {
+            return [];
+          }
+        }),
     );
   const contents = new Map();
   for (let start = 0; start < conflicts.length; start += 6) {
@@ -251,17 +256,26 @@ async function sync() {
     console.log(`${created.replayed ? "Found" : "Created"} draft ${created.site.name} (${siteId}).`);
   }
 
-  // Install every block except the token file: the draft keeps its own tokens.
-  const items = catalog.items.filter(({ name, usage }) => usage && name !== "tokens").map(({ name }) => name);
+  // Install every block and the type pairings the canvases load; the draft keeps its own tokens.
+  // registry_add takes at most four items and 128 KiB of writes per call, so a pairing goes alone.
+  const installs = catalog.items.filter(({ name, usage }) => (usage && name !== "tokens") || name.startsWith("pairing-"));
+  const batches = [];
+  for (const { name, files } of installs) {
+    const bytes = files.reduce((sum, file) => sum + file.bytes, 0);
+    const last = batches.at(-1);
+    if (last && last.items.length < 4 && last.bytes + bytes <= 100 * 1024) {
+      last.items.push(name);
+      last.bytes += bytes;
+    } else batches.push({ items: [name], bytes });
+  }
   if (!dryRun)
     await phase("registry", async () => {
-      for (let start = 0; start < items.length; start += 4) {
-        const batch = items.slice(start, start + 4);
+      for (const { items: batch } of batches) {
         let added = await tool("registry_add", { siteId, items: batch, version: catalog.version });
         if (added.isError && added.error === "registry_conflict") added = await upgrade(siteId, batch, catalog.version, added.conflicts);
-        if (added.isError) throw new Error(`registry_add ${items.slice(start, start + 4).join(", ")}: ${added.error} ${added.message ?? ""} ${JSON.stringify(added.conflicts ?? added.available ?? "")}`);
+        if (added.isError) throw new Error(`registry_add ${batch.join(", ")}: ${added.error} ${added.message ?? ""} ${JSON.stringify(added.conflicts ?? added.available ?? "")}`);
         const written = added.files.filter(({ status }) => status !== "identical");
-        console.log(`registry_add ${items.slice(start, start + 4).join(", ")}: ${added.status}${written.length ? ` (${written.map(({ path, status }) => `${status} ${path}`).join(", ")})` : ""}`);
+        console.log(`registry_add ${batch.join(", ")}: ${added.status}${written.length ? ` (${written.map(({ path, status }) => `${status} ${path}`).join(", ")})` : ""}`);
       }
     });
 

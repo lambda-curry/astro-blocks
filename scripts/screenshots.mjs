@@ -3,7 +3,7 @@
 //          [--sheet] [--interact] [--stress] [--contrast] [--viewport] [names...]
 //   --sheet     one contact sheet per item (themes × 390/1440) to look at
 //   --interact  at 390px: open and close popover menus; at both widths: keyboard focus is visible, targets are 44px
-//   --stress    long real-world copy, a pasted URL and images that fail to load, then overflow is re-checked and captured
+//   --stress    long real-world copy, a pasted URL and images that fail to load, then overflow and touching heading lines are checked and captured
 //   --contrast  WCAG contrast of the token pairs blocks use, per theme
 //   --css       extra CSS injected before capture, e.g. a site's tokens: --css ":root{--radius-sm:0px;--radius-lg:0px}"
 //   --paths     check pages of any site instead of gallery canvases, e.g. an installed project: --base http://localhost:4400 --paths /,/square,/bare
@@ -32,7 +32,7 @@ const css = option("--css", "");
 const paths = option("--paths", "");
 const names = args.filter((arg) => !arg.startsWith("--"));
 const registry = JSON.parse(await readFile(new URL("../registry.json", import.meta.url), "utf8"));
-const targets = paths ? paths.split(",") : names.length ? names : registry.items.filter(({ name }) => name !== "tokens").map(({ name }) => name);
+const targets = paths ? paths.split(",") : names.length ? names : registry.items.filter(({ categories }) => !categories?.includes("foundation")).map(({ name }) => name);
 const slug = (name) => name.replace(/^\//, "").replace(/[^\w-]+/g, "-") || "index";
 const widths = [
   { width: 390, height: 844 },
@@ -65,6 +65,44 @@ const stress = () => {
   for (const image of document.querySelectorAll("img")) image.src = "/missing-image.png";
 };
 
+// Stacked lines of a heading must not touch: a descender on one line against an ascender on the next.
+// A canvas measures each glyph's ink in the element's own font, size-adjust included, so this holds for
+// any font a theme or pairing sets; the on-screen positions come from the laid-out text.
+const touchingLines = async () => {
+  await document.fonts.ready;
+  const pen = document.createElement("canvas").getContext("2d");
+  const found = [];
+  for (const heading of document.querySelectorAll("h1, h2, h3")) {
+    const glyphs = [];
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const style = getComputedStyle(node.parentElement);
+      pen.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      for (let index = 0; index < node.textContent.length; index += 1) {
+        const character = node.textContent[index];
+        if (!character.trim()) continue;
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        const box = range.getBoundingClientRect();
+        const ink = pen.measureText(character);
+        if (box.width) glyphs.push({ character, left: box.left, right: box.right, top: Math.round(box.top), up: ink.actualBoundingBoxAscent, down: ink.actualBoundingBoxDescent });
+      }
+    }
+    const tops = [...new Set(glyphs.map(({ top }) => top))].sort((a, b) => a - b);
+    let worst = { overlap: 0.5 };
+    for (let line = 0; line < tops.length - 1; line += 1)
+      for (const above of glyphs.filter(({ top }) => top === tops[line]))
+        for (const below of glyphs.filter(({ top }) => top === tops[line + 1])) {
+          if (below.right <= above.left || below.left >= above.right) continue;
+          const overlap = above.down + below.up - (tops[line + 1] - tops[line]);
+          if (overlap > worst.overlap) worst = { overlap, pair: `${above.character}/${below.character}` };
+        }
+    if (worst.pair) found.push(`"${heading.textContent.trim().slice(0, 32)}" ${worst.pair} by ${worst.overlap.toFixed(1)}px`);
+  }
+  return found;
+};
+
 for (const viewport of widths) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   for (const name of targets) {
@@ -74,6 +112,7 @@ for (const viewport of widths) {
       if (!response?.ok()) problems.push(`${label}: HTTP ${response?.status()}`);
       const overflow = await overflowOf(page);
       if (overflow > 0) problems.push(`${label}: ${overflow}px horizontal overflow`);
+      for (const touch of await page.evaluate(touchingLines)) problems.push(`${label}: heading lines touch: ${touch}`);
       const path = `${out}/${slug(name)}-${theme}-${viewport.width}.png`;
       await page.screenshot({ path, fullPage });
       shots.set(`${name}|${theme}|${viewport.width}`, path);
@@ -121,6 +160,7 @@ for (const viewport of widths) {
         await page.evaluate(stress);
         const stressed = await overflowOf(page);
         if (stressed > 0) problems.push(`${label}: ${stressed}px horizontal overflow with long copy`);
+        for (const touch of await page.evaluate(touchingLines)) problems.push(`${label}: heading lines touch: ${touch}`);
         const stressPath = `${out}/${slug(name)}-${theme}-${viewport.width}-stress.png`;
         await page.screenshot({ path: stressPath, fullPage });
         shots.set(`${name}|${theme}|${viewport.width}-stress`, stressPath);

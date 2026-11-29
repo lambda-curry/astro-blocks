@@ -7,6 +7,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - **The registry is optional.** Design for the site first: its audience, material and thesis. Reach for a block only when it is the fastest route to the structure you already want.
 - After adding a block, the copy belongs to the site. Change its markup, styles and behavior freely. Compose blocks, cut parts you don't need, or write an original component when that fits better. Never measure success by how many blocks a site uses.
 - Blocks read the site's semantic tokens (`--color-*`, `--font-*`, `--step-*`, `--space-*`, `--radius-*`). Restyle through the site's theme before editing a block's CSS. Keep the site's own tokens, CMS hooks, content and footer credit.
+- A site with no type direction can install one of three free pairings (`pairing-editorial`, `pairing-product`, `pairing-warm`; see [`docs/type-pairings.md`](docs/type-pairings.md)): one self-hosted CSS file each, setting only type tokens. Install through the registry, never by retyping the file. Installs stay on `system-ui` unless a site opts in.
 - Each catalog item states `useWhen` and `avoidWhen`. Respect `avoidWhen`; it encodes the taste judgment behind the item.
 
 ## Layout

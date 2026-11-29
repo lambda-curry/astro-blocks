@@ -1,0 +1,161 @@
+---
+// A search box that filters the page it sits on. It starts hidden and appears only when JavaScript
+// can filter, so a reader without it never meets a control that does nothing. The page listens for
+// "input" on the field; clearing fires one too.
+interface Props {
+  id: string;
+  label: string;
+  placeholder?: string;
+}
+
+const { id, label, placeholder } = Astro.props;
+---
+
+<div class="search-field" role="search" hidden data-search-field>
+  <label class="visually-hidden" for={id}>{label}</label>
+  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+    <path d="m13 13 4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+  </svg>
+  <input
+    id={id}
+    type="search"
+    placeholder={placeholder}
+    autocomplete="off"
+    spellcheck="false"
+    enterkeyhint="search"
+    data-search-input
+  />
+  <button type="button" class="clear" hidden data-search-clear>
+    <span class="visually-hidden">Clear search</span>
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path d="m6 6 8 8M14 6l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  for (const field of document.querySelectorAll<HTMLElement>("[data-search-field]")) {
+    const input = field.querySelector<HTMLInputElement>("[data-search-input]");
+    const clear = field.querySelector<HTMLButtonElement>("[data-search-clear]");
+    if (!input || !clear) continue;
+    const reset = () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    };
+    input.addEventListener("input", () => (clear.hidden = input.value === ""));
+    // Escape clears a non-empty field and stays put; on an empty field it does nothing special.
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && input.value) {
+        event.preventDefault();
+        reset();
+      }
+    });
+    clear.addEventListener("click", reset);
+    field.hidden = false;
+  }
+</script>
+
+<style>
+  .search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    color: var(--color-muted);
+  }
+  .search-field[hidden] {
+    display: none;
+  }
+  .icon {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    pointer-events: none;
+  }
+  input {
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin: 0;
+    padding-block: 0.5rem;
+    padding-inline: 2.75rem;
+    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-bg) 70%, var(--color-surface));
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--step--1);
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    appearance: none;
+    transition:
+      border-color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease);
+  }
+  input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  input::-webkit-search-cancel-button,
+  input::-webkit-search-decoration {
+    appearance: none;
+  }
+  input:hover {
+    border-color: color-mix(in oklab, var(--color-text) 45%, transparent);
+  }
+  input:focus {
+    border-color: var(--color-text);
+    background: var(--color-bg);
+  }
+  input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .search-field:focus-within {
+    color: var(--color-text);
+  }
+  .clear {
+    position: absolute;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+  .clear[hidden] {
+    display: none;
+  }
+  .clear svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    transition: background-color var(--duration) var(--ease);
+  }
+  .clear:hover {
+    color: var(--color-text);
+  }
+  .clear:hover svg {
+    background: color-mix(in oklab, var(--color-text) 10%, transparent);
+  }
+  .clear:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

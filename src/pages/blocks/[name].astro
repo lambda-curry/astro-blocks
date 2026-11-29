@@ -32,9 +32,11 @@ const index = blocks.findIndex(({ name }) => name === Astro.params.name);
 if (index === -1) return new Response("Not found", { status: 404 });
 const item = blocks[index];
 const requested = Astro.url.searchParams.get("theme");
-const theme = themes.some(({ id }) => id === requested) ? requested! : "default";
-const query = theme === "default" ? "" : `?theme=${theme}`;
-const canvas = `/canvas/${item.name}${query}`;
+// The gallery opens on its lead theme; a canvas without a theme is exactly what installs (Stock).
+const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
+const theme = themes.some(({ id }) => id === requested) ? requested! : lead;
+const query = theme === lead ? "" : `?theme=${theme}`;
+const canvas = `/canvas/${item.name}${theme === "default" ? "" : `?theme=${theme}`}`;
 const heights: Record<string, number> = { "page-start": 820, section: 760, "page-end": 620, inline: 420 };
 const height = heights[item.placement ?? "section"] ?? 760;
 const categoryLabels: Record<string, string> = { header: "Headers", hero: "Heroes", walkthrough: "Walkthroughs", features: "Features", footer: "Footers", primitive: "Primitives" };
@@ -69,7 +71,7 @@ const next = blocks[(index + 1) % blocks.length];
       <div class="bar">
         <h2 id="preview-title">Live preview</h2>
         <ThemePicker current={theme} />
-        <a class="open" href={canvas} target="_blank" rel="noopener" data-theme-link>Open full page <span aria-hidden="true">↗</span></a>
+        <a class="open" href={canvas} target="_blank" rel="noopener" data-theme-canvas>Open full page <span aria-hidden="true">↗</span></a>
       </div>
       <div class="frames">
         <figure>

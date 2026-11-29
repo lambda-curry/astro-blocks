@@ -7,15 +7,17 @@ interface Props {
 }
 
 const { current } = Astro.props;
+// The gallery opens on its lead theme without a query; Stock then needs an explicit ?theme=default.
+const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
 ---
 
-<nav class="theme-picker" aria-label="Preview theme" data-theme-picker>
+<nav class="theme-picker" aria-label="Preview theme" data-theme-picker data-lead={lead}>
   <span class="label" aria-hidden="true">Theme</span>
   <ul>
     {
       themes.map((theme) => (
         <li>
-          <a href={theme.id === "default" ? "?" : `?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={theme.note}>
+          <a href={theme.id === lead ? "?" : `?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={theme.note}>
             <span class:list={["swatch", `swatch-${theme.id}`]} aria-hidden="true" />
             {theme.label}
           </a>
@@ -32,10 +34,17 @@ const { current } = Astro.props;
       if (!link) return;
       event.preventDefault();
       const theme = link.dataset.theme ?? "default";
-      const apply = (url: URL) => (theme === "default" ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
+      // Canvases are Stock without a query; gallery pages are on the lead theme without one.
+      const toCanvas = (url: URL) => (theme === "default" ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
+      const apply = (url: URL) => (theme === picker.dataset.lead ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-theme-canvas]")) {
+        const url = new URL(link.href, location.href);
+        toCanvas(url);
+        link.href = url.pathname + url.search;
+      }
       for (const frame of document.querySelectorAll<HTMLIFrameElement>("iframe[data-frame]")) {
         const url = new URL(frame.src, location.href);
-        apply(url);
+        toCanvas(url);
         frame.src = url.pathname + url.search;
       }
       for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-theme-link]")) {
