@@ -82,17 +82,9 @@ const size = (75 * fit) / Math.max(ems, 2);
   .tone-inverse {
     --_muted: color-mix(in oklab, currentColor 70%, transparent);
     --color-focus: currentColor;
-    background: var(--color-text, #1b1f22);
-    color: var(--color-bg, #ffffff);
-  }
-  /* In a dark theme (color-scheme: dark) the page is already dark, so flipping it would end on a light slab.
-     The footer lifts to the surface instead, under a hairline. */
-  @supports (color: light-dark(#000, #fff)) {
-    .tone-inverse {
-      border-block-start: 1px solid light-dark(transparent, color-mix(in oklab, var(--color-text, #1b1f22) 14%, transparent));
-      background: light-dark(var(--color-text, #1b1f22), var(--color-surface, #f3f4f1));
-      color: light-dark(var(--color-bg, #ffffff), var(--color-text, #1b1f22));
-    }
+    /* A dark theme sets these to a raised band, so the page never ends on a light slab. */
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
   }
   .tone-plain {
     border-block-start: 1px solid color-mix(in oklab, currentColor 14%, transparent);

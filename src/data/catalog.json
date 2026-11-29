@@ -20,8 +20,8 @@
       "files": [
         {
           "target": "src/styles/tokens.css",
-          "bytes": 1787,
-          "sha256": "f31160bc8ec6436421c0c2a7645ecbd4590da7a3b7d83403aef007b3bd5205e1"
+          "bytes": 2392,
+          "sha256": "dca767c3d0d9e2aba3d315576d9d29cb8c3ff6a8002044919e2342b7d86e4432"
         }
       ],
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.6"
@@ -599,8 +599,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroImmersive.astro",
-          "bytes": 7634,
-          "sha256": "66829d5da30a8258178ae47ae2b4384c3ff2d15d90ff43aae9bcfdde5100d6d4"
+          "bytes": 8042,
+          "sha256": "c29e9ca3c20dd897f8fbd035f718420109b02d4c537b64b609b9d84125008d87"
         }
       ],
       "import": "../components/blocks/HeroImmersive.astro",
@@ -638,7 +638,7 @@
           "name": "narrowPosition",
           "type": "string",
           "required": false,
-          "description": "object-position in narrow containers, where the image becomes a band above the copy. Defaults to `position`."
+          "description": "object-position in narrow containers, where the image becomes a band above the copy and its sides crop hard.\nSet it whenever the subject is off-centre, such as \"20% 40%\", or the band may lose it. Defaults to `position`."
         },
         {
           "name": "height",
@@ -846,8 +846,8 @@
       "files": [
         {
           "target": "src/components/blocks/Timeline.astro",
-          "bytes": 5980,
-          "sha256": "9ccbf5997dba98facbce89f52d65cba6ab10e7dd769970c94a48dc1aa4368b15"
+          "bytes": 5999,
+          "sha256": "2da3f52b060566be090c8d9eb27940d49b284f96388150d48b57fde5c60486bd"
         }
       ],
       "import": "../components/blocks/Timeline.astro",
@@ -1044,8 +1044,8 @@
       "files": [
         {
           "target": "src/components/blocks/FeaturesEditorial.astro",
-          "bytes": 5308,
-          "sha256": "931befe134db00e1d875efa11ef4176fce59ca109e0da930e9c842de3696069e"
+          "bytes": 5327,
+          "sha256": "a47201d6481f0e98537aeb0cd85985837b173aadfe6617bfbab92f5add339f48"
         }
       ],
       "import": "../components/blocks/FeaturesEditorial.astro",
@@ -1196,8 +1196,8 @@
       "files": [
         {
           "target": "src/components/blocks/Article.astro",
-          "bytes": 18158,
-          "sha256": "a462577080046e86ee03e6b952fcc9fc3d3c5f6b5e5a69bcb335a5bdd339ac80"
+          "bytes": 18177,
+          "sha256": "1e2e8bdbbd3b0bf657c578503bf7add9acccaabbfe8e6d93c8c1917cc94fa6fe"
         }
       ],
       "import": "../components/blocks/Article.astro",
@@ -1317,15 +1317,15 @@
         "data",
         "key figures"
       ],
-      "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning.",
+      "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning. With summaryCount, the first facts lead and the disclosure still holds the whole record in its groups, those facts included.",
       "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/Facts.astro",
-          "bytes": 12018,
-          "sha256": "a211a4141831fbf8bcd91a16ed67c905fbc77912139548eac9d9ddb6aac536f4"
+          "bytes": 12191,
+          "sha256": "4988ce8f1092702e5312b4ab238a85aed8369313b2363b71d27afe0d608aaf42"
         }
       ],
       "import": "../components/blocks/Facts.astro",
@@ -1363,7 +1363,14 @@
           "name": "summaryCount",
           "type": "number",
           "required": false,
-          "description": "Show only the first facts, then the whole record under \"All details\". In a ledger they show as key figures."
+          "description": "Show only the first facts, then the whole record, those facts included, under `moreLabel`. In a ledger they show as key figures."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"All details\"",
+          "description": "The disclosure that opens the whole record after a summary."
         }
       ],
       "types": {
@@ -1401,12 +1408,18 @@
       "files": [
         {
           "target": "src/components/blocks/Schedule.astro",
-          "bytes": 18201,
-          "sha256": "9ce6039f69786d63df178464a69933a164a34528723a1cd3ba8f5caa247fc46b"
+          "bytes": 20652,
+          "sha256": "daa008c88a86bcdcb854adbeec9eab608eafd1f9a2856babb324b69994358485"
         }
       ],
       "import": "../components/blocks/Schedule.astro",
       "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The section's id, and the prefix of its day ids. Defaults to the title's slug; set it when two schedules share a page."
+        },
         {
           "name": "title",
           "type": "string",
@@ -1447,6 +1460,34 @@
           "type": "2 | 3",
           "required": false,
           "default": "2"
+        },
+        {
+          "name": "timezoneLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"All times are {timezone}.\"",
+          "description": "The sentence that states the timezone; `{timezone}` is replaced by it."
+        },
+        {
+          "name": "untilLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Until {time}\"",
+          "description": "Before the end time of a session that ends earlier than its slot; `{time}` is replaced by it."
+        },
+        {
+          "name": "toLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"to\"",
+          "description": "Read between a slot's start and end times, in place of the dash."
+        },
+        {
+          "name": "daysLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Days\"",
+          "description": "Names the bar of day links, after the title when there is one."
         }
       ],
       "types": {
@@ -1635,8 +1676,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterWordmark.astro",
-          "bytes": 6306,
-          "sha256": "9e3cb71e530cc2c8fd22777ecc823a85c7a73dd4261d2e295a583170b2a9db28"
+          "bytes": 5866,
+          "sha256": "c065a860644b1ed98f6fd35c5dccb1991ffc850389f9eb064b3a895616bd16d8"
         }
       ],
       "import": "../components/blocks/FooterWordmark.astro",
@@ -1715,8 +1756,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterCta.astro",
-          "bytes": 5339,
-          "sha256": "1a20f750cfa3568547aee3bc1cbd625550a521b2cdb464e1942ef660d4c7cb29"
+          "bytes": 4599,
+          "sha256": "b3e8f86f71aa49bac01ddec77b57f22f2080005af043c2ce6f4404b744bc3a42"
         }
       ],
       "import": "../components/blocks/FooterCta.astro",

@@ -15,7 +15,7 @@ interface Session {
   text?: string;
   /** A short label, such as "Workshop" or "Booking needed". */
   tag?: string;
-  /** One of the schedule's tracks. Leave it out for a session every track shares, such as a keynote. */
+  /** One of the schedule's tracks, matched after trimming spaces. Leave it out for a session every track shares, such as a keynote. */
   track?: string;
   /** A break is a quiet row: doors, coffee, lunch, changeover. */
   kind?: "session" | "break";
@@ -28,6 +28,8 @@ interface Day {
   sessions: Session[];
 }
 interface Props {
+  /** The section's id, and the prefix of its day ids. Defaults to the title's slug; set it when two schedules share a page. */
+  id?: string;
   title?: string;
   intro?: string;
   /** Every day stays on the page; more than one adds a bar of day links. */
@@ -39,20 +41,45 @@ interface Props {
   /** agenda: one column of times. tracks: parallel sessions in track columns on wide screens. */
   variant?: "agenda" | "tracks";
   headingLevel?: 2 | 3;
+  /** The sentence that states the timezone; `{timezone}` is replaced by it. */
+  timezoneLabel?: string;
+  /** Before the end time of a session that ends earlier than its slot; `{time}` is replaced by it. */
+  untilLabel?: string;
+  /** Read between a slot's start and end times, in place of the dash. */
+  toLabel?: string;
+  /** Names the bar of day links, after the title when there is one. */
+  daysLabel?: string;
 }
 
-const { title, intro, days, tracks, timezone, variant = "agenda", headingLevel = 2 } = Astro.props;
+const {
+  id,
+  title,
+  intro,
+  days,
+  tracks,
+  timezone,
+  variant = "agenda",
+  headingLevel = 2,
+  timezoneLabel = "All times are {timezone}.",
+  untilLabel = "Until {time}",
+  toLabel = "to",
+  daysLabel = "Days",
+} = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const DayHeading = `h${headingLevel + 1}` as "h3" | "h4";
 const SessionHeading = `h${headingLevel + 2}` as "h4" | "h5";
 
+// Letters and digits in any script, so "Понедельник" and "Вторник" get ids of their own.
 const slug = (text: string) =>
   text
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-const prefix = title ? slug(title) || "schedule" : "schedule";
-const trackList = tracks ?? [...new Set(days.flatMap(({ sessions }) => sessions.flatMap(({ track }) => (track ? [track] : []))))];
+const prefix = (id && slug(id)) || (title && slug(title)) || "schedule";
+const trackName = (track?: string) => track?.trim() || undefined;
+const trackList = [
+  ...new Set((tracks ?? days.flatMap(({ sessions }) => sessions.map(({ track }) => track))).flatMap((track) => trackName(track) ?? [])),
+];
 const columns = variant === "tracks" && trackList.length > 1;
 const minutes = (time: string) => {
   const match = time.trim().match(/^(\d{1,2})[:.h](\d{2})\s*([ap])?\.?m?\.?/i);
@@ -66,14 +93,14 @@ const machine = (time: string, date?: string) => {
 };
 
 // Sessions that start together share a slot; slots run in time order and sessions in track order.
-const schedule = days.map((day) => {
+const planned = days.map((day) => {
   const slots = new Map<string, Session[]>();
   for (const session of day.sessions) slots.set(session.time, [...(slots.get(session.time) ?? []), session]);
   const ordered = [...slots.entries()]
     .map(([time, sessions], index) => ({ time, index, sessions }))
     .sort((a, b) => (minutes(a.time) ?? a.index) - (minutes(b.time) ?? b.index) || a.index - b.index)
     .map(({ time, sessions }) => {
-      const track = (session: Session) => (session.track ? trackList.indexOf(session.track) + 1 : 0);
+      const track = (session: Session) => trackList.indexOf(trackName(session.track) ?? "") + 1;
       const sorted = [...sessions].sort((a, b) => track(a) - track(b));
       const ends = new Set(sorted.map(({ end }) => end ?? ""));
       const end = ends.size === 1 ? sorted[0].end : undefined;
@@ -83,15 +110,26 @@ const schedule = days.map((day) => {
         datetime: sorted.find(({ datetime }) => datetime)?.datetime ?? machine(time, day.date),
         endDatetime: end ? machine(end, day.date) : undefined,
         quiet: sorted.every(({ kind }) => kind === "break"),
-        sessions: sorted.map((session) => ({ ...session, column: track(session), until: end ? undefined : session.end })),
+        sessions: sorted.map((session) => ({ ...session, track: trackName(session.track), column: track(session), until: end ? undefined : session.end })),
       };
     });
-  return { ...day, id: `${prefix}-${slug(day.date ?? day.label) || "day"}`, slots: ordered };
+  return { ...day, slots: ordered };
 });
+// A day keeps its readable id; only a repeated or empty one gets its position appended.
+const taken = new Set<string>();
+const schedule = planned.map((day, index) => {
+  const key = slug(day.date ?? day.label);
+  const base = `${prefix}-${key || "day"}`;
+  const dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
+  taken.add(dayId);
+  return { ...day, id: dayId };
+});
+const fill = (template: string, key: string, value: string) => template.split(`{${key}}`).join(value);
 ---
 
 <section
-  class:list={["schedule", `variant-${variant}`, { columns }]}
+  id={id}
+  class:list={["schedule", `variant-${variant}`, { columns, "has-day-nav": schedule.length > 1 }]}
   style={columns ? `--_tracks: ${trackList.length}` : undefined}
 >
   {
@@ -99,13 +137,13 @@ const schedule = days.map((day) => {
       <div class="head">
         {title && <Heading class="title">{title}</Heading>}
         {intro && <p class="intro">{intro}</p>}
-        {timezone && <p class="zone">All times are {timezone}.</p>}
+        {timezone && <p class="zone">{fill(timezoneLabel, "timezone", timezone)}</p>}
       </div>
     )
   }
   {
     schedule.length > 1 && (
-      <nav class="day-nav" aria-label={title ? `${title}: days` : "Days"}>
+      <nav class="day-nav" aria-label={title ? `${title}: ${daysLabel}` : daysLabel}>
         <ul>
           {schedule.map((day) => (
             <li>
@@ -140,9 +178,10 @@ const schedule = days.map((day) => {
                     {slot.datetime ? <time datetime={slot.datetime}>{slot.time}</time> : <span>{slot.time}</span>}
                     {slot.end && (
                       <span class="slot-end">
-                        <span class="dash" aria-label="to">
+                        <span class="dash" aria-hidden="true">
                           –
                         </span>
+                        <span class="visually-hidden">{` ${toLabel} `}</span>
                         {slot.endDatetime ? <time datetime={slot.endDatetime}>{slot.end}</time> : slot.end}
                       </span>
                     )}
@@ -169,7 +208,7 @@ const schedule = days.map((day) => {
                           )}
                           {(session.until || session.people || session.place) && (
                             <p class="meta">
-                              {session.until && <span class="until">Until {session.until}</span>}
+                              {session.until && <span class="until">{fill(untilLabel, "time", session.until)}</span>}
                               {session.people && <span class="people">{session.people}</span>}
                               {session.place && <span class="place">{session.place}</span>}
                             </p>
@@ -197,6 +236,10 @@ const schedule = days.map((day) => {
        square theme stays square whether it writes 0 or 0px. */
     --_control-radius: var(--radius-sm, 0.375rem);
     --_bar-inset: 0.3125rem;
+    /* Room for a sticky site header above the day bar, and for both above a day's heading or track names. */
+    --_sticky-top: var(--sticky-top, 6rem);
+    --_bar-height: calc(44px + 2 * var(--_bar-inset) + 2px);
+    --_below-bar: var(--_sticky-top);
     container-type: inline-size;
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
@@ -231,12 +274,23 @@ const schedule = days.map((day) => {
   .title + .zone {
     margin-block-start: 1rem;
   }
+  .has-day-nav {
+    --_below-bar: calc(var(--_sticky-top) + var(--_bar-height) + 0.5rem);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
   /* Day links: in-page anchors in a bar that stays in view while the programme scrolls. */
   .day-nav {
     position: sticky;
     z-index: 2;
-    inset-block-start: 0.75rem;
+    inset-block-start: var(--_sticky-top);
     inline-size: fit-content;
     max-inline-size: 100%;
     margin-block-end: clamp(1.5rem, 4cqi, 2.5rem);
@@ -281,9 +335,22 @@ const schedule = days.map((day) => {
     outline-offset: -2px;
   }
 
+  /* Every day is a subgrid of one grid, so the time gutter fits the widest time of the whole programme and
+     track columns line up from day to day. */
   .days {
+    --_gutter: fit-content(7rem);
     display: grid;
-    gap: clamp(3rem, 8cqi, 5rem);
+    grid-template-columns: var(--_gutter) minmax(0, 1fr);
+    gap: clamp(3rem, 8cqi, 5rem) clamp(1rem, 4cqi, 2.5rem);
+  }
+  .day,
+  .grid {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .day-title {
+    grid-column: 1 / -1;
   }
   .day-title {
     margin: 0;
@@ -294,17 +361,10 @@ const schedule = days.map((day) => {
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: 1.15;
-    scroll-margin-block-start: 6rem;
+    scroll-margin-block-start: calc(var(--_below-bar) + 0.5rem);
   }
 
-  /* Agenda, and the narrow fallback for tracks: a time gutter beside the sessions that start then.
-     One grid per day, so the gutter fits the day's widest time and every slot aligns to it. */
-  .grid {
-    --_gutter: fit-content(7rem);
-    display: grid;
-    grid-template-columns: var(--_gutter) minmax(0, 1fr);
-    column-gap: clamp(1rem, 4cqi, 2.5rem);
-  }
+  /* Agenda, and the narrow fallback for tracks: a time gutter beside the sessions that start then. */
   .track-heads {
     display: none;
   }
@@ -337,7 +397,6 @@ const schedule = days.map((day) => {
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: 1.2;
     white-space: nowrap;
-    /* Typical times fit this, so every day's gutter matches and track columns line up across days. */
     min-inline-size: 4.5rem;
   }
   .slot-end {
@@ -461,15 +520,21 @@ const schedule = days.map((day) => {
 
   /* Tracks: parallel sessions in columns, one row per start time (not scaled to minutes). */
   @container (min-width: 52rem) {
-    .columns .grid {
+    .columns .days {
       grid-template-columns: var(--_gutter) repeat(var(--_tracks), minmax(0, 1fr));
       column-gap: 0.75rem;
     }
+    /* The track names stay in view below the day bar while the day scrolls. */
     .columns .track-heads {
+      position: sticky;
+      z-index: 1;
+      inset-block-start: var(--_below-bar);
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
       padding-block: 0.875rem 0.375rem;
+      border-block-end: 1px solid var(--_rule);
+      background: var(--color-bg, #ffffff);
     }
     .columns .track-head {
       grid-column: calc(var(--track) + 1);

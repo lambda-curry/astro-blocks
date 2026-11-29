@@ -6,7 +6,7 @@
 
 **Status:** all seven polish items and the shared fixes shipped in **v0.1.3**. Decisions 1–3 were taken, 4 is deferred, and 5 keeps the button as it is.
 
-**v0.1.7 (2026-11-29):** design pass on ten blocks from an independent pixel critique, judged on paired before/after renders at 390 and 1440 in all four gallery themes (`qa/before`, `qa/after`). `qa/after-stress` (interact and stress) reports no problems. The rows say what changed. One shared fix: an inverse band (footer-cta, footer-wordmark) no longer flips to a light slab in a dark theme.
+**v0.1.7 (2026-11-29):** design pass on ten blocks from an independent pixel critique, judged on paired before/after renders at 390 and 1440 in all four gallery themes (`qa/before`, `qa/after`). `qa/after-stress` (interact and stress) reports no problems. The rows say what changed. Shared fixes: the inverse band (footer-cta, footer-wordmark) reads two new tokens, `--color-inverse-bg` and `--color-inverse-text` (default: the text/background swap), so the theme decides it and the visitor's OS colour scheme does not; dark themes set them to their surface and text. A new `--sticky-top` (default 6rem) clears a sticky site header for every sticky part and anchor target in article, timeline, features-editorial, facts and schedule.
 
 **v0.1.7 new items, `facts` and `schedule`:** in the `content` category for visitor jobs that aren't marketing: inspecting one thing, and finding a time or a place. Judged in all four gallery themes at 390 and 1440, with `--interact --stress`, plus scratch pages for varied content (a ledger with key figures and an untitled group, a sheet without media, one day with one track, five days with two tracks, long titles, unparsed times): 0 problems. `timeline` hands event programmes to `schedule` in its registry text; its source is unchanged.
 
@@ -49,7 +49,7 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 
 | Item | Kind | Depends on | Example | Tokens read |
 |---|---|---|---|---|
-| tokens | foundation | | | defines 40 |
+| tokens | foundation | | | defines 44 |
 | button | primitive | | ✓ | 7 |
 | header-floating | header | button | ✓ + stage | 16 |
 | header-editorial | header | button | ✓ + stage | 12 |
@@ -59,18 +59,18 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | hero-immersive | hero | button | ✓ | 8 |
 | hero-typographic | hero | button | ✓ | 8 |
 | steps-numbered | walkthrough | | ✓ | 14 |
-| timeline | walkthrough | | ✓ | 13 |
+| timeline | walkthrough | | ✓ | 14 |
 | alternating-rows | walkthrough | | ✓ | 18 |
 | features-bento | features | | ✓ | 16 |
-| features-editorial | features | button | ✓ | 13 |
+| features-editorial | features | button | ✓ | 14 |
 | collection | content | button | ✓ | 19 |
-| article | content | | ✓ | 24 |
-| facts | content | | ✓ | 20 |
-| schedule | content | | ✓ | 21 |
+| article | content | | ✓ | 25 |
+| facts | content | | ✓ | 21 |
+| schedule | content | | ✓ | 22 |
 | footer-minimal | footer | | ✓ | 7 |
 | footer-columns | footer | button | ✓ | 13 |
 | footer-wordmark | footer | | ✓ | 9 |
-| footer-cta | footer | button | ✓ | 13 |
+| footer-cta | footer | button | ✓ | 14 |
 
 ## System findings
 
@@ -115,7 +115,7 @@ The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roo
 | header-transparent | polish, **fixed in v0.1.3** | Its mobile panel has the same nesting as header-floating's: a `--radius-lg` panel around a `--radius-sm` CTA, with 0.5rem padding. The scrolled state needs `animation-timeline` and stays non-fixed without it, which is correct | Apply the same concentric radius to `.links:popover-open` |
 | header-minimal | keep | Clean at both widths. With long copy at 390, the brand is squeezed beside the CTA | Optional: let the CTA wrap below the brand under 22rem |
 | hero-split | polish, **fixed in v0.1.3** | Broken image overflows 78px when installed, 50px in the gallery (`qa/installed-check`) | `.inner { grid-template-columns: minmax(0, 1fr) }` for the narrow layout v0.1.4: title reads `--leading-tight`. v0.1.5: hairline media edge, roomier meta row; example uses the default 4/5 frame. v0.1.7: beside the media on wide containers, the lede drops to step-0 in a 40ch measure. |
-| hero-immersive | polish, **fixed in v0.1.3** | At 390 the headline sits over the light sail, under about a 50% scrim | Under about 40rem, keep the scrim above 70% across the copy block. Verify with a light image v0.1.4: title reads `--leading-tight`. v0.1.7: narrow containers (under 40rem) turn the picture into a band above the copy, framed by the new optional `narrowPosition`, so the subject clears the headline; lighter overall shade, with the strong scrim still behind the text; stacked actions share one width; a fixed dark ground, so a broken image in a dark theme keeps white text legible. |
+| hero-immersive | polish, **fixed in v0.1.3** | At 390 the headline sits over the light sail, under about a 50% scrim | Under about 40rem, keep the scrim above 70% across the copy block. Verify with a light image v0.1.4: title reads `--leading-tight`. v0.1.7: narrow containers (under 40rem) turn the picture into a band above the copy, framed by the new optional `narrowPosition`, so the subject clears the headline; lighter overall shade, with the strong scrim still behind the text; the narrow band is in the flow and takes the height the copy leaves, so a short headline in a tall hero shows more picture instead of a dark gap; stacked actions share one width; a fixed dark ground, so a broken image in a dark theme keeps white text legible. |
 | hero-typographic | keep | Strong in every theme | v0.1.4: title reads `--leading-tight`. v0.1.7: on containers over 60rem the proof row grows to step-1 with wider spacing. |
 | steps-numbered | keep | Four columns at 1440, a ruled list at 390 | v0.1.7: the step detail is a tinted chip with tabular figures. |
 | timeline | keep | The rail, years and "Now" marker read at both widths | v0.1.7: labels set as display type (step-4 wide, step-2 narrow); text measure 44ch; optional `image` per entry; on containers over 60rem the heading sits sticky in its own column. |
@@ -124,12 +124,12 @@ The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roo
 | features-editorial | keep | The intro and ruled list read well; long copy holds | v0.1.4: title reads `--leading-tight`. v0.1.7: heading at step-3 like every other section; each description runs under its title across the list column; a linked item is one whole-row target with a hover fill, an arrow and an inset focus ring, instead of an underlined title. |
 | collection | new, review | `sheet-collection.png`: cards and list in four themes at 390/1440, interact and stress, 0 problems. Also checked: imageless cards, undated rows (meta moves to the rail), no title, unlinked items, keyboard ring around a card | Design review of the contact sheet |
 | article | new, review | `sheet-article.png`: same run, 0 problems. Also checked: no headings (no contents), a 120-character title, no image, code blocks scrolling at 390, `headingLevel={2}`, the narrow disclosure open | Design review; Safari and Firefox for the sticky rail |
-| facts | new, 0.1.0 | Sheet: media beside the record, sticky on wide containers, media first when narrow. Ledger: auto-fit ruled columns; a ledger's summary becomes key figures on one baseline (subgrid rows). Value links keep the row's rhythm with a 44px target | |
-| schedule | new, 0.1.0 | Agenda: one time gutter per day, shared by every slot through subgrid. Tracks: columns from 52rem, cards placed by an inline `--track`, rows per start time; narrow falls back to the agenda grouped by time with the track as a label. Day links stay sticky; no JavaScript | |
+| facts | new, 0.1.0 | Sheet: media beside the record, sticky on wide containers, media first when narrow. Ledger: auto-fit ruled columns; a ledger's summary becomes key figures on one baseline (subgrid rows). Value links keep the row's rhythm with a 44px target | Review fixes: sticky parts clear `--sticky-top`; `moreLabel` replaces the fixed "All details". The disclosure keeps the whole record, summary facts included, so every group stays intact; the registry text says so. |
+| schedule | new, 0.1.0 | Agenda: one time gutter per day, shared by every slot through subgrid. Tracks: columns from 52rem, cards placed by an inline `--track`, rows per start time; narrow falls back to the agenda grouped by time with the track as a label. Day links stay sticky; no JavaScript | Review fixes: one time gutter for the whole programme (every day subgrids `.days`); day bar at `--sticky-top`, track names sticky below it from 52rem; day ids slug any script and append the position only when repeated or empty, with an `id` prop for the prefix; track names trimmed; the dash is hidden and a visually hidden `toLabel` is read; `timezoneLabel`, `untilLabel`, `daysLabel` replace fixed English. |
 | footer-minimal | keep | One line at 1440, stacked at 390 | |
 | footer-columns | polish, **fixed in v0.1.3** | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
-| footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | v0.1.6: the name is measured in the site's own face with pure CSS (a hidden copy plus container units) and fills the content width exactly; the shell aligns to `--width-content`, the 144px edge at 1440; `fit` now defaults to 1. In dark themes the inverse tone lifts to the surface. An optical-size face (Bricolage) lands about 3% short at 390. |
-| footer-cta | keep | Inverted primary plus outline secondary is the right hierarchy | v0.1.4: title reads `--leading-tight`. v0.1.6: in a `color-scheme: dark` theme the inverse band lifts to the surface under a hairline, and the actions keep the theme's accent, instead of ending a dark page on a light slab. Uses `light-dark()` behind `@supports`. |
+| footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | v0.1.6: the name is measured in the site's own face with pure CSS (a hidden copy plus container units) and fills the content width exactly; the shell aligns to `--width-content`, the 144px edge at 1440; `fit` now defaults to 1. In dark themes the inverse tone lifts to the surface; v0.1.7 reads it from `--color-inverse-bg`/`--color-inverse-text` instead of `light-dark()`. An optical-size face (Bricolage) lands about 3% short at 390. |
+| footer-cta | keep | Inverted primary plus outline secondary is the right hierarchy | v0.1.4: title reads `--leading-tight`. v0.1.6: in a `color-scheme: dark` theme the inverse band lifted to the surface. v0.1.7: that keyed off the visitor's OS scheme (a light site declaring `light dark` got a pale band in dark mode) and missed dark themes without `color-scheme`, so the band now reads `--color-inverse-bg`/`--color-inverse-text`, which a dark theme sets. No `light-dark()`, no hairline. |
 
 ## Reference fix: header-floating shape
 

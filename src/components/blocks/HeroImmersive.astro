@@ -15,7 +15,8 @@ interface Props {
   image?: { src: string; alt: string; width?: number; height?: number };
   /** CSS object-position for the image, to keep the subject in frame as the crop changes. */
   position?: string;
-  /** object-position in narrow containers, where the image becomes a band above the copy. Defaults to `position`. */
+  /** object-position in narrow containers, where the image becomes a band above the copy and its sides crop hard.
+      Set it whenever the subject is off-centre, such as "20% 40%", or the band may lose it. Defaults to `position`. */
   narrowPosition?: string;
   height?: "screen" | "tall" | "medium";
   /** How strongly the image darkens behind the text. Keep strong unless the image is already dark at the bottom. */
@@ -78,8 +79,9 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     --_height: min(88svh, 54rem);
     position: relative;
     isolation: isolate;
-    display: grid;
-    align-items: end;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
     min-block-size: var(--_height);
     margin-inline: calc(50% - 50vw);
     overflow: clip;
@@ -197,18 +199,24 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     }
   }
   /* In a narrow container a full-bleed picture puts its subject behind the headline. Here it becomes a band
-     across the top instead, fading into the dark ground, and the copy sits below it. */
+     across the top instead, fading into the dark ground, and the copy sits below it, over the fade. The band is in
+     the flow and takes whatever height the copy leaves, so a short headline in a tall hero shows more picture
+     rather than an empty dark gap. */
   @container hero-immersive (max-width: 40rem) {
-    .media,
-    .content {
-      --_pad-top: clamp(12rem, 34svh, 18rem);
-    }
     .media {
-      inset: 0 0 auto;
-      block-size: calc(var(--_pad-top) + 5rem);
+      position: relative;
+      inset: auto;
+      flex: 1 0 auto;
+      min-block-size: calc(clamp(12rem, 34svh, 18rem) + 5rem);
     }
     .media > :global(*) {
+      position: absolute;
+      inset: 0;
       object-position: var(--_narrow-position, var(--_position, center));
+    }
+    .content {
+      --_pad-top: 0rem;
+      margin-block-start: -5rem;
     }
     .media::after {
       content: "";
@@ -218,7 +226,7 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
       background: linear-gradient(to bottom, rgb(16 20 23 / 0), rgb(16 20 23 / 0.75) 60%, #101417);
     }
     .scrim-strong .content::before {
-      inset-block-start: calc(var(--_pad-top) - 4rem);
+      inset-block-start: -4rem;
       background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6) 4rem, rgb(0 0 0 / 0.66));
     }
   }

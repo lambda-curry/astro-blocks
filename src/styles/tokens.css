@@ -13,6 +13,11 @@
   --color-border: #8e979e;
   --color-link: var(--color-accent);
   --color-focus: var(--color-accent);
+  /* The inverse band (footer-cta, footer-wordmark). By default text and background swap. A dark theme
+     sets a raised band instead, such as its surface and text, so a dark page does not end on a light slab.
+     Set these beside the theme's other colors: a var() here resolves where it is declared. */
+  --color-inverse-bg: var(--color-text);
+  --color-inverse-text: var(--color-bg);
 
   /* Type */
   --font-body: system-ui, sans-serif;
@@ -45,6 +50,9 @@
   --width-content: 72rem;
   --width-wide: 90rem;
   --width-text: 68ch;
+  /* Room above sticky parts and anchor targets for a sticky site header, such as header-floating.
+     Set it to the header's height plus a gap, or about 1rem when the header does not stick. */
+  --sticky-top: 6rem;
 
   /* Shape and motion */
   --radius-sm: 0.375rem;

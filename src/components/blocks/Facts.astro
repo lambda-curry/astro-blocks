@@ -23,11 +23,13 @@ interface Props {
   /** sheet: one record beside the media slot. ledger: the groups as ruled columns that fit the width. */
   variant?: "sheet" | "ledger";
   headingLevel?: 2 | 3;
-  /** Show only the first facts, then the whole record under "All details". In a ledger they show as key figures. */
+  /** Show only the first facts, then the whole record, those facts included, under `moreLabel`. In a ledger they show as key figures. */
   summaryCount?: number;
+  /** The disclosure that opens the whole record after a summary. */
+  moreLabel?: string;
 }
 
-const { title, intro, groups, variant = "sheet", headingLevel = 2, summaryCount } = Astro.props;
+const { title, intro, groups, variant = "sheet", headingLevel = 2, summaryCount, moreLabel = "All details" } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
 const hasMedia = variant === "sheet" && Astro.slots.has("media");
@@ -90,7 +92,7 @@ const parts = summary
           );
           return part.more ? (
             <details class="more">
-              <summary>All details</summary>
+              <summary>{moreLabel}</summary>
               {content}
             </details>
           ) : (
@@ -293,7 +295,7 @@ const parts = summary
     .variant-sheet.has-media .media {
       grid-area: media;
       position: sticky;
-      inset-block-start: 1.5rem;
+      inset-block-start: var(--sticky-top, 6rem);
     }
     .variant-sheet.has-media .head {
       grid-area: head;
@@ -311,7 +313,7 @@ const parts = summary
     }
     .variant-sheet.has-head:not(.has-media) .head {
       position: sticky;
-      inset-block-start: 1.5rem;
+      inset-block-start: var(--sticky-top, 6rem);
     }
   }
 

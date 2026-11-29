@@ -76,8 +76,8 @@ const { title, text, actions, name, links = [], credit, year = new Date().getFul
   /* Capture the band's colors here, so the actions below can swap them without
      referring to their own overrides. */
   .tone-inverse {
-    --_band: var(--color-text, #1b1f22);
-    --_ink: var(--color-bg, #ffffff);
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
   }
   .tone-accent {
     --_band: var(--color-accent, #1f4f5f);
@@ -89,26 +89,12 @@ const { title, text, actions, name, links = [], credit, year = new Date().getFul
     background: var(--_band);
     color: var(--_ink);
   }
-  /* On a dark or accent band the primary button inverts, so it stays the strongest shape in any theme. */
+  /* On the inverse or accent band the primary button inverts, so it stays the strongest shape in any theme. A dark
+     theme picks its band with --color-inverse-bg and --color-inverse-text, so the page never ends on a light slab. */
   .tone-inverse .actions,
   .tone-accent .actions {
     --color-accent: var(--_ink);
     --color-on-accent: var(--_band);
-  }
-  /* In a dark theme (color-scheme: dark) the page is already dark, so flipping it would end on a light slab. The
-     band lifts to the surface instead, under a hairline, and the actions keep the theme's own accent. */
-  @supports (color: light-dark(#000, #fff)) {
-    .tone-inverse {
-      --_accent: var(--color-accent, #1f4f5f);
-      --_on-accent: var(--color-on-accent, #ffffff);
-      --_band: light-dark(var(--color-text, #1b1f22), var(--color-surface, #f3f4f1));
-      --_ink: light-dark(var(--color-bg, #ffffff), var(--color-text, #1b1f22));
-      border-block-start: 1px solid light-dark(transparent, color-mix(in oklab, var(--color-text, #1b1f22) 14%, transparent));
-    }
-    .tone-inverse .actions {
-      --color-accent: light-dark(var(--color-bg, #ffffff), var(--_accent));
-      --color-on-accent: light-dark(var(--color-text, #1b1f22), var(--_on-accent));
-    }
   }
   .tone-surface {
     background: var(--color-surface, #f3f4f1);
