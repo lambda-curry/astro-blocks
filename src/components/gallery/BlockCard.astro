@@ -13,14 +13,19 @@ interface Props {
 }
 
 const { name, title, description, tags, category, theme, thumbnailHeight } = Astro.props;
-const query = theme === "default" ? "" : `?theme=${theme}`;
+import themes from "../../data/gallery-themes.json";
+
+// Pages open on the lead theme without a query; a canvas without one is Stock, exactly what installs.
+const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
+const pageQuery = theme === lead ? "" : `?theme=${theme}`;
+const canvasQuery = theme === "default" ? "" : `?theme=${theme}`;
 ---
 
 <article class="block-card" data-card data-category={category} data-search={[name, title, description, ...tags].join(" ").toLowerCase()}>
   <div class="thumb" inert>
-    <Frame src={`/canvas/${name}${query}`} title={`${title} preview`} device="desktop" height={thumbnailHeight} thumbnail lazy />
+    <Frame src={`/canvas/${name}${canvasQuery}`} title={`${title} preview`} device="desktop" height={thumbnailHeight} thumbnail lazy />
   </div>
-  <h3 class="card-title"><a href={`/blocks/${name}${query}`} data-theme-link>{title}</a></h3>
+  <h3 class="card-title"><a href={`/blocks/${name}${pageQuery}`} data-theme-link>{title}</a></h3>
   <p class="card-text">{description}</p>
   <p class="card-name"><code>{name}</code></p>
 </article>

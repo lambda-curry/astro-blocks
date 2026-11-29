@@ -14,17 +14,19 @@ Three heading and body pairings we like, each built only from free fonts and pac
 - **Product** suits software, tools, services and fintech. The two Funnel faces share a skeleton, so headings and body feel like one voice at two volumes. Display uses tight tracking (-0.035em) at 600. Avoid it where warmth matters more than precision, for example food, kids or craft.
 - **Warm** suits community, food, wellness, education and local businesses. One family with two voices: Bricolage Grotesque's optical-size axis gives headings its tight, inky 96pt cut and body text its open text cut. The browser picks the cut from the font size, and measured widths confirm it does. Avoid it for luxury, legal and finance.
 
-  It started with Figtree for body, but Fontsource's static and `wght` Bricolage files are the 14pt text cut; only the optical-size file has the display cut. With a second family, that file would pass Site Boulder's 131,072-character limit per file. The generator now fails any pairing over that limit.
+  It started with Figtree for body, but Fontsource's static and `wght` Bricolage files are the 14pt text cut; only the optical-size file has the display cut. With a second family, that file would pass Site Boulder's 128 KiB limit per file. The generator now fails any pairing over that limit.
 
 Pick by the site's material, not by preference. If the brand already has fonts, use them; a pairing is for sites that don't.
 
 ## What each file sets
 
-Type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display` and some `--step-*`. Colors, space and shape stay the site's own.
+Type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Colors, space and shape stay the site's own.
 
-- **Editorial:** display weight 400 (Instrument Serif has only one weight; a higher value makes the browser fake a bold), tracking -0.012em, leading 1, and larger `--step-4`/`--step-5`. The display face has `size-adjust: 112%`, because its small x-height reads a size smaller than a grotesk. This also reaches heading sizes that a block fixes instead of taking from a step, such as the HeroSplit title.
-- **Product:** display 600, tracking -0.035em, leading 1.02, and larger `--step-4`/`--step-5`. Funnel Display has `size-adjust: 95%`: it runs wide at display weights, and at full size two-word card headings broke at a hyphen.
-- **Warm:** one family for `--font-display` and `--font-body`, display 700, tracking -0.03em, leading 1.02, and larger `--step-4`/`--step-5`.
+**Leading follows the font.** Blocks set section headings at `--leading-display` and large multi-line titles (the three heroes, footer-cta, features-editorial) at `--leading-tight`, so a pairing can give its face the line spacing it needs. The rule a pairing must keep: its display face's descender-to-ascender span, times its `size-adjust`, stays under both leadings, or a descender on one line can touch an ascender on the next. `qa/` checks for this with each glyph's bounds and on-screen position.
+
+- **Editorial:** display weight 400 (Instrument Serif has only one weight; a higher value makes the browser fake a bold), tracking -0.012em, `--leading-display` 1.06, `--leading-tight` 1.04, and larger `--step-4`/`--step-5`. The display face has `size-adjust: 106%`, because its small x-height reads smaller than a grotesk. Its span is 0.963 em, so 106% gives 1.02, under both leadings. (112% gave 1.08 and overlapped lines in hero titles set at 0.98–1.)
+- **Product:** display 600, tracking -0.035em, `--leading-display` 1.02, `--leading-tight` 0.98, and larger `--step-4`/`--step-5`. Funnel Display has `size-adjust: 95%`: it runs wide at display weights, and at full size two-word card headings broke at a hyphen. Its span is 0.91 em, 0.87 after the adjust.
+- **Warm:** one family for `--font-display` and `--font-body`, display 700, tracking -0.03em, `--leading-display` 1.02, `--leading-tight` 0.98, and larger `--step-4`/`--step-5`. Its span is 0.88 em.
 
 Fallbacks, used only for characters outside the embedded Latin subset:
 
@@ -33,26 +35,30 @@ Fallbacks, used only for characters outside the embedded Latin subset:
 
 ## Apply one
 
-**Any Astro project.** Copy the file and import it after your tokens:
+Each pairing is a registry item: `pairing-editorial`, `pairing-product` and `pairing-warm`. Installing copies the file byte for byte, so nobody, person or AI, ever retypes the embedded fonts.
+
+**Any Astro project.**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/lambda-curry/astro-blocks/<ref>/src/styles/pairings/editorial.css -o src/styles/pairing.css
+npx shadcn@latest add lambda-curry/astro-blocks/pairing-editorial#v0.1.4
 ```
+
+Then import it once, after your tokens, so its type tokens win:
 
 ```astro
 ---
 import "../styles/tokens.css";
-import "../styles/pairing.css"; // after tokens, so its type tokens win
+import "../styles/pairings/editorial.css";
 ---
 ```
 
-Replace `<ref>` with `main` once this lands, or with a release tag. The fonts are inside the file, so there is nothing else to download and no request to a font CDN.
+**A Site Boulder site.** The AI building the site calls `registry_add` with `pairing-editorial`. The platform copies the pinned file into the draft server-side, then the AI adds one line at the top of `src/styles/theme.css`: `@import "./pairings/editorial.css";`. The theme's own rules come after the import, so the site keeps the last word. Add a pairing in its own `registry_add` call: the largest file is 106 KB, and a call writes at most 128 KiB.
 
-**A Site Boulder site.** Ask the AI building the site to add the pairing as `src/styles/pairing.css` and put `@import "./pairing.css";` on the first line of `src/styles/theme.css`. The theme's own rules come after the import, so the site still has the last word.
+**Budget.** Install one pairing per site, the one you use. A Site Boulder draft can hold 768 KiB of source in total, so a pairing takes 7–14% of it. The fonts are Latin only; text in other scripts falls back to the listed system fonts.
 
 **Override.** Set any token after the import. For example, to keep a pairing's headings with your brand's body font, set `--font-body` in your theme. To use only the fonts, keep the `@font-face` blocks and drop the `:root` block.
 
-**Verified install.** A fresh `npm create astro` minimal project got `tokens`, `hero-split` and `features-bento` from `#v0.1.3`, and each pairing through the `curl` and import above. In `astro build` + `astro preview` at 390px and 1440px:
+**Verified install (v0.1.3 blocks, before pairings were registry items).** A fresh `npm create astro` minimal project got `tokens`, `hero-split` and `features-bento` from `#v0.1.3`, and each pairing file copied from the repository at `040fe0b`. In `astro build` + `astro preview` at 390px and 1440px:
 
 - `h1`, `h2` and `p` rendered in the pairing's own faces (checked through the browser's platform-font report, not only `font-family`).
 - No horizontal overflow and no external font requests.
@@ -69,8 +75,8 @@ All five fonts use the SIL Open Font License 1.1, which allows free commercial u
 | Funnel Display, Funnel Sans | 2023 The Funnel Project Authors | https://github.com/Dicotype/Funnel |
 | Bricolage Grotesque | 2022 The Bricolage Grotesque Project Authors | https://github.com/ateliertriay/bricolage |
 
-- Each CSS file starts with the copyright lines and the full OFL text. Keep that header when you copy the file.
-- A production build strips CSS comments, including `/*!` ones in Vite. The built site still complies, because each WOFF2 keeps its copyright notice and the OFL URL in its own metadata (name IDs 0 and 14). The OFL FAQ (1.10) calls a link legally sufficient, though it recommends shipping the full text where you can. The source file in your repository does that.
+- Each CSS file starts with the registry's attribution line for its CSS (MIT), then a `/*!` legal comment with the font copyright lines and the full OFL text. Keep that header.
+- esbuild, and so Site Boulder's draft build, keeps `/*!` comments. Vite's production build strips CSS comments, including `/*!` ones. A Vite-built site still complies, because each WOFF2 keeps its copyright notice and the OFL URL in its own metadata (name IDs 0 and 14). The OFL FAQ (1.10) calls a link legally sufficient, though it strongly recommends shipping the full text. The source file in your repository does that.
 - The files are byte-for-byte Fontsource 5.3.0 WOFF2 subsets, pinned by sha256 in [`fonts.lock.json`](../src/styles/pairings/fonts.lock.json).
 
 ## Maintain
@@ -83,9 +89,10 @@ node scripts/build-pairings.mjs --check  # fail if a committed file is stale
 - The spec is at the top of [`scripts/build-pairings.mjs`](../scripts/build-pairings.mjs). Edit tokens and fonts there, never in the generated CSS.
 - The script refuses fonts that aren't OFL-1.1 and refuses bytes that don't match the lock. To change a font file, delete its lock entry.
 - To add a pairing:
-  1. Add its spec and run the script.
-  2. Import its `?url` in [`Canvas.astro`](../src/layouts/Canvas.astro).
-  3. Give a theme `"pairing": "<id>"` in [`gallery-themes.json`](../src/data/gallery-themes.json).
+  1. Add its spec, run the script and check its span against both leadings.
+  2. Add a `pairing-<id>` item to `registry.json` (category `foundation`) and run `npm run registry`.
+  3. Import its `?url` in [`Canvas.astro`](../src/layouts/Canvas.astro).
+  4. Give a theme `"pairing": "<id>"` in [`gallery-themes.json`](../src/data/gallery-themes.json).
 
   `scripts/gallery-sync.mjs` already syncs every file in `src/styles/pairings/`.
 - Keep the library small. A fourth pairing must be a genuinely different direction, not a variation on one of these.

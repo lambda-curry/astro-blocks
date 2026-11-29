@@ -19,6 +19,8 @@ type Props = Look &
 const { variant = "solid", size = "md", class: className, ...attributes } = Astro.props;
 const classes = ["ab-button", variant, size, className];
 const link = typeof attributes.href === "string" ? (attributes as HTMLAttributes<"a">) : null;
+// One type attribute only: a default written before the spread would win over a passed type="submit".
+const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"button">;
 ---
 
 {
@@ -27,7 +29,7 @@ const link = typeof attributes.href === "string" ? (attributes as HTMLAttributes
       <slot />
     </a>
   ) : (
-    <button type="button" {...(attributes as HTMLAttributes<"button">)} class:list={classes}>
+    <button type={type} {...buttonAttributes} class:list={classes}>
       <slot />
     </button>
   )

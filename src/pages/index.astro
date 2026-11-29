@@ -10,7 +10,9 @@ import catalog from "../data/catalog.json";
 import themes from "../data/gallery-themes.json";
 
 const requested = Astro.url.searchParams.get("theme");
-const theme = themes.some(({ id }) => id === requested) ? requested! : "default";
+// The gallery opens on its lead theme; Stock, exactly what installs, is one click away.
+const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
+const theme = themes.some(({ id }) => id === requested) ? requested! : lead;
 const categories = [
   { id: "header", label: "Headers", blurb: "Navigation that floats, overlays, sets a masthead or stays out of the way." },
   { id: "hero", label: "Heroes", blurb: "Openings led by an image, a full-bleed photograph or a single sentence." },

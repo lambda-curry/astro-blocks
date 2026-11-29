@@ -24,6 +24,10 @@ const placements = ["inline", "page-start", "section", "page-end"];
 // Mirrors Site Boulder's authorable paths: no TypeScript or JavaScript files.
 const authorable = /^(?:src\/(?:components\/.+\.astro|styles\/.+\.css|data\/.+\.(?:json|md))|public\/.+\.(?:svg|txt|css))$/;
 const maxFileBytes = 32 * 1024;
+// Type pairings embed their fonts, so they may use Site Boulder's whole 128 KiB per-file allowance. registry_add
+// copies them server-side, and one pairing must fit a single call, whose writes are also capped at 128 KiB.
+const maxFontFileBytes = 128 * 1024;
+const fileLimit = (path) => (/^src\/styles\/pairings\/[a-z-]+\.css$/.test(path) ? maxFontFileBytes : maxFileBytes);
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
 // Canonical token defaults, resolved through var() references inside tokens.css.
@@ -166,7 +170,7 @@ for (const item of registry.items) {
     }
     const content = read(file.path);
     const bytes = Buffer.byteLength(content);
-    if (bytes > maxFileBytes) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${maxFileBytes}`);
+    if (bytes > fileLimit(file.path)) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${fileLimit(file.path)}`);
     const banner = file.path.endsWith(".astro") ? `---\n// Astro Blocks — ${name} — MIT — https://github.com/${repository}\n` : `/* Astro Blocks — ${name} — MIT — https://github.com/${repository}`;
     if (!content.startsWith(banner)) fail(`${name}: ${file.path} must start with the attribution line "${banner.trim()}"`);
     if (file.path !== "src/styles/tokens.css") checkTokenFallbacks(file.path, content);
@@ -220,7 +224,8 @@ const examples = catalog.filter(({ usage }) => usage).map(({ name }) => {
   const stage = `src/components/examples/${name}.stage.astro`;
   return { name, path: existsSync(join(root, stage)) ? stage : `src/components/examples/${name}.astro` };
 });
-const sourceTargets = [...new Set(catalog.flatMap(({ files }) => files.map(({ target }) => target)))].sort();
+// Only items with a gallery page (a usage example) show their source there; pairings and tokens have none.
+const sourceTargets = [...new Set(catalog.filter(({ usage }) => usage).flatMap(({ files }) => files.map(({ target }) => target)))].sort();
 const generated = {
   "src/components/gallery/BlockExample.astro": [
     "---",
