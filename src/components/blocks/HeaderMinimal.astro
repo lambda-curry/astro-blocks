@@ -97,12 +97,14 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     padding: 0;
     list-style: none;
   }
+  /* Links share the compact action's text size, so neither outranks the other. */
   nav a {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
     padding-inline: 0.625rem;
     color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     text-decoration: none;
   }
   nav a:hover,

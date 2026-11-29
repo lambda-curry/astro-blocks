@@ -177,8 +177,9 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   .menu-action {
     display: none;
   }
-  .action,
-  .menu-action > :global(*) {
+  /* Scoped one level deeper than Button's own rule, so the header's radius wins in any bundle order. */
+  .row > .action,
+  .links .menu-action > :global(*) {
     border-radius: var(--_control-radius);
   }
   .action {
