@@ -76,7 +76,9 @@ All five fonts use the SIL Open Font License 1.1, which allows free commercial u
 | Bricolage Grotesque | 2022 The Bricolage Grotesque Project Authors | https://github.com/ateliertriay/bricolage |
 
 - Each CSS file starts with the registry's attribution line for its CSS (MIT), then a `/*!` legal comment with the font copyright lines and the full OFL text. Keep that header.
-- esbuild, and so Site Boulder's draft build, keeps `/*!` comments. Vite's production build strips CSS comments, including `/*!` ones. A Vite-built site still complies, because each WOFF2 keeps its copyright notice and the OFL URL in its own metadata (name IDs 0 and 14). The OFL FAQ (1.10) calls a link legally sufficient, though it strongly recommends shipping the full text. The source file in your repository does that.
+- Production builds strip that comment. Vite 8's CSS minifier, which Astro 7 and Site Boulder's customer build use, keeps a `/*!` comment only at the very start of its output, and a pairing's license comment never sits there: each file opens with its MIT line, and bundling puts other CSS first. Checked on 2026-11-29: Astro 7.3.2 (the customer toolchain) and Astro 7.4.13, both on Vite 8.4.0, served each pairing with no notice text, whether imported with `@import`, a frontmatter import or `?url`.
+- The served fonts comply anyway, with no step from you. Minifiers don't touch font data, and each WOFF2 carries its copyright (name ID 0) and a link to the OFL (name ID 14). Funnel links openfontlicense.org. Instrument and Bricolage link SIL's older `scripts.sil.org/OFL`, which redirects there. [OFL FAQ 1.10](https://openfontlicense.org/ofl-faq/) calls a link in font metadata legally sufficient. The full text it recommends ships in the source file in your repository.
+- So add no `OFL.txt`, license page or visible credit for these fonts, and don't edit the fonts or the build to keep the comment.
 - The files are byte-for-byte Fontsource 5.3.0 WOFF2 subsets, pinned by sha256 in [`fonts.lock.json`](../src/styles/pairings/fonts.lock.json).
 
 ## Maintain
