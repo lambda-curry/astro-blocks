@@ -188,9 +188,10 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
   .lead-link:focus-visible {
     outline: none;
   }
+  /* HeroSplit clips its media box, so the ring sits inside the preview. */
   .lead-link:focus-visible::after {
     outline: 3px solid var(--color-focus, var(--color-accent));
-    outline-offset: 4px;
+    outline-offset: -4px;
     border-radius: var(--radius-lg);
   }
   /* Site Boulder's Base gives the first section a large top margin; the hero brings its own space. */
