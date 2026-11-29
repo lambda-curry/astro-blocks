@@ -24,14 +24,14 @@ interface Props {
 }
 
 const { cabins, prices, hidden, cheapest } = Astro.props;
-const water = (cabin: Cabin) => (cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.minutes} min walk`);
+const water = (cabin: Cabin) => (cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.minutes}\u00a0min walk`);
 const rows: { label: string; value: (cabin: Cabin) => string; key?: "each" | "total" }[] = [
   { label: "Each person", value: (cabin) => prices[cabin.id].each, key: "each" },
   { label: "In all", value: (cabin) => prices[cabin.id].total, key: "total" },
   { label: "Sleeps", value: (cabin) => String(cabin.sleeps) },
   { label: "Bedrooms", value: (cabin) => String(cabin.bedrooms) },
   { label: "Water", value: water },
-  { label: "Drive to town", value: (cabin) => `${cabin.town} min` },
+  { label: "Drive to town", value: (cabin) => `${cabin.town}\u00a0min` },
   { label: "Dogs", value: (cabin) => (cabin.dogs ? "Yes" : "No") },
   { label: "Ground-floor bedroom", value: (cabin) => (cabin.ground ? "Yes" : "No") },
   { label: "Wi-Fi", value: (cabin) => cabin.wifi ?? "Unknown" },
@@ -117,7 +117,7 @@ const rows: { label: string; value: (cabin: Cabin) => string; key?: "each" | "to
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
-    min-inline-size: 9rem;
+    min-inline-size: 6.5rem;
     background: var(--lw-card, #fbf8f2);
     color: var(--lw-muted, #56605a);
     font-size: 0.78rem;

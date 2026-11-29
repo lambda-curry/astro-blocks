@@ -40,7 +40,7 @@ interface Props {
 const { cabin, number, image, price, guests, nights, misses, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const short = guests - cabin.sleeps;
-const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.label}, ${cabin.water.minutes} min walk`;
+const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.label}, ${cabin.water.minutes}\u00a0min walk`;
 ---
 
 <article
@@ -63,7 +63,7 @@ const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.lab
     <dl class="facts">
       <div><dt>Sleeps</dt><dd>{cabin.sleeps}</dd></div>
       <div><dt>Water</dt><dd>{water}</dd></div>
-      <div><dt>Town</dt><dd>{cabin.town} min drive</dd></div>
+      <div><dt>Town</dt><dd>{cabin.town}&nbsp;min drive</dd></div>
     </dl>
     <p class="price">
       <span class="each"><strong data-each>{price.each}</strong> each</span>
