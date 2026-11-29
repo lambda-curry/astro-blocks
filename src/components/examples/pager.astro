@@ -1,0 +1,15 @@
+---
+import Pager from "../ui/Pager.astro";
+---
+
+<div style="display: grid; gap: 4rem; padding: 3rem 0;">
+  <Pager current={4} total={12} href="/journal/page/{n}/" firstHref="/journal/" label="Journal pages" />
+
+  <Pager
+    label="Lessons"
+    previousLabel="Previous lesson"
+    nextLabel="Next lesson"
+    previous={{ label: "Folding and pressing the signatures", href: "/learn/binding/folding" }}
+    next={{ label: "Sewing on tapes: the kettle stitch", href: "/learn/binding/sewing-on-tapes" }}
+  />
+</div>

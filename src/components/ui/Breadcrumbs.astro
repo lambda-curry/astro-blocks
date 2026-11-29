@@ -1,0 +1,139 @@
+---
+// Astro Blocks — breadcrumbs — MIT — https://github.com/lambda-curry/astro-blocks
+interface Crumb {
+  label: string;
+  href: string;
+}
+interface Props {
+  /** The pages above this one, from the top. End at the parent page: the page's own title already says where the visitor is. */
+  items: Crumb[];
+  /** This page's name, when the trail should end on it. It renders unlinked, marked as the current page. */
+  current?: string;
+  /** Names the navigation for screen readers. */
+  label?: string;
+}
+
+const { items, current, label = "Breadcrumb" } = Astro.props;
+// Narrow containers keep the first crumb and the parent; the ones between fold into an ellipsis.
+const folds = items.length > 2;
+---
+
+<nav class:list={["breadcrumbs", { folds, trail: items.length > 0 }]} aria-label={label}>
+  <ol>
+    {
+      items.map((item, index) => (
+        <>
+          {folds && index === items.length - 1 && (
+            <li class="fold" aria-hidden="true">
+              …
+            </li>
+          )}
+          <li class:list={["crumb", { middle: folds && index > 0 && index < items.length - 1, parent: index === items.length - 1 }]}>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        </>
+      ))
+    }
+    {
+      current && (
+        <li class="crumb current">
+          <span aria-current="page">{current}</span>
+        </li>
+      )
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.4;
+  }
+  /* Each line is a full 44px target tall; the list pulls that extra height back so the trail reads as one quiet line. */
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: calc((1lh - 44px) / 2) 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+  }
+  /* The last crumb takes the rest of the line and wraps inside it, rather than dropping to a line of its own. */
+  li:last-child {
+    flex: 1 1 8rem;
+  }
+  /* A chevron drawn in the text color, quiet and the same in every font. Generated content is not read aloud. */
+  li + li::before {
+    content: "";
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 0.4em;
+    block-size: 0.4em;
+    margin-inline: 0.55em 0.7em;
+    border-block-start: 1.5px solid color-mix(in oklab, currentColor 55%, transparent);
+    border-inline-end: 1.5px solid color-mix(in oklab, currentColor 55%, transparent);
+    rotate: 45deg;
+  }
+  li:dir(rtl) + li::before {
+    rotate: -135deg;
+  }
+  a,
+  .current span {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-underline-offset: 0.22em;
+    transition:
+      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      text-decoration-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  a:hover {
+    color: var(--color-text, #1b1f22);
+    text-decoration-color: currentColor;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+    border-radius: var(--radius-sm, 0.375rem);
+    /* Room inside the ring, so it doesn't sit on the text. */
+    padding-inline: 0.375rem;
+    margin-inline: -0.375rem;
+  }
+  .current span {
+    color: var(--color-text, #1b1f22);
+  }
+  .fold {
+    display: none;
+    letter-spacing: 0.05em;
+  }
+  /* Narrow: first crumb, an ellipsis, then the parent. The parent is never folded, so the way back stays. */
+  @container (max-width: 30rem) {
+    .folds .middle {
+      display: none;
+    }
+    .folds .fold {
+      display: flex;
+    }
+    /* The page's own title sits just below; a narrow trail needn't repeat it. */
+    .trail .current {
+      display: none;
+    }
+    .parent {
+      flex: 1 1 8rem;
+    }
+  }
+</style>

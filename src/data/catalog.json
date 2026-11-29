@@ -158,6 +158,168 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/button#v0.1.6"
     },
     {
+      "name": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "description": "A trail of the pages above this one, ending at the parent: quiet links with drawn chevrons and 44px targets, folding the middle into an ellipsis in narrow containers.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "breadcrumb",
+        "wayfinding",
+        "navigation",
+        "trail",
+        "hierarchy",
+        "collection record",
+        "docs"
+      ],
+      "useWhen": "A page sits deep in a hierarchy visitors move up through: a collection record, a docs page, a course lesson or a product in a category.",
+      "avoidWhen": "The site is one or two levels deep, or the page is the home page; the header already says where the visitor is. Don't use it as a history of pages visited.",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/Breadcrumbs.astro",
+          "bytes": 4081,
+          "sha256": "c984a37a9e7f5bc248ba893ea84453a1b514a659f787722ef500d8a9945be8b0"
+        }
+      ],
+      "import": "../components/ui/Breadcrumbs.astro",
+      "props": [
+        {
+          "name": "items",
+          "type": "Crumb[]",
+          "required": true,
+          "description": "The pages above this one, from the top. End at the parent page: the page's own title already says where the visitor is."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "description": "This page's name, when the trail should end on it. It renders unlinked, marked as the current page."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Breadcrumb\"",
+          "description": "Names the navigation for screen readers."
+        }
+      ],
+      "types": {
+        "Crumb": "{ label: string; href: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Breadcrumbs from \"../components/ui/Breadcrumbs.astro\";\n---\n\n<div style=\"padding: 3rem 0;\">\n  <Breadcrumbs\n    items={[\n      { label: \"Home\", href: \"/\" },\n      { label: \"Collection\", href: \"/collection\" },\n      { label: \"Ceramics\", href: \"/collection/ceramics\" },\n      { label: \"Stoneware, 1850–1950\", href: \"/collection/ceramics/stoneware\" },\n    ]}\n  />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/breadcrumbs#v0.1.6"
+    },
+    {
+      "name": "pager",
+      "title": "Pager",
+      "description": "Pagination two ways: numbered pages with previous and next, first, last and the current page's neighbours, narrowing to \"Page 4 of 12\"; or a sequence that names the previous and next page, for chapters, lessons and docs.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "pagination",
+        "pages",
+        "previous next",
+        "sequence",
+        "lessons",
+        "chapters",
+        "docs",
+        "archive",
+        "wayfinding"
+      ],
+      "useWhen": "An index runs across numbered pages, such as a journal archive or search results; or pages are read in order, such as lessons, chapters, docs or an exhibition tour.",
+      "avoidWhen": "Everything fits on one page; show it all. A feed visitors skim rather than page through may read better with a single \"Older posts\" link.",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/Pager.astro",
+          "bytes": 9826,
+          "sha256": "85d6c243ec88c00dede3f36a33606872360663d9c3eac9fc5c1192f9de844dcd"
+        }
+      ],
+      "import": "../components/ui/Pager.astro",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Pagination\"",
+          "description": "Names the navigation for screen readers."
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Previous\""
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Next\""
+        },
+        {
+          "name": "current",
+          "type": "number",
+          "required": false,
+          "description": "The page being shown, from 1."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": false,
+          "description": "How many pages there are."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "description": "Each page's address, with {n} for its number, such as \"/journal/page/{n}/\". To keep a search or filter, build it in: `/search/?q=${encodeURIComponent(q)}&page={n}`."
+        },
+        {
+          "name": "firstHref",
+          "type": "string",
+          "required": false,
+          "description": "Page 1's address when it isn't the template's, such as \"/journal/\"."
+        },
+        {
+          "name": "pageLabel",
+          "type": "string",
+          "required": false,
+          "description": "Read aloud before each number, as in \"Page 3\"."
+        },
+        {
+          "name": "statusLabel",
+          "type": "string",
+          "required": false,
+          "description": "Shown in narrow containers in place of the numbers. {current} and {total} are filled in."
+        },
+        {
+          "name": "previous",
+          "type": "Neighbour",
+          "required": false,
+          "description": "The page before this one in a sequence: a chapter, a lesson, a docs page or an exhibit."
+        },
+        {
+          "name": "next",
+          "type": "Neighbour",
+          "required": false,
+          "description": "The page after this one."
+        }
+      ],
+      "types": {
+        "Neighbour": "{ label: string; href: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Pager from \"../components/ui/Pager.astro\";\n---\n\n<div style=\"display: grid; gap: 4rem; padding: 3rem 0;\">\n  <Pager current={4} total={12} href=\"/journal/page/{n}/\" firstHref=\"/journal/\" label=\"Journal pages\" />\n\n  <Pager\n    label=\"Lessons\"\n    previousLabel=\"Previous lesson\"\n    nextLabel=\"Next lesson\"\n    previous={{ label: \"Folding and pressing the signatures\", href: \"/learn/binding/folding\" }}\n    next={{ label: \"Sewing on tapes: the kettle stitch\", href: \"/learn/binding/sewing-on-tapes\" }}\n  />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pager#v0.1.6"
+    },
+    {
       "name": "header-floating",
       "title": "Floating header",
       "description": "A detached, rounded navigation bar that floats below the top edge with a translucent surface and a native popover menu on narrow screens.",
@@ -1150,13 +1312,14 @@
       "avoidWhen": "The items are offers or services you describe rather than pages to open; use features-editorial. A long archive that visitors filter or search needs custom code around it.",
       "placement": "section",
       "dependencies": [
-        "button"
+        "button",
+        "pager"
       ],
       "files": [
         {
           "target": "src/components/blocks/Collection.astro",
-          "bytes": 9926,
-          "sha256": "465b8ee1ab5b1ae11c845dd082a87e33df9c20c6865d4cb6021d5c7dc4426219"
+          "bytes": 10866,
+          "sha256": "2f7a36f78e999c52c3f6e251ef714016b5ac7c7d4cfd0f45332f4b9758bed432"
         }
       ],
       "import": "../components/blocks/Collection.astro",
@@ -1198,6 +1361,12 @@
           "description": "The things a visitor opens: articles, events, projects, people, records."
         },
         {
+          "name": "pages",
+          "type": "Pages",
+          "required": false,
+          "description": "Numbered pages after the items, for an index split across pages."
+        },
+        {
           "name": "headingLevel",
           "type": "2 | 3",
           "required": false,
@@ -1205,7 +1374,8 @@
         }
       ],
       "types": {
-        "Item": "{ title: string; text?: string; href?: string; image?: { src: string; alt: string; width?: number; height?: number }; meta?: string[]; label?: string; date?: string; dateLabel?: string }"
+        "Item": "{ title: string; text?: string; href?: string; image?: { src: string; alt: string; width?: number; height?: number }; meta?: string[]; label?: string; date?: string; dateLabel?: string }",
+        "Pages": "{ current: number; total: number; href: string; firstHref?: string; label?: string; previousLabel?: string; nextLabel?: string; pageLabel?: string; statusLabel?: string }"
       },
       "slots": [],
       "clientScript": false,
@@ -1234,12 +1404,15 @@
       "useWhen": "One piece of long-form writing is the page: a journal post, a guide, documentation, a report or a case study, read top to bottom.",
       "avoidWhen": "The text is short marketing copy split into sections, or a list of things to open; use the section blocks or collection. Don't nest it inside another article.",
       "placement": "section",
-      "dependencies": [],
+      "dependencies": [
+        "breadcrumbs",
+        "pager"
+      ],
       "files": [
         {
           "target": "src/components/blocks/Article.astro",
-          "bytes": 19009,
-          "sha256": "25d2160e708de38099be9f570f67ebadf23d2a6a7c15ffa8c67c5323ad70e41f"
+          "bytes": 20420,
+          "sha256": "af8a3c551cf639f5694cf6e26b8d45d3c99460c6969fefa023e457a51d5b0342"
         }
       ],
       "import": "../components/blocks/Article.astro",
@@ -1331,6 +1504,46 @@
           "description": "The revision line; `{date}` is replaced by updatedLabel, or by updated."
         },
         {
+          "name": "trail",
+          "type": "Link[]",
+          "required": false,
+          "description": "The pages above this one, from the top, ending at the parent, such as Home, Journal, Conservation. Shown above the label."
+        },
+        {
+          "name": "trailLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the trail for screen readers."
+        },
+        {
+          "name": "previous",
+          "type": "Link",
+          "required": false,
+          "description": "The page before this one in a series, a guide or a course, shown by name after the body."
+        },
+        {
+          "name": "next",
+          "type": "Link",
+          "required": false,
+          "description": "The page after this one."
+        },
+        {
+          "name": "pagerLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the previous and next navigation for screen readers."
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false
+        },
+        {
           "name": "headingLevel",
           "type": "1 | 2",
           "required": false,
@@ -1339,14 +1552,15 @@
         }
       ],
       "types": {
-        "Heading": "{ depth: number; slug: string; text: string }"
+        "Heading": "{ depth: number; slug: string; text: string }",
+        "Link": "{ label: string; href: string }"
       },
       "slots": [
         "media",
         "default"
       ],
       "clientScript": false,
-      "usage": "---\nimport Article from \"../components/blocks/Article.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst bench = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%23d8d1c2'/%3E%3Crect y='560' width='1600' height='340' fill='%238b6a4a'/%3E%3Crect y='560' width='1600' height='14' fill='%236d5139'/%3E%3Cg transform='rotate(-6 760 470)'%3E%3Crect x='520' y='300' width='520' height='330' fill='%23f6f1e6'/%3E%3Crect x='780' y='300' width='4' height='330' fill='%23cfc5b2'/%3E%3Cg fill='%23a59b8a'%3E%3Crect x='560' y='350' width='180' height='8'/%3E%3Crect x='560' y='375' width='190' height='8'/%3E%3Crect x='560' y='400' width='160' height='8'/%3E%3Crect x='820' y='350' width='180' height='8'/%3E%3Crect x='820' y='375' width='170' height='8'/%3E%3C/g%3E%3Cpath d='M880 430l60 120' stroke='%23a8432b' stroke-width='5'/%3E%3C/g%3E%3Crect x='1130' y='470' width='240' height='36' rx='18' fill='%232b4a3f'/%3E%3Crect x='1180' y='440' width='26' height='60' fill='%23e9e2d3'/%3E%3Ccircle cx='300' cy='520' r='70' fill='%23c9b28a'/%3E%3Ccircle cx='300' cy='520' r='40' fill='%23efe7d4'/%3E%3C/svg%3E\";\nconst tear = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='700' fill='%23e4ddcd'/%3E%3Cpath d='M250 120h700v460H250z' fill='%23f8f4ea'/%3E%3Cpath d='M600 120l-30 90 40 60-30 80 50 70-20 160' fill='none' stroke='%23b8ab93' stroke-width='6'/%3E%3Cg fill='%239b9283'%3E%3Crect x='300' y='180' width='220' height='10'/%3E%3Crect x='300' y='210' width='240' height='10'/%3E%3Crect x='300' y='240' width='200' height='10'/%3E%3Crect x='680' y='180' width='220' height='10'/%3E%3Crect x='680' y='210' width='200' height='10'/%3E%3C/g%3E%3Crect x='560' y='300' width='90' height='140' fill='%23efe3c4' opacity='.85'/%3E%3C/svg%3E\";\n// With Markdown or MDX, pass these straight through: const { Content, headings } = await render(entry);\nconst headings = [\n  { depth: 2, slug: \"before-you-start\", text: \"Before you start\" },\n  { depth: 2, slug: \"loose-pages\", text: \"Loose pages\" },\n  { depth: 2, slug: \"tears\", text: \"Tears\" },\n  { depth: 3, slug: \"clean-tears\", text: \"Clean tears\" },\n  { depth: 3, slug: \"torn-corners\", text: \"Torn corners\" },\n  { depth: 2, slug: \"adhesives\", text: \"Choosing an adhesive\" },\n  { depth: 2, slug: \"when-to-stop\", text: \"When to stop\" },\n];\n---\n\n<Article\n  label=\"Guide\"\n  title=\"Repairing a book at home: what to try and when to stop\"\n  dek=\"Most damage a careful reader can fix with wheat starch paste and patience. Some gets worse the moment you touch it. Here is how to tell the two apart.\"\n  byline=\"By Ines Okafor, conservator\"\n  date=\"2026-11-18\"\n  dateLabel=\"18 November 2026\"\n  updated=\"2026-11-26\"\n  updatedLabel=\"26 November 2026\"\n  readingTime=\"9 min read\"\n  headings={headings}\n  image={{ src: bench, alt: \"An open book on a wooden workbench beside a roll of mending tissue\", width: 1600, height: 900 }}\n  caption=\"The bench in the bindery, set up for a clean tear: tissue, paste, a bone folder and a weight. Photograph by the author.\"\n>\n  <p>\n    A book that is falling apart is usually asking for less than you think. Most of what goes wrong with a well-loved paperback or an old hardback is mechanical: a page has come loose, a sheet has\n    torn along a fold, a corner has worn through. Those you can mend at a kitchen table. <a href=\"/journal/archival-tape\">Tape is not one of the tools</a>.\n  </p>\n\n  <h2 id=\"before-you-start\">Before you start</h2>\n  <p>Work on a clean, dry surface in good light, and give yourself more time than the repair seems to need. Paste dries slowly, and the most common mistake is lifting a weight too soon.</p>\n  <ul>\n    <li>Wheat starch paste, or methyl cellulose if you can't cook the paste</li>\n    <li>Japanese tissue, thin enough to read through</li>\n    <li>A bone folder, a soft brush and a few sheets of blotting paper</li>\n    <li>Something flat and heavy: a board and two dictionaries will do</li>\n  </ul>\n\n  <h2 id=\"loose-pages\">Loose pages</h2>\n  <p>\n    A single loose leaf goes back with a hinge: a strip of tissue, three or four millimetres wide, pasted half to the leaf and half to its neighbour. Paste the strip, not the page, and use\n    less than you think you need.<sup><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>\n  </p>\n\n  <h2 id=\"tears\">Tears</h2>\n  <p>How a tear is cut decides how it mends. Look at its edge against the light before you reach for anything.</p>\n  <h3 id=\"clean-tears\">Clean tears</h3>\n  <p>A straight tear with no overlap is the easiest repair there is. Close it on blotting paper, lay a strip of tissue over it, and brush paste through the tissue from the centre out.</p>\n  <figure>\n    <img src={tear} alt=\"A torn page with a strip of mending tissue laid across the tear\" width=\"1200\" height=\"700\" loading=\"lazy\" decoding=\"async\" />\n    <figcaption>Tissue laid across a clean tear. Its torn, feathered edges disappear into the paper once the paste dries.</figcaption>\n  </figure>\n  <h3 id=\"torn-corners\">Torn corners</h3>\n  <p>A missing corner needs a fill: a piece of paper of the same weight, torn rather than cut so its fibres can overlap the page.</p>\n\n  <h2 id=\"adhesives\">Choosing an adhesive</h2>\n  <table>\n    <thead>\n      <tr><th scope=\"col\">Adhesive</th><th scope=\"col\">Reversible</th><th scope=\"col\">Dries in</th><th scope=\"col\">Use it for</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>Wheat starch paste</td><td>Yes, with water</td><td>2–4 hours</td><td>Tissue repairs, hinges</td></tr>\n      <tr><td>Methyl cellulose</td><td>Yes, with water</td><td>1–2 hours</td><td>Delicate or coated paper</td></tr>\n      <tr><td>PVA glue</td><td>No</td><td>20 minutes</td><td>Covers and boards, never pages</td></tr>\n    </tbody>\n  </table>\n  <blockquote>\n    <p>Every repair should be one the next person can undo. If you can't take it apart again, don't put it together that way.</p>\n    <cite>The rule we teach on the first day</cite>\n  </blockquote>\n\n  <h2 id=\"when-to-stop\">When to stop</h2>\n  <p>\n    Stop if the paper crumbles at the edge of a tear, if you smell mould, or if the book is the only copy of something. Damp and brittle paper need a conservator's bench, and the first\n    attempt is the one that matters. <a href=\"/visit\">Bring it to us</a>; we look at books every Thursday afternoon, free.\n  </p>\n\n  <section data-footnotes>\n    <h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n    <ol>\n      <li id=\"fn-1\"><p>Paste on the page soaks in and cockles it. Paste on the tissue stays where you put it. <a href=\"#fnref-1\" data-footnote-backref aria-label=\"Back to reference 1\">↩</a></p></li>\n    </ol>\n  </section>\n</Article>\n",
+      "usage": "---\nimport Article from \"../components/blocks/Article.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst bench = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%23d8d1c2'/%3E%3Crect y='560' width='1600' height='340' fill='%238b6a4a'/%3E%3Crect y='560' width='1600' height='14' fill='%236d5139'/%3E%3Cg transform='rotate(-6 760 470)'%3E%3Crect x='520' y='300' width='520' height='330' fill='%23f6f1e6'/%3E%3Crect x='780' y='300' width='4' height='330' fill='%23cfc5b2'/%3E%3Cg fill='%23a59b8a'%3E%3Crect x='560' y='350' width='180' height='8'/%3E%3Crect x='560' y='375' width='190' height='8'/%3E%3Crect x='560' y='400' width='160' height='8'/%3E%3Crect x='820' y='350' width='180' height='8'/%3E%3Crect x='820' y='375' width='170' height='8'/%3E%3C/g%3E%3Cpath d='M880 430l60 120' stroke='%23a8432b' stroke-width='5'/%3E%3C/g%3E%3Crect x='1130' y='470' width='240' height='36' rx='18' fill='%232b4a3f'/%3E%3Crect x='1180' y='440' width='26' height='60' fill='%23e9e2d3'/%3E%3Ccircle cx='300' cy='520' r='70' fill='%23c9b28a'/%3E%3Ccircle cx='300' cy='520' r='40' fill='%23efe7d4'/%3E%3C/svg%3E\";\nconst tear = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='700' fill='%23e4ddcd'/%3E%3Cpath d='M250 120h700v460H250z' fill='%23f8f4ea'/%3E%3Cpath d='M600 120l-30 90 40 60-30 80 50 70-20 160' fill='none' stroke='%23b8ab93' stroke-width='6'/%3E%3Cg fill='%239b9283'%3E%3Crect x='300' y='180' width='220' height='10'/%3E%3Crect x='300' y='210' width='240' height='10'/%3E%3Crect x='300' y='240' width='200' height='10'/%3E%3Crect x='680' y='180' width='220' height='10'/%3E%3Crect x='680' y='210' width='200' height='10'/%3E%3C/g%3E%3Crect x='560' y='300' width='90' height='140' fill='%23efe3c4' opacity='.85'/%3E%3C/svg%3E\";\n// With Markdown or MDX, pass these straight through: const { Content, headings } = await render(entry);\nconst headings = [\n  { depth: 2, slug: \"before-you-start\", text: \"Before you start\" },\n  { depth: 2, slug: \"loose-pages\", text: \"Loose pages\" },\n  { depth: 2, slug: \"tears\", text: \"Tears\" },\n  { depth: 3, slug: \"clean-tears\", text: \"Clean tears\" },\n  { depth: 3, slug: \"torn-corners\", text: \"Torn corners\" },\n  { depth: 2, slug: \"adhesives\", text: \"Choosing an adhesive\" },\n  { depth: 2, slug: \"when-to-stop\", text: \"When to stop\" },\n];\n---\n\n<Article\n  trail={[\n    { label: \"Home\", href: \"/\" },\n    { label: \"Journal\", href: \"/journal\" },\n    { label: \"Conservation\", href: \"/journal/conservation\" },\n  ]}\n  label=\"Guide\"\n  title=\"Repairing a book at home: what to try and when to stop\"\n  dek=\"Most damage a careful reader can fix with wheat starch paste and patience. Some gets worse the moment you touch it. Here is how to tell the two apart.\"\n  byline=\"By Ines Okafor, conservator\"\n  date=\"2026-11-18\"\n  dateLabel=\"18 November 2026\"\n  updated=\"2026-11-26\"\n  updatedLabel=\"26 November 2026\"\n  readingTime=\"9 min read\"\n  headings={headings}\n  image={{ src: bench, alt: \"An open book on a wooden workbench beside a roll of mending tissue\", width: 1600, height: 900 }}\n  caption=\"The bench in the bindery, set up for a clean tear: tissue, paste, a bone folder and a weight. Photograph by the author.\"\n  previous={{ label: \"Why we stopped using archival tape\", href: \"/journal/archival-tape\" }}\n  next={{ label: \"Boxing a book that can't be mended\", href: \"/journal/boxing\" }}\n>\n  <p>\n    A book that is falling apart is usually asking for less than you think. Most of what goes wrong with a well-loved paperback or an old hardback is mechanical: a page has come loose, a sheet has\n    torn along a fold, a corner has worn through. Those you can mend at a kitchen table. <a href=\"/journal/archival-tape\">Tape is not one of the tools</a>.\n  </p>\n\n  <h2 id=\"before-you-start\">Before you start</h2>\n  <p>Work on a clean, dry surface in good light, and give yourself more time than the repair seems to need. Paste dries slowly, and the most common mistake is lifting a weight too soon.</p>\n  <ul>\n    <li>Wheat starch paste, or methyl cellulose if you can't cook the paste</li>\n    <li>Japanese tissue, thin enough to read through</li>\n    <li>A bone folder, a soft brush and a few sheets of blotting paper</li>\n    <li>Something flat and heavy: a board and two dictionaries will do</li>\n  </ul>\n\n  <h2 id=\"loose-pages\">Loose pages</h2>\n  <p>\n    A single loose leaf goes back with a hinge: a strip of tissue, three or four millimetres wide, pasted half to the leaf and half to its neighbour. Paste the strip, not the page, and use\n    less than you think you need.<sup><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>\n  </p>\n\n  <h2 id=\"tears\">Tears</h2>\n  <p>How a tear is cut decides how it mends. Look at its edge against the light before you reach for anything.</p>\n  <h3 id=\"clean-tears\">Clean tears</h3>\n  <p>A straight tear with no overlap is the easiest repair there is. Close it on blotting paper, lay a strip of tissue over it, and brush paste through the tissue from the centre out.</p>\n  <figure>\n    <img src={tear} alt=\"A torn page with a strip of mending tissue laid across the tear\" width=\"1200\" height=\"700\" loading=\"lazy\" decoding=\"async\" />\n    <figcaption>Tissue laid across a clean tear. Its torn, feathered edges disappear into the paper once the paste dries.</figcaption>\n  </figure>\n  <h3 id=\"torn-corners\">Torn corners</h3>\n  <p>A missing corner needs a fill: a piece of paper of the same weight, torn rather than cut so its fibres can overlap the page.</p>\n\n  <h2 id=\"adhesives\">Choosing an adhesive</h2>\n  <table>\n    <thead>\n      <tr><th scope=\"col\">Adhesive</th><th scope=\"col\">Reversible</th><th scope=\"col\">Dries in</th><th scope=\"col\">Use it for</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>Wheat starch paste</td><td>Yes, with water</td><td>2–4 hours</td><td>Tissue repairs, hinges</td></tr>\n      <tr><td>Methyl cellulose</td><td>Yes, with water</td><td>1–2 hours</td><td>Delicate or coated paper</td></tr>\n      <tr><td>PVA glue</td><td>No</td><td>20 minutes</td><td>Covers and boards, never pages</td></tr>\n    </tbody>\n  </table>\n  <blockquote>\n    <p>Every repair should be one the next person can undo. If you can't take it apart again, don't put it together that way.</p>\n    <cite>The rule we teach on the first day</cite>\n  </blockquote>\n\n  <h2 id=\"when-to-stop\">When to stop</h2>\n  <p>\n    Stop if the paper crumbles at the edge of a tear, if you smell mould, or if the book is the only copy of something. Damp and brittle paper need a conservator's bench, and the first\n    attempt is the one that matters. <a href=\"/visit\">Bring it to us</a>; we look at books every Thursday afternoon, free.\n  </p>\n\n  <section data-footnotes>\n    <h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n    <ol>\n      <li id=\"fn-1\"><p>Paste on the page soaks in and cockles it. Paste on the tissue stays where you put it. <a href=\"#fnref-1\" data-footnote-backref aria-label=\"Back to reference 1\">↩</a></p></li>\n    </ol>\n  </section>\n</Article>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/article#v0.1.6"
     },
     {
@@ -1546,6 +1760,147 @@
       "clientScript": false,
       "usage": "---\nimport Schedule from \"../components/blocks/Schedule.astro\";\n---\n\n<Schedule\n  title=\"Programme\"\n  intro=\"Two days of talks and workshops on making things for the web. Doors open at 9:00 each morning.\"\n  timezone=\"British Summer Time (BST)\"\n  variant=\"tracks\"\n  tracks={[\"Main hall\", \"Studio\", \"Garden room\"]}\n  days={[\n    {\n      label: \"Thursday 11 June\",\n      date: \"2026-06-11\",\n      sessions: [\n        { time: \"09:00\", end: \"09:45\", title: \"Doors, coffee and badges\", kind: \"break\" },\n        { time: \"09:45\", end: \"10:30\", title: \"Opening keynote: the slow web\", people: \"Mira Okafor\", place: \"Main hall\", href: \"/talks/the-slow-web\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Type that survives translation\", people: \"Jonas Weller\", track: \"Main hall\", href: \"/talks/type-in-translation\" },\n        { time: \"10:45\", end: \"12:15\", title: \"Container queries, hands on\", people: \"Priya Nair\", track: \"Studio\", tag: \"Workshop\", text: \"Bring a laptop. We rebuild one card layout four ways.\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Maps without a map library\", people: \"Sam Ortiz\", track: \"Garden room\" },\n        { time: \"12:15\", end: \"13:30\", title: \"Lunch in the courtyard\", kind: \"break\" },\n        { time: \"13:30\", end: \"14:15\", title: \"What screen readers hear\", people: \"Ada Lindqvist\", track: \"Main hall\" },\n        { time: \"13:30\", end: \"14:15\", title: \"Designing for slow phones\", people: \"Tomás Ruiz and Hana Sato\", track: \"Garden room\" },\n      ],\n    },\n    {\n      label: \"Friday 12 June\",\n      date: \"2026-06-12\",\n      sessions: [\n        { time: \"09:30\", end: \"10:15\", title: \"Print stylesheets are back\", people: \"Oona Baird\", track: \"Main hall\" },\n        { time: \"09:30\", end: \"11:00\", title: \"Accessible forms clinic\", people: \"Kwame Asante\", track: \"Studio\", tag: \"Booking needed\" },\n        { time: \"10:30\", end: \"11:15\", title: \"The view transitions field guide\", people: \"Lena Fischer\", track: \"Main hall\" },\n        { time: \"11:15\", end: \"11:45\", title: \"Coffee\", kind: \"break\" },\n        { time: \"11:45\", end: \"12:30\", title: \"Closing keynote: build less\", people: \"Rafael Costa\", place: \"Main hall\" },\n      ],\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/schedule#v0.1.6"
+    },
+    {
+      "name": "compare",
+      "title": "Compare",
+      "description": "Compare a few options on the same rows: a real table with grouped rows, a sticky label column, a quietly tinted recommendation and numbered notes, or one card per option with the rows aligned across them.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "comparison",
+        "table",
+        "decision guide",
+        "review",
+        "routes",
+        "venues",
+        "courses",
+        "editions",
+        "support matrix",
+        "options",
+        "choose"
+      ],
+      "useWhen": "Visitors choose between two to six things on the same measures: routes, crossings, venues, courses, editions, tools, or what a version supports. Decision guides, reviews and reports.",
+      "avoidWhen": "More than about six options; use collection and let each have a page. Rows that most options don't share read better as facts per option. Don't use it for tier pricing with a checkmark grid.",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/Compare.astro",
+          "bytes": 23544,
+          "sha256": "8db3624b677f2f2991f31be72f4e954aa75462c1c73a0716a6f5ed0c137e1cc5"
+        }
+      ],
+      "import": "../components/blocks/Compare.astro",
+      "props": [
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "description": "Names the comparison for every reader, such as \"Three routes up Ben Arran, compared\". Shown above it."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "Option[]",
+          "required": true,
+          "description": "The things compared, two to six."
+        },
+        {
+          "name": "groups",
+          "type": "Group[]",
+          "required": true,
+          "description": "Rows every option shares, in groups."
+        },
+        {
+          "name": "notes",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Footnotes, such as a source or how a figure was measured. Rows point at them by number."
+        },
+        {
+          "name": "variant",
+          "type": "\"table\" | \"cards\"",
+          "required": false,
+          "default": "\"table\"",
+          "description": "table: a real table that scrolls sideways when narrow. cards: one card per option, for two to four."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "A prefix for the ids notes link to. Defaults to the caption, slugged; set it when two comparisons share a caption."
+        },
+        {
+          "name": "yesLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Yes\""
+        },
+        {
+          "name": "noLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"No\""
+        },
+        {
+          "name": "notApplicableLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Not applicable\"",
+          "description": "Read aloud for a null value, which shows as a dash."
+        },
+        {
+          "name": "recommendedLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Recommended\""
+        },
+        {
+          "name": "notesLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Notes\""
+        },
+        {
+          "name": "noteLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Note\"",
+          "description": "Read aloud before a note's number, as in \"Note 1\"."
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Back to\"",
+          "description": "Read aloud before the row a note returns to, as in \"Back to Total ascent\"."
+        }
+      ],
+      "types": {
+        "Option": "{ name: string; note?: string; href?: string; recommended?: boolean }",
+        "Group": "{ title?: string; rows: Row[] }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Compare from \"../components/blocks/Compare.astro\";\n---\n\n<Compare\n  title=\"Three ways up Ben Arran\"\n  intro=\"All three start from the glen and meet at the summit cairn. They differ in how much hill you want under your hands.\"\n  caption=\"The three main routes to the summit, compared\"\n  options={[\n    { name: \"The pony track\", note: \"From the Glen Arran car park\", href: \"/routes/pony-track\", recommended: true },\n    { name: \"North ridge\", note: \"From Inverlair bridge\", href: \"/routes/north-ridge\" },\n    { name: \"Coire na Creige scramble\", note: \"From Inverlair bridge\", href: \"/routes/coire-scramble\" },\n  ]}\n  groups={[\n    {\n      title: \"The route\",\n      rows: [\n        { label: \"Distance, there and back\", values: [\"14.2 km\", \"12.8 km\", \"11.5 km\"] },\n        { label: \"Total ascent\", values: [\"1,120 m\", \"1,180 m\", \"1,210 m\"], note: 1 },\n        { label: \"Time\", values: [\"6–7 hours\", \"6–8 hours\", \"7–9 hours\"], note: 2 },\n        { label: \"Waymarked\", values: [true, false, false] },\n        { label: \"Scrambling\", values: [null, \"Grade 1, short steps\", \"Grade 2, sustained\"] },\n      ],\n    },\n    {\n      title: \"Getting there\",\n      rows: [\n        { label: \"Parking\", values: [\"Pay and display, 120 spaces\", \"Verge, 12 cars\", \"Verge, 12 cars\"] },\n        { label: \"Bus to the start\", values: [\"Daily, from Kinloch\", \"Summer weekends\", \"Summer weekends\"] },\n      ],\n    },\n    {\n      title: \"Who it suits\",\n      rows: [\n        { label: \"Dogs\", values: [true, true, false] },\n        { label: \"Children under 12\", values: [true, false, false] },\n        { label: \"In winter\", values: [\"With an axe and crampons\", \"Mountaineers only\", \"Not advised\"], note: 3 },\n      ],\n    },\n  ]}\n  notes={[\n    \"Measured from the car park or bridge to the summit cairn by the visitor centre's rangers in 2025.\",\n    \"For a steady walker with short stops. Allow an hour more in poor visibility.\",\n    \"Snow lies on the upper mountain from November to April. Check the avalanche report before you set out.\",\n  ]}\n/>\n\n<Compare\n  variant=\"cards\"\n  headingLevel={3}\n  caption=\"Crossings to the island\"\n  options={[\n    { name: \"Ardmore car ferry\", note: \"Ardmore pier to Port Sorne\", recommended: true },\n    { name: \"Kilbride foot ferry\", note: \"Kilbride slip to North Bay\" },\n    { name: \"Summer fast boat\", note: \"Kinloch harbour to Port Sorne\" },\n  ]}\n  groups={[\n    {\n      rows: [\n        { label: \"Crossing\", values: [\"35 minutes\", \"15 minutes\", \"50 minutes\"] },\n        { label: \"Sailings a day\", values: [\"9\", \"14, on demand after 6pm\", \"2\"] },\n        { label: \"Takes cars\", values: [true, false, false] },\n        { label: \"Takes bikes\", values: [true, true, \"Two per sailing\"] },\n        { label: \"Booking\", values: [\"Needed for cars in July and August\", \"Not taken\", \"Needed\"], note: 1 },\n        { label: \"Runs in winter\", values: [true, true, null] },\n      ],\n    },\n  ]}\n  notes={[\"Book online or at the pier office. Foot passengers can always turn up and go.\"]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare#v0.1.6"
     },
     {
       "name": "footer-minimal",

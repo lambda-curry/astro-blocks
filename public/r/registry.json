@@ -151,6 +151,74 @@
       ]
     },
     {
+      "name": "breadcrumbs",
+      "type": "registry:item",
+      "title": "Breadcrumbs",
+      "description": "A trail of the pages above this one, ending at the parent: quiet links with drawn chevrons and 44px targets, folding the middle into an ellipsis in narrow containers.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/Breadcrumbs.astro. Pass items from the top of the site down to the parent page, as { label, href }. The trail ends at the parent; pass current only when it should name this page too, which renders unlinked with aria-current=\"page\" and hides in narrow containers. Below 30rem the crumbs between the first and the parent fold into an ellipsis. It fills its parent's width, which it measures.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "breadcrumb",
+          "wayfinding",
+          "navigation",
+          "trail",
+          "hierarchy",
+          "collection record",
+          "docs"
+        ],
+        "useWhen": "A page sits deep in a hierarchy visitors move up through: a collection record, a docs page, a course lesson or a product in a category.",
+        "avoidWhen": "The site is one or two levels deep, or the page is the home page; the header already says where the visitor is. Don't use it as a history of pages visited.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/Breadcrumbs.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Breadcrumbs.astro"
+        }
+      ]
+    },
+    {
+      "name": "pager",
+      "type": "registry:item",
+      "title": "Pager",
+      "description": "Pagination two ways: numbered pages with previous and next, first, last and the current page's neighbours, narrowing to \"Page 4 of 12\"; or a sequence that names the previous and next page, for chapters, lessons and docs.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/Pager.astro. Numbered: pass current, total and an href template with {n}, such as \"/journal/page/{n}/\", plus firstHref when page 1 lives elsewhere. Build a query string into the template to keep a search or filter. Sequence: pass previous and next as { label, href }. Both render a nav with rel=\"prev\" and rel=\"next\"; every word is a prop.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "pagination",
+          "pages",
+          "previous next",
+          "sequence",
+          "lessons",
+          "chapters",
+          "docs",
+          "archive",
+          "wayfinding"
+        ],
+        "useWhen": "An index runs across numbered pages, such as a journal archive or search results; or pages are read in order, such as lessons, chapters, docs or an exhibition tour.",
+        "avoidWhen": "Everything fits on one page; show it all. A feed visitors skim rather than page through may read better with a single \"Older posts\" link.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/Pager.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Pager.astro"
+        }
+      ]
+    },
+    {
       "name": "header-floating",
       "type": "registry:item",
       "title": "Floating header",
@@ -574,7 +642,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.6"
+        "lambda-curry/astro-blocks/button#v0.1.6",
+        "lambda-curry/astro-blocks/pager#v0.1.6"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server.",
       "meta": {
@@ -611,6 +680,10 @@
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "content"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.6",
+        "lambda-curry/astro-blocks/pager#v0.1.6"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. Depth 2 and 3 headings form the contents; without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own.",
       "meta": {
@@ -708,6 +781,43 @@
           "path": "src/components/blocks/Schedule.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/Schedule.astro"
+        }
+      ]
+    },
+    {
+      "name": "compare",
+      "type": "registry:item",
+      "title": "Compare",
+      "description": "Compare a few options on the same rows: a real table with grouped rows, a sticky label column, a quietly tinted recommendation and numbered notes, or one card per option with the rows aligned across them.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Compare.astro. Pass a caption that names the comparison, options as { name, note?, href?, recommended? } and groups of rows, each with one value per option in option order: a string, true or false (shown as a dot and Yes or No), or null for a row that doesn't apply (a dash, read as Not applicable). A row's note is the number of an entry in notes. variant=\"table\" scrolls sideways in narrow columns, keyboard included, with the labels kept in view; variant=\"cards\" suits two to four options. On a tinted section, set --compare-bg to its background so the sticky labels match. Pass id when two comparisons on a page share a caption.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "comparison",
+          "table",
+          "decision guide",
+          "review",
+          "routes",
+          "venues",
+          "courses",
+          "editions",
+          "support matrix",
+          "options",
+          "choose"
+        ],
+        "useWhen": "Visitors choose between two to six things on the same measures: routes, crossings, venues, courses, editions, tools, or what a version supports. Decision guides, reviews and reports.",
+        "avoidWhen": "More than about six options; use collection and let each have a page. Rows that most options don't share read better as facts per option. Don't use it for tier pricing with a checkmark grid.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Compare.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Compare.astro"
         }
       ]
     },
