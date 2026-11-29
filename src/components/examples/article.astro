@@ -1,0 +1,91 @@
+---
+import Article from "../blocks/Article.astro";
+// Placeholder art, inlined so this example renders in any project. Replace it with your own images.
+const bench = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%23d8d1c2'/%3E%3Crect y='560' width='1600' height='340' fill='%238b6a4a'/%3E%3Crect y='560' width='1600' height='14' fill='%236d5139'/%3E%3Cg transform='rotate(-6 760 470)'%3E%3Crect x='520' y='300' width='520' height='330' fill='%23f6f1e6'/%3E%3Crect x='780' y='300' width='4' height='330' fill='%23cfc5b2'/%3E%3Cg fill='%23a59b8a'%3E%3Crect x='560' y='350' width='180' height='8'/%3E%3Crect x='560' y='375' width='190' height='8'/%3E%3Crect x='560' y='400' width='160' height='8'/%3E%3Crect x='820' y='350' width='180' height='8'/%3E%3Crect x='820' y='375' width='170' height='8'/%3E%3C/g%3E%3Cpath d='M880 430l60 120' stroke='%23a8432b' stroke-width='5'/%3E%3C/g%3E%3Crect x='1130' y='470' width='240' height='36' rx='18' fill='%232b4a3f'/%3E%3Crect x='1180' y='440' width='26' height='60' fill='%23e9e2d3'/%3E%3Ccircle cx='300' cy='520' r='70' fill='%23c9b28a'/%3E%3Ccircle cx='300' cy='520' r='40' fill='%23efe7d4'/%3E%3C/svg%3E";
+const tear = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='700' fill='%23e4ddcd'/%3E%3Cpath d='M250 120h700v460H250z' fill='%23f8f4ea'/%3E%3Cpath d='M600 120l-30 90 40 60-30 80 50 70-20 160' fill='none' stroke='%23b8ab93' stroke-width='6'/%3E%3Cg fill='%239b9283'%3E%3Crect x='300' y='180' width='220' height='10'/%3E%3Crect x='300' y='210' width='240' height='10'/%3E%3Crect x='300' y='240' width='200' height='10'/%3E%3Crect x='680' y='180' width='220' height='10'/%3E%3Crect x='680' y='210' width='200' height='10'/%3E%3C/g%3E%3Crect x='560' y='300' width='90' height='140' fill='%23efe3c4' opacity='.85'/%3E%3C/svg%3E";
+// With Markdown or MDX, pass these straight through: const { Content, headings } = await render(entry);
+const headings = [
+  { depth: 2, slug: "before-you-start", text: "Before you start" },
+  { depth: 2, slug: "loose-pages", text: "Loose pages" },
+  { depth: 2, slug: "tears", text: "Tears" },
+  { depth: 3, slug: "clean-tears", text: "Clean tears" },
+  { depth: 3, slug: "torn-corners", text: "Torn corners" },
+  { depth: 2, slug: "adhesives", text: "Choosing an adhesive" },
+  { depth: 2, slug: "when-to-stop", text: "When to stop" },
+];
+---
+
+<Article
+  label="Guide"
+  title="Repairing a book at home: what to try and when to stop"
+  dek="Most damage a careful reader can fix with wheat starch paste and patience. Some gets worse the moment you touch it. Here is how to tell the two apart."
+  byline="By Ines Okafor, conservator"
+  date="2026-11-18"
+  dateLabel="18 November 2026"
+  updated="2026-11-26"
+  updatedLabel="26 November 2026"
+  readingTime="9 min read"
+  headings={headings}
+  image={{ src: bench, alt: "An open book on a wooden workbench beside a roll of mending tissue", width: 1600, height: 900 }}
+  caption="The bench in the bindery, set up for a clean tear: tissue, paste, a bone folder and a weight. Photograph by the author."
+>
+  <p>
+    A book that is falling apart is usually asking for less than you think. Most of what goes wrong with a well-loved paperback or an old hardback is mechanical: a page has come loose, a sheet has
+    torn along a fold, a corner has worn through. Those you can mend at a kitchen table. <a href="/journal/archival-tape">Tape is not one of the tools</a>.
+  </p>
+
+  <h2 id="before-you-start">Before you start</h2>
+  <p>Work on a clean, dry surface in good light, and give yourself more time than the repair seems to need. Paste dries slowly, and the most common mistake is lifting a weight too soon.</p>
+  <ul>
+    <li>Wheat starch paste, or methyl cellulose if you can't cook the paste</li>
+    <li>Japanese tissue, thin enough to read through</li>
+    <li>A bone folder, a soft brush and a few sheets of blotting paper</li>
+    <li>Something flat and heavy: a board and two dictionaries will do</li>
+  </ul>
+
+  <h2 id="loose-pages">Loose pages</h2>
+  <p>
+    A single loose leaf goes back with a hinge: a strip of tissue, three or four millimetres wide, pasted half to the leaf and half to its neighbour. Paste the strip, not the page, and use
+    less than you think you need.<sup><a href="#fn-1" id="fnref-1" data-footnote-ref>1</a></sup>
+  </p>
+
+  <h2 id="tears">Tears</h2>
+  <p>How a tear is cut decides how it mends. Look at its edge against the light before you reach for anything.</p>
+  <h3 id="clean-tears">Clean tears</h3>
+  <p>A straight tear with no overlap is the easiest repair there is. Close it on blotting paper, lay a strip of tissue over it, and brush paste through the tissue from the centre out.</p>
+  <figure>
+    <img src={tear} alt="A torn page with a strip of mending tissue laid across the tear" width="1200" height="700" loading="lazy" decoding="async" />
+    <figcaption>Tissue laid across a clean tear. Its torn, feathered edges disappear into the paper once the paste dries.</figcaption>
+  </figure>
+  <h3 id="torn-corners">Torn corners</h3>
+  <p>A missing corner needs a fill: a piece of paper of the same weight, torn rather than cut so its fibres can overlap the page.</p>
+
+  <h2 id="adhesives">Choosing an adhesive</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Adhesive</th><th scope="col">Reversible</th><th scope="col">Dries in</th><th scope="col">Use it for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Wheat starch paste</td><td>Yes, with water</td><td>2–4 hours</td><td>Tissue repairs, hinges</td></tr>
+      <tr><td>Methyl cellulose</td><td>Yes, with water</td><td>1–2 hours</td><td>Delicate or coated paper</td></tr>
+      <tr><td>PVA glue</td><td>No</td><td>20 minutes</td><td>Covers and boards, never pages</td></tr>
+    </tbody>
+  </table>
+  <blockquote>
+    <p>Every repair should be one the next person can undo. If you can't take it apart again, don't put it together that way.</p>
+    <cite>The rule we teach on the first day</cite>
+  </blockquote>
+
+  <h2 id="when-to-stop">When to stop</h2>
+  <p>
+    Stop if the paper crumbles at the edge of a tear, if you smell mould, or if the book is the only copy of something. Damp and brittle paper need a conservator's bench, and the first
+    attempt is the one that matters. <a href="/visit">Bring it to us</a>; we look at books every Thursday afternoon, free.
+  </p>
+
+  <section data-footnotes>
+    <h2 class="sr-only" id="footnote-label">Footnotes</h2>
+    <ol>
+      <li id="fn-1"><p>Paste on the page soaks in and cockles it. Paste on the tissue stays where you put it. <a href="#fnref-1" data-footnote-backref aria-label="Back to reference 1">↩</a></p></li>
+    </ol>
+  </section>
+</Article>

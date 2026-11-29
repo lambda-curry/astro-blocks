@@ -1022,7 +1022,7 @@
         "menu"
       ],
       "useWhen": "Services or offers need a sentence each, and reading them in order matters more than visual variety.",
-      "avoidWhen": "There are only one or two items, or each needs an image. Use alternating-rows.",
+      "avoidWhen": "There are only one or two items, or each needs an image. Use alternating-rows. The items are pages a visitor opens, such as articles, events or projects; use collection.",
       "placement": "section",
       "dependencies": [
         "button"
@@ -1071,6 +1071,220 @@
       "clientScript": false,
       "usage": "---\nimport FeaturesEditorial from \"../components/blocks/FeaturesEditorial.astro\";\n---\n\n<FeaturesEditorial\n  title=\"What we treat\"\n  intro=\"Most people come to us with one of these. If yours isn't here, ask; we will tell you honestly if we are the right clinic.\"\n  action={{ label: \"Ask about your injury\", href: \"/contact\" }}\n  items={[\n    { title: \"Sports injuries\", text: \"Sprains, strains and overuse injuries, with a return-to-play plan you can test yourself against.\", label: \"Most common\" },\n    { title: \"Back and neck pain\", text: \"Assessment of posture, load and work habits alongside hands-on treatment.\", href: \"/back-pain\" },\n    { title: \"After surgery\", text: \"Rehabilitation after joint replacement or ligament repair, coordinated with your surgeon.\" },\n    { title: \"Pelvic health\", text: \"Pre- and postnatal care with a specialist clinician in a private room.\", label: \"Women's health\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-editorial#v0.1.5"
+    },
+    {
+      "name": "collection",
+      "title": "Collection",
+      "description": "An index of things the visitor opens, such as articles, events, projects or records: image-led cards in as many columns as fit, or ruled rows with a date rail. Each card or row is one link.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "index",
+        "archive",
+        "events",
+        "journal",
+        "directory",
+        "portfolio",
+        "cards",
+        "list",
+        "changelog",
+        "listing"
+      ],
+      "useWhen": "Visitors browse to pick something to open: articles, events, projects, people, records or options, usually dated or with an image.",
+      "avoidWhen": "The items are offers or services you describe rather than pages to open; use features-editorial. A long archive that visitors filter or search needs custom code around it.",
+      "placement": "section",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/Collection.astro",
+          "bytes": 9895,
+          "sha256": "d40096a3a1480e26b222f90a2b654b37bbb52754077a3bb85bc724ed6010c021"
+        }
+      ],
+      "import": "../components/blocks/Collection.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "layout",
+          "type": "\"cards\" | \"list\"",
+          "required": false,
+          "default": "\"cards\"",
+          "description": "cards: image-led, in as many columns as fit. list: ruled rows with a date rail, no images."
+        },
+        {
+          "name": "ratio",
+          "type": "string",
+          "required": false,
+          "default": "\"4 / 3\"",
+          "description": "CSS aspect-ratio every card image is cropped to."
+        },
+        {
+          "name": "action",
+          "type": "{ label: string; href: string }",
+          "required": false,
+          "description": "A link to the full index, such as \"All events\"."
+        },
+        {
+          "name": "items",
+          "type": "Item[]",
+          "required": true,
+          "description": "The things a visitor opens: articles, events, projects, people, records."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "types": {
+        "Item": "{ title: string; text?: string; href?: string; image?: { src: string; alt: string; width?: number; height?: number }; meta?: string[]; label?: string; date?: string; dateLabel?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Collection from \"../components/blocks/Collection.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst letters = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23e9e2d3'/%3E%3Cg transform='rotate(-8 400 300)'%3E%3Crect x='170' y='150' width='420' height='300' fill='%23cbbfa6'/%3E%3C/g%3E%3Cg transform='rotate(5 400 300)'%3E%3Crect x='200' y='130' width='400' height='300' fill='%23f8f4ea'/%3E%3Cg fill='%238a8174'%3E%3Crect x='240' y='190' width='220' height='8'/%3E%3Crect x='240' y='215' width='300' height='8'/%3E%3Crect x='240' y='240' width='280' height='8'/%3E%3Crect x='240' y='265' width='310' height='8'/%3E%3Crect x='240' y='290' width='190' height='8'/%3E%3C/g%3E%3Ccircle cx='520' cy='370' r='34' fill='none' stroke='%23a8432b' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E\";\nconst binding = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%2326413a'/%3E%3Crect x='250' y='130' width='300' height='360' fill='%23d9c9a3'/%3E%3Crect x='250' y='130' width='60' height='360' fill='%23b9a57a'/%3E%3Cg fill='none' stroke='%2326413a' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M280 170v60M280 270v60M280 370v60M280 230h-30M280 330h-30M280 430h-30'/%3E%3C/g%3E%3Crect x='380' y='200' width='110' height='70' fill='%23f4ecd8'/%3E%3C/svg%3E\";\nconst marbled = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%231f3b63'/%3E%3Cg fill='none' stroke-width='38'%3E%3Cpath d='M-40 120c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23e0a64b'/%3E%3Cpath d='M-40 240c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3Cpath d='M-40 360c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23c2553b'/%3E%3Cpath d='M-40 480c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3C/g%3E%3C/svg%3E\";\nconst reading = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23141b26'/%3E%3Ccircle cx='400' cy='250' r='190' fill='%23f2c46b' opacity='.18'/%3E%3Cpath d='M350 120h100l40 110H310z' fill='%232f6b4f'/%3E%3Crect x='392' y='230' width='16' height='190' fill='%23c9a24b'/%3E%3Crect x='120' y='420' width='560' height='22' fill='%235b3a24'/%3E%3Crect x='300' y='396' width='120' height='24' fill='%23e9e2d3'/%3E%3C/svg%3E\";\n---\n\n<Collection\n  title=\"What's on\"\n  intro=\"Talks, workshops and exhibitions at the paper library this winter.\"\n  action={{ label: \"All events\", href: \"/events\" }}\n  items={[\n    {\n      title: \"The paper trail: letters from the flood archive\",\n      text: \"Archivist Mara Ellison reads from the letters rescued after the 1968 flood, and shows how they were dried.\",\n      href: \"/events/paper-trail\",\n      image: { src: letters, alt: \"Two handwritten letters, one stamped with a red seal\", width: 800, height: 600 },\n      label: \"Talk\",\n      date: \"2026-12-04\",\n      dateLabel: \"Thu 4 Dec, 7pm\",\n      meta: [\"Reading room\", \"£6\"],\n    },\n    {\n      title: \"Japanese stab binding for beginners\",\n      text: \"Sew a notebook in an afternoon. Paper, thread and tools provided.\",\n      href: \"/events/stab-binding\",\n      image: { src: binding, alt: \"A cream notebook with stitched holes along its spine\", width: 800, height: 600 },\n      label: \"Workshop\",\n      date: \"2026-12-06\",\n      dateLabel: \"Sat 6 Dec, 10am\",\n      meta: [\"Bindery\", \"£35\", \"8 places\"],\n    },\n    {\n      title: \"Marbled: 300 years of decorated paper\",\n      text: \"Endpapers, wrappers and wallpapers from the collection, most shown for the first time.\",\n      href: \"/exhibitions/marbled\",\n      image: { src: marbled, alt: \"Marbled paper in waves of indigo, ochre and red\", width: 800, height: 600 },\n      label: \"Exhibition\",\n      dateLabel: \"Until 22 February\",\n      meta: [\"Long gallery\", \"Free\"],\n    },\n    {\n      title: \"After hours in the reading room\",\n      text: \"A late opening with the rare books out of their cases and the curators on hand.\",\n      href: \"/events/after-hours\",\n      image: { src: reading, alt: \"A green reading lamp lighting a desk in the dark\", width: 800, height: 600 },\n      label: \"Members' event\",\n      date: \"2026-12-11\",\n      dateLabel: \"Thu 11 Dec, 6pm\",\n      meta: [\"Reading room\"],\n    },\n  ]}\n/>\n\n<Collection\n  title=\"From the journal\"\n  layout=\"list\"\n  action={{ label: \"Journal archive\", href: \"/journal\" }}\n  items={[\n    {\n      title: \"Repairing a book at home: what to try and when to stop\",\n      text: \"Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.\",\n      href: \"/journal/home-repair\",\n      date: \"2026-11-18\",\n      dateLabel: \"18 November 2026\",\n      label: \"Guide\",\n      meta: [\"Conservation\", \"9 min read\"],\n    },\n    {\n      title: \"Why we stopped using archival tape\",\n      text: \"A product sold as safe for decades, and the yellow stains it left on half our pamphlets.\",\n      href: \"/journal/archival-tape\",\n      date: \"2026-10-30\",\n      dateLabel: \"30 October 2026\",\n      meta: [\"Conservation\", \"6 min read\"],\n    },\n    {\n      title: \"A year of the flood letters\",\n      text: \"Four hundred letters dried, flattened and catalogued, and the families who came to read them.\",\n      href: \"/journal/flood-letters-year\",\n      date: \"2026-09-12\",\n      dateLabel: \"12 September 2026\",\n      label: \"Collection\",\n      meta: [\"Archive\", \"12 min read\"],\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/collection#v0.1.5"
+    },
+    {
+      "name": "article",
+      "title": "Article",
+      "description": "A long-form reading layout: a strong title and dek over quiet facts, an optional lead figure with a caption, prose styles for the body and a contents list that becomes a sticky rail on wide screens.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "article",
+        "blog",
+        "post",
+        "guide",
+        "docs",
+        "long-form",
+        "reading",
+        "table of contents",
+        "prose",
+        "report",
+        "case study"
+      ],
+      "useWhen": "One piece of long-form writing is the page: a journal post, a guide, documentation, a report or a case study, read top to bottom.",
+      "avoidWhen": "The text is short marketing copy split into sections, or a list of things to open; use the section blocks or collection. Don't nest it inside another article.",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/Article.astro",
+          "bytes": 18119,
+          "sha256": "d3404c6260170c77874e3ed786f1ae96f3f7cc71f64b11c869a5ab41b8ff6b03"
+        }
+      ],
+      "import": "../components/blocks/Article.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dek",
+          "type": "string",
+          "required": false,
+          "description": "The standfirst: one or two sentences under the title that say what the piece argues or covers."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "A short line above the title, such as a section, a series or \"Guide\"."
+        },
+        {
+          "name": "byline",
+          "type": "string",
+          "required": false,
+          "description": "Written as it should read, such as \"By Ines Okafor, conservator\"."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": false,
+          "description": "An ISO date such as 2026-03-14, written into a time element's datetime and never parsed."
+        },
+        {
+          "name": "dateLabel",
+          "type": "string",
+          "required": false,
+          "description": "How the date reads, such as \"14 March 2026\". Without it the ISO date shows."
+        },
+        {
+          "name": "updated",
+          "type": "string",
+          "required": false,
+          "description": "An ISO date for the last revision."
+        },
+        {
+          "name": "updatedLabel",
+          "type": "string",
+          "required": false,
+          "description": "How the revision date reads, such as \"2 October 2026\". Shown after \"Updated\"."
+        },
+        {
+          "name": "readingTime",
+          "type": "string",
+          "required": false,
+          "description": "Such as \"9 min read\"."
+        },
+        {
+          "name": "headings",
+          "type": "Heading[]",
+          "required": false,
+          "default": "[]",
+          "description": "Exactly what Astro's render() returns for Markdown or MDX. Depth 2 and 3 appear in the contents. Omit for no contents."
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number }",
+          "required": false,
+          "description": "The lead figure. Use the media slot instead for a video, an embed or SVG artwork."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "The lead figure's caption and credit."
+        },
+        {
+          "name": "contentsLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Contents\"",
+          "description": "The contents list's name, such as \"On this page\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1",
+          "description": "1 when the article is the page; 2 when it sits inside a page that has its own h1."
+        }
+      ],
+      "types": {
+        "Heading": "{ depth: number; slug: string; text: string }"
+      },
+      "slots": [
+        "media",
+        "default"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport Article from \"../components/blocks/Article.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst bench = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%23d8d1c2'/%3E%3Crect y='560' width='1600' height='340' fill='%238b6a4a'/%3E%3Crect y='560' width='1600' height='14' fill='%236d5139'/%3E%3Cg transform='rotate(-6 760 470)'%3E%3Crect x='520' y='300' width='520' height='330' fill='%23f6f1e6'/%3E%3Crect x='780' y='300' width='4' height='330' fill='%23cfc5b2'/%3E%3Cg fill='%23a59b8a'%3E%3Crect x='560' y='350' width='180' height='8'/%3E%3Crect x='560' y='375' width='190' height='8'/%3E%3Crect x='560' y='400' width='160' height='8'/%3E%3Crect x='820' y='350' width='180' height='8'/%3E%3Crect x='820' y='375' width='170' height='8'/%3E%3C/g%3E%3Cpath d='M880 430l60 120' stroke='%23a8432b' stroke-width='5'/%3E%3C/g%3E%3Crect x='1130' y='470' width='240' height='36' rx='18' fill='%232b4a3f'/%3E%3Crect x='1180' y='440' width='26' height='60' fill='%23e9e2d3'/%3E%3Ccircle cx='300' cy='520' r='70' fill='%23c9b28a'/%3E%3Ccircle cx='300' cy='520' r='40' fill='%23efe7d4'/%3E%3C/svg%3E\";\nconst tear = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='700' fill='%23e4ddcd'/%3E%3Cpath d='M250 120h700v460H250z' fill='%23f8f4ea'/%3E%3Cpath d='M600 120l-30 90 40 60-30 80 50 70-20 160' fill='none' stroke='%23b8ab93' stroke-width='6'/%3E%3Cg fill='%239b9283'%3E%3Crect x='300' y='180' width='220' height='10'/%3E%3Crect x='300' y='210' width='240' height='10'/%3E%3Crect x='300' y='240' width='200' height='10'/%3E%3Crect x='680' y='180' width='220' height='10'/%3E%3Crect x='680' y='210' width='200' height='10'/%3E%3C/g%3E%3Crect x='560' y='300' width='90' height='140' fill='%23efe3c4' opacity='.85'/%3E%3C/svg%3E\";\n// With Markdown or MDX, pass these straight through: const { Content, headings } = await render(entry);\nconst headings = [\n  { depth: 2, slug: \"before-you-start\", text: \"Before you start\" },\n  { depth: 2, slug: \"loose-pages\", text: \"Loose pages\" },\n  { depth: 2, slug: \"tears\", text: \"Tears\" },\n  { depth: 3, slug: \"clean-tears\", text: \"Clean tears\" },\n  { depth: 3, slug: \"torn-corners\", text: \"Torn corners\" },\n  { depth: 2, slug: \"adhesives\", text: \"Choosing an adhesive\" },\n  { depth: 2, slug: \"when-to-stop\", text: \"When to stop\" },\n];\n---\n\n<Article\n  label=\"Guide\"\n  title=\"Repairing a book at home: what to try and when to stop\"\n  dek=\"Most damage a careful reader can fix with wheat starch paste and patience. Some gets worse the moment you touch it. Here is how to tell the two apart.\"\n  byline=\"By Ines Okafor, conservator\"\n  date=\"2026-11-18\"\n  dateLabel=\"18 November 2026\"\n  updated=\"2026-11-26\"\n  updatedLabel=\"26 November 2026\"\n  readingTime=\"9 min read\"\n  headings={headings}\n  image={{ src: bench, alt: \"An open book on a wooden workbench beside a roll of mending tissue\", width: 1600, height: 900 }}\n  caption=\"The bench in the bindery, set up for a clean tear: tissue, paste, a bone folder and a weight. Photograph by the author.\"\n>\n  <p>\n    A book that is falling apart is usually asking for less than you think. Most of what goes wrong with a well-loved paperback or an old hardback is mechanical: a page has come loose, a sheet has\n    torn along a fold, a corner has worn through. Those you can mend at a kitchen table. <a href=\"/journal/archival-tape\">Tape is not one of the tools</a>.\n  </p>\n\n  <h2 id=\"before-you-start\">Before you start</h2>\n  <p>Work on a clean, dry surface in good light, and give yourself more time than the repair seems to need. Paste dries slowly, and the most common mistake is lifting a weight too soon.</p>\n  <ul>\n    <li>Wheat starch paste, or methyl cellulose if you can't cook the paste</li>\n    <li>Japanese tissue, thin enough to read through</li>\n    <li>A bone folder, a soft brush and a few sheets of blotting paper</li>\n    <li>Something flat and heavy: a board and two dictionaries will do</li>\n  </ul>\n\n  <h2 id=\"loose-pages\">Loose pages</h2>\n  <p>\n    A single loose leaf goes back with a hinge: a strip of tissue, three or four millimetres wide, pasted half to the leaf and half to its neighbour. Paste the strip, not the page, and use\n    less than you think you need.<sup><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>\n  </p>\n\n  <h2 id=\"tears\">Tears</h2>\n  <p>How a tear is cut decides how it mends. Look at its edge against the light before you reach for anything.</p>\n  <h3 id=\"clean-tears\">Clean tears</h3>\n  <p>A straight tear with no overlap is the easiest repair there is. Close it on blotting paper, lay a strip of tissue over it, and brush paste through the tissue from the centre out.</p>\n  <figure>\n    <img src={tear} alt=\"A torn page with a strip of mending tissue laid across the tear\" width=\"1200\" height=\"700\" loading=\"lazy\" decoding=\"async\" />\n    <figcaption>Tissue laid across a clean tear. Its torn, feathered edges disappear into the paper once the paste dries.</figcaption>\n  </figure>\n  <h3 id=\"torn-corners\">Torn corners</h3>\n  <p>A missing corner needs a fill: a piece of paper of the same weight, torn rather than cut so its fibres can overlap the page.</p>\n\n  <h2 id=\"adhesives\">Choosing an adhesive</h2>\n  <table>\n    <thead>\n      <tr><th scope=\"col\">Adhesive</th><th scope=\"col\">Reversible</th><th scope=\"col\">Dries in</th><th scope=\"col\">Use it for</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>Wheat starch paste</td><td>Yes, with water</td><td>2–4 hours</td><td>Tissue repairs, hinges</td></tr>\n      <tr><td>Methyl cellulose</td><td>Yes, with water</td><td>1–2 hours</td><td>Delicate or coated paper</td></tr>\n      <tr><td>PVA glue</td><td>No</td><td>20 minutes</td><td>Covers and boards, never pages</td></tr>\n    </tbody>\n  </table>\n  <blockquote>\n    <p>Every repair should be one the next person can undo. If you can't take it apart again, don't put it together that way.</p>\n    <cite>The rule we teach on the first day</cite>\n  </blockquote>\n\n  <h2 id=\"when-to-stop\">When to stop</h2>\n  <p>\n    Stop if the paper crumbles at the edge of a tear, if you smell mould, or if the book is the only copy of something. Damp and brittle paper need a conservator's bench, and the first\n    attempt is the one that matters. <a href=\"/visit\">Bring it to us</a>; we look at books every Thursday afternoon, free.\n  </p>\n\n  <section data-footnotes>\n    <h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n    <ol>\n      <li id=\"fn-1\"><p>Paste on the page soaks in and cockles it. Paste on the tissue stays where you put it. <a href=\"#fnref-1\" data-footnote-backref aria-label=\"Back to reference 1\">↩</a></p></li>\n    </ol>\n  </section>\n</Article>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/article#v0.1.5"
     },
     {
       "name": "footer-minimal",
