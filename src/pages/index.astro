@@ -39,23 +39,6 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
     facts={[`${sections.length} sections`, "No client JavaScript", "shadcn-compatible", "MIT licensed"]}
   />
 
-  <section class="install" id="install" aria-labelledby="install-title">
-    <h2 id="install-title">Install</h2>
-    <div class="install-grid">
-      <div class="install-path">
-        <h3>Any Astro project</h3>
-        <p>The shadcn CLI copies the block and its dependencies into <code>src/components</code>. No Tailwind, React or <code>components.json</code> required.</p>
-        <CodeBlock code={example} label="Terminal" />
-      </div>
-      <div class="install-path">
-        <h3>A Site Boulder site</h3>
-        <p>
-          Ask the AI building your site to use Astro Blocks. It finds a block with <code>registry_search</code> and copies it into your private draft with <code>registry_add</code>, pinned to version {catalog.version}. Your copy never changes unless you change it.
-        </p>
-      </div>
-    </div>
-  </section>
-
   <section class="catalog" id="blocks" aria-labelledby="blocks-title">
     <div class="catalog-head">
       <h2 id="blocks-title">Blocks</h2>
@@ -107,6 +90,23 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
         </section>
       ))
     }
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <h2 id="install-title">Install</h2>
+    <div class="install-grid">
+      <div class="install-path">
+        <h3>Any Astro project</h3>
+        <p>The shadcn CLI copies the block and its dependencies into <code>src/components</code>. No Tailwind, React or <code>components.json</code> required.</p>
+        <CodeBlock code={example} label="Terminal" />
+      </div>
+      <div class="install-path">
+        <h3>A Site Boulder site</h3>
+        <p>
+          Ask the AI building your site to use Astro Blocks. It finds a block with <code>registry_search</code> and copies it into your private draft with <code>registry_add</code>, pinned to version {catalog.version}. Your copy never changes unless you change it.
+        </p>
+      </div>
+    </div>
   </section>
 
   <FeaturesEditorial

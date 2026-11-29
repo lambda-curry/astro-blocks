@@ -113,10 +113,8 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
   .tone-accent {
     --_muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 82%, transparent);
     background: var(--color-accent, #1f4f5f);
-    color: var(--color-on-accent, #ffffff);
-  }
-  .tone-accent {
     box-shadow: none;
+    color: var(--color-on-accent, #ffffff);
   }
   .tone-outline {
     background: transparent;
@@ -129,7 +127,7 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     margin: 0 calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
   }
   .size-large .tile-media {
-    flex: 0 0 auto;
+    flex: 1 0 auto;
     aspect-ratio: 16 / 10;
   }
   .tile-media img {
@@ -220,23 +218,22 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     .size-tall {
       grid-row: span 2;
     }
-    /* A wide tile of words runs corner to corner: title across the top, text at the bottom right. */
-    .size-wide:not(.has-image):not(:has(.tile-label)) .tile-body {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-      grid-template-rows: 1fr auto;
-      column-gap: var(--_pad);
+    /* A spanning tile of words holds its title at the top and its text at the bottom, like a stat tile's
+       label and figure, so the space between reads as composed rather than empty. */
+    :is(.size-wide, .size-large):not(.has-image):not(:has(.tile-label)) .tile-body {
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    :is(.size-wide, .size-large):not(.has-image):not(:has(.tile-label)) .tile-text {
+      max-inline-size: 52ch;
+      margin: 0;
     }
     .size-wide:not(.has-image):not(:has(.tile-label)) .tile-title {
-      grid-column: 1 / -1;
-      align-self: start;
       max-inline-size: 20ch;
       font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
     }
-    .size-wide:not(.has-image):not(:has(.tile-label)) .tile-text {
-      grid-column: 2;
-      grid-row: 2;
-      margin: 0;
+    .size-large:not(.has-image) .tile-title {
+      font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
     }
   }
 </style>

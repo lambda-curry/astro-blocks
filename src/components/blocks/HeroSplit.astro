@@ -146,10 +146,6 @@ const hasMedia = Boolean(image) || Astro.slots.has("media");
     object-fit: cover;
   }
   @container (min-width: 52rem) {
-    /* On wide screens the hero claims most of the first view, leaving room for a header above it. */
-    .has-media .inner {
-      min-block-size: min(80svh, 50rem);
-    }
     .has-media .inner {
       grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
       align-items: center;
