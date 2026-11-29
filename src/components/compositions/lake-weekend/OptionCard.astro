@@ -34,10 +34,12 @@ interface Props {
   nights: number;
   /** Must-haves this cabin fails, by label. */
   misses: string[];
+  /** The trip's tax rate, for the price breakdown. */
+  taxRate: number;
   headingLevel?: 2 | 3;
 }
 
-const { cabin, number, image, price, guests, nights, misses, headingLevel = 3 } = Astro.props;
+const { cabin, number, image, price, guests, nights, misses, taxRate, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const short = guests - cabin.sleeps;
 const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.label}, ${cabin.water.minutes}\u00a0min walk`;
@@ -81,7 +83,7 @@ const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.lab
     </ul>
     <div class="actions">
       <button class="shortlist" type="button" aria-pressed="false" data-shortlist={cabin.id} hidden>
-        <span class="mark" aria-hidden="true"></span><span data-shortlist-label>Shortlist</span>
+        <span class="mark" aria-hidden="true"></span>Shortlist<span class="visually-hidden"> {cabin.name}</span>
       </button>
       <details>
         <summary>All the details</summary>
@@ -94,7 +96,7 @@ const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.lab
           <div><dt>Extras</dt><dd>{cabin.extras}</dd></div>
           <div><dt>Cancellation</dt><dd>{cabin.cancel}</dd></div>
           <div><dt>Checkout</dt><dd>{cabin.checkout}</dd></div>
-          <div><dt>Nightly rate</dt><dd>${cabin.rate}, plus ${cabin.cleaning} cleaning and 11% tax</dd></div>
+          <div><dt>Nightly rate</dt><dd>${cabin.rate}, plus ${cabin.cleaning} cleaning and {Math.round(taxRate * 100)}% tax</dd></div>
         </dl>
       </details>
     </div>

@@ -1,6 +1,6 @@
 ---
 // Lake weekend: an illustrative map of the five cabins. Each pin is a link to its card, so the map
-// is also navigation. Original drawing for a fictional lake; not to scale.
+// is also navigation. Original drawing of an invented lake, so it carries no scale.
 interface Cabin {
   id: string;
   name: string;
@@ -48,16 +48,11 @@ for (let i = 0; spruces.length < 70 && i < 900; i += 1) {
       <path d="M0 0 L6 -18 L12 0 L6 -5 Z" fill="var(--lw-ink, #18211f)"></path>
       <text x="6" y="14" text-anchor="middle" class="map-label">N</text>
     </g>
-    <g transform="translate(60 352)">
-      <path d="M0 0h80" stroke="var(--lw-ink, #18211f)" stroke-width="2"></path>
-      <path d="M0 -4v8M80 -4v8" stroke="var(--lw-ink, #18211f)" stroke-width="2"></path>
-      <text x="40" y="-8" text-anchor="middle" class="map-label">about 1 km</text>
-    </g>
   </g>
   {
     cabins.map(({ id, name, shore, pin }, index) => (
       <a class="pin" href={`#${id}`} data-pin={id} aria-label={`${index + 1}. ${name}, ${shore}`}>
-        <circle cx={pin.x} cy={pin.y} r="35" class="pin-target" />
+        <circle cx={pin.x} cy={pin.y} r="38" class="pin-target" />
         <circle cx={pin.x} cy={pin.y} r="13" class="pin-dot" />
         <text x={pin.x} y={pin.y + 5} text-anchor="middle" class="pin-number" aria-hidden="true">
           {index + 1}

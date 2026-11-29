@@ -63,6 +63,7 @@ const glance = {
 };
 const prices = Object.fromEntries(numbered.map(({ cabin, price }) => [cabin.id, { total: money.format(price.total), each: money.format(price.each) }]));
 const status = `${fitting.length} of ${cabins.length} cabins fit · ${guests} guests · ${nights} nights`;
+const dates = `${trip.start} – ${trip.ends[String(nights) as keyof typeof trip.ends]}`;
 const imageOf = (cabin: (typeof cabins)[number]) =>
   photos[cabin.id] ?? { src: `/compositions/lake-weekend/${cabin.art}.svg`, alt: `Illustration of ${cabin.name}: ${cabin.line.charAt(0).toLowerCase()}${cabin.line.slice(1)}` };
 const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, rate, cleaning, water, town, dogs, ground }) => ({ id, name, sleeps, rate, cleaning, water: water.minutes, town, dogs, ground })) };
@@ -72,7 +73,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
   <script type="application/json" is:inline data-guide-data set:html={JSON.stringify(data)}></script>
 
   <header class="bar">
-    <p class="brand"><span class="brand-name">Lake weekend</span> <span class="brand-dates">{trip.dates}</span></p>
+    <p class="brand"><span class="brand-name">Lake weekend</span> <span class="brand-dates" data-dates>{dates}</span></p>
     <nav aria-label="Guide">
       <a class="bar-link" href="#compare">Shortlist <span class="count" data-shortlist-count>0</span></a>
       <button class="bar-link copy" type="button" data-copy-link hidden>Copy link</button>
@@ -81,7 +82,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
 
   <section class="opening" aria-labelledby="guide-title">
     <div class="intro">
-      <p class="kicker">{trip.lake} · {trip.dates}</p>
+      <p class="kicker">{trip.lake} · <span data-dates>{dates}</span></p>
       <h1 id="guide-title">{trip.title}. <em>Pick one by {trip.decideBy}.</em></h1>
       <p class="lede">
         Set your party and your must-haves. Every price is per person for your group, and the table at the end compares only what's left.
@@ -134,7 +135,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
     <div class="aside">
       <figure class="map">
         <LakeMap cabins={cabins} lake={trip.lake} town={trip.town} />
-        <figcaption>Pins match the numbered cards. Illustrative map, not to scale.</figcaption>
+        <figcaption>Pins match the numbered cards. An illustrative map of an invented lake.</figcaption>
       </figure>
       <dl class="glance" aria-label="At a glance, among cabins that fit">
         <div><dt>Least each</dt><dd data-glance="cost">{glance.cost ? `${glance.cost.cabin.name} · ${money.format(glance.cost.price.each)}` : "Nothing fits yet"}</dd></div>
@@ -152,7 +153,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
     <div class="cards" data-cards>
       {
         ordered.map(({ cabin, number, misses }) => (
-          <OptionCard cabin={cabin} number={number} image={imageOf(cabin)} price={prices[cabin.id]} guests={guests} nights={nights} misses={misses} />
+          <OptionCard cabin={cabin} number={number} image={imageOf(cabin)} price={prices[cabin.id]} guests={guests} nights={nights} misses={misses} taxRate={trip.taxRate} />
         ))
       }
     </div>
@@ -199,7 +200,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
 
 <script>
   type Cabin = { id: string; name: string; sleeps: number; rate: number; cleaning: number; water: number; town: number; dogs: boolean; ground: boolean };
-  type Guide = { trip: { taxRate: number; minGuests: number; maxGuests: number; defaultGuests: number; defaultNights: number; nights: number[] }; musts: { id: string; label: string }[]; cabins: Cabin[] };
+  type Guide = { trip: { taxRate: number; minGuests: number; maxGuests: number; defaultGuests: number; defaultNights: number; nights: number[]; start: string; ends: Record<string, string> }; musts: { id: string; label: string }[]; cabins: Cabin[] };
 
   const root = document.querySelector<HTMLElement>("[data-guide]");
   const source = root?.querySelector("[data-guide-data]");
@@ -273,7 +274,6 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
         misses.querySelector("[data-misses-list]")!.textContent = row.misses.join(", ");
         const toggle = card.querySelector<HTMLButtonElement>("[data-shortlist]")!;
         toggle.setAttribute("aria-pressed", String(shortlist.has(row.cabin.id)));
-        toggle.querySelector("[data-shortlist-label]")!.textContent = shortlist.has(row.cabin.id) ? "On the shortlist" : "Shortlist";
         const pin = root.querySelector<SVGElement>(`[data-pin="${row.cabin.id}"]`);
         pin?.toggleAttribute("data-excluded", row.misses.length > 0);
         pin?.toggleAttribute("data-shortlisted", shortlist.has(row.cabin.id));
@@ -297,6 +297,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
       for (const cell of root.querySelectorAll<HTMLElement>("[data-glance]")) cell.textContent = answers[cell.dataset.glance!] || "Nothing fits yet";
       root.querySelector("[data-status]")!.textContent = `${fitting.length} of ${rows.length} cabins fit · ${guests} guests · ${nights} nights${shortlist.size ? ` · ${shortlist.size} on your shortlist` : ""}`;
       root.querySelector("[data-shortlist-count]")!.textContent = String(shortlist.size);
+      for (const dates of root.querySelectorAll("[data-dates]")) dates.textContent = `${guide.trip.start} – ${guide.trip.ends[String(nights)] ?? ""}`;
       root.querySelector("[data-compare-caption]")!.textContent = shortlist.size ? "Your shortlist, side by side" : "Every cabin that fits your must-haves, side by side";
       root.querySelector("[data-compare-note]")!.textContent = shortlist.size
         ? "Your shortlist is saved in this browser only. Send the link to share your settings, not your picks."

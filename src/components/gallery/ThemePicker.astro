@@ -42,8 +42,10 @@ const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "defau
         toCanvas(url);
         link.href = url.pathname + url.search;
       }
+      // Only canvases take a theme; a composed page has its own art direction.
       for (const frame of document.querySelectorAll<HTMLIFrameElement>("iframe[data-frame]")) {
         const url = new URL(frame.src, location.href);
+        if (!url.pathname.startsWith("/canvas/")) continue;
         toCanvas(url);
         frame.src = url.pathname + url.search;
       }
