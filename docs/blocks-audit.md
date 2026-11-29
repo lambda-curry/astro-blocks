@@ -6,6 +6,8 @@
 
 **Status:** all seven polish items and the shared fixes shipped in **v0.1.3**. Decisions 1–3 were taken, 4 is deferred, and 5 keeps the button as it is.
 
+**New items (2026-11-29), `facts` and `schedule`:** a new `information` category for visitor jobs that aren't marketing: inspecting one thing, and finding a time or a place. Judged in all four gallery themes at 390 and 1440, with `--interact --stress`, plus scratch pages for varied content (a ledger with key figures and an untitled group, a sheet without media, one day with one track, five days with two tracks, long titles, unparsed times): 0 problems. `timeline` hands event programmes to `schedule` in its registry text; its source is unchanged.
+
 **v0.1.5 (2026-11-29):** design pass on two workhorse blocks, judged against paired before/after renders at 390 and 1440 in Stock and Editorial. **features-bento:** content before the picture, which now runs off the tile's bottom edge, anchored at its top, instead of being letterboxed. Stat tiles hold their label at the top and the figure at the bottom in tabular numerals. A spanning tile of words holds its title at the top and its text at the bottom, the same grammar. A large tile without a picture uses step-4. Surfaces get a hairline edge. **hero-split:** the media gets a hairline and the meta row more room. The gallery example uses the default 4/5 frame. A tried `min-block-size: min(80svh, 50rem)` was dropped because it pushed the media past the fold below a header.
 
 **v0.1.4 (2026-11-28):** large multi-line titles in the three heroes, footer-cta and features-editorial now read `--leading-tight` (default 1, so heroes immersive and typographic loosen from 0.98), so a type pairing can give its display face the leading it needs. Evidence: `qa/iter-pr8` (18 items, 4 themes, 390/1440, interact and stress, 0 problems) and the new heading-collision check. Button: a passed `type` now wins; before, `type="submit"` rendered after a default `type="button"` and never submitted (found by the Lake weekend form). Three type pairings became `foundation` items.
@@ -57,6 +59,8 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | alternating-rows | walkthrough | | ✓ | 18 |
 | features-bento | features | | ✓ | 16 |
 | features-editorial | features | button | ✓ | 13 |
+| facts | information | | ✓ | 20 |
+| schedule | information | | ✓ | 21 |
 | footer-minimal | footer | | ✓ | 7 |
 | footer-columns | footer | button | ✓ | 13 |
 | footer-wordmark | footer | | ✓ | 9 |
@@ -112,6 +116,8 @@ The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roo
 | alternating-rows | keep | Media and text alternate; the stat tile works as media; broken images hold | |
 | features-bento | polish (accessibility), **fixed in v0.1.3** | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile. v0.1.5: recomposed tiles (bottom-anchored media, label-top stats, title-top spanning text tiles, hairlines). |
 | features-editorial | keep | The intro and ruled list read well; long copy holds | v0.1.4: title reads `--leading-tight`. |
+| facts | new, 0.1.0 | Sheet: media beside the record, sticky on wide containers, media first when narrow. Ledger: auto-fit ruled columns; a ledger's summary becomes key figures on one baseline (subgrid rows). Value links keep the row's rhythm with a 44px target | |
+| schedule | new, 0.1.0 | Agenda: one time gutter per day, shared by every slot through subgrid. Tracks: columns from 52rem, cards placed by an inline `--track`, rows per start time; narrow falls back to the agenda grouped by time with the track as a label. Day links stay sticky; no JavaScript | |
 | footer-minimal | keep | One line at 1440, stacked at 390 | |
 | footer-columns | polish, **fixed in v0.1.3** | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
 | footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | |

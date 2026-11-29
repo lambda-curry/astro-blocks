@@ -832,8 +832,8 @@
         "roadmap",
         "phases"
       ],
-      "useWhen": "Dates or phases carry the meaning: a company history, a project schedule or an event programme.",
-      "avoidWhen": "There are fewer than three entries, or the dates add nothing. A paragraph is clearer.",
+      "useWhen": "Dates or phases carry the meaning: a company history, milestones or a project's phases.",
+      "avoidWhen": "There are fewer than three entries, or the dates add nothing; a paragraph is clearer. For an event programme with times and places, use schedule.",
       "placement": "section",
       "dependencies": [],
       "files": [
@@ -1071,6 +1071,163 @@
       "clientScript": false,
       "usage": "---\nimport FeaturesEditorial from \"../components/blocks/FeaturesEditorial.astro\";\n---\n\n<FeaturesEditorial\n  title=\"What we treat\"\n  intro=\"Most people come to us with one of these. If yours isn't here, ask; we will tell you honestly if we are the right clinic.\"\n  action={{ label: \"Ask about your injury\", href: \"/contact\" }}\n  items={[\n    { title: \"Sports injuries\", text: \"Sprains, strains and overuse injuries, with a return-to-play plan you can test yourself against.\", label: \"Most common\" },\n    { title: \"Back and neck pain\", text: \"Assessment of posture, load and work habits alongside hands-on treatment.\", href: \"/back-pain\" },\n    { title: \"After surgery\", text: \"Rehabilitation after joint replacement or ligament repair, coordinated with your surgeon.\" },\n    { title: \"Pelvic health\", text: \"Pre- and postnatal care with a specialist clinician in a private room.\", label: \"Women's health\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-editorial#v0.1.5"
+    },
+    {
+      "name": "facts",
+      "title": "Facts",
+      "description": "A detail or spec sheet: labelled values in titled groups, beside the object's image or as ruled columns, with an optional short summary and the full record under All details.",
+      "category": "information",
+      "version": "0.1.0",
+      "tags": [
+        "details",
+        "specifications",
+        "record",
+        "museum",
+        "product",
+        "property",
+        "course",
+        "data",
+        "key figures"
+      ],
+      "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning.",
+      "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/Facts.astro",
+          "bytes": 12018,
+          "sha256": "a211a4141831fbf8bcd91a16ed67c905fbc77912139548eac9d9ddb6aac536f4"
+        }
+      ],
+      "import": "../components/blocks/Facts.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "type": "Group[]",
+          "required": true,
+          "description": "One record, in groups."
+        },
+        {
+          "name": "variant",
+          "type": "\"sheet\" | \"ledger\"",
+          "required": false,
+          "default": "\"sheet\"",
+          "description": "sheet: one record beside the media slot. ledger: the groups as ruled columns that fit the width."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        },
+        {
+          "name": "summaryCount",
+          "type": "number",
+          "required": false,
+          "description": "Show only the first facts, then the whole record under \"All details\". In a ledger they show as key figures."
+        }
+      ],
+      "types": {
+        "Group": "{ title?: string; facts: Fact[] }"
+      },
+      "slots": [
+        "media"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport Facts from \"../components/blocks/Facts.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with a photograph of the object.\nconst jar = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4da'/%3E%3Cstop offset='1' stop-color='%23d9d2c4'/%3E%3C/linearGradient%3E%3ClinearGradient id='j' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236b5440'/%3E%3Cstop offset='.38' stop-color='%23a88a68'/%3E%3Cstop offset='.62' stop-color='%2394775a'/%3E%3Cstop offset='1' stop-color='%234c3b2d'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.4' cy='.35' r='.6'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1000' height='1200' fill='url(%23b)'/%3E%3Crect y='930' width='1000' height='270' fill='%23cdc4b3'/%3E%3Cellipse cx='500' cy='955' rx='270' ry='34' fill='%233a2d22' opacity='.22'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23j)'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23g)'/%3E%3Crect x='380' y='232' width='240' height='30' rx='12' fill='%235a4636'/%3E%3Cpath d='M190 560c200 40 420 40 620 0' fill='none' stroke='%233f3125' stroke-width='5' opacity='.45'/%3E%3Cpath d='M200 600c200 36 400 36 600 0' fill='none' stroke='%233f3125' stroke-width='3' opacity='.35'/%3E%3Cg fill='%23f3ead9' opacity='.16'%3E%3Ccircle cx='330' cy='440' r='7'/%3E%3Ccircle cx='410' cy='700' r='5'/%3E%3Ccircle cx='620' cy='480' r='6'/%3E%3Ccircle cx='560' cy='760' r='4'/%3E%3Ccircle cx='300' cy='650' r='4'/%3E%3Ccircle cx='690' cy='640' r='5'/%3E%3C/g%3E%3C/svg%3E\";\n---\n\n<Facts\n  title=\"Salt-glazed storage jar\"\n  intro=\"Thrown at the Harlow pottery for a Fenmouth fishmonger, it held pickled herring behind the same counter for sixty years.\"\n  summaryCount={5}\n  groups={[\n    {\n      title: \"Identification\",\n      facts: [\n        { label: \"Object number\", value: \"FM.1987.42\" },\n        { label: \"Object type\", value: \"Storage jar\" },\n        { label: \"Maker\", value: \"Harlow Pottery\", href: \"/makers/harlow-pottery\" },\n        { label: \"Date\", value: \"About 1912\", datetime: \"1912\", note: \"From the maker's stamp under the rim\" },\n        { label: \"On view\", value: \"Gallery 2, The working harbour\" },\n      ],\n    },\n    {\n      title: \"Material and technique\",\n      facts: [\n        { label: \"Material\", value: \"Stoneware, salt glaze\" },\n        { label: \"Technique\", value: \"Thrown in two sections, joined at the shoulder\" },\n        { label: \"Dimensions\", value: \"41 × 33 cm\", note: \"Height × diameter\" },\n        { label: \"Weight\", value: \"6.2 kg\" },\n      ],\n    },\n    {\n      title: \"Acquisition and rights\",\n      facts: [\n        { label: \"Credit\", value: \"Gift of the Marr family\" },\n        { label: \"Acquired\", value: \"14 March 1987\", datetime: \"1987-03-14\" },\n        { label: \"Image rights\", value: \"Public domain (CC0)\", href: \"https://creativecommons.org/publicdomain/zero/1.0/\" },\n      ],\n    },\n  ]}\n>\n  <img slot=\"media\" src={jar} alt=\"A tall brown stoneware jar with a speckled salt glaze and a narrow rim\" width=\"1000\" height=\"1200\" />\n</Facts>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/facts#v0.1.5"
+    },
+    {
+      "name": "schedule",
+      "title": "Schedule",
+      "description": "Days, times and places: each day under its own heading with a time gutter, parallel sessions in track columns on wide screens, quiet break rows and a sticky bar of day links. No JavaScript.",
+      "category": "information",
+      "version": "0.1.0",
+      "tags": [
+        "programme",
+        "agenda",
+        "timetable",
+        "event",
+        "conference",
+        "festival",
+        "course",
+        "itinerary",
+        "venue",
+        "times"
+      ],
+      "useWhen": "Visitors need to find a time or a place: a festival or conference programme, a course timetable, an itinerary or a venue's programme. Every day stays on the page, so it prints and works with find-in-page.",
+      "avoidWhen": "Dates tell a story, such as a history or a project's phases; use timeline. More than four parallel tracks, or a programme that changes daily, belongs in a real listings page.",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/Schedule.astro",
+          "bytes": 18201,
+          "sha256": "9ce6039f69786d63df178464a69933a164a34528723a1cd3ba8f5caa247fc46b"
+        }
+      ],
+      "import": "../components/blocks/Schedule.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "days",
+          "type": "Day[]",
+          "required": true,
+          "description": "Every day stays on the page; more than one adds a bar of day links."
+        },
+        {
+          "name": "tracks",
+          "type": "string[]",
+          "required": false,
+          "description": "Track names in column order. Defaults to the tracks the sessions name, in order of appearance."
+        },
+        {
+          "name": "timezone",
+          "type": "string",
+          "required": false,
+          "description": "Stated in text, such as \"British Summer Time (BST)\"."
+        },
+        {
+          "name": "variant",
+          "type": "\"agenda\" | \"tracks\"",
+          "required": false,
+          "default": "\"agenda\"",
+          "description": "agenda: one column of times. tracks: parallel sessions in track columns on wide screens."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "types": {
+        "Day": "{ label: string; date?: string; sessions: Session[] }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Schedule from \"../components/blocks/Schedule.astro\";\n---\n\n<Schedule\n  title=\"Programme\"\n  intro=\"Two days of talks and workshops on making things for the web. Doors open at 9:00 each morning.\"\n  timezone=\"British Summer Time (BST)\"\n  variant=\"tracks\"\n  tracks={[\"Main hall\", \"Studio\", \"Garden room\"]}\n  days={[\n    {\n      label: \"Thursday 11 June\",\n      date: \"2026-06-11\",\n      sessions: [\n        { time: \"09:00\", end: \"09:45\", title: \"Doors, coffee and badges\", kind: \"break\" },\n        { time: \"09:45\", end: \"10:30\", title: \"Opening keynote: the slow web\", people: \"Mira Okafor\", place: \"Main hall\", href: \"/talks/the-slow-web\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Type that survives translation\", people: \"Jonas Weller\", track: \"Main hall\", href: \"/talks/type-in-translation\" },\n        { time: \"10:45\", end: \"12:15\", title: \"Container queries, hands on\", people: \"Priya Nair\", track: \"Studio\", tag: \"Workshop\", text: \"Bring a laptop. We rebuild one card layout four ways.\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Maps without a map library\", people: \"Sam Ortiz\", track: \"Garden room\" },\n        { time: \"12:15\", end: \"13:30\", title: \"Lunch in the courtyard\", kind: \"break\" },\n        { time: \"13:30\", end: \"14:15\", title: \"What screen readers hear\", people: \"Ada Lindqvist\", track: \"Main hall\" },\n        { time: \"13:30\", end: \"14:15\", title: \"Designing for slow phones\", people: \"Tomás Ruiz and Hana Sato\", track: \"Garden room\" },\n      ],\n    },\n    {\n      label: \"Friday 12 June\",\n      date: \"2026-06-12\",\n      sessions: [\n        { time: \"09:30\", end: \"10:15\", title: \"Print stylesheets are back\", people: \"Oona Baird\", track: \"Main hall\" },\n        { time: \"09:30\", end: \"11:00\", title: \"Accessible forms clinic\", people: \"Kwame Asante\", track: \"Studio\", tag: \"Booking needed\" },\n        { time: \"10:30\", end: \"11:15\", title: \"The view transitions field guide\", people: \"Lena Fischer\", track: \"Main hall\" },\n        { time: \"11:15\", end: \"11:45\", title: \"Coffee\", kind: \"break\" },\n        { time: \"11:45\", end: \"12:30\", title: \"Closing keynote: build less\", people: \"Rafael Costa\", place: \"Main hall\" },\n      ],\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/schedule#v0.1.5"
     },
     {
       "name": "footer-minimal",

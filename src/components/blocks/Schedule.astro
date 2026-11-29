@@ -1,0 +1,541 @@
+---
+// Astro Blocks — schedule — MIT — https://github.com/lambda-curry/astro-blocks
+interface Session {
+  /** Start time as shown, such as "09:30". */
+  time: string;
+  /** End time as shown, such as "10:15". */
+  end?: string;
+  /** Machine-readable start, such as "2026-06-11T09:30+01:00". Derived from the day's date when the time is HH:MM. */
+  datetime?: string;
+  title: string;
+  href?: string;
+  place?: string;
+  /** Speakers, hosts or performers, as one line. */
+  people?: string;
+  text?: string;
+  /** A short label, such as "Workshop" or "Booking needed". */
+  tag?: string;
+  /** One of the schedule's tracks. Leave it out for a session every track shares, such as a keynote. */
+  track?: string;
+  /** A break is a quiet row: doors, coffee, lunch, changeover. */
+  kind?: "session" | "break";
+}
+interface Day {
+  /** The visible day, such as "Thursday 11 June". */
+  label: string;
+  /** ISO date, such as "2026-06-11", for <time> and the day's link. */
+  date?: string;
+  sessions: Session[];
+}
+interface Props {
+  title?: string;
+  intro?: string;
+  /** Every day stays on the page; more than one adds a bar of day links. */
+  days: Day[];
+  /** Track names in column order. Defaults to the tracks the sessions name, in order of appearance. */
+  tracks?: string[];
+  /** Stated in text, such as "British Summer Time (BST)". */
+  timezone?: string;
+  /** agenda: one column of times. tracks: parallel sessions in track columns on wide screens. */
+  variant?: "agenda" | "tracks";
+  headingLevel?: 2 | 3;
+}
+
+const { title, intro, days, tracks, timezone, variant = "agenda", headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const DayHeading = `h${headingLevel + 1}` as "h3" | "h4";
+const SessionHeading = `h${headingLevel + 2}` as "h4" | "h5";
+
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+const prefix = title ? slug(title) || "schedule" : "schedule";
+const trackList = tracks ?? [...new Set(days.flatMap(({ sessions }) => sessions.flatMap(({ track }) => (track ? [track] : []))))];
+const columns = variant === "tracks" && trackList.length > 1;
+const minutes = (time: string) => {
+  const match = time.trim().match(/^(\d{1,2})[:.h](\d{2})\s*([ap])?\.?m?\.?/i);
+  if (!match) return undefined;
+  const hours = Number(match[1]) % (match[3] ? 12 : 24) + (match[3]?.toLowerCase() === "p" ? 12 : 0);
+  return hours * 60 + Number(match[2]);
+};
+const machine = (time: string, date?: string) => {
+  const match = time.trim().match(/^(\d{1,2}):(\d{2})$/);
+  return match ? `${date ? `${date}T` : ""}${match[1].padStart(2, "0")}:${match[2]}` : undefined;
+};
+
+// Sessions that start together share a slot; slots run in time order and sessions in track order.
+const schedule = days.map((day) => {
+  const slots = new Map<string, Session[]>();
+  for (const session of day.sessions) slots.set(session.time, [...(slots.get(session.time) ?? []), session]);
+  const ordered = [...slots.entries()]
+    .map(([time, sessions], index) => ({ time, index, sessions }))
+    .sort((a, b) => (minutes(a.time) ?? a.index) - (minutes(b.time) ?? b.index) || a.index - b.index)
+    .map(({ time, sessions }) => {
+      const track = (session: Session) => (session.track ? trackList.indexOf(session.track) + 1 : 0);
+      const sorted = [...sessions].sort((a, b) => track(a) - track(b));
+      const ends = new Set(sorted.map(({ end }) => end ?? ""));
+      const end = ends.size === 1 ? sorted[0].end : undefined;
+      return {
+        time,
+        end,
+        datetime: sorted.find(({ datetime }) => datetime)?.datetime ?? machine(time, day.date),
+        endDatetime: end ? machine(end, day.date) : undefined,
+        quiet: sorted.every(({ kind }) => kind === "break"),
+        sessions: sorted.map((session) => ({ ...session, column: track(session), until: end ? undefined : session.end })),
+      };
+    });
+  return { ...day, id: `${prefix}-${slug(day.date ?? day.label) || "day"}`, slots: ordered };
+});
+---
+
+<section
+  class:list={["schedule", `variant-${variant}`, { columns }]}
+  style={columns ? `--_tracks: ${trackList.length}` : undefined}
+>
+  {
+    (title || intro || timezone) && (
+      <div class="head">
+        {title && <Heading class="title">{title}</Heading>}
+        {intro && <p class="intro">{intro}</p>}
+        {timezone && <p class="zone">All times are {timezone}.</p>}
+      </div>
+    )
+  }
+  {
+    schedule.length > 1 && (
+      <nav class="day-nav" aria-label={title ? `${title}: days` : "Days"}>
+        <ul>
+          {schedule.map((day) => (
+            <li>
+              <a href={`#${day.id}`}>{day.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+  <div class="days">
+    {
+      schedule.map((day) => (
+        <section class="day" aria-labelledby={day.id}>
+          <DayHeading class="day-title" id={day.id}>
+            {day.date ? <time datetime={day.date}>{day.label}</time> : day.label}
+          </DayHeading>
+          <div class="grid">
+            {columns && (
+              <div class="track-heads" aria-hidden="true">
+                {trackList.map((track, index) => (
+                  <span class="track-head" style={`--track: ${index + 1}`}>
+                    {track}
+                  </span>
+                ))}
+              </div>
+            )}
+            <ol class="slots">
+              {day.slots.map((slot) => (
+                <li class:list={["slot", { quiet: slot.quiet }]}>
+                  <p class="slot-time">
+                    {slot.datetime ? <time datetime={slot.datetime}>{slot.time}</time> : <span>{slot.time}</span>}
+                    {slot.end && (
+                      <span class="slot-end">
+                        <span class="dash" aria-label="to">
+                          –
+                        </span>
+                        {slot.endDatetime ? <time datetime={slot.endDatetime}>{slot.end}</time> : slot.end}
+                      </span>
+                    )}
+                  </p>
+                  <ul class="sessions">
+                    {slot.sessions.map((session) => {
+                      const quiet = session.kind === "break";
+                      const showTrack = session.track && trackList.length > 1;
+                      return (
+                        <li
+                          class:list={["session", { quiet, spans: !session.column }]}
+                          style={session.column ? `--track: ${session.column}` : undefined}
+                        >
+                          {(showTrack || session.tag) && (
+                            <p class="eyebrow">
+                              {showTrack && <span class="track">{session.track}</span>}
+                              {session.tag && <span class="tag">{session.tag}</span>}
+                            </p>
+                          )}
+                          {quiet ? (
+                            <p class="session-title">{session.href ? <a href={session.href}>{session.title}</a> : session.title}</p>
+                          ) : (
+                            <SessionHeading class="session-title">{session.href ? <a href={session.href}>{session.title}</a> : session.title}</SessionHeading>
+                          )}
+                          {(session.until || session.people || session.place) && (
+                            <p class="meta">
+                              {session.until && <span class="until">Until {session.until}</span>}
+                              {session.people && <span class="people">{session.people}</span>}
+                              {session.place && <span class="place">{session.place}</span>}
+                            </p>
+                          )}
+                          {session.text && <p class="text">{session.text}</p>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .schedule {
+    overflow-wrap: anywhere;
+    --_rule: color-mix(in oklab, currentColor 15%, transparent);
+    /* Concentric corners: the day bar's radius is its links' radius plus its inset and border, and a
+       square theme stays square whether it writes 0 or 0px. */
+    --_control-radius: var(--radius-sm, 0.375rem);
+    --_bar-inset: 0.3125rem;
+    container-type: inline-size;
+    /* Half the section gap on each side, so adjacent sections add up to one gap. */
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    color: var(--color-text, #1b1f22);
+  }
+  .head {
+    max-inline-size: 42rem;
+    margin-block-end: clamp(1.75rem, 5cqi, 3rem);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-tight, 1);
+    text-wrap: balance;
+  }
+  .intro {
+    margin: 1rem 0 0;
+    max-inline-size: 46ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .zone {
+    margin: 1.25rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .title + .zone {
+    margin-block-start: 1rem;
+  }
+
+  /* Day links: in-page anchors in a bar that stays in view while the programme scrolls. */
+  .day-nav {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0.75rem;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-end: clamp(1.5rem, 4cqi, 2.5rem);
+    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent);
+    border-radius: calc(var(--_control-radius) + min(var(--_bar-inset) + 1px, var(--_control-radius) * 100));
+    background: color-mix(in oklab, var(--color-bg, #ffffff) 88%, transparent);
+    box-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.4);
+    backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .day-nav ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: var(--_bar-inset);
+    overflow-x: auto;
+    border-radius: inherit;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .day-nav li {
+    flex: none;
+  }
+  .day-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.875rem;
+    border-radius: var(--_control-radius);
+    color: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .day-nav a:hover {
+    background: color-mix(in oklab, currentColor 8%, transparent);
+  }
+  /* The bar clips its scrolling row, so the ring sits inside each link. */
+  .day-nav a:focus-visible {
+    outline: 2px solid var(--color-focus, #1f4f5f);
+    outline-offset: -2px;
+  }
+
+  .days {
+    display: grid;
+    gap: clamp(3rem, 8cqi, 5rem);
+  }
+  .day-title {
+    margin: 0;
+    padding-block-end: 0.875rem;
+    border-block-end: 2px solid currentColor;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.15;
+    scroll-margin-block-start: 6rem;
+  }
+
+  /* Agenda, and the narrow fallback for tracks: a time gutter beside the sessions that start then.
+     One grid per day, so the gutter fits the day's widest time and every slot aligns to it. */
+  .grid {
+    --_gutter: fit-content(7rem);
+    display: grid;
+    grid-template-columns: var(--_gutter) minmax(0, 1fr);
+    column-gap: clamp(1rem, 4cqi, 2.5rem);
+  }
+  .track-heads {
+    display: none;
+  }
+  .slots,
+  .sessions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .slots,
+  .slot {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .slot {
+    padding-block: clamp(1.125rem, 3cqi, 1.5rem);
+  }
+  .slot + .slot {
+    border-block-start: 1px solid var(--_rule);
+  }
+  .slot-time {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.2;
+    white-space: nowrap;
+    /* Typical times fit this, so every day's gutter matches and track columns line up across days. */
+    min-inline-size: 4.5rem;
+  }
+  .slot-end {
+    margin-block-start: 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .dash {
+    margin-inline-end: 0.25em;
+  }
+  .sessions {
+    display: grid;
+    gap: 1.25rem;
+    min-inline-size: 0;
+  }
+  .session {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .sessions > .session + .session {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px dashed var(--_rule);
+  }
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.875rem;
+    margin: 0 0 0.375rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.4;
+  }
+  .track {
+    color: var(--color-muted, #555c62);
+  }
+  .tag {
+    color: var(--color-accent, #1f4f5f);
+  }
+  .session-title {
+    margin: 0;
+    max-inline-size: 40ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.2;
+    text-wrap: pretty;
+  }
+  /* A linked title stretches over its session, so the whole entry is the target. */
+  .session-title a {
+    color: inherit;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .session-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--_control-radius);
+  }
+  .session:has(a:hover) .session-title a {
+    text-decoration-color: currentColor;
+  }
+  .session-title a:focus-visible {
+    outline: none;
+  }
+  .session-title a:focus-visible::after {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0;
+    margin: 0.5rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+  }
+  .meta > * + *::before {
+    content: "·" / "";
+    margin-inline: 0.5em;
+  }
+  .people {
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+  }
+  .text {
+    margin: 0.5rem 0 0;
+    max-inline-size: 60ch;
+    color: var(--color-muted, #555c62);
+  }
+
+  /* Breaks: quiet, full-width rows. */
+  .quiet .slot-time,
+  .session.quiet .session-title {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  .session.quiet .session-title {
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .slot.quiet {
+    padding-block: 0.875rem;
+  }
+  .session.quiet .meta {
+    margin-block-start: 0.125rem;
+  }
+
+  @container (min-width: 40rem) {
+    .slot-time {
+      padding-block-start: 0.125rem;
+    }
+  }
+
+  /* Tracks: parallel sessions in columns, one row per start time (not scaled to minutes). */
+  @container (min-width: 52rem) {
+    .columns .grid {
+      grid-template-columns: var(--_gutter) repeat(var(--_tracks), minmax(0, 1fr));
+      column-gap: 0.75rem;
+    }
+    .columns .track-heads {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      padding-block: 0.875rem 0.375rem;
+    }
+    .columns .track-head {
+      grid-column: calc(var(--track) + 1);
+      padding-inline: 1rem;
+      color: var(--color-muted, #555c62);
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+      font-weight: var(--weight-action, 600);
+    }
+    .columns .slot {
+      padding-block: 0.375rem;
+    }
+    .columns .slot + .slot {
+      border-block-start: 0;
+    }
+    .columns .slot-time {
+      padding-block-start: calc(0.875rem + 1px);
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+    .columns .sessions {
+      grid-column: 2 / -1;
+      grid-template-columns: subgrid;
+      gap: 0.75rem;
+    }
+    .columns .session,
+    .columns .sessions > .session + .session {
+      grid-column: var(--track);
+      padding: 0.875rem 1rem 1rem;
+      border: 1px solid var(--_rule);
+      border-radius: var(--_control-radius);
+      background: color-mix(in oklab, var(--color-surface, #f3f4f1) 72%, transparent);
+    }
+    .columns .session.spans {
+      grid-column: 1 / -1;
+    }
+    .columns .session.quiet,
+    .columns .sessions > .session.quiet + .session {
+      border-color: transparent;
+      background: none;
+    }
+    .columns .session-title {
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+      line-height: 1.25;
+    }
+    .columns .session-title a::after {
+      border-radius: inherit;
+    }
+    .columns .session-title a:focus-visible::after {
+      outline-offset: 2px;
+    }
+    /* The column heading names the track; it stays in the text for screen readers. */
+    .columns .track {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .columns .eyebrow:not(:has(.tag)) {
+      margin: 0;
+    }
+  }
+
+  @media print {
+    .day-nav {
+      display: none;
+    }
+  }
+</style>
