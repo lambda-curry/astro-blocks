@@ -1,0 +1,599 @@
+---
+// Astro Blocks — article — MIT — https://github.com/lambda-curry/astro-blocks
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+interface Props {
+  title: string;
+  /** The standfirst: one or two sentences under the title that say what the piece argues or covers. */
+  dek?: string;
+  /** A short line above the title, such as a section, a series or "Guide". */
+  label?: string;
+  /** Written as it should read, such as "By Ines Okafor, conservator". */
+  byline?: string;
+  /** An ISO date such as 2026-03-14, written into a time element's datetime and never parsed. */
+  date?: string;
+  /** How the date reads, such as "14 March 2026". Without it the ISO date shows. */
+  dateLabel?: string;
+  /** An ISO date for the last revision. */
+  updated?: string;
+  /** How the revision date reads, such as "2 October 2026". Shown after "Updated". */
+  updatedLabel?: string;
+  /** Such as "9 min read". */
+  readingTime?: string;
+  /** Exactly what Astro's render() returns for Markdown or MDX. Depth 2 and 3 appear in the contents. Omit for no contents. */
+  headings?: Heading[];
+  /** The lead figure. Use the media slot instead for a video, an embed or SVG artwork. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** The lead figure's caption and credit. */
+  caption?: string;
+  /** The contents list's name, such as "On this page". */
+  contentsLabel?: string;
+  /** 1 when the article is the page; 2 when it sits inside a page that has its own h1. */
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  dek,
+  label,
+  byline,
+  date,
+  dateLabel,
+  updated,
+  updatedLabel,
+  readingTime,
+  headings = [],
+  image,
+  caption,
+  contentsLabel = "Contents",
+  headingLevel = 1,
+} = Astro.props;
+const Title = `h${headingLevel}` as "h1" | "h2";
+const hasMedia = Boolean(image) || Astro.slots.has("media");
+
+// Depth-3 headings nest under the depth-2 heading before them; one with no depth-2 parent stands alone.
+// Astro reports GFM's visually hidden "Footnotes" heading too, so it is left out.
+const contents: { slug: string; text: string; children: { slug: string; text: string }[] }[] = [];
+for (const { depth, slug, text } of headings) {
+  if (slug === "footnote-label") continue;
+  if (depth === 2 || (depth === 3 && !contents.length)) contents.push({ slug, text, children: [] });
+  else if (depth === 3) contents[contents.length - 1].children.push({ slug, text });
+}
+const hasContents = contents.length > 0;
+const hasMeta = byline || date || dateLabel || updated || updatedLabel || readingTime;
+---
+
+<article class:list={["article", { "has-contents": hasContents }]}>
+  <header class="masthead">
+    {label && <p class="label">{label}</p>}
+    <Title class="title">{title}</Title>
+    {dek && <p class="dek">{dek}</p>}
+    {
+      hasMeta && (
+        <p class="byline">
+          <span class="byline-items">
+          {byline && <span>{byline}</span>}
+          {(date || dateLabel) && <time datetime={date}>{dateLabel ?? date}</time>}
+          {(updated || updatedLabel) && (
+            <span>
+              Updated <time datetime={updated}>{updatedLabel ?? updated}</time>
+            </span>
+          )}
+          {readingTime && <span>{readingTime}</span>}
+          </span>
+        </p>
+      )
+    }
+  </header>
+
+  {
+    hasMedia && (
+      <figure class="lead">
+        <div class="lead-media">
+          <slot name="media">{image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} decoding="async" />}</slot>
+        </div>
+        {caption && <figcaption>{caption}</figcaption>}
+      </figure>
+    )
+  }
+
+  <div class="main">
+    {
+      hasContents && (
+        <details class="contents-compact">
+          <summary>{contentsLabel}</summary>
+          <nav aria-label={contentsLabel}>
+            <ol>
+              {contents.map((entry) => (
+                <li>
+                  <a href={`#${entry.slug}`}>{entry.text}</a>
+                  {entry.children.length > 0 && (
+                    <ol>
+                      {entry.children.map((child) => (
+                        <li>
+                          <a href={`#${child.slug}`}>{child.text}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )
+    }
+    {
+      hasContents && (
+        <nav class="contents-rail" aria-label={contentsLabel}>
+          <p class="contents-title" aria-hidden="true">
+            {contentsLabel}
+          </p>
+          <ol>
+            {contents.map((entry) => (
+              <li>
+                <a href={`#${entry.slug}`}>{entry.text}</a>
+                {entry.children.length > 0 && (
+                  <ol>
+                    {entry.children.map((child) => (
+                      <li>
+                        <a href={`#${child.slug}`}>{child.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    <div class="prose">
+      <slot />
+    </div>
+  </div>
+</article>
+
+<style>
+  .article {
+    --_rule: color-mix(in oklab, currentColor 16%, transparent);
+    --_muted: var(--color-muted, #555c62);
+    --_measure: var(--width-text, 68ch);
+    /* Room for a sticky site header above an anchor or the contents rail. */
+    --_sticky-top: 6rem;
+    --_mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    /* Half the section gap on each side, so adjacent sections add up to one gap. */
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    color: var(--color-text, #1b1f22);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+
+  /* Masthead: a strong title and dek over quiet facts, on the text column's left edge. */
+  .masthead {
+    max-inline-size: var(--_measure);
+  }
+  .label {
+    margin: 0 0 1rem;
+    color: var(--color-accent, #1f4f5f);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  .title {
+    margin: 0;
+    max-inline-size: 20ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-tight, 1);
+    text-wrap: balance;
+  }
+  .dek {
+    margin: 1.25rem 0 0;
+    max-inline-size: 38ch;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .byline {
+    overflow: clip;
+    margin: clamp(1.5rem, 4cqi, 2.25rem) 0 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--_rule);
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Every fact has a separator before it, pulled into a margin the byline clips, so no wrapped line starts with one. */
+  .byline-items {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    margin-inline-start: -1.5em;
+  }
+  .byline-items > *::before {
+    content: "·" / "";
+    display: inline-block;
+    inline-size: 1.5em;
+    text-align: center;
+  }
+  .byline-items > :first-child {
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+  }
+
+  /* Lead figure: as wide as the block, with a magazine caption under it on the text column. */
+  .lead {
+    margin: clamp(2rem, 5cqi, 3.5rem) 0 0;
+  }
+  .lead-media {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-surface, #f3f4f1);
+  }
+  /* A hairline drawn over the picture keeps its edge crisp against any background, light or dark. */
+  .lead-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent);
+    pointer-events: none;
+  }
+  .lead-media > :global(*) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 75svh;
+    object-fit: cover;
+  }
+  .lead figcaption {
+    max-inline-size: var(--_measure);
+    margin-block-start: 0.875rem;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .main {
+    margin-block-start: clamp(2.5rem, 6cqi, 4rem);
+  }
+
+  /* Contents. Narrow: a disclosure above the body. Wide: a sticky rail beside it. */
+  .contents-compact {
+    max-inline-size: var(--_measure);
+    margin-block-end: 2.5rem;
+    border-block: 1px solid var(--_rule);
+  }
+  .contents-compact summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 44px;
+    padding-block: 0.5rem;
+    cursor: pointer;
+    font-weight: var(--weight-action, 600);
+    list-style: none;
+  }
+  .contents-compact summary::-webkit-details-marker {
+    display: none;
+  }
+  .contents-compact summary::after {
+    content: "";
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline-end: 0.25em;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.15em;
+    transition: rotate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .contents-compact[open] summary::after {
+    rotate: -135deg;
+    translate: 0 0.1em;
+  }
+  .contents-compact summary:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .contents-compact nav {
+    padding-block-end: 0.75rem;
+  }
+  .contents-rail {
+    display: none;
+  }
+  :is(.contents-compact, .contents-rail) ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :is(.contents-compact, .contents-rail) a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-block: 0.375rem;
+    color: var(--_muted);
+    line-height: 1.35;
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+  :is(.contents-compact, .contents-rail) a:hover {
+    color: var(--color-text, #1b1f22);
+  }
+  :is(.contents-compact, .contents-rail) a:focus-visible {
+    outline: 2px solid var(--color-focus, #1f4f5f);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .contents-compact ol ol a {
+    padding-inline-start: 1.25rem;
+  }
+
+  /* Body: a readable measure, with spacing in ems so it scales with the text. */
+  .prose {
+    max-inline-size: var(--_measure);
+    line-height: var(--leading-body, 1.6);
+  }
+  .prose > :global(*) {
+    margin-block: 0;
+  }
+  .prose > :global(* + *) {
+    margin-block-start: 1.25em;
+  }
+  .prose :global([id]) {
+    scroll-margin-block-start: var(--_sticky-top);
+  }
+  .prose :global(:is(h2, h3, h4)) {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .prose > :global(h2) {
+    margin-block-start: 2.5em;
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+  }
+  .prose > :global(h3) {
+    margin-block-start: 2em;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+  }
+  .prose > :global(h4) {
+    margin-block-start: 1.75em;
+    font-size: inherit;
+    letter-spacing: normal;
+  }
+  .prose > :global(:is(h2, h3, h4) + *) {
+    margin-block-start: 0.75em;
+  }
+  .prose > :global(:first-child) {
+    margin-block-start: 0;
+  }
+  .prose :global(a) {
+    color: var(--color-link, #1f4f5f);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .prose :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+  .prose :global(a:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  .prose :global(:is(ul, ol)) {
+    padding-inline-start: 1.375em;
+  }
+  .prose :global(li + li),
+  .prose :global(li > :is(ul, ol)) {
+    margin-block-start: 0.5em;
+  }
+  .prose :global(li > p) {
+    margin-block: 0;
+  }
+  .prose :global(li::marker) {
+    color: var(--_muted);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .prose :global(blockquote) {
+    margin-inline: 0;
+    padding-inline-start: 1.25em;
+    border-inline-start: 2px solid var(--color-accent, #1f4f5f);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  .prose :global(blockquote > *) {
+    margin-block: 0;
+  }
+  .prose :global(blockquote > * + *) {
+    margin-block-start: 0.75em;
+  }
+  .prose :global(blockquote :is(cite, footer)) {
+    display: block;
+    color: var(--_muted);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-style: normal;
+  }
+  /* Sibling margins collapse, so the larger of a figure's and a heading's space wins. */
+  .prose > :global(:is(figure, pre, table, blockquote)) {
+    margin-block: 2em;
+  }
+  .prose :global(figure) {
+    margin-inline: 0;
+  }
+  .prose :global(img) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-lg, 1rem);
+    /* A hairline over the picture's edge, inside its corners. */
+    outline: 1px solid color-mix(in oklab, currentColor 10%, transparent);
+    outline-offset: -1px;
+  }
+  .prose :global(figcaption) {
+    margin-block-start: 0.75em;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .prose :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-surface, #f3f4f1);
+    font-family: var(--_mono);
+    font-size: 0.875em;
+  }
+  .prose :global(pre) {
+    overflow-x: auto;
+    padding: 1em 1.25em;
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-surface, #f3f4f1);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 7%, transparent);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.6;
+    overflow-wrap: normal;
+    tab-size: 2;
+  }
+  .prose :global(pre code) {
+    font-family: var(--_mono);
+  }
+  .prose :global(pre:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  /* A table scrolls inside the measure instead of breaking its words; cells wrap only between words. */
+  .prose :global(table) {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1.45;
+  }
+  .prose :global(caption) {
+    padding-block-end: 0.75em;
+    color: var(--_muted);
+    text-align: start;
+  }
+  .prose :global(table:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .prose :global(:is(th, td)) {
+    overflow-wrap: break-word;
+    padding: 0.625em 1em 0.625em 0;
+    border-block-end: 1px solid var(--_rule);
+    text-align: start;
+    vertical-align: top;
+  }
+  .prose :global(:is(th, td):last-child) {
+    padding-inline-end: 0;
+  }
+  .prose :global(th) {
+    border-block-end-color: color-mix(in oklab, currentColor 45%, transparent);
+    font-weight: var(--weight-action, 600);
+  }
+  .prose :global(hr) {
+    block-size: 1px;
+    margin-block: 3em;
+    border: 0;
+    background: var(--_rule);
+  }
+  .prose :global(sup) {
+    line-height: 0;
+  }
+  .prose :global([data-footnote-ref]) {
+    padding-inline: 0.15em;
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+  .prose > :global([data-footnotes]) {
+    margin-block-start: 3em;
+    padding-block-start: 1.5em;
+    border-block-start: 1px solid var(--_rule);
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .prose :global([data-footnotes] .sr-only) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prose :global([data-footnotes] ol) {
+    margin: 0;
+  }
+
+  @container (min-width: 60rem) {
+    .has-contents .main {
+      display: grid;
+      grid-template-columns: minmax(0, var(--_measure)) minmax(12rem, 15rem);
+      justify-content: space-between;
+      column-gap: clamp(3rem, 6cqi, 6rem);
+    }
+    .contents-compact {
+      display: none;
+    }
+    .has-contents .prose {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .contents-rail {
+      position: sticky;
+      inset-block-start: var(--_sticky-top);
+      display: block;
+      grid-row: 1;
+      grid-column: 2;
+      align-self: start;
+      max-block-size: calc(100svh - var(--_sticky-top) - 2rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    }
+    .contents-title {
+      margin: 0 0 0.5rem;
+      font-weight: var(--weight-action, 600);
+    }
+    .contents-rail > ol {
+      border-inline-start: 1px solid var(--_rule);
+    }
+    .contents-rail a {
+      margin-inline-start: -1px;
+      padding-inline: 1rem 0.25rem;
+      border-inline-start: 2px solid transparent;
+    }
+    .contents-rail a:hover {
+      border-inline-start-color: currentColor;
+    }
+    .contents-rail ol ol a {
+      padding-inline-start: 1.875rem;
+    }
+    /* Where the browser can tell which section is in view, its entry is marked. */
+    @supports selector(:target-current) {
+      .contents-rail {
+        scroll-target-group: auto;
+      }
+      .contents-rail a:target-current {
+        border-inline-start-color: var(--color-accent, #1f4f5f);
+        color: var(--color-text, #1b1f22);
+      }
+    }
+  }
+</style>

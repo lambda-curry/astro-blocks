@@ -19,7 +19,7 @@ const repository = "lambda-curry/astro-blocks";
 const errors = [];
 const fail = (message) => errors.push(message);
 
-const categories = ["foundation", "primitive", "header", "hero", "walkthrough", "features", "footer"];
+const categories = ["foundation", "primitive", "header", "hero", "walkthrough", "features", "content", "footer"];
 const placements = ["inline", "page-start", "section", "page-end"];
 // Mirrors Site Boulder's authorable paths: no TypeScript or JavaScript files.
 const authorable = /^(?:src\/(?:components\/.+\.astro|styles\/.+\.css|data\/.+\.(?:json|md))|public\/.+\.(?:svg|txt|css))$/;

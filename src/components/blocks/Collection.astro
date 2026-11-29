@@ -1,0 +1,315 @@
+---
+// Astro Blocks — collection — MIT — https://github.com/lambda-curry/astro-blocks
+import Button from "../ui/Button.astro";
+
+interface Item {
+  title: string;
+  /** One or two sentences: the deck of an article, what an event is, a project's brief. */
+  text?: string;
+  /** Where the item opens. The whole card or row becomes one link to it. */
+  href?: string;
+  /** Shown in cards, cropped to the shared ratio. The list layout leaves images out. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** Quiet facts such as sectors, a venue, a price or a reading time, rendered as a list. */
+  meta?: string[];
+  /** One short line above the title, such as a category, a series or "Members' event". */
+  label?: string;
+  /** An ISO date such as 2026-03-14, written into a time element's datetime and never parsed. */
+  date?: string;
+  /** How the date reads, such as "14 March 2026" or "Thu 14 Mar, 7.30pm". Without it the ISO date shows. */
+  dateLabel?: string;
+}
+interface Props {
+  title?: string;
+  intro?: string;
+  /** cards: image-led, in as many columns as fit. list: ruled rows with a date rail, no images. */
+  layout?: "cards" | "list";
+  /** CSS aspect-ratio every card image is cropped to. */
+  ratio?: string;
+  /** A link to the full index, such as "All events". */
+  action?: { label: string; href: string };
+  /** The things a visitor opens: articles, events, projects, people, records. */
+  items: Item[];
+  headingLevel?: 2 | 3;
+}
+
+const { title, intro, layout = "cards", ratio = "4 / 3", action, items, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+// Without a section title, item titles take the section's level so the outline skips nothing.
+const ItemHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
+const cards = layout === "cards";
+---
+
+<section class:list={["collection", `layout-${layout}`]} style={`--_ratio: ${ratio}`}>
+  {
+    (title || intro || action) && (
+      <div class="head">
+        {(title || intro) && (
+          <div class="lead">
+            {title && <Heading class="title">{title}</Heading>}
+            {intro && <p class="intro">{intro}</p>}
+          </div>
+        )}
+        {action && (
+          <Button class="action" variant="quiet" href={action.href}>
+            {action.label}
+          </Button>
+        )}
+      </div>
+    )
+  }
+  <ul class="items">
+    {
+      items.map((item) => {
+        const when = item.date || item.dateLabel ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : null;
+        const meta = item.meta?.length ? (
+          <ul class="meta">
+            {item.meta.map((entry) => (
+              <li>{entry}</li>
+            ))}
+          </ul>
+        ) : null;
+        // The list rail holds the date; an undated row puts its meta there instead.
+        const railMeta = !cards && !when && meta;
+        return (
+          <li class:list={["item", { linked: item.href, "has-image": cards && item.image }]}>
+            {cards && item.image && (
+              <div class="media">
+                <img src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} loading="lazy" decoding="async" />
+              </div>
+            )}
+            {!cards && (when || railMeta) && <div class="rail">{when ?? meta}</div>}
+            <div class="body">
+              {(item.label || (cards && when)) && (
+                <p class="kicker">
+                  {item.label && <span class="label">{item.label}</span>}
+                  {cards && when}
+                </p>
+              )}
+              <ItemHeading class="item-title">{item.href ? <a href={item.href}>{item.title}</a> : item.title}</ItemHeading>
+              {item.text && <p class="item-text">{item.text}</p>}
+              {!railMeta && meta}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .collection {
+    --_rule: color-mix(in oklab, currentColor 16%, transparent);
+    --_muted: var(--color-muted, #555c62);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    /* Half the section gap on each side, so adjacent sections add up to one gap. */
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    color: var(--color-text, #1b1f22);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: clamp(2rem, 5cqi, 3.5rem);
+  }
+  .lead {
+    max-inline-size: 40rem;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .intro {
+    margin: 0.75rem 0 0;
+    color: var(--_muted);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    position: relative;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.75rem;
+    margin: 0 0 0.5rem;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .label {
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+  }
+  .item-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    text-wrap: balance;
+  }
+  /* One link per item. Its ::after stretches over the whole card or row, so everything in it opens the item. */
+  .item-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .item-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--_ring-radius);
+  }
+  .linked:hover .item-title a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .item-title a:focus-visible {
+    outline: none;
+  }
+  .item-title a:focus-visible::after {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: var(--_ring-offset);
+  }
+  .item-text {
+    margin: 0.5rem 0 0;
+    max-inline-size: 60ch;
+    color: var(--_muted);
+    text-wrap: pretty;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    list-style: none;
+  }
+  .meta li + li::before {
+    content: "·" / "";
+    padding-inline: 0.5em;
+  }
+
+  /* Cards: image-led, one shared ratio, as many columns as the container fits. */
+  /* The ring sits outside the card. An outline's corners grow by its offset, so it stays concentric with the
+     picture's corners, and square when the theme is square. */
+  .layout-cards {
+    --_ring-offset: 0.5rem;
+    --_ring-radius: var(--radius-lg, 1rem);
+  }
+  .layout-cards .items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: clamp(2.25rem, 5cqi, 3.5rem) clamp(1.25rem, 2.5cqi, 2rem);
+  }
+  .layout-cards .item {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .layout-cards .item:not(.has-image) {
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--_rule);
+  }
+  .media {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: var(--_ratio);
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-surface, #f3f4f1);
+  }
+  /* A hairline drawn over the picture keeps its edge crisp against any background, light or dark. */
+  .media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent);
+    pointer-events: none;
+  }
+  .media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform calc(var(--duration, 160ms) * 3) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .linked:hover .media img {
+    transform: scale(1.025);
+  }
+  .layout-cards .item-title {
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.2;
+  }
+
+  /* List: ruled rows, a date rail beside the title and deck. */
+  .layout-list {
+    --_ring-offset: 0.25rem;
+    --_ring-radius: var(--radius-sm, 0.375rem);
+  }
+  .layout-list .items {
+    border-block-end: 1px solid var(--_rule);
+  }
+  .layout-list .item {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: clamp(1.25rem, 3cqi, 2rem);
+    border-block-start: 1px solid var(--_rule);
+  }
+  .rail {
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .rail .meta {
+    margin: 0;
+  }
+  .layout-list .item-title {
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    line-height: 1.15;
+  }
+  .layout-list .item-text {
+    margin-block-start: 0.625rem;
+  }
+  @container (min-width: 40rem) {
+    .layout-list .item {
+      grid-template-columns: minmax(8rem, 0.3fr) minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: clamp(1.5rem, 4cqi, 3rem);
+    }
+    .layout-list .item:not(:has(.rail)) .body {
+      grid-column: 2;
+    }
+    .rail {
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+    /* Undated meta stacks in the rail, one fact a line. */
+    .rail .meta {
+      flex-direction: column;
+    }
+    .rail .meta li + li::before {
+      content: none;
+    }
+  }
+</style>

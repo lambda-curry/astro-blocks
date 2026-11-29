@@ -57,6 +57,8 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | alternating-rows | walkthrough | | ✓ | 18 |
 | features-bento | features | | ✓ | 16 |
 | features-editorial | features | button | ✓ | 13 |
+| collection | content | button | ✓ | 19 |
+| article | content | | ✓ | 24 |
 | footer-minimal | footer | | ✓ | 7 |
 | footer-columns | footer | button | ✓ | 13 |
 | footer-wordmark | footer | | ✓ | 9 |
@@ -112,6 +114,8 @@ The shared fix for pasted URLs (finding 2) shipped in v0.1.3 on all 16 block roo
 | alternating-rows | keep | Media and text alternate; the stat tile works as media; broken images hold | |
 | features-bento | polish (accessibility), **fixed in v0.1.3** | Focus invisible on linked tiles: `qa/audit-recheck/features-bento-focus-1440.png`, and all 6 theme × width combinations in `qa/audit-interact` | `outline-offset: -4px` on `.tile-title a:focus-visible::after`, or clip the image instead of the tile. v0.1.5: recomposed tiles (bottom-anchored media, label-top stats, title-top spanning text tiles, hairlines). |
 | features-editorial | keep | The intro and ruled list read well; long copy holds | v0.1.4: title reads `--leading-tight`. |
+| collection | new, review | `sheet-collection.png`: cards and list in four themes at 390/1440, interact and stress, 0 problems. Also checked: imageless cards, undated rows (meta moves to the rail), no title, unlinked items, keyboard ring around a card | Design review of the contact sheet |
+| article | new, review | `sheet-article.png`: same run, 0 problems. Also checked: no headings (no contents), a 120-character title, no image, code blocks scrolling at 390, `headingLevel={2}`, the narrow disclosure open | Design review; Safari and Firefox for the sticky rail |
 | footer-minimal | keep | One line at 1440, stacked at 390 | |
 | footer-columns | polish, **fixed in v0.1.3** | Brand link 27–38px | Brand link: `min-block-size: 44px`, centered |
 | footer-wordmark | keep | The fitted wordmark holds in sans and serif, and inverts in Ink | |
