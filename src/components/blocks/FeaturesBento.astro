@@ -37,16 +37,16 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     {
       items.map((tile) => (
         <li class:list={["tile", `size-${tile.size ?? "default"}`, `tone-${tile.tone ?? "surface"}`, { linked: tile.href, "has-image": tile.image }]}>
-          {tile.image && (
-            <div class="tile-media">
-              <img src={tile.image.src} alt={tile.image.alt} width={tile.image.width} height={tile.image.height} loading="lazy" decoding="async" />
-            </div>
-          )}
           <div class="tile-body">
             {tile.label && <p class="tile-label">{tile.label}</p>}
             <TileHeading class="tile-title">{tile.href ? <a href={tile.href}>{tile.title}</a> : tile.title}</TileHeading>
             {tile.text && <p class="tile-text">{tile.text}</p>}
           </div>
+          {tile.image && (
+            <div class="tile-media">
+              <img src={tile.image.src} alt={tile.image.alt} width={tile.image.width} height={tile.image.height} loading="lazy" decoding="async" />
+            </div>
+          )}
         </li>
       ))
     }
@@ -92,35 +92,54 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    gap: 1.5rem;
     min-block-size: 8rem;
     overflow: clip;
     padding: var(--_pad);
     border-radius: var(--radius-lg, 1rem);
     background: var(--color-surface, #f3f4f1);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 7%, transparent);
+  }
+  /* Text sits at the bottom of a tile; a label holds the top, so a short tile reads as one composed card. */
+  .tile-body {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .has-image .tile-body {
+    flex: 0 0 auto;
   }
   .tone-accent {
     --_muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 82%, transparent);
     background: var(--color-accent, #1f4f5f);
+    box-shadow: none;
     color: var(--color-on-accent, #ffffff);
   }
   .tone-outline {
     background: transparent;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 18%, transparent);
   }
+  /* The picture runs off the tile's bottom and side edges, anchored at its top, so a crop reads as intended. */
   .tile-media {
-    flex: 1 1 9rem;
-    min-block-size: 9rem;
-    margin: calc(-1 * var(--_pad)) calc(-1 * var(--_pad)) 1.25rem;
+    flex: 1 1 10rem;
+    min-block-size: 10rem;
+    margin: 0 calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
+  }
+  .size-large .tile-media {
+    flex: 1 0 auto;
+    aspect-ratio: 16 / 10;
   }
   .tile-media img {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+    object-position: 50% 0;
   }
   .tile-label {
-    margin: 0 0 0.5rem;
+    margin: 0 0 auto;
+    padding-block-end: 1rem;
     color: var(--_muted);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
@@ -164,10 +183,16 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     margin: 0.5rem 0 0;
     max-inline-size: 46ch;
     color: var(--_muted);
+    text-wrap: pretty;
   }
   .size-large .tile-title,
   .tile:not(:has(.tile-text)) .tile-title {
     font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+  }
+  /* A figure (a title with no text) uses lining, tabular numerals so stats align across tiles. */
+  .tile:not(:has(.tile-text)) .tile-title {
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: var(--leading-tight, 1);
   }
   @container (min-width: 36rem) {
     .grid {
@@ -192,6 +217,23 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     }
     .size-tall {
       grid-row: span 2;
+    }
+    /* A spanning tile of words holds its title at the top and its text at the bottom, like a stat tile's
+       label and figure, so the space between reads as composed rather than empty. */
+    :is(.size-wide, .size-large):not(.has-image):not(:has(.tile-label)) .tile-body {
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    :is(.size-wide, .size-large):not(.has-image):not(:has(.tile-label)) .tile-text {
+      max-inline-size: 52ch;
+      margin: 0;
+    }
+    .size-wide:not(.has-image):not(:has(.tile-label)) .tile-title {
+      max-inline-size: 20ch;
+      font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    }
+    .size-large:not(.has-image) .tile-title {
+      font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
     }
   }
 </style>
