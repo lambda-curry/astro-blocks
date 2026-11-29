@@ -256,7 +256,7 @@ const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, ra
       if (current !== ordered.map(({ cabin }) => cabin.id).join()) {
         // Moving a card blurs whatever was focused inside it; put focus back without scrolling.
         const focused = document.activeElement as HTMLElement | null;
-        for (const { cabin } of ordered) cards.append(cards.querySelector(`[data-cabin="${cabin.id}"]`)!);
+        for (const { cabin } of ordered) cards.appendChild(cards.querySelector<HTMLElement>(`[data-cabin="${cabin.id}"]`)!);
         if (focused?.isConnected && document.activeElement !== focused) focused.focus({ preventScroll: true });
       }
       for (const row of ordered) {
