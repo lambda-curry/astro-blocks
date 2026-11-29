@@ -185,7 +185,11 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     color: var(--_muted);
     text-wrap: pretty;
   }
-  .size-large .tile-title,
+  /* Tile titles stay at least one step below the section heading (step-3), so the section reads first. A figure
+     (a title with no text) is data rather than a heading, and keeps step-3. */
+  .size-large .tile-title {
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+  }
   .tile:not(:has(.tile-text)) .tile-title {
     font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
   }
@@ -231,9 +235,6 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     .size-wide:not(.has-image):not(:has(.tile-label)) .tile-title {
       max-inline-size: 20ch;
       font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
-    }
-    .size-large:not(.has-image) .tile-title {
-      font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
     }
   }
 </style>

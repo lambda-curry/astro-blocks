@@ -13,13 +13,14 @@ interface Props {
   credit?: Link;
   year?: number;
   tone?: "inverse" | "plain";
-  /** Share of the width the name should fill. Lower it if a wide display face overflows. */
+  /** Share of the content width the name fills, from edge to edge at 1. */
   fit?: number;
 }
 
-const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 0.92 } = Astro.props;
-// Approximate advance widths of a bold grotesque, in thousandths of an em, so the name can
-// be sized to the footer's width without client JavaScript. Other characters count as 600.
+const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1 } = Astro.props;
+// Approximate advance widths of a bold grotesque, in thousandths of an em. They give a starting size safely under
+// the width; the CSS below then measures the name as set in the site's own face and scales it to fit exactly.
+// Browsers without that CSS keep the starting size. Other characters count as 600.
 const widths: Record<string, number> = {
   " ": 278, "&": 722, "'": 238, ",": 278, "-": 333, ".": 278, "!": 333, "?": 611,
   A: 722, B: 722, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 556, K: 722, L: 611, M: 833,
@@ -29,10 +30,10 @@ const widths: Record<string, number> = {
 };
 const tracking = -0.04;
 const ems = [...name].reduce((sum, character) => sum + (widths[character] ?? (/\d/.test(character) ? 556 : 600)) / 1000 + tracking, 0);
-const size = (100 * fit) / Math.max(ems, 2);
+const size = (75 * fit) / Math.max(ems, 2);
 ---
 
-<footer class:list={["footer-wordmark", `tone-${tone}`]} style={`--_size: ${size.toFixed(3)}cqi`}>
+<footer class:list={["footer-wordmark", `tone-${tone}`]} style={`--_size: ${size.toFixed(3)}cqi; --_fit: ${fit}`}>
   <div class="shell">
     <div class="top">
       {note && <p class="note">{note}</p>}
@@ -50,7 +51,10 @@ const size = (100 * fit) / Math.max(ems, 2);
         )
       }
     </div>
-    <p class="wordmark" aria-hidden="true">{name}</p>
+    <p class="wordmark" aria-hidden="true">
+      <span class="fit"><span class="fit-text">{name}</span></span>
+      <span class="measure">{name}</span>
+    </p>
     <div class="bottom">
       <p>© {year} {name}</p>
       {
@@ -65,23 +69,37 @@ const size = (100 * fit) / Math.max(ems, 2);
 </footer>
 
 <style>
+  @property --_fit-length {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
   .footer-wordmark {
     overflow-wrap: anywhere;
     --_muted: var(--color-muted, #555c62);
     color: var(--color-text, #1b1f22);
   }
   .tone-inverse {
-    --_muted: color-mix(in oklab, var(--color-bg, #ffffff) 70%, transparent);
+    --_muted: color-mix(in oklab, currentColor 70%, transparent);
     --color-focus: currentColor;
     background: var(--color-text, #1b1f22);
     color: var(--color-bg, #ffffff);
+  }
+  /* In a dark theme (color-scheme: dark) the page is already dark, so flipping it would end on a light slab.
+     The footer lifts to the surface instead, under a hairline. */
+  @supports (color: light-dark(#000, #fff)) {
+    .tone-inverse {
+      border-block-start: 1px solid light-dark(transparent, color-mix(in oklab, var(--color-text, #1b1f22) 14%, transparent));
+      background: light-dark(var(--color-text, #1b1f22), var(--color-surface, #f3f4f1));
+      color: light-dark(var(--color-bg, #ffffff), var(--color-text, #1b1f22));
+    }
   }
   .tone-plain {
     border-block-start: 1px solid color-mix(in oklab, currentColor 14%, transparent);
   }
   .shell {
     container-type: inline-size;
-    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin-inline: auto;
     padding-block-start: clamp(2.5rem, 6vw, 4.5rem);
   }
@@ -122,7 +140,14 @@ const size = (100 * fit) / Math.max(ems, 2);
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
+  /* Fit to width without JavaScript (after Roman Komarov's technique): a hidden copy of the name, set at the
+     starting size, takes its natural width; the space left beside it is measured in container units; their
+     ratio scales the visible copy until it spans the content width, in whatever face the site uses. */
   .wordmark {
+    --_fit-length: initial;
+    --_fit-support: var(--_fit-length, 9999px);
+    display: flex;
+    container-type: inline-size;
     margin: clamp(2rem, 6cqi, 4.5rem) 0 0;
     overflow-x: clip;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -131,6 +156,24 @@ const size = (100 * fit) / Math.max(ems, 2);
     letter-spacing: -0.04em;
     line-height: 0.86;
     white-space: nowrap;
+  }
+  .measure {
+    visibility: hidden;
+  }
+  .fit {
+    flex-grow: 1;
+    container-type: inline-size;
+    --_fit-length: 100cqi;
+    --_fit-available: var(--_fit-length);
+  }
+  .fit-text {
+    --_fit-length: 100cqi;
+    --_fit-ratio: tan(atan2(var(--_fit-available), var(--_fit-available) - var(--_fit-length)));
+    display: block;
+    inline-size: var(--_fit-available);
+    font-size: clamp(1em, 1em * var(--_fit-ratio) * var(--_fit, 1), 10000px - var(--_fit-support));
+    /* Set again at this size: an em letter-spacing inherits as the starting size's pixels. */
+    letter-spacing: -0.04em;
   }
   .bottom {
     display: flex;

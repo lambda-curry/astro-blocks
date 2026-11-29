@@ -15,6 +15,8 @@ interface Props {
   image?: { src: string; alt: string; width?: number; height?: number };
   /** CSS object-position for the image, to keep the subject in frame as the crop changes. */
   position?: string;
+  /** object-position in narrow containers, where the image becomes a band above the copy. Defaults to `position`. */
+  narrowPosition?: string;
   height?: "screen" | "tall" | "medium";
   /** How strongly the image darkens behind the text. Keep strong unless the image is already dark at the bottom. */
   scrim?: "strong" | "soft";
@@ -28,6 +30,7 @@ const {
   actions = [],
   image,
   position = "center",
+  narrowPosition,
   height = "tall",
   scrim = "strong",
   align = "start",
@@ -36,7 +39,7 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2";
 ---
 
-<section class:list={["hero-immersive", `height-${height}`, `scrim-${scrim}`, `align-${align}`]} style={`--_position: ${position}`}>
+<section class:list={["hero-immersive", `height-${height}`, `scrim-${scrim}`, `align-${align}`]} style={`--_position: ${position}${narrowPosition ? `; --_narrow-position: ${narrowPosition}` : ""}`}>
   <div class="media">
     <slot name="media">
       {image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="eager" fetchpriority="high" decoding="async" />}
@@ -80,7 +83,9 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     min-block-size: var(--_height);
     margin-inline: calc(50% - 50vw);
     overflow: clip;
-    background: var(--color-text, #1b1f22);
+    container: hero-immersive / inline-size;
+    /* The text is always white, so the ground under it is always dark, in every theme and before the image loads. */
+    background: #101417;
     color: #ffffff;
   }
   .height-screen {
@@ -102,12 +107,16 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     object-fit: cover;
     object-position: var(--_position, center);
   }
+  /* A light shade over the whole picture: a little at the top for a header laid over it, more toward the copy.
+     The copy gets its own, stronger scrim below, so the rest of the picture keeps its light. */
   .hero-immersive::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0.14) 100%);
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.26), transparent 9rem),
+      linear-gradient(to top, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.14) 45%, transparent 75%);
   }
   /* The strong scrim also darkens behind the text itself: at least 60% from the first line down, eased in over
      8rem above it, so white text keeps 4.5:1 over any image however tall the copy runs. Beside start-aligned copy on
@@ -119,8 +128,8 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
     position: absolute;
     inset: calc(var(--_pad-top) - 8rem) calc(50% - 50vw) 0;
     z-index: -1;
-    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 3rem, rgb(0 0 0 / 0.52) 6rem, rgb(0 0 0 / 0.6) 8rem, rgb(0 0 0 / 0.7));
-    mask-image: linear-gradient(to right, #000 var(--_text-end), rgb(0 0 0 / 0.45) calc(var(--_text-end) + 14rem), transparent calc(var(--_text-end) + 38rem));
+    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 3rem, rgb(0 0 0 / 0.52) 6rem, rgb(0 0 0 / 0.6) 8rem, rgb(0 0 0 / 0.66));
+    mask-image: linear-gradient(to right, #000 var(--_text-end), rgb(0 0 0 / 0.35) calc(var(--_text-end) + 10rem), transparent calc(var(--_text-end) + 26rem));
   }
   .align-center.scrim-strong .content::before {
     mask-image: none;
@@ -179,5 +188,38 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
   }
   .meta > :global(*) {
     margin: 0;
+  }
+  /* Where the actions would wrap, they stack at one shared width: the widest label's, never past the column. */
+  @container (max-width: 30rem) {
+    .actions {
+      display: grid;
+      grid-template-columns: fit-content(100%);
+    }
+  }
+  /* In a narrow container a full-bleed picture puts its subject behind the headline. Here it becomes a band
+     across the top instead, fading into the dark ground, and the copy sits below it. */
+  @container hero-immersive (max-width: 40rem) {
+    .media,
+    .content {
+      --_pad-top: clamp(12rem, 34svh, 18rem);
+    }
+    .media {
+      inset: 0 0 auto;
+      block-size: calc(var(--_pad-top) + 5rem);
+    }
+    .media > :global(*) {
+      object-position: var(--_narrow-position, var(--_position, center));
+    }
+    .media::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      block-size: 8rem;
+      background: linear-gradient(to bottom, rgb(16 20 23 / 0), rgb(16 20 23 / 0.75) 60%, #101417);
+    }
+    .scrim-strong .content::before {
+      inset-block-start: calc(var(--_pad-top) - 4rem);
+      background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6) 4rem, rgb(0 0 0 / 0.66));
+    }
   }
 </style>
