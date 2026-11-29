@@ -27,7 +27,7 @@ const maxFileBytes = 32 * 1024;
 // Type pairings embed their fonts, so they may use Site Boulder's whole 128 KiB per-file allowance. registry_add
 // copies them server-side, and one pairing must fit a single call, whose writes are also capped at 128 KiB.
 const maxFontFileBytes = 128 * 1024;
-const fileLimit = (path) => (/^src\/styles\/pairings\/[a-z-]+\.css$/.test(path) ? maxFontFileBytes : maxFileBytes);
+const fileLimit = (name, path) => (name.startsWith("pairing-") && /^src\/styles\/pairings\/[a-z-]+\.css$/.test(path) ? maxFontFileBytes : maxFileBytes);
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
 // Canonical token defaults, resolved through var() references inside tokens.css.
@@ -170,7 +170,7 @@ for (const item of registry.items) {
     }
     const content = read(file.path);
     const bytes = Buffer.byteLength(content);
-    if (bytes > fileLimit(file.path)) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${fileLimit(file.path)}`);
+    if (bytes > fileLimit(name, file.path)) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${fileLimit(name, file.path)}`);
     const banner = file.path.endsWith(".astro") ? `---\n// Astro Blocks — ${name} — MIT — https://github.com/${repository}\n` : `/* Astro Blocks — ${name} — MIT — https://github.com/${repository}`;
     if (!content.startsWith(banner)) fail(`${name}: ${file.path} must start with the attribution line "${banner.trim()}"`);
     if (file.path !== "src/styles/tokens.css") checkTokenFallbacks(file.path, content);

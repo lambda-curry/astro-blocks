@@ -94,7 +94,7 @@ node scripts/build-pairings.mjs --check  # fail if a committed file is stale
   3. Import its `?url` in [`Canvas.astro`](../src/layouts/Canvas.astro).
   4. Give a theme `"pairing": "<id>"` in [`gallery-themes.json`](../src/data/gallery-themes.json).
 
-  `scripts/gallery-sync.mjs` already syncs every file in `src/styles/pairings/`.
+  `scripts/gallery-sync.mjs` installs every `pairing-*` registry item on the draft through `registry_add`, so a pairing without an item never reaches it.
 - Keep the library small. A fourth pairing must be a genuinely different direction, not a variation on one of these.
 
 ## How the gallery uses them

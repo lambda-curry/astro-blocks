@@ -1,0 +1,349 @@
+---
+// Lake weekend: one option, led by its picture and ruled by what decides it: whether everyone fits,
+// what it costs each person, and the honest trade-off. Prices arrive computed for the current party;
+// the page script recomputes them when the party changes.
+interface Cabin {
+  id: string;
+  name: string;
+  shore: string;
+  line: string;
+  sleeps: number;
+  bedrooms: number;
+  beds: string;
+  baths: number;
+  rate: number;
+  cleaning: number;
+  water: { label: string; minutes: number };
+  town: number;
+  dogs: boolean;
+  dogFee: string | null;
+  ground: boolean;
+  wifi: string | null;
+  extras: string;
+  cancel: string;
+  checkout: string;
+  plus: string;
+  minus: string;
+}
+interface Props {
+  cabin: Cabin;
+  number: number;
+  image: { src: string; alt: string; credit?: string };
+  price: { total: string; each: string };
+  guests: number;
+  nights: number;
+  /** Must-haves this cabin fails, by label. */
+  misses: string[];
+  /** The trip's tax rate, for the price breakdown. */
+  taxRate: number;
+  headingLevel?: 2 | 3;
+}
+
+const { cabin, number, image, price, guests, nights, misses, taxRate, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const short = guests - cabin.sleeps;
+const water = cabin.water.minutes === 0 ? cabin.water.label : `${cabin.water.label}, ${cabin.water.minutes}\u00a0min walk`;
+---
+
+<article
+  class:list={["option", { excluded: misses.length > 0 }]}
+  id={cabin.id}
+  data-cabin={cabin.id}
+  aria-labelledby={`${cabin.id}-name`}
+>
+  <figure class="media">
+    <img src={image.src} alt={image.alt} width="800" height="600" loading="lazy" decoding="async" />
+    <span class="number" aria-hidden="true">{number}</span>
+    {image.credit && <figcaption>{image.credit}</figcaption>}
+  </figure>
+  <div class="body">
+    <header>
+      <Heading class="name" id={`${cabin.id}-name`}>{cabin.name}</Heading>
+      <p class="shore">{cabin.shore}</p>
+    </header>
+    <p class="line">{cabin.line}</p>
+    <dl class="facts">
+      <div><dt>Sleeps</dt><dd>{cabin.sleeps}</dd></div>
+      <div><dt>Water</dt><dd>{water}</dd></div>
+      <div><dt>Town</dt><dd>{cabin.town}&nbsp;min drive</dd></div>
+    </dl>
+    <p class="price">
+      <span class="each"><strong data-each>{price.each}</strong> each</span>
+      <span class="total"><span data-total>{price.total}</span> in all for <span data-party>{guests} guests, {nights} nights</span></span>
+    </p>
+    <p class="warn" data-warn hidden={short <= 0}>
+      Sleeps {cabin.sleeps}: <span data-short>{short}</span> short for this party
+    </p>
+    <p class="misses" data-misses hidden={misses.length === 0}>
+      Doesn't fit: <span data-misses-list>{misses.join(", ")}</span>
+    </p>
+    <ul class="tradeoffs">
+      <li class="plus"><span class="visually-hidden">Good: </span>{cabin.plus}</li>
+      <li class="minus"><span class="visually-hidden">Watch out: </span>{cabin.minus}</li>
+    </ul>
+    <div class="actions">
+      <button class="shortlist" type="button" aria-pressed="false" data-shortlist={cabin.id} hidden>
+        <span class="mark" aria-hidden="true"></span>Shortlist<span class="visually-hidden"> {cabin.name}</span>
+      </button>
+      <details>
+        <summary>All the details</summary>
+        <dl class="details">
+          <div><dt>Bedrooms</dt><dd>{cabin.bedrooms}: {cabin.beds}</dd></div>
+          <div><dt>Bathrooms</dt><dd>{cabin.baths}</dd></div>
+          <div><dt>Ground-floor bedroom</dt><dd>{cabin.ground ? "Yes" : "No"}</dd></div>
+          <div><dt>Dogs</dt><dd>{cabin.dogs ? `Welcome. ${cabin.dogFee}` : "Not allowed"}</dd></div>
+          <div><dt>Wi-Fi</dt><dd>{cabin.wifi ?? "Unknown: ask the host"}</dd></div>
+          <div><dt>Extras</dt><dd>{cabin.extras}</dd></div>
+          <div><dt>Cancellation</dt><dd>{cabin.cancel}</dd></div>
+          <div><dt>Checkout</dt><dd>{cabin.checkout}</dd></div>
+          <div><dt>Nightly rate</dt><dd>${cabin.rate}, plus ${cabin.cleaning} cleaning and {Math.round(taxRate * 100)}% tax</dd></div>
+        </dl>
+      </details>
+    </div>
+  </div>
+</article>
+
+<style>
+  .option {
+    container-type: inline-size;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 1px solid var(--lw-line, rgb(24 33 31 / 0.16));
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--lw-card, #fbf8f2);
+    overflow-wrap: anywhere;
+    transition: opacity var(--duration, 160ms) var(--ease, ease);
+  }
+  .option:target {
+    outline: 3px solid var(--lw-coral, #b4472a);
+    outline-offset: 3px;
+  }
+  .option.excluded {
+    background: transparent;
+  }
+  .option.excluded .media img {
+    filter: grayscale(0.85) opacity(0.7);
+  }
+  .media {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    background: var(--lw-paper-deep, #ebe3d4);
+  }
+  .media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .number {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 3px solid var(--lw-paper, #f4efe6);
+    border-radius: 50%;
+    background: var(--lw-coral, #b4472a);
+    color: #fff;
+    font: 700 0.95rem/1 var(--font-body, system-ui, sans-serif);
+  }
+  .excluded .number {
+    background: var(--lw-muted, #56605a);
+  }
+  figcaption {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    padding: 0.2rem 0.5rem;
+    background: rgb(24 33 31 / 0.6);
+    color: #fff;
+    font-size: 0.7rem;
+  }
+  .body {
+    display: grid;
+    align-content: start;
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .shore {
+    margin: 0;
+    color: var(--lw-muted, #56605a);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .line {
+    margin: 0;
+    max-inline-size: 42ch;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--lw-line, rgb(24 33 31 / 0.16));
+  }
+  .facts dt,
+  .details dt {
+    color: var(--lw-muted, #56605a);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .facts dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .each strong {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1;
+  }
+  .total {
+    color: var(--lw-muted, #56605a);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .warn,
+  .misses {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 600;
+  }
+  .warn {
+    background: var(--lw-sand, #efe1c2);
+    color: var(--lw-ink, #18211f);
+  }
+  .misses {
+    background: var(--lw-paper-deep, #ebe3d4);
+    color: var(--lw-ink, #18211f);
+  }
+  .tradeoffs {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tradeoffs li {
+    position: relative;
+    padding-inline-start: 1.6rem;
+  }
+  .tradeoffs li::before {
+    position: absolute;
+    inset-inline-start: 0;
+    font-weight: 700;
+  }
+  .plus::before {
+    content: "+";
+    color: var(--lw-spruce, #3e5b45);
+  }
+  .minus::before {
+    content: "–";
+    color: var(--lw-coral, #b4472a);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0.75rem 1rem;
+  }
+  .shortlist {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border: 1.5px solid var(--lw-ink, #18211f);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lw-ink, #18211f);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .shortlist[hidden] {
+    display: none;
+  }
+  .shortlist .mark {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+  .shortlist[aria-pressed="true"] {
+    background: var(--lw-ink, #18211f);
+    color: var(--lw-paper, #f4efe6);
+  }
+  .shortlist[aria-pressed="true"] .mark {
+    background: var(--lw-coral, #b4472a);
+    border-color: var(--lw-coral, #b4472a);
+  }
+  details {
+    flex: 1 1 12rem;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--lw-lake, #2b5463);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .details {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.25rem 0 0;
+  }
+  .details dd {
+    margin: 0.1rem 0 0;
+  }
+  :focus-visible {
+    outline: 3px solid var(--lw-coral, #b4472a);
+    outline-offset: 2px;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @container (max-width: 22rem) {
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

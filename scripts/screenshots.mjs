@@ -122,7 +122,10 @@ for (const viewport of widths) {
         const controls = await page.evaluate(() => {
           const found = [];
           for (const element of document.querySelectorAll("a[href], button, summary")) {
-            const box = element.getBoundingClientRect();
+            // A stretched link (an absolute ::after over its card) is as big as the card it covers.
+            const after = getComputedStyle(element, "::after");
+            const stretched = after.content !== "none" && after.position === "absolute" && ["top", "right", "bottom", "left"].every((side) => after[side] === "0px") && element.offsetParent;
+            const box = (stretched ? element.offsetParent : element).getBoundingClientRect();
             const style = getComputedStyle(element);
             const inline = style.display === "inline" && element.closest("p, li") && !element.closest("nav");
             if (box.width && box.height && !inline && box.height < 44) found.push(`${element.tagName.toLowerCase()} "${element.textContent.trim().slice(0, 24)}" ${Math.round(box.height)}px`);

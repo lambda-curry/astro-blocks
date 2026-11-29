@@ -1,0 +1,115 @@
+---
+// Lake weekend: an illustrative map of the five cabins. Each pin is a link to its card, so the map
+// is also navigation. Original drawing of an invented lake, so it carries no scale.
+interface Cabin {
+  id: string;
+  name: string;
+  shore: string;
+  pin: { x: number; y: number };
+}
+interface Props {
+  cabins: Cabin[];
+  lake: string;
+  town: string;
+}
+
+const { cabins, lake, town } = Astro.props;
+// A fixed scatter of spruces on the land, kept clear of the water.
+const lakeHit = (x: number, y: number) => ((x - 290) / 250) ** 2 + ((y - 190) / 150) ** 2 < 1.12;
+const spruces: [number, number][] = [];
+for (let i = 0; spruces.length < 70 && i < 900; i += 1) {
+  const x = (i * 97) % 560;
+  const y = (i * 61 + (i % 7) * 13) % 380;
+  if (!lakeHit(x, y) && !(x > 470 && y > 300)) spruces.push([x, y]);
+}
+---
+
+<svg class="lake-map" viewBox="0 0 560 380" role="group" aria-label={`Map of ${lake} with the five cabins`}>
+  <rect width="560" height="380" fill="var(--lw-land, #e9e1d0)"></rect>
+  <g fill="var(--lw-spruce-soft, #b9c3b1)" aria-hidden="true">
+    {spruces.map(([x, y]) => <path d={`M${x} ${y - 7}l5 11h-10z`} />)}
+  </g>
+  <path
+    class="water"
+    d="M58 150 C70 84 150 52 232 66 C262 70 270 98 300 86 C360 60 446 38 510 92 C548 124 528 168 500 186 C476 202 482 236 466 262 C440 306 360 350 286 344 C210 338 128 322 82 284 C44 252 48 196 58 150 Z"
+    fill="var(--lw-lake-soft, #9fb9bd)"
+    stroke="var(--lw-lake, #2b5463)"
+    stroke-width="2"
+  ></path>
+  <path d="M196 84 C204 60 226 56 232 72 C236 86 222 96 210 96 Z" fill="var(--lw-land, #e9e1d0)" stroke="var(--lw-lake, #2b5463)" stroke-width="2" aria-hidden="true"></path>
+  <g aria-hidden="true">
+    <path d="M512 96 L556 70" stroke="var(--lw-lake, #2b5463)" stroke-width="5" fill="none" stroke-linecap="round"></path>
+    <rect x="506" y="84" width="16" height="7" fill="var(--lw-ink, #18211f)" transform="rotate(-32 514 88)"></rect>
+    <path d="M466 300 C486 318 500 330 520 344" stroke="var(--lw-ink, #18211f)" stroke-width="2" stroke-dasharray="5 4" fill="none"></path>
+    <circle cx="526" cy="348" r="6" fill="var(--lw-ink, #18211f)"></circle>
+    <text x="514" y="370" text-anchor="end" class="map-label">{town} →</text>
+    <text x="270" y="210" text-anchor="middle" class="map-lake">{lake}</text>
+    <g transform="translate(30 330)">
+      <path d="M0 0 L6 -18 L12 0 L6 -5 Z" fill="var(--lw-ink, #18211f)"></path>
+      <text x="6" y="14" text-anchor="middle" class="map-label">N</text>
+    </g>
+  </g>
+  {
+    cabins.map(({ id, name, shore, pin }, index) => (
+      <a class="pin" href={`#${id}`} data-pin={id} aria-label={`${index + 1}. ${name}, ${shore}`}>
+        <circle cx={pin.x} cy={pin.y} r="43" class="pin-target" />
+        <circle cx={pin.x} cy={pin.y} r="13" class="pin-dot" />
+        <text x={pin.x} y={pin.y + 5} text-anchor="middle" class="pin-number" aria-hidden="true">
+          {index + 1}
+        </text>
+      </a>
+    ))
+  }
+</svg>
+
+<style>
+  .lake-map {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-lg, 1rem);
+  }
+  .map-label {
+    font: 600 13px/1 var(--font-body, system-ui, sans-serif);
+    fill: var(--lw-ink, #18211f);
+    letter-spacing: 0.02em;
+  }
+  .map-lake {
+    font: italic 400 26px/1 var(--font-display, system-ui, sans-serif);
+    fill: var(--lw-lake, #2b5463);
+    opacity: 0.75;
+  }
+  .pin-target {
+    fill: transparent;
+  }
+  .pin-dot {
+    fill: var(--lw-coral, #c4502f);
+    stroke: var(--lw-paper, #f4efe6);
+    stroke-width: 3;
+    transition: r var(--duration, 160ms) var(--ease, ease);
+  }
+  .pin-number {
+    font: 700 14px/1 var(--font-body, system-ui, sans-serif);
+    fill: #fff;
+    pointer-events: none;
+  }
+  .pin:hover .pin-dot,
+  .pin:focus-visible .pin-dot,
+  .pin[data-active] .pin-dot {
+    r: 16;
+  }
+  .pin[data-excluded] .pin-dot {
+    fill: var(--lw-muted, #56605a);
+  }
+  .pin[data-shortlisted] .pin-dot {
+    stroke: var(--lw-ink, #18211f);
+    stroke-width: 4;
+  }
+  .pin:focus-visible {
+    outline: none;
+  }
+  .pin:focus-visible .pin-target {
+    stroke: var(--lw-ink, #18211f);
+    stroke-width: 3;
+  }
+</style>

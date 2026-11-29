@@ -51,6 +51,11 @@ async function manifest() {
     "src/pages/index.astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
+    // Composed experiences: gallery-only inspiration, never registry items.
+    ...(await list("src/components/compositions/lake-weekend", /\.astro$/)),
+    ...(await list("src/data/compositions", /\.json$/)),
+    ...(await list("src/pages/compositions/lake-weekend", /\.astro$/)),
+    ...(await list("public/compositions/lake-weekend", /\.svg$/)),
     ...(await list("public/gallery", /\.svg$/)),
   ];
 }
@@ -203,14 +208,15 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const bytes = (text) => Buffer.byteLength(text);
 const maxBatchBytes = 120 * 1024;
 
-// Upgrading to a new release replaces only the files that are untouched copies of an earlier release
-// (identical to that file at some v* tag). A customized file stops the sync instead of being overwritten.
+// Upgrading to a new release replaces only files that are untouched copies of a committed version
+// (identical to that file on a branch, tag or remote here). A customized file stops the sync instead.
 async function upgrade(siteId, batch, version, conflicts = []) {
-  // A draft file that equals any version this repository ever committed (a release, or a branch the
+  // A draft file that equals a version on a branch, tag or remote here (a release, or a branch the
   // gallery once synced) is untouched, so it can be replaced. Anything else was customized on the draft.
+  // Not --all: stashes and tool checkpoints hold unreviewed snapshots, which must never count as released.
   const released = (path) =>
     new Set(
-      execFileSync("git", ["log", "--all", "--format=%H", "--", path], { cwd: root, encoding: "utf8" })
+      execFileSync("git", ["log", "--branches", "--tags", "--remotes", "--format=%H", "--", path], { cwd: root, encoding: "utf8" })
         .split("\n")
         .filter(Boolean)
         .flatMap((commit) => {
@@ -229,7 +235,7 @@ async function upgrade(siteId, batch, version, conflicts = []) {
   }
   const customized = conflicts.filter(({ path, reason }) => reason !== "differs" || !released(path).has(contents.get(path)));
   if (customized.length) throw new Error(`Not overwriting customized files: ${customized.map(({ path }) => path).join(", ")}. Merge them by hand or pass them to registry_add as keep.`);
-  console.log(`upgrading ${conflicts.map(({ path }) => path).join(", ")} (untouched copies of an earlier release)`);
+  console.log(`upgrading ${conflicts.map(({ path }) => path).join(", ")} (untouched copies of a committed version)`);
   const replace = conflicts.map(({ path, current }) => ({ path, expectedFileId: current.fileId, expectedRevision: current.revision }));
   return tool("registry_add", { siteId, items: batch, version, replace });
 }
