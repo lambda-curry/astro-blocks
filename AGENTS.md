@@ -52,6 +52,20 @@ npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/
 
 Release: set `version` in `package.json`, update every `#v…` dependency ref and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
 
+## Testing
+
+- Before adding a check, answer four questions:
+  1. What contract does it protect?
+  2. What plausible defect would it catch that nothing else does?
+  3. Is this the cheapest layer that can observe it?
+  4. Would it survive a legitimate refactor?
+- Add a rule to `scripts/build-registry.mjs` only when breaking it breaks installs or consumers. Taste stays with the [quality playbook](docs/quality-playbook.md).
+- **CI** (`check.yml`) runs `npm run check`, `npm run validate` and `astro build`.
+- **On demand**, run `npm run shots` (see Commands) before changing a block's defaults or tokens.
+- Every site that installs a block faces Site Boulder's hosted `check_site`, which runs `astro check` with Cloudflare's Workers types. Their `Element.append` shadows the DOM's, so move nodes with `appendChild` in client scripts.
+- Retire a check only after its replacement fails on the same defect, and say which check now owns it.
+- TypeScript stays on 6.x: `astro check` (`@astrojs/check` 0.9.x) needs TypeScript's JavaScript API and doesn't support TypeScript 7. Revisit when it does.
+
 ## Gallery sync
 
 The gallery is a private Site Boulder draft built only through the customer MCP tools: `registry_add` installs the blocks (pinned to this version), and revisioned `edit_site` batches write the gallery files listed in `scripts/gallery-sync.mjs`. Repeat runs write only what changed, and the draft keeps its own `Base.astro` and `tokens.css`.
