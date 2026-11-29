@@ -163,7 +163,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   .links:popover-open {
     position: fixed;
     /* Aligned to the bar's edges, one inset below it. */
-    inset: 5rem clamp(0.75rem, 2.5vw, 1.5rem) auto;
+    inset: calc(0.75rem + 2.75rem + 3 * var(--_inset) + 3px) clamp(0.75rem, 2.5vw, 1.5rem) auto;
     display: grid;
     gap: 0.125rem;
     inline-size: auto;
@@ -196,8 +196,9 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   .menu-action {
     display: none;
   }
-  .action,
-  .menu-action > :global(*) {
+  /* Scoped one level deeper than Button's own rule, so the header's radius wins in any bundle order. */
+  .bar > .action,
+  .links .menu-action > :global(*) {
     border-radius: var(--_control-radius);
   }
   .action {
