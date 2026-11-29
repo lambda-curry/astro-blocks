@@ -61,7 +61,7 @@ const cards = layout === "cards";
   <ul class="items">
     {
       items.map((item) => {
-        const when = item.date || item.dateLabel ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : null;
+        const when = item.date ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : item.dateLabel ? <span>{item.dateLabel}</span> : null;
         const meta = item.meta?.length ? (
           <ul class="meta">
             {item.meta.map((entry) => (

@@ -15,9 +15,11 @@ interface Props {
   tone?: "inverse" | "plain";
   /** Share of the content width the name fills, from edge to edge at 1. */
   fit?: number;
+  /** Names the footer's navigation for screen readers, such as "Footer". */
+  navLabel?: string;
 }
 
-const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1 } = Astro.props;
+const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1, navLabel = "Footer" } = Astro.props;
 // Approximate advance widths of a bold grotesque, in thousandths of an em. They give a starting size safely under
 // the width; the CSS below then measures the name as set in the site's own face and scales it to fit exactly.
 // Browsers without that CSS keep the starting size. Other characters count as 600.
@@ -39,7 +41,7 @@ const size = (75 * fit) / Math.max(ems, 2);
       {note && <p class="note">{note}</p>}
       {
         links.length > 0 && (
-          <nav aria-label="Footer">
+          <nav aria-label={navLabel}>
             <ul>
               {links.map(({ label, href }) => (
                 <li>

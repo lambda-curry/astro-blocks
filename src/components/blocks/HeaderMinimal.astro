@@ -16,9 +16,11 @@ interface Props {
   action?: Link;
   /** Draw a hairline under the header. */
   divider?: boolean;
+  /** Names the header's navigation for screen readers, such as "Primary". */
+  navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, links = [], action, divider = true } = Astro.props;
+const { brand, homeHref = "/", logo, links = [], action, divider = true, navLabel = "Primary" } = Astro.props;
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
@@ -31,7 +33,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     </a>
     {
       links.length > 0 && (
-        <nav aria-label="Primary">
+        <nav aria-label={navLabel}>
           <ul>
             {links.map(({ label, href }) => (
               <li>

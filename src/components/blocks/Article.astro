@@ -23,7 +23,7 @@ interface Props {
   updatedLabel?: string;
   /** Such as "9 min read". */
   readingTime?: string;
-  /** Exactly what Astro's render() returns for Markdown or MDX. Depth 2 and 3 appear in the contents. Omit for no contents. */
+  /** Exactly what Astro's render() returns for Markdown or MDX. The two levels below the title appear in the contents: h2 and h3, or h3 and h4 at headingLevel 2. Omit for no contents. */
   headings?: Heading[];
   /** The lead figure. Use the media slot instead for a video, an embed or SVG artwork. */
   image?: { src: string; alt: string; width?: number; height?: number };
@@ -31,6 +31,8 @@ interface Props {
   caption?: string;
   /** The contents list's name, such as "On this page". */
   contentsLabel?: string;
+  /** The revision line; `{date}` is replaced by updatedLabel, or by updated. */
+  updatedText?: string;
   /** 1 when the article is the page; 2 when it sits inside a page that has its own h1. At 2, start the body's headings at h3. */
   headingLevel?: 1 | 2;
 }
@@ -49,19 +51,28 @@ const {
   image,
   caption,
   contentsLabel = "Contents",
+  updatedText = "Updated {date}",
   headingLevel = 1,
 } = Astro.props;
 const Title = `h${headingLevel}` as "h1" | "h2";
 const hasMedia = Boolean(image) || Astro.slots.has("media");
 
-// Depth-3 headings nest under the depth-2 heading before them; one with no depth-2 parent stands alone.
+// Sections are the level below the title and subsections the level below that. A subsection nests under
+// the section before it; with no section before it, it stands alone.
 // Astro reports GFM's visually hidden "Footnotes" heading too, so it is left out.
-const contents: { slug: string; text: string; children: { slug: string; text: string }[] }[] = [];
+type Entry = { slug: string; text: string; children: { slug: string; text: string }[] };
+const sectionDepth = headingLevel + 1;
+const contents: Entry[] = [];
+let section: Entry | undefined;
 for (const { depth, slug, text } of headings) {
   if (slug === "footnote-label") continue;
-  if (depth === 2 || (depth === 3 && !contents.length)) contents.push({ slug, text, children: [] });
-  else if (depth === 3) contents[contents.length - 1].children.push({ slug, text });
+  if (depth === sectionDepth) contents.push((section = { slug, text, children: [] }));
+  else if (depth === sectionDepth + 1) {
+    if (section) section.children.push({ slug, text });
+    else contents.push({ slug, text, children: [] });
+  }
 }
+const [updatedBefore, updatedAfter = ""] = updatedText.split("{date}");
 const hasContents = contents.length > 0;
 const hasMeta = byline || date || dateLabel || updated || updatedLabel || readingTime;
 ---
@@ -76,10 +87,12 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
         <p class="byline">
           <span class="byline-items">
           {byline && <span>{byline}</span>}
-          {(date || dateLabel) && <time datetime={date}>{dateLabel ?? date}</time>}
+          {date ? <time datetime={date}>{dateLabel ?? date}</time> : dateLabel && <span>{dateLabel}</span>}
           {(updated || updatedLabel) && (
             <span>
-              Updated <time datetime={updated}>{updatedLabel ?? updated}</time>
+              {updatedBefore}
+              {updated ? <time datetime={updated}>{updatedLabel ?? updated}</time> : updatedLabel}
+              {updatedAfter}
             </span>
           )}
           {readingTime && <span>{readingTime}</span>}
@@ -249,9 +262,12 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
   .lead-media > :global(*) {
     display: block;
     inline-size: 100%;
-    block-size: auto;
     max-block-size: 75svh;
     object-fit: cover;
+  }
+  /* Pictures scale with their width; an embed keeps the height or aspect ratio it was given. */
+  .lead-media > :global(:is(img, picture, video, svg)) {
+    block-size: auto;
   }
   .lead figcaption {
     max-inline-size: var(--_measure);
@@ -273,6 +289,7 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
     border-block: 1px solid var(--_rule);
   }
   .contents-compact summary {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -288,6 +305,7 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
   }
   .contents-compact summary::after {
     content: "";
+    box-sizing: border-box;
     inline-size: 0.5em;
     block-size: 0.5em;
     margin-inline-end: 0.25em;
@@ -318,6 +336,7 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
     list-style: none;
   }
   :is(.contents-compact, .contents-rail) a {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     min-block-size: 44px;

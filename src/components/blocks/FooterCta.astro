@@ -21,9 +21,11 @@ interface Props {
   credit?: Link;
   year?: number;
   tone?: "inverse" | "accent" | "surface";
+  /** Names the footer's navigation for screen readers, such as "Footer". */
+  navLabel?: string;
 }
 
-const { title, text, actions, name, links = [], credit, year = new Date().getFullYear(), tone = "inverse" } = Astro.props;
+const { title, text, actions, name, links = [], credit, year = new Date().getFullYear(), tone = "inverse", navLabel = "Footer" } = Astro.props;
 ---
 
 <footer class:list={["footer-cta", `tone-${tone}`]}>
@@ -45,7 +47,7 @@ const { title, text, actions, name, links = [], credit, year = new Date().getFul
       <p class="copyright">© {year} {name}</p>
       {
         links.length > 0 && (
-          <nav aria-label="Footer">
+          <nav aria-label={navLabel}>
             <ul>
               {links.map(({ label, href }) => (
                 <li>
