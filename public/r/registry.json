@@ -685,7 +685,7 @@
         "lambda-curry/astro-blocks/breadcrumbs#v0.1.7",
         "lambda-curry/astro-blocks/pager#v0.1.7"
       ],
-      "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. Depth 2 and 3 headings form the contents; without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own.",
+      "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own.",
       "meta": {
         "version": "0.1.1",
         "tags": [

@@ -113,9 +113,19 @@ function describeComponent(source) {
     }
   };
   collect(local.get("Props"));
+  // Local interfaces a prop names, and those they name in turn, such as Fact inside Group.
+  const interfaces = [...local.entries()].filter(([name, node]) => name !== "Props" && ts.isInterfaceDeclaration(node));
+  const named = new Set(interfaces.filter(([name]) => seenType(name, props)).map(([name]) => name));
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [name] of interfaces) {
+      if (named.has(name)) continue;
+      if ([...named].some((user) => new RegExp(`\\b${name}\\b`).test(local.get(user).getText()))) named.add(name), (grew = true);
+    }
+  }
   const types = Object.fromEntries(
-    [...local.entries()]
-      .filter(([name, node]) => name !== "Props" && ts.isInterfaceDeclaration(node) && seenType(name, props))
+    interfaces
+      .filter(([name]) => named.has(name))
       .map(([name, node]) => [name, `{ ${node.members.map((member) => member.getText().replace(/\/\*\*[\s\S]*?\*\/\s*/g, "").replace(/;$/, "")).join("; ")} }`]),
   );
   const slots = [...new Set([...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"))];

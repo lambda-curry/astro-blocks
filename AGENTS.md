@@ -50,7 +50,7 @@ npm run validate     # shadcn registry validate
 npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/1440 renders, contact sheets, focus/target/menu/overflow checks into qa/ (dev server running)
 ```
 
-Release: set `version` in `package.json`, update every `#v…` dependency ref and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
+Release: set `version` in `package.json`, update every `#v…` ref (registry.json dependencies and the README's commands) and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
 
 ## Testing
 

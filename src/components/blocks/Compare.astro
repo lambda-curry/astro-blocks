@@ -82,19 +82,21 @@ const captionId = `${prefix}-caption`;
 const cards = variant === "cards";
 
 // Every row gets one value per option, so a short array can't shift a value into the wrong column.
-const rowsOf = groups.map((group) => ({ ...group, rows: group.rows.map((row) => ({ ...row, values: options.map((_, index) => row.values[index] ?? null) })) }));
+// Each row also gets its position in the table, so two rows with the same label keep their own note links.
+let position = 0;
+const rowsOf = groups.map((group) => ({ ...group, rows: group.rows.map((row) => ({ ...row, index: position++, values: options.map((_, index) => row.values[index] ?? null) })) }));
 const all = rowsOf.flatMap(({ rows }) => rows);
 // Each note returns to every row that cites it. In cards the first card holds the marker the note returns to.
 const usedNotes = notes.map((text, index) => ({ text, number: index + 1, rows: all.filter(({ note }) => note === index + 1) }));
 const noteId = (number: number) => `${prefix}-note-${number}`;
 const refId = (number: number, row: number) => `${prefix}-ref-${number}-${row}`;
-const rowIndex = (row: Row) => all.findIndex(({ label, note }) => label === row.label && note === row.note);
+const rowIndex = (row: { index: number }) => row.index;
 // The last word and its marker stay on one line, so a marker never wraps alone.
 const split = (label: string) => {
   const at = label.trimEnd().lastIndexOf(" ");
   return at === -1 ? ["", label] : [label.slice(0, at + 1), label.slice(at + 1)];
 };
-const hasNote = (row: Row) => row.note !== undefined && row.note >= 1 && row.note <= notes.length;
+const hasNote = (row: Row) => row.note !== undefined && Number.isInteger(row.note) && row.note >= 1 && row.note <= notes.length;
 // A card's rows: its head, each group's title and each row, so every card spans the same tracks and rows align.
 const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + group.rows.length, 0);
 ---
@@ -125,6 +127,7 @@ const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + gro
               {rowsOf.map((group) => (
                 <>
                   {group.title && <GroupHeading class="card-group">{group.title}</GroupHeading>}
+                  {group.rows.length > 0 && (
                   <dl class="pairs" style={`--_rows: ${group.rows.length}`}>
                     {group.rows.map((row) => (
                       <div class="pair">
@@ -161,6 +164,7 @@ const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + gro
                       </div>
                     ))}
                   </dl>
+                  )}
                 </>
               ))}
             </li>
@@ -353,8 +357,10 @@ const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + gro
     color: color-mix(in oklab, currentColor 45%, transparent);
   }
 
-  /* A note marker after a label: a small figure, with a 44px target that doesn't open up the row. */
+  /* A note marker after a label: a small figure in a 1.75em slot. Its 44px target opens up neither the row
+     nor the label: negative margins give the height, an invisible layer the width. */
   .ref {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -373,6 +379,14 @@ const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + gro
   .glue {
     display: inline-block;
     max-inline-size: 100%;
+  }
+  .ref::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: max(100%, 44px);
+    translate: -50% 0;
   }
   .ref:hover {
     text-decoration: underline;

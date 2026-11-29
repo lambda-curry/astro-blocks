@@ -179,8 +179,8 @@
       "files": [
         {
           "target": "src/components/ui/Breadcrumbs.astro",
-          "bytes": 4081,
-          "sha256": "c984a37a9e7f5bc248ba893ea84453a1b514a659f787722ef500d8a9945be8b0"
+          "bytes": 4108,
+          "sha256": "78e1c186267be658fdf710ec0568d3b6f6e79cfc00e0c171280e565bf17c3e84"
         }
       ],
       "import": "../components/ui/Breadcrumbs.astro",
@@ -237,8 +237,8 @@
       "files": [
         {
           "target": "src/components/ui/Pager.astro",
-          "bytes": 9826,
-          "sha256": "85d6c243ec88c00dede3f36a33606872360663d9c3eac9fc5c1192f9de844dcd"
+          "bytes": 9853,
+          "sha256": "21bf04542da1edceb6cb0fb6ab1b716cbc842467c469b1d39a6c6e4e4e90d96f"
         }
       ],
       "import": "../components/ui/Pager.astro",
@@ -1587,8 +1587,8 @@
       "files": [
         {
           "target": "src/components/blocks/Facts.astro",
-          "bytes": 12247,
-          "sha256": "3009e1065688b2ca40b229ffe26a7be3dcd1c5b303670e6ba8ff88dec1f0ea35"
+          "bytes": 12330,
+          "sha256": "f3a42eaf6adb0972966536048b25cb4ab202e4b5444ec4da1caa7781730f499c"
         }
       ],
       "import": "../components/blocks/Facts.astro",
@@ -1637,6 +1637,7 @@
         }
       ],
       "types": {
+        "Fact": "{ label: string; value: string; href?: string; datetime?: string; note?: string }",
         "Group": "{ title?: string; facts: Fact[] }"
       },
       "slots": [
@@ -1671,8 +1672,8 @@
       "files": [
         {
           "target": "src/components/blocks/Schedule.astro",
-          "bytes": 20652,
-          "sha256": "daa008c88a86bcdcb854adbeec9eab608eafd1f9a2856babb324b69994358485"
+          "bytes": 21646,
+          "sha256": "09371102910a54db36717b652ed26754eab5839015634918451ea9edcb8036a8"
         }
       ],
       "import": "../components/blocks/Schedule.astro",
@@ -1681,7 +1682,7 @@
           "name": "id",
           "type": "string",
           "required": false,
-          "description": "The section's id, and the prefix of its day ids. Defaults to the title's slug; set it when two schedules share a page."
+          "description": "The section's id, used as written to start its day ids. Without it, day ids start with the title's slug; set it when two schedules share a page."
         },
         {
           "name": "title",
@@ -1754,6 +1755,7 @@
         }
       ],
       "types": {
+        "Session": "{ time: string; end?: string; datetime?: string; title: string; href?: string; place?: string; people?: string; text?: string; tag?: string; track?: string; kind?: \"session\" | \"break\" }",
         "Day": "{ label: string; date?: string; sessions: Session[] }"
       },
       "slots": [],
@@ -1787,8 +1789,8 @@
       "files": [
         {
           "target": "src/components/blocks/Compare.astro",
-          "bytes": 23544,
-          "sha256": "8db3624b677f2f2991f31be72f4e954aa75462c1c73a0716a6f5ed0c137e1cc5"
+          "bytes": 24018,
+          "sha256": "a2bf3269fed34cc23a005370212d4ae51690543c55bef0ae7021c335031c7e73"
         }
       ],
       "import": "../components/blocks/Compare.astro",
@@ -1895,6 +1897,7 @@
       ],
       "types": {
         "Option": "{ name: string; note?: string; href?: string; recommended?: boolean }",
+        "Row": "{ label: string; values: (string | boolean | null)[]; note?: number }",
         "Group": "{ title?: string; rows: Row[] }"
       },
       "slots": [],

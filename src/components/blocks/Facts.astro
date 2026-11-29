@@ -34,7 +34,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
 const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
 const hasMedia = variant === "sheet" && Astro.slots.has("media");
 const all = groups.flatMap(({ facts }) => facts);
-const summary = summaryCount && summaryCount > 0 && summaryCount < all.length ? all.slice(0, summaryCount) : undefined;
+const summary = summaryCount !== undefined && Number.isInteger(summaryCount) && summaryCount > 0 && summaryCount < all.length ? all.slice(0, summaryCount) : undefined;
 // The summary, when there is one, comes first; the full record follows inside a native disclosure.
 const parts = summary
   ? [
@@ -206,6 +206,7 @@ const parts = summary
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
+    min-inline-size: 44px;
     margin-block: calc((1lh - 44px) / 2);
     color: var(--color-link, #1f4f5f);
     text-decoration-thickness: 1px;
@@ -238,7 +239,7 @@ const parts = summary
     }
   }
 
-  /* All details: a native disclosure, so the record prints, searches and works without script. */
+  /* All details: a native disclosure, which needs no script. A closed one doesn't print what it holds. */
   .more {
     margin-block-start: 1.5rem;
   }

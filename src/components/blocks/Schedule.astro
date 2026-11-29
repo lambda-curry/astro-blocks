@@ -28,7 +28,7 @@ interface Day {
   sessions: Session[];
 }
 interface Props {
-  /** The section's id, and the prefix of its day ids. Defaults to the title's slug; set it when two schedules share a page. */
+  /** The section's id, used as written to start its day ids. Without it, day ids start with the title's slug; set it when two schedules share a page. */
   id?: string;
   title?: string;
   intro?: string;
@@ -75,7 +75,7 @@ const slug = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-const prefix = (id && slug(id)) || (title && slug(title)) || "schedule";
+const prefix = id || (title && slug(title)) || "schedule";
 const trackName = (track?: string) => track?.trim() || undefined;
 const trackList = [
   ...new Set((tracks ?? days.flatMap(({ sessions }) => sessions.map(({ track }) => track))).flatMap((track) => trackName(track) ?? [])),
@@ -89,16 +89,33 @@ const minutes = (time: string) => {
 };
 const machine = (time: string, date?: string) => {
   const match = time.trim().match(/^(\d{1,2}):(\d{2})$/);
-  return match ? `${date ? `${date}T` : ""}${match[1].padStart(2, "0")}:${match[2]}` : undefined;
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return undefined;
+  return `${date ? `${date}T` : ""}${match[1].padStart(2, "0")}:${match[2]}`;
 };
 
-// Sessions that start together share a slot; slots run in time order and sessions in track order.
+const fromDatetime = (datetime?: string) => {
+  const match = datetime?.match(/T(\d{2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : undefined;
+};
+
+// Sessions that start at the same clock time share a slot, however the time is written ("9:30", "09:30").
+// Slots run in time order, sessions in track order. A slot with no readable time, written or in its datetime,
+// keeps its place after the timed slot before it.
 const planned = days.map((day) => {
   const slots = new Map<string, Session[]>();
-  for (const session of day.sessions) slots.set(session.time, [...(slots.get(session.time) ?? []), session]);
-  const ordered = [...slots.entries()]
-    .map(([time, sessions], index) => ({ time, index, sessions }))
-    .sort((a, b) => (minutes(a.time) ?? a.index) - (minutes(b.time) ?? b.index) || a.index - b.index)
+  for (const session of day.sessions) {
+    const clock = minutes(session.time);
+    const key = clock === undefined ? `text:${session.time.trim()}` : `clock:${clock}`;
+    slots.set(key, [...(slots.get(key) ?? []), session]);
+  }
+  let previous = -1;
+  const ordered = [...slots.values()]
+    .map((sessions, index) => {
+      const clock = minutes(sessions[0].time) ?? sessions.map(({ datetime }) => fromDatetime(datetime)).find((value) => value !== undefined);
+      if (clock !== undefined) previous = clock;
+      return { time: sessions[0].time, index, sessions, order: clock ?? previous };
+    })
+    .sort((a, b) => a.order - b.order || a.index - b.index)
     .map(({ time, sessions }) => {
       const track = (session: Session) => trackList.indexOf(trackName(session.track) ?? "") + 1;
       const sorted = [...sessions].sort((a, b) => track(a) - track(b));
@@ -120,7 +137,8 @@ const taken = new Set<string>();
 const schedule = planned.map((day, index) => {
   const key = slug(day.date ?? day.label);
   const base = `${prefix}-${key || "day"}`;
-  const dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
+  let dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
+  for (let n = index + 2; taken.has(dayId); n++) dayId = `${base}-${n}`;
   taken.add(dayId);
   return { ...day, id: dayId };
 });
@@ -174,7 +192,7 @@ const fill = (template: string, key: string, value: string) => template.split(`{
             <ol class="slots">
               {day.slots.map((slot) => (
                 <li class:list={["slot", { quiet: slot.quiet }]}>
-                  <p class="slot-time">
+                  <p class:list={["slot-time", { clock: minutes(slot.time) !== undefined }]}>
                     {slot.datetime ? <time datetime={slot.datetime}>{slot.time}</time> : <span>{slot.time}</span>}
                     {slot.end && (
                       <span class="slot-end">
@@ -288,6 +306,7 @@ const fill = (template: string, key: string, value: string) => template.split(`{
 
   /* Day links: in-page anchors in a bar that stays in view while the programme scrolls. */
   .day-nav {
+    box-sizing: border-box;
     position: sticky;
     z-index: 2;
     inset-block-start: var(--_sticky-top);
@@ -396,8 +415,10 @@ const fill = (template: string, key: string, value: string) => template.split(`{
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: 1.2;
-    white-space: nowrap;
     min-inline-size: 4.5rem;
+  }
+  .slot-time.clock {
+    white-space: nowrap;
   }
   .slot-end {
     margin-block-start: 0.25rem;
@@ -566,11 +587,12 @@ const fill = (template: string, key: string, value: string) => template.split(`{
       border-radius: var(--_control-radius);
       background: color-mix(in oklab, var(--color-surface, #f3f4f1) 72%, transparent);
     }
-    .columns .session.spans {
+    .columns .session.spans,
+    .columns .sessions > .session + .session.spans {
       grid-column: 1 / -1;
     }
     .columns .session.quiet,
-    .columns .sessions > .session.quiet + .session {
+    .columns .sessions > .session + .session.quiet {
       border-color: transparent;
       background: none;
     }
