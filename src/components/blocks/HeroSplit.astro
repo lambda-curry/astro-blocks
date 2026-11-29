@@ -159,5 +159,11 @@ const hasMedia = Boolean(image) || Astro.slots.has("media");
     .media {
       aspect-ratio: var(--_ratio, 4 / 5);
     }
+    /* Beside a headline this large the lede drops to body size, so it supports the headline instead of competing. */
+    .lede {
+      max-inline-size: 40ch;
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+      line-height: 1.55;
+    }
   }
 </style>

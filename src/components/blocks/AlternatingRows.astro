@@ -19,10 +19,12 @@ interface Props {
   start?: "media" | "text";
   /** CSS aspect-ratio of each media frame. */
   ratio?: string;
+  /** Number the rows (01, 02, …) when they are phases of one sequence. */
+  numbered?: boolean;
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, rows, start = "media", ratio = "4 / 3", headingLevel = 2 } = Astro.props;
+const { title, intro, rows, start = "media", ratio = "4 / 3", numbered = false, headingLevel = 2 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
@@ -38,7 +40,7 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
   }
   <div class="rows">
     {
-      rows.map((row) => (
+      rows.map((row, index) => (
         <article class:list={["row", { "text-only": !row.image && !row.figure }]}>
           {row.image ? (
             <div class="media">
@@ -55,7 +57,10 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
             )
           )}
           <div class="text">
-            <RowHeading class="row-title">{row.title}</RowHeading>
+            <RowHeading class="row-title">
+              {numbered && <span class="row-number">{String(index + 1).padStart(2, "0")}</span>}
+              {row.title}
+            </RowHeading>
             <p class="row-text">{row.text}</p>
             {row.link && (
               <a class="row-link" href={row.link.href}>
@@ -97,7 +102,7 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
   }
   .rows {
     display: grid;
-    gap: clamp(3rem, 8cqi, 6.5rem);
+    gap: clamp(3rem, 6cqi, 4.5rem);
   }
   .row {
     display: grid;
@@ -143,6 +148,17 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
     font-weight: var(--weight-action, 600);
     letter-spacing: normal;
   }
+  .row-number {
+    display: block;
+    margin-block-end: 0.75rem;
+    color: var(--color-accent, #1f4f5f);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: var(--weight-action, 600);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
   .row-title {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -153,9 +169,11 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
     text-wrap: balance;
   }
   .row-text {
-    margin: 0.75rem 0 0;
-    max-inline-size: 48ch;
+    margin: 0.875rem 0 0;
+    max-inline-size: 42ch;
     color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    text-wrap: pretty;
   }
   .row-link {
     display: inline-flex;
@@ -175,10 +193,17 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 3px;
   }
+  /* Wide: the media takes seven parts of twelve, and the copy hangs from a rule level with the media's top edge,
+     so short copy reads as a caption to the picture instead of floating in the middle of the row. */
   @container (min-width: 48rem) {
     .row:not(.text-only) {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: clamp(2rem, 6cqi, 5.5rem);
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+      gap: clamp(2rem, 5cqi, 4.5rem);
+    }
+    .row:not(.text-only) .text {
+      padding-block-start: 1.25rem;
+      border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
     }
     .start-media .row:nth-child(even) .media,
     .start-text .row:nth-child(odd) .media {
@@ -186,7 +211,7 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
     }
     .start-media .row:nth-child(even):not(.text-only),
     .start-text .row:nth-child(odd):not(.text-only) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
   }
 </style>
