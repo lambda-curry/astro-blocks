@@ -1,0 +1,50 @@
+---
+// The Lake weekend guide as its own page, exactly as a site would serve it. The gallery's notes page
+// frames this route; query parameters carry the party, nights, must-haves and sort.
+import "../../../styles/tokens.css";
+import "../../../styles/pairings/editorial.css";
+import LakeWeekend from "../../../components/compositions/lake-weekend/LakeWeekend.astro";
+import photos from "../../../data/compositions/lake-weekend-photos.json";
+
+const params = Astro.url.searchParams;
+const number = (key: string) => (params.has(key) ? Number(params.get(key)) : undefined);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>Lake weekend: five cabins, one long weekend</title>
+    <meta name="description" content="A fictional decision guide: compare five lake cabins by cost per person, fit and trade-offs, then shortlist two." />
+  </head>
+  <body>
+    <LakeWeekend
+      guests={number("guests")}
+      nights={number("nights")}
+      musts={params.getAll("must")}
+      sort={params.get("sort") ?? undefined}
+      photos={photos}
+      creditHref="/compositions/lake-weekend"
+    />
+  </body>
+</html>
+
+<style is:global>
+  html {
+    background: #f4efe6;
+  }
+  body {
+    margin: 0;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  img {
+    max-inline-size: 100%;
+  }
+</style>

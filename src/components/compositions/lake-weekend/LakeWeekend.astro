@@ -1,0 +1,777 @@
+---
+// Lake weekend: a decision guide for a group choosing one of five cabins. The decision is the page:
+// party, nights and must-haves first, then the options, then only what's left, side by side.
+// Party, nights, must-haves and sort live in the URL, so a plain form works without JavaScript and a
+// shared link opens the same view. The shortlist and checklist stay in this browser, and say so.
+import Button from "../../ui/Button.astro";
+import StepsNumbered from "../../blocks/StepsNumbered.astro";
+import FooterMinimal from "../../blocks/FooterMinimal.astro";
+import LakeMap from "./LakeMap.astro";
+import OptionCard from "./OptionCard.astro";
+import CompareTable from "./CompareTable.astro";
+import guide from "../../../data/compositions/lake-weekend.json";
+
+interface Props {
+  guests?: number;
+  nights?: number;
+  /** Must-have ids from the URL. Empty means the default; ["none"] means none. */
+  musts?: string[];
+  sort?: string;
+  /** Approved photos by cabin id; each cabin falls back to its original illustration. */
+  photos?: Record<string, { src: string; alt: string; credit: string }>;
+  /** Where the footer credit points, such as the gallery page that explains this guide. */
+  creditHref?: string;
+}
+
+const { trip, musts: mustList, cabins } = guide;
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const guests = clamp(Math.round(Astro.props.guests ?? trip.defaultGuests) || trip.defaultGuests, trip.minGuests, trip.maxGuests);
+const nights = trip.nights.includes(Astro.props.nights ?? 0) ? Astro.props.nights! : trip.defaultNights;
+// A group trip starts by requiring a bed for everyone. "none" in the URL turns every must-have off.
+const defaultMusts = ["everyone"];
+const musts = (Astro.props.musts?.length ? Astro.props.musts : defaultMusts).filter((id) => mustList.some((must) => must.id === id));
+const sorts = { cost: "Cost each, lowest first", water: "Closest to the water", town: "Closest to town" } as const;
+const requestedSort = Astro.props.sort ?? "cost";
+const sort: keyof typeof sorts = requestedSort in sorts ? (requestedSort as keyof typeof sorts) : "cost";
+const { photos = {}, creditHref = "/" } = Astro.props;
+
+// The same arithmetic runs in the page script: total = (rate × nights + cleaning) × (1 + tax), rounded.
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const priceOf = (cabin: (typeof cabins)[number]) => {
+  const total = Math.round((cabin.rate * nights + cabin.cleaning) * (1 + trip.taxRate));
+  return { total, each: Math.round(total / guests) };
+};
+const meets: Record<string, (cabin: (typeof cabins)[number]) => boolean> = {
+  dogs: (cabin) => cabin.dogs,
+  water: (cabin) => cabin.water.minutes === 0,
+  everyone: (cabin) => cabin.sleeps >= guests,
+  ground: (cabin) => cabin.ground,
+};
+const missesOf = (cabin: (typeof cabins)[number]) => mustList.filter(({ id }) => musts.includes(id) && !meets[id](cabin)).map(({ label }) => label);
+const keyOf = { cost: (cabin: (typeof cabins)[number]) => priceOf(cabin).each, water: (cabin: (typeof cabins)[number]) => cabin.water.minutes, town: (cabin: (typeof cabins)[number]) => cabin.town };
+const numbered = cabins.map((cabin, index) => ({ cabin, number: index + 1, misses: missesOf(cabin), price: priceOf(cabin) }));
+const ordered = [...numbered].sort((a, b) => Number(a.misses.length > 0) - Number(b.misses.length > 0) || keyOf[sort](a.cabin) - keyOf[sort](b.cabin) || a.number - b.number);
+const fitting = numbered.filter(({ misses }) => misses.length === 0);
+const cheapest = fitting.length ? fitting.reduce((best, entry) => (entry.price.each < best.price.each ? entry : best)).cabin.id : null;
+const best = (key: (entry: (typeof numbered)[number]) => number) => (fitting.length ? fitting.reduce((top, entry) => (key(entry) < key(top) ? entry : top)) : null);
+const waterText = (minutes: number) => (minutes === 0 ? "at the door" : `${minutes} min walk`);
+const glance = {
+  cost: best((entry) => entry.price.each),
+  water: best((entry) => entry.cabin.water.minutes),
+  town: best((entry) => entry.cabin.town),
+};
+const prices = Object.fromEntries(numbered.map(({ cabin, price }) => [cabin.id, { total: money.format(price.total), each: money.format(price.each) }]));
+const status = `${fitting.length} of ${cabins.length} cabins fit · ${guests} guests · ${nights} nights`;
+const imageOf = (cabin: (typeof cabins)[number]) =>
+  photos[cabin.id] ?? { src: `/compositions/lake-weekend/${cabin.art}.svg`, alt: `Illustration of ${cabin.name}: ${cabin.line.charAt(0).toLowerCase()}${cabin.line.slice(1)}` };
+const data = { trip, musts: mustList, cabins: cabins.map(({ id, name, sleeps, rate, cleaning, water, town, dogs, ground }) => ({ id, name, sleeps, rate, cleaning, water: water.minutes, town, dogs, ground })) };
+---
+
+<div class="lake-weekend" data-guide>
+  <script type="application/json" is:inline data-guide-data set:html={JSON.stringify(data)}></script>
+
+  <header class="bar">
+    <p class="brand"><span class="brand-name">Lake weekend</span> <span class="brand-dates">{trip.dates}</span></p>
+    <nav aria-label="Guide">
+      <a class="bar-link" href="#compare">Shortlist <span class="count" data-shortlist-count>0</span></a>
+      <button class="bar-link copy" type="button" data-copy-link hidden>Copy link</button>
+    </nav>
+  </header>
+
+  <section class="opening" aria-labelledby="guide-title">
+    <div class="intro">
+      <p class="kicker">{trip.lake} · {trip.dates}</p>
+      <h1 id="guide-title">{trip.title}. <em>Pick one by {trip.decideBy}.</em></h1>
+      <p class="lede">
+        Set your party and your must-haves. Every price is per person for your group, and the table at the end compares only what's left.
+      </p>
+      <form class="controls" method="get" data-controls>
+        <div class="control">
+          <label for="guests">Who's coming</label>
+          <div class="stepper">
+            <button type="button" class="step" data-step="-1" aria-label="One fewer guest" hidden>−</button>
+            <input id="guests" name="guests" type="number" inputmode="numeric" min={trip.minGuests} max={trip.maxGuests} value={guests} />
+            <button type="button" class="step" data-step="1" aria-label="One more guest" hidden>+</button>
+          </div>
+        </div>
+        <fieldset class="control">
+          <legend>Nights</legend>
+          <div class="segments">
+            {
+              trip.nights.map((value) => (
+                <label class="segment">
+                  <input type="radio" name="nights" value={value} checked={value === nights} />
+                  <span>{value}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <fieldset class="control musts">
+          <legend>Must-haves</legend>
+          <input type="hidden" name="must" value="none" />
+          <div class="chips">
+            {
+              mustList.map(({ id, label }) => (
+                <label class="chip">
+                  <input type="checkbox" name="must" value={id} checked={musts.includes(id)} />
+                  <span>{label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div class="control">
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort">
+            {Object.entries(sorts).map(([value, label]) => <option value={value} selected={value === sort}>{label}</option>)}
+          </select>
+        </div>
+        <Button class="apply" type="submit" data-apply>Update the cabins</Button>
+      </form>
+    </div>
+    <div class="aside">
+      <figure class="map">
+        <LakeMap cabins={cabins} lake={trip.lake} town={trip.town} />
+        <figcaption>Pins match the numbered cards. Illustrative map, not to scale.</figcaption>
+      </figure>
+      <dl class="glance" aria-label="At a glance, among cabins that fit">
+        <div><dt>Least each</dt><dd data-glance="cost">{glance.cost ? `${glance.cost.cabin.name} · ${money.format(glance.cost.price.each)}` : "Nothing fits yet"}</dd></div>
+        <div><dt>Nearest the water</dt><dd data-glance="water">{glance.water ? `${glance.water.cabin.name} · ${waterText(glance.water.cabin.water.minutes)}` : "Nothing fits yet"}</dd></div>
+        <div><dt>Nearest town</dt><dd data-glance="town">{glance.town ? `${glance.town.cabin.name} · ${glance.town.cabin.town} min` : "Nothing fits yet"}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="options" aria-labelledby="options-title">
+    <div class="section-head">
+      <h2 id="options-title">The five cabins</h2>
+      <p class="status" role="status" data-status>{status}</p>
+    </div>
+    <div class="cards" data-cards>
+      {
+        ordered.map(({ cabin, number, misses }) => (
+          <OptionCard cabin={cabin} number={number} image={imageOf(cabin)} price={prices[cabin.id]} guests={guests} nights={nights} misses={misses} />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="side-by-side" id="compare" aria-labelledby="compare-title">
+    <div class="section-head">
+      <h2 id="compare-title">Side by side</h2>
+      <p class="note" data-compare-note>Shortlist cabins to narrow this table to the ones you'd book.</p>
+    </div>
+    <CompareTable cabins={cabins} prices={prices} hidden={numbered.filter(({ misses }) => misses.length).map(({ cabin }) => cabin.id)} cheapest={cheapest} />
+  </section>
+
+  <section class="decide" aria-label="How to decide">
+    <StepsNumbered
+      title={`Decide by ${trip.decideBy}`}
+      intro="Three moves, in order. Most groups stall on the second, so ask the host about anything marked unknown."
+      steps={[
+        { title: "Shortlist two", text: "Mark the two cabins you'd really book. The table narrows to them, so the trade-off is plain.", detail: "Tonight" },
+        { title: "Check the deal-breakers", text: "Dogs, the ground-floor room, Wi-Fi for anyone working. One message to the host settles an unknown.", detail: "Wednesday" },
+        { title: "One person books", text: "Book, then send everyone this link and their share. Cancellation terms differ a lot here.", detail: `By ${trip.decideBy}` },
+      ]}
+    />
+    <div class="checklist" data-checklist hidden>
+      <h2 class="checklist-title">Before anyone pays</h2>
+      <p class="note">Ticks are saved in this browser only. They aren't shared with the group.</p>
+      <ul>
+        {
+          ["Everyone has a bed, not a floor", "The dog plan is agreed", "Each person's share is agreed", "Someone read the cancellation terms", "Someone has booked"].map((item, index) => (
+            <li>
+              <label>
+                <input type="checkbox" data-check={index} />
+                <span>{item}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <FooterMinimal name="Lake weekend" note={guide.fiction} credit={{ label: "How this guide is built", href: creditHref }} />
+</div>
+
+<script>
+  type Cabin = { id: string; name: string; sleeps: number; rate: number; cleaning: number; water: number; town: number; dogs: boolean; ground: boolean };
+  type Guide = { trip: { taxRate: number; minGuests: number; maxGuests: number; defaultGuests: number; defaultNights: number; nights: number[] }; musts: { id: string; label: string }[]; cabins: Cabin[] };
+
+  const root = document.querySelector<HTMLElement>("[data-guide]");
+  const source = root?.querySelector("[data-guide-data]");
+  if (root && source) {
+    const guide: Guide = JSON.parse(source.textContent ?? "{}");
+    const form = root.querySelector<HTMLFormElement>("[data-controls]")!;
+    const cards = root.querySelector<HTMLElement>("[data-cards]")!;
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    // Shortlist and checklist live in this browser. Storage can be off; the guide still works without it.
+    const load = (key: string): string[] => {
+      try {
+        return JSON.parse(localStorage.getItem(key) ?? "[]");
+      } catch {
+        return [];
+      }
+    };
+    const save = (key: string, value: string[]) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    };
+    const shortlist = new Set(load("lake-weekend:shortlist"));
+    const checked = new Set(load("lake-weekend:checklist"));
+    const meets: Record<string, (cabin: Cabin, guests: number) => boolean> = {
+      dogs: (cabin) => cabin.dogs,
+      water: (cabin) => cabin.water === 0,
+      everyone: (cabin, guests) => cabin.sleeps >= guests,
+      ground: (cabin) => cabin.ground,
+    };
+
+    const read = () => {
+      const values = new FormData(form);
+      const guests = Math.min(guide.trip.maxGuests, Math.max(guide.trip.minGuests, Math.round(Number(values.get("guests"))) || guide.trip.defaultGuests));
+      const nights = Number(values.get("nights")) || guide.trip.defaultNights;
+      return { guests, nights, musts: values.getAll("must").map(String).filter((id) => id in meets), sort: String(values.get("sort") ?? "cost") };
+    };
+
+    const render = () => {
+      const { guests, nights, musts, sort } = read();
+      const rows = guide.cabins.map((cabin, index) => {
+        const total = Math.round((cabin.rate * nights + cabin.cleaning) * (1 + guide.trip.taxRate));
+        const misses = guide.musts.filter(({ id }) => musts.includes(id) && !meets[id](cabin, guests)).map(({ label }) => label);
+        return { cabin, index, total, each: Math.round(total / guests), misses };
+      });
+      const key = { cost: (row: (typeof rows)[number]) => row.each, water: (row: (typeof rows)[number]) => row.cabin.water, town: (row: (typeof rows)[number]) => row.cabin.town }[sort] ?? ((row: (typeof rows)[number]) => row.each);
+      const ordered = [...rows].sort((a, b) => Number(a.misses.length > 0) - Number(b.misses.length > 0) || key(a) - key(b) || a.index - b.index);
+      const fitting = rows.filter(({ misses }) => !misses.length);
+      const cheapest = fitting.length ? fitting.reduce((best, row) => (row.each < best.each ? row : best)).cabin.id : null;
+      const listed = shortlist.size ? rows.filter(({ cabin }) => shortlist.has(cabin.id)) : fitting;
+
+      for (const row of ordered) {
+        const card = cards.querySelector<HTMLElement>(`[data-cabin="${row.cabin.id}"]`);
+        if (!card) continue;
+        cards.append(card);
+        card.classList.toggle("excluded", row.misses.length > 0);
+        card.querySelector("[data-each]")!.textContent = money.format(row.each);
+        card.querySelector("[data-total]")!.textContent = money.format(row.total);
+        card.querySelector("[data-party]")!.textContent = `${guests} guests, ${nights} nights`;
+        const warn = card.querySelector<HTMLElement>("[data-warn]")!;
+        warn.hidden = row.cabin.sleeps >= guests;
+        warn.querySelector("[data-short]")!.textContent = String(guests - row.cabin.sleeps);
+        const misses = card.querySelector<HTMLElement>("[data-misses]")!;
+        misses.hidden = !row.misses.length;
+        misses.querySelector("[data-misses-list]")!.textContent = row.misses.join(", ");
+        const toggle = card.querySelector<HTMLButtonElement>("[data-shortlist]")!;
+        toggle.setAttribute("aria-pressed", String(shortlist.has(row.cabin.id)));
+        toggle.querySelector("[data-shortlist-label]")!.textContent = shortlist.has(row.cabin.id) ? "On the shortlist" : "Shortlist";
+        const pin = root.querySelector<SVGElement>(`[data-pin="${row.cabin.id}"]`);
+        pin?.toggleAttribute("data-excluded", row.misses.length > 0);
+        pin?.toggleAttribute("data-shortlisted", shortlist.has(row.cabin.id));
+        for (const cell of root.querySelectorAll<HTMLElement>(`[data-compare] [data-col="${row.cabin.id}"]`)) {
+          cell.hidden = !listed.some(({ cabin }) => cabin.id === row.cabin.id);
+          if (cell.hasAttribute("data-each")) cell.textContent = money.format(row.each);
+          if (cell.hasAttribute("data-total")) cell.textContent = money.format(row.total);
+        }
+        const head = root.querySelector<HTMLElement>(`[data-compare] th[data-col="${row.cabin.id}"]`);
+        const badge = head?.querySelector("[data-cheapest]");
+        if (row.cabin.id === cheapest && head && !badge) head.insertAdjacentHTML("beforeend", '<span class="cheapest" data-cheapest>Least each</span>');
+        if (row.cabin.id !== cheapest) badge?.remove();
+      }
+
+      const top = (key: (row: (typeof rows)[number]) => number) => (fitting.length ? fitting.reduce((best, row) => (key(row) < key(best) ? row : best)) : null);
+      const answers: Record<string, string> = {
+        cost: ((row) => (row ? `${row.cabin.name} · ${money.format(row.each)}` : ""))(top((row) => row.each)),
+        water: ((row) => (row ? `${row.cabin.name} · ${row.cabin.water === 0 ? "at the door" : `${row.cabin.water} min walk`}` : ""))(top((row) => row.cabin.water)),
+        town: ((row) => (row ? `${row.cabin.name} · ${row.cabin.town} min` : ""))(top((row) => row.cabin.town)),
+      };
+      for (const cell of root.querySelectorAll<HTMLElement>("[data-glance]")) cell.textContent = answers[cell.dataset.glance!] || "Nothing fits yet";
+      root.querySelector("[data-status]")!.textContent = `${fitting.length} of ${rows.length} cabins fit · ${guests} guests · ${nights} nights${shortlist.size ? ` · ${shortlist.size} on your shortlist` : ""}`;
+      root.querySelector("[data-shortlist-count]")!.textContent = String(shortlist.size);
+      root.querySelector("[data-compare-caption]")!.textContent = shortlist.size ? "Your shortlist, side by side" : "Every cabin that fits your must-haves, side by side";
+      root.querySelector("[data-compare-note]")!.textContent = shortlist.size
+        ? "Your shortlist is saved in this browser only. Send the link to share your settings, not your picks."
+        : "Shortlist cabins to narrow this table to the ones you'd book.";
+
+      const params = new URLSearchParams();
+      if (guests !== guide.trip.defaultGuests) params.set("guests", String(guests));
+      if (nights !== guide.trip.defaultNights) params.set("nights", String(nights));
+      const defaults = ["everyone"];
+      if (musts.join() !== defaults.join()) for (const must of musts.length ? musts : ["none"]) params.append("must", must);
+      if (sort !== "cost") params.set("sort", sort);
+      history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
+    };
+
+    form.addEventListener("input", render);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      render();
+    });
+    for (const button of form.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const input = form.elements.namedItem("guests") as HTMLInputElement;
+        input.value = String(Math.min(guide.trip.maxGuests, Math.max(guide.trip.minGuests, (Number(input.value) || guide.trip.defaultGuests) + Number(button.dataset.step))));
+        render();
+      });
+    }
+    for (const toggle of root.querySelectorAll<HTMLButtonElement>("[data-shortlist]")) {
+      toggle.hidden = false;
+      toggle.addEventListener("click", () => {
+        const id = toggle.dataset.shortlist!;
+        if (shortlist.has(id)) shortlist.delete(id);
+        else shortlist.add(id);
+        save("lake-weekend:shortlist", [...shortlist]);
+        render();
+      });
+    }
+    const checklist = root.querySelector<HTMLElement>("[data-checklist]");
+    if (checklist) {
+      checklist.hidden = false;
+      for (const box of checklist.querySelectorAll<HTMLInputElement>("[data-check]")) {
+        box.checked = checked.has(box.dataset.check!);
+        box.addEventListener("change", () => {
+          if (box.checked) checked.add(box.dataset.check!);
+          else checked.delete(box.dataset.check!);
+          save("lake-weekend:checklist", [...checked]);
+        });
+      }
+    }
+    const copy = root.querySelector<HTMLButtonElement>("[data-copy-link]");
+    if (copy && navigator.clipboard) {
+      copy.hidden = false;
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          root.querySelector("[data-status]")!.textContent = "Link copied. It opens this guide with the same party, nights and must-haves.";
+        } catch {
+          root.querySelector("[data-status]")!.textContent = "Couldn't copy here. Copy the address from your browser bar instead.";
+        }
+      });
+    }
+    for (const card of root.querySelectorAll<HTMLElement>("[data-cabin]")) {
+      const pin = root.querySelector(`[data-pin="${card.dataset.cabin}"]`);
+      const on = () => pin?.setAttribute("data-active", "");
+      const off = () => pin?.removeAttribute("data-active");
+      card.addEventListener("pointerenter", on);
+      card.addEventListener("pointerleave", off);
+      card.addEventListener("focusin", on);
+      card.addEventListener("focusout", off);
+    }
+    root.setAttribute("data-enhanced", "");
+    render();
+  }
+</script>
+
+<style>
+  .lake-weekend :is(section, article) {
+    scroll-margin-block-start: 5rem;
+  }
+  .lake-weekend {
+    --lw-paper: #f4efe6;
+    --lw-paper-deep: #ebe3d4;
+    --lw-card: #fbf8f2;
+    --lw-ink: #18211f;
+    --lw-muted: #56605a;
+    --lw-lake: #2b5463;
+    --lw-lake-soft: #a9c0c2;
+    --lw-spruce: #3e5b45;
+    --lw-spruce-soft: #c3ccbb;
+    --lw-land: #ece4d3;
+    --lw-coral: #b4472a;
+    --lw-sand: #efe1c2;
+    --lw-line: rgb(24 33 31 / 0.16);
+    --color-bg: var(--lw-paper);
+    --color-surface: var(--lw-paper-deep);
+    --color-text: var(--lw-ink);
+    --color-muted: var(--lw-muted);
+    --color-accent: var(--lw-lake);
+    --color-on-accent: #ffffff;
+    --color-link: var(--lw-lake);
+    --color-focus: var(--lw-coral);
+    --color-border: #8b8a7f;
+    --radius-sm: 0.5rem;
+    --radius-lg: 1.25rem;
+    --lw-gutter: clamp(1rem, 4vw, 3rem);
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    background: var(--lw-paper);
+    color: var(--lw-ink);
+    font-family: var(--font-body, system-ui, sans-serif);
+    line-height: var(--leading-body, 1.6);
+  }
+  .bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 0.35rem var(--lw-gutter);
+    border-block-end: 1px solid var(--lw-line);
+    background: color-mix(in oklab, var(--lw-paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+  }
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin: 0;
+  }
+  .brand-name {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+  }
+  .brand-dates {
+    color: var(--lw-muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .bar nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lw-ink);
+    font: inherit;
+    font-weight: 600;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .bar-link[hidden] {
+    display: none;
+  }
+  .bar-link:hover {
+    background: var(--lw-paper-deep);
+  }
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding-inline: 0.3rem;
+    border-radius: 999px;
+    background: var(--lw-ink);
+    color: var(--lw-paper);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .opening,
+  .options,
+  .side-by-side,
+  .decide {
+    max-inline-size: 84rem;
+    margin-inline: auto;
+    padding-inline: var(--lw-gutter);
+  }
+  .opening {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+  .kicker {
+    margin: 0 0 1rem;
+    color: var(--lw-lake);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    max-inline-size: 14em;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2.4rem, 1.4rem + 3vw, 4.1rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-tight, 1);
+    text-wrap: balance;
+  }
+  h1 em {
+    color: var(--lw-coral);
+  }
+  .lede {
+    max-inline-size: 38rem;
+    margin: 1.25rem 0 0;
+    color: var(--lw-muted);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.25rem 1.75rem;
+    margin-block-start: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--lw-line);
+    border-radius: var(--radius-lg);
+    background: var(--lw-card);
+  }
+  .control {
+    display: grid;
+    gap: 0.45rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .control > label,
+  legend {
+    padding: 0;
+    color: var(--lw-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  legend {
+    margin-block-end: 0.45rem;
+  }
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .stepper input {
+    inline-size: 4.5rem;
+    min-block-size: 44px;
+    padding-inline: 0.5rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--lw-ink);
+    font: inherit;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .step {
+    inline-size: 44px;
+    block-size: 44px;
+    border: 1.5px solid var(--lw-ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--lw-ink);
+    font: inherit;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .segments,
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .segment,
+  .chip {
+    position: relative;
+  }
+  .segment input,
+  .chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .segment span,
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .segment span {
+    min-inline-size: 44px;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .segment input:checked + span,
+  .chip input:checked + span {
+    border-color: var(--lw-ink);
+    background: var(--lw-ink);
+    color: var(--lw-paper);
+  }
+  .chip input:checked + span::before {
+    content: "✓";
+    margin-inline-end: 0.4rem;
+    color: var(--lw-sand);
+  }
+  .segment input:focus-visible + span,
+  .chip input:focus-visible + span {
+    outline: 3px solid var(--lw-coral);
+    outline-offset: 2px;
+  }
+  select {
+    min-block-size: 44px;
+    padding-inline: 0.75rem 2rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--lw-ink);
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  [data-enhanced] :global(.apply) {
+    display: none;
+  }
+  .aside {
+    display: grid;
+    gap: 1.25rem;
+    align-self: start;
+  }
+  .map {
+    margin: 0;
+  }
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--lw-line);
+  }
+  .glance dt {
+    color: var(--lw-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .glance dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: var(--leading-display, 1.08);
+    font-variant-numeric: tabular-nums;
+  }
+  .map figcaption {
+    margin-block-start: 0.6rem;
+    color: var(--lw-muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-block-end: 1.5rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 2px solid var(--lw-ink);
+  }
+  .section-head h2,
+  .checklist-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .status,
+  .note {
+    margin: 0;
+    color: var(--lw-muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums;
+  }
+  .options,
+  .side-by-side {
+    padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .cards {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+  }
+  .decide {
+    display: grid;
+    gap: 2rem;
+    padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .checklist {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--lw-line);
+    border-radius: var(--radius-lg);
+    background: var(--lw-card);
+  }
+  .checklist-title {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+  }
+  .checklist .note {
+    margin-block: 0.5rem 1rem;
+  }
+  .checklist ul {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checklist label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+  .checklist input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--lw-spruce);
+  }
+  .checklist input:checked + span {
+    color: var(--lw-muted);
+    text-decoration: line-through;
+  }
+  .bar-link:focus-visible,
+  .step:focus-visible,
+  select:focus-visible,
+  .stepper input:focus-visible,
+  .checklist input:focus-visible {
+    outline: 3px solid var(--lw-coral);
+    outline-offset: 2px;
+  }
+  @container (max-width: 34rem) {
+    .brand-dates {
+      display: none;
+    }
+  }
+  @container (min-width: 46rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 64rem) {
+    .opening {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .aside {
+      position: sticky;
+      inset-block-start: 5rem;
+    }
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
