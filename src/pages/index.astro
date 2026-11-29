@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import HeroSplit from "../components/blocks/HeroSplit.astro";
-import Frame from "../components/gallery/Frame.astro";
+import HeroTypographic from "../components/blocks/HeroTypographic.astro";
 import FeaturesEditorial from "../components/blocks/FeaturesEditorial.astro";
 import BlockCard from "../components/gallery/BlockCard.astro";
 import CodeBlock from "../components/gallery/CodeBlock.astro";
@@ -29,22 +28,16 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
 ---
 
 <Base title="Astro Blocks" description="Polished, open-source Astro sections you copy into your project, own and restyle.">
-  <HeroSplit
+  <HeroTypographic
     title="Polished Astro sections you copy, own and restyle"
-    lede={`${sections.length} native .astro sections with scoped CSS and typed props, and a whole decision guide composed from a few of them, a type pairing and the custom code its decision needs.`}
+    emphasis="own and restyle"
+    lede={`${sections.length} native .astro sections with scoped CSS, typed props and no client JavaScript. Add them with the shadcn CLI, or let the AI building your Site Boulder site add them for you.`}
     actions={[
-      { label: "See the composed guide", href: "/compositions/lake-weekend" },
       { label: "Browse the blocks", href: "#blocks" },
+      { label: "Read the source", href: `https://github.com/${catalog.repository}` },
     ]}
-    ratio="16 / 11"
-    headingLevel={1}
-  >
-    <p slot="meta">{sections.length} sections · No client JavaScript in any block · shadcn-compatible · MIT licensed</p>
-    <div slot="media" class="lead-media">
-      <Frame src="/compositions/lake-weekend/live" title="Lake weekend guide" device="desktop" height={1100} thumbnail />
-      <a class="lead-link" href="/compositions/lake-weekend">Composed experience · Lake weekend <span aria-hidden="true">→</span></a>
-    </div>
-  </HeroSplit>
+    facts={[`${sections.length} sections`, "No client JavaScript", "shadcn-compatible", "MIT licensed"]}
+  />
 
   <section class="install" id="install" aria-labelledby="install-title">
     <h2 id="install-title">Install</h2>
@@ -163,39 +156,8 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
 </script>
 
 <style>
-  .lead-media {
-    position: relative;
-  }
-  /* The whole preview is the link: the anchor stays valid HTML beside the frame and stretches over it. */
-  .lead-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-block-size: 44px;
-    margin-block-start: 0.35rem;
-    color: var(--color-muted);
-    font-size: var(--step--1);
-    text-decoration: none;
-  }
-  .lead-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .lead-link:hover {
-    color: var(--color-text);
-  }
-  .lead-link:focus-visible {
-    outline: none;
-  }
-  /* HeroSplit clips its media box, so the ring sits inside the preview. */
-  .lead-link:focus-visible::after {
-    outline: 3px solid var(--color-focus, var(--color-accent));
-    outline-offset: -4px;
-    border-radius: var(--radius-lg);
-  }
   /* Site Boulder's Base gives the first section a large top margin; the hero brings its own space. */
-  :global(.site-main > .hero-split:first-child) {
+  :global(.site-main > .hero-typographic:first-child) {
     margin-block-start: 0;
   }
   .install {

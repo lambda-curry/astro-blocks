@@ -51,11 +51,6 @@ async function manifest() {
     "src/pages/index.astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
-    // Composed experiences: gallery-only inspiration, never registry items.
-    ...(await list("src/components/compositions/lake-weekend", /\.astro$/)),
-    ...(await list("src/data/compositions", /\.json$/)),
-    ...(await list("src/pages/compositions/lake-weekend", /\.astro$/)),
-    ...(await list("public/compositions/lake-weekend", /\.svg$/)),
     ...(await list("public/gallery", /\.svg$/)),
   ];
 }

@@ -14,7 +14,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 
 - `registry.json`: the canonical shadcn registry. Every item is `registry:item` with `registry:file` targets equal to their repository paths, so relative imports work identically here and after install.
 - `src/components/blocks/`: sections (headers, heroes, walkthroughs, features, footers). `src/components/ui/`: primitives. `src/styles/tokens.css`: the token contract.
-- `src/components/compositions/<slug>/` and `src/pages/compositions/<slug>/`: composed experiences, whole pages built for one visitor job with their reasoning and exact source beside them. They are gallery inspiration, never registry items.
+- Composed pages are optional gallery inspiration, never registry items. Add one only when its art direction is exceptional; the blocks come first. The Lake weekend decision guide was retired from the gallery and stays at tag `v0.1.4`.
 - `src/components/examples/<item>.astro`: one usage example per item. The gallery renders it live and shows it as the usage code, so docs cannot drift from the preview.
 - `src/pages/`, `src/components/gallery/`, `src/styles/gallery-*.css`, `src/data/`: the gallery site, synced to a Site Boulder draft.
 - Generated, never hand-edited: `public/r/*.json` (`shadcn build`) and `src/data/catalog.json` (props, slots, usage and hashes derived from source).
