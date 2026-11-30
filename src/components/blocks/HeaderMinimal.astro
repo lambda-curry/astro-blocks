@@ -80,6 +80,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     align-items: center;
     justify-self: start;
     min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
@@ -101,7 +102,14 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   .brand > :global(svg) {
     display: block;
     flex: none;
+    inline-size: auto;
+    block-size: auto;
     max-block-size: 2.25rem;
+    max-inline-size: 60cqi;
+  }
+  /* A mark with only a viewBox has no size of its own: give it the logo height. */
+  .brand > :global(svg:not([height])) {
+    block-size: 2.25rem;
   }
   nav {
     grid-column: 1 / -1;

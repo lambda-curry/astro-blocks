@@ -1,0 +1,12 @@
+---
+// Preview stage: the form-status usage example above the fields its error links point to. Not part of the usage.
+import Example from "./form-status.astro";
+import Field from "../ui/Field.astro";
+import ChoiceGroup from "../ui/ChoiceGroup.astro";
+---
+
+<Example />
+<form style="display: grid; gap: 1.5rem; max-inline-size: 44rem; padding-block-end: 3rem;" action="#form-errors">
+  <Field label="Email" name="email" type="email" value="robin.hale@" error="Enter an email address like name@example.com" />
+  <ChoiceGroup legend="How should we reply?" name="reply" error="Choose how we should reply" options={[{ label: "Email", value: "email" }, { label: "Phone call", value: "phone" }]} />
+</form>

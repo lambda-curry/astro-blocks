@@ -343,8 +343,8 @@
       "files": [
         {
           "target": "src/components/ui/Field.astro",
-          "bytes": 6374,
-          "sha256": "2716981c5ac673dc5d873cf0d6bd3061d5c37bfb67d53fedc7b0f8db8a9845af"
+          "bytes": 6468,
+          "sha256": "6cd72d56746e7c03396f223eb5b78f2e6e7571d86ee4d7260bcb1f9059cdbdf2"
         }
       ],
       "import": "../components/ui/Field.astro",
@@ -454,8 +454,8 @@
       "files": [
         {
           "target": "src/components/ui/ChoiceGroup.astro",
-          "bytes": 5957,
-          "sha256": "62905e9dd19ce5636f6b117cac7ac603e6717b38dfa0adc6ed27efaa052dca41"
+          "bytes": 5987,
+          "sha256": "b240feba35c8520a08fabd293b8edd01488a528d435a6fce102273bfbd02de6b"
         }
       ],
       "import": "../components/ui/ChoiceGroup.astro",
@@ -619,7 +619,7 @@
       },
       "slots": [],
       "clientScript": false,
-      "usage": "---\nimport FormStatus from \"../components/ui/FormStatus.astro\";\n---\n\n<div style=\"display: grid; gap: 3rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <FormStatus\n    state=\"sent\"\n    title=\"Request received\"\n    text=\"Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com.\"\n    next={[\"We check availability for your date, usually within one working day.\", \"You get an email to confirm, or to suggest another time.\", \"Nothing is charged until you confirm.\"]}\n    action={{ label: \"Back to the home page\", href: \"/\" }}\n  />\n  <FormStatus\n    state=\"invalid\"\n    id=\"form-errors\"\n    title=\"Check 2 answers\"\n    errors={[\n      { label: \"Enter an email address like name@example.com\", href: \"#email\" },\n      { label: \"Choose how we should reply\", href: \"#reply\" },\n    ]}\n  />\n</div>\n",
+      "usage": "---\nimport FormStatus from \"../components/ui/FormStatus.astro\";\n---\n\n<div style=\"display: grid; gap: 3rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <FormStatus\n    state=\"sent\"\n    title=\"Request received\"\n    text=\"Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com.\"\n    next={[\"We check availability for your date, usually within one working day.\", \"You get an email to confirm, or to suggest another time.\", \"Nothing is charged until you confirm.\"]}\n    action={{ label: \"Back to the home page\", href: \"/\" }}\n  />\n  {/* Each error href is the id of an invalid field on the page, such as a Field or ChoiceGroup id. */}\n  <FormStatus\n    state=\"invalid\"\n    id=\"form-errors\"\n    title=\"Check 2 answers\"\n    errors={[\n      { label: \"Enter an email address like name@example.com\", href: \"#email\" },\n      { label: \"Choose how we should reply\", href: \"#reply\" },\n    ]}\n  />\n</div>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/form-status#v0.1.10"
     },
     {
@@ -941,8 +941,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeaderMinimal.astro",
-          "bytes": 4977,
-          "sha256": "902dc6d2d0e051c808870323adc49014cca516cf83ce07b508e7ae6d720868ff"
+          "bytes": 5230,
+          "sha256": "76faf4093ed4ca5641db98bb8bf7376d06a6e9115474a48019a487ddf464a61d"
         }
       ],
       "import": "../components/blocks/HeaderMinimal.astro",

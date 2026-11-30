@@ -65,6 +65,7 @@ const errorId = error ? `${groupId}-error` : undefined;
             checked={option.checked}
             disabled={option.disabled}
             required={type === "radio" && required}
+            form={attrs.form}
             aria-invalid={error ? "true" : undefined}
           />
           <span class="text">{option.label}</span>

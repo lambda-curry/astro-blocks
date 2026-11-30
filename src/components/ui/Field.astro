@@ -57,7 +57,8 @@ const control = {
   required,
   class: "control",
   "aria-describedby": [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined,
-  "aria-invalid": error ? ("true" as const) : undefined,
+  // An error forces the invalid state; otherwise a caller's own aria-invalid stands.
+  "aria-invalid": error ? ("true" as const) : attrs["aria-invalid"],
 };
 ---
 
@@ -70,7 +71,7 @@ const control = {
       <span class="select">
         <select {...(control as HTMLAttributes<"select">)}>
           {options.map((option) => (
-            <option value={option.value} selected={option.selected || (value !== undefined && option.value === value)}>
+            <option value={option.value} selected={value !== undefined ? option.value === value : option.selected}>
               {option.label}
             </option>
           ))}
