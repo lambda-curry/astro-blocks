@@ -1,5 +1,7 @@
 ---
 // Astro Blocks — timeline — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Entry {
   /** A date, year or phase name. */
   label: string;
@@ -10,7 +12,7 @@ interface Entry {
   /** An optional picture of the milestone, shown under its text. */
   image?: { src: string; alt: string; width?: number; height?: number };
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title?: string;
   intro?: string;
   /** Entries in order, oldest or first first. */
@@ -18,12 +20,12 @@ interface Props {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, items, headingLevel = 2 } = Astro.props;
+const { title, intro, items, headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const EntryHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
 
-<section class="timeline">
+<section {...attrs} class:list={["timeline", className]}>
   <div class:list={["inner", { "has-intro": title || intro }]}>
     {
       (title || intro) && (
@@ -58,7 +60,7 @@ const EntryHeading = `h${headingLevel + 1}` as "h3" | "h4";
 <style>
   .timeline {
     overflow-wrap: anywhere;
-    --_rail: color-mix(in oklab, currentColor 22%, transparent);
+    --_rail: var(--color-rule, color-mix(in oklab, currentColor 22%, transparent));
     container-type: inline-size;
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);

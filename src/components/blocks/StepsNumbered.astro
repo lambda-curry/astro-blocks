@@ -1,12 +1,14 @@
 ---
 // Astro Blocks — steps-numbered — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Step {
   title: string;
   text: string;
   /** A short fact for this step, such as its duration or who does it. */
   detail?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title?: string;
   intro?: string;
   /** Two to five steps of a real sequence. Numbers carry meaning here, so don't use this for unordered features. */
@@ -16,12 +18,12 @@ interface Props {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, steps, layout = "row", headingLevel = 2 } = Astro.props;
+const { title, intro, steps, layout = "row", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
 
-<section class:list={["steps-numbered", `layout-${layout}`]}>
+<section {...attrs} class:list={["steps-numbered", `layout-${layout}`, className]}>
   {
     (title || intro) && (
       <div class="intro">
@@ -82,7 +84,7 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
     grid-template-columns: 2.75rem minmax(0, 1fr);
     column-gap: 1rem;
     padding-block: 1.5rem;
-    border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     counter-increment: step;
   }
   .step::before {

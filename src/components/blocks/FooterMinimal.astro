@@ -1,12 +1,14 @@
 ---
 // Astro Blocks — footer-minimal — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Link {
   label: string;
   href: string;
   /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
   target?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"footer"> {
   name: string;
   links?: Link[];
   /** One short line, such as an address or opening hours. */
@@ -19,12 +21,12 @@ interface Props {
   navLabel?: string;
 }
 
-const { name, links = [], note, credit, year = new Date().getFullYear(), navLabel = "Footer" } = Astro.props;
+const { name, links = [], note, credit, year = new Date().getFullYear(), navLabel = "Footer", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
 
-<footer class="footer-minimal">
+<footer {...attrs} class:list={["footer-minimal", className]}>
   <div class="row">
     <p class="copyright">© {year} {name}</p>
     {note && <p class="note">{note}</p>}
@@ -55,7 +57,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   .footer-minimal {
     overflow-wrap: anywhere;
     container-type: inline-size;
-    border-block-start: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
     color: var(--color-muted, #555c62);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }

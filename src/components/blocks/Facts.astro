@@ -1,5 +1,7 @@
 ---
 // Astro Blocks — facts — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Fact {
   label: string;
   value: string;
@@ -15,7 +17,7 @@ interface Group {
   title?: string;
   facts: Fact[];
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title?: string;
   intro?: string;
   /** One record, in groups. */
@@ -29,7 +31,7 @@ interface Props {
   moreLabel?: string;
 }
 
-const { title, intro, groups, variant = "sheet", headingLevel = 2, summaryCount, moreLabel = "All details" } = Astro.props;
+const { title, intro, groups, variant = "sheet", headingLevel = 2, summaryCount, moreLabel = "All details", class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
 const hasMedia = variant === "sheet" && Astro.slots.has("media");
@@ -44,7 +46,7 @@ const parts = summary
   : [{ groups, key: false, more: false }];
 ---
 
-<section class:list={["facts", `variant-${variant}`, { "has-media": hasMedia, "has-head": title || intro }]}>
+<section {...attrs} class:list={["facts", `variant-${variant}`, { "has-media": hasMedia, "has-head": title || intro }, className]}>
   <div class="inner">
     {
       hasMedia && (
@@ -107,7 +109,7 @@ const parts = summary
 <style>
   .facts {
     overflow-wrap: anywhere;
-    --_rule: color-mix(in oklab, currentColor 15%, transparent);
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 15%, transparent));
     container-type: inline-size;
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);

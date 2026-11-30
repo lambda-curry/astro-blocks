@@ -1,5 +1,7 @@
 ---
 // Astro Blocks — alternating-rows — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Row {
   title: string;
   text: string;
@@ -11,7 +13,7 @@ interface Row {
   figureLabel?: string;
   link?: { label: string; href: string };
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title?: string;
   intro?: string;
   rows: Row[];
@@ -24,12 +26,20 @@ interface Props {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, rows, start = "media", ratio = "4 / 3", numbered = false, headingLevel = 2 } = Astro.props;
+const { title, intro, rows, start = "media", ratio = "4 / 3", numbered = false, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 ---
 
-<section class:list={["alternating-rows", `start-${start}`]} style={`--_ratio: ${ratio}`}>
+<section {...attrs} class:list={["alternating-rows", `start-${start}`, className]} style={[styleText(style), `--_ratio: ${ratio}`].filter(Boolean).join("; ")}>
   {
     (title || intro) && (
       <div class="intro">
@@ -203,7 +213,7 @@ const RowHeading = `h${headingLevel + 1}` as "h3" | "h4";
     }
     .row:not(.text-only) .text {
       padding-block-start: 1.25rem;
-      border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+      border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     }
     .start-media .row:nth-child(even) .media,
     .start-text .row:nth-child(odd) .media {

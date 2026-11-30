@@ -1,5 +1,7 @@
 ---
 // Astro Blocks — compare — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Option {
   name: string;
   /** One short line under the name, such as "From the Glen car park" or "Members only". */
@@ -21,7 +23,7 @@ interface Group {
   title?: string;
   rows: Row[];
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   /** Names the comparison for every reader, such as "Three routes up Ben Arran, compared". Shown above it. */
   caption: string;
   title?: string;
@@ -35,7 +37,7 @@ interface Props {
   /** table: a real table that scrolls sideways when narrow. cards: one card per option, for two to four. */
   variant?: "table" | "cards";
   headingLevel?: 2 | 3;
-  /** A prefix for the ids notes link to. Defaults to the caption, slugged; set it when two comparisons share a caption. */
+  /** The section's id, also the prefix for the ids notes link to. The prefix defaults to the caption, slugged; set it when two comparisons share a caption. */
   id?: string;
   yesLabel?: string;
   noLabel?: string;
@@ -66,6 +68,9 @@ const {
   notesLabel = "Notes",
   noteLabel = "Note",
   backLabel = "Back to",
+  style,
+  class: className,
+  ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const NameHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
@@ -99,9 +104,17 @@ const split = (label: string) => {
 const hasNote = (row: Row) => row.note !== undefined && Number.isInteger(row.note) && row.note >= 1 && row.note <= notes.length;
 // A card's rows: its head, each group's title and each row, so every card spans the same tracks and rows align.
 const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + group.rows.length, 0);
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 ---
 
-<section class:list={["compare", `variant-${variant}`]} style={`--_options: ${options.length}; --_span: ${span}`}>
+<section {...attrs} id={id} class:list={["compare", `variant-${variant}`, className]} style={[styleText(style), `--_options: ${options.length}; --_span: ${span}`].filter(Boolean).join("; ")}>
   {
     (title || intro) && (
       <div class="head">
@@ -272,7 +285,7 @@ const span = 1 + rowsOf.reduce((sum, group) => sum + (group.title ? 1 : 0) + gro
 
 <style>
   .compare {
-    --_rule: color-mix(in oklab, currentColor 16%, transparent);
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     --_strong: color-mix(in oklab, currentColor 55%, transparent);
     --_muted: var(--color-muted, #555c62);
     --_accent: var(--color-accent, #1f4f5f);

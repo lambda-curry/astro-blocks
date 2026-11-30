@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — collection — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 import Pager from "../ui/Pager.astro";
 
@@ -37,7 +38,7 @@ interface Pages {
   /** Shown in narrow containers in place of the numbers, such as "Page {current} of {total}". */
   statusLabel?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title?: string;
   intro?: string;
   /** cards: image-led, in as many columns as fit. list: ruled rows with a date rail, no images. */
@@ -53,14 +54,22 @@ interface Props {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, layout = "cards", ratio = "4 / 3", action, items, pages, headingLevel = 2 } = Astro.props;
+const { title, intro, layout = "cards", ratio = "4 / 3", action, items, pages, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 // Without a section title, item titles take the section's level so the outline skips nothing.
 const ItemHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
 const cards = layout === "cards";
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 ---
 
-<section class:list={["collection", `layout-${layout}`]} style={`--_ratio: ${ratio}`}>
+<section {...attrs} class:list={["collection", `layout-${layout}`, className]} style={[styleText(style), `--_ratio: ${ratio}`].filter(Boolean).join("; ")}>
   {
     (title || intro || action) && (
       <div class="head">
@@ -126,7 +135,7 @@ const cards = layout === "cards";
 
 <style>
   .collection {
-    --_rule: color-mix(in oklab, currentColor 16%, transparent);
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     --_muted: var(--color-muted, #555c62);
     overflow-wrap: anywhere;
     container-type: inline-size;

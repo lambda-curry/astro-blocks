@@ -1,12 +1,14 @@
 ---
 // Astro Blocks — footer-wordmark — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
 interface Link {
   label: string;
   href: string;
   /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
   target?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"footer"> {
   /** A short name. It is set across the full width, so names over about 16 characters get small. */
   name: string;
   links?: Link[];
@@ -21,7 +23,7 @@ interface Props {
   navLabel?: string;
 }
 
-const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1, navLabel = "Footer" } = Astro.props;
+const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1, navLabel = "Footer", style, class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // Approximate advance widths of a bold grotesque, in thousandths of an em. They give a starting size safely under
@@ -37,9 +39,17 @@ const widths: Record<string, number> = {
 const tracking = -0.04;
 const ems = [...name].reduce((sum, character) => sum + (widths[character] ?? (/\d/.test(character) ? 556 : 600)) / 1000 + tracking, 0);
 const size = (75 * fit) / Math.max(ems, 2);
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 ---
 
-<footer class:list={["footer-wordmark", `tone-${tone}`]} style={`--_size: ${size.toFixed(3)}cqi; --_fit: ${fit}`}>
+<footer {...attrs} class:list={["footer-wordmark", `tone-${tone}`, className]} style={[styleText(style), `--_size: ${size.toFixed(3)}cqi; --_fit: ${fit}`].filter(Boolean).join("; ")}>
   <div class="shell">
     <div class="top">
       {note && <p class="note">{note}</p>}
@@ -93,7 +103,7 @@ const size = (75 * fit) / Math.max(ems, 2);
     color: var(--color-inverse-text, #ffffff);
   }
   .tone-plain {
-    border-block-start: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
   }
   .shell {
     container-type: inline-size;
