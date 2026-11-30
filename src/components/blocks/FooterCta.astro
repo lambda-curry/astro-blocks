@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — footer-cta — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Link {
@@ -11,7 +12,7 @@ interface Link {
 interface Action extends Link {
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props {
+interface Props extends HTMLAttributes<"footer"> {
   /** The closing invitation, named by what actually happens next. */
   title: string;
   text?: string;
@@ -27,12 +28,12 @@ interface Props {
   navLabel?: string;
 }
 
-const { title, text, actions, name, links = [], credit, year = new Date().getFullYear(), tone = "inverse", navLabel = "Footer" } = Astro.props;
+const { title, text, actions, name, links = [], credit, year = new Date().getFullYear(), tone = "inverse", navLabel = "Footer", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
 
-<footer class:list={["footer-cta", `tone-${tone}`]}>
+<footer {...attrs} class:list={["footer-cta", `tone-${tone}`, className]}>
   <div class="shell">
     <div class="cta">
       <h2 class="title">{title}</h2>
@@ -142,7 +143,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     align-items: center;
     gap: 0.25rem 1.75rem;
     padding-block: 1rem;
-    border-block-start: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
     color: var(--_muted);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }

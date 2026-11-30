@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — features-editorial — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Item {
@@ -9,7 +10,7 @@ interface Item {
   label?: string;
   href?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title: string;
   intro?: string;
   action?: { label: string; href: string };
@@ -18,12 +19,12 @@ interface Props {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, action, items, headingLevel = 2 } = Astro.props;
+const { title, intro, action, items, headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
 
-<section class="features-editorial">
+<section {...attrs} class:list={["features-editorial", className]}>
   <div class="inner">
     <div class="lead">
       <Heading class="title">{title}</Heading>
@@ -50,6 +51,13 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
         ))
       }
     </ul>
+    {
+      Astro.slots.has("default") && (
+        <div class="note">
+          <slot />
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -62,8 +70,9 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
     color: var(--color-text, #1b1f22);
   }
   .inner {
+    --_gap: clamp(2rem, 5cqi, 3rem);
     display: grid;
-    gap: clamp(2rem, 5cqi, 3rem);
+    gap: var(--_gap);
   }
   .title {
     margin: 0;
@@ -88,14 +97,14 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   .items {
     margin: 0;
     padding: 0;
-    border-block-end: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     list-style: none;
   }
   .item {
     position: relative;
     isolation: isolate;
     padding-block: clamp(1.25rem, 3cqi, 1.75rem);
-    border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
   }
   .item-head {
     display: flex;
@@ -158,6 +167,21 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: -3px;
   }
+  /* A short practical note under the list, such as what costs extra or needs booking. */
+  .note {
+    max-inline-size: 56ch;
+    margin-block-start: calc(1rem - var(--_gap));
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .note > :global(*) {
+    margin-block: 0;
+  }
+  .note > :global(* + *) {
+    margin-block-start: 0.5em;
+  }
   .item-arrow {
     color: var(--color-accent, #1f4f5f);
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
@@ -171,7 +195,17 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
     .inner {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
       align-items: start;
-      gap: clamp(3rem, 7cqi, 7rem);
+      --_gap: clamp(3rem, 7cqi, 7rem);
+    }
+    /* The lead spans the list and the note, so the note sits right under the list. */
+    .inner:has(> .note) {
+      grid-template-rows: auto 1fr;
+    }
+    .inner:has(> .note) .lead {
+      grid-row: span 2;
+    }
+    .note {
+      grid-column: 2;
     }
     .lead {
       position: sticky;

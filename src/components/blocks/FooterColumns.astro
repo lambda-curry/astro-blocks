@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — footer-columns — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Link {
@@ -8,7 +9,7 @@ interface Link {
   /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
   target?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"footer"> {
   name: string;
   homeHref?: string;
   /** One or two sentences about the organization. */
@@ -24,12 +25,12 @@ interface Props {
   tone?: "surface" | "plain";
 }
 
-const { name, homeHref = "/", description, action, columns, legal = [], credit, year = new Date().getFullYear(), tone = "surface" } = Astro.props;
+const { name, homeHref = "/", description, action, columns, legal = [], credit, year = new Date().getFullYear(), tone = "surface", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
 
-<footer class:list={["footer-columns", `tone-${tone}`]}>
+<footer {...attrs} class:list={["footer-columns", `tone-${tone}`, className]}>
   <div class="shell">
     <div class="top">
       <div class="brand">
@@ -94,7 +95,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     background: var(--color-surface, #f3f4f1);
   }
   .tone-plain {
-    border-block-start: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
   }
   .shell {
     inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
@@ -161,7 +162,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     align-items: center;
     gap: 0.25rem 1.5rem;
     padding-block: 1rem;
-    border-block-start: 1px solid color-mix(in oklab, currentColor 14%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
     color: var(--color-muted, #555c62);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }

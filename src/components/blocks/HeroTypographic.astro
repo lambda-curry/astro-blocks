@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — hero-typographic — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Action {
@@ -7,7 +8,7 @@ interface Action {
   href: string;
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   /** One statement sentence. The headline is the hero, so keep it under about 14 words. */
   title: string;
   /** A word or phrase from the title to set in the accent color. */
@@ -20,13 +21,13 @@ interface Props {
   headingLevel?: 1 | 2;
 }
 
-const { title, emphasis, lede, actions = [], facts = [], align = "start", headingLevel = 1 } = Astro.props;
+const { title, emphasis, lede, actions = [], facts = [], align = "start", headingLevel = 1, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const at = emphasis ? title.indexOf(emphasis) : -1;
 const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(at + emphasis.length)] : [title, ""];
 ---
 
-<section class:list={["hero-typographic", `align-${align}`]}>
+<section {...attrs} class:list={["hero-typographic", `align-${align}`, className]}>
   <div class="inner">
     <Heading class="title">
       {before}{at >= 0 && <em>{emphasis}</em>}{after}
@@ -110,7 +111,7 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
     inline-size: 100%;
     margin: clamp(3rem, 7cqi, 5.5rem) 0 0;
     padding: 1rem 0 0;
-    border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     color: var(--color-muted, #555c62);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     list-style: none;

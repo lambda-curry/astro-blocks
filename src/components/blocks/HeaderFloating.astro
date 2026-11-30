@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — header-floating — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Link {
@@ -8,7 +9,7 @@ interface Link {
   /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
   target?: string;
 }
-interface Props {
+interface Props extends HTMLAttributes<"header"> {
   /** Site name. Used as the home link text, or as the logo's alt text. */
   brand: string;
   homeHref?: string;
@@ -26,7 +27,7 @@ interface Props {
   navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, links = [], action, sticky = true, menuId = "site-menu", menuLabel = "Menu", navLabel = "Primary" } = Astro.props;
+const { brand, homeHref = "/", logo, links = [], action, sticky = true, menuId = "site-menu", menuLabel = "Menu", navLabel = "Primary", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -34,7 +35,7 @@ const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
-<header class:list={["header-floating", { sticky }]}>
+<header {...attrs} class:list={["header-floating", { sticky }, className]}>
   <div class="bar">
     <a class="brand" href={homeHref}>
       {logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}
@@ -95,7 +96,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     min-block-size: 3.5rem;
     margin-inline: auto;
     padding: var(--_inset);
-    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 11%, transparent);
+    border: 1px solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 11%, transparent));
     border-radius: var(--_surface-radius);
     background: color-mix(in oklab, var(--color-bg, #ffffff) 84%, transparent);
     color: var(--color-text, #1b1f22);
@@ -178,7 +179,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     inline-size: auto;
     margin: 0;
     padding: var(--_inset);
-    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent);
+    border: 1px solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent));
     border-radius: var(--_surface-radius);
     background: var(--color-bg, #ffffff);
     color: var(--color-text, #1b1f22);

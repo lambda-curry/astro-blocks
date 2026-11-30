@@ -1,5 +1,6 @@
 ---
 // Astro Blocks — hero-immersive — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Action {
@@ -7,7 +8,7 @@ interface Action {
   href: string;
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props {
+interface Props extends HTMLAttributes<"section"> {
   title: string;
   lede?: string;
   actions?: Action[];
@@ -36,11 +37,22 @@ const {
   scrim = "strong",
   align = "start",
   headingLevel = 1,
+  style,
+  class: className,
+  ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 ---
 
-<section class:list={["hero-immersive", `height-${height}`, `scrim-${scrim}`, `align-${align}`]} style={`--_position: ${position}${narrowPosition ? `; --_narrow-position: ${narrowPosition}` : ""}`}>
+<section {...attrs} class:list={["hero-immersive", `height-${height}`, `scrim-${scrim}`, `align-${align}`, className]} style={[styleText(style), `--_position: ${position}${narrowPosition ? `; --_narrow-position: ${narrowPosition}` : ""}`].filter(Boolean).join("; ")}>
   <div class="media">
     <slot name="media">
       {image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="eager" fetchpriority="high" decoding="async" />}

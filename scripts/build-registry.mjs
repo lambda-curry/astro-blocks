@@ -80,8 +80,19 @@ function describeComponent(source) {
       .map((comment) => (typeof comment.comment === "string" ? comment.comment : ""))
       .join(" ")
       .trim();
+  // A named type: a local one is collected; HTMLAttributes, or an Omit of it, records the element its attributes pass through to.
+  const reference = (name, text, optional) => {
+    if (local.has(name)) return collect(local.get(name), optional);
+    if (name === "Omit" || name === "HTMLAttributes") {
+      const element = text.match(/HTMLAttributes<"(\w+)">/)?.[1];
+      if (element && !passthrough.includes(element)) passthrough.push(element);
+    }
+  };
   const collect = (node, optional = false) => {
     if (!node) return;
+    // `interface Props extends HTMLAttributes<"section">` passes attributes through without listing them as props.
+    if (ts.isInterfaceDeclaration(node))
+      for (const clause of node.heritageClauses ?? []) for (const type of clause.types) reference(type.expression.getText(), type.getText(), optional);
     if (ts.isInterfaceDeclaration(node) || ts.isTypeLiteralNode(node)) {
       for (const member of node.members) {
         if (!ts.isPropertySignature(member) || seen.has(member.name.getText())) continue;
@@ -103,14 +114,7 @@ function describeComponent(source) {
     // A prop collected from one branch of a union is only required if every branch requires it; treat it as optional.
     if (ts.isUnionTypeNode(node)) return node.types.forEach((type) => collect(type, true));
     if (ts.isIntersectionTypeNode(node)) return node.types.forEach((type) => collect(type, optional));
-    if (ts.isTypeReferenceNode(node)) {
-      const name = node.typeName.getText();
-      if (local.has(name)) return collect(local.get(name), optional);
-      if (name === "Omit" || name === "HTMLAttributes") {
-        const element = node.getText().match(/HTMLAttributes<"(\w+)">/)?.[1];
-        if (element && !passthrough.includes(element)) passthrough.push(element);
-      }
-    }
+    if (ts.isTypeReferenceNode(node)) reference(node.typeName.getText(), node.getText(), optional);
   };
   collect(local.get("Props"));
   // Local interfaces a prop names, and those they name in turn, such as Fact inside Group.
