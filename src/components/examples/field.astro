@@ -1,0 +1,44 @@
+---
+import Field from "../ui/Field.astro";
+---
+
+<div class="fields">
+  <div class="row">
+    <Field label="Email" name="email" type="email" autocomplete="email" required value="robin.hale@" error="Enter an email address like name@example.com" />
+    <Field label="Phone" name="phone" type="tel" autocomplete="tel" hint="Only if you'd rather we call." />
+  </div>
+  <div class="row">
+    <Field label="Preferred date" name="date" type="date" />
+    <Field
+      label="Party size"
+      name="party"
+      type="select"
+      options={[
+        { label: "Choose…", value: "" },
+        { label: "1–2 people", value: "small" },
+        { label: "3–6 people", value: "medium" },
+        { label: "7 or more", value: "large" },
+      ]}
+    />
+  </div>
+  <Field label="Message" name="message" type="textarea" rows={4} hint="Anything we should know before we reply." />
+</div>
+
+<style>
+  .fields {
+    container-type: inline-size;
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 44rem;
+    padding-block: 3rem;
+  }
+  .row {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @container (min-width: 32rem) {
+    .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

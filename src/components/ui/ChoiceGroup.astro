@@ -1,0 +1,206 @@
+---
+// Astro Blocks — choice-group — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Choice {
+  label: string;
+  value: string;
+  checked?: boolean;
+  disabled?: boolean;
+}
+interface Props extends Omit<HTMLAttributes<"fieldset">, "id"> {
+  /** The question the options answer, read as the group's name. */
+  legend: string;
+  /** The submitted field name, shared by every option. */
+  name: string;
+  options: Choice[];
+  /** radio: pick one. checkbox: pick any. */
+  type?: "radio" | "checkbox";
+  /** Guidance under the options, such as "Choose all that apply". */
+  hint?: string;
+  /** The error message for this group. */
+  error?: string;
+  /** Radios only: the browser asks for one choice before submitting. Checkboxes can't require "at least one" without script; check it on the server. */
+  required?: boolean;
+  /** The group's id, for error links such as href="#contact-method". Defaults to one derived from name. */
+  id?: string;
+  /** Read before the error message by screen readers, hidden on screen. */
+  errorLabel?: string;
+}
+
+const {
+  legend,
+  name,
+  options,
+  type = "radio",
+  hint,
+  error,
+  required,
+  id,
+  errorLabel = "Error:",
+  class: className,
+  "aria-describedby": describedBy,
+  ...attrs
+} = Astro.props;
+const groupId = id ?? (name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "choices");
+const hintId = hint ? `${groupId}-hint` : undefined;
+const errorId = error ? `${groupId}-error` : undefined;
+---
+
+<fieldset
+  {...attrs}
+  id={groupId}
+  class:list={["choice-group", type, { invalid: error }, className]}
+  aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined}
+>
+  <legend>{legend}</legend>
+  <div class="options">
+    {
+      options.map((option) => (
+        <label class="option">
+          <input
+            type={type}
+            name={name}
+            value={option.value}
+            checked={option.checked}
+            disabled={option.disabled}
+            required={type === "radio" && required}
+            form={attrs.form}
+            aria-invalid={error ? "true" : undefined}
+          />
+          <span class="text">{option.label}</span>
+        </label>
+      ))
+    }
+  </div>
+  {hint && <p class="hint" id={hintId}>{hint}</p>}
+  {
+    error && (
+      <p class="error" id={errorId}>
+        <span class="visually-hidden">{errorLabel} </span>
+        {error}
+      </p>
+    )
+  }
+</fieldset>
+
+<style>
+  .choice-group {
+    --_line: color-mix(in oklab, currentColor 55%, var(--color-bg, #ffffff));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    overflow-wrap: anywhere;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text, #1b1f22);
+  }
+  legend {
+    margin-block-end: 0.5rem;
+    padding: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.35;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  /* One indicator per option: the fill. The native input stays in the page, focusable but clipped from view. */
+  .option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--_line);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-bg, #ffffff);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  input {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .option:hover:not(:has(:disabled)) {
+    border-color: currentColor;
+    background: color-mix(in oklab, currentColor 6%, var(--color-bg, #ffffff));
+  }
+  .option:has(:checked) {
+    border-color: var(--color-accent, #1f4f5f);
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .option:has(:checked):hover {
+    border-color: var(--color-accent, #1f4f5f);
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 88%, var(--color-on-accent, #ffffff));
+  }
+  /* Checkboxes add a drawn check while checked, so a pick-any group reads differently from a pick-one. */
+  .checkbox .option:has(:checked)::before {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.4em;
+    block-size: 0.75em;
+    margin-block-start: -0.2em;
+    margin-inline-start: 0.1em;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+  }
+  .option:has(:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .option:has(:disabled) {
+    border-style: dashed;
+    color: var(--color-muted, #555c62);
+    cursor: not-allowed;
+  }
+  .invalid .option:not(:has(:checked, :disabled)) {
+    border-color: var(--_error);
+  }
+  .hint,
+  .error {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .hint {
+    color: var(--color-muted, #555c62);
+  }
+  .error {
+    color: var(--_error);
+    font-weight: var(--weight-action, 600);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

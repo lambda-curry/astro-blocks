@@ -1,0 +1,214 @@
+---
+// Astro Blocks — field — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Option {
+  label: string;
+  value: string;
+  selected?: boolean;
+}
+interface Props extends Omit<HTMLAttributes<"input">, "type" | "name" | "id" | "value" | "required"> {
+  /** The visible label. Keep it short; put guidance in hint. */
+  label: string;
+  /** The submitted field name. */
+  name: string;
+  /** The native control to render. textarea and select render those elements; the rest are input types. */
+  type?: "text" | "email" | "tel" | "url" | "number" | "date" | "textarea" | "select";
+  /** Guidance under the control, such as a format or what the answer is used for. */
+  hint?: string;
+  /** The error message for this field. Marks the control invalid and announces the message with it. */
+  error?: string;
+  required?: boolean;
+  /** The current value, such as what the visitor submitted when the form comes back with errors. A select selects the matching option. */
+  value?: string;
+  /** A select's options. Start with { label: "Choose…", value: "" } when no answer should be preselected. */
+  options?: Option[];
+  /** A textarea's height in lines. */
+  rows?: number;
+  /** The control's id, for the label and for error links such as href="#email". Defaults to one derived from name. */
+  id?: string;
+  /** Read before the error message by screen readers, hidden on screen. */
+  errorLabel?: string;
+}
+
+const {
+  label,
+  name,
+  type = "text",
+  hint,
+  error,
+  required,
+  value,
+  options = [],
+  rows = 4,
+  id,
+  errorLabel = "Error:",
+  class: className,
+  "aria-describedby": describedBy,
+  ...attrs
+} = Astro.props;
+const controlId = id ?? (name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "field");
+const hintId = hint ? `${controlId}-hint` : undefined;
+const errorId = error ? `${controlId}-error` : undefined;
+const control = {
+  ...attrs,
+  id: controlId,
+  name,
+  required,
+  class: "control",
+  "aria-describedby": [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined,
+  // An error forces the invalid state; otherwise a caller's own aria-invalid stands.
+  "aria-invalid": error ? ("true" as const) : attrs["aria-invalid"],
+};
+---
+
+<div class:list={["field", { invalid: error }, className]}>
+  <label for={controlId}>{label}</label>
+  {
+    type === "textarea" ? (
+      <textarea {...(control as HTMLAttributes<"textarea">)} rows={rows}>{value}</textarea>
+    ) : type === "select" ? (
+      <span class="select">
+        <select {...(control as HTMLAttributes<"select">)}>
+          {options.map((option) => (
+            <option value={option.value} selected={value !== undefined ? option.value === value : option.selected}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </span>
+    ) : (
+      <input {...control} type={type} value={value} />
+    )
+  }
+  {hint && <p class="hint" id={hintId}>{hint}</p>}
+  {
+    error && (
+      <p class="error" id={errorId}>
+        <span class="visually-hidden">{errorLabel} </span>
+        {error}
+      </p>
+    )
+  }
+</div>
+
+<style>
+  /* The field never stretches: beside a taller neighbour (a hint, an error) its control keeps its height and top. */
+  .field {
+    --_line: color-mix(in oklab, currentColor 55%, var(--color-bg, #ffffff));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    overflow-wrap: anywhere;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    color: var(--color-text, #1b1f22);
+  }
+  label {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.35;
+  }
+  .control,
+  .select {
+    flex: none;
+  }
+  .select {
+    position: relative;
+    display: block;
+  }
+  .control {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--_line);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-bg, #ffffff);
+    color: inherit;
+    font: inherit;
+    /* 16px or more, so phones don't zoom into the field. */
+    font-size: max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)));
+    line-height: 1.4;
+    transition:
+      border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  /* One height for every single-line control: a date or select beside a text input lines up exactly. */
+  input.control,
+  select.control {
+    block-size: max(44px, calc(1lh + 1.2rem + 2px));
+  }
+  .control::placeholder {
+    color: var(--color-muted, #555c62);
+    opacity: 1;
+  }
+  .control:hover:not(:disabled) {
+    border-color: currentColor;
+  }
+  .control:focus-visible {
+    border-color: var(--color-focus, #1f4f5f);
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .control:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  textarea.control {
+    resize: vertical;
+  }
+  /* A native-feeling chevron in the text color, drawn in CSS like the breadcrumb's. */
+  select.control {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+    cursor: pointer;
+  }
+  .select::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1rem;
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-block-start: -0.375rem;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+  .hint,
+  .error {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .hint {
+    color: var(--color-muted, #555c62);
+  }
+  .error {
+    color: var(--_error);
+    font-weight: var(--weight-action, 600);
+  }
+  /* A server error, or the browser's own check once the visitor has interacted. */
+  .invalid .control,
+  .control:user-invalid {
+    border-color: var(--_error);
+    box-shadow: inset 0 0 0 1px var(--_error);
+  }
+  .invalid .control:focus-visible {
+    border-color: var(--_error);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import ChoiceGroup from "../ui/ChoiceGroup.astro";
+---
+
+<div style="display: grid; gap: 2.5rem; max-inline-size: 44rem; padding-block: 3rem;">
+  <ChoiceGroup
+    legend="How should we reply?"
+    name="reply"
+    required
+    options={[
+      { label: "Email", value: "email", checked: true },
+      { label: "Phone call", value: "phone" },
+      { label: "Text message", value: "text" },
+    ]}
+  />
+  <ChoiceGroup
+    legend="What is your request about?"
+    name="topics"
+    type="checkbox"
+    hint="Choose all that apply. Weekend visits are full this month."
+    options={[
+      { label: "A booking", value: "booking", checked: true },
+      { label: "Prices", value: "prices" },
+      { label: "Access and seating", value: "access" },
+      { label: "Weekend visits", value: "weekend", disabled: true },
+      { label: "Something else", value: "other" },
+    ]}
+  />
+</div>

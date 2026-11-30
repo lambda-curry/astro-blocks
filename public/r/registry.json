@@ -219,6 +219,114 @@
       ]
     },
     {
+      "name": "field",
+      "type": "registry:item",
+      "title": "Field",
+      "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint, an error and a 44px control that never stretches to match a taller neighbour.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "input",
+          "field",
+          "label",
+          "select",
+          "textarea",
+          "contact",
+          "booking",
+          "accessible"
+        ],
+        "useWhen": "A site collects a few answers through its own form: a contact, booking or enquiry request, a sign-up or a quote.",
+        "avoidWhen": "The form is long and multi-step, needs inputs this doesn't cover (file upload, a range, a rich editor), or a hosted form service already renders its own fields. Use choice-group for a short set of options instead of a select.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/Field.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Field.astro"
+        }
+      ]
+    },
+    {
+      "name": "choice-group",
+      "type": "registry:item",
+      "title": "Choice group",
+      "description": "A fieldset of radio or checkbox options as selectable chips: native inputs kept focusable but out of sight, one filled state per chip, a visible focus ring and 44px targets that wrap in narrow containers.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "radio",
+          "checkbox",
+          "choice",
+          "options",
+          "fieldset",
+          "chips",
+          "booking",
+          "accessible"
+        ],
+        "useWhen": "Visitors pick from two to about seven short options that are worth seeing at once: how to reply, a time of day, a topic, a size.",
+        "avoidWhen": "There are many options or long ones; use a select (field) or a list. Don't use it for a single yes/no agreement, which reads better as one plain checkbox with its sentence.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/ChoiceGroup.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ChoiceGroup.astro"
+        }
+      ]
+    },
+    {
+      "name": "form-status",
+      "type": "registry:item",
+      "title": "Form status",
+      "description": "The outcome of a submission: a calm receipt that replaces the form once it is sent, with what happens next; or an error summary above a form that keeps its answers, linking to each field to fix.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.10"
+      ],
+      "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "success",
+          "confirmation",
+          "receipt",
+          "error summary",
+          "validation",
+          "contact",
+          "booking",
+          "accessible"
+        ],
+        "useWhen": "A form posts to the site's backend and the page that comes back says what happened: sent, or what to fix.",
+        "avoidWhen": "The outcome is a toast or inline message in a script-driven app, or a hosted form service shows its own confirmation. Don't show the receipt above a re-armed empty form.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/FormStatus.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/FormStatus.astro"
+        }
+      ]
+    },
+    {
       "name": "header-floating",
       "type": "registry:item",
       "title": "Floating header",
@@ -228,7 +336,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -264,7 +372,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -300,7 +408,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
@@ -337,11 +445,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
-      "docs": "Import from src/components/blocks/HeaderMinimal.astro.",
+      "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "navigation",
           "minimal",
@@ -372,7 +480,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -406,7 +514,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow.",
       "meta": {
@@ -443,7 +551,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -606,7 +714,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -642,8 +750,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9",
-        "lambda-curry/astro-blocks/pager#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10",
+        "lambda-curry/astro-blocks/pager#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -682,8 +790,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.9",
-        "lambda-curry/astro-blocks/pager#v0.1.9"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.10",
+        "lambda-curry/astro-blocks/pager#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -862,7 +970,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -930,7 +1038,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.9"
+        "lambda-curry/astro-blocks/button#v0.1.10"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
