@@ -5,6 +5,8 @@ import Button from "../ui/Button.astro";
 interface Link {
   label: string;
   href: string;
+  /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
+  target?: string;
 }
 interface Props {
   name: string;
@@ -23,6 +25,8 @@ interface Props {
 }
 
 const { name, homeHref = "/", description, action, columns, legal = [], credit, year = new Date().getFullYear(), tone = "surface" } = Astro.props;
+// "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
 
 <footer class:list={["footer-columns", `tone-${tone}`]}>
@@ -33,7 +37,7 @@ const { name, homeHref = "/", description, action, columns, legal = [], credit, 
         {description && <p class="description">{description}</p>}
         {
           action && (
-            <Button class="action" variant="outline" href={action.href}>
+            <Button class="action" variant="outline" href={action.href} {...opens(action.target)}>
               {action.label}
             </Button>
           )
@@ -45,9 +49,9 @@ const { name, homeHref = "/", description, action, columns, legal = [], credit, 
             <nav aria-label={column.title}>
               <h2 class="column-title">{column.title}</h2>
               <ul>
-                {column.links.map(({ label, href }) => (
+                {column.links.map(({ label, href, target }) => (
                   <li>
-                    <a href={href}>{label}</a>
+                    <a href={href} {...opens(target)}>{label}</a>
                   </li>
                 ))}
               </ul>
@@ -61,9 +65,9 @@ const { name, homeHref = "/", description, action, columns, legal = [], credit, 
       {
         legal.length > 0 && (
           <ul class="legal">
-            {legal.map(({ label, href }) => (
+            {legal.map(({ label, href, target }) => (
               <li>
-                <a href={href}>{label}</a>
+                <a href={href} {...opens(target)}>{label}</a>
               </li>
             ))}
           </ul>
@@ -72,7 +76,7 @@ const { name, homeHref = "/", description, action, columns, legal = [], credit, 
       {
         credit && (
           <p class="credit">
-            <a href={credit.href}>{credit.label}</a>
+            <a href={credit.href} {...opens(credit.target)}>{credit.label}</a>
           </p>
         )
       }

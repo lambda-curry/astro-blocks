@@ -5,8 +5,8 @@
   "author": "Lambda Curry <https://github.com/lambda-curry>",
   "description": "An index of things the visitor opens, such as articles, events, projects or records: image-led cards in as many columns as fit, or ruled rows with a date rail. Each card or row is one link.",
   "registryDependencies": [
-    "lambda-curry/astro-blocks/button#v0.1.7",
-    "lambda-curry/astro-blocks/pager#v0.1.7"
+    "lambda-curry/astro-blocks/button#v0.1.8",
+    "lambda-curry/astro-blocks/pager#v0.1.8"
   ],
   "files": [
     {
@@ -34,7 +34,7 @@
     "avoidWhen": "The items are offers or services you describe rather than pages to open; use features-editorial. A long archive that visitors filter or search needs custom code around it.",
     "placement": "section"
   },
-  "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server.",
+  "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
   "categories": [
     "content"
   ],

@@ -3,6 +3,8 @@
 interface Link {
   label: string;
   href: string;
+  /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
+  target?: string;
 }
 interface Props {
   name: string;
@@ -18,6 +20,8 @@ interface Props {
 }
 
 const { name, links = [], note, credit, year = new Date().getFullYear(), navLabel = "Footer" } = Astro.props;
+// "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
 
 <footer class="footer-minimal">
@@ -28,9 +32,9 @@ const { name, links = [], note, credit, year = new Date().getFullYear(), navLabe
       links.length > 0 && (
         <nav aria-label={navLabel}>
           <ul>
-            {links.map(({ label, href }) => (
+            {links.map(({ label, href, target }) => (
               <li>
-                <a href={href}>{label}</a>
+                <a href={href} {...opens(target)}>{label}</a>
               </li>
             ))}
           </ul>
@@ -40,7 +44,7 @@ const { name, links = [], note, credit, year = new Date().getFullYear(), navLabe
     {
       credit && (
         <p class="credit">
-          <a href={credit.href}>{credit.label}</a>
+          <a href={credit.href} {...opens(credit.target)}>{credit.label}</a>
         </p>
       )
     }
