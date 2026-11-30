@@ -320,6 +320,309 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/pager#v0.1.9"
     },
     {
+      "name": "field",
+      "title": "Field",
+      "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint, an error and a 44px control that never stretches to match a taller neighbour.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "form",
+        "input",
+        "field",
+        "label",
+        "select",
+        "textarea",
+        "contact",
+        "booking",
+        "accessible"
+      ],
+      "useWhen": "A site collects a few answers through its own form: a contact, booking or enquiry request, a sign-up or a quote.",
+      "avoidWhen": "The form is long and multi-step, needs inputs this doesn't cover (file upload, a range, a rich editor), or a hosted form service already renders its own fields. Use choice-group for a short set of options instead of a select.",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/Field.astro",
+          "bytes": 6374,
+          "sha256": "2716981c5ac673dc5d873cf0d6bd3061d5c37bfb67d53fedc7b0f8db8a9845af"
+        }
+      ],
+      "import": "../components/ui/Field.astro",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The visible label. Keep it short; put guidance in hint."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The submitted field name."
+        },
+        {
+          "name": "type",
+          "type": "\"text\" | \"email\" | \"tel\" | \"url\" | \"number\" | \"date\" | \"textarea\" | \"select\"",
+          "required": false,
+          "default": "\"text\"",
+          "description": "The native control to render. textarea and select render those elements; the rest are input types."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": false,
+          "description": "Guidance under the control, such as a format or what the answer is used for."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "description": "The error message for this field. Marks the control invalid and announces the message with it."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "The current value, such as what the visitor submitted when the form comes back with errors. A select selects the matching option."
+        },
+        {
+          "name": "options",
+          "type": "Option[]",
+          "required": false,
+          "default": "[]",
+          "description": "A select's options. Start with { label: \"Choose…\", value: \"\" } when no answer should be preselected."
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "A textarea's height in lines."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's id, for the label and for error links such as href=\"#email\". Defaults to one derived from name."
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Error:\"",
+          "description": "Read before the error message by screen readers, hidden on screen."
+        }
+      ],
+      "passthrough": [
+        "input"
+      ],
+      "types": {
+        "Option": "{ label: string; value: string; selected?: boolean }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Field from \"../components/ui/Field.astro\";\n---\n\n<div class=\"fields\">\n  <div class=\"row\">\n    <Field label=\"Email\" name=\"email\" type=\"email\" autocomplete=\"email\" required value=\"robin.hale@\" error=\"Enter an email address like name@example.com\" />\n    <Field label=\"Phone\" name=\"phone\" type=\"tel\" autocomplete=\"tel\" hint=\"Only if you'd rather we call.\" />\n  </div>\n  <div class=\"row\">\n    <Field label=\"Preferred date\" name=\"date\" type=\"date\" />\n    <Field\n      label=\"Party size\"\n      name=\"party\"\n      type=\"select\"\n      options={[\n        { label: \"Choose…\", value: \"\" },\n        { label: \"1–2 people\", value: \"small\" },\n        { label: \"3–6 people\", value: \"medium\" },\n        { label: \"7 or more\", value: \"large\" },\n      ]}\n    />\n  </div>\n  <Field label=\"Message\" name=\"message\" type=\"textarea\" rows={4} hint=\"Anything we should know before we reply.\" />\n</div>\n\n<style>\n  .fields {\n    container-type: inline-size;\n    display: grid;\n    gap: 1.5rem;\n    max-inline-size: 44rem;\n    padding-block: 3rem;\n  }\n  .row {\n    display: grid;\n    gap: 1.5rem;\n  }\n  @container (min-width: 32rem) {\n    .row {\n      grid-template-columns: repeat(2, minmax(0, 1fr));\n    }\n  }\n</style>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/field#v0.1.9"
+    },
+    {
+      "name": "choice-group",
+      "title": "Choice group",
+      "description": "A fieldset of radio or checkbox options as selectable chips: native inputs kept focusable but out of sight, one filled state per chip, a visible focus ring and 44px targets that wrap in narrow containers.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "form",
+        "radio",
+        "checkbox",
+        "choice",
+        "options",
+        "fieldset",
+        "chips",
+        "booking",
+        "accessible"
+      ],
+      "useWhen": "Visitors pick from two to about seven short options that are worth seeing at once: how to reply, a time of day, a topic, a size.",
+      "avoidWhen": "There are many options or long ones; use a select (field) or a list. Don't use it for a single yes/no agreement, which reads better as one plain checkbox with its sentence.",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/ChoiceGroup.astro",
+          "bytes": 5957,
+          "sha256": "62905e9dd19ce5636f6b117cac7ac603e6717b38dfa0adc6ed27efaa052dca41"
+        }
+      ],
+      "import": "../components/ui/ChoiceGroup.astro",
+      "props": [
+        {
+          "name": "legend",
+          "type": "string",
+          "required": true,
+          "description": "The question the options answer, read as the group's name."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The submitted field name, shared by every option."
+        },
+        {
+          "name": "options",
+          "type": "Choice[]",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "\"radio\" | \"checkbox\"",
+          "required": false,
+          "default": "\"radio\"",
+          "description": "radio: pick one. checkbox: pick any."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": false,
+          "description": "Guidance under the options, such as \"Choose all that apply\"."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "description": "The error message for this group."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Radios only: the browser asks for one choice before submitting. Checkboxes can't require \"at least one\" without script; check it on the server."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The group's id, for error links such as href=\"#contact-method\". Defaults to one derived from name."
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Error:\"",
+          "description": "Read before the error message by screen readers, hidden on screen."
+        }
+      ],
+      "passthrough": [
+        "fieldset"
+      ],
+      "types": {
+        "Choice": "{ label: string; value: string; checked?: boolean; disabled?: boolean }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport ChoiceGroup from \"../components/ui/ChoiceGroup.astro\";\n---\n\n<div style=\"display: grid; gap: 2.5rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <ChoiceGroup\n    legend=\"How should we reply?\"\n    name=\"reply\"\n    required\n    options={[\n      { label: \"Email\", value: \"email\", checked: true },\n      { label: \"Phone call\", value: \"phone\" },\n      { label: \"Text message\", value: \"text\" },\n    ]}\n  />\n  <ChoiceGroup\n    legend=\"What is your request about?\"\n    name=\"topics\"\n    type=\"checkbox\"\n    hint=\"Choose all that apply. Weekend visits are full this month.\"\n    options={[\n      { label: \"A booking\", value: \"booking\", checked: true },\n      { label: \"Prices\", value: \"prices\" },\n      { label: \"Access and seating\", value: \"access\" },\n      { label: \"Weekend visits\", value: \"weekend\", disabled: true },\n      { label: \"Something else\", value: \"other\" },\n    ]}\n  />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/choice-group#v0.1.9"
+    },
+    {
+      "name": "form-status",
+      "title": "Form status",
+      "description": "The outcome of a submission: a calm receipt that replaces the form once it is sent, with what happens next; or an error summary above a form that keeps its answers, linking to each field to fix.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "form",
+        "success",
+        "confirmation",
+        "receipt",
+        "error summary",
+        "validation",
+        "contact",
+        "booking",
+        "accessible"
+      ],
+      "useWhen": "A form posts to the site's backend and the page that comes back says what happened: sent, or what to fix.",
+      "avoidWhen": "The outcome is a toast or inline message in a script-driven app, or a hosted form service shows its own confirmation. Don't show the receipt above a re-armed empty form.",
+      "placement": "inline",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/ui/FormStatus.astro",
+          "bytes": 5805,
+          "sha256": "f22a97143a23fe02307a24366acc3b3a05290f0226bd4e7cd7ac98c8cd855347"
+        }
+      ],
+      "import": "../components/ui/FormStatus.astro",
+      "props": [
+        {
+          "name": "state",
+          "type": "\"sent\" | \"invalid\"",
+          "required": true,
+          "description": "sent: a receipt rendered instead of the form. invalid: an error summary rendered above the form, which keeps what the visitor entered."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What happened, such as \"Request received\" or \"Check 2 answers\"."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "One or two sentences under the title."
+        },
+        {
+          "name": "next",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "sent: what happens next, in order, such as when to expect a reply."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"What happens next\"",
+          "description": "Introduces the next steps."
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "A way on, such as back to the page the visitor came from."
+        },
+        {
+          "name": "errors",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "invalid: one link per problem, to the field's id, such as { label: \"Enter an email address\", href: \"#email\" }."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport FormStatus from \"../components/ui/FormStatus.astro\";\n---\n\n<div style=\"display: grid; gap: 3rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <FormStatus\n    state=\"sent\"\n    title=\"Request received\"\n    text=\"Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com.\"\n    next={[\"We check availability for your date, usually within one working day.\", \"You get an email to confirm, or to suggest another time.\", \"Nothing is charged until you confirm.\"]}\n    action={{ label: \"Back to the home page\", href: \"/\" }}\n  />\n  <FormStatus\n    state=\"invalid\"\n    id=\"form-errors\"\n    title=\"Check 2 answers\"\n    errors={[\n      { label: \"Enter an email address like name@example.com\", href: \"#email\" },\n      { label: \"Choose how we should reply\", href: \"#reply\" },\n    ]}\n  />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/form-status#v0.1.9"
+    },
+    {
       "name": "header-floating",
       "title": "Floating header",
       "description": "A detached, rounded navigation bar that floats below the top edge with a translucent surface and a native popover menu on narrow screens.",
@@ -638,8 +941,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeaderMinimal.astro",
-          "bytes": 4478,
-          "sha256": "9b939df44746f15fba8aed5b5dab683c8f6d66037d42d3bf0d2e32813626ef9e"
+          "bytes": 4977,
+          "sha256": "902dc6d2d0e051c808870323adc49014cca516cf83ce07b508e7ae6d720868ff"
         }
       ],
       "import": "../components/blocks/HeaderMinimal.astro",
@@ -648,7 +951,7 @@
           "name": "brand",
           "type": "string",
           "required": true,
-          "description": "Site name. Used as the home link text, or as the logo's alt text."
+          "description": "Site name. Used as the home link text, or as the logo's alt text. With a brand slot it names the home link for screen readers."
         },
         {
           "name": "homeHref",
@@ -694,7 +997,9 @@
       "types": {
         "Link": "{ label: string; href: string; target?: string }"
       },
-      "slots": [],
+      "slots": [
+        "brand"
+      ],
       "clientScript": false,
       "usage": "---\nimport HeaderMinimal from \"../components/blocks/HeaderMinimal.astro\";\n---\n\n<HeaderMinimal\n  brand=\"Quarry Bread\"\n  links={[\n    { label: \"Menu\", href: \"/menu\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Visit\", href: \"/visit\" },\n  ]}\n  action={{ label: \"Order for Saturday\", href: \"/order\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-minimal#v0.1.9"

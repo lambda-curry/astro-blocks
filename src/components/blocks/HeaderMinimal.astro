@@ -10,7 +10,7 @@ interface Link {
   target?: string;
 }
 interface Props extends HTMLAttributes<"header"> {
-  /** Site name. Used as the home link text, or as the logo's alt text. */
+  /** Site name. Used as the home link text, or as the logo's alt text. With a brand slot it names the home link for screen readers. */
   brand: string;
   homeHref?: string;
   logo?: { src: string; alt?: string; width?: number; height?: number };
@@ -28,13 +28,15 @@ const { brand, homeHref = "/", logo, links = [], action, divider = true, navLabe
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
+// A composed mark (the brand slot) is announced as the brand name, whatever it contains.
+const composed = Astro.slots.has("brand");
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
 <header {...attrs} class:list={["header-minimal", { divider }, className]}>
   <div class="row">
-    <a class="brand" href={homeHref}>
-      {logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}
+    <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
+      <slot name="brand">{logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}</slot>
     </a>
     {
       links.length > 0 && (
@@ -91,6 +93,15 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     display: block;
     max-block-size: 2.25rem;
     inline-size: auto;
+  }
+  /* Slotted marks: an inline SVG and the name beside it sit on one line, as tall as a logo image at most. */
+  .brand {
+    gap: 0.5rem;
+  }
+  .brand > :global(svg) {
+    display: block;
+    flex: none;
+    max-block-size: 2.25rem;
   }
   nav {
     grid-column: 1 / -1;

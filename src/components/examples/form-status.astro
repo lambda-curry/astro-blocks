@@ -1,0 +1,22 @@
+---
+import FormStatus from "../ui/FormStatus.astro";
+---
+
+<div style="display: grid; gap: 3rem; max-inline-size: 44rem; padding-block: 3rem;">
+  <FormStatus
+    state="sent"
+    title="Request received"
+    text="Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com."
+    next={["We check availability for your date, usually within one working day.", "You get an email to confirm, or to suggest another time.", "Nothing is charged until you confirm."]}
+    action={{ label: "Back to the home page", href: "/" }}
+  />
+  <FormStatus
+    state="invalid"
+    id="form-errors"
+    title="Check 2 answers"
+    errors={[
+      { label: "Enter an email address like name@example.com", href: "#email" },
+      { label: "Choose how we should reply", href: "#reply" },
+    ]}
+  />
+</div>

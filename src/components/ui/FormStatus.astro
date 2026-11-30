@@ -1,0 +1,209 @@
+---
+// Astro Blocks — form-status — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+interface Link {
+  label: string;
+  href: string;
+}
+interface Props extends HTMLAttributes<"div"> {
+  /** sent: a receipt rendered instead of the form. invalid: an error summary rendered above the form, which keeps what the visitor entered. */
+  state: "sent" | "invalid";
+  /** What happened, such as "Request received" or "Check 2 answers". */
+  title: string;
+  /** One or two sentences under the title. */
+  text?: string;
+  /** sent: what happens next, in order, such as when to expect a reply. */
+  next?: string[];
+  /** Introduces the next steps. */
+  nextLabel?: string;
+  /** A way on, such as back to the page the visitor came from. */
+  action?: Link;
+  /** invalid: one link per problem, to the field's id, such as { label: "Enter an email address", href: "#email" }. */
+  errors?: Link[];
+  headingLevel?: 2 | 3;
+}
+
+const { state, title, text, next = [], nextLabel = "What happens next", action, errors = [], headingLevel = 2, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const sent = state === "sent";
+---
+
+<div {...attrs} class:list={["form-status", state, className]} role={sent ? "status" : "alert"} tabindex={sent ? undefined : -1}>
+  <div class="inner">
+    {sent && <span class="mark" aria-hidden="true" />}
+    <div class="body">
+      <Heading class="title">{title}</Heading>
+      {text && <p class="text">{text}</p>}
+      {
+        sent && next.length > 0 && (
+          <div class="next">
+            <p class="next-label">{nextLabel}</p>
+            <ol>
+              {next.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ol>
+          </div>
+        )
+      }
+      {
+        !sent && errors.length > 0 && (
+          <ul class="errors">
+            {errors.map((error) => (
+              <li>
+                <a href={error.href}>{error.label}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        action && (
+          <p class="action">
+            <Button variant="quiet" href={action.href}>
+              {action.label}
+            </Button>
+          </p>
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-status {
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    box-sizing: border-box;
+    border-radius: var(--radius-lg, 1rem);
+    color: var(--color-text, #1b1f22);
+  }
+  .sent {
+    background: var(--color-surface, #f3f4f1);
+  }
+  .invalid {
+    border: 2px solid var(--_error);
+    background: var(--color-bg, #ffffff);
+  }
+  .invalid:focus {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+  .inner {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.25rem, 5cqi, 2.5rem);
+  }
+  .body {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    min-inline-size: 0;
+    max-inline-size: 42rem;
+  }
+  /* A drawn check in the accent: the receipt's one mark. */
+  .mark {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+  .mark::before {
+    content: "";
+    box-sizing: border-box;
+    inline-size: 0.75rem;
+    block-size: 1.375rem;
+    margin-block-start: -0.375rem;
+    border-block-end: 3px solid var(--color-accent, #1f4f5f);
+    border-inline-end: 3px solid var(--color-accent, #1f4f5f);
+    rotate: 45deg;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .text {
+    margin: 0;
+    max-inline-size: 60ch;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.55;
+  }
+  .next {
+    inline-size: 100%;
+    margin-block-start: 0.5rem;
+  }
+  .next-label {
+    margin: 0 0 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    padding-block: 0.625rem;
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 13%, transparent));
+    counter-increment: step;
+    line-height: 1.5;
+  }
+  ol li:last-child {
+    border-block-end: 0;
+  }
+  ol li::before {
+    content: counter(step);
+    color: var(--color-muted, #555c62);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-action, 600);
+  }
+  .errors {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .errors a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    color: var(--_error);
+    font-weight: var(--weight-action, 600);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+  .errors a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .errors a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .action {
+    margin: 0.25rem 0 0;
+  }
+  @container (min-width: 32rem) {
+    .sent .inner {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+    .mark {
+      block-size: calc(var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)) * var(--leading-display, 1.08));
+    }
+  }
+</style>
