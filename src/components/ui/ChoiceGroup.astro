@@ -179,6 +179,19 @@ const errorId = error ? `${groupId}-error` : undefined;
     color: var(--color-muted, #555c62);
     cursor: not-allowed;
   }
+  /* Checked but disabled: a soft accent tint with full-strength text, so the fixed answer stays legible. */
+  .option:has(:checked:disabled) {
+    border-color: var(--color-accent, #1f4f5f);
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 14%, var(--color-bg, #ffffff));
+    color: var(--color-text, #1b1f22);
+  }
+  /* Forced colors drop the fill, so a checked chip shows a heavier border instead; the padding gives back its width. */
+  @media (forced-colors: active) {
+    .option:has(:checked) {
+      border: 3px solid Highlight;
+      padding: calc(0.5rem - 2px) calc(1rem - 2px);
+    }
+  }
   .invalid .option:not(:has(:checked, :disabled)) {
     border-color: var(--_error);
   }
