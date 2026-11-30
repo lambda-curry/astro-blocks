@@ -5,6 +5,8 @@ import Button from "../ui/Button.astro";
 interface Link {
   label: string;
   href: string;
+  /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
+  target?: string;
 }
 interface Props {
   /** Site name. Used as the home link text, or as the logo's alt text. */
@@ -21,6 +23,8 @@ interface Props {
 }
 
 const { brand, homeHref = "/", logo, links = [], action, divider = true, navLabel = "Primary" } = Astro.props;
+// "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
@@ -35,9 +39,9 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
       links.length > 0 && (
         <nav aria-label={navLabel}>
           <ul>
-            {links.map(({ label, href }) => (
+            {links.map(({ label, href, target }) => (
               <li>
-                <a href={href} aria-current={isCurrent(href)}>
+                <a href={href} {...opens(target)} aria-current={isCurrent(href)}>
                   {label}
                 </a>
               </li>
@@ -46,7 +50,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
         </nav>
       )
     }
-    {action && <Button class="action" size="sm" variant="outline" href={action.href}>{action.label}</Button>}
+    {action && <Button class="action" size="sm" variant="outline" href={action.href} {...opens(action.target)}>{action.label}</Button>}
   </div>
 </header>
 
