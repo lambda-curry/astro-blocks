@@ -16,10 +16,12 @@ interface Props extends HTMLAttributes<"section"> {
   action?: { label: string; href: string };
   /** Three to seven offers or services, each with a sentence or two. */
   items: Item[];
+  /** A short practical line after the list, such as "Parts extra; e-bikes by appointment." Children render there too, for richer markup. */
+  note?: string;
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, action, items, headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, intro, action, items, note, headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
@@ -52,8 +54,9 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
       }
     </ul>
     {
-      Astro.slots.has("default") && (
+      (note || Astro.slots.has("default")) && (
         <div class="note">
+          {note && <p>{note}</p>}
           <slot />
         </div>
       )

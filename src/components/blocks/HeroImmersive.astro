@@ -86,6 +86,10 @@ const styleText = (value: unknown) =>
   .hero-immersive.hero-immersive {
     margin-block: 0;
   }
+  /* The root sets display, which would beat the browser's own [hidden] rule; until-found stays rendered so find-in-page can reveal it. */
+  .hero-immersive[hidden]:not([hidden="until-found"]) {
+    display: none;
+  }
   .hero-immersive {
     overflow-wrap: anywhere;
     --_height: min(88svh, 54rem);
