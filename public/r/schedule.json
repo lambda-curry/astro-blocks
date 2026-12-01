@@ -24,11 +24,16 @@
       "course",
       "itinerary",
       "venue",
-      "times"
+      "times",
+      "classes",
+      "lineup",
+      "sessions",
+      "calendar"
     ],
     "useWhen": "Visitors need to find a time or a place: a festival or conference programme, a course timetable, an itinerary or a venue's programme. Every day stays on the page, so it prints and works with find-in-page.",
     "avoidWhen": "Dates tell a story, such as a history or a project's phases; use timeline. More than four parallel tracks, or a programme that changes daily, belongs in a real listings page.",
-    "placement": "section"
+    "placement": "section",
+    "summary": "programme or itinerary (title?, intro?, days[{label,date?,sessions[{time,title,end?,place?,track?}]}], tracks?, timezone?, variant?)"
   },
   "docs": "Import from src/components/blocks/Schedule.astro. Pass days of sessions with time, title and optional end, place, people, tag and track; kind: \"break\" makes a quiet row. variant=\"tracks\" with two or more tracks sets parallel sessions in columns on wide containers and falls back to the agenda, grouped by start time, when narrow. State the timezone with timezone. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
   "categories": [

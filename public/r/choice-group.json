@@ -27,7 +27,8 @@
     ],
     "useWhen": "Visitors pick from two to about seven short options that are worth seeing at once: how to reply, a time of day, a topic, a size.",
     "avoidWhen": "There are many options or long ones; use a select (field) or a list. Don't use it for a single yes/no agreement, which reads better as one plain checkbox with its sentence.",
-    "placement": "inline"
+    "placement": "inline",
+    "summary": "radio or checkbox chip group (legend, name, options, type?, hint?, error?, required?)"
   },
   "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted.",
   "categories": [

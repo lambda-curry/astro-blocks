@@ -5,7 +5,7 @@
   "author": "Lambda Curry <https://github.com/lambda-curry>",
   "description": "The outcome of a submission: a calm receipt that replaces the form once it is sent, with what happens next; or an error summary above a form that keeps its answers, linking to each field to fix.",
   "registryDependencies": [
-    "lambda-curry/astro-blocks/button#v0.1.14"
+    "lambda-curry/astro-blocks/button#v0.1.15"
   ],
   "files": [
     {
@@ -30,7 +30,8 @@
     ],
     "useWhen": "A form posts to the site's backend and the page that comes back says what happened: sent, or what to fix.",
     "avoidWhen": "The outcome is a toast or inline message in a script-driven app, or a hosted form service shows its own confirmation. Don't show the receipt above a re-armed empty form.",
-    "placement": "inline"
+    "placement": "inline",
+    "summary": "form error alert or sent receipt (state, title, text?, next?, nextLabel?, action?, errors?)"
   },
   "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
   "categories": [

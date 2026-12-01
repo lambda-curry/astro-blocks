@@ -23,11 +23,16 @@
       "textarea",
       "contact",
       "booking",
-      "accessible"
+      "accessible",
+      "newsletter",
+      "signup",
+      "rsvp",
+      "quote request"
     ],
     "useWhen": "A site collects a few answers through its own form: a contact, booking or enquiry request, a sign-up or a quote.",
     "avoidWhen": "The form is long and multi-step, needs inputs this doesn't cover (file upload, a range, a rich editor), or a hosted form service already renders its own fields. Use choice-group for a short set of options instead of a select.",
-    "placement": "inline"
+    "placement": "inline",
+    "summary": "labelled input, textarea or select (label, name, type?, hint?, error?, required?, options?)"
   },
   "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes.",
   "categories": [

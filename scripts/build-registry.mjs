@@ -127,13 +127,99 @@ function describeComponent(source) {
       if ([...named].some((user) => new RegExp(`\\b${name}\\b`).test(local.get(user).getText()))) named.add(name), (grew = true);
     }
   }
-  const types = Object.fromEntries(
-    interfaces
-      .filter(([name]) => named.has(name))
-      .map(([name, node]) => [name, `{ ${node.members.map((member) => member.getText().replace(/\/\*\*[\s\S]*?\*\/\s*/g, "").replace(/;$/, "")).join("; ")} }`]),
-  );
+  // An interface's members, including those it inherits from local interfaces (Action extends Link).
+  const membersOf = (node) => [
+    ...(node.heritageClauses ?? []).flatMap((clause) =>
+      clause.types.flatMap((type) => {
+        const parent = local.get(type.expression.getText());
+        return parent && ts.isInterfaceDeclaration(parent) ? membersOf(parent) : [];
+      }),
+    ),
+    ...node.members.map((member) => member.getText().replace(/\/\*\*[\s\S]*?\*\/\s*/g, "").replace(/;$/, "")),
+  ];
+  const types = Object.fromEntries(interfaces.filter(([name]) => named.has(name)).map(([name, node]) => [name, `{ ${membersOf(node).join("; ")} }`]));
   const slots = [...new Set([...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"))];
   return { props, ...(passthrough.length && { passthrough }), ...(Object.keys(types).length && { types }), slots, clientScript: /<script\b/.test(source) };
+}
+// The text inside a summary's last balanced parenthesised group, or undefined.
+function trailingGroup(text) {
+  const trimmed = text.trimEnd();
+  if (!trimmed.endsWith(")")) return undefined;
+  let depth = 0;
+  for (let index = trimmed.length - 1; index >= 0; index--) {
+    if (trimmed[index] === ")") depth++;
+    if (trimmed[index] === "(" && --depth === 0) return trimmed.slice(index + 1, -1);
+  }
+  return undefined;
+}
+// Split on a separator outside brackets and braces.
+function splitTop(text, separator) {
+  const parts = [];
+  let depth = 0;
+  let current = "";
+  for (const char of text) {
+    if ("[{(<".includes(char)) depth++;
+    if ("]})>".includes(char)) depth--;
+    if (char === separator && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+    } else current += char;
+  }
+  parts.push(current.trim());
+  return parts.filter(Boolean);
+}
+// The fields of an object type written as "{ a: string; b?: Thing[] }", keyed by name.
+function fieldsOf(typeText) {
+  const body = typeText.trim().replace(/^\{|\}$/g, "");
+  return new Map(
+    splitTop(body, ";").flatMap((member) => {
+      const match = member.match(/^(\w+)\??\s*:\s*([^]*)$/);
+      return match ? [[match[1], match[2].trim()]] : [];
+    }),
+  );
+}
+// Each object shape a type can be: Item[] → Item's fields, (A | B)[] → A's and B's, an inline object literal.
+function shapesOf(typeText, types) {
+  const bare = typeText.trim().replace(/\[\]$/, "").replace(/^\((.*)\)$/, "$1");
+  return splitTop(bare, "|").flatMap((alternative) => {
+    const plain = alternative.trim().replace(/\[\]$/, "");
+    // A tuple such as [Figure, Figure] has the shapes of its members.
+    if (plain.startsWith("[") && plain.endsWith("]")) return splitTop(plain.slice(1, -1), ",").flatMap((member) => shapesOf(member, types));
+    if (types[plain]) return [fieldsOf(types[plain])];
+    if (plain.startsWith("{")) return [fieldsOf(plain)];
+    return [];
+  });
+}
+// Check "name?{a,b}" or "name[{a,b?,c[{d}]}|{e}]" entries against props, slots and types.
+function summaryProblems(hint, component) {
+  const problems = [];
+  const types = component.types ?? {};
+  const checkFields = (written, shapes, path) => {
+    if (!shapes.length) return;
+    for (const alternative of splitTop(written, "|")) {
+      const inner = alternative.replace(/^\[|\]$/g, "").replace(/^\{|\}$/g, "");
+      for (const field of splitTop(inner, ",")) {
+        const match = field.match(/^(\w+)\??\s*([^]*)$/);
+        if (!match) continue;
+        const [, key, nested] = match;
+        const owner = shapes.find((shape) => shape.has(key));
+        if (!owner) problems.push(`names "${path}.${key}", which no ${path} shape has`);
+        else if (nested) checkFields(nested, shapesOf(owner.get(key), types), `${path}.${key}`);
+      }
+    }
+  };
+  for (const segment of splitTop(hint, ",")) {
+    const slot = segment.match(/^(\w+) slot$/)?.[1];
+    if (slot) {
+      if (!component.slots.includes(slot === "body" ? "default" : slot)) problems.push(`names a ${slot} slot the component doesn't have`);
+      continue;
+    }
+    const match = segment.match(/^([A-Za-z]\w*)\??\s*([^]*)$/);
+    const prop = match && component.props.find(({ name: propName }) => propName === match[1]);
+    if (!prop) problems.push(`names "${segment}", which is not a prop`);
+    else if (match[2]) checkFields(match[2], shapesOf(prop.type, types), prop.name);
+  }
+  return problems;
 }
 const seenType = (name, props) => props.some(({ type }) => new RegExp(`\\b${name}\\b`).test(type));
 
@@ -209,6 +295,19 @@ for (const item of registry.items) {
     if (!approvedNpmDependencies.has(dep)) fail(`${name}: npm dependency ${dep} must be an exact-pinned approved package`);
   }
   const main = files.find(({ component }) => component);
+  // The one line Site Boulder shows agents before they search: a job, then the props that matter in
+  // parentheses, with the fields of object props in braces. Every name in them must exist in the
+  // component's props, slots or types, so the line can't drift from the source.
+  if (name !== "tokens") {
+    const summary = meta.summary;
+    if (typeof summary !== "string" || !summary.trim()) fail(`${name}: meta needs a summary, a job and its key props such as "portfolio or posts index (title?, items[{title,href?}])"`);
+    else if (summary.length > 160) fail(`${name}: meta.summary is ${summary.length} characters; keep it to 160`);
+    else if (main) {
+      const hint = trailingGroup(summary);
+      if (hint === undefined) fail(`${name}: meta.summary must end with its key props in parentheses`);
+      else for (const problem of summaryProblems(hint, main.component)) fail(`${name}: meta.summary ${problem}`);
+    }
+  }
   catalog.push({
     name,
     title,
@@ -218,6 +317,7 @@ for (const item of registry.items) {
     tags: meta.tags,
     useWhen: meta.useWhen,
     avoidWhen: meta.avoidWhen,
+    ...(meta.summary && { summary: meta.summary }),
     ...(placement && { placement }),
     dependencies: dependencyNames(item).filter(Boolean),
     ...(npmDependencies.length && { npmDependencies }),
