@@ -20,12 +20,11 @@ interface Pair {
   /** One line about both, under the pair. */
   caption?: string;
 }
-type Entry = Figure | Pair;
 interface Props extends HTMLAttributes<"section"> {
   title?: string;
   intro?: string;
   /** Figures in reading order. A pair counts as two figures. */
-  items: Entry[];
+  items: (Figure | Pair)[];
   /** sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways. */
   layout?: "sequence" | "grid" | "rail";
   /** In a sequence, center every figure or alternate narrower ones between the start and end. */
@@ -39,7 +38,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const { title, intro, items, layout = "sequence", rhythm = "center", counter = false, ratio, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
-const isPair = (entry: Entry): entry is Pair => "pair" in entry;
+const isPair = (entry: Figure | Pair): entry is Pair => "pair" in entry;
 const total = items.reduce((sum, entry) => sum + (isPair(entry) ? 2 : 1), 0);
 const pad = (value: number) => String(value).padStart(String(total).length < 2 ? 2 : String(total).length, "0");
 // Orientation from the natural size: a wide image spans the column, a tall one sits narrower so the set keeps a rhythm.
@@ -60,7 +59,12 @@ const styleText = (value: unknown) =>
         .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
         .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
         .join("; ");
-const label = title ?? "Gallery";
+// A rail is a focusable scroll region, named by the heading when there is one.
+const headingId = title ? `gallery-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}` : undefined;
+const region =
+  layout === "rail" && items.length
+    ? { role: "region", tabindex: 0, ...(headingId ? { "aria-labelledby": headingId } : { "aria-label": "Gallery" }) }
+    : {};
 ---
 
 <section
@@ -71,17 +75,17 @@ const label = title ?? "Gallery";
   {
     (title || intro) && (
       <div class="head">
-        {title && <Heading class="title">{title}</Heading>}
+        {title && <Heading class="title" id={headingId}>{title}</Heading>}
         {intro && <p class="intro">{intro}</p>}
       </div>
     )
   }
-  <div class="figures" {...(layout === "rail" && { role: "region", "aria-label": label, tabindex: 0 })}>
+  <div class="figures" {...region}>
     {
       entries.map((entry) => {
         const figures = entry.figures.map((figure) => (
           <figure class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`]} style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}>
-            <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading={figure.index === 1 ? "eager" : "lazy"} decoding="async" />
+            <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading="lazy" decoding="async" />
             {(counter || figure.caption || figure.credit) && (
               <figcaption>
                 {counter && (
@@ -153,6 +157,12 @@ const label = title ?? "Gallery";
     block-size: auto;
     border-radius: var(--radius-sm, 0.375rem);
     background: var(--color-surface, #f3f4f1);
+    /* A hairline drawn over the picture keeps a pale image's edge visible on a pale page. */
+    outline: 1px solid color-mix(in oklab, currentColor 10%, transparent);
+    outline-offset: -1px;
+    /* What a broken image shows: its alt text, quiet and in the caption's size. */
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }
   figcaption {
     display: flex;
@@ -182,8 +192,10 @@ const label = title ?? "Gallery";
     display: grid;
     gap: var(--space-4, 1rem);
   }
+  /* About both images, so it reads at the same strength as their captions, with room above. */
   .pair-caption {
-    margin-block-start: var(--space-4, 1rem);
+    margin-block-start: var(--space-5, 1.5rem);
+    color: var(--color-text, #1b1f22);
   }
 
   /* Sequence: one column. Wide images span it; square and tall ones sit narrower. */
@@ -199,24 +211,28 @@ const label = title ?? "Gallery";
   @container (min-inline-size: 34rem) {
     .pair-figures {
       grid-template-columns: 1fr 1fr;
-      align-items: end;
+      /* Tops align, so before and after sit level even when one caption wraps. */
+      align-items: start;
     }
   }
+  /* Wide images span the column, square and tall ones sit narrower, and none is taller than 80% of the
+     viewport, so a figure and its caption are seen together. */
+  .layout-sequence .figures > .figure {
+    --_share: 100%;
+    inline-size: min(var(--_share), calc(80svh * var(--_aspect, 16 / 9)));
+    align-self: center;
+  }
   @container (min-inline-size: 40rem) {
-    .layout-sequence .shape-square {
-      inline-size: 74%;
+    .layout-sequence .figures > .shape-square {
+      --_share: 74%;
     }
-    .layout-sequence .shape-tall {
-      inline-size: 54%;
+    .layout-sequence .figures > .shape-tall {
+      --_share: 54%;
     }
-    .layout-sequence .pair .figure {
-      inline-size: 100%;
+    .layout-sequence.rhythm-alternate .figures > .side-start {
+      align-self: start;
     }
-    .rhythm-center .shape-square,
-    .rhythm-center .shape-tall {
-      align-self: center;
-    }
-    .rhythm-alternate .side-end {
+    .layout-sequence.rhythm-alternate .figures > .side-end {
       align-self: end;
     }
   }
@@ -228,8 +244,11 @@ const label = title ?? "Gallery";
     gap: clamp(1.5rem, 4cqi, 2.5rem) var(--space-5, 1.5rem);
     align-items: start;
   }
-  .layout-grid .pair {
-    grid-column: 1 / -1;
+  /* A pair takes two cells side by side once the grid has two columns. */
+  @container (min-inline-size: 32rem) {
+    .layout-grid .pair {
+      grid-column: span 2;
+    }
   }
   .cropped img {
     aspect-ratio: var(--_ratio);
