@@ -49,6 +49,8 @@ interface Props extends HTMLAttributes<"section"> {
   emptyText?: string;
   headingLevel?: 2 | 3;
   idPrefix?: string;
+  /** Adds a pressed-state toggle to every card for a shortlist; pair with `<CompareTray cards={false} for={this section's id}>`. */
+  toggleLabel?: string;
 }
 
 const {
@@ -64,6 +66,7 @@ const {
   emptyText = "Try clearing a filter or broadening your search term.",
   headingLevel = 2,
   idPrefix,
+  toggleLabel,
   class: className,
   ...attrs
 } = Astro.props;
@@ -213,7 +216,7 @@ const initialVisible = new Set(
               ))}
             </dl>
           )}
-          {(hasDialog || item.href) && (
+          {(hasDialog || item.href || toggleLabel) && (
             <div class="fc-card-footer">
               {hasDialog && (
                 <ui-dialog>
@@ -261,6 +264,11 @@ const initialVisible = new Set(
               )}
               {!hasDialog && item.href && (
                 <a class="fc-btn fc-btn-outline" href={item.href}>{item.actionLabel ?? "View"}</a>
+              )}
+              {toggleLabel && (
+                <button type="button" class="fc-btn fc-btn-outline fc-toggle" data-ct-toggle data-id={item.id} aria-pressed="false" hidden>
+                  {toggleLabel}
+                </button>
               )}
             </div>
           )}
@@ -520,6 +528,7 @@ const initialVisible = new Set(
   ui-dialog-backdrop[hidden],
   ui-dialog-content[hidden],
   .fc-empty[hidden],
+  .fc-toggle[hidden],
   .fc-card[hidden] {
     display: none;
   }
@@ -551,6 +560,7 @@ const initialVisible = new Set(
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
     border: 1px solid var(--color-accent, #1f4f5f);
+    box-shadow: var(--action-shadow, none);
   }
   .fc-btn-outline {
     background: var(--color-bg, #ffffff);
@@ -634,8 +644,25 @@ const initialVisible = new Set(
     font-weight: 600;
   }
   .fc-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: auto;
     padding-top: 0.25rem;
+  }
+  .fc-toggle[aria-pressed="true"] {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    border-color: var(--color-accent, #1f4f5f);
+  }
+  .fc-toggle[aria-pressed="true"]::before {
+    content: "✓";
+    content: "✓" / "";
+    margin-inline-end: 0.35em;
+  }
+  .fc-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
   ui-dialog-backdrop {
     position: fixed;
