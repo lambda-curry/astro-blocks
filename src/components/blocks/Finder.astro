@@ -1,0 +1,349 @@
+---
+// Astro Blocks — finder — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+import ChoiceGroup from "../ui/ChoiceGroup.astro";
+
+interface Question {
+  /** The field name answers are kept under, in the form and the page address. */
+  name: string;
+  /** The question in the visitor's words, such as "How big is the space?" */
+  legend: string;
+  hint?: string;
+  /** Two to four answers, each a situation the visitor recognises rather than a product term. */
+  options: { label: string; value: string }[];
+}
+interface Option {
+  title: string;
+  /** One or two sentences on what it is and who it suits. */
+  text?: string;
+  /** A short fact beside the title, such as a price or a duration. */
+  label?: string;
+  href?: string;
+  /** The answers it suits, by question name, such as { space: ["small", "medium"] }. A question it doesn't list counts as any answer. */
+  fits: Record<string, string[]>;
+}
+interface Props extends HTMLAttributes<"section"> {
+  title?: string;
+  intro?: string;
+  questions: Question[];
+  /** Every option, all listed until the visitor answers. Two to eight. */
+  options: Option[];
+  /** Above the options once answered. */
+  matchLabel?: string;
+  /** On the best fit. */
+  bestLabel?: string;
+  /** On the runner-up. */
+  alternativeLabel?: string;
+  /** Before the answers an option suits, such as "Suits: Small garden · Weekends". */
+  fitsLabel?: string;
+  /** Before the answers it doesn't suit. */
+  missesLabel?: string;
+  /** Moves focus to the result. Without script it reloads the page with the answers in its address. */
+  submitLabel?: string;
+  /** Clears the answers. */
+  resetLabel?: string;
+  /** The heading over every option before anything is answered. */
+  allLabel?: string;
+  headingLevel?: 2 | 3;
+}
+
+const {
+  title,
+  intro,
+  questions,
+  options,
+  matchLabel = "Your best fit",
+  bestLabel = "Best fit",
+  alternativeLabel = "Also worth a look",
+  fitsLabel = "Suits",
+  missesLabel = "Less suited to",
+  submitLabel = "Show my match",
+  resetLabel = "Start again",
+  allLabel = "All options",
+  headingLevel = 2,
+  style,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const SubHeading = `h${headingLevel + 1}` as "h3" | "h4";
+const OptionHeading = `h${headingLevel + 2}` as "h4" | "h5";
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+const answerLabels = Object.fromEntries(questions.map((question) => [question.name, Object.fromEntries(question.options.map((option) => [option.value, option.label]))]));
+const base = (title ?? "finder").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "finder";
+---
+
+<section
+  {...attrs}
+  class:list={["finder", className]}
+  style={styleText(style) || undefined}
+  data-finder
+  data-labels={JSON.stringify({ matchLabel, bestLabel, alternativeLabel, fitsLabel, missesLabel, allLabel })}
+  data-answers={JSON.stringify(answerLabels)}
+>
+  {
+    (title || intro) && (
+      <div class="head">
+        {title && <Heading class="title">{title}</Heading>}
+        {intro && <p class="intro">{intro}</p>}
+      </div>
+    )
+  }
+  <div class="layout">
+    <form class="questions" method="get" action={`#${base}-result`}>
+      {questions.map((question) => <ChoiceGroup legend={question.legend} hint={question.hint} name={question.name} id={`${base}-${question.name}`} options={question.options} />)}
+      <div class="actions">
+        <Button type="submit">{submitLabel}</Button>
+        <Button type="reset" variant="outline">
+          {resetLabel}
+        </Button>
+      </div>
+    </form>
+    <div class="result" id={`${base}-result`} tabindex="-1">
+      <SubHeading class="result-title" aria-live="polite" data-result-title>
+        {allLabel}
+      </SubHeading>
+      <ol class="options" role="list">
+        {
+          options.map((option) => (
+            <li class="option" data-fits={JSON.stringify(option.fits)}>
+              <p class="badge" data-badge hidden />
+              <div class="option-head">
+                <OptionHeading class="option-title">{option.href ? <a href={option.href}>{option.title}</a> : option.title}</OptionHeading>
+                {option.label && <p class="option-label">{option.label}</p>}
+              </div>
+              {option.text && <p class="option-text">{option.text}</p>}
+              <p class="reason" data-reason hidden />
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Rank every option against the answers: one point per question it suits, unanswered questions ignored.
+  // Answers live in the form and the page address, so a reload or a shared link shows the same result.
+  for (const root of document.querySelectorAll<HTMLElement>("[data-finder]")) {
+    const form = root.querySelector("form")!;
+    const list = root.querySelector("ol")!;
+    const title = root.querySelector<HTMLElement>("[data-result-title]")!;
+    const result = title.parentElement!;
+    const labels = JSON.parse(root.dataset.labels!) as Record<string, string>;
+    const answerLabels = JSON.parse(root.dataset.answers!) as Record<string, Record<string, string>>;
+    const items = [...list.querySelectorAll<HTMLLIElement>("li")].map((item, order) => ({
+      item,
+      order,
+      fits: JSON.parse(item.dataset.fits!) as Record<string, string[]>,
+    }));
+    const answers = () => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value)]));
+
+    const render = () => {
+      const given = answers();
+      const names = Object.keys(given);
+      const ranked = items
+        .map((entry) => {
+          const fit = names.filter((name) => !entry.fits[name] || entry.fits[name].includes(given[name]));
+          const miss = names.filter((name) => !fit.includes(name));
+          return { ...entry, fit, miss };
+        })
+        .sort((a, b) => b.fit.length - a.fit.length || a.order - b.order);
+      ranked.forEach(({ item, fit, miss }, rank) => {
+        const badge = item.querySelector<HTMLElement>("[data-badge]")!;
+        const reason = item.querySelector<HTMLElement>("[data-reason]")!;
+        const answered = names.length > 0;
+        const best = answered && rank === 0;
+        const runnerUp = answered && rank === 1 && fit.length > 0;
+        item.classList.toggle("best", best);
+        item.classList.toggle("alternative", runnerUp);
+        badge.hidden = !(best || runnerUp);
+        badge.textContent = best ? labels.bestLabel : runnerUp ? labels.alternativeLabel : "";
+        const say = (list: string[]) => list.map((name) => answerLabels[name]?.[given[name]] ?? given[name]).join(" · ");
+        reason.hidden = !answered;
+        reason.textContent = [fit.length ? `${labels.fitsLabel}: ${say(fit)}` : "", miss.length ? `${labels.missesLabel}: ${say(miss)}` : ""].filter(Boolean).join(". ");
+        list.appendChild(item);
+      });
+      title.textContent = names.length ? `${labels.matchLabel}: ${ranked[0].item.querySelector(".option-title")!.textContent!.trim()}` : labels.allLabel;
+      const params = new URLSearchParams(location.search);
+      for (const name of Object.keys(answerLabels)) given[name] ? params.set(name, given[name]) : params.delete(name);
+      const query = params.toString();
+      history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
+    };
+
+    // Restore answers from the address before the first render.
+    const params = new URLSearchParams(location.search);
+    for (const name of Object.keys(answerLabels)) {
+      const value = params.get(name);
+      const input = value && form.querySelector<HTMLInputElement>(`input[name="${CSS.escape(name)}"][value="${CSS.escape(value)}"]`);
+      if (input) input.checked = true;
+    }
+    form.addEventListener("change", render);
+    form.addEventListener("reset", () => setTimeout(render));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      render();
+      result.focus();
+    });
+    render();
+  }
+</script>
+
+<style>
+  .finder {
+    --_muted: var(--color-muted, #555c62);
+    --_rule: color-mix(in oklab, currentColor 16%, transparent);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    /* Half the section gap on each side, so adjacent sections add up to one gap. */
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    color: var(--color-text, #1b1f22);
+  }
+  .head {
+    max-inline-size: 40rem;
+    margin-block-end: clamp(2rem, 5cqi, 3rem);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .intro {
+    margin: 0.75rem 0 0;
+    color: var(--_muted);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .layout {
+    display: grid;
+    gap: clamp(2rem, 5cqi, 3.5rem);
+  }
+  .questions {
+    display: grid;
+    gap: var(--space-6, 2rem);
+    align-content: start;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3, 0.75rem);
+  }
+  .result {
+    min-inline-size: 0;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .result:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 0.5rem;
+  }
+  .result-title {
+    margin: 0 0 var(--space-4, 1rem);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .options {
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .option {
+    display: grid;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    padding: var(--space-4, 1rem) var(--space-5, 1.5rem);
+    border: 1px solid var(--_rule);
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-bg, #ffffff);
+  }
+  .option.best {
+    border-color: var(--color-accent, #1f4f5f);
+    box-shadow: inset 0 0 0 1px var(--color-accent, #1f4f5f);
+  }
+  .badge {
+    justify-self: start;
+    margin: 0 0 0.25rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  .best .badge {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .badge[hidden],
+  .reason[hidden] {
+    display: none;
+  }
+  .option-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+  .option-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.2;
+  }
+  .option-title a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .option-label {
+    margin: 0;
+    color: var(--_muted);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .option-text {
+    margin: 0;
+    max-inline-size: 60ch;
+    color: var(--_muted);
+    text-wrap: pretty;
+  }
+  .reason {
+    margin: 0.25rem 0 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  @container (min-inline-size: 48rem) {
+    .layout {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+    }
+    .result {
+      position: sticky;
+      top: var(--sticky-top, 6rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .option {
+      transition: border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+    }
+  }
+</style>

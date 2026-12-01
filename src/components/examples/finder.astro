@@ -1,0 +1,65 @@
+---
+import Finder from "../blocks/Finder.astro";
+---
+
+<Finder
+  title="Find your first class"
+  intro="Three questions, and we'll suggest where to start. Every class is still listed below."
+  questions={[
+    {
+      name: "experience",
+      legend: "Have you worked with clay before?",
+      options: [
+        { label: "Never", value: "new" },
+        { label: "A little", value: "some" },
+        { label: "I throw regularly", value: "regular" },
+      ],
+    },
+    {
+      name: "when",
+      legend: "When can you come?",
+      options: [
+        { label: "Weekday evenings", value: "evenings" },
+        { label: "Weekends", value: "weekends" },
+      ],
+    },
+    {
+      name: "goal",
+      legend: "What would you like to leave with?",
+      options: [
+        { label: "A finished piece", value: "piece" },
+        { label: "The skill to keep going", value: "skill" },
+      ],
+    },
+  ]}
+  options={[
+    {
+      title: "Taster evening",
+      label: "£45 · 2 hours",
+      text: "Make a small bowl on the wheel with a tutor beside you. We glaze and fire it for you.",
+      href: "/classes/taster",
+      fits: { experience: ["new", "some"], when: ["evenings"], goal: ["piece"] },
+    },
+    {
+      title: "Six-week wheel course",
+      label: "£260 · Tuesdays",
+      text: "Centre, throw and trim a set of mugs, then glaze them in the final week.",
+      href: "/classes/wheel-course",
+      fits: { experience: ["new", "some"], when: ["evenings"], goal: ["skill"] },
+    },
+    {
+      title: "Weekend hand-building",
+      label: "£120 · Sat and Sun",
+      text: "Pinch, coil and slab a planter over two mornings. No wheel needed.",
+      href: "/classes/hand-building",
+      fits: { experience: ["new", "some"], when: ["weekends"], goal: ["piece"] },
+    },
+    {
+      title: "Open studio membership",
+      label: "£95 a month",
+      text: "Wheel time, clay and firings for people who already throw.",
+      href: "/membership",
+      fits: { experience: ["regular"], goal: ["skill"] },
+    },
+  ]}
+/>

@@ -1,0 +1,234 @@
+---
+// SBO-18 exploration: three fictional brands composing the candidate blocks. Not a registry item and not synced.
+import HeaderMinimal from "../../components/blocks/HeaderMinimal.astro";
+import FooterMinimal from "../../components/blocks/FooterMinimal.astro";
+import Collection from "../../components/blocks/Collection.astro";
+import Gallery from "../../components/blocks/Gallery.astro";
+import Finder from "../../components/blocks/Finder.astro";
+import editorial from "../../styles/pairings/editorial.css?url";
+import product from "../../styles/pairings/product.css?url";
+import warm from "../../styles/pairings/warm.css?url";
+
+export function getStaticPaths() {
+  return ["hollis", "marsh", "eastgate"].map((brand) => ({ params: { brand } }));
+}
+const { brand } = Astro.params;
+const art = (name: string) => `/explore/${name}.svg`;
+
+const brands = {
+  hollis: {
+    name: "Hollis & Reed",
+    pairing: warm,
+    tokens:
+      "--color-bg:#f6f1e9;--color-surface:#ece3d4;--color-text:#2a2420;--color-muted:#62574d;--color-accent:#a8482a;--color-on-accent:#fff;--color-border:#b9ab98;--radius-sm:.5rem;--radius-lg:1rem;",
+    links: [
+      { label: "Work", href: "#work" },
+      { label: "Services", href: "#services" },
+      { label: "About", href: "#about" },
+    ],
+    action: { label: "Get a quote", href: "#quote" },
+    note: "Licensed renovation contractor · 14 Mill Lane, Ashford · (555) 014-2207",
+  },
+  marsh: {
+    name: "Odile Marsh Ceramics",
+    pairing: editorial,
+    tokens:
+      "--color-bg:#f3f1ea;--color-surface:#e8e5dc;--color-text:#1b1a17;--color-muted:#5a5850;--color-accent:#2f4b5c;--color-on-accent:#fff;--color-border:#8f8b80;--radius-sm:0px;--radius-lg:0px;",
+    links: [
+      { label: "Classes", href: "#classes" },
+      { label: "Work", href: "#work" },
+      { label: "Studio", href: "#studio" },
+    ],
+    action: { label: "Book a class", href: "#classes" },
+    note: "Studio 4, Lantern Street Yard · Open studio Thursdays 6–9pm",
+  },
+  eastgate: {
+    name: "Eastgate Library & Hall",
+    pairing: product,
+    tokens:
+      "--color-bg:#ffffff;--color-surface:#eef1f7;--color-text:#111827;--color-muted:#4b5563;--color-accent:#2d4a8a;--color-on-accent:#fff;--color-border:#6b7280;--radius-sm:.25rem;--radius-lg:.5rem;--action-border-color:#111827;--action-shadow:2px 2px 0 #111827;",
+    links: [
+      { label: "Visit", href: "#visit" },
+      { label: "Events", href: "#events" },
+      { label: "Rooms", href: "#rooms" },
+      { label: "Library card", href: "#card" },
+    ],
+    action: { label: "Book a room", href: "#rooms" },
+    note: "2 Eastgate Road · Open Mon–Sat 9am–8pm, Sun 11am–4pm",
+  },
+} as const;
+const site = brands[brand as keyof typeof brands];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.name} · SBO-18 exploration</title>
+    <link rel="stylesheet" href={site.pairing} />
+    <style set:html={`:root{${site.tokens}} body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);line-height:var(--leading-body,1.6)} .wrap{inline-size:min(var(--width-content,72rem),100% - 2*var(--space-gutter,clamp(1.25rem,4vw,4rem)));margin-inline:auto}`} />
+  </head>
+  <body>
+    <HeaderMinimal brand={site.name} links={[...site.links]} action={site.action} />
+    <main>
+      {
+        brand === "hollis" && (
+          <>
+            <div class="wrap">
+              <Collection
+                title="What do you need help with?"
+                layout="links"
+                items={[
+                  { title: "Get a remodel quote", text: "Kitchens, bathrooms and whole floors. We visit within a week.", href: "#quote" },
+                  { title: "Book an emergency repair", text: "Leaks, failed fixtures and storm damage, within 24 hours.", href: "#repair" },
+                  { title: "See finished projects", text: "Before and after, with what each one cost.", href: "#work" },
+                  { title: "Check our licence and insurance", text: "Licence CCB 214077 and $2M liability cover.", href: "#about" },
+                ]}
+              />
+              <Gallery
+                id="work"
+                title="Recent work"
+                intro="The same rooms before we started and on handover day. Photographed by us, unretouched."
+                rhythm="alternate"
+                items={[
+                  {
+                    pair: [
+                      { src: art("kitchen-before"), alt: "A dated kitchen with dark oak cabinets and beige tiles", width: 1200, height: 900, caption: "Before" },
+                      { src: art("kitchen-after"), alt: "The same kitchen with green cabinets, open shelves and a wide window", width: 1200, height: 900, caption: "After" },
+                    ],
+                    caption: "Galley kitchen, Birch Street. Six weeks, $38,000 including appliances.",
+                  },
+                  {
+                    pair: [
+                      { src: art("bath-before"), alt: "A pink-tiled bathroom with a tub and a small mirror", width: 900, height: 1200, caption: "Before" },
+                      { src: art("bath-after"), alt: "The bathroom retiled in pale green with an arched mirror and a dark floor", width: 900, height: 1200, caption: "After" },
+                    ],
+                    caption: "Upstairs bathroom, Fenwick Road. Three weeks.",
+                  },
+                  { src: art("porch"), alt: "A cream house with a new timber porch and steps", width: 1600, height: 900, caption: "Porch and steps rebuilt in cedar, Alder Court.", credit: "Photo: Hollis & Reed" },
+                  { src: art("tile-detail"), alt: "Close-up of diamond tiles in green, rust and cream", width: 900, height: 1200, caption: "Encaustic tile we set in the Birch Street entry." },
+                ]}
+              />
+              <Finder
+                id="services"
+                title="Not sure what to ask for?"
+                intro="Tell us about the room and we'll point you to the right kind of visit."
+                questions={[
+                  { name: "room", legend: "Which room?", options: [{ label: "Kitchen", value: "kitchen" }, { label: "Bathroom", value: "bath" }, { label: "Something else", value: "other" }] },
+                  { name: "scope", legend: "How much needs to change?", options: [{ label: "Something's broken", value: "fix" }, { label: "A refresh", value: "refresh" }, { label: "Start over", value: "remodel" }] },
+                ]}
+                options={[
+                  { title: "Repair visit", label: "From $180", text: "A carpenter or plumber for a fixed half day.", href: "#repair", fits: { scope: ["fix"] } },
+                  { title: "Kitchen refresh", label: "From $9,000", text: "New doors, worktops and lighting on the cabinets you have.", href: "#quote", fits: { room: ["kitchen"], scope: ["refresh"] } },
+                  { title: "Full kitchen remodel", label: "From $30,000", text: "Layout, plumbing and electrics, designed with you.", href: "#quote", fits: { room: ["kitchen"], scope: ["remodel"] } },
+                  { title: "Bathroom remodel", label: "From $16,000", text: "Retiling, fixtures and ventilation, usually in three weeks.", href: "#quote", fits: { room: ["bath"], scope: ["refresh", "remodel"] } },
+                ]}
+              />
+            </div>
+          </>
+        )
+      }
+      {
+        brand === "marsh" && (
+          <div class="wrap">
+            <Collection
+              title="Visiting the studio"
+              layout="links"
+              items={[
+                { title: "Book a class", text: "Tasters, six-week courses and weekend hand-building.", href: "#classes" },
+                { title: "Commission a set", text: "Tableware for homes and restaurants, from twelve pieces.", href: "#commissions" },
+                { title: "Shop the seconds shelf", text: "Pieces with small flaws, every first Saturday.", href: "#shop" },
+                { title: "Come to open studio", text: "Thursday evenings for members and anyone curious.", href: "#studio" },
+              ]}
+            />
+            <Gallery
+              id="work"
+              title="Autumn firing"
+              intro="Six pieces from the October kiln, from the first throw to the last glaze test."
+              counter
+              items={[
+                { src: art("kiln"), alt: "The kiln open and glowing orange, three pots on the top shelf", width: 1600, height: 1000, caption: "Third firing, cone 6, opened at dawn.", credit: "Photo: Odile Marsh" },
+                { src: art("vase-tall"), alt: "A tall blue-grey vase with a narrow neck", width: 900, height: 1300, caption: "Harbour vase, 42 cm." },
+                {
+                  pair: [
+                    { src: art("raw"), alt: "An unglazed jar in pale bisque clay", width: 900, height: 1100, caption: "Bisque, unglazed." },
+                    { src: art("glazed"), alt: "The same jar glazed sea green with an amber band", width: 900, height: 1100, caption: "Celadon with an iron band." },
+                  ],
+                  caption: "The same jar either side of the glaze firing.",
+                },
+                { src: art("bowls"), alt: "Two bowls on a grey table, one cream and one brown", width: 1200, height: 1200, caption: "Breakfast bowls in oat and iron." },
+                { src: art("studio"), alt: "Shelves of drying pots beside a window and a wheel", width: 1600, height: 900, caption: "The studio on Lantern Street.", credit: "Photo: Odile Marsh" },
+              ]}
+            />
+            <Finder
+              id="classes"
+              title="Find your first class"
+              intro="Three questions, and we'll suggest where to start. Every class is still listed."
+              questions={[
+                { name: "experience", legend: "Have you worked with clay before?", options: [{ label: "Never", value: "new" }, { label: "A little", value: "some" }, { label: "I throw regularly", value: "regular" }] },
+                { name: "when", legend: "When can you come?", options: [{ label: "Weekday evenings", value: "evenings" }, { label: "Weekends", value: "weekends" }] },
+                { name: "goal", legend: "What would you like to leave with?", options: [{ label: "A finished piece", value: "piece" }, { label: "The skill to keep going", value: "skill" }] },
+              ]}
+              options={[
+                { title: "Taster evening", label: "£45 · 2 hours", text: "Make a small bowl on the wheel with a tutor beside you.", href: "#taster", fits: { experience: ["new", "some"], when: ["evenings"], goal: ["piece"] } },
+                { title: "Six-week wheel course", label: "£260 · Tuesdays", text: "Centre, throw and trim a set of mugs, glazed in week six.", href: "#course", fits: { experience: ["new", "some"], when: ["evenings"], goal: ["skill"] } },
+                { title: "Weekend hand-building", label: "£120 · Sat and Sun", text: "Pinch, coil and slab a planter over two mornings.", href: "#weekend", fits: { experience: ["new", "some"], when: ["weekends"], goal: ["piece"] } },
+                { title: "Open studio membership", label: "£95 a month", text: "Wheel time, clay and firings for people who already throw.", href: "#membership", fits: { experience: ["regular"], goal: ["skill"] } },
+              ]}
+            />
+          </div>
+        )
+      }
+      {
+        brand === "eastgate" && (
+          <div class="wrap">
+            <Collection
+              title="Most people come to"
+              layout="links"
+              items={[
+                { title: "Renew or reserve a book", text: "Loans, holds and what's due.", href: "#loans" },
+                { title: "Get a library card", text: "Free for anyone who lives, works or studies here.", href: "#card" },
+                { title: "Book a room", text: "Study rooms, the garden room and the main hall.", href: "#rooms" },
+                { title: "Find an event", text: "Talks, clubs and concerts this month.", href: "#events" },
+                { title: "Use a computer or print", text: "Free for an hour, printing 10p a page.", href: "#computers" },
+                { title: "Get help with forms", text: "Benefits, housing and council forms, Tuesdays.", href: "#help" },
+                { title: "Report a problem", text: "Lost property, access or anything broken.", href: "#report" },
+                { title: "Volunteer", text: "Reading buddies, garden days and events.", href: "#volunteer" },
+              ]}
+            />
+            <Gallery
+              id="events"
+              title="This season at the hall"
+              intro="Photos from the autumn programme. Swipe or scroll for more."
+              layout="rail"
+              counter
+              items={[
+                { src: art("concert"), alt: "A choir of five on stage under a warm spotlight, the audience in silhouette", width: 1600, height: 900, caption: "Eastgate Community Choir, October." },
+                { src: art("reading"), alt: "The reading room with full shelves and a lamp on a long table", width: 1600, height: 1000, caption: "The reading room after the refit." },
+                { src: art("workshop"), alt: "A volunteer at a workbench with red and yellow parts", width: 900, height: 1200, caption: "Repair café, every second Saturday." },
+                { src: art("garden"), alt: "Nine raised beds with leafy plants", width: 1200, height: 1200, caption: "The garden room beds in September." },
+                { src: art("hall"), alt: "The main hall set with rows of blue chairs under arched windows", width: 1600, height: 900, caption: "The main hall, seated for 120." },
+              ]}
+            />
+            <Finder
+              id="rooms"
+              title="Which room should you book?"
+              questions={[
+                { name: "size", legend: "How many people?", options: [{ label: "Up to 8", value: "small" }, { label: "9 to 40", value: "medium" }, { label: "More than 40", value: "large" }] },
+                { name: "use", legend: "What's it for?", options: [{ label: "A meeting or study", value: "meet" }, { label: "A workshop or class", value: "make" }, { label: "A performance or party", value: "show" }] },
+              ]}
+              options={[
+                { title: "Study room", label: "Free · 2 hours", text: "A quiet room with a screen, for up to 8.", href: "#study", fits: { size: ["small"], use: ["meet"] } },
+                { title: "Garden room", label: "£18 an hour", text: "Opens onto the beds; sinks and long tables for 30.", href: "#garden", fits: { size: ["small", "medium"], use: ["meet", "make"] } },
+                { title: "Makers' workshop", label: "£24 an hour", text: "Benches, tools and ventilation for 16.", href: "#workshop", fits: { size: ["small", "medium"], use: ["make"] } },
+                { title: "Main hall", label: "£60 an hour", text: "Stage, sound and seating for 120, with a kitchen.", href: "#hall", fits: { size: ["medium", "large"], use: ["show", "meet"] } },
+              ]}
+            />
+          </div>
+        )
+      }
+    </main>
+    <FooterMinimal name={site.name} note={site.note} links={[{ label: "Contact", href: "#contact" }, { label: "Accessibility", href: "#access" }]} credit={{ label: "Built with Site Boulder", href: "https://siteboulder.com" }} />
+  </body>
+</html>

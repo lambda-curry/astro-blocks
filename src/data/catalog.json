@@ -1642,7 +1642,7 @@
     {
       "name": "collection",
       "title": "Collection",
-      "description": "An index of things the visitor opens, such as articles, events, projects or records: image-led cards in as many columns as fit, or ruled rows with a date rail. Each card or row is one link.",
+      "description": "An index of things the visitor opens, such as articles, events, projects, records or top tasks: image-led cards in as many columns as fit, ruled rows with a date rail, or a compact grid of task links. Each card or row is one link.",
       "category": "content",
       "version": "0.1.2",
       "tags": [
@@ -1655,9 +1655,13 @@
         "cards",
         "list",
         "changelog",
-        "listing"
+        "listing",
+        "top tasks",
+        "quick links",
+        "services",
+        "what do you need"
       ],
-      "useWhen": "Visitors browse to pick something to open: articles, events, projects, people, records or options, usually dated or with an image.",
+      "useWhen": "Visitors browse to pick something to open: articles, events, projects, people, records or options, usually dated or with an image. With layout=\"links\", the handful of tasks most visitors come for, near the top of a home or service page.",
       "avoidWhen": "The items are offers or services you describe rather than pages to open; use features-editorial. A long archive that visitors filter or search needs custom code around it.",
       "placement": "section",
       "dependencies": [
@@ -1667,8 +1671,8 @@
       "files": [
         {
           "target": "src/components/blocks/Collection.astro",
-          "bytes": 11577,
-          "sha256": "9a55406a1acf00c72331d649908ef9bbd29464165cb1509964d5040dd26a5fd5"
+          "bytes": 13698,
+          "sha256": "1969fbb59efd445d04f88acc2c867bde585fffa89382208f3d6f03eb1cb5fa16"
         }
       ],
       "import": "../components/blocks/Collection.astro",
@@ -1685,10 +1689,10 @@
         },
         {
           "name": "layout",
-          "type": "\"cards\" | \"list\"",
+          "type": "\"cards\" | \"list\" | \"links\"",
           "required": false,
           "default": "\"cards\"",
-          "description": "cards: image-led, in as many columns as fit. list: ruled rows with a date rail, no images."
+          "description": "cards: image-led, in as many columns as fit. list: ruled rows with a date rail, no images. links: a compact grid of\ntop tasks in the visitor's words, each with one line of what it covers, such as \"Pay my bill\" or \"Blocked drains\"."
         },
         {
           "name": "ratio",
@@ -1731,7 +1735,7 @@
       },
       "slots": [],
       "clientScript": false,
-      "usage": "---\nimport Collection from \"../components/blocks/Collection.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst letters = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23e9e2d3'/%3E%3Cg transform='rotate(-8 400 300)'%3E%3Crect x='170' y='150' width='420' height='300' fill='%23cbbfa6'/%3E%3C/g%3E%3Cg transform='rotate(5 400 300)'%3E%3Crect x='200' y='130' width='400' height='300' fill='%23f8f4ea'/%3E%3Cg fill='%238a8174'%3E%3Crect x='240' y='190' width='220' height='8'/%3E%3Crect x='240' y='215' width='300' height='8'/%3E%3Crect x='240' y='240' width='280' height='8'/%3E%3Crect x='240' y='265' width='310' height='8'/%3E%3Crect x='240' y='290' width='190' height='8'/%3E%3C/g%3E%3Ccircle cx='520' cy='370' r='34' fill='none' stroke='%23a8432b' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E\";\nconst binding = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%2326413a'/%3E%3Crect x='250' y='130' width='300' height='360' fill='%23d9c9a3'/%3E%3Crect x='250' y='130' width='60' height='360' fill='%23b9a57a'/%3E%3Cg fill='none' stroke='%2326413a' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M280 170v60M280 270v60M280 370v60M280 230h-30M280 330h-30M280 430h-30'/%3E%3C/g%3E%3Crect x='380' y='200' width='110' height='70' fill='%23f4ecd8'/%3E%3C/svg%3E\";\nconst marbled = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%231f3b63'/%3E%3Cg fill='none' stroke-width='38'%3E%3Cpath d='M-40 120c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23e0a64b'/%3E%3Cpath d='M-40 240c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3Cpath d='M-40 360c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23c2553b'/%3E%3Cpath d='M-40 480c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3C/g%3E%3C/svg%3E\";\nconst reading = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23141b26'/%3E%3Ccircle cx='400' cy='250' r='190' fill='%23f2c46b' opacity='.18'/%3E%3Cpath d='M350 120h100l40 110H310z' fill='%232f6b4f'/%3E%3Crect x='392' y='230' width='16' height='190' fill='%23c9a24b'/%3E%3Crect x='120' y='420' width='560' height='22' fill='%235b3a24'/%3E%3Crect x='300' y='396' width='120' height='24' fill='%23e9e2d3'/%3E%3C/svg%3E\";\n---\n\n<Collection\n  title=\"What's on\"\n  intro=\"Talks, workshops and exhibitions at the paper library this winter.\"\n  action={{ label: \"All events\", href: \"/events\" }}\n  items={[\n    {\n      title: \"The paper trail: letters from the flood archive\",\n      text: \"Archivist Mara Ellison reads from the letters rescued after the 1968 flood, and shows how they were dried.\",\n      href: \"/events/paper-trail\",\n      image: { src: letters, alt: \"Two handwritten letters, one stamped with a red seal\", width: 800, height: 600 },\n      label: \"Talk\",\n      date: \"2026-12-04\",\n      dateLabel: \"Fri 4 Dec, 7pm\",\n      meta: [\"Reading room\", \"£6\"],\n    },\n    {\n      title: \"Japanese stab binding for beginners\",\n      text: \"Sew a notebook in an afternoon. Paper, thread and tools provided.\",\n      href: \"/events/stab-binding\",\n      image: { src: binding, alt: \"A cream notebook with stitched holes along its spine\", width: 800, height: 600 },\n      label: \"Workshop\",\n      date: \"2026-12-06\",\n      dateLabel: \"Sun 6 Dec, 10am\",\n      meta: [\"Bindery\", \"£35\", \"8 places\"],\n    },\n    {\n      title: \"Marbled: 300 years of decorated paper\",\n      text: \"Endpapers, wrappers and wallpapers from the collection, most shown for the first time.\",\n      href: \"/exhibitions/marbled\",\n      image: { src: marbled, alt: \"Marbled paper in waves of indigo, ochre and red\", width: 800, height: 600 },\n      label: \"Exhibition\",\n      dateLabel: \"Until 22 February\",\n      meta: [\"Long gallery\", \"Free\"],\n    },\n    {\n      title: \"After hours in the reading room\",\n      text: \"A late opening with the rare books out of their cases and the curators on hand.\",\n      href: \"/events/after-hours\",\n      image: { src: reading, alt: \"A green reading lamp lighting a desk in the dark\", width: 800, height: 600 },\n      label: \"Members' event\",\n      date: \"2026-12-11\",\n      dateLabel: \"Fri 11 Dec, 6pm\",\n      meta: [\"Reading room\"],\n    },\n  ]}\n/>\n\n<Collection\n  title=\"From the journal\"\n  layout=\"list\"\n  action={{ label: \"Journal archive\", href: \"/journal\" }}\n  items={[\n    {\n      title: \"Repairing a book at home: what to try and when to stop\",\n      text: \"Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.\",\n      href: \"/journal/home-repair\",\n      date: \"2026-11-18\",\n      dateLabel: \"18 November 2026\",\n      label: \"Guide\",\n      meta: [\"Conservation\", \"9 min read\"],\n    },\n    {\n      title: \"Why we stopped using archival tape\",\n      text: \"A product sold as safe for decades, and the yellow stains it left on half our pamphlets.\",\n      href: \"/journal/archival-tape\",\n      date: \"2026-10-30\",\n      dateLabel: \"30 October 2026\",\n      meta: [\"Conservation\", \"6 min read\"],\n    },\n    {\n      title: \"A year of the flood letters\",\n      text: \"Four hundred letters dried, flattened and catalogued, and the families who came to read them.\",\n      href: \"/journal/flood-letters-year\",\n      date: \"2026-09-12\",\n      dateLabel: \"12 September 2026\",\n      label: \"Collection\",\n      meta: [\"Archive\", \"12 min read\"],\n    },\n  ]}\n/>\n",
+      "usage": "---\nimport Collection from \"../components/blocks/Collection.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst letters = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23e9e2d3'/%3E%3Cg transform='rotate(-8 400 300)'%3E%3Crect x='170' y='150' width='420' height='300' fill='%23cbbfa6'/%3E%3C/g%3E%3Cg transform='rotate(5 400 300)'%3E%3Crect x='200' y='130' width='400' height='300' fill='%23f8f4ea'/%3E%3Cg fill='%238a8174'%3E%3Crect x='240' y='190' width='220' height='8'/%3E%3Crect x='240' y='215' width='300' height='8'/%3E%3Crect x='240' y='240' width='280' height='8'/%3E%3Crect x='240' y='265' width='310' height='8'/%3E%3Crect x='240' y='290' width='190' height='8'/%3E%3C/g%3E%3Ccircle cx='520' cy='370' r='34' fill='none' stroke='%23a8432b' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E\";\nconst binding = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%2326413a'/%3E%3Crect x='250' y='130' width='300' height='360' fill='%23d9c9a3'/%3E%3Crect x='250' y='130' width='60' height='360' fill='%23b9a57a'/%3E%3Cg fill='none' stroke='%2326413a' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M280 170v60M280 270v60M280 370v60M280 230h-30M280 330h-30M280 430h-30'/%3E%3C/g%3E%3Crect x='380' y='200' width='110' height='70' fill='%23f4ecd8'/%3E%3C/svg%3E\";\nconst marbled = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%231f3b63'/%3E%3Cg fill='none' stroke-width='38'%3E%3Cpath d='M-40 120c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23e0a64b'/%3E%3Cpath d='M-40 240c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3Cpath d='M-40 360c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23c2553b'/%3E%3Cpath d='M-40 480c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3C/g%3E%3C/svg%3E\";\nconst reading = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23141b26'/%3E%3Ccircle cx='400' cy='250' r='190' fill='%23f2c46b' opacity='.18'/%3E%3Cpath d='M350 120h100l40 110H310z' fill='%232f6b4f'/%3E%3Crect x='392' y='230' width='16' height='190' fill='%23c9a24b'/%3E%3Crect x='120' y='420' width='560' height='22' fill='%235b3a24'/%3E%3Crect x='300' y='396' width='120' height='24' fill='%23e9e2d3'/%3E%3C/svg%3E\";\n---\n\n<Collection\n  title=\"What's on\"\n  intro=\"Talks, workshops and exhibitions at the paper library this winter.\"\n  action={{ label: \"All events\", href: \"/events\" }}\n  items={[\n    {\n      title: \"The paper trail: letters from the flood archive\",\n      text: \"Archivist Mara Ellison reads from the letters rescued after the 1968 flood, and shows how they were dried.\",\n      href: \"/events/paper-trail\",\n      image: { src: letters, alt: \"Two handwritten letters, one stamped with a red seal\", width: 800, height: 600 },\n      label: \"Talk\",\n      date: \"2026-12-04\",\n      dateLabel: \"Fri 4 Dec, 7pm\",\n      meta: [\"Reading room\", \"£6\"],\n    },\n    {\n      title: \"Japanese stab binding for beginners\",\n      text: \"Sew a notebook in an afternoon. Paper, thread and tools provided.\",\n      href: \"/events/stab-binding\",\n      image: { src: binding, alt: \"A cream notebook with stitched holes along its spine\", width: 800, height: 600 },\n      label: \"Workshop\",\n      date: \"2026-12-06\",\n      dateLabel: \"Sun 6 Dec, 10am\",\n      meta: [\"Bindery\", \"£35\", \"8 places\"],\n    },\n    {\n      title: \"Marbled: 300 years of decorated paper\",\n      text: \"Endpapers, wrappers and wallpapers from the collection, most shown for the first time.\",\n      href: \"/exhibitions/marbled\",\n      image: { src: marbled, alt: \"Marbled paper in waves of indigo, ochre and red\", width: 800, height: 600 },\n      label: \"Exhibition\",\n      dateLabel: \"Until 22 February\",\n      meta: [\"Long gallery\", \"Free\"],\n    },\n    {\n      title: \"After hours in the reading room\",\n      text: \"A late opening with the rare books out of their cases and the curators on hand.\",\n      href: \"/events/after-hours\",\n      image: { src: reading, alt: \"A green reading lamp lighting a desk in the dark\", width: 800, height: 600 },\n      label: \"Members' event\",\n      date: \"2026-12-11\",\n      dateLabel: \"Fri 11 Dec, 6pm\",\n      meta: [\"Reading room\"],\n    },\n  ]}\n/>\n\n<Collection\n  title=\"From the journal\"\n  layout=\"list\"\n  action={{ label: \"Journal archive\", href: \"/journal\" }}\n  items={[\n    {\n      title: \"Repairing a book at home: what to try and when to stop\",\n      text: \"Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.\",\n      href: \"/journal/home-repair\",\n      date: \"2026-11-18\",\n      dateLabel: \"18 November 2026\",\n      label: \"Guide\",\n      meta: [\"Conservation\", \"9 min read\"],\n    },\n    {\n      title: \"Why we stopped using archival tape\",\n      text: \"A product sold as safe for decades, and the yellow stains it left on half our pamphlets.\",\n      href: \"/journal/archival-tape\",\n      date: \"2026-10-30\",\n      dateLabel: \"30 October 2026\",\n      meta: [\"Conservation\", \"6 min read\"],\n    },\n    {\n      title: \"A year of the flood letters\",\n      text: \"Four hundred letters dried, flattened and catalogued, and the families who came to read them.\",\n      href: \"/journal/flood-letters-year\",\n      date: \"2026-09-12\",\n      dateLabel: \"12 September 2026\",\n      label: \"Collection\",\n      meta: [\"Archive\", \"12 min read\"],\n    },\n  ]}\n/>\n\n<Collection\n  title=\"How can we help?\"\n  layout=\"links\"\n  items={[\n    { title: \"Renew or reserve a book\", text: \"Renew loans, place holds and see what's due.\", href: \"/account/loans\" },\n    { title: \"Book a reading room seat\", text: \"Two-hour slots, rare books on request.\", href: \"/visit/reading-room\" },\n    { title: \"Ask about a donation\", text: \"Letters, papers and bindings we can take in.\", href: \"/collections/donate\" },\n    { title: \"Opening hours and access\", text: \"Step-free entrance, lockers and quiet rooms.\", href: \"/visit\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/collection#v0.1.14"
     },
     {
@@ -1917,6 +1921,98 @@
       "clientScript": false,
       "usage": "---\nimport Article from \"../components/blocks/Article.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst bench = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%23d8d1c2'/%3E%3Crect y='560' width='1600' height='340' fill='%238b6a4a'/%3E%3Crect y='560' width='1600' height='14' fill='%236d5139'/%3E%3Cg transform='rotate(-6 760 470)'%3E%3Crect x='520' y='300' width='520' height='330' fill='%23f6f1e6'/%3E%3Crect x='780' y='300' width='4' height='330' fill='%23cfc5b2'/%3E%3Cg fill='%23a59b8a'%3E%3Crect x='560' y='350' width='180' height='8'/%3E%3Crect x='560' y='375' width='190' height='8'/%3E%3Crect x='560' y='400' width='160' height='8'/%3E%3Crect x='820' y='350' width='180' height='8'/%3E%3Crect x='820' y='375' width='170' height='8'/%3E%3C/g%3E%3Cpath d='M880 430l60 120' stroke='%23a8432b' stroke-width='5'/%3E%3C/g%3E%3Crect x='1130' y='470' width='240' height='36' rx='18' fill='%232b4a3f'/%3E%3Crect x='1180' y='440' width='26' height='60' fill='%23e9e2d3'/%3E%3Ccircle cx='300' cy='520' r='70' fill='%23c9b28a'/%3E%3Ccircle cx='300' cy='520' r='40' fill='%23efe7d4'/%3E%3C/svg%3E\";\nconst tear = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='700' fill='%23e4ddcd'/%3E%3Cpath d='M250 120h700v460H250z' fill='%23f8f4ea'/%3E%3Cpath d='M600 120l-30 90 40 60-30 80 50 70-20 160' fill='none' stroke='%23b8ab93' stroke-width='6'/%3E%3Cg fill='%239b9283'%3E%3Crect x='300' y='180' width='220' height='10'/%3E%3Crect x='300' y='210' width='240' height='10'/%3E%3Crect x='300' y='240' width='200' height='10'/%3E%3Crect x='680' y='180' width='220' height='10'/%3E%3Crect x='680' y='210' width='200' height='10'/%3E%3C/g%3E%3Crect x='560' y='300' width='90' height='140' fill='%23efe3c4' opacity='.85'/%3E%3C/svg%3E\";\n// With Markdown or MDX, pass these straight through: const { Content, headings } = await render(entry);\nconst headings = [\n  { depth: 2, slug: \"before-you-start\", text: \"Before you start\" },\n  { depth: 2, slug: \"loose-pages\", text: \"Loose pages\" },\n  { depth: 2, slug: \"tears\", text: \"Tears\" },\n  { depth: 3, slug: \"clean-tears\", text: \"Clean tears\" },\n  { depth: 3, slug: \"torn-corners\", text: \"Torn corners\" },\n  { depth: 2, slug: \"adhesives\", text: \"Choosing an adhesive\" },\n  { depth: 2, slug: \"when-to-stop\", text: \"When to stop\" },\n];\n---\n\n<Article\n  trail={[\n    { label: \"Home\", href: \"/\" },\n    { label: \"Journal\", href: \"/journal\" },\n    { label: \"Conservation\", href: \"/journal/conservation\" },\n  ]}\n  label=\"Guide\"\n  title=\"Repairing a book at home: what to try and when to stop\"\n  dek=\"Most damage a careful reader can fix with wheat starch paste and patience. Some gets worse the moment you touch it. Here is how to tell the two apart.\"\n  byline=\"By Ines Okafor, conservator\"\n  date=\"2026-11-18\"\n  dateLabel=\"18 November 2026\"\n  updated=\"2026-11-26\"\n  updatedLabel=\"26 November 2026\"\n  readingTime=\"9 min read\"\n  headings={headings}\n  image={{ src: bench, alt: \"An open book on a wooden workbench beside a roll of mending tissue\", width: 1600, height: 900 }}\n  caption=\"The bench in the bindery, set up for a clean tear: tissue, paste, a bone folder and a weight. Photograph by the author.\"\n  previous={{ label: \"Why we stopped using archival tape\", href: \"/journal/archival-tape\" }}\n  next={{ label: \"Boxing a book that can't be mended\", href: \"/journal/boxing\" }}\n>\n  <p>\n    A book that is falling apart is usually asking for less than you think. Most of what goes wrong with a well-loved paperback or an old hardback is mechanical: a page has come loose, a sheet has\n    torn along a fold, a corner has worn through. Those you can mend at a kitchen table. <a href=\"/journal/archival-tape\">Tape is not one of the tools</a>.\n  </p>\n\n  <h2 id=\"before-you-start\">Before you start</h2>\n  <p>Work on a clean, dry surface in good light, and give yourself more time than the repair seems to need. Paste dries slowly, and the most common mistake is lifting a weight too soon.</p>\n  <ul>\n    <li>Wheat starch paste, or methyl cellulose if you can't cook the paste</li>\n    <li>Japanese tissue, thin enough to read through</li>\n    <li>A bone folder, a soft brush and a few sheets of blotting paper</li>\n    <li>Something flat and heavy: a board and two dictionaries will do</li>\n  </ul>\n\n  <h2 id=\"loose-pages\">Loose pages</h2>\n  <p>\n    A single loose leaf goes back with a hinge: a strip of tissue, three or four millimetres wide, pasted half to the leaf and half to its neighbour. Paste the strip, not the page, and use\n    less than you think you need.<sup><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>\n  </p>\n\n  <h2 id=\"tears\">Tears</h2>\n  <p>How a tear is cut decides how it mends. Look at its edge against the light before you reach for anything.</p>\n  <h3 id=\"clean-tears\">Clean tears</h3>\n  <p>A straight tear with no overlap is the easiest repair there is. Close it on blotting paper, lay a strip of tissue over it, and brush paste through the tissue from the centre out.</p>\n  <figure>\n    <img src={tear} alt=\"A torn page with a strip of mending tissue laid across the tear\" width=\"1200\" height=\"700\" loading=\"lazy\" decoding=\"async\" />\n    <figcaption>Tissue laid across a clean tear. Its torn, feathered edges disappear into the paper once the paste dries.</figcaption>\n  </figure>\n  <h3 id=\"torn-corners\">Torn corners</h3>\n  <p>A missing corner needs a fill: a piece of paper of the same weight, torn rather than cut so its fibres can overlap the page.</p>\n\n  <h2 id=\"adhesives\">Choosing an adhesive</h2>\n  <table>\n    <thead>\n      <tr><th scope=\"col\">Adhesive</th><th scope=\"col\">Reversible</th><th scope=\"col\">Dries in</th><th scope=\"col\">Use it for</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>Wheat starch paste</td><td>Yes, with water</td><td>2–4 hours</td><td>Tissue repairs, hinges</td></tr>\n      <tr><td>Methyl cellulose</td><td>Yes, with water</td><td>1–2 hours</td><td>Delicate or coated paper</td></tr>\n      <tr><td>PVA glue</td><td>No</td><td>20 minutes</td><td>Covers and boards, never pages</td></tr>\n    </tbody>\n  </table>\n  <blockquote>\n    <p>Every repair should be one the next person can undo. If you can't take it apart again, don't put it together that way.</p>\n    <cite>The rule we teach on the first day</cite>\n  </blockquote>\n\n  <h2 id=\"when-to-stop\">When to stop</h2>\n  <p>\n    Stop if the paper crumbles at the edge of a tear, if you smell mould, or if the book is the only copy of something. Damp and brittle paper need a conservator's bench, and the first\n    attempt is the one that matters. <a href=\"/visit\">Bring it to us</a>; we look at books every Thursday afternoon, free.\n  </p>\n\n  <section data-footnotes>\n    <h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n    <ol>\n      <li id=\"fn-1\"><p>Paste on the page soaks in and cockles it. Paste on the tissue stays where you put it. <a href=\"#fnref-1\" data-footnote-backref aria-label=\"Back to reference 1\">↩</a></p></li>\n    </ol>\n  </section>\n</Article>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/article#v0.1.14"
+    },
+    {
+      "name": "gallery",
+      "title": "Gallery",
+      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, or a sideways rail. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair, such as before and after.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "gallery",
+        "photos",
+        "images",
+        "figures",
+        "captions",
+        "credits",
+        "portfolio",
+        "project",
+        "case study",
+        "before and after",
+        "photo essay",
+        "exhibition",
+        "venue"
+      ],
+      "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Each image deserves its own caption and credit, in an order the visitor reads.",
+      "avoidWhen": "Images that open records or pages; use collection. One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Don't use the rail for images visitors must not miss.",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/Gallery.astro",
+          "bytes": 9728,
+          "sha256": "db074a1a516446d6ae74f3ff6d345348e1ce103c3c0164d4a3ba0ffdd3098cdd"
+        }
+      ],
+      "import": "../components/blocks/Gallery.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "items",
+          "type": "Entry[]",
+          "required": true,
+          "description": "Figures in reading order. A pair counts as two figures."
+        },
+        {
+          "name": "layout",
+          "type": "\"sequence\" | \"grid\" | \"rail\"",
+          "required": false,
+          "default": "\"sequence\"",
+          "description": "sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways."
+        },
+        {
+          "name": "rhythm",
+          "type": "\"center\" | \"alternate\"",
+          "required": false,
+          "default": "\"center\"",
+          "description": "In a sequence, center every figure or alternate narrower ones between the start and end."
+        },
+        {
+          "name": "counter",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Number each figure (\"03 / 12\") before its caption, so visitors know how long the set is."
+        },
+        {
+          "name": "ratio",
+          "type": "string",
+          "required": false,
+          "description": "Crop every grid image to one CSS aspect-ratio, such as \"4 / 3\". Without it images keep their own shape."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport Gallery from \"../components/blocks/Gallery.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst kiln = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 1000%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffd27a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0823c%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%221600%22 height=%221000%22 fill=%22%232b2622%22/%3E%3Crect x=%22520%22 y=%22160%22 width=%22560%22 height=%22620%22 rx=%2224%22 fill=%22%234a3f37%22/%3E%3Crect x=%22580%22 y=%22230%22 width=%22440%22 height=%22470%22 rx=%2212%22 fill=%22%23e0823c%22/%3E%3Crect x=%22580%22 y=%22230%22 width=%22440%22 height=%22470%22 rx=%2212%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22%237a3f22%22%3E%3Cpath d=%22M640 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3Cpath d=%22M760 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3Cpath d=%22M880 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3C/g%3E%3Crect x=%22560%22 y=%22440%22 width=%22480%22 height=%2214%22 fill=%22%235a4a3e%22/%3E%3Crect y=%22780%22 width=%221600%22 height=%22220%22 fill=%22%233a332d%22/%3E%3C/svg%3E\";\nconst vase = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1300%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221300%22 fill=%22%23e7e2d6%22/%3E%3Crect y=%22980%22 width=%22900%22 height=%22320%22 fill=%22%23d2cbbb%22/%3E%3Cpath d=%22M370 300c-20 80 40 120 40 200s-120 180-110 330c8 120 80 170 150 170s142-50 150-170c10-150-110-250-110-330s60-120 40-200z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M360 300h180%22 stroke=%22%232c4250%22 stroke-width=%2216%22/%3E%3Cpath d=%22M330 760c90 30 150 30 240 0%22 stroke=%22%23e7e2d6%22 stroke-width=%226%22 opacity=%22.5%22 fill=%22none%22/%3E%3C/svg%3E\";\nconst raw = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%23c4b69c%22 stroke-width=%2210%22/%3E%3C/svg%3E\";\nconst glazed = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%2345634f%22 stroke-width=%2210%22/%3E%3Cpath d=%22M290 660c60 40 260 40 320 0v60c-60 40-260 40-320 0z%22 fill=%22%23c98a3c%22 opacity=%22.85%22/%3E%3C/svg%3E\";\nconst studio = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 900%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221600%22 height=%22900%22 fill=%22%23efe9de%22/%3E%3Crect x=%22980%22 y=%22120%22 width=%22460%22 height=%22420%22 fill=%22%23cfdfe0%22/%3E%3Cpath d=%22M1210 120v420M980 330h460%22 stroke=%22%23efe9de%22 stroke-width=%2214%22/%3E%3Crect x=%22120%22 y=%22300%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Crect x=%22120%22 y=%22470%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Cpath d=%22M170 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M280 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M390 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%238a5a3c%22/%3E%3Cpath d=%22M500 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M610 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cellipse cx=%22200%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22320%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22440%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%233e5a6b%22/%3E%3Cellipse cx=%22560%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23c98a3c%22/%3E%3Cellipse cx=%22680%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Crect y=%22700%22 width=%221600%22 height=%22200%22 fill=%22%23c7b79c%22/%3E%3Ccircle cx=%221180%22 cy=%22700%22 r=%22120%22 fill=%22%236e5b48%22/%3E%3Cellipse cx=%221180%22 cy=%22600%22 rx=%2290%22 ry=%2222%22 fill=%22%23a08a6e%22/%3E%3C/svg%3E\";\nconst bowls = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221200%22 height=%221200%22 fill=%22%23cdd3c8%22/%3E%3Crect y=%22760%22 width=%221200%22 height=%22440%22 fill=%22%23b5bdb0%22/%3E%3Cpath d=%22M220 620h360c0 140-80 220-180 220s-180-80-180-220z%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22400%22 cy=%22620%22 rx=%22180%22 ry=%2234%22 fill=%22%23d9c9a8%22/%3E%3Cpath d=%22M640 680h340c0 120-76 190-170 190s-170-70-170-190z%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22810%22 cy=%22680%22 rx=%22170%22 ry=%2230%22 fill=%22%236d4630%22/%3E%3C/svg%3E\";\n---\n\n<Gallery\n  title=\"Autumn firing\"\n  intro=\"Six pieces from the October kiln, from the first throw to the last glaze test.\"\n  counter\n  items={[\n    { src: kiln, alt: \"The kiln open and glowing orange, three pots on the top shelf\", width: 1600, height: 1000, caption: \"Third firing, cone 6, opened at dawn.\", credit: \"Photo: Odile Marsh\" },\n    { src: vase, alt: \"A tall blue-grey vase with a narrow neck\", width: 900, height: 1300, caption: \"Harbour vase, 42 cm.\" },\n    {\n      pair: [\n        { src: raw, alt: \"An unglazed jar in pale bisque clay\", width: 900, height: 1100, caption: \"Before: bisque, unglazed.\" },\n        { src: glazed, alt: \"The same jar glazed sea green with an amber band\", width: 900, height: 1100, caption: \"After: celadon with an iron band.\" },\n      ],\n      caption: \"The same jar either side of the glaze firing.\",\n    },\n    { src: bowls, alt: \"Two bowls on a grey table, one cream and one brown\", width: 1200, height: 1200, caption: \"Breakfast bowls in oat and iron.\" },\n    { src: studio, alt: \"Shelves of drying pots beside a window and a wheel\", width: 1600, height: 900, caption: \"The studio on Lantern Street.\", credit: \"Photo: Odile Marsh\" },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/gallery#v0.1.14"
     },
     {
       "name": "facts",
@@ -2268,6 +2364,137 @@
       "clientScript": false,
       "usage": "---\nimport Compare from \"../components/blocks/Compare.astro\";\n---\n\n<Compare\n  title=\"Three ways up Ben Arran\"\n  intro=\"All three start from the glen and meet at the summit cairn. They differ in how much hill you want under your hands.\"\n  caption=\"The three main routes to the summit, compared\"\n  options={[\n    { name: \"The pony track\", note: \"From the Glen Arran car park\", href: \"/routes/pony-track\", recommended: true },\n    { name: \"North ridge\", note: \"From Inverlair bridge\", href: \"/routes/north-ridge\" },\n    { name: \"Coire na Creige scramble\", note: \"From Inverlair bridge\", href: \"/routes/coire-scramble\" },\n  ]}\n  groups={[\n    {\n      title: \"The route\",\n      rows: [\n        { label: \"Distance, there and back\", values: [\"14.2 km\", \"12.8 km\", \"11.5 km\"] },\n        { label: \"Total ascent\", values: [\"1,120 m\", \"1,180 m\", \"1,210 m\"], note: 1 },\n        { label: \"Time\", values: [\"6–7 hours\", \"6–8 hours\", \"7–9 hours\"], note: 2 },\n        { label: \"Waymarked\", values: [true, false, false] },\n        { label: \"Scrambling\", values: [null, \"Grade 1, short steps\", \"Grade 2, sustained\"] },\n      ],\n    },\n    {\n      title: \"Getting there\",\n      rows: [\n        { label: \"Parking\", values: [\"Pay and display, 120 spaces\", \"Verge, 12 cars\", \"Verge, 12 cars\"] },\n        { label: \"Bus to the start\", values: [\"Daily, from Kinloch\", \"Summer weekends\", \"Summer weekends\"] },\n      ],\n    },\n    {\n      title: \"Who it suits\",\n      rows: [\n        { label: \"Dogs\", values: [true, true, false] },\n        { label: \"Children under 12\", values: [true, false, false] },\n        { label: \"In winter\", values: [\"With an axe and crampons\", \"Mountaineers only\", \"Not advised\"], note: 3 },\n      ],\n    },\n  ]}\n  notes={[\n    \"Measured from the car park or bridge to the summit cairn by the visitor centre's rangers in 2025.\",\n    \"For a steady walker with short stops. Allow an hour more in poor visibility.\",\n    \"Snow lies on the upper mountain from November to April. Check the avalanche report before you set out.\",\n  ]}\n/>\n\n<Compare\n  variant=\"cards\"\n  headingLevel={3}\n  caption=\"Crossings to the island\"\n  options={[\n    { name: \"Ardmore car ferry\", note: \"Ardmore pier to Port Sorne\", recommended: true },\n    { name: \"Kilbride foot ferry\", note: \"Kilbride slip to North Bay\" },\n    { name: \"Summer fast boat\", note: \"Kinloch harbour to Port Sorne\" },\n  ]}\n  groups={[\n    {\n      rows: [\n        { label: \"Crossing\", values: [\"35 minutes\", \"15 minutes\", \"50 minutes\"] },\n        { label: \"Sailings a day\", values: [\"9\", \"14, on demand after 6pm\", \"2\"] },\n        { label: \"Takes cars\", values: [true, false, false] },\n        { label: \"Takes bikes\", values: [true, true, \"Two per sailing\"] },\n        { label: \"Booking\", values: [\"Needed for cars in July and August\", \"Not taken\", \"Needed\"], note: 1 },\n        { label: \"Runs in winter\", values: [true, true, null] },\n      ],\n    },\n  ]}\n  notes={[\"Book online or at the pier office. Foot passengers can always turn up and go.\"]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare#v0.1.14"
+    },
+    {
+      "name": "finder",
+      "title": "Finder",
+      "description": "A few plain questions that rank every option for the visitor: the best fit and a runner-up are marked, and each option says which answers it suits and which it doesn't. Every option stays listed, and answers live in the page address.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "finder",
+        "help me choose",
+        "which is right for me",
+        "guided selection",
+        "quiz",
+        "recommendation",
+        "choose",
+        "classes",
+        "services",
+        "packages",
+        "membership"
+      ],
+      "useWhen": "Visitors choosing between two to eight offers don't know your terms but can describe their situation: which class to start with, which service or package, which membership or product size. Two to four questions decide it.",
+      "avoidWhen": "Visitors who already know what they want; use collection or compare. Answers that change a price or quantity need a calculator written for that job. More than about four questions, or a recommendation that needs a person's judgement, such as medical or legal advice.",
+      "placement": "section",
+      "dependencies": [
+        "button",
+        "choice-group"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/Finder.astro",
+          "bytes": 12679,
+          "sha256": "3c916e0a0e78b1f5acaaf905743e02120c0700ae5540e077348308fb29c9cb22"
+        }
+      ],
+      "import": "../components/blocks/Finder.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "questions",
+          "type": "Question[]",
+          "required": true
+        },
+        {
+          "name": "options",
+          "type": "Option[]",
+          "required": true,
+          "description": "Every option, all listed until the visitor answers. Two to eight."
+        },
+        {
+          "name": "matchLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Your best fit\"",
+          "description": "Above the options once answered."
+        },
+        {
+          "name": "bestLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Best fit\"",
+          "description": "On the best fit."
+        },
+        {
+          "name": "alternativeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Also worth a look\"",
+          "description": "On the runner-up."
+        },
+        {
+          "name": "fitsLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Suits\"",
+          "description": "Before the answers an option suits, such as \"Suits: Small garden · Weekends\"."
+        },
+        {
+          "name": "missesLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Less suited to\"",
+          "description": "Before the answers it doesn't suit."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Show my match\"",
+          "description": "Moves focus to the result. Without script it reloads the page with the answers in its address."
+        },
+        {
+          "name": "resetLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Start again\"",
+          "description": "Clears the answers."
+        },
+        {
+          "name": "allLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"All options\"",
+          "description": "The heading over every option before anything is answered."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Question": "{ name: string; legend: string; hint?: string; options: { label: string; value: string }[] }",
+        "Option": "{ title: string; text?: string; label?: string; href?: string; fits: Record<string, string[]> }"
+      },
+      "slots": [],
+      "clientScript": true,
+      "usage": "---\nimport Finder from \"../components/blocks/Finder.astro\";\n---\n\n<Finder\n  title=\"Find your first class\"\n  intro=\"Three questions, and we'll suggest where to start. Every class is still listed below.\"\n  questions={[\n    {\n      name: \"experience\",\n      legend: \"Have you worked with clay before?\",\n      options: [\n        { label: \"Never\", value: \"new\" },\n        { label: \"A little\", value: \"some\" },\n        { label: \"I throw regularly\", value: \"regular\" },\n      ],\n    },\n    {\n      name: \"when\",\n      legend: \"When can you come?\",\n      options: [\n        { label: \"Weekday evenings\", value: \"evenings\" },\n        { label: \"Weekends\", value: \"weekends\" },\n      ],\n    },\n    {\n      name: \"goal\",\n      legend: \"What would you like to leave with?\",\n      options: [\n        { label: \"A finished piece\", value: \"piece\" },\n        { label: \"The skill to keep going\", value: \"skill\" },\n      ],\n    },\n  ]}\n  options={[\n    {\n      title: \"Taster evening\",\n      label: \"£45 · 2 hours\",\n      text: \"Make a small bowl on the wheel with a tutor beside you. We glaze and fire it for you.\",\n      href: \"/classes/taster\",\n      fits: { experience: [\"new\", \"some\"], when: [\"evenings\"], goal: [\"piece\"] },\n    },\n    {\n      title: \"Six-week wheel course\",\n      label: \"£260 · Tuesdays\",\n      text: \"Centre, throw and trim a set of mugs, then glaze them in the final week.\",\n      href: \"/classes/wheel-course\",\n      fits: { experience: [\"new\", \"some\"], when: [\"evenings\"], goal: [\"skill\"] },\n    },\n    {\n      title: \"Weekend hand-building\",\n      label: \"£120 · Sat and Sun\",\n      text: \"Pinch, coil and slab a planter over two mornings. No wheel needed.\",\n      href: \"/classes/hand-building\",\n      fits: { experience: [\"new\", \"some\"], when: [\"weekends\"], goal: [\"piece\"] },\n    },\n    {\n      title: \"Open studio membership\",\n      label: \"£95 a month\",\n      text: \"Wheel time, clay and firings for people who already throw.\",\n      href: \"/membership\",\n      fits: { experience: [\"regular\"], goal: [\"skill\"] },\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/finder#v0.1.14"
     },
     {
       "name": "footer-minimal",

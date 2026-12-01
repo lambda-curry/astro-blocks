@@ -744,7 +744,7 @@
       "name": "collection",
       "type": "registry:item",
       "title": "Collection",
-      "description": "An index of things the visitor opens, such as articles, events, projects or records: image-led cards in as many columns as fit, or ruled rows with a date rail. Each card or row is one link.",
+      "description": "An index of things the visitor opens, such as articles, events, projects, records or top tasks: image-led cards in as many columns as fit, ruled rows with a date rail, or a compact grid of task links. Each card or row is one link.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "content"
@@ -753,7 +753,7 @@
         "lambda-curry/astro-blocks/button#v0.1.14",
         "lambda-curry/astro-blocks/pager#v0.1.14"
       ],
-      "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). layout=\"links\" lists top tasks in the visitor's words, each item a title (a verb phrase such as \"Pay my bill\"), one line of text naming what it covers, and an href; keep it to four to eight.",
       "meta": {
         "version": "0.1.2",
         "tags": [
@@ -766,9 +766,13 @@
           "cards",
           "list",
           "changelog",
-          "listing"
+          "listing",
+          "top tasks",
+          "quick links",
+          "services",
+          "what do you need"
         ],
-        "useWhen": "Visitors browse to pick something to open: articles, events, projects, people, records or options, usually dated or with an image.",
+        "useWhen": "Visitors browse to pick something to open: articles, events, projects, people, records or options, usually dated or with an image. With layout=\"links\", the handful of tasks most visitors come for, near the top of a home or service page.",
         "avoidWhen": "The items are offers or services you describe rather than pages to open; use features-editorial. A long archive that visitors filter or search needs custom code around it.",
         "placement": "section"
       },
@@ -818,6 +822,45 @@
           "path": "src/components/blocks/Article.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/Article.astro"
+        }
+      ]
+    },
+    {
+      "name": "gallery",
+      "type": "registry:item",
+      "title": "Gallery",
+      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, or a sideways rail. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair, such as before and after.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet (ratio crops every image), \"rail\" scrolls sideways and is keyboard-scrollable once focused. counter numbers figures as \"03 / 12\". No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "gallery",
+          "photos",
+          "images",
+          "figures",
+          "captions",
+          "credits",
+          "portfolio",
+          "project",
+          "case study",
+          "before and after",
+          "photo essay",
+          "exhibition",
+          "venue"
+        ],
+        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Each image deserves its own caption and credit, in an order the visitor reads.",
+        "avoidWhen": "Images that open records or pages; use collection. One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Don't use the rail for images visitors must not miss.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Gallery.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Gallery.astro"
         }
       ]
     },
@@ -926,6 +969,47 @@
           "path": "src/components/blocks/Compare.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/Compare.astro"
+        }
+      ]
+    },
+    {
+      "name": "finder",
+      "type": "registry:item",
+      "title": "Finder",
+      "description": "A few plain questions that rank every option for the visitor: the best fit and a runner-up are marked, and each option says which answers it suits and which it doesn't. Every option stays listed, and answers live in the page address.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.14",
+        "lambda-curry/astro-blocks/choice-group#v0.1.14"
+      ],
+      "docs": "Import from src/components/blocks/Finder.astro. Pass two to four questions as { name, legend, options: [{ label, value }] } and two to eight options as { title, text?, label?, href?, fits: { [question name]: [values it suits] } }; a question an option doesn't list counts as any answer. Answers rank options live with a small inline script, are announced politely, and are kept in the page address so a reload or shared link shows the same result. Without script every option stays listed. Labels for the result states are props. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "finder",
+          "help me choose",
+          "which is right for me",
+          "guided selection",
+          "quiz",
+          "recommendation",
+          "choose",
+          "classes",
+          "services",
+          "packages",
+          "membership"
+        ],
+        "useWhen": "Visitors choosing between two to eight offers don't know your terms but can describe their situation: which class to start with, which service or package, which membership or product size. Two to four questions decide it.",
+        "avoidWhen": "Visitors who already know what they want; use collection or compare. Answers that change a price or quantity need a calculator written for that job. More than about four questions, or a recommendation that needs a person's judgement, such as medical or legal advice.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/Finder.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/Finder.astro"
         }
       ]
     },

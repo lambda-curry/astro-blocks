@@ -1,0 +1,282 @@
+---
+// Astro Blocks — gallery — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Figure {
+  src: string;
+  /** What the image shows, for people who can't see it. Pass "" only for a purely decorative image. */
+  alt: string;
+  /** Natural size in pixels. With both, the sequence layout sizes the figure by its orientation and nothing shifts as it loads. */
+  width?: number;
+  height?: number;
+  /** One factual line, such as "Kitchen, east wall. March 2026." */
+  caption?: string;
+  /** Who made the image and its licence, such as "Photo: Ana Ruiz, CC BY 4.0". Set quieter after the caption. */
+  credit?: string;
+}
+interface Pair {
+  /** Two images read together: before and after, the object and the making of it. Side by side when there's room. */
+  pair: [Figure, Figure];
+  /** One line about both, under the pair. */
+  caption?: string;
+}
+type Entry = Figure | Pair;
+interface Props extends HTMLAttributes<"section"> {
+  title?: string;
+  intro?: string;
+  /** Figures in reading order. A pair counts as two figures. */
+  items: Entry[];
+  /** sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways. */
+  layout?: "sequence" | "grid" | "rail";
+  /** In a sequence, center every figure or alternate narrower ones between the start and end. */
+  rhythm?: "center" | "alternate";
+  /** Number each figure ("03 / 12") before its caption, so visitors know how long the set is. */
+  counter?: boolean;
+  /** Crop every grid image to one CSS aspect-ratio, such as "4 / 3". Without it images keep their own shape. */
+  ratio?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { title, intro, items, layout = "sequence", rhythm = "center", counter = false, ratio, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const isPair = (entry: Entry): entry is Pair => "pair" in entry;
+const total = items.reduce((sum, entry) => sum + (isPair(entry) ? 2 : 1), 0);
+const pad = (value: number) => String(value).padStart(String(total).length < 2 ? 2 : String(total).length, "0");
+// Orientation from the natural size: a wide image spans the column, a tall one sits narrower so the set keeps a rhythm.
+const shape = ({ width, height }: Figure) => (!width || !height ? "wide" : width / height > 1.15 ? "wide" : width / height < 0.87 ? "tall" : "square");
+// Number every figure in reading order, and alternate the narrower single figures.
+let position = 0;
+let narrow = 0;
+const entries = items.map((entry) => {
+  const figures = (isPair(entry) ? entry.pair : [entry]).map((figure) => ({ ...figure, index: ++position, shape: shape(figure) }));
+  const side = !isPair(entry) && figures[0].shape !== "wide" ? (narrow++ % 2 ? "end" : "start") : undefined;
+  return { pair: isPair(entry), caption: isPair(entry) ? entry.caption : undefined, figures, side };
+});
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+const label = title ?? "Gallery";
+---
+
+<section
+  {...attrs}
+  class:list={["gallery", `layout-${layout}`, `rhythm-${rhythm}`, { cropped: ratio && layout === "grid" }, className]}
+  style={[styleText(style), ratio && `--_ratio: ${ratio}`].filter(Boolean).join("; ")}
+>
+  {
+    (title || intro) && (
+      <div class="head">
+        {title && <Heading class="title">{title}</Heading>}
+        {intro && <p class="intro">{intro}</p>}
+      </div>
+    )
+  }
+  <div class="figures" {...(layout === "rail" && { role: "region", "aria-label": label, tabindex: 0 })}>
+    {
+      entries.map((entry) => {
+        const figures = entry.figures.map((figure) => (
+          <figure class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`]} style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}>
+            <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading={figure.index === 1 ? "eager" : "lazy"} decoding="async" />
+            {(counter || figure.caption || figure.credit) && (
+              <figcaption>
+                {counter && (
+                  <span class="count">
+                    {pad(figure.index)}
+                    <span class="of"> / {pad(total)}</span>
+                  </span>
+                )}
+                {figure.caption && <span class="caption">{figure.caption}</span>}
+                {figure.credit && <span class="credit">{figure.credit}</span>}
+              </figcaption>
+            )}
+          </figure>
+        ));
+        return entry.pair ? (
+          <figure class="pair">
+            <div class="pair-figures">{figures}</div>
+            {entry.caption && <figcaption class="pair-caption">{entry.caption}</figcaption>}
+          </figure>
+        ) : (
+          figures
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  .gallery {
+    --_muted: var(--color-muted, #555c62);
+    --_gap: clamp(2rem, 6cqi, 4.5rem);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    /* Half the section gap on each side, so adjacent sections add up to one gap. */
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    color: var(--color-text, #1b1f22);
+  }
+  .head {
+    max-inline-size: 40rem;
+    margin-block-end: clamp(2rem, 5cqi, 3.5rem);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .intro {
+    margin: 0.75rem 0 0;
+    color: var(--_muted);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .figures {
+    margin: 0;
+    padding: 0;
+  }
+  figure {
+    margin: 0;
+    min-inline-size: 0;
+  }
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-surface, #f3f4f1);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.75rem;
+    margin-block-start: 0.75rem;
+    max-inline-size: var(--width-text, 68ch);
+    color: var(--_muted);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .count {
+    color: var(--color-text, #1b1f22);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: var(--weight-action, 600);
+  }
+  .of {
+    color: var(--_muted);
+    font-weight: 400;
+  }
+  .caption {
+    color: var(--color-text, #1b1f22);
+  }
+  .credit {
+    opacity: 0.85;
+  }
+  .pair-figures {
+    display: grid;
+    gap: var(--space-4, 1rem);
+  }
+  .pair-caption {
+    margin-block-start: var(--space-4, 1rem);
+  }
+
+  /* Sequence: one column. Wide images span it; square and tall ones sit narrower. */
+  .layout-sequence .figures {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_gap);
+  }
+  .layout-sequence .figure,
+  .layout-sequence .pair {
+    inline-size: 100%;
+  }
+  @container (min-inline-size: 34rem) {
+    .pair-figures {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+    }
+  }
+  @container (min-inline-size: 40rem) {
+    .layout-sequence .shape-square {
+      inline-size: 74%;
+    }
+    .layout-sequence .shape-tall {
+      inline-size: 54%;
+    }
+    .layout-sequence .pair .figure {
+      inline-size: 100%;
+    }
+    .rhythm-center .shape-square,
+    .rhythm-center .shape-tall {
+      align-self: center;
+    }
+    .rhythm-alternate .side-end {
+      align-self: end;
+    }
+  }
+
+  /* Grid: a contact sheet. A pair keeps its two images together across the row. */
+  .layout-grid .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: clamp(1.5rem, 4cqi, 2.5rem) var(--space-5, 1.5rem);
+    align-items: start;
+  }
+  .layout-grid .pair {
+    grid-column: 1 / -1;
+  }
+  .cropped img {
+    aspect-ratio: var(--_ratio);
+    object-fit: cover;
+  }
+
+  /* Rail: one row that scrolls sideways, by touch, trackpad or keyboard once focused. */
+  .layout-rail .figures {
+    --_height: clamp(14rem, 42cqi, 26rem);
+    display: flex;
+    gap: var(--space-5, 1.5rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    padding-block-end: var(--space-4, 1rem);
+    border-radius: var(--radius-sm, 0.375rem);
+    scrollbar-width: thin;
+  }
+  .layout-rail .figures:focus-visible {
+    outline: 2px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .layout-rail .figure,
+  .layout-rail .pair {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .layout-rail .figure {
+    inline-size: calc(var(--_height) * (var(--_aspect, 4 / 3)));
+    max-inline-size: 85cqi;
+  }
+  .layout-rail img {
+    block-size: var(--_height);
+    inline-size: 100%;
+    object-fit: cover;
+  }
+  .layout-rail .pair-figures {
+    display: flex;
+    gap: var(--space-4, 1rem);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .layout-rail .figures {
+      scroll-behavior: smooth;
+    }
+  }
+</style>
