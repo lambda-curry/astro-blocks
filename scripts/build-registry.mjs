@@ -209,6 +209,42 @@ for (const item of registry.items) {
     if (!approvedNpmDependencies.has(dep)) fail(`${name}: npm dependency ${dep} must be an exact-pinned approved package`);
   }
   const main = files.find(({ component }) => component);
+  // The one line Site Boulder shows agents before they search: a job, then the props that matter in
+  // parentheses. Every name in them must exist, so the line can't drift from the source.
+  if (name !== "tokens") {
+    const summary = meta.summary;
+    if (typeof summary !== "string" || !summary.trim()) fail(`${name}: meta needs a summary, a job and its key props such as "portfolio or posts index (title?, items[{title,href?}])"`);
+    else if (summary.length > 160) fail(`${name}: meta.summary is ${summary.length} characters; keep it to 160`);
+    else if (main) {
+      const hint = summary.match(/\(([^]*)\)\s*$/)?.[1];
+      if (!hint) fail(`${name}: meta.summary must end with its key props in parentheses`);
+      else {
+        const props = new Set(main.component.props.map(({ name: prop }) => prop));
+        const slots = new Set(main.component.slots);
+        const segments = [];
+        let depth = 0;
+        let current = "";
+        for (const char of hint) {
+          if ("[{(".includes(char)) depth++;
+          if ("]})".includes(char)) depth--;
+          if (char === "," && depth === 0) {
+            segments.push(current.trim());
+            current = "";
+          } else current += char;
+        }
+        segments.push(current.trim());
+        for (const segment of segments) {
+          const slot = segment.match(/^(\w+) slot$/)?.[1];
+          if (slot) {
+            if (!slots.has(slot === "body" ? "default" : slot)) fail(`${name}: meta.summary names a ${slot} slot the component doesn't have`);
+            continue;
+          }
+          const prop = segment.match(/^([A-Za-z]\w*)/)?.[1];
+          if (!prop || !props.has(prop)) fail(`${name}: meta.summary names "${segment}", which is not a prop of ${name}`);
+        }
+      }
+    }
+  }
   catalog.push({
     name,
     title,
@@ -218,6 +254,7 @@ for (const item of registry.items) {
     tags: meta.tags,
     useWhen: meta.useWhen,
     avoidWhen: meta.avoidWhen,
+    ...(meta.summary && { summary: meta.summary }),
     ...(placement && { placement }),
     dependencies: dependencyNames(item).filter(Boolean),
     ...(npmDependencies.length && { npmDependencies }),

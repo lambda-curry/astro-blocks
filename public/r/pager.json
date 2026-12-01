@@ -27,7 +27,8 @@
     ],
     "useWhen": "An index runs across numbered pages, such as a journal archive or search results; or pages are read in order, such as lessons, chapters, docs or an exhibition tour.",
     "avoidWhen": "Everything fits on one page; show it all. A feed visitors skim rather than page through may read better with a single \"Older posts\" link.",
-    "placement": "inline"
+    "placement": "inline",
+    "summary": "numbered pages or previous/next through a sequence (current?, total?, href?, previous?{label,href}, next?{label,href})"
   },
   "docs": "Import from src/components/ui/Pager.astro. Numbered: pass current, total and an href template with {n}, such as \"/journal/page/{n}/\", plus firstHref when page 1 lives elsewhere. Build a query string into the template to keep a search or filter. Sequence: pass previous and next as { label, href }. Both render a nav with rel=\"prev\" and rel=\"next\"; every word is a prop.",
   "categories": [

@@ -26,11 +26,14 @@
       "catalog",
       "collection",
       "interactive",
-      "ui-sdk"
+      "ui-sdk",
+      "filterable",
+      "filters"
     ],
     "useWhen": "Visitors need to search and filter a catalog, directory, or resource list by category, region, or tag with instant keyboard-accessible comboboxes.",
     "avoidWhen": "A small static list of 3–6 items needs no filtering; use the static collection block instead.",
-    "placement": "section"
+    "placement": "section",
+    "summary": "searchable filtered catalog + details (title?, filters?, items, toggleLabel?)"
   },
   "docs": "Import from src/components/blocks/FilterCollection.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Supports multiple combobox filters, detail dialogs, and SSR query fallback. For a shortlist/compare tray, pass an id and toggleLabel (e.g. toggleLabel=\"Save\") and pair with <CompareTray cards={false} for=\"your-id\" ... />—do not edit FilterCollection.astro to add a tray.",
   "categories": [

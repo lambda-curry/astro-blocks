@@ -5,8 +5,8 @@
   "author": "Lambda Curry <https://github.com/lambda-curry>",
   "description": "A long-form reading layout: a strong title and dek over quiet facts, an optional lead figure with a caption, prose styles for the body and a contents list that becomes a sticky rail on wide screens.",
   "registryDependencies": [
-    "lambda-curry/astro-blocks/breadcrumbs#v0.1.14",
-    "lambda-curry/astro-blocks/pager#v0.1.14"
+    "lambda-curry/astro-blocks/breadcrumbs#v0.1.15",
+    "lambda-curry/astro-blocks/pager#v0.1.15"
   ],
   "files": [
     {
@@ -33,7 +33,8 @@
     ],
     "useWhen": "One piece of long-form writing is the page: a journal post, a guide, documentation, a report or a case study, read top to bottom.",
     "avoidWhen": "The text is short marketing copy split into sections, or a list of things to open; use the section blocks or collection. Don't nest it inside another article.",
-    "placement": "section"
+    "placement": "section",
+    "summary": "long read with a byline and optional contents (title, dek?, byline?, date?, headings?[{depth,slug,text}], image?, body slot)"
   },
   "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
   "categories": [

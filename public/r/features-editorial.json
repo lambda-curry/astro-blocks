@@ -5,7 +5,7 @@
   "author": "Lambda Curry <https://github.com/lambda-curry>",
   "description": "A large heading and intro that stay in view beside a ruled list of offers, each with a title, a sentence or two and an optional label.",
   "registryDependencies": [
-    "lambda-curry/astro-blocks/button#v0.1.14"
+    "lambda-curry/astro-blocks/button#v0.1.15"
   ],
   "files": [
     {
@@ -23,12 +23,14 @@
       "list",
       "editorial",
       "sticky",
-      "practice",
-      "menu"
+      "menu",
+      "prices",
+      "price list"
     ],
     "useWhen": "Services or offers need a sentence each, and reading them in order matters more than visual variety.",
     "avoidWhen": "There are only one or two items, or each needs an image. Use alternating-rows. The items are pages a visitor opens, such as articles, events or projects; use collection.",
-    "placement": "section"
+    "placement": "section",
+    "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}])"
   },
   "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
   "categories": [
