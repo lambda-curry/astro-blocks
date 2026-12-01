@@ -45,7 +45,7 @@ const {
 } = Astro.props;
 
 const Heading = `h${headingLevel}` as "h2" | "h3";
-const CardHeading = headingLevel === 2 ? "h3" : "h4";
+const CardHeading = title ? (headingLevel === 2 ? "h3" : "h4") : Heading;
 ---
 
 <section
@@ -65,10 +65,12 @@ const CardHeading = headingLevel === 2 ? "h3" : "h4";
     </div>
   )}
 
+  <p class="ct-sr-only" aria-live="polite" data-ct-live></p>
+
   <ab-compare-tray max={String(max)} data-ab-tray>
     <div class="ct-bar" data-ct-bar hidden>
       <div class="ct-bar-summary">
-        <strong data-ct-count aria-live="polite">0 of {max} selected</strong>
+        <strong data-ct-count>0 of {max} selected</strong>
         <ul class="ct-chips" data-ct-chips></ul>
       </div>
       <div class="ct-bar-actions">
@@ -221,6 +223,7 @@ const CardHeading = headingLevel === 2 ? "h3" : "h4";
     const tray = section.querySelector<HTMLElement & { api?: { remove: (id: string) => void; clear: () => void } }>("[data-ab-tray]");
     const bar = section.querySelector<HTMLElement>("[data-ct-bar]");
     const count = section.querySelector<HTMLElement>("[data-ct-count]");
+    const live = section.querySelector<HTMLElement>("[data-ct-live]");
     const chips = section.querySelector<HTMLUListElement>("[data-ct-chips]");
     const table = section.querySelector<HTMLTableElement>("[data-ct-table]");
     const clearBtn = section.querySelector<HTMLButtonElement>("[data-ct-clear]");
@@ -228,9 +231,18 @@ const CardHeading = headingLevel === 2 ? "h3" : "h4";
       [...section.querySelectorAll<HTMLElement>("[data-ct-item]")].map((el) => [el.dataset.id ?? "", el]),
     );
 
-    const render = (ids: string[]) => {
+    const focusToggle = (id?: string) => {
+      const target = id
+        ? section.querySelector<HTMLButtonElement>(`ab-compare-toggle[value="${CSS.escape(id)}"] button`)
+        : section.querySelector<HTMLButtonElement>("ab-compare-toggle button");
+      target?.focus();
+    };
+
+    const render = (ids: string[], announce = true) => {
       if (bar) bar.hidden = ids.length === 0;
-      if (count) count.textContent = `${ids.length} of ${max} selected`;
+      const label = `${ids.length} of ${max} selected`;
+      if (count) count.textContent = label;
+      if (announce && live) live.textContent = ids.length ? `${label} for comparison.` : "Comparison selection cleared.";
       for (const toggle of section.querySelectorAll<HTMLElement>("ab-compare-toggle")) {
         const btn = toggle.querySelector("button");
         if (btn) btn.textContent = ids.includes(toggle.getAttribute("value") ?? "") ? "Selected ✓" : "Compare";
@@ -245,7 +257,10 @@ const CardHeading = headingLevel === 2 ? "h3" : "h4";
             btn.className = "ct-chip";
             btn.textContent = `${title} ×`;
             btn.setAttribute("aria-label", `Remove ${title}`);
-            btn.addEventListener("click", () => tray?.api?.remove(id));
+            btn.addEventListener("click", () => {
+              tray?.api?.remove(id);
+              focusToggle(id);
+            });
             li.appendChild(btn);
             return li;
           }),
@@ -290,10 +305,13 @@ const CardHeading = headingLevel === 2 ? "h3" : "h4";
     };
 
     tray?.addEventListener("valuechange", (event) => {
-      render((event as CustomEvent<{ value?: string[] }>).detail?.value ?? []);
+      render((event as CustomEvent<{ value?: string[] }>).detail?.value ?? [], true);
     });
-    clearBtn?.addEventListener("click", () => tray?.api?.clear());
-    render([]);
+    clearBtn?.addEventListener("click", () => {
+      tray?.api?.clear();
+      focusToggle();
+    });
+    render([], false);
   }
 </script>
 
@@ -322,6 +340,7 @@ const CardHeading = headingLevel === 2 ? "h3" : "h4";
     color: var(--color-muted, #555c62);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }
+  ab-compare-toggle:not(:defined),
   .ct-bar[hidden],
   ui-dialog-backdrop[hidden],
   ui-dialog-content[hidden] {

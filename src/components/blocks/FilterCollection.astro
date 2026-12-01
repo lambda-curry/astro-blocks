@@ -48,6 +48,7 @@ interface Props extends HTMLAttributes<"section"> {
   emptyTitle?: string;
   emptyText?: string;
   headingLevel?: 2 | 3;
+  idPrefix?: string;
 }
 
 const {
@@ -55,20 +56,28 @@ const {
   intro,
   searchLabel = "Search",
   searchPlaceholder = "Keyword or feature…",
-  initialQuery = "",
+  initialQuery,
   action = "",
   filters = [],
   items,
   emptyTitle = "No matching items",
   emptyText = "Try clearing a filter or broadening your search term.",
   headingLevel = 2,
+  idPrefix,
   class: className,
   ...attrs
 } = Astro.props;
 
+const searchId = `${idPrefix ?? (attrs.id ? String(attrs.id) : `fc-${Math.random().toString(36).slice(2, 7)}`)}-search`;
 const Heading = `h${headingLevel}` as "h2" | "h3";
-const CardHeading = headingLevel === 2 ? "h3" : "h4";
-const queryLower = initialQuery.trim().toLowerCase();
+const CardHeading = title ? (headingLevel === 2 ? "h3" : "h4") : Heading;
+const resolvedQuery = initialQuery ?? Astro.url.searchParams.get("q") ?? "";
+const resolvedFilters = filters.map((f) => {
+  const param = f.value ?? Astro.url.searchParams.get(f.name) ?? "";
+  const matched = f.options.find((opt) => opt.value === param || opt.label.toLowerCase() === param.toLowerCase());
+  return { ...f, value: matched?.value ?? "" };
+});
+const queryLower = resolvedQuery.trim().toLowerCase();
 const initialVisible = new Set(
   items
     .filter((item) => {
@@ -76,7 +85,7 @@ const initialVisible = new Set(
         .join(" ")
         .toLowerCase();
       if (queryLower && !hay.includes(queryLower)) return false;
-      for (const f of filters) {
+      for (const f of resolvedFilters) {
         if (f.value && item.filters?.[f.name] !== f.value) return false;
       }
       return true;
@@ -100,20 +109,20 @@ const initialVisible = new Set(
 
   <form class="fc-bar" method="get" action={action || undefined} data-fc-form>
     <div class="fc-field">
-      <label class="fc-label" for="fc-search-input">{searchLabel}</label>
+      <label class="fc-label" for={searchId}>{searchLabel}</label>
       <input
-        id="fc-search-input"
+        id={searchId}
         class="fc-input"
         name="q"
         type="search"
-        value={initialQuery}
+        value={resolvedQuery}
         placeholder={searchPlaceholder}
         autocomplete="off"
         data-fc-search
       />
     </div>
 
-    {filters.map((filter) => {
+    {resolvedFilters.map((filter) => {
       const initialLabel = filter.options.find((opt) => opt.value === filter.value)?.label ?? "";
       return (
         <div class="fc-field">
