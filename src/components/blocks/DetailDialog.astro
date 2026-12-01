@@ -89,8 +89,17 @@ const {
 </script>
 
 <style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
   .detail-dialog-wrap {
     display: inline-block;
+    overflow-wrap: anywhere;
+  }
+  ui-dialog:not(:defined) ui-dialog-trigger {
+    display: none;
   }
   .dd-trigger {
     display: inline-flex;
