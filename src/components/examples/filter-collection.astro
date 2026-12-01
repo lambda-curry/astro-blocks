@@ -1,0 +1,53 @@
+---
+import FilterCollection from "../blocks/FilterCollection.astro";
+---
+
+<FilterCollection
+  title="Trail & Workshop Directory"
+  intro="Filter by region or resource type, or open full access notes in a modal dialog."
+  searchPlaceholder="Search trails, clinics, tools…"
+  filters={[
+    {
+      name: "region",
+      label: "Region",
+      options: [
+        { value: "boulder", label: "Boulder Foothills" },
+        { value: "nederland", label: "Peak to Peak" },
+      ],
+    },
+    {
+      name: "kind",
+      label: "Resource type",
+      options: [
+        { value: "trailhead", label: "Trailhead" },
+        { value: "clinic", label: "Repair clinic" },
+      ],
+    },
+  ]}
+  items={[
+    {
+      id: "chautauqua",
+      title: "Chautauqua Trailhead",
+      meta: "Open daily · Dawn to dusk",
+      summary: "Primary access for Royal Arch, Bluebell, and Flagstaff connectors.",
+      tags: ["Boulder Foothills", "Trailhead"],
+      filters: { region: "boulder", kind: "trailhead" },
+      facts: [{ label: "Parking", value: "Paid weekends" }, { label: "Transit", value: "Park-to-Park shuttle" }],
+      actionLabel: "Access notes",
+      detailFacts: [{ label: "Elevation", value: "5,710 ft" }, { label: "Water", value: "Ranger cottage tap" }],
+      detailHighlights: ["Free Park-to-Park shuttle from downtown", "Leash rules apply on Bluebell"],
+    },
+    {
+      id: "ned-coop",
+      title: "Nederland Tool Co-op",
+      meta: "Sat 10:00–14:00",
+      summary: "Community stands, bleed kits, and volunteer mechanics for mountain and gravel riders.",
+      tags: ["Peak to Peak", "Repair clinic"],
+      filters: { region: "nederland", kind: "clinic" },
+      facts: [{ label: "Cost", value: "Pay what you can" }, { label: "Booking", value: "Drop-in" }],
+      actionLabel: "Clinic details",
+      detailFacts: [{ label: "Location", value: "80 E 2nd St, Nederland" }, { label: "Stands", value: "4 repair bays" }],
+      detailHighlights: ["Bring your own brake pads or sealant", "Loaner torque wrenches available"],
+    },
+  ]}
+/>

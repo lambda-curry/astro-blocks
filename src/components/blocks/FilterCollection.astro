@@ -1,0 +1,672 @@
+---
+// Astro Blocks — filter-collection — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface FilterOption {
+  value: string;
+  label: string;
+}
+
+interface FilterDef {
+  name: string;
+  label: string;
+  placeholder?: string;
+  options: FilterOption[];
+  value?: string;
+}
+
+interface ItemFact {
+  label: string;
+  value: string;
+}
+
+interface CollectionItem {
+  id: string;
+  title: string;
+  summary: string;
+  meta?: string;
+  tags?: string[];
+  facts?: ItemFact[];
+  /** Map of filter name -> option value used for client and server filtering. */
+  filters?: Record<string, string>;
+  href?: string;
+  actionLabel?: string;
+  detailDescription?: string;
+  detailFacts?: ItemFact[];
+  detailHighlights?: string[];
+}
+
+interface Props extends HTMLAttributes<"section"> {
+  title?: string;
+  intro?: string;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  initialQuery?: string;
+  action?: string;
+  filters?: FilterDef[];
+  items: CollectionItem[];
+  emptyTitle?: string;
+  emptyText?: string;
+  headingLevel?: 2 | 3;
+  idPrefix?: string;
+}
+
+const {
+  title,
+  intro,
+  searchLabel = "Search",
+  searchPlaceholder = "Keyword or feature…",
+  initialQuery,
+  action = "",
+  filters = [],
+  items,
+  emptyTitle = "No matching items",
+  emptyText = "Try clearing a filter or broadening your search term.",
+  headingLevel = 2,
+  idPrefix,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const searchId = `${idPrefix ?? (attrs.id ? String(attrs.id) : `fc-${Math.random().toString(36).slice(2, 7)}`)}-search`;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const CardHeading = title ? (headingLevel === 2 ? "h3" : "h4") : Heading;
+const resolvedQuery = initialQuery ?? Astro.url.searchParams.get("q") ?? "";
+const resolvedFilters = filters.map((f) => {
+  const param = f.value ?? Astro.url.searchParams.get(f.name) ?? "";
+  const matched = f.options.find((opt) => opt.value === param || opt.label.toLowerCase() === param.toLowerCase());
+  return { ...f, value: matched?.value ?? "" };
+});
+const queryLower = resolvedQuery.trim().toLowerCase();
+const initialVisible = new Set(
+  items
+    .filter((item) => {
+      const hay = [item.title, item.summary, item.meta ?? "", ...(item.tags ?? []), ...(item.facts ?? []).map((f) => `${f.label} ${f.value}`)]
+        .join(" ")
+        .toLowerCase();
+      if (queryLower && !hay.includes(queryLower)) return false;
+      for (const f of resolvedFilters) {
+        if (f.value && item.filters?.[f.name] !== f.value) return false;
+      }
+      return true;
+    })
+    .map((item) => item.id),
+);
+---
+
+<section {...attrs} class:list={["filter-collection", className]} data-filter-collection>
+  <div class="fc-head">
+    {(title || intro) && (
+      <div>
+        {title && <Heading class="fc-title">{title}</Heading>}
+        {intro && <p class="fc-intro">{intro}</p>}
+      </div>
+    )}
+    <p class="fc-count" data-fc-count aria-live="polite">
+      Showing {initialVisible.size} of {items.length}
+    </p>
+  </div>
+
+  <form class="fc-bar" method="get" action={action || undefined} data-fc-form>
+    <div class="fc-field">
+      <label class="fc-label" for={searchId}>{searchLabel}</label>
+      <input
+        id={searchId}
+        class="fc-input"
+        name="q"
+        type="search"
+        value={resolvedQuery}
+        placeholder={searchPlaceholder}
+        autocomplete="off"
+        data-fc-search
+      />
+    </div>
+
+    {resolvedFilters.map((filter) => {
+      const initialLabel = filter.options.find((opt) => opt.value === filter.value)?.label ?? "";
+      return (
+        <div class="fc-field">
+          <ui-combobox
+            name={filter.name}
+            default-value={filter.value || undefined}
+            auto-highlight="always"
+            data-fc-combobox={filter.name}
+          >
+            <ui-combobox-label>{filter.label}</ui-combobox-label>
+            <div class="fc-combo-control">
+              <ui-combobox-input>
+                <input
+                  type="text"
+                  value={initialLabel}
+                  placeholder={filter.placeholder ?? `All ${filter.label.toLowerCase()}`}
+                  autocomplete="off"
+                />
+              </ui-combobox-input>
+              <ui-combobox-clear hidden>
+                <button type="button" class="fc-icon-btn" aria-label={`Clear ${filter.label}`}>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </ui-combobox-clear>
+              <ui-combobox-trigger>
+                <button type="button" class="fc-icon-btn" aria-label={`Show ${filter.label} options`}>
+                  <span aria-hidden="true">▾</span>
+                </button>
+              </ui-combobox-trigger>
+            </div>
+            <ui-combobox-content hidden side="bottom" align="start" side-offset="6">
+              <ui-combobox-empty>No matching {filter.label.toLowerCase()}.</ui-combobox-empty>
+              <ui-combobox-list>
+                {filter.options.map((opt) => (
+                  <ui-combobox-item value={opt.value} label={opt.label}>
+                    <span>{opt.label}</span>
+                    <ui-combobox-item-indicator aria-hidden="true">✓</ui-combobox-item-indicator>
+                  </ui-combobox-item>
+                ))}
+              </ui-combobox-list>
+            </ui-combobox-content>
+          </ui-combobox>
+        </div>
+      );
+    })}
+
+    <div class="fc-actions">
+      <button type="submit" class="fc-btn fc-btn-solid">Apply</button>
+      <button type="reset" class="fc-btn fc-btn-outline">Reset</button>
+    </div>
+  </form>
+
+  <div class="fc-empty" role="status" data-fc-empty hidden={initialVisible.size > 0}>
+    <CardHeading>{emptyTitle}</CardHeading>
+    <p>{emptyText}</p>
+    <button type="button" class="fc-btn fc-btn-outline" data-fc-reset>Show all {items.length}</button>
+  </div>
+
+  <ul class="fc-grid">
+    {items.map((item) => {
+      const hasDialog = Boolean(item.detailFacts?.length || item.detailHighlights?.length || item.detailDescription);
+      const searchText = [item.title, item.summary, item.meta ?? "", ...(item.tags ?? []), ...(item.facts ?? []).map((f) => `${f.label} ${f.value}`)]
+        .join(" ")
+        .toLowerCase();
+      return (
+        <li
+          class="fc-card"
+          data-fc-card
+          data-search={searchText}
+          data-filters={JSON.stringify(item.filters ?? {})}
+          hidden={!initialVisible.has(item.id)}
+        >
+          {item.tags && item.tags.length > 0 && (
+            <div class="fc-tags">
+              {item.tags.map((tag) => <span class="fc-tag">{tag}</span>)}
+            </div>
+          )}
+          <CardHeading class="fc-card-title">{item.title}</CardHeading>
+          {item.meta && <p class="fc-meta">{item.meta}</p>}
+          <p class="fc-summary">{item.summary}</p>
+          {item.facts && item.facts.length > 0 && (
+            <dl class="fc-facts">
+              {item.facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {(hasDialog || item.href) && (
+            <div class="fc-card-footer">
+              {hasDialog && (
+                <ui-dialog>
+                  <ui-dialog-trigger>
+                    <button type="button" class="fc-btn fc-btn-outline">
+                      {item.actionLabel ?? "Details"}
+                    </button>
+                  </ui-dialog-trigger>
+                  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+                  <ui-dialog-content hidden class="fc-dialog-panel">
+                    <div class="fc-dialog-header">
+                      <div>
+                        <ui-dialog-title>{item.title}</ui-dialog-title>
+                        {(item.detailDescription || item.meta) && (
+                          <ui-dialog-description>{item.detailDescription ?? item.meta}</ui-dialog-description>
+                        )}
+                      </div>
+                      <ui-dialog-close>
+                        <button type="button" class="fc-close-icon" aria-label={`Close ${item.title} details`}>×</button>
+                      </ui-dialog-close>
+                    </div>
+                    <p>{item.summary}</p>
+                    {item.detailFacts && item.detailFacts.length > 0 && (
+                      <dl class="fc-facts">
+                        {item.detailFacts.map((fact) => (
+                          <div>
+                            <dt>{fact.label}</dt>
+                            <dd>{fact.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {item.detailHighlights && item.detailHighlights.length > 0 && (
+                      <ul class="fc-highlights">
+                        {item.detailHighlights.map((h) => <li>{h}</li>)}
+                      </ul>
+                    )}
+                    <div class="fc-dialog-footer">
+                      <ui-dialog-close>
+                        <button type="button" class="fc-btn fc-btn-solid">Done</button>
+                      </ui-dialog-close>
+                    </div>
+                  </ui-dialog-content>
+                </ui-dialog>
+              )}
+              {!hasDialog && item.href && (
+                <a class="fc-btn fc-btn-outline" href={item.href}>{item.actionLabel ?? "View"}</a>
+              )}
+            </div>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<script>
+  import "@ui-sdk/web/combobox";
+  import "@ui-sdk/web/dialog";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-filter-collection]")) {
+    const form = root.querySelector<HTMLFormElement>("[data-fc-form]");
+    const search = root.querySelector<HTMLInputElement>("[data-fc-search]");
+    const boxes = [...root.querySelectorAll<HTMLElement & { api?: { clear?: () => void } }>("[data-fc-combobox]")];
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-fc-card]")];
+    const count = root.querySelector<HTMLElement>("[data-fc-count]");
+    const empty = root.querySelector<HTMLElement>("[data-fc-empty]");
+    const resetBtn = root.querySelector<HTMLButtonElement>("[data-fc-reset]");
+
+    const active = new Map<string, string>();
+    for (const box of boxes) {
+      const name = box.dataset.fcCombobox ?? "";
+      active.set(name, box.getAttribute("default-value") ?? "");
+    }
+
+    const apply = () => {
+      const q = (search?.value ?? "").trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        let match = !q || (card.dataset.search ?? "").includes(q);
+        if (match) {
+          let cardFilters: Record<string, string> = {};
+          try { cardFilters = JSON.parse(card.dataset.filters ?? "{}"); } catch {}
+          for (const [key, val] of active) {
+            if (val && cardFilters[key] !== val) {
+              match = false;
+              break;
+            }
+          }
+        }
+        card.hidden = !match;
+        if (match) visible++;
+      }
+      if (count) count.textContent = `Showing ${visible} of ${cards.length}`;
+      if (empty) empty.hidden = visible > 0;
+    };
+
+    search?.addEventListener("input", apply);
+    for (const box of boxes) {
+      const name = box.dataset.fcCombobox ?? "";
+      box.addEventListener("valuechange", (event) => {
+        const val = (event as CustomEvent<{ value?: string }>).detail?.value;
+        active.set(name, typeof val === "string" ? val : "");
+        apply();
+      });
+    }
+
+    const resetAll = () => {
+      if (search) search.value = "";
+      for (const box of boxes) {
+        active.set(box.dataset.fcCombobox ?? "", "");
+        box.api?.clear?.();
+      }
+      apply();
+    };
+
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      apply();
+    });
+    form?.addEventListener("reset", () => queueMicrotask(resetAll));
+    resetBtn?.addEventListener("click", () => {
+      resetAll();
+      search?.focus();
+    });
+  }
+</script>
+
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  .filter-collection {
+    padding-block: var(--space-5, 1.5rem);
+    color: var(--color-text, #1b1f22);
+    overflow-wrap: anywhere;
+  }
+  ui-dialog:not(:defined) ui-dialog-trigger {
+    display: none;
+  }
+  .fc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2, 0.5rem) var(--space-4, 1rem);
+    margin-bottom: var(--space-4, 1rem);
+  }
+  .fc-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .fc-intro,
+  .fc-count {
+    margin: var(--space-1, 0.25rem) 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .fc-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3, 0.75rem);
+    align-items: end;
+    padding: var(--space-4, 1rem);
+    background: var(--color-surface, #f3f4f1);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    margin-bottom: var(--space-5, 1.5rem);
+  }
+  .fc-field,
+  ui-combobox {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .fc-label,
+  ui-combobox-label {
+    display: block;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  .fc-input {
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-bg, #ffffff);
+    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 55%, var(--color-bg, #ffffff));
+    border-radius: var(--radius-sm, 0.375rem);
+    width: 100%;
+  }
+  .fc-combo-control {
+    display: flex;
+    align-items: stretch;
+    min-height: 44px;
+    background: var(--color-bg, #ffffff);
+    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 55%, var(--color-bg, #ffffff));
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .fc-combo-control:focus-within {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  ui-combobox-input {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  ui-combobox-input input {
+    border: 0;
+    background: transparent;
+    color: var(--color-text, #1b1f22);
+    font: inherit;
+    min-height: 42px;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+    outline: none;
+  }
+  .fc-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 42px;
+    border: 0;
+    border-inline-start: 1px solid var(--color-border, #8e979e);
+    background: transparent;
+    color: var(--color-text, #1b1f22);
+    font: inherit;
+    cursor: pointer;
+  }
+  ui-combobox-content {
+    margin: 0;
+    padding: 0.35rem;
+    min-width: var(--anchor-width, 14rem);
+    max-height: min(16rem, var(--available-height, 16rem));
+    overflow: auto;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    box-shadow: 0 12px 28px color-mix(in oklab, var(--color-text, #1b1f22) 16%, transparent);
+  }
+  ui-combobox-list {
+    display: grid;
+    gap: 0.15rem;
+  }
+  ui-combobox-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    cursor: pointer;
+  }
+  ui-combobox-item[data-highlighted] {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  ui-combobox-item[data-selected] {
+    font-weight: var(--weight-action, 600);
+  }
+  ui-combobox-item-indicator {
+    visibility: hidden;
+  }
+  ui-combobox-item[data-selected] ui-combobox-item-indicator {
+    visibility: visible;
+  }
+  ui-combobox-empty {
+    display: block;
+    padding: 0.65rem 0.75rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  ui-combobox-empty[hidden],
+  ui-combobox-clear[hidden],
+  ui-combobox-content[hidden],
+  ui-dialog-backdrop[hidden],
+  ui-dialog-content[hidden],
+  .fc-empty[hidden],
+  .fc-card[hidden] {
+    display: none;
+  }
+  .fc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .fc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .fc-btn-solid {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    border: 1px solid var(--color-accent, #1f4f5f);
+  }
+  .fc-btn-outline {
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--color-border, #8e979e);
+  }
+  .fc-empty {
+    padding: var(--space-6, 2rem);
+    text-align: center;
+    background: var(--color-surface, #f3f4f1);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .fc-empty p {
+    margin-inline: auto;
+    color: var(--color-muted, #555c62);
+  }
+  .fc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fc-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3, 0.75rem);
+    padding: var(--space-5, 1.5rem);
+    background: var(--color-surface, #f3f4f1);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    min-width: 0;
+  }
+  .fc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .fc-tag {
+    padding: 0.2rem 0.55rem;
+    font-size: 0.8rem;
+    font-weight: var(--weight-action, 600);
+    border-radius: 999px;
+    background: var(--color-bg, #ffffff);
+    border: 1px solid var(--color-border, #8e979e);
+  }
+  .fc-card-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+  }
+  .fc-meta {
+    margin: 0;
+    font-weight: 700;
+    color: var(--color-accent, #1f4f5f);
+  }
+  .fc-summary {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .fc-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding-block: 0.65rem;
+    border-block: 1px solid var(--color-border, #8e979e);
+    font-size: 0.875rem;
+  }
+  .fc-facts dt {
+    color: var(--color-muted, #555c62);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .fc-facts dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+  }
+  .fc-card-footer {
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+  ui-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 52%, transparent);
+  }
+  .fc-dialog-panel {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(85svh, 42rem);
+    overflow: auto;
+    padding: var(--space-5, 1.5rem);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-lg, 1rem);
+  }
+  .fc-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3, 0.75rem);
+    margin-bottom: var(--space-3, 0.75rem);
+  }
+  ui-dialog-title {
+    display: block;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+  }
+  ui-dialog-description {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .fc-close-icon {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  .fc-highlights {
+    margin: var(--space-3, 0.75rem) 0;
+    padding-left: 1.25rem;
+  }
+  .fc-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--space-3, 0.75rem);
+    border-top: 1px solid var(--color-border, #8e979e);
+  }
+</style>

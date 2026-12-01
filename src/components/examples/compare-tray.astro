@@ -1,0 +1,41 @@
+---
+import CompareTray from "../blocks/CompareTray.astro";
+---
+
+<CompareTray
+  title="Compare workshop builds"
+  intro="Toggle up to three models to inspect geometry and drivetrain specs side by side."
+  max={3}
+  columns={[
+    { key: "price", label: "Price" },
+    { key: "weight", label: "Weight" },
+    { key: "clearance", label: "Max tire" },
+    { key: "drivetrain", label: "Drivetrain" },
+  ]}
+  items={[
+    {
+      id: "flatiron",
+      title: "Flatiron Steel Gravel",
+      badge: "Gravel",
+      subtitle: "$2,480",
+      summary: "Chromoly frame tuned for washboard fire roads and multi-day dirt loops.",
+      specs: { price: "$2,480", weight: "9.8 kg", clearance: "50 mm", drivetrain: "1x12 GRX" },
+    },
+    {
+      id: "eldora",
+      title: "Eldora 140 Trail",
+      badge: "Trail",
+      subtitle: "$3,650",
+      summary: "Balanced 140mm alloy trail bike for technical Front Range singletrack.",
+      specs: { price: "$3,650", weight: "13.6 kg", clearance: "66 mm", drivetrain: "1x12 XT" },
+    },
+    {
+      id: "valmont",
+      title: "Valmont Belt Commuter",
+      badge: "Commuter",
+      subtitle: "$1,590",
+      summary: "Weather-sealed belt-drive commuter with dynamo lighting and full fenders.",
+      specs: { price: "$1,590", weight: "11.4 kg", clearance: "42 mm", drivetrain: "Belt + Alfine 8" },
+    },
+  ]}
+/>

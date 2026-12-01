@@ -1,0 +1,589 @@
+---
+// Astro Blocks — compare-tray — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface CompareColumn {
+  key: string;
+  label: string;
+}
+
+interface CompareItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  summary: string;
+  /** Map of column key -> display string shown in the side-by-side comparison table. */
+  specs: Record<string, string>;
+}
+
+interface Props extends HTMLAttributes<"section"> {
+  title?: string;
+  intro?: string;
+  /** Maximum items selectable simultaneously. Defaults to 3. */
+  max?: number;
+  openLabel?: string;
+  dialogTitle?: string;
+  dialogDescription?: string;
+  columns: CompareColumn[];
+  items: CompareItem[];
+  headingLevel?: 2 | 3;
+}
+
+const {
+  title,
+  intro,
+  max = 3,
+  openLabel = "Compare selected",
+  dialogTitle = "Side-by-side comparison",
+  dialogDescription = "Review selected items across shared specifications.",
+  columns,
+  items,
+  headingLevel = 2,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const CardHeading = title ? (headingLevel === 2 ? "h3" : "h4") : Heading;
+---
+
+<section
+  {...attrs}
+  class:list={["compare-tray-section", className]}
+  data-compare-section
+  data-columns={JSON.stringify(columns)}
+  data-max={String(max)}
+>
+  {(title || intro) && (
+    <div class="ct-head">
+      <div>
+        {title && <Heading class="ct-title">{title}</Heading>}
+        {intro && <p class="ct-intro">{intro}</p>}
+      </div>
+      <p class="ct-hint">Select up to {max} to compare side by side.</p>
+    </div>
+  )}
+
+  <p class="ct-sr-only" aria-live="polite" data-ct-live></p>
+
+  <ab-compare-tray max={String(max)} data-ab-tray>
+    <div class="ct-bar" data-ct-bar hidden>
+      <div class="ct-bar-summary">
+        <strong data-ct-count>0 of {max} selected</strong>
+        <ul class="ct-chips" data-ct-chips></ul>
+      </div>
+      <div class="ct-bar-actions">
+        <ui-dialog>
+          <ui-dialog-trigger>
+            <button type="button" class="ct-bar-primary">{openLabel}</button>
+          </ui-dialog-trigger>
+          <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+          <ui-dialog-content hidden class="ct-dialog">
+            <div class="ct-dialog-header">
+              <div>
+                <ui-dialog-title>{dialogTitle}</ui-dialog-title>
+                <ui-dialog-description>{dialogDescription}</ui-dialog-description>
+              </div>
+              <ui-dialog-close>
+                <button type="button" class="ct-close-icon" aria-label={`Close ${dialogTitle}`}>×</button>
+              </ui-dialog-close>
+            </div>
+            <div class="ct-table-wrap">
+              <table class="ct-table" data-ct-table>
+                <caption class="ct-sr-only">{dialogTitle}</caption>
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="ct-dialog-footer">
+              <ui-dialog-close>
+                <button type="button" class="ct-btn-outline">Done</button>
+              </ui-dialog-close>
+            </div>
+          </ui-dialog-content>
+        </ui-dialog>
+        <button type="button" class="ct-bar-secondary" data-ct-clear>Clear all</button>
+      </div>
+    </div>
+
+    <ul class="ct-grid">
+      {items.map((item) => (
+        <li
+          class="ct-card"
+          data-ct-item
+          data-id={item.id}
+          data-title={item.title}
+          data-specs={JSON.stringify(item.specs)}
+        >
+          {item.badge && <span class="ct-badge">{item.badge}</span>}
+          <CardHeading class="ct-card-title">{item.title}</CardHeading>
+          {item.subtitle && <p class="ct-subtitle">{item.subtitle}</p>}
+          <p class="ct-summary">{item.summary}</p>
+          <dl class="ct-quick">
+            {columns.slice(0, 2).map((col) => (
+              <div>
+                <dt>{col.label}</dt>
+                <dd>{item.specs[col.key] ?? "—"}</dd>
+              </div>
+            ))}
+          </dl>
+          <div class="ct-card-actions">
+            <ab-compare-toggle value={item.id}>
+              <button type="button" class="ct-toggle-btn" aria-pressed="false">Compare</button>
+            </ab-compare-toggle>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </ab-compare-tray>
+</section>
+
+<script>
+  import "@ui-sdk/web/dialog";
+  import { createChange, createSelection, definePrimitive } from "@ui-sdk/core";
+  import { createParts, wrappedButton } from "@ui-sdk/web";
+
+  interface TrayOptions {
+    max?: number;
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[], details: { reason: string; event?: Event }) => void;
+  }
+
+  const comparePrimitive = definePrimitive({
+    name: "ab-compare-tray",
+    options: { max: "number", value: "value", defaultValue: "value", onValueChange: "callback" },
+    controlled: ["value"],
+    state: (options: TrayOptions) => ({ value: options.value ?? options.defaultValue ?? ([] as string[]) }),
+    sync: (options: TrayOptions) => (options.value === undefined ? {} : { value: options.value }),
+    api: (context) => {
+      const change = createChange(context);
+      const max = () => {
+        const limit = context.options().max;
+        return typeof limit === "number" && limit > 0 ? limit : 3;
+      };
+      const selection = createSelection(context, {
+        key: "value",
+        multiple: () => true,
+        order: () => context.store.get().value,
+        selectable: (id) => {
+          const cur = context.store.get().value;
+          return cur.includes(id) || cur.length < max();
+        },
+        set: (next, details) => next.length <= max() && change("value", next, details),
+      });
+      return {
+        max,
+        toggle: (id: string, event?: Event) => selection.toggle(id, { reason: "toggle-press", event }),
+        remove: (id: string, event?: Event) => {
+          const cur = context.store.get().value;
+          if (cur.includes(id)) change("value", cur.filter((x) => x !== id), { reason: "chip-remove", event });
+        },
+        clear: (event?: Event) => { change("value", [], { reason: "clear-press", event }); },
+      };
+    },
+    slots: (slot) => ({
+      root: slot({
+        attrs: (state, part) => ({
+          "data-count": String(state.value.length),
+          "data-full": state.value.length >= part.api.max() ? "" : undefined,
+        }),
+      }),
+      toggle: slot<{ value: string }>({
+        props: { value: "string" },
+        attrs: (state, part) => {
+          const id = part.props.value ?? "";
+          const selected = state.value.includes(id);
+          const disabled = !selected && state.value.length >= part.api.max();
+          return {
+            "aria-pressed": String(selected),
+            "data-selected": selected ? "" : undefined,
+            "data-disabled": disabled ? "" : undefined,
+            disabled: disabled ? "" : undefined,
+          };
+        },
+        press: ({ api, props }, event) => {
+          if (props.value) api.toggle(props.value, event);
+        },
+      }),
+    }),
+  });
+
+  if (typeof customElements !== "undefined" && !customElements.get("ab-compare-tray")) {
+    createParts(comparePrimitive, {
+      root: { tag: "ab-compare-tray", display: "block", api: ["toggle", "remove", "clear"] },
+      toggle: { tag: "ab-compare-toggle", target: wrappedButton, display: "contents" },
+    });
+  }
+
+  for (const section of document.querySelectorAll<HTMLElement>("[data-compare-section]")) {
+    const max = Number(section.dataset.max ?? 3);
+    const columns: { key: string; label: string }[] = JSON.parse(section.dataset.columns ?? "[]");
+    const tray = section.querySelector<HTMLElement & { api?: { remove: (id: string) => void; clear: () => void } }>("[data-ab-tray]");
+    const bar = section.querySelector<HTMLElement>("[data-ct-bar]");
+    const count = section.querySelector<HTMLElement>("[data-ct-count]");
+    const live = section.querySelector<HTMLElement>("[data-ct-live]");
+    const chips = section.querySelector<HTMLUListElement>("[data-ct-chips]");
+    const table = section.querySelector<HTMLTableElement>("[data-ct-table]");
+    const clearBtn = section.querySelector<HTMLButtonElement>("[data-ct-clear]");
+    const items = new Map(
+      [...section.querySelectorAll<HTMLElement>("[data-ct-item]")].map((el) => [el.dataset.id ?? "", el]),
+    );
+
+    const focusToggle = (id?: string) => {
+      const target = id
+        ? section.querySelector<HTMLButtonElement>(`ab-compare-toggle[value="${CSS.escape(id)}"] button`)
+        : section.querySelector<HTMLButtonElement>("ab-compare-toggle button");
+      target?.focus();
+    };
+
+    const render = (ids: string[], announce = true) => {
+      if (bar) bar.hidden = ids.length === 0;
+      const label = `${ids.length} of ${max} selected`;
+      if (count) count.textContent = label;
+      if (announce && live) live.textContent = ids.length ? `${label} for comparison.` : "Comparison selection cleared.";
+      for (const toggle of section.querySelectorAll<HTMLElement>("ab-compare-toggle")) {
+        const btn = toggle.querySelector("button");
+        if (btn) btn.textContent = ids.includes(toggle.getAttribute("value") ?? "") ? "Selected ✓" : "Compare";
+      }
+      if (chips) {
+        chips.replaceChildren(
+          ...ids.map((id) => {
+            const title = items.get(id)?.dataset.title ?? id;
+            const li = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ct-chip";
+            btn.textContent = `${title} ×`;
+            btn.setAttribute("aria-label", `Remove ${title}`);
+            btn.addEventListener("click", () => {
+              tray?.api?.remove(id);
+              focusToggle(id);
+            });
+            li.appendChild(btn);
+            return li;
+          }),
+        );
+      }
+      if (table) {
+        const thead = table.querySelector("thead");
+        const tbody = table.querySelector("tbody");
+        if (thead && tbody) {
+          const picked = ids.map((id) => items.get(id)).filter((el): el is HTMLElement => Boolean(el));
+          const hr = document.createElement("tr");
+          const lead = document.createElement("th");
+          lead.scope = "col";
+          lead.textContent = "Specification";
+          hr.appendChild(lead);
+          for (const el of picked) {
+            const th = document.createElement("th");
+            th.scope = "col";
+            th.textContent = el.dataset.title ?? "";
+            hr.appendChild(th);
+          }
+          thead.replaceChildren(hr);
+          tbody.replaceChildren(
+            ...columns.map((col) => {
+              const tr = document.createElement("tr");
+              const th = document.createElement("th");
+              th.scope = "row";
+              th.textContent = col.label;
+              tr.appendChild(th);
+              for (const el of picked) {
+                const td = document.createElement("td");
+                let specs: Record<string, string> = {};
+                try { specs = JSON.parse(el.dataset.specs ?? "{}"); } catch {}
+                td.textContent = specs[col.key] ?? "—";
+                tr.appendChild(td);
+              }
+              return tr;
+            }),
+          );
+        }
+      }
+    };
+
+    tray?.addEventListener("valuechange", (event) => {
+      render((event as CustomEvent<{ value?: string[] }>).detail?.value ?? [], true);
+    });
+    clearBtn?.addEventListener("click", () => {
+      tray?.api?.clear();
+      focusToggle();
+    });
+    render([], false);
+  }
+</script>
+
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  .compare-tray-section {
+    padding-block: var(--space-5, 1.5rem);
+    color: var(--color-text, #1b1f22);
+    overflow-wrap: anywhere;
+  }
+  .ct-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2, 0.5rem) var(--space-4, 1rem);
+    margin-bottom: var(--space-4, 1rem);
+  }
+  .ct-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+  }
+  .ct-intro,
+  .ct-hint {
+    margin: var(--space-1, 0.25rem) 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  ab-compare-toggle:not(:defined),
+  .ct-bar[hidden],
+  ui-dialog-backdrop[hidden],
+  ui-dialog-content[hidden] {
+    display: none;
+  }
+  .ct-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3, 0.75rem);
+    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+    margin-bottom: var(--space-5, 1.5rem);
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .ct-bar-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+  }
+  .ct-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ct-chips :global(.ct-chip) {
+    min-height: 44px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-inverse-text, #ffffff);
+    background: transparent;
+    color: var(--color-inverse-text, #ffffff);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .ct-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .ct-bar-primary,
+  .ct-bar-secondary,
+  .ct-toggle-btn,
+  .ct-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+  }
+  .ct-bar-primary {
+    background: var(--color-inverse-text, #ffffff);
+    color: var(--color-inverse-bg, #1b1f22);
+    border: 1px solid var(--color-inverse-text, #ffffff);
+  }
+  .ct-bar-secondary {
+    background: transparent;
+    color: var(--color-inverse-text, #ffffff);
+    border: 1px solid var(--color-inverse-text, #ffffff);
+  }
+  .ct-toggle-btn,
+  .ct-btn-outline {
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--color-border, #8e979e);
+  }
+  .ct-toggle-btn[data-selected] {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    border-color: var(--color-accent, #1f4f5f);
+  }
+  .ct-toggle-btn[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .ct-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ct-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2, 0.5rem);
+    padding: var(--space-5, 1.5rem);
+    background: var(--color-surface, #f3f4f1);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    min-width: 0;
+  }
+  .ct-badge {
+    align-self: flex-start;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.8rem;
+    font-weight: var(--weight-action, 600);
+    border-radius: 999px;
+    background: var(--color-bg, #ffffff);
+    border: 1px solid var(--color-border, #8e979e);
+  }
+  .ct-card-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+  }
+  .ct-subtitle {
+    margin: 0;
+    font-weight: 700;
+    color: var(--color-accent, #1f4f5f);
+  }
+  .ct-summary {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .ct-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin: 0;
+    padding-block: 0.65rem;
+    border-block: 1px solid var(--color-border, #8e979e);
+    font-size: 0.875rem;
+  }
+  .ct-quick dt {
+    color: var(--color-muted, #555c62);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+  }
+  .ct-quick dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+  }
+  .ct-card-actions {
+    margin-top: auto;
+    padding-top: 0.25rem;
+  }
+  ui-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 52%, transparent);
+  }
+  .ct-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(50rem, calc(100vw - 2rem));
+    max-height: min(85svh, 42rem);
+    overflow: auto;
+    padding: var(--space-5, 1.5rem);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-lg, 1rem);
+  }
+  .ct-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3, 0.75rem);
+    margin-bottom: var(--space-4, 1rem);
+  }
+  ui-dialog-title {
+    display: block;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+  }
+  ui-dialog-description {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .ct-close-icon {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  .ct-table-wrap {
+    overflow-x: auto;
+    margin-bottom: var(--space-4, 1rem);
+  }
+  .ct-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  .ct-table :global(th),
+  .ct-table :global(td) {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--color-border, #8e979e);
+    text-align: left;
+  }
+  .ct-table :global(thead th) {
+    background: var(--color-surface, #f3f4f1);
+    font-weight: 700;
+  }
+  .ct-table :global(tbody th) {
+    color: var(--color-muted, #555c62);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ct-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--space-3, 0.75rem);
+    border-top: 1px solid var(--color-border, #8e979e);
+  }
+  .ct-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

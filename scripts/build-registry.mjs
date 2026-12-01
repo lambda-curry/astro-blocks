@@ -145,6 +145,10 @@ function relativeImports(target, source) {
 }
 
 const items = new Map(registry.items.map((item) => [item.name, item]));
+const approvedNpmDependencies = new Set([
+  "@ui-sdk/core@0.1.0-beta.23",
+  "@ui-sdk/web@0.1.0-beta.23",
+]);
 const dependencyPattern = new RegExp(`^${repository}/([a-z0-9-]+)#v${version.replace(/\./g, "\\.")}$`);
 const dependencyNames = (item) =>
   (item.registryDependencies ?? []).map((address) => {
@@ -200,6 +204,10 @@ for (const item of registry.items) {
   if (hasExample)
     for (const imported of relativeImports(examplePath, read(examplePath)))
       if (!delivered.has(imported)) fail(`${name}: its usage example imports ${imported}, which installing ${name} does not deliver. Move page context into ${name}.stage.astro.`);
+  const npmDependencies = Array.isArray(item.dependencies) ? item.dependencies : [];
+  for (const dep of npmDependencies) {
+    if (!approvedNpmDependencies.has(dep)) fail(`${name}: npm dependency ${dep} must be an exact-pinned approved package`);
+  }
   const main = files.find(({ component }) => component);
   catalog.push({
     name,
@@ -212,6 +220,7 @@ for (const item of registry.items) {
     avoidWhen: meta.avoidWhen,
     ...(placement && { placement }),
     dependencies: dependencyNames(item).filter(Boolean),
+    ...(npmDependencies.length && { npmDependencies }),
     files: files.map(({ target, bytes, sha256: hash }) => ({ target, bytes, sha256: hash })),
     ...(main && {
       import: main.target.replace(/^src\//, "../"),

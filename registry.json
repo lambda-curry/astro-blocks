@@ -298,7 +298,7 @@
         "primitive"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
       "meta": {
@@ -336,7 +336,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -372,7 +372,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -408,7 +408,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
@@ -445,7 +445,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second.",
       "meta": {
@@ -480,7 +480,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -514,7 +514,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow.",
       "meta": {
@@ -551,7 +551,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -714,7 +714,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -750,8 +750,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11",
-        "lambda-curry/astro-blocks/pager#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12",
+        "lambda-curry/astro-blocks/pager#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -790,8 +790,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.11",
-        "lambda-curry/astro-blocks/pager#v0.1.11"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.12",
+        "lambda-curry/astro-blocks/pager#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -970,7 +970,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -1038,7 +1038,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.11"
+        "lambda-curry/astro-blocks/button#v0.1.12"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -1060,6 +1060,119 @@
           "path": "src/components/blocks/FooterCta.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/FooterCta.astro"
+        }
+      ]
+    },
+    {
+      "name": "detail-dialog",
+      "type": "registry:item",
+      "title": "Detail dialog",
+      "description": "Accessible light-DOM modal dialog for item specifications, access notes, or quick details using @ui-sdk/web/dialog, with Escape/backdrop dismiss and focus return.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import from src/components/blocks/DetailDialog.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23; renders content hidden before upgrade so no-JS captures stay clean.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "dialog",
+          "modal",
+          "specs",
+          "details",
+          "overlay",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "An item needs structured specs, sizing, or access details in a focused modal without navigating away.",
+        "avoidWhen": "A short inline disclosure works fine (use native HTML <details>) or the content deserves its own page.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/DetailDialog.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/DetailDialog.astro"
+        }
+      ]
+    },
+    {
+      "name": "filter-collection",
+      "type": "registry:item",
+      "title": "Filterable collection",
+      "description": "Searchable product or resource directory with keyboard-accessible @ui-sdk/web/combobox filters, optional per-card @ui-sdk/web/dialog details, empty state reset, and SSR query fallback.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import from src/components/blocks/FilterCollection.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Supports multiple independent combobox filters and SSR query-param fallback.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "filter",
+          "search",
+          "combobox",
+          "directory",
+          "catalog",
+          "collection",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "Visitors need to search and filter a catalog, directory, or resource list by category, region, or tag with instant keyboard-accessible comboboxes.",
+        "avoidWhen": "A small static list of 3–6 items needs no filtering; use the static collection block instead.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/FilterCollection.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/FilterCollection.astro"
+        }
+      ]
+    },
+    {
+      "name": "compare-tray",
+      "type": "registry:item",
+      "title": "Interactive compare tray",
+      "description": "Multi-select comparison or shortlist tray built on @ui-sdk/core definePrimitive + createSelection and @ui-sdk/web/dialog, with a configurable cap, removable chips, and side-by-side spec table.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import from src/components/blocks/CompareTray.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Adapt the custom primitive or combine with filter-collection as needed.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "compare",
+          "shortlist",
+          "selection",
+          "configurator",
+          "table",
+          "dialog",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "Visitors need to pick up to N items from a lineup and compare specs side by side or review a saved shortlist.",
+        "avoidWhen": "All options are fixed and small enough for a static comparison table; use the static compare block instead.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/CompareTray.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/CompareTray.astro"
         }
       ]
     }
