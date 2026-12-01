@@ -183,6 +183,8 @@ function shapesOf(typeText, types) {
   const bare = typeText.trim().replace(/\[\]$/, "").replace(/^\((.*)\)$/, "$1");
   return splitTop(bare, "|").flatMap((alternative) => {
     const plain = alternative.trim().replace(/\[\]$/, "");
+    // A tuple such as [Figure, Figure] has the shapes of its members.
+    if (plain.startsWith("[") && plain.endsWith("]")) return splitTop(plain.slice(1, -1), ",").flatMap((member) => shapesOf(member, types));
     if (types[plain]) return [fieldsOf(types[plain])];
     if (plain.startsWith("{")) return [fieldsOf(plain)];
     return [];
