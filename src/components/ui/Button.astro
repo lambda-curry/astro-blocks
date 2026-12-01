@@ -48,8 +48,9 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     min-block-size: 44px;
     min-inline-size: 44px;
     padding: 0.62em 1.15em;
-    border: 1px solid transparent;
+    border: 1px solid var(--action-border-color, transparent);
     border-radius: var(--radius-sm, 0.375rem);
+    box-shadow: var(--action-shadow, none);
     background: var(--_bg);
     color: var(--_fg);
     font: inherit;
@@ -81,6 +82,8 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     --_bg: transparent;
     --_fg: inherit;
     padding-inline: 0;
+    border-color: transparent;
+    box-shadow: none;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.28em;
