@@ -2621,6 +2621,310 @@
       "clientScript": false,
       "usage": "---\nimport FooterCta from \"../components/blocks/FooterCta.astro\";\n---\n\n<FooterCta\n  title=\"Book your first assessment\"\n  text=\"Same-week appointments, and one clinician from the first session to the last.\"\n  actions={[\n    { label: \"Book online\", href: \"/book\" },\n    { label: \"Call 555-0142\", href: \"tel:+15555550142\" },\n  ]}\n  name=\"Tidewater Physio\"\n  links={[\n    { label: \"Clinicians\", href: \"/team\" },\n    { label: \"Prices\", href: \"/prices\" },\n    { label: \"Find us\", href: \"/visit\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-cta#v0.1.11"
+    },
+    {
+      "name": "detail-dialog",
+      "title": "Detail dialog",
+      "description": "Accessible light-DOM modal dialog for item specifications, access notes, or quick details using @ui-sdk/web/dialog, with Escape/backdrop dismiss and focus return.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "dialog",
+        "modal",
+        "specs",
+        "details",
+        "overlay",
+        "interactive",
+        "ui-sdk"
+      ],
+      "useWhen": "An item needs structured specs, sizing, or access details in a focused modal without navigating away.",
+      "avoidWhen": "A short inline disclosure works fine (use native HTML <details>) or the content deserves its own page.",
+      "placement": "inline",
+      "dependencies": [],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/DetailDialog.astro",
+          "bytes": 6652,
+          "sha256": "2a85ec02d7011c387315a08b5171e03433c564785ef085b607ccfc4c7a19a644"
+        }
+      ],
+      "import": "../components/blocks/DetailDialog.astro",
+      "props": [
+        {
+          "name": "triggerLabel",
+          "type": "string",
+          "required": true,
+          "description": "Visible text on the button that opens the dialog."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Accessible title rendered at the top of the modal dialog."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Short subtitle or context line under the dialog title."
+        },
+        {
+          "name": "facts",
+          "type": "Fact[]",
+          "required": false,
+          "default": "[]",
+          "description": "Optional structured key/value specifications rendered inside the modal."
+        },
+        {
+          "name": "highlights",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Optional bulleted highlights rendered below the specs."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "variant",
+          "type": "\"outline\" | \"solid\" | \"quiet\"",
+          "required": false,
+          "default": "\"outline\""
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "Fact": "{ label: string; value: string }"
+      },
+      "slots": [
+        "default"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport DetailDialog from \"../components/blocks/DetailDialog.astro\";\n---\n\n<DetailDialog\n  triggerLabel=\"Inspect build specs\"\n  title=\"Flatiron Steel Gravel\"\n  description=\"Double-butted chromoly · $2,480\"\n  facts={[\n    { label: \"Weight\", value: \"9.8 kg\" },\n    { label: \"Drivetrain\", value: \"1x12 GRX\" },\n    { label: \"Max tire\", value: \"50 mm\" },\n    { label: \"Sizes\", value: \"S, M, L, XL\" },\n  ]}\n  highlights={[\n    \"Internal dynamo routing through fork blade\",\n    \"Three bottle mounts plus fork cargo bosses\",\n    \"Hand-built tubeless 45mm wheelset\",\n  ]}\n  closeLabel=\"Done\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/detail-dialog#v0.1.11"
+    },
+    {
+      "name": "filter-collection",
+      "title": "Filterable collection",
+      "description": "Searchable product or resource directory with keyboard-accessible @ui-sdk/web/combobox filters, optional per-card @ui-sdk/web/dialog details, empty state reset, and SSR form fallback.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "filter",
+        "search",
+        "combobox",
+        "directory",
+        "catalog",
+        "collection",
+        "interactive",
+        "ui-sdk"
+      ],
+      "useWhen": "Visitors need to search and filter a catalog, directory, or resource list by category, region, or tag with instant keyboard-accessible comboboxes.",
+      "avoidWhen": "A small static list of 3–6 items needs no filtering; use the static collection block instead.",
+      "placement": "section",
+      "dependencies": [],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/FilterCollection.astro",
+          "bytes": 20360,
+          "sha256": "92f160e5b6965a43220e972d0d30941b886889a74be3303d71e3727ded3ead2b"
+        }
+      ],
+      "import": "../components/blocks/FilterCollection.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Search\""
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string",
+          "required": false,
+          "default": "\"Keyword or feature…\""
+        },
+        {
+          "name": "initialQuery",
+          "type": "string",
+          "required": false,
+          "default": "\"\""
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "\"\""
+        },
+        {
+          "name": "filters",
+          "type": "FilterDef[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "items",
+          "type": "CollectionItem[]",
+          "required": true
+        },
+        {
+          "name": "emptyTitle",
+          "type": "string",
+          "required": false,
+          "default": "\"No matching items\""
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "default": "\"Try clearing a filter or broadening your search term.\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "FilterOption": "{ value: string; label: string }",
+        "FilterDef": "{ name: string; label: string; placeholder?: string; options: FilterOption[]; value?: string }",
+        "ItemFact": "{ label: string; value: string }",
+        "CollectionItem": "{ id: string; title: string; summary: string; meta?: string; tags?: string[]; facts?: ItemFact[]; filters?: Record<string, string>; href?: string; actionLabel?: string; detailDescription?: string; detailFacts?: ItemFact[]; detailHighlights?: string[] }"
+      },
+      "slots": [],
+      "clientScript": true,
+      "usage": "---\nimport FilterCollection from \"../components/blocks/FilterCollection.astro\";\n---\n\n<FilterCollection\n  title=\"Trail & Workshop Directory\"\n  intro=\"Filter by region or resource type, or open full access notes in a modal dialog.\"\n  searchPlaceholder=\"Search trails, clinics, tools…\"\n  filters={[\n    {\n      name: \"region\",\n      label: \"Region\",\n      options: [\n        { value: \"boulder\", label: \"Boulder Foothills\" },\n        { value: \"nederland\", label: \"Peak to Peak\" },\n      ],\n    },\n    {\n      name: \"kind\",\n      label: \"Resource type\",\n      options: [\n        { value: \"trailhead\", label: \"Trailhead\" },\n        { value: \"clinic\", label: \"Repair clinic\" },\n      ],\n    },\n  ]}\n  items={[\n    {\n      id: \"chautauqua\",\n      title: \"Chautauqua Trailhead\",\n      meta: \"Open daily · Dawn to dusk\",\n      summary: \"Primary access for Royal Arch, Bluebell, and Flagstaff connectors.\",\n      tags: [\"Boulder Foothills\", \"Trailhead\"],\n      filters: { region: \"boulder\", kind: \"trailhead\" },\n      facts: [{ label: \"Parking\", value: \"Paid weekends\" }, { label: \"Transit\", value: \"Park-to-Park shuttle\" }],\n      actionLabel: \"Access notes\",\n      detailFacts: [{ label: \"Elevation\", value: \"5,710 ft\" }, { label: \"Water\", value: \"Ranger cottage tap\" }],\n      detailHighlights: [\"Free Park-to-Park shuttle from downtown\", \"Leash rules apply on Bluebell\"],\n    },\n    {\n      id: \"ned-coop\",\n      title: \"Nederland Tool Co-op\",\n      meta: \"Sat 10:00–14:00\",\n      summary: \"Community stands, bleed kits, and volunteer mechanics for mountain and gravel riders.\",\n      tags: [\"Peak to Peak\", \"Repair clinic\"],\n      filters: { region: \"nederland\", kind: \"clinic\" },\n      facts: [{ label: \"Cost\", value: \"Pay what you can\" }, { label: \"Booking\", value: \"Drop-in\" }],\n      actionLabel: \"Clinic details\",\n      detailFacts: [{ label: \"Location\", value: \"80 E 2nd St, Nederland\" }, { label: \"Stands\", value: \"4 repair bays\" }],\n      detailHighlights: [\"Bring your own brake pads or sealant\", \"Loaner torque wrenches available\"],\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/filter-collection#v0.1.11"
+    },
+    {
+      "name": "compare-tray",
+      "title": "Interactive compare tray",
+      "description": "Multi-select comparison or shortlist tray built on @ui-sdk/core definePrimitive + createSelection and @ui-sdk/web/dialog, with a configurable cap, removable chips, and side-by-side spec table.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "compare",
+        "shortlist",
+        "selection",
+        "configurator",
+        "table",
+        "dialog",
+        "interactive",
+        "ui-sdk"
+      ],
+      "useWhen": "Visitors need to pick up to N items from a lineup and compare specs side by side or review a saved shortlist.",
+      "avoidWhen": "All options are fixed and small enough for a static comparison table; use the static compare block instead.",
+      "placement": "section",
+      "dependencies": [],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/CompareTray.astro",
+          "bytes": 18051,
+          "sha256": "8cf1a136047e505eb5cb2b7a4c6082907c058224479620df05a22cc381dbbfd8"
+        }
+      ],
+      "import": "../components/blocks/CompareTray.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "Maximum items selectable simultaneously. Defaults to 3."
+        },
+        {
+          "name": "openLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Compare selected\""
+        },
+        {
+          "name": "dialogTitle",
+          "type": "string",
+          "required": false,
+          "default": "\"Side-by-side comparison\""
+        },
+        {
+          "name": "dialogDescription",
+          "type": "string",
+          "required": false,
+          "default": "\"Review selected items across shared specifications.\""
+        },
+        {
+          "name": "columns",
+          "type": "CompareColumn[]",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "CompareItem[]",
+          "required": true
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "CompareColumn": "{ key: string; label: string }",
+        "CompareItem": "{ id: string; title: string; subtitle?: string; badge?: string; summary: string; specs: Record<string, string> }"
+      },
+      "slots": [],
+      "clientScript": true,
+      "usage": "---\nimport CompareTray from \"../components/blocks/CompareTray.astro\";\n---\n\n<CompareTray\n  title=\"Compare workshop builds\"\n  intro=\"Toggle up to three models to inspect geometry and drivetrain specs side by side.\"\n  max={3}\n  columns={[\n    { key: \"price\", label: \"Price\" },\n    { key: \"weight\", label: \"Weight\" },\n    { key: \"clearance\", label: \"Max tire\" },\n    { key: \"drivetrain\", label: \"Drivetrain\" },\n  ]}\n  items={[\n    {\n      id: \"flatiron\",\n      title: \"Flatiron Steel Gravel\",\n      badge: \"Gravel\",\n      subtitle: \"$2,480\",\n      summary: \"Chromoly frame tuned for washboard fire roads and multi-day dirt loops.\",\n      specs: { price: \"$2,480\", weight: \"9.8 kg\", clearance: \"50 mm\", drivetrain: \"1x12 GRX\" },\n    },\n    {\n      id: \"eldora\",\n      title: \"Eldora 140 Trail\",\n      badge: \"Trail\",\n      subtitle: \"$3,650\",\n      summary: \"Balanced 140mm alloy trail bike for technical Front Range singletrack.\",\n      specs: { price: \"$3,650\", weight: \"13.6 kg\", clearance: \"66 mm\", drivetrain: \"1x12 XT\" },\n    },\n    {\n      id: \"valmont\",\n      title: \"Valmont Belt Commuter\",\n      badge: \"Commuter\",\n      subtitle: \"$1,590\",\n      summary: \"Weather-sealed belt-drive commuter with dynamo lighting and full fenders.\",\n      specs: { price: \"$1,590\", weight: \"11.4 kg\", clearance: \"42 mm\", drivetrain: \"Belt + Alfine 8\" },\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare-tray#v0.1.11"
     }
   ]
 }

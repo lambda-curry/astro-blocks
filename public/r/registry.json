@@ -1062,6 +1062,119 @@
           "target": "~/src/components/blocks/FooterCta.astro"
         }
       ]
+    },
+    {
+      "name": "detail-dialog",
+      "type": "registry:item",
+      "title": "Detail dialog",
+      "description": "Accessible light-DOM modal dialog for item specifications, access notes, or quick details using @ui-sdk/web/dialog, with Escape/backdrop dismiss and focus return.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import from src/components/blocks/DetailDialog.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23; renders content hidden before upgrade so no-JS captures stay clean.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "dialog",
+          "modal",
+          "specs",
+          "details",
+          "overlay",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "An item needs structured specs, sizing, or access details in a focused modal without navigating away.",
+        "avoidWhen": "A short inline disclosure works fine (use native HTML <details>) or the content deserves its own page.",
+        "placement": "inline"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/DetailDialog.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/DetailDialog.astro"
+        }
+      ]
+    },
+    {
+      "name": "filter-collection",
+      "type": "registry:item",
+      "title": "Filterable collection",
+      "description": "Searchable product or resource directory with keyboard-accessible @ui-sdk/web/combobox filters, optional per-card @ui-sdk/web/dialog details, empty state reset, and SSR form fallback.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import from src/components/blocks/FilterCollection.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Supports multiple independent combobox filters and SSR query-param fallback.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "filter",
+          "search",
+          "combobox",
+          "directory",
+          "catalog",
+          "collection",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "Visitors need to search and filter a catalog, directory, or resource list by category, region, or tag with instant keyboard-accessible comboboxes.",
+        "avoidWhen": "A small static list of 3–6 items needs no filtering; use the static collection block instead.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/FilterCollection.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/FilterCollection.astro"
+        }
+      ]
+    },
+    {
+      "name": "compare-tray",
+      "type": "registry:item",
+      "title": "Interactive compare tray",
+      "description": "Multi-select comparison or shortlist tray built on @ui-sdk/core definePrimitive + createSelection and @ui-sdk/web/dialog, with a configurable cap, removable chips, and side-by-side spec table.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import from src/components/blocks/CompareTray.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Adapt the custom primitive or combine with filter-collection as needed.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "compare",
+          "shortlist",
+          "selection",
+          "configurator",
+          "table",
+          "dialog",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "Visitors need to pick up to N items from a lineup and compare specs side by side or review a saved shortlist.",
+        "avoidWhen": "All options are fixed and small enough for a static comparison table; use the static compare block instead.",
+        "placement": "section"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/CompareTray.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/CompareTray.astro"
+        }
+      ]
     }
   ]
 }

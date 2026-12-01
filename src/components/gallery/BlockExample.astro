@@ -28,6 +28,9 @@ import FooterMinimal from "../examples/footer-minimal.astro";
 import FooterColumns from "../examples/footer-columns.astro";
 import FooterWordmark from "../examples/footer-wordmark.astro";
 import FooterCta from "../examples/footer-cta.astro";
+import DetailDialog from "../examples/detail-dialog.astro";
+import FilterCollection from "../examples/filter-collection.astro";
+import CompareTray from "../examples/compare-tray.astro";
 
 interface Props {
   name: string;
@@ -61,6 +64,9 @@ const examples: Record<string, (props: Record<string, never>) => unknown> = {
   "footer-columns": FooterColumns,
   "footer-wordmark": FooterWordmark,
   "footer-cta": FooterCta,
+  "detail-dialog": DetailDialog,
+  "filter-collection": FilterCollection,
+  "compare-tray": CompareTray,
 };
 const Example = examples[Astro.props.name];
 ---

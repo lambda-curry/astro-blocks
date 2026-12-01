@@ -1,0 +1,232 @@
+---
+// Astro Blocks — detail-dialog — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Fact {
+  label: string;
+  value: string;
+}
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Visible text on the button that opens the dialog. */
+  triggerLabel: string;
+  /** Accessible title rendered at the top of the modal dialog. */
+  title: string;
+  /** Short subtitle or context line under the dialog title. */
+  description?: string;
+  /** Optional structured key/value specifications rendered inside the modal. */
+  facts?: Fact[];
+  /** Optional bulleted highlights rendered below the specs. */
+  highlights?: string[];
+  closeLabel?: string;
+  variant?: "outline" | "solid" | "quiet";
+  wide?: boolean;
+}
+
+const {
+  triggerLabel,
+  title,
+  description,
+  facts = [],
+  highlights = [],
+  closeLabel = "Close",
+  variant = "outline",
+  wide = false,
+  class: className,
+  ...attrs
+} = Astro.props;
+---
+
+<div {...attrs} class:list={["detail-dialog-wrap", className]}>
+  <ui-dialog>
+    <ui-dialog-trigger>
+      <button type="button" class:list={["dd-trigger", `dd-${variant}`]}>
+        {triggerLabel}
+      </button>
+    </ui-dialog-trigger>
+    <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+    <ui-dialog-content hidden class:list={["dd-panel", wide && "dd-panel-wide"]}>
+      <div class="dd-header">
+        <div>
+          <ui-dialog-title>{title}</ui-dialog-title>
+          {description && <ui-dialog-description>{description}</ui-dialog-description>}
+        </div>
+        <ui-dialog-close>
+          <button type="button" class="dd-icon-close" aria-label={`Close ${title}`}>×</button>
+        </ui-dialog-close>
+      </div>
+
+      {facts.length > 0 && (
+        <dl class="dd-facts">
+          {facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <slot />
+
+      {highlights.length > 0 && (
+        <ul class="dd-highlights">
+          {highlights.map((line) => <li>{line}</li>)}
+        </ul>
+      )}
+
+      <div class="dd-footer">
+        <ui-dialog-close>
+          <button type="button" class="dd-trigger dd-solid">{closeLabel}</button>
+        </ui-dialog-close>
+      </div>
+    </ui-dialog-content>
+  </ui-dialog>
+</div>
+
+<script>
+  import "@ui-sdk/web/dialog";
+</script>
+
+<style>
+  .detail-dialog-wrap {
+    display: inline-block;
+  }
+  .dd-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    font-family: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+    border: 1px solid var(--color-border, #8e979e);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+  .dd-solid {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    border-color: var(--color-accent, #1f4f5f);
+  }
+  .dd-quiet {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-link, #1f4f5f);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .dd-trigger:focus-visible,
+  .dd-icon-close:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+  ui-dialog-backdrop[hidden],
+  ui-dialog-content[hidden] {
+    display: none;
+  }
+  ui-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 52%, transparent);
+    transition: opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  ui-dialog-backdrop[data-starting-style],
+  ui-dialog-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+  .dd-panel {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(85svh, 42rem);
+    overflow: auto;
+    padding: var(--space-5, 1.5rem);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-lg, 1rem);
+    box-shadow: 0 20px 44px color-mix(in oklab, var(--color-text, #1b1f22) 26%, transparent);
+    transition: opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      transform var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .dd-panel-wide {
+    width: min(50rem, calc(100vw - 2rem));
+  }
+  .dd-panel[data-starting-style],
+  .dd-panel[data-ending-style] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dd-panel[data-starting-style],
+    .dd-panel[data-ending-style] {
+      transform: none;
+    }
+  }
+  .dd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3, 0.75rem);
+    margin-bottom: var(--space-4, 1rem);
+  }
+  ui-dialog-title {
+    display: block;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    line-height: var(--leading-display, 1.08);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  ui-dialog-description {
+    display: block;
+    margin-top: var(--space-1, 0.25rem);
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .dd-icon-close {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-sm, 0.375rem);
+    border: 1px solid var(--color-border, #8e979e);
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-size: 1.25rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dd-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--space-3, 0.75rem);
+    margin: 0 0 var(--space-4, 1rem);
+    padding: var(--space-3, 0.75rem);
+    background: var(--color-surface, #f3f4f1);
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .dd-facts dt {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-muted, #555c62);
+  }
+  .dd-facts dd {
+    margin: 0.15rem 0 0;
+    font-weight: 600;
+  }
+  .dd-highlights {
+    margin: 0 0 var(--space-4, 1rem);
+    padding-left: 1.25rem;
+  }
+  .dd-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: var(--space-3, 0.75rem);
+    border-top: 1px solid var(--color-border, #8e979e);
+  }
+</style>
