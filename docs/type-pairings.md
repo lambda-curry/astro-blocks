@@ -119,7 +119,10 @@ The WOFF2 files live outside the registry, in a pack described by [`src/data/fon
 
 - **Site Boulder** serves the pack's bytes in preview and copies the faces a site's stylesheets reference, with their licenses at `/_astro/sbo-fonts/licenses/<family>-LICENSE.txt`, into each release and export. The relative URL keeps a release's fonts inside that release.
 - **This repository** runs `node scripts/build-fonts.mjs --hydrate` before `npm run dev` and `npm run build`. It fills the gitignored `public/_astro/sbo-fonts/` from jsDelivr, verifying every sha256, and works offline once filled.
-- **Another Astro project** fetches each face from the jsDelivr path in the comment above it, `https://cdn.jsdelivr.net/npm/<path>`, and saves it as `public/_astro/sbo-fonts/<sha256>.woff2`.
+- **Another Astro project** hydrates the selected faces locally before building:
+  1. For each `@font-face` in the installed `public/fonts/<slug>.css`, download `https://cdn.jsdelivr.net/npm/<pkg>@<version>/files/<file>` (named in the comment above the rule and in `src/data/font-pack.json`), verify its SHA-256 matches `<sha256>`, and save it at `public/_astro/sbo-fonts/<sha256>.woff2`.
+  2. Save the matching verbatim upstream license text from `src/data/font-pack.json`'s `licenses["<slug>-LICENSE.txt"]` at `public/_astro/sbo-fonts/licenses/<slug>-LICENSE.txt`.
+  3. Wrap your token overrides in `:root { ... }` inside `src/styles/theme.css`.
 
 ## Licenses
 

@@ -192,23 +192,30 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
                       <p class="axis-sample" data-axis-sample style={`font-weight: ${specimen.weight}`}>
                         {specimen.display[0]}
                       </p>
-                      {font.axes.map((axis) => (
-                        <div class="axis">
-                          <label>
-                            <span>
-                              {axis.tag} <output data-axis-output={axis.tag}>{start(axis, specimen.weight)}</output>
-                            </span>
-                            <input type="range" min={axis.min} max={axis.max} step={axis.max - axis.min <= 1 ? 1 : axis.max - axis.min > 200 ? 1 : 0.5} value={start(axis, specimen.weight)} data-axis={axis.tag} />
-                          </label>
-                          <p class="axis-stops" aria-hidden="true">
-                            {stops(axis).map((value) => (
-                              <span style={settings(axis, value)}>
-                                {font.family.split(" ")[0]} <small>{value}</small>
+                      {font.axes.map((axis) => {
+                        const inputId = `axis-${item.name.slice("font-".length)}-${axis.tag}`;
+                        return (
+                          <div class="axis">
+                            <div class="axis-control">
+                              <span class="axis-heading">
+                                <label for={inputId}>
+                                  <span class="sr-only">{font.family} </span>
+                                  {axis.tag}
+                                </label>
+                                <output for={inputId} data-axis-output={axis.tag}>{start(axis, specimen.weight)}</output>
                               </span>
-                            ))}
-                          </p>
-                        </div>
-                      ))}
+                              <input id={inputId} type="range" min={axis.min} max={axis.max} step={axis.max - axis.min <= 1 ? 1 : axis.max - axis.min > 200 ? 1 : 0.5} value={start(axis, specimen.weight)} data-axis={axis.tag} />
+                            </div>
+                            <p class="axis-stops" aria-hidden="true">
+                              {stops(axis).map((value) => (
+                                <span style={settings(axis, value)}>
+                                  {font.family.split(" ")[0]} <small>{value}</small>
+                                </span>
+                              ))}
+                            </p>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -236,7 +243,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
                   <div><dt>Weight</dt><dd>{kib(font.latinBytes)} Latin, {kib(font.totalBytes)} all faces</dd></div>
                   <div><dt>License</dt><dd>{font.license} · {font.source}</dd></div>
                 </dl>
-                <CodeBlock code={`${item.install}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n${font.tokens.map((token) => `${token}: ${font.stack};`).join("\n")}`} label={`Install ${item.name}`} />
+                <CodeBlock code={`${item.install}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n:root {\n${font.tokens.map((token) => `  ${token}: ${font.stack};`).join("\n")}\n}\n\n/* Site Boulder serves /_astro/sbo-fonts/ automatically.\n   Standalone Astro: download each pinned WOFF2 from the comment in ${font.stylesheet}\n   into public/_astro/sbo-fonts/<sha256>.woff2 and copy ${item.name.slice("font-".length)}-LICENSE.txt\n   from src/data/font-pack.json into public/_astro/sbo-fonts/licenses/. */`} label={`Install ${item.name}`} />
               </div>
             </article>
           );
@@ -532,13 +539,29 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     font-size: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
     line-height: 1.1;
   }
-  .axis label {
+  .axis-control {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
     align-items: center;
     gap: 1rem;
     font-family: var(--font-body);
     font-size: 0.875rem;
+  }
+  .axis-heading {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
   .axis input {
     inline-size: 100%;
