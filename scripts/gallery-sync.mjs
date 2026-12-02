@@ -203,8 +203,6 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const bytes = (text) => Buffer.byteLength(text);
 const maxBatchBytes = 120 * 1024;
 
-// Upgrading to a new release replaces only files that are untouched copies of a committed version
-// (identical to that file on a branch, tag or remote here). A customized file stops the sync instead.
 // The draft's file list and source budget. A partial list would hide files from the plan, so it stops the sync.
 async function draftListing(siteId) {
   const listed = await tool("inspect_site", { siteId, draft: true });
@@ -213,9 +211,9 @@ async function draftListing(siteId) {
   return { files: new Map(listed.files.map((file) => [file.path, file])), budget: listed.sourceBudget };
 }
 
-// Reads files that exist on the draft. inspect_site can leave a file out of a multi-path read without
-// saying so, so a missing file is read again alone; one that still can't be read stops the sync rather
-// than being overwritten without its revision.
+// Reads files that exist on the draft. A multi-path read returns at most 64 KiB and lists the rest in
+// truncatedPaths, so any file it leaves out is read again alone, which always returns it whole. A file
+// that still can't be read stops the sync rather than being overwritten without its revision.
 async function readFiles(siteId, paths) {
   const found = new Map();
   const read = async (group) => {
@@ -231,6 +229,8 @@ async function readFiles(siteId, paths) {
   return Object.assign(found, { reread: missed.length });
 }
 
+// Upgrading to a new release replaces only files that are untouched copies of a committed version
+// (identical to that file on a branch, tag or remote here). A customized file stops the sync instead.
 async function upgrade(siteId, batch, version, conflicts = []) {
   // A draft file that equals a version on a branch, tag or remote here (a release, or a branch the
   // gallery once synced) is untouched, so it can be replaced. Anything else was customized on the draft.
@@ -291,8 +291,11 @@ async function sync() {
       last.bytes += bytes;
     } else batches.push({ items: [name], bytes });
   }
-  // Plan before writing anything: a sync that would cross the draft's source budget stops here, so a
-  // release never lands half-installed. Sizes come from the draft's real files and this checkout.
+  // Plan before writing anything. Draft writes enforce only the file count; the byte budget is checked
+  // when the draft builds, so a sync over it would write every file and leave a draft that won't build.
+  // Only the final size matters, since nothing builds mid-sync. The build also caps the JSON-encoded
+  // source at 64,000 bytes over the budget; this gallery's escaping adds about 6%, below the 8% that
+  // would make that cap bind first. Sizes come from the draft's real files and this checkout.
   const paths = await manifest();
   const plan = await phase("plan", async () => {
     const listing = await draftListing(siteId);
