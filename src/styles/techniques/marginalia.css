@@ -1,0 +1,97 @@
+/* Astro Blocks — marginalia — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Marginalia: gives long reading a second voice in the margin, the way a printed essay, an annual report or an
+   architect's monograph does. Notes, sources, dates and running section labels sit beside the paragraph they belong to,
+   so the main column stays a clean measure and the aside is there for whoever wants it.
+   .marginalia is the text block: its children run down the main column, and each .margin-note sits in the margin beside
+   whatever follows it. Below a 60rem viewport there is no margin, so every note falls back into reading order as a
+   small indented aside with a rule, exactly where it was written. .section-index is a running label (a number and a short
+   name) that opens a section; inside .marginalia it hangs in the margin beside the section's first paragraph.
+   .colophon is a quiet rail of facts (dates, credits, materials) for the end of an article or a project page.
+   Import once, after your tokens: @import "./techniques/marginalia.css";
+   Markup: <div class="marginalia"><p class="section-index"><span>02</span> Method</p><aside class="margin-note">…</aside>
+   <p>…</p></div>. Put each note just before the paragraph it annotates.
+   Knobs: --margin-width (the margin column, 13rem), --margin-gap (clamp(1.5rem, 4cqi, 3rem)), --measure (the main column,
+   --width-text) and --note-rule (the notes' rule color, --color-accent). */
+.marginalia > * {
+  max-inline-size: var(--measure, var(--width-text, 68ch));
+}
+.margin-note {
+  margin-block: 1rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: calc(var(--rule-weight, 1px) * 2) solid var(--note-rule, var(--color-accent, #1f4f5f));
+  color: var(--color-muted, #555c62);
+  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.margin-note > * {
+  margin-block: 0;
+}
+.margin-note > * + * {
+  margin-block-start: 0.375rem;
+}
+.section-index {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  margin-block: 0 1rem;
+  padding-block-start: 0.5rem;
+  border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, currentColor 24%, transparent));
+  color: var(--color-muted, #555c62);
+  font-family: var(--font-label, inherit);
+  font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+  letter-spacing: var(--label-tracking, 0.04em);
+  text-transform: var(--label-transform, uppercase);
+}
+.section-index > span:first-child {
+  color: var(--color-text, #1b1f22);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: var(--weight-action, 600);
+}
+/* Wide screens: a margin column at the start. Notes take the margin beside the next element; everything else, the
+   measure. A viewport query, because the block itself is the grid. */
+@media (min-width: 60rem) {
+  .marginalia {
+    display: grid;
+    grid-template-columns: var(--margin-width, 13rem) minmax(0, var(--measure, var(--width-text, 68ch)));
+    column-gap: var(--margin-gap, clamp(1.5rem, 4cqi, 3rem));
+    align-items: start;
+  }
+  .marginalia > * {
+    grid-column: 2;
+    max-inline-size: none;
+  }
+  .marginalia > .margin-note,
+  .marginalia > .section-index {
+    grid-column: 1;
+    margin-block: 0.25rem 0;
+  }
+  .marginalia > .margin-note {
+    padding-inline-start: 0;
+    padding-block-start: 0.5rem;
+    border-inline-start: 0;
+    border-block-start: calc(var(--rule-weight, 1px) * 2) solid var(--note-rule, var(--color-accent, #1f4f5f));
+  }
+  .marginalia > .section-index {
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+}
+.colophon {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+  padding-block-start: 0.875rem;
+  border-block-start: calc(var(--rule-weight, 1px) * 2) solid currentColor;
+  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+}
+.colophon dt {
+  color: var(--color-muted, #555c62);
+  font-family: var(--font-label, inherit);
+  letter-spacing: var(--label-tracking, 0.04em);
+  text-transform: var(--label-transform, uppercase);
+}
+.colophon dd {
+  margin: 0.125rem 0 0;
+}

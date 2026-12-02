@@ -1,0 +1,324 @@
+---
+// Astro Blocks — hero-front-desk — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Action {
+  label: string;
+  href: string;
+  variant?: "solid" | "outline" | "quiet";
+}
+interface Task {
+  /** What the visitor came to do, as a verb phrase: "Renew a parking permit", "Book a repair". */
+  label: string;
+  href: string;
+  /** One short line on what it takes or how long, such as "Online, about 5 minutes". */
+  text?: string;
+}
+interface Detail {
+  /** A short label, such as "Hours", "Phone" or "Walk in". */
+  label: string;
+  value: string;
+  /** Makes the value a link, such as tel:, mailto: or a map. */
+  href?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** Name the place or the promise in a few words; the tasks do the rest. */
+  title: string;
+  lede?: string;
+  /** One or two actions for visitors who are not here for a listed task, such as calling or booking. */
+  actions?: Action[];
+  /** Three to six things most visitors come to do, in order of how often. Each is one large target. */
+  tasks: Task[];
+  /** Names the task list for screen readers and as a small label above it. */
+  tasksLabel?: string;
+  /** Today's state in one line, such as "Open today until 18:00" or "Closed for the holiday until Tuesday". */
+  status?: string;
+  /** open shows a filled dot; closed a hollow one; notice a bar, for a change people must not miss. */
+  statusKind?: "open" | "closed" | "notice";
+  /** Two to four practical facts on a ruled strip: hours, phone, address, walk-in rules. */
+  details?: Detail[];
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  tone?: "base" | "surface" | "inverse" | "accent";
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  lede,
+  actions = [],
+  tasks,
+  tasksLabel = "Most visitors come to",
+  status,
+  statusKind = "open",
+  details = [],
+  tone = "base",
+  headingLevel = 1,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const labelId = `${(attrs.id as string | undefined) ?? "front-desk"}-tasks`;
+---
+
+<section {...attrs} class:list={["hero-front-desk", `tone-${tone}`, className]}>
+  <div class="inner">
+    <div class="copy">
+      {
+        status && (
+          <p class:list={["status", `status-${statusKind}`]}>
+            <span class="status-mark" aria-hidden="true" />
+            {status}
+          </p>
+        )
+      }
+      <Heading class="title">{title}</Heading>
+      {lede && <p class="lede">{lede}</p>}
+      {
+        actions.length > 0 && (
+          <div class="actions">
+            {actions.map(({ label, href, variant }, index) => (
+              <Button href={href} variant={variant ?? (index === 0 ? "outline" : "quiet")}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+    <nav class="tasks" aria-labelledby={labelId}>
+      <p class="tasks-label" id={labelId}>{tasksLabel}</p>
+      <ul>
+        {
+          tasks.map((task) => (
+            <li>
+              <a href={task.href}>
+                <span class="task-label">{task.label}</span>
+                {task.text && <span class="task-text">{task.text}</span>}
+                <span class="task-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    {
+      details.length > 0 && (
+        <dl class="details">
+          {details.map((detail) => (
+            <div>
+              <dt>{detail.label}</dt>
+              <dd>{detail.href ? <a href={detail.href}>{detail.value}</a> : detail.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero-front-desk {
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    padding-block: clamp(2rem, 6vw, 5rem);
+    color: var(--color-text, #1b1f22);
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .tone-surface,
+  .tone-inverse,
+  .tone-accent {
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-inverse,
+  .tone-accent {
+    --color-muted: var(--_ink);
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 5cqi, 3rem);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    font-weight: var(--weight-action, 600);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .status-mark {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+  .status-open .status-mark {
+    background: currentColor;
+  }
+  .status-notice .status-mark {
+    inline-size: 0.25rem;
+    block-size: 1.125rem;
+    border-radius: 0;
+    background: currentColor;
+  }
+  .title {
+    margin: 0;
+    max-inline-size: 16ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2.2rem, 1.2rem + 4cqi, 4.5rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 1rem 0 0;
+    max-inline-size: 40ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-block-start: 1.75rem;
+  }
+  .tasks-label {
+    margin: 0 0 0.5rem;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+  }
+  .tasks ul {
+    margin: 0;
+    padding: 0;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+    list-style: none;
+  }
+  .tasks li {
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  /* Each task is one row-sized target: label and arrow on the first line, the effort line under the label. */
+  .tasks a {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 1rem;
+    min-block-size: 44px;
+    padding: clamp(0.875rem, 2cqi, 1.125rem) 0.75rem;
+    margin-inline: -0.75rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .tasks a:hover {
+    background: color-mix(in oklab, currentColor 7%, transparent);
+  }
+  .tasks a:hover .task-label {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+  }
+  .tasks a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  .task-label {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.15;
+  }
+  .task-text {
+    grid-column: 1;
+    margin-block-start: 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .task-arrow {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--color-accent, #1f4f5f);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1;
+    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .tasks a:hover .task-arrow {
+    translate: 0.25rem 0;
+  }
+  .details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem clamp(1.5rem, 4cqi, 3rem);
+    margin: 0;
+    padding-block-start: 1.25rem;
+    border-block-start: calc(var(--rule-weight, 1px) * 2) solid currentColor;
+  }
+  .details dt {
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+  }
+  .details dd {
+    margin: 0.25rem 0 0;
+    font-weight: var(--weight-action, 600);
+    font-variant-numeric: tabular-nums;
+  }
+  .details a {
+    display: inline-block;
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .details a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* Wide: the copy holds the start column, the tasks the end; the facts run under both. */
+  @container (min-width: 52rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      column-gap: clamp(2.5rem, 6cqi, 5.5rem);
+      align-items: start;
+    }
+    .details {
+      grid-column: 1 / -1;
+      margin-block-start: clamp(0.5rem, 2cqi, 1.5rem);
+    }
+    .tasks {
+      padding-block-start: 0.375rem;
+    }
+  }
+</style>

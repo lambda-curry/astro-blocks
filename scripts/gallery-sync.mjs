@@ -51,6 +51,7 @@ async function manifest() {
     "src/pages/index.astro",
     "src/pages/typography.astro",
     "src/pages/techniques.astro",
+    "src/pages/compositions.astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
     ...(await list("public/gallery", /\.svg$/)),

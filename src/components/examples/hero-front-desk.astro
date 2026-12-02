@@ -1,0 +1,21 @@
+---
+import HeroFrontDesk from "../blocks/HeroFrontDesk.astro";
+---
+
+<HeroFrontDesk
+  title="Permits, licences and parking, Eastside counter"
+  lede="Most of what you need is online. The counter in Room 104 is open for everything else, no appointment needed."
+  status="Open today until 17:00"
+  tasks={[
+    { label: "Renew a parking permit", href: "/parking/renew", text: "Online, about 5 minutes" },
+    { label: "Apply for a building permit", href: "/building/apply", text: "Online, with drawings as PDF" },
+    { label: "Pay a parking fine", href: "/fines/pay", text: "Have the notice number ready" },
+    { label: "Report a street problem", href: "/report", text: "Potholes, lights, signs and litter" },
+  ]}
+  actions={[{ label: "Book a counter appointment", href: "/appointments" }]}
+  details={[
+    { label: "Counter hours", value: "Mon–Fri 8:30–17:00" },
+    { label: "Phone", value: "555 0142", href: "tel:5550142" },
+    { label: "Walk in", value: "Room 104, 220 Market Street" },
+  ]}
+/>

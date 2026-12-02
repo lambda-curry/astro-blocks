@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "diptych",
+  "title": "Diptych",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Sets two pictures as one editorial spread: a larger lead and a second that steps down by an offset, with an optional caption laid over the second's edge on its own paper, stacking in reading order at narrow widths. One small CSS file; no JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/diptych.css",
+      "content": "/* Astro Blocks — diptych — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Diptych: two pictures set as one editorial spread, so the pair says something neither says alone: the room and the\n   detail, the plan and the built thing, the maker and the made. One leads and is larger; the other steps down by an\n   offset, so the spread has the rhythm of a printed page rather than two equal tiles. The second picture's caption can\n   lay over its lower edge on its own paper. Below 40rem of its own width both stack in reading order, full width.\n   Import once, after your tokens: @import \"./techniques/diptych.css\";\n   Markup: <div class=\"diptych\"><div class=\"diptych-spread\"><figure class=\"diptych-lead\"><img …><figcaption>…</figcaption></figure>\n   <figure class=\"diptych-second\"><img …><figcaption class=\"diptych-caption\">…</figcaption></figure></div></div>.\n   Add is-flipped to the diptych to lead from the end. Give every image its alt text and natural size.\n   Knobs: --diptych-split (the two columns, 3fr 2fr), --diptych-offset (how far the second steps down, 12cqi),\n   --diptych-gap (clamp(1rem, 3cqi, 2rem)) and --diptych-paper (the overlapping caption's paper, --color-bg). */\n.diptych {\n  container-type: inline-size;\n}\n.diptych-spread {\n  display: grid;\n  gap: var(--diptych-gap, clamp(1rem, 3cqi, 2rem));\n}\n.diptych figure {\n  margin: 0;\n  min-inline-size: 0;\n}\n.diptych img {\n  display: block;\n  inline-size: 100%;\n  block-size: auto;\n}\n.diptych figcaption {\n  margin-block-start: 0.625rem;\n  color: var(--color-muted, #555c62);\n  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));\n  line-height: 1.45;\n  text-wrap: pretty;\n}\n@container (min-width: 40rem) {\n  .diptych-spread {\n    grid-template-columns: var(--diptych-split, 3fr 2fr);\n    align-items: start;\n  }\n  .diptych .diptych-second {\n    margin-block-start: var(--diptych-offset, 12cqi);\n  }\n  .diptych.is-flipped .diptych-spread {\n    grid-template-columns: var(--diptych-split, 2fr 3fr);\n  }\n  .diptych.is-flipped .diptych-lead {\n    order: 2;\n  }\n  /* The caption overlaps the second picture's lower edge toward the lead, on its own paper, the way a magazine sets one. */\n  .diptych .diptych-caption {\n    position: relative;\n    z-index: 1;\n    inline-size: fit-content;\n    max-inline-size: 28ch;\n    margin: -2.25rem 0 0 calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)) - 0.75rem);\n    padding: 0.75rem 1rem;\n    background: var(--diptych-paper, var(--color-bg, #ffffff));\n    color: var(--color-text, #1b1f22);\n  }\n  .diptych.is-flipped .diptych-caption {\n    margin-inline: auto calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)) - 0.75rem);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/diptych.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "diptych",
+      "pair",
+      "spread",
+      "editorial",
+      "offset",
+      "layered",
+      "caption",
+      "magazine",
+      "portfolio",
+      "photography"
+    ],
+    "useWhen": "Two of the owner's pictures explain each other (the place and the detail, the process and the result) and the page needs one moment of magazine layout between plain sections.",
+    "avoidWhen": "A strict before-and-after comparison, where both must read level and equal size; use gallery's pair. More than one diptych in a row, or two unrelated pictures put side by side to fill space.",
+    "summary": "two-picture editorial spread with offset and layered caption (CSS: .diptych > .diptych-spread > .diptych-lead + .diptych-second; --diptych-split)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/diptych.css\"; (or import it once in your layout). Markup: <div class=\"diptych\"><div class=\"diptych-spread\"><figure class=\"diptych-lead\">…</figure><figure class=\"diptych-second\">…<figcaption class=\"diptych-caption\">…</figcaption></figure></div></div>; add is-flipped to lead from the end. The spread lays out above 40rem of its own width (a container query). Knobs: --diptych-split, --diptych-offset, --diptych-gap, --diptych-paper. Contrasting uses: an architect's site before and the built room after, a ceramicist's wheel and the finished bowl, a restaurant's farm and the plate. Different from gallery's pair, which sets before and after level and equal.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

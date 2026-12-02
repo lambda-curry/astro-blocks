@@ -4,7 +4,7 @@
 import catalog from "../../data/gallery-catalog.json";
 
 interface Props {
-  brand: "cedar" | "lantern";
+  brand: "cedar" | "lantern" | "harbor" | "field";
   /** The custom properties this render sets, one per line, exactly as written in the markup. */
   knobs: string;
   /** The DESIGN.md Brand grammar line: role, source in the owner's material, and job. */
@@ -25,6 +25,16 @@ const brands = {
     name: "The Blue Lantern",
     kind: "Late-night jazz room · dark",
     tokens: `--font-display: ${stack("instrument-serif")}; --font-body: ${stack("instrument-sans")}; --font-label: ${stack("instrument-sans")};`,
+  },
+  harbor: {
+    name: "Harbor District Services",
+    kind: "Civic front desk · light, photo-free",
+    tokens: `--font-display: ${stack("public-sans")}; --font-body: ${stack("public-sans")}; --font-label: ${stack("ibm-plex-mono")};`,
+  },
+  field: {
+    name: "Field Office",
+    kind: "Architecture studio · dark, modern",
+    tokens: `--font-display: ${stack("funnel-display")}; --font-body: ${stack("funnel-sans")}; --font-label: ${stack("funnel-sans")};`,
   },
 }[brand];
 ---
@@ -99,6 +109,33 @@ const brands = {
     --radius-lg: 18px;
     color-scheme: dark;
   }
+  .brand-harbor {
+    --color-bg: #f7f9fb;
+    --color-surface: #e9eef3;
+    --color-text: #0f1d2b;
+    --color-muted: #44536a;
+    --color-accent: #1d4f91;
+    --color-on-accent: #ffffff;
+    --color-focus: #1d4f91;
+    --color-link: #1d4f91;
+    --color-rule: color-mix(in oklab, currentColor 20%, transparent);
+    --radius-sm: 4px;
+    --radius-lg: 8px;
+  }
+  .brand-field {
+    --color-bg: #131313;
+    --color-surface: #1f1f1d;
+    --color-text: #ecebe6;
+    --color-muted: #b4b2aa;
+    --color-accent: #d9a441;
+    --color-on-accent: #131313;
+    --color-focus: #d9a441;
+    --color-link: #d9a441;
+    --color-rule: color-mix(in oklab, currentColor 22%, transparent);
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    color-scheme: dark;
+  }
   .stage-brand {
     display: flex;
     flex-wrap: wrap;
@@ -127,6 +164,14 @@ const brands = {
   }
   .brand-lantern .stage-mark {
     mask: url("/gallery/motif-lantern.svg") center / contain no-repeat;
+  }
+  .brand-harbor .stage-mark {
+    border-radius: 50%;
+  }
+  .brand-field .stage-mark {
+    inline-size: 0.875rem;
+    block-size: 1.5rem;
+    aspect-ratio: auto;
   }
   .panel-meta {
     display: grid;

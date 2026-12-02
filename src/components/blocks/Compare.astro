@@ -569,7 +569,10 @@ const styleText = (value: unknown) =>
   @supports (animation-timeline: scroll()) {
     .label,
     .corner {
-      animation: ab-compare-edge linear both;
+      /* Longhands: folded into the shorthand by a minifier, the timeline makes the declaration invalid. */
+      animation-name: ab-compare-edge;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: --ab-compare;
       animation-range: 0 2rem;
     }

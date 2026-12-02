@@ -230,7 +230,10 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   @supports (animation-timeline: scroll()) {
     .solid-on-scroll {
       position: fixed;
-      animation: header-transparent-solid linear both;
+      /* Longhands: folded into the shorthand by a minifier, the timeline makes the declaration invalid. */
+      animation-name: header-transparent-solid;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root);
       animation-range: 0 12rem;
     }

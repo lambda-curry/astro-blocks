@@ -55,8 +55,8 @@
         "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.18",
-        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.18"
+        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.19",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.19"
       ],
       "files": [
         {
@@ -90,8 +90,8 @@
         "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-funnel-display#v0.1.18",
-        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.18"
+        "lambda-curry/astro-blocks/font-funnel-display#v0.1.19",
+        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.19"
       ],
       "files": [
         {
@@ -125,7 +125,7 @@
         "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.18"
+        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.19"
       ],
       "files": [
         {
@@ -1622,7 +1622,7 @@
         "primitive"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
       "meta": {
@@ -1678,7 +1678,7 @@
           "decorative",
           "technique"
         ],
-        "useWhen": "A site without photos needs a printed-object field (a hero media slot, a category band, a poster panel) whose source and job DESIGN.md names, or chart series and plan tiers need telling apart by pattern as well as color, each with its own label.",
+        "useWhen": "A site without photos needs a printed-object field (a hero media slot, a category band, a poster panel) whose source and job DESIGN.md names, or chart series and plan tiers need telling apart by pattern as well as color, each with its own label. Pairs with grain ramps on night posters; for a calm photo-free band use color-field instead.",
         "avoidWhen": "Behind body text, on more than one band per page, or as a default texture on every site. Don't use it as a stand-in for real photography the owner has, and skip retro glyph or dither looks that carry no brand meaning.",
         "placement": "inline",
         "summary": "printed dot, line or hatch screen over a two-token ramp, as a media field or halftone; for paper tooth use grain (mode?, shape?, ground?, ratio?)"
@@ -1719,7 +1719,7 @@
           "textPath",
           "technique"
         ],
-        "useWhen": "One real owner fact earns a mark of character: the founding year and town beside a family store's wordmark, a batch and roast date on a coffee bag card, a bake date on a loaf.",
+        "useWhen": "One real owner fact earns a mark of character: the founding year and town beside a family store's wordmark, a batch and roast date on a coffee bag card, a bake date on a loaf. One seal per fact; pairs with type-lockup when the name itself needs setting, not a second stamp.",
         "avoidWhen": "Never invent awards, certifications, ratings or guarantees, and never imitate a government, professional-body or quality seal. Use it only for facts the owner gave you, once or twice per page, never as a generic trust badge.",
         "placement": "inline",
         "summary": "circular ink stamp stating one real owner fact (text, center?, kicker?, label?, decorative?, worn?)"
@@ -1760,7 +1760,7 @@
           "photo",
           "technique"
         ],
-        "useWhen": "A picture has a job: what a service checks on a bike, which farm each ingredient on a plate comes from, where the step-free entrance and the stage are in a room. Every marker carries a fact the key states in words.",
+        "useWhen": "A picture has a job: what a service checks on a bike, which farm each ingredient on a plate comes from, where the step-free entrance and the stage are in a room. Every marker carries a fact the key states in words. Pairs with marginalia when the explanation runs long, and with image-mount only when the shape doesn't hide a marked spot.",
         "avoidWhen": "Markers would be decoration, or there is no picture worth pointing at; a plain list reads better. Keep it under about nine markers, and don't cover faces or the part the marker names.",
         "placement": "inline",
         "summary": "photo or diagram with numbered callouts and a key (markers[{x,y,label,text?,point?{x,y},href?}], image?{src,alt}, caption?, layout?)"
@@ -1802,7 +1802,7 @@
           "object",
           "no photos"
         ],
-        "useWhen": "The business has a real paper object to echo: a ticketed screening or gig, a price list, an order card or a pickup slip. One object type per page gets character without imagery.",
+        "useWhen": "The business has a real paper object to echo: a ticketed screening or gig, a price list, an order card or a pickup slip. One object type per page gets character without imagery. Pairs with grain for the surface it sits on; on a modern or civic site, line-work's crop marks frame a card without the paper idiom.",
         "avoidWhen": "On every card, on forms (cuts read as damage), where the cut would fall on copy, at edges under about 6px, or for coupons and discounts the owner never offered.",
         "summary": "ticket notches, pinked or scalloped edges cut into a card's paper layer (CSS: .cut.ticket + .cut-stub, .cut.pinked, .cut.scalloped; --notch-x, --edge)"
       },
@@ -1842,7 +1842,7 @@
           "surface",
           "no photos"
         ],
-        "useWhen": "One or two large fields carry the page (a hero band, the hours or order band, the footer) and need material, or a dark gradient bands on ordinary screens. The material source is real: the owner's paper bags, menus or walls.",
+        "useWhen": "One or two large fields carry the page (a hero band, the hours or order band, the footer) and need material, or a dark gradient bands on ordinary screens. The material source is real: the owner's paper bags, menus or walls. Pairs with cut-edges (an object on the surface) or type-lockup; for a flat photo-free field without texture use color-field.",
         "avoidWhen": "Behind small or dense text, on every surface, animated, or as an aurora of stacked glows. A regular dot or line screen is screen-tone, not grain.",
         "summary": "paper tooth on a flat band, or a textured band-free gradient from 3-5 token stops (CSS: .grain, .grain.grain-ramp; --ramp, --ramp-solid, --ramp-ink)"
       },
@@ -1880,7 +1880,7 @@
           "redesign",
           "image treatment"
         ],
-        "useWhen": "A redesign keeps the owner's real photos, but they clash in color, light or camera: a team page of phone headshots, a gallery from many contributors. One treatment makes them read as commissioned.",
+        "useWhen": "A redesign keeps the owner's real photos, but they clash in color, light or camera: a team page of phone headshots, a gallery from many contributors. One treatment makes them read as commissioned. Pairs with image-mount (shape) and diptych (layout); duotone is the color treatment, they are not.",
         "avoidWhen": "Color is the information (food, paint, flowers, apparel, swatches), the one hero photo's natural color is the point, or the image is a logo, badge, screenshot or diagram. Never mix treated and untreated photos of one role.",
         "summary": "token-tinted duotone that unifies uneven real photos while keeping shadow and highlight detail (CSS: figure.duotone > img; --duo-dark, --duo-light)"
       },
@@ -1889,6 +1889,284 @@
           "path": "src/styles/techniques/duotone.css",
           "type": "registry:file",
           "target": "~/src/styles/techniques/duotone.css"
+        }
+      ]
+    },
+    {
+      "name": "type-lockup",
+      "type": "registry:item",
+      "title": "Type lockup",
+      "description": "Makes a name, a date or a statement read as set rather than typed: a display line stacked with its label and a ruled meta line, optical cap-height trims, and a heavy brand underline or low highlight band. One small CSS file; no images or JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/type-lockup.css\"; (or import it once in your layout). Markup: <hgroup class=\"lockup\"> with .lockup-label, .lockup-display and .lockup-meta (add is-centered to center it); .trim on any heading; <em class=\"mark-under\"> or <mark class=\"mark-highlight\"> around one phrase. text-box trims the display line to its cap height and baseline where supported; elsewhere spacing falls back to normal leading. Knobs: --lockup-gap, --lockup-size, --lockup-rule, --mark-color, --mark-weight, --mark-offset, --mark-height. Measure text over the highlight band. Under forced colors the band becomes an underline. Contrasting uses: a branch library's name as the sign over the door (photo-free), a supper club's one highlighted promise, a repair shop's underlined list of what it fixes. Pairs with hero-typographic, color-field and marginalia.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "typography",
+          "lockup",
+          "wordmark",
+          "display type",
+          "text-box",
+          "trim",
+          "underline",
+          "highlight",
+          "no photos",
+          "editorial",
+          "civic",
+          "modern"
+        ],
+        "useWhen": "The words are the brand: a photo-free site, a venue or library name, a date or a promise that should look set by a typographer. One lockup or one marked phrase per view gives the page a voice without imagery.",
+        "avoidWhen": "Every heading gets a lockup or every paragraph a highlight, so nothing stands out. Highlights on links or long sentences, or a band color that fails contrast with the text over it.",
+        "summary": "display/meta lockups, cap-height trims and brand underline or highlight marks (CSS: .lockup, .trim, .mark-under, .mark-highlight; --mark-color)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/type-lockup.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/type-lockup.css"
+        }
+      ]
+    },
+    {
+      "name": "image-mount",
+      "type": "registry:item",
+      "title": "Image mount",
+      "description": "Gives one photograph a shape from the place: an arch, a pill, chamfered corners, a soft fade into the page or a passe-partout frame, clipping the box while the image keeps its natural proportions. One small CSS file; no JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/image-mount.css\"; (or import it once in your layout). Markup: <div class=\"mount mount-arch\"><img …></div> (or mount-pill, mount-chamfer, mount-fade, mount-frame), with the caption outside the mount. The image keeps its own aspect ratio unless --mount-ratio is set, when it covers the frame. Knobs: --mount-ratio, --mount-radius, --chamfer, --fade-side, --fade-start, --mount-paper, --mount-inset. Under forced colors the mount draws a CanvasText edge and the fade is removed. Contrasting uses: an architect's arched window echoed on one portrait, a machine shop's chamfered plates, a print studio's work on its own paper stock, a guesthouse's sea fading into its welcome. Pairs with hero-editorial and diptych; with duotone when the photos clash.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "image",
+          "photo",
+          "mask",
+          "arch",
+          "pill",
+          "chamfer",
+          "frame",
+          "passe-partout",
+          "fade",
+          "shape",
+          "editorial",
+          "portfolio"
+        ],
+        "useWhen": "A few important photographs need art direction and the shape has a source in the place: an arched window or doorway, machined or cut-corner signage, a framed print, a horizon that can dissolve into the page.",
+        "avoidWhen": "Every image on the page in a different shape, shapes with no source in the brand, or a fade on a picture whose edge carries information or sits under text. Never crop people's faces with a chamfer or pill.",
+        "summary": "shaped image mounts that keep natural proportions (CSS: .mount.mount-arch|.mount-pill|.mount-chamfer|.mount-fade|.mount-frame; --mount-ratio)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/image-mount.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/image-mount.css"
+        }
+      ]
+    },
+    {
+      "name": "diptych",
+      "type": "registry:item",
+      "title": "Diptych",
+      "description": "Sets two pictures as one editorial spread: a larger lead and a second that steps down by an offset, with an optional caption laid over the second's edge on its own paper, stacking in reading order at narrow widths. One small CSS file; no JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/diptych.css\"; (or import it once in your layout). Markup: <div class=\"diptych\"><div class=\"diptych-spread\"><figure class=\"diptych-lead\">…</figure><figure class=\"diptych-second\">…<figcaption class=\"diptych-caption\">…</figcaption></figure></div></div>; add is-flipped to lead from the end. The spread lays out above 40rem of its own width (a container query). Knobs: --diptych-split, --diptych-offset, --diptych-gap, --diptych-paper. Contrasting uses: an architect's site before and the built room after, a ceramicist's wheel and the finished bowl, a restaurant's farm and the plate. Different from gallery's pair, which sets before and after level and equal.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "diptych",
+          "pair",
+          "spread",
+          "editorial",
+          "offset",
+          "layered",
+          "caption",
+          "magazine",
+          "portfolio",
+          "photography"
+        ],
+        "useWhen": "Two of the owner's pictures explain each other (the place and the detail, the process and the result) and the page needs one moment of magazine layout between plain sections.",
+        "avoidWhen": "A strict before-and-after comparison, where both must read level and equal size; use gallery's pair. More than one diptych in a row, or two unrelated pictures put side by side to fill space.",
+        "summary": "two-picture editorial spread with offset and layered caption (CSS: .diptych > .diptych-spread > .diptych-lead + .diptych-second; --diptych-split)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/diptych.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/diptych.css"
+        }
+      ]
+    },
+    {
+      "name": "marginalia",
+      "type": "registry:item",
+      "title": "Marginalia",
+      "description": "Gives long reading a second voice: margin notes beside the paragraph they belong to, running section labels, and a colophon rail of facts, all falling back into reading order as indented asides on narrow screens. One small CSS file; no JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/marginalia.css\"; (or import it once in your layout). Markup: <div class=\"marginalia\"> around the text; put each <aside class=\"margin-note\"> just before the paragraph it annotates, and open a section with <p class=\"section-index\"><span>02</span> Name</p>. Below a 60rem viewport there is no margin column and notes read inline, in order; place it in a column at least about 44rem wide. <dl class=\"colophon\"> sets facts in a ruled row. Knobs: --margin-width, --margin-gap, --measure, --note-rule. Contrasting uses: a land trust's annual report with figures in the margin, an architect's project essay with dates and materials, a law firm's guide with citations. Pairs with type-lockup and hero-editorial.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "marginalia",
+          "margin notes",
+          "sidenotes",
+          "annotations",
+          "footnotes",
+          "running head",
+          "section index",
+          "colophon",
+          "long read",
+          "essay",
+          "report",
+          "editorial"
+        ],
+        "useWhen": "Long-form reading that has real asides: figures, sources, dates, definitions or credits that support the argument without interrupting it. Reports, essays, case studies and project write-ups.",
+        "avoidWhen": "Short marketing copy, notes that repeat the paragraph, or notes that hold information people must read (put it in the text). Don't stack several notes before one paragraph.",
+        "summary": "margin notes, running section labels and colophon rails for long reading (CSS: .marginalia > .margin-note|.section-index, dl.colophon; --margin-width)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/marginalia.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/marginalia.css"
+        }
+      ]
+    },
+    {
+      "name": "line-work",
+      "type": "registry:item",
+      "title": "Line-work",
+      "description": "Draws the owner's paper idiom from the site's own rules: ruled notebook lines, graph paper, banded ledger rows, a hatch fill and crop marks, all from repeating gradients on --rule-weight and --color-rule. One small CSS file; no images or JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/line-work.css\"; (or import it once in your layout). Markup: .ruled, .graph, .ledger (rows get --ledger-row as their minimum height), .hatch, .crop on any element. Knobs: --line-color, --line-gap, --margin-x, --margin-color, --grid-cell, --ledger-row, --ledger-band, --hatch-angle, --hatch-gap, --crop-len, --crop-color. .crop writes the background shorthand, so set any background color after it. Keep gaps at 6px or more and grounds out from behind dense text; measure text over the line overlap. Under forced colors all grounds are removed. Contrasting uses: a landscape architect's survey grid and crop-marked sheets, a community pantry's ledger of deliveries, a tutoring centre's ruled timetable, a planning office's hatched reserved areas. Ported from Site Boulder's gradient line-work recipe.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "lines",
+          "ruled",
+          "notebook",
+          "graph paper",
+          "grid",
+          "ledger",
+          "hatch",
+          "crop marks",
+          "registration marks",
+          "drafting",
+          "architecture",
+          "no photos"
+        ],
+        "useWhen": "The owner works on ruled, gridded or drafted paper (accounts, plans, surveys, timetables, lessons), or one sheet or card per item benefits from crop marks. Works in modern and civic directions as well as vintage ones.",
+        "avoidWhen": "A real data table is nearby, so ground rules would compete with its rules. A gap under 6px, a ground behind dense body text, or grounds stacked on every section.",
+        "summary": "ruled, graph, ledger and hatch grounds and crop marks from the site's rules (CSS: .ruled, .graph, .ledger, .hatch, .crop; --line-color)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/line-work.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/line-work.css"
+        }
+      ]
+    },
+    {
+      "name": "color-field",
+      "type": "registry:item",
+      "title": "Color field",
+      "description": "A restrained tonal ground mixed in oklab from the brand's own tokens: a directional wash, a hard diagonal split of two planes, or stepped horizon bands, for a band with presence and no photograph. One small CSS file; no images or JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/color-field.css\"; (or import it once in your layout). Markup: class=\"field-wash\", \"field-split\" or \"field-horizon\" on any section or card. Knobs: --field-base (the ground, --color-bg), --field-tint (--color-accent), --field-strength (22%), --field-angle (160deg), --field-split (62%), --field-steps (30%). Every color re-themes with the site. Measure text where the field is strongest; at the default strength the wash keeps body text at 4.5:1 on light themes. Under prefers-contrast: more the field drops to its base; under forced colors it is removed. Contrasting uses: a clinic's teal wash behind a vaccine notice, a gallery's red and stone split like its façade, a landscape practice's moss horizon. Different from grain, which adds texture, and from a gradient mesh, which this deliberately is not.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "color",
+          "tonal",
+          "wash",
+          "gradient",
+          "color blocking",
+          "split",
+          "bands",
+          "horizon",
+          "oklab",
+          "no photos",
+          "modern",
+          "civic",
+          "minimal"
+        ],
+        "useWhen": "A photo-free site or band needs presence from color alone, and the brand has a hue worth leaning on: a hero or notice band, a section break, a card for one announcement. Strong for modern, civic and minimal directions.",
+        "avoidWhen": "Stacked glowing blobs or neon gradients (the generic AI look), a field behind long reading, every section tinted, or a split that runs behind text without a contrast check at its strongest point.",
+        "summary": "tonal wash, diagonal split or stepped bands from brand tokens (CSS: .field-wash, .field-split, .field-horizon; --field-tint, --field-strength)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/color-field.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/color-field.css"
+        }
+      ]
+    },
+    {
+      "name": "scroll-reveal",
+      "type": "registry:item",
+      "title": "Scroll reveal",
+      "description": "One narrative scroll accent: an ink rule that grows along each dated item, or a picture that settles into place, driven by a view() timeline. Text is never faded; without support or with reduced motion the finished state shows from the start. One small CSS file; no JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/scroll-reveal.css\"; (or import it once in your layout). Markup: class=\"reveal-rule\" on each item of a sequence (the rule is a decorative ::before), class=\"reveal-media\" on a figure. Only transform and opacity animate, and only under @supports (animation-timeline: view()) and prefers-reduced-motion: no-preference. Knobs: --reveal-color, --reveal-weight, --reveal-range (entry 0% entry 90%), --reveal-rise. An ancestor that clips must use overflow: clip, not hidden. Full-page screenshots show the start state; review with reduced motion or a scrolled viewport. Contrasting uses: a hardware store's dated history, a trail's stages, a maker's process steps. Ported from Site Boulder's narrative scroll accent recipe.",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "inline",
+        "tags": [
+          "technique",
+          "scroll",
+          "motion",
+          "animation",
+          "scroll-driven",
+          "view timeline",
+          "reveal",
+          "timeline",
+          "history",
+          "milestones",
+          "sequence",
+          "progressive enhancement"
+        ],
+        "useWhen": "The page has one real sequence whose order is the point (a dated history, a route, a making process) and the rest of the page is still.",
+        "avoidWhen": "Fading up every section (the most common AI-site cliché), the hero, a call to action, a form, reading text, or a second accent on the same page.",
+        "summary": "one scroll-driven accent on a real sequence, static by default (CSS: .reveal-rule, .reveal-media; --reveal-color, --reveal-range)"
+      },
+      "files": [
+        {
+          "path": "src/styles/techniques/scroll-reveal.css",
+          "type": "registry:file",
+          "target": "~/src/styles/techniques/scroll-reveal.css"
         }
       ]
     },
@@ -1902,7 +2180,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -1937,7 +2215,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -1973,11 +2251,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "navigation",
           "transparent",
@@ -2009,7 +2287,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second.",
       "meta": {
@@ -2043,7 +2321,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. In the site theme, use --frame-border and --frame-shadow to style the artwork’s edge.",
       "meta": {
@@ -2053,8 +2331,8 @@
           "image",
           "two column"
         ],
-        "useWhen": "One strong image shows the actual work and the page has a clear first action. Use tone for a full-width opening or a frame token to give the media an edge.",
-        "avoidWhen": "There is no genuine image. Use hero-typographic rather than a stock or decorative picture.",
+        "useWhen": "One strong image of the actual work, place or product deserves equal weight with the headline, and the page has a clear first action. Use tone for a full-width opening or a frame token to give the media an edge; pair with duotone or image-mount when the photos are uneven.",
+        "avoidWhen": "There is no genuine image (use hero-typographic rather than a stock or decorative picture), or it is the default because nothing else was considered: visitors who arrive with a task suit hero-front-desk, dated programmes hero-program, a studio's strong picture hero-editorial, and a picture that deserves the whole screen hero-immersive.",
         "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, tone?, media slot)"
       },
       "files": [
@@ -2069,28 +2347,32 @@
       "name": "hero-immersive",
       "type": "registry:item",
       "title": "Immersive hero",
-      "description": "A full-bleed photograph or artwork with the headline, lede and actions set in white over a contrast-safe gradient scrim.",
+      "description": "A full-bleed photograph or artwork with the headline, lede and actions in white over a contrast-safe scrim, placed low, high or centered to suit the picture, with an optional caption in the far corner.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
-      "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow.",
+      "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow. align places the copy: start (low, the default), center (low and centered), top (high, for a subject in the lower half) or middle (centered on a 60% band, for a poster-like title). The strong scrim follows the placement, so white text keeps 4.5:1 over any image. caption sets one line about the picture (place, date, credit) on a small dark label in the far corner; in narrow containers it follows the copy. Set position and narrowPosition to keep the subject in frame.",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "opening",
           "full bleed",
           "photography",
           "image led",
-          "dark"
+          "dark",
+          "art directed",
+          "caption",
+          "landscape",
+          "venue"
         ],
-        "useWhen": "There is a striking, high-quality photograph or artwork of the real place, product or experience.",
-        "avoidWhen": "The image is a stock photo, low resolution, or bright across the bottom third. Use hero-split, which frames the image beside the text.",
+        "useWhen": "There is a striking, high-quality photograph or artwork of the real place, product or experience, and its composition decides where the words go: a quiet sky (top), a calm lower band (start or center), an empty middle (middle).",
+        "avoidWhen": "The image is a stock photo, low resolution, or busy everywhere the copy would sit. Use hero-split to frame it beside the text, or hero-editorial to give it a tall frame on the page.",
         "placement": "section",
-        "summary": "full-bleed photographic opening (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], height?, position?, media slot)"
+        "summary": "full-bleed photographic opening (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], align?, caption?, height?, position?, media slot)"
       },
       "files": [
         {
@@ -2104,34 +2386,171 @@
       "name": "hero-typographic",
       "type": "registry:item",
       "title": "Typographic hero",
-      "description": "A large statement headline with one accented phrase, an optional lede and actions, and a ruled row of short facts.",
+      "description": "A large statement headline with one accented phrase, an optional dateline, lede, actions and a ruled row of facts. Poster layout centers the lockup and lets a name, date or sentence command the full width.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
-      "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. layout=\"poster\" centers the lockup, sets the title across the width and frames it with meta (a dateline above, such as issue, dates and venue) and facts (below). tone fills a band (surface, inverse or accent) and insets the content rail; on inverse and accent the emphasis becomes an underline. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "opening",
           "type led",
           "statement",
           "poster",
           "editorial",
-          "typography"
+          "typography",
+          "no photos",
+          "dateline",
+          "festival",
+          "event",
+          "positioning"
         ],
-        "useWhen": "The words are the focal material: a poster headline, a positioning sentence worth setting large, or real hours, prices or terms that matter more than any picture.",
-        "avoidWhen": "The headline runs past about fourteen words, or a photo of the real work would say more.",
-        "summary": "type-led opening: a poster headline, or real hours/terms as the focal material (title, emphasis?, lede?, actions?[{label,href,variant?}], facts?[string])"
+        "useWhen": "The words are the focal material: a positioning sentence worth setting large, a name and its dates (poster), or real hours, prices or terms that matter more than any picture. Strong for photo-free sites; pair with type-lockup or color-field when the band needs presence.",
+        "avoidWhen": "The headline runs past about fourteen words, or a photo of the real work would say more (hero-split, hero-editorial). A poster needs a short name or sentence; a long one wraps into a wall of display type.",
+        "summary": "type-led opening: a statement or centered poster lockup (title, emphasis?, meta?[string], lede?, actions?[{label,href}], facts?[string], layout?, tone?)"
       },
       "files": [
         {
           "path": "src/components/blocks/HeroTypographic.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/HeroTypographic.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-front-desk",
+      "type": "registry:item",
+      "title": "Front-desk hero",
+      "description": "A task-first opening: the place's name and today's status beside the three to six things most visitors come to do, each one large target, with a ruled strip of hours, phone and address under both.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.19"
+      ],
+      "docs": "Import from src/components/blocks/HeroFrontDesk.astro. tasks are verb-phrase links in order of how often people need them, each with an optional effort line (\"Online, about 5 minutes\"). status states today in one line; statusKind open, closed or notice changes its mark. details sets two to four practical facts on a ruled strip; give a phone or map an href. actions hold one or two quieter routes (book, call) for visitors who aren't here for a listed task. tone fills a band. No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "task first",
+          "triage",
+          "front desk",
+          "services",
+          "civic",
+          "clinic",
+          "council",
+          "library",
+          "repair",
+          "utility",
+          "status",
+          "hours",
+          "quick links",
+          "no photos"
+        ],
+        "useWhen": "Most visitors arrive to do something, not to be persuaded: a council or civic office, a clinic or surgery, a repair shop's drop-off, a library, a school office. The tasks are known and few, and today's hours or status matter before anything else.",
+        "avoidWhen": "The site has to sell or explain before anyone acts; use hero-split or hero-typographic. More than six tasks is a directory; use features-editorial or collection below a lighter opening. Never invent a status the owner doesn't keep current.",
+        "placement": "section",
+        "summary": "task-first opening for services (title, lede?, status?, statusKind?, tasks[{label,href,text?}], details?[{label,value,href?}], actions?[{label,href}], tone?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroFrontDesk.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroFrontDesk.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-editorial",
+      "type": "registry:item",
+      "title": "Editorial hero",
+      "description": "An asymmetric spread: a display headline on a twelve-column grid, a tall framed photograph that starts lower so the two step past each other, the lede beside it, and a colophon rail of quiet facts.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.19"
+      ],
+      "docs": "Import from src/components/blocks/HeroEditorial.astro. Pass one tall image (or the media slot) with caption and credit; ratio sets the frame (3 / 4 by default) and mediaSide which side it holds. notes become a colophon rail beside the body on wide screens and a ruled row under it on phones. kicker names the discipline or issue. Without media the title keeps the full spread. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "editorial",
+          "asymmetric",
+          "spread",
+          "magazine",
+          "studio",
+          "architecture",
+          "publication",
+          "gallery",
+          "cultural",
+          "portfolio",
+          "colophon",
+          "photography"
+        ],
+        "useWhen": "A studio, practice, publication or cultural venue whose one strong photograph or artwork and a short display headline should read like the opening spread of a monograph or magazine. Pairs well with image-mount (arch or frame) and marginalia further down the page.",
+        "avoidWhen": "The picture is weak, landscape-only or a stock photo; use hero-typographic. The page sells a product or a booking first; use hero-split. A long headline loses the spread's rhythm: keep it to a few words.",
+        "placement": "section",
+        "summary": "asymmetric editorial spread (title, kicker?, lede?, image?{src,alt}, caption?, credit?, notes?[{label,value}], actions?[{label,href}], media slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroEditorial.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroEditorial.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-program",
+      "type": "registry:item",
+      "title": "Programme hero",
+      "description": "A programme-first opening: the venue, festival or season name set large with its dates, beside the next two to four sessions as dated rows with time, place and a link, and a route to the full programme.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.19"
+      ],
+      "docs": "Import from src/components/blocks/HeroProgram.astro. sessions are the soonest few, each with day, date (and datetime for <time>), title, time, place, an optional tag such as \"Sold out\" and href; a linked row is one target. dates states the season's span in display type. more links the full programme (schedule or a listings page). tone fills a band; inverse suits a night venue. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "programme",
+          "program",
+          "calendar",
+          "season",
+          "festival",
+          "cinema",
+          "theatre",
+          "venue",
+          "events",
+          "classes",
+          "dates",
+          "what's on",
+          "lineup"
+        ],
+        "useWhen": "What's on next is why people visit: a cinema, theatre or music venue, a festival, a season of talks, a class timetable. The season's identity and the next few dated sessions belong in the first screen together.",
+        "avoidWhen": "One single event; use hero-typographic with layout=\"poster\". The full timetable; use schedule below this or on its own page. Sessions that aren't dated or change hourly belong in a listings system, not a hero.",
+        "placement": "section",
+        "summary": "programme-first opening (title, kicker?, dates?, lede?, sessions[{day,date,title,time?,place?,tag?,href?}], more?{label,href}, actions?[{label,href}], tone?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroProgram.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroProgram.astro"
         }
       ]
     },
@@ -2275,7 +2694,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
@@ -2313,8 +2732,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18",
-        "lambda-curry/astro-blocks/pager#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19",
+        "lambda-curry/astro-blocks/pager#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). layout=\"links\" lists top tasks in the visitor's words, each item a title (a verb phrase such as \"Pay my bill\"), one line of text naming what it covers, and an href; keep it to four to eight.",
       "meta": {
@@ -2358,8 +2777,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.18",
-        "lambda-curry/astro-blocks/pager#v0.1.18"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.19",
+        "lambda-curry/astro-blocks/pager#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2394,14 +2813,14 @@
       "name": "gallery",
       "type": "registry:item",
       "title": "Gallery",
-      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, or a sideways rail. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair, such as before and after.",
+      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, a sideways rail, or a mosaic archive spread on a fixed rhythm. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "content"
       ],
-      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet of 1, 2 or 4 columns (ratio crops every image; place a pair after an even number of single figures), \"rail\" scrolls sideways and is keyboard-scrollable once focused. counter numbers figures as \"03 / 12\". No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet of 1, 2 or 4 columns (ratio crops every image; place a pair after an even number of single figures), \"rail\" scrolls sideways and is keyboard-scrollable once focused, \"mosaic\" is an archive spread: six columns on wide containers where the first and eighth of every nine figures are set large and every image is cropped to its cell, two columns at medium widths and one at phone widths; a pair takes a full row, so place it first or last. counter numbers figures as \"03 / 12\". tone fills a band (surface, inverse or accent). No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "gallery",
           "photos",
@@ -2415,12 +2834,16 @@
           "before and after",
           "photo essay",
           "exhibition",
-          "venue"
+          "venue",
+          "mosaic",
+          "archive",
+          "index",
+          "spread"
         ],
-        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Each image deserves its own caption and credit, in an order the visitor reads.",
-        "avoidWhen": "Images that open records or pages; use collection. One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Don't use the rail for images visitors must not miss.",
+        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Sequence for a story read in order, grid for a contact sheet, mosaic for an archive or portfolio index with rhythm, rail for a browsable extra set.",
+        "avoidWhen": "Images that open records or pages; use collection. One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Mosaic crops every image to its cell, so skip it when the whole frame matters (artwork, plans). Don't use the rail for images visitors must not miss.",
         "placement": "section",
-        "summary": "captioned photos, project images or before/after (title?, intro?, items[{src,alt,width?,height?,caption?,credit?}|{pair}], layout?, counter?)"
+        "summary": "captioned photos, project images or before/after (title?, intro?, items[{src,alt,width?,height?,caption?,credit?}|{pair}], layout?, counter?, tone?)"
       },
       "files": [
         {
@@ -2480,9 +2903,9 @@
       "categories": [
         "content"
       ],
-      "docs": "Import from src/components/blocks/Schedule.astro. Pass days of sessions with time, title and optional end, place, people, tag and track; kind: \"break\" makes a quiet row. variant=\"tracks\" with two or more tracks sets parallel sessions in columns on wide containers and falls back to the agenda, grouped by start time, when narrow. State the timezone with timezone. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/Schedule.astro. Pass days of sessions with time, title and optional end, place, people, tag and track; kind: \"break\" makes a quiet row. variant=\"tracks\" with two or more tracks sets parallel sessions in columns on wide containers and falls back to the agenda, grouped by start time, when narrow. State the timezone with timezone. tone fills a band (surface, inverse or accent) and the sticky day bar, track tints and rules follow it. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "programme",
           "agenda",
@@ -2500,9 +2923,9 @@
           "calendar"
         ],
         "useWhen": "Visitors need to find a time or a place: a festival or conference programme, a course timetable, an itinerary or a venue's programme. Every day stays on the page, so it prints and works with find-in-page.",
-        "avoidWhen": "Dates tell a story, such as a history or a project's phases; use timeline. More than four parallel tracks, or a programme that changes daily, belongs in a real listings page.",
+        "avoidWhen": "Dates tell a story, such as a history or a project's phases; use timeline. Only the next few sessions belong in the opening; use hero-program and link here. More than four parallel tracks, or a programme that changes daily, belongs in a real listings page.",
         "placement": "section",
-        "summary": "programme or itinerary (title?, intro?, days[{label,date?,sessions[{time,title,end?,place?,track?}]}], tracks?, timezone?, variant?)"
+        "summary": "programme or itinerary (title?, intro?, days[{label,date?,sessions[{time,title,end?,place?,track?}]}], tracks?, timezone?, variant?, tone?)"
       },
       "files": [
         {
@@ -2523,7 +2946,7 @@
       ],
       "docs": "Import from src/components/blocks/Compare.astro. Pass a caption that names the comparison, options as { name, note?, href?, recommended? } and groups of rows, each with one value per option in option order: a string, true or false (shown as a dot and Yes or No), or null for a row that doesn't apply (a dash, read as Not applicable). A row's note is the number of an entry in notes. variant=\"table\" scrolls sideways in narrow columns, keyboard included, with the labels kept in view; variant=\"cards\" suits two to four options. On a tinted section, set --compare-bg to its background so the sticky labels match. Pass id when two comparisons on a page share a caption. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "comparison",
           "table",
@@ -2546,6 +2969,93 @@
           "path": "src/components/blocks/Compare.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/Compare.astro"
+        }
+      ]
+    },
+    {
+      "name": "menu-list",
+      "type": "registry:item",
+      "title": "Menu list",
+      "description": "A menu or price list: titled groups of items, each a name meeting its price across a dotted or ruled leader, a line of description and small tags such as V or GF, in columns on wide screens and one crisp column on phones.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/MenuList.astro. groups hold items { name, price?, description?, tags? } with an optional group note (\"Until 11:30\"). leader is dots (default), rule or none. Two groups sit side by side from about 46rem; exactly three sit in three columns from 72rem. note explains the tags and allergens. A long name wraps and its leader meets the price on the last line. tone fills a band. No client JavaScript and no disclosure widgets: every item stays visible, printable and findable. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "menu",
+          "price list",
+          "prices",
+          "restaurant",
+          "cafe",
+          "bakery",
+          "bar",
+          "salon",
+          "barber",
+          "services",
+          "rates",
+          "food",
+          "drinks",
+          "dietary",
+          "allergens"
+        ],
+        "useWhen": "Visitors compare items by name and price: a restaurant, café or bar menu, a bakery's counter, a salon or barber's services, a repair shop's rates. The real menu exists and changes rarely enough to keep on the page.",
+        "avoidWhen": "Items need photos, filters or comparison; use collection or filter-collection. Three to seven offers that need a sentence each; use features-editorial. Don't paste a PDF menu's every modifier: keep it to what people choose between.",
+        "placement": "section",
+        "summary": "menu or price list (title?, intro?, groups[{title,note?,items[{name,price?,description?,tags?}]}], leader?, note?, tone?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/MenuList.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/MenuList.astro"
+        }
+      ]
+    },
+    {
+      "name": "locations-visit",
+      "type": "registry:item",
+      "title": "Locations and visit",
+      "description": "Where to go and what to do next for one location or several: each a ruled card with the name, address, a visitor note, the hours, and direct actions for directions and calling.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.19"
+      ],
+      "docs": "Import from src/components/blocks/LocationsVisit.astro. locations hold { name, address: string[] (one line each), hours?: [{ days, time }], phone?, email?, directions? (a maps URL), href? (the location's own page), note? }. One location lays out as a wide card with its hours beside the address; two or more sit side by side when there's room. Call links dial the digits of phone. Labels (directionsLabel, callLabel, detailsLabel) are props for other languages. tone fills a band. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "visit",
+          "locations",
+          "contact",
+          "address",
+          "hours",
+          "directions",
+          "map",
+          "phone",
+          "branches",
+          "shops",
+          "clinic",
+          "bakery",
+          "multi location",
+          "find us",
+          "opening hours"
+        ],
+        "useWhen": "People need to get there: a shop or bakery with one or more branches, a clinic's sites, a venue's entrances, a library's branches. Each location has real hours, a phone and an address, and something visitors must know (parking, step-free access).",
+        "avoidWhen": "Only an email or a form; use the site's contact page or footer-columns. More than about six locations needs a searchable finder. Don't add an embedded map just to fill space: the directions link opens the visitor's own map.",
+        "placement": "section",
+        "summary": "visit and contact for one or more locations (title?, intro?, locations[{name,address,hours?[{days,time}],phone?,directions?,note?}], tone?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/LocationsVisit.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/LocationsVisit.astro"
         }
       ]
     },
@@ -2589,7 +3099,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -2653,7 +3163,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.18"
+        "lambda-curry/astro-blocks/button#v0.1.19"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {

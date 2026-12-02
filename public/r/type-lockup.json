@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "type-lockup",
+  "title": "Type lockup",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Makes a name, a date or a statement read as set rather than typed: a display line stacked with its label and a ruled meta line, optical cap-height trims, and a heavy brand underline or low highlight band. One small CSS file; no images or JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/type-lockup.css",
+      "content": "/* Astro Blocks — type-lockup — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Type lockup: makes a name, a date or a statement read as set rather than typed, with no images.\n   .lockup stacks a display line and its metadata into one unit: a small label above or below, ruled apart, with optical\n   trims so the display line's cap height, not its line box, meets the rule and the next element.\n   .trim trims a heading's line box to its cap height and baseline with text-box, so spacing measures from the letters.\n   Browsers without text-box keep their normal leading; nothing breaks.\n   .mark-under draws a heavy brand underline that skips descenders; .mark-highlight lays a low band of color behind the\n   words, cloned across line breaks.\n   Import once, after your tokens: @import \"./techniques/type-lockup.css\";\n   Markup: <hgroup class=\"lockup\"><p class=\"lockup-label\">Issue 14</p><h1 class=\"lockup-display\">Harbor Days</h1>\n   <p class=\"lockup-meta\">12–21 June · Pier 4</p></hgroup>; <em class=\"mark-under\">…</em> or <mark class=\"mark-highlight\">…</mark>.\n   Knobs: --lockup-gap (space around the rule, .75rem), --lockup-rule (the rule's color, --color-rule or 30% ink; set none to drop it),\n   --mark-color (the underline or band, --color-accent), --mark-weight (underline thickness, .08em), --mark-offset (.14em) and\n   --mark-height (how much of the line the band covers, 38%). Measure text against the band, not just the page. */\n.lockup {\n  display: grid;\n  justify-items: start;\n  gap: var(--lockup-gap, 0.75rem);\n  margin: 0;\n}\n.lockup > * {\n  margin: 0;\n}\n.lockup-label,\n.lockup-meta {\n  color: var(--color-muted, #555c62);\n  font-family: var(--font-label, inherit);\n  font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));\n  font-variant-numeric: lining-nums tabular-nums;\n  letter-spacing: var(--label-tracking, 0.04em);\n  text-transform: var(--label-transform, uppercase);\n}\n.lockup-display {\n  font-family: var(--font-display, system-ui, sans-serif);\n  font-size: var(--lockup-size, var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)));\n  font-weight: var(--weight-display, 650);\n  letter-spacing: var(--tracking-display, -0.022em);\n  line-height: var(--leading-tight, 1);\n  text-wrap: balance;\n}\n/* The meta line sits under a rule as wide as the display line, so the pair reads as one stamped unit. */\n.lockup-meta {\n  justify-self: stretch;\n  padding-block-start: var(--lockup-gap, 0.75rem);\n  border-block-start: var(--rule-weight, 1px) solid var(--lockup-rule, var(--color-rule, color-mix(in oklab, currentColor 30%, transparent)));\n}\n.lockup.is-centered {\n  justify-items: center;\n  text-align: center;\n}\n@supports (text-box: trim-both cap alphabetic) {\n  .trim,\n  .lockup-display {\n    text-box: trim-both cap alphabetic;\n  }\n}\n.mark-under {\n  color: inherit;\n  font-style: inherit;\n  text-decoration-line: underline;\n  text-decoration-color: var(--mark-color, var(--color-accent, #1f4f5f));\n  text-decoration-thickness: var(--mark-weight, 0.08em);\n  text-underline-offset: var(--mark-offset, 0.14em);\n  text-decoration-skip-ink: auto;\n}\n.mark-highlight {\n  padding-inline: 0.08em;\n  margin-inline: -0.08em;\n  background: linear-gradient(to top, var(--mark-color, var(--color-accent, #1f4f5f)) 0 var(--mark-height, 38%), transparent 0);\n  color: inherit;\n  -webkit-box-decoration-break: clone;\n  box-decoration-break: clone;\n}\n/* Forced colors drop backgrounds, so the band becomes an underline and the meaning stays. */\n@media (forced-colors: active) {\n  .mark-highlight {\n    background: none;\n    text-decoration: underline;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/type-lockup.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "typography",
+      "lockup",
+      "wordmark",
+      "display type",
+      "text-box",
+      "trim",
+      "underline",
+      "highlight",
+      "no photos",
+      "editorial",
+      "civic",
+      "modern"
+    ],
+    "useWhen": "The words are the brand: a photo-free site, a venue or library name, a date or a promise that should look set by a typographer. One lockup or one marked phrase per view gives the page a voice without imagery.",
+    "avoidWhen": "Every heading gets a lockup or every paragraph a highlight, so nothing stands out. Highlights on links or long sentences, or a band color that fails contrast with the text over it.",
+    "summary": "display/meta lockups, cap-height trims and brand underline or highlight marks (CSS: .lockup, .trim, .mark-under, .mark-highlight; --mark-color)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/type-lockup.css\"; (or import it once in your layout). Markup: <hgroup class=\"lockup\"> with .lockup-label, .lockup-display and .lockup-meta (add is-centered to center it); .trim on any heading; <em class=\"mark-under\"> or <mark class=\"mark-highlight\"> around one phrase. text-box trims the display line to its cap height and baseline where supported; elsewhere spacing falls back to normal leading. Knobs: --lockup-gap, --lockup-size, --lockup-rule, --mark-color, --mark-weight, --mark-offset, --mark-height. Measure text over the highlight band. Under forced colors the band becomes an underline. Contrasting uses: a branch library's name as the sign over the door (photo-free), a supper club's one highlighted promise, a repair shop's underlined list of what it fixes. Pairs with hero-typographic, color-field and marginalia.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

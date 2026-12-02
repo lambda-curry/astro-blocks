@@ -22,7 +22,11 @@ interface Props extends HTMLAttributes<"section"> {
   height?: "screen" | "tall" | "medium";
   /** How strongly the image darkens behind the text. Keep strong unless the image is already dark at the bottom. */
   scrim?: "strong" | "soft";
-  align?: "start" | "center";
+  /** Where the copy sits over the picture. start: low and to the start, the default. center: low and centered. top: high and
+      to the start, for a subject in the lower half. middle: centered on a quiet band of the picture, for a poster-like title. */
+  align?: "start" | "center" | "top" | "middle";
+  /** One line about the picture: place, date or credit, such as "Holloway Pier, 6:10am. Photo: Ana Ruiz". Set small in the far corner. */
+  caption?: string;
   headingLevel?: 1 | 2;
 }
 
@@ -36,6 +40,7 @@ const {
   height = "tall",
   scrim = "strong",
   align = "start",
+  caption,
   headingLevel = 1,
   style,
   class: className,
@@ -75,6 +80,7 @@ const styleText = (value: unknown) =>
     }
     {Astro.slots.has("meta") && <div class="meta"><slot name="meta" /></div>}
   </div>
+  {caption && <p class="caption">{caption}</p>}
 </section>
 
 <style>
@@ -164,7 +170,8 @@ const styleText = (value: unknown) =>
     padding-block: var(--_pad-top) clamp(2.75rem, 8vw, 5.5rem);
     text-shadow: 0 1px 28px rgb(0 0 0 / 0.28);
   }
-  .align-center .content {
+  .align-center .content,
+  .align-middle .content {
     display: grid;
     justify-items: center;
     text-align: center;
@@ -196,8 +203,25 @@ const styleText = (value: unknown) =>
     text-shadow: none;
     --color-focus: #ffffff;
   }
-  .align-center .actions {
+  .align-center .actions,
+  .align-middle .actions {
     justify-content: center;
+  }
+  /* The caption names the picture, so it sits apart from the copy in the far corner, on its own small dark label. */
+  .caption {
+    position: absolute;
+    inset-block-end: clamp(1rem, 2.5vw, 1.75rem);
+    inset-inline-end: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    max-inline-size: min(44ch, 40%);
+    margin: 0;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: rgb(16 20 23 / 0.72);
+    color: #ffffff;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.4;
+    text-align: end;
+    text-wrap: balance;
   }
   .meta {
     margin-block-start: 2.5rem;
@@ -206,6 +230,42 @@ const styleText = (value: unknown) =>
   }
   .meta > :global(*) {
     margin: 0;
+  }
+  /* The section's own shade follows the copy: heavier at the top for high copy, centered for a middle title. */
+  .align-top.hero-immersive::before {
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.14) 45%, transparent 75%),
+      linear-gradient(to top, rgb(0 0 0 / 0.26), transparent 9rem);
+  }
+  .align-top.scrim-soft::before {
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.22) 50%, transparent 100%);
+  }
+  .align-middle.scrim-soft::before {
+    background: radial-gradient(70% 55% at 50% 50%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 70%, rgb(0 0 0 / 0.1));
+  }
+  /* Top and middle placements, only where the picture sits behind the copy. In a narrow container every placement
+     becomes the same band-then-copy stack below. */
+  @container hero-immersive (min-width: 40.01rem) {
+    .align-top .content {
+      --_pad-top: clamp(6rem, 16svh, 9rem);
+      margin-block-end: auto;
+      padding-block-end: clamp(4rem, 12vw, 8rem);
+    }
+    .align-middle .content {
+      --_pad-top: clamp(5rem, 12svh, 8rem);
+      margin-block: auto;
+    }
+    /* High copy gets its scrim from above, eased out 8rem below its last line. */
+    .align-top.scrim-strong .content::before {
+      inset: 0 calc(50% - 50vw) -8rem;
+      background: linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 3rem, rgb(0 0 0 / 0.52) 6rem, rgb(0 0 0 / 0.6) 8rem, rgb(0 0 0 / 0.66));
+    }
+    /* Centered copy sits on a full-width band at 60%, fading out above and below, never a vignette ring. */
+    .align-middle.scrim-strong .content::before {
+      inset: calc(var(--_pad-top) - 5rem) calc(50% - 50vw) -3rem;
+      background: rgb(0 0 0 / 0.6);
+      mask-image: linear-gradient(to bottom, transparent, #000 5rem, #000 calc(100% - 5rem), transparent);
+    }
   }
   /* Where the actions would wrap, they stack at one shared width: the widest label's, never past the column. */
   @container (max-width: 30rem) {
@@ -240,6 +300,17 @@ const styleText = (value: unknown) =>
       inset: auto 0 0;
       block-size: 8rem;
       background: linear-gradient(to bottom, rgb(16 20 23 / 0), rgb(16 20 23 / 0.75) 60%, #101417);
+    }
+    .caption {
+      position: static;
+      box-sizing: border-box;
+      inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+      max-inline-size: none;
+      margin: calc(-1 * clamp(1.5rem, 6vw, 3.5rem)) auto 0;
+      padding: 0 0 1.5rem;
+      background: none;
+      color: rgb(255 255 255 / 0.8);
+      text-align: start;
     }
     .scrim-strong .content::before {
       inset-block-start: -4rem;

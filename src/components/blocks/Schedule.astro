@@ -42,6 +42,8 @@ interface Props extends HTMLAttributes<"section"> {
   timezone?: string;
   /** agenda: one column of times. tracks: parallel sessions in track columns on wide screens. */
   variant?: "agenda" | "tracks";
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail; the day bar follows the band. */
+  tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 2 | 3;
   /** The sentence that states the timezone; `{timezone}` is replaced by it. */
   timezoneLabel?: string;
@@ -61,6 +63,7 @@ const {
   tracks,
   timezone,
   variant = "agenda",
+  tone = "base",
   headingLevel = 2,
   timezoneLabel = "All times are {timezone}.",
   untilLabel = "Until {time}",
@@ -161,7 +164,7 @@ const styleText = (value: unknown) =>
 <section
   {...attrs}
   id={id}
-  class:list={["schedule", `variant-${variant}`, { columns, "has-day-nav": schedule.length > 1 }, className]}
+  class:list={["schedule", `variant-${variant}`, `tone-${tone}`, { columns, "has-day-nav": schedule.length > 1 }, className]}
   style={[styleText(style), columns ? `--_tracks: ${trackList.length}` : undefined].filter(Boolean).join("; ") || undefined}
 >
   {
@@ -276,6 +279,44 @@ const styleText = (value: unknown) =>
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
     color: var(--color-text, #1b1f22);
+  }
+  /* A tone repaints the band, then hands its children the band's own roles, so the day bar, track tints and rules
+     follow it without a second set of rules. */
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+    --_muted: var(--color-muted, #555c62);
+    --_raised: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-surface, #f3f4f1));
+    --_accent: var(--color-accent, #1f4f5f);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    --_muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 78%, var(--color-inverse-bg, #1b1f22));
+    --_raised: color-mix(in oklab, var(--color-inverse-text, #ffffff) 9%, var(--color-inverse-bg, #1b1f22));
+    --_accent: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+    --_muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 85%, var(--color-accent, #1f4f5f));
+    --_raised: color-mix(in oklab, var(--color-on-accent, #ffffff) 12%, var(--color-accent, #1f4f5f));
+    --_accent: var(--color-on-accent, #ffffff);
+  }
+  .schedule:not(.tone-base) {
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .schedule:not(.tone-base) > :global(*) {
+    --color-bg: var(--_band);
+    --color-surface: var(--_raised);
+    --color-text: var(--_ink);
+    --color-muted: var(--_muted);
+    --color-accent: var(--_accent);
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
   }
   .head {
     max-inline-size: 42rem;

@@ -1,0 +1,31 @@
+---
+import MenuList from "../blocks/MenuList.astro";
+---
+
+<MenuList
+  title="Menu"
+  intro="Breakfast until 11:30, lunch from noon. Everything is baked here the same morning."
+  groups={[
+    {
+      title: "Breakfast",
+      note: "Until 11:30",
+      items: [
+        { name: "Morning bun", price: "$4.50", description: "Laminated dough, orange zest and cardamom sugar.", tags: ["V"] },
+        { name: "Country toast with cultured butter and seasonal jam", price: "$7", tags: ["V"] },
+        { name: "Soft eggs, greens and rye", price: "$13", description: "Two eggs, sautéed chard, toasted seeded rye." },
+        { name: "Oat porridge", price: "$9", description: "Brown butter, poached pear, toasted hazelnuts.", tags: ["VG", "GF"] },
+      ],
+    },
+    {
+      title: "Lunch",
+      note: "From noon, while it lasts",
+      items: [
+        { name: "Soup of the day with bread", price: "$11", tags: ["VG"] },
+        { name: "Roast squash, lentils and labneh", price: "$15", tags: ["V", "GF"] },
+        { name: "Ham, gruyère and mustard on sourdough", price: "$14" },
+        { name: "Whole loaf to take home", price: "from $8", description: "Country, seeded rye or spelt." },
+      ],
+    },
+  ]}
+  note="V vegetarian · VG vegan · GF gluten-free. Every item is made in a kitchen that handles nuts, wheat and dairy; ask us about allergens."
+/>

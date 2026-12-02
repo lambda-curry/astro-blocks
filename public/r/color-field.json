@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-field",
+  "title": "Color field",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "A restrained tonal ground mixed in oklab from the brand's own tokens: a directional wash, a hard diagonal split of two planes, or stepped horizon bands, for a band with presence and no photograph. One small CSS file; no images or JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/color-field.css",
+      "content": "/* Astro Blocks — color-field — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Color field: a restrained tonal ground made only from the brand's own tokens, for a site with no photography or a band\n   that needs presence without a picture. Every color is mixed in oklab from --color-bg, --color-surface, --color-accent\n   and --color-text, so it re-themes with the site and never drifts into a generic glow.\n   .field-wash: one directional wash, the band growing a few percent toward the accent from one side, like light across\n   a wall. .field-split: two flat planes meeting on a hard diagonal, like colour blocking on a poster or a building.\n   .field-horizon: stacked horizontal bands of one hue stepping darker, like a landscape or a paint card.\n   Import once, after your tokens: @import \"./techniques/color-field.css\";\n   Markup: <section class=\"field-wash\">…</section>; any block or card works. Set the text color you measured.\n   Knobs: --field-base (the ground, --color-bg), --field-tint (the hue mixed in, --color-accent), --field-strength (how much\n   tint reaches the far side, 22%), --field-angle (the wash's or split's direction, 160deg), --field-split (where the split\n   falls, 62%; on phones it becomes a bottom band at --field-split-narrow, 82%) and --field-steps (the horizon's darkest\n   step, 30%; its bands fill the lower 45%, so pad the bottom and keep text above them). Measure text at the strongest point it crosses; the\n   wash keeps 4.5:1 for body text at the default strength on light themes. The field is dropped under forced colors and\n   becomes the plain base under prefers-contrast: more. */\n.field-wash,\n.field-split,\n.field-horizon {\n  --_base: var(--field-base, var(--color-bg, #ffffff));\n  --_tint: var(--field-tint, var(--color-accent, #1f4f5f));\n  --_strength: var(--field-strength, 22%);\n  background-color: var(--_base);\n}\n.field-wash {\n  background-image:\n    linear-gradient(var(--field-angle, 160deg), transparent 30%, color-mix(in oklab, var(--_tint) var(--_strength), transparent)),\n    linear-gradient(calc(var(--field-angle, 160deg) + 90deg), color-mix(in oklab, var(--_tint) calc(var(--_strength) / 3), transparent), transparent 55%);\n}\n.field-split {\n  background-image: linear-gradient(\n    var(--_split-angle, var(--field-angle, 160deg)),\n    transparent var(--_split-at, var(--field-split, 62%)),\n    color-mix(in oklab, var(--_tint) var(--_strength), var(--_base)) var(--_split-at, var(--field-split, 62%))\n  );\n}\n/* On a phone a diagonal would cut through the copy, so the second plane becomes a band along the bottom. */\n@media (max-width: 40rem) {\n  .field-split {\n    --_split-angle: 180deg;\n    --_split-at: var(--field-split-narrow, 82%);\n  }\n}\n.field-horizon {\n  background-image: linear-gradient(\n    to bottom,\n    transparent 0 55%,\n    color-mix(in oklab, var(--_tint) calc(var(--field-steps, 30%) / 3), var(--_base)) 55% 70%,\n    color-mix(in oklab, var(--_tint) calc(var(--field-steps, 30%) * 2 / 3), var(--_base)) 70% 85%,\n    color-mix(in oklab, var(--_tint) var(--field-steps, 30%), var(--_base)) 85%\n  );\n}\n@media (prefers-contrast: more) {\n  .field-wash,\n  .field-split,\n  .field-horizon {\n    background-image: none;\n  }\n}\n@media (forced-colors: active) {\n  .field-wash,\n  .field-split,\n  .field-horizon {\n    background: none;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/color-field.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "color",
+      "tonal",
+      "wash",
+      "gradient",
+      "color blocking",
+      "split",
+      "bands",
+      "horizon",
+      "oklab",
+      "no photos",
+      "modern",
+      "civic",
+      "minimal"
+    ],
+    "useWhen": "A photo-free site or band needs presence from color alone, and the brand has a hue worth leaning on: a hero or notice band, a section break, a card for one announcement. Strong for modern, civic and minimal directions.",
+    "avoidWhen": "Stacked glowing blobs or neon gradients (the generic AI look), a field behind long reading, every section tinted, or a split that runs behind text without a contrast check at its strongest point.",
+    "summary": "tonal wash, diagonal split or stepped bands from brand tokens (CSS: .field-wash, .field-split, .field-horizon; --field-tint, --field-strength)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/color-field.css\"; (or import it once in your layout). Markup: class=\"field-wash\", \"field-split\" or \"field-horizon\" on any section or card. Knobs: --field-base (the ground, --color-bg), --field-tint (--color-accent), --field-strength (22%), --field-angle (160deg), --field-split (62%), --field-steps (30%). Every color re-themes with the site. Measure text where the field is strongest; at the default strength the wash keeps body text at 4.5:1 on light themes. Under prefers-contrast: more the field drops to its base; under forced colors it is removed. Contrasting uses: a clinic's teal wash behind a vaccine notice, a gallery's red and stone split like its façade, a landscape practice's moss horizon. Different from grain, which adds texture, and from a gradient mesh, which this deliberately is not.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

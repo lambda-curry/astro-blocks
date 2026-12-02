@@ -25,18 +25,22 @@ interface Props extends HTMLAttributes<"section"> {
   intro?: string;
   /** Figures in reading order. A pair counts as two figures. */
   items: (Figure | Pair)[];
-  /** sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways. */
-  layout?: "sequence" | "grid" | "rail";
+  /** sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways.
+      mosaic: an archive spread on a fixed rhythm, the first and eighth of every nine set large, every image cropped to its cell;
+      a pair takes a full row, so place it first or last. */
+  layout?: "sequence" | "grid" | "rail" | "mosaic";
   /** In a sequence, center every figure or alternate narrower ones between the start and end. */
   rhythm?: "center" | "alternate";
   /** Number each figure ("03 / 12") before its caption, so visitors know how long the set is. */
   counter?: boolean;
   /** Crop every grid image to one CSS aspect-ratio, such as "4 / 3". Without it images keep their own shape. */
   ratio?: string;
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, items, layout = "sequence", rhythm = "center", counter = false, ratio, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
+const { title, intro, items, layout = "sequence", rhythm = "center", counter = false, ratio, tone = "base", headingLevel = 2, style, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const isPair = (entry: Figure | Pair): entry is Pair => "pair" in entry;
 const total = items.reduce((sum, entry) => sum + (isPair(entry) ? 2 : 1), 0);
@@ -71,7 +75,7 @@ const region =
 
 <section
   {...attrs}
-  class:list={["gallery", `layout-${layout}`, `rhythm-${rhythm}`, { cropped: ratio && layout === "grid" }, className]}
+  class:list={["gallery", `layout-${layout}`, `rhythm-${rhythm}`, `tone-${tone}`, { cropped: ratio && layout === "grid" }, className]}
   style={[styleText(style), ratio && `--_ratio: ${ratio}`].filter(Boolean).join("; ")}
 >
   {
@@ -124,6 +128,36 @@ const region =
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
     color: var(--color-text, #1b1f22);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .tone-surface,
+  .tone-inverse,
+  .tone-accent {
+    --color-focus: var(--_ink);
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  /* On a dark or colored band the captions take its ink; a quieter mix of a pale ink still reads there. */
+  .tone-inverse,
+  .tone-accent {
+    --_muted: color-mix(in oklab, var(--_ink) 80%, var(--_band));
+  }
+  .tone-inverse :is(.caption, .count, .pair-caption),
+  .tone-accent :is(.caption, .count, .pair-caption) {
+    color: var(--_ink);
   }
   .head {
     max-inline-size: 40rem;
@@ -308,6 +342,79 @@ const region =
   .layout-rail .pair-figures {
     display: flex;
     gap: var(--space-4, 1rem);
+  }
+  /* Mosaic: an archive spread. A fixed nine-figure rhythm, not each image's shape, decides the cells, so the spread never
+     leaves holes and figures stay in reading order. Every image is cropped to its cell; captions sit under it. */
+  .layout-mosaic .figures {
+    --_row: clamp(9rem, 17cqi, 15rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 3cqi, 2rem) clamp(1rem, 2.4cqi, 1.5rem);
+  }
+  .layout-mosaic img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .layout-mosaic .pair-figures {
+    gap: clamp(1rem, 2.4cqi, 1.5rem);
+  }
+  /* Two columns: every fifth figure, and a last one left alone, takes the row. */
+  @container (34rem <= inline-size < 56rem) {
+    .layout-mosaic .figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .layout-mosaic .figures > :nth-child(5n + 1),
+    .layout-mosaic .figures > .pair,
+    .layout-mosaic .figures > :last-child:is(:nth-child(5n + 2), :nth-child(5n + 4)) {
+      grid-column: 1 / -1;
+    }
+    .layout-mosaic .figures > :nth-child(5n + 1) img {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  @container (min-inline-size: 56rem) {
+    .layout-mosaic .figures {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: var(--_row);
+    }
+    .layout-mosaic .figures > * {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+    .layout-mosaic .figures > :is(:nth-child(9n + 1), :nth-child(9n + 8)) {
+      grid-column: span 4;
+      grid-row: span 2;
+    }
+    /* A set that stops mid-rhythm closes its last row instead of leaving a gap. */
+    .layout-mosaic .figures > :last-child:nth-child(9n + 2) {
+      grid-row: span 2;
+    }
+    .layout-mosaic .figures > :last-child:is(:nth-child(9n + 4), :nth-child(9n + 7)) {
+      grid-column: 1 / -1;
+      grid-row: span 2;
+    }
+    .layout-mosaic .figures > :last-child:nth-child(9n + 5) {
+      grid-column: span 4;
+    }
+    .layout-mosaic .figures > .pair {
+      grid-column: 1 / -1;
+      grid-row: span 2;
+    }
+    .layout-mosaic .figure,
+    .layout-mosaic .pair,
+    .layout-mosaic .pair-figures {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-block-size: 0;
+    }
+    .layout-mosaic .pair-figures {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .layout-mosaic img {
+      aspect-ratio: auto;
+      block-size: 100%;
+      min-block-size: 0;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .layout-rail .figures {

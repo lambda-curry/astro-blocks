@@ -5,12 +5,19 @@ import ScreenTone from "../components/ui/ScreenTone.astro";
 import Seal from "../components/ui/Seal.astro";
 import AnnotatedFigure from "../components/ui/AnnotatedFigure.astro";
 import catalog from "../data/gallery-catalog.json";
-// The three CSS techniques render from the exact files the registry installs.
+// The CSS techniques render from the exact files the registry installs.
 import "../styles/techniques/grain.css";
 import "../styles/techniques/duotone.css";
 import "../styles/techniques/cut-edges.css";
+import "../styles/techniques/line-work.css";
+import "../styles/techniques/scroll-reveal.css";
+import "../styles/techniques/type-lockup.css";
+import "../styles/techniques/image-mount.css";
+import "../styles/techniques/diptych.css";
+import "../styles/techniques/marginalia.css";
+import "../styles/techniques/color-field.css";
 
-// Six techniques install from this registry (three CSS files, three components); three are recipe cards in Site Boulder's design library.
+// Thirteen techniques install from this registry (ten CSS files, three components); one is a recipe card in Site Boulder's design library.
 const card = (slug: string) => `docs/design-library/techniques/${slug}.md`;
 const techniques = [
   { id: "paper-grain", kind: "CSS item", source: "grain", title: "Paper grain and textured gradients", job: "A static noise tile adds paper tooth to flat fields and turns a three-to-five stop ramp into a textured, band-free gradient." },
@@ -20,37 +27,46 @@ const techniques = [
   { id: "cut-edges", kind: "CSS item", source: "cut-edges", title: "Cut and perforated edges", job: "Cuts ticket notches, pinked zigzags or scallops into a card's paper layer, never the content, so a ticket or price list reads as an object." },
   { id: "seal", kind: "Component", source: "seal", title: "Seal", job: "A circular ink stamp stating one real owner fact (a founding year, an address, a service date) with character." },
   { id: "annotated-figure", kind: "Component", source: "annotated-figure", title: "Annotated figure", job: "A picture with a job: numbered markers on a photo or diagram, leader lines to the exact spot, and a key that says it in words." },
-  { id: "line-work", kind: "Recipe", source: card("gradient-line-work"), title: "Gradient line-work", job: "Ruled, graph and hatch grounds and crop corners from repeating gradients, built on --rule-weight and --color-rule." },
-  { id: "scroll-accent", kind: "Recipe", source: card("narrative-scroll-accent"), title: "Narrative scroll accent", job: "One scroll-linked accent on a sequence that means something, with all text and data complete and full-contrast at every scroll position." },
+  { id: "line-work", kind: "CSS item", source: "line-work", title: "Line-work", job: "Ruled, graph, ledger and hatch grounds and crop corners from repeating gradients, built on --rule-weight and --color-rule." },
+  { id: "scroll-reveal", kind: "CSS item", source: "scroll-reveal", title: "Scroll reveal", job: "One scroll-linked accent on a sequence that means something, with all text and data complete and full-contrast at every scroll position." },
+  { id: "type-lockup", kind: "CSS item", source: "type-lockup", title: "Type lockup", job: "A name, a date or a promise set rather than typed: stacked display and meta lines, cap-height trims, and one brand underline or highlight." },
+  { id: "image-mount", kind: "CSS item", source: "image-mount", title: "Image mount", job: "An arch, chamfer, pill, frame or fade from the place itself, clipping the box while the picture keeps its own proportions." },
+  { id: "diptych", kind: "CSS item", source: "diptych", title: "Diptych", job: "Two pictures that explain each other, set as one offset spread with a caption laid over the second's edge." },
+  { id: "marginalia", kind: "CSS item", source: "marginalia", title: "Marginalia", job: "Figures, sources and running section labels in the margin beside the paragraph they belong to, inline on phones." },
+  { id: "color-field", kind: "CSS item", source: "color-field", title: "Color field", job: "A restrained wash, diagonal split or stepped horizon mixed in oklab from the brand's own tokens, for presence without a photograph." },
 ];
 type FontItem = { font?: { stylesheet: string; stack: string } } | undefined;
 const fontItem = (slug: string) => catalog.items.find(({ name }) => name === `font-${slug}`) as FontItem;
-const fonts = ["barlow-condensed", "source-sans-3", "ibm-plex-mono", "instrument-serif", "instrument-sans", "source-serif-4", "fraunces"].flatMap(
+const fonts = ["barlow-condensed", "source-sans-3", "ibm-plex-mono", "instrument-serif", "instrument-sans", "source-serif-4", "fraunces", "public-sans", "funnel-display", "funnel-sans"].flatMap(
   (slug) => fontItem(slug)?.font?.stylesheet ?? [],
 );
 const stack = (slug: string) => fontItem(slug)?.font?.stack ?? "system-ui, sans-serif";
-// Three fixture brands for the compositions, each on its own tokens and type.
+// Fixture brands for the compositions, each on its own tokens and type.
 const combos = {
   ledger: `--color-bg: #f7f5f0; --color-surface: #ece8df; --color-text: #161514; --color-muted: #4f4b45; --color-accent: #8c2f1b; --color-rule: color-mix(in oklab, #161514 22%, transparent); --font-display: ${stack("source-serif-4")}; --font-body: ${stack("source-serif-4")}; --font-label: ${stack("ibm-plex-mono")};`,
   hearth: `--color-bg: #fbf6ec; --color-surface: #fffaf1; --color-text: #2a1d12; --color-muted: #5a4634; --color-accent: #9a3d12; --color-rule: color-mix(in oklab, #2a1d12 30%, transparent); --font-display: ${stack("fraunces")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("source-sans-3")};`,
+  plain: `--color-bg: #fbfaf7; --color-surface: #f1efe9; --color-text: #191a1c; --color-muted: #4d5056; --color-accent: #2b4a3f; --color-rule: color-mix(in oklab, #191a1c 18%, transparent); --font-display: ${stack("source-serif-4")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("source-sans-3")};`,
+  harbor: `--color-bg: #f7f9fb; --color-surface: #e9eef3; --color-text: #0f1d2b; --color-muted: #44536a; --color-accent: #1d4f91; --color-rule: color-mix(in oklab, #0f1d2b 20%, transparent); --font-display: ${stack("public-sans")}; --font-body: ${stack("public-sans")}; --font-label: ${stack("ibm-plex-mono")};`,
+  studio: `--color-bg: #131313; --color-surface: #1f1f1d; --color-text: #ecebe6; --color-muted: #b4b2aa; --color-accent: #d9a441; --color-rule: color-mix(in oklab, #ecebe6 22%, transparent); --font-display: ${stack("funnel-display")}; --font-body: ${stack("funnel-sans")}; --font-label: ${stack("funnel-sans")}; color-scheme: dark;`,
   rialto: `--color-bg: #0e1420; --color-surface: #f5efe3; --color-text: #f5efe3; --color-muted: #cfc6b6; --color-accent: #f0b44c; --font-display: ${stack("barlow-condensed")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("ibm-plex-mono")};`,
 };
 const head = (index: number) => techniques[index];
 const photo = {
-  src: "https://raw.githubusercontent.com/lambda-curry/astro-blocks/73233e12a54bf6edd9207c1c26959a64936734f4/public/gallery/cedar-street-workshop.webp",
+  // Self-hosted gallery art (drawn for the registry, MIT), so the page renders under a default-src 'self' policy.
+  src: "/gallery/bench-by-the-window.svg",
   width: 1040,
   height: 1300,
 };
 ---
 
-<Base title="Techniques" description="Nine design techniques rendered live in two contrasting brands, six of them installable, with their knob values, the Brand grammar line that earns each, and compositions that pair them.">
+<Base title="Techniques" description="Fourteen design techniques rendered live in four contrasting brands, thirteen of them installable, with their knob values, the Brand grammar line that earns each, and compositions that pair them, including one with none.">
   {fonts.map((href) => <link rel="stylesheet" href={href} />)}
 
   <header class="tech-intro">
     <p class="kicker">Design techniques</p>
-    <h1>Nine techniques, two brands, one rule: name the job</h1>
+    <h1>Fourteen techniques, four brands, one rule: name the job</h1>
     <p class="lede">
-      Six install from this registry: cut edges, paper grain and duotone as one small CSS file each, and screen tone, seal and annotated figure as components. Three more are recipe cards in Site Boulder’s design library. Each renders below in two unrelated brands, on their own tokens and type, with the knob values it sets and the Brand grammar line that earns it.
+      Thirteen install from this registry, each as one small CSS file or a component, with no JavaScript: surfaces (grain, color field, line-work), objects (cut edges, seal), photo treatments (duotone, image mount, diptych), type (type lockup, marginalia), a diagram (annotated figure), a printed screen and one scroll accent. One more, the brand motif field, is a recipe card in Site Boulder’s design library. Each renders below in unrelated brands, on their own tokens and type, with the knob values it sets and the Brand grammar line that earns it.
     </p>
     <p class="lede">
       A site can use none of them, one, or several. What earns each one a place is a source in the owner’s own material and a job no other technique on the page is already doing: grain for the surface, a ticket edge for the object, duotone for the photos. Two techniques doing the same job is the defect, not the count. <a href="#together">Techniques working together</a> shows three such compositions.
@@ -63,6 +79,14 @@ const photo = {
       <div>
         <dt>The Blue Lantern</dt>
         <dd>A late-night jazz room on Arden Row. Lamp-black, oxblood and candle amber; Instrument Serif and Instrument Sans.</dd>
+      </div>
+      <div>
+        <dt>Harbor District Services</dt>
+        <dd>A civic front desk with no photography. Paper white, harbour blue and ink; Public Sans and IBM Plex Mono.</dd>
+      </div>
+      <div>
+        <dt>Field Office</dt>
+        <dd>An architecture studio. Near-black, concrete and signal ochre, square corners; Funnel Display and Funnel Sans.</dd>
       </div>
     </dl>
     <nav class="jump" aria-label="Techniques">
@@ -184,18 +208,18 @@ const photo = {
       <TechniquePanel brand="cedar" knobs="--duo-dark: #22323d; --duo-light: #efe6d6" grammar="treatment: steel and paper duotone across the owner's bench photos; job: unify phone shots from three mechanics into one set.">
         <div class="d-duo">
           <figure class="duotone" style="--duo-dark: #22323d; --duo-light: #efe6d6;">
-            <img src={photo.src} width={photo.width} height={photo.height} alt="A mechanic adjusts the rear derailleur of a green commuter bike on a stand" loading="lazy" decoding="async" />
+            <img src={photo.src} width={photo.width} height={photo.height} alt="Drawing of a green commuter bike's rear wheel and drivetrain on a workshop stand by a window" loading="lazy" decoding="async" />
           </figure>
           <figure class="d-original">
             <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
-            <figcaption>The owner’s photo, untreated</figcaption>
+            <figcaption>The source image, untreated</figcaption>
           </figure>
         </div>
       </TechniquePanel>
       <TechniquePanel brand="lantern" knobs="--duo-dark: #2a1430; --duo-light: #f3dcb0" grammar="treatment: plum and candlelight duotone across the house photographer's stage shots; job: one mood for every set, whatever the lighting rig did.">
         <div class="d-duo">
           <figure class="duotone" style="--duo-dark: #2a1430; --duo-light: #f3dcb0;">
-            <img src={photo.src} width={photo.width} height={photo.height} alt="The same workshop photo under the Lantern's plum and candlelight tokens" loading="lazy" decoding="async" />
+            <img src={photo.src} width={photo.width} height={photo.height} alt="The same workshop drawing under the Lantern's plum and candlelight tokens" loading="lazy" decoding="async" />
           </figure>
           <p class="d-note">Range check on the same photo: the treatment travels with the tokens. On the Lantern’s own site it would go on the owner’s stage photos, never on a borrowed image.</p>
         </div>
@@ -360,14 +384,14 @@ const photo = {
     <div class="tech-panels">
       <TechniquePanel wide brand="cedar" knobs={'image={…} layout="beside"  4 markers with leader points; key beside at 44rem+, below at phone widths'} grammar="diagram: the owner's own bench photo with callouts; job: show what a commuter tune-up checks before anyone books one.">
         <AnnotatedFigure
-          image={{ ...photo, alt: "A mechanic adjusts the rear derailleur of a green commuter bike on a stand, with the chain, cassette and chainring in view" }}
+          image={{ ...photo, alt: "Drawing of a green commuter bike on a workshop stand, with the cassette, rear derailleur, chain and chainring in view" }}
           caption="Commuter tune-up, $95. Parts are quoted before we fit them."
           keyLabel="What the tune-up checks"
           markers={[
-            { x: 47, y: 43, point: { x: 40, y: 55 }, label: "Cassette", text: "Cleaned and checked for hooked teeth before a new chain goes on." },
-            { x: 56, y: 90, point: { x: 46, y: 66 }, label: "Rear derailleur", text: "Hanger aligned and indexing set, so each shift lands first time." },
-            { x: 74, y: 86, point: { x: 66, y: 73.5 }, label: "Chain", text: "Measured for stretch and replaced at 0.5%, before it wears the cassette." },
-            { x: 90, y: 44, point: { x: 86, y: 60.5 }, label: "Chainring and cranks", text: "Bolts torqued and bearings checked for play." },
+            { x: 22, y: 36, point: { x: 36.5, y: 49 }, label: "Cassette", text: "Cleaned and checked for hooked teeth before a new chain goes on." },
+            { x: 30, y: 84, point: { x: 41.5, y: 66 }, label: "Rear derailleur", text: "Hanger aligned and indexing set, so each shift lands first time." },
+            { x: 60, y: 86, point: { x: 59, y: 68.5 }, label: "Chain", text: "Measured for stretch and replaced at 0.5%, before it wears the cassette." },
+            { x: 88, y: 46, point: { x: 77, y: 58.5 }, label: "Chainring and cranks", text: "Bolts torqued and bearings checked for play." },
           ]}
         />
       </TechniquePanel>
@@ -408,7 +432,7 @@ const photo = {
       <p class="tech-index">S8 · {head(7).kind}</p>
       <h2 id={`${head(7).id}-title`}>{head(7).title}</h2>
       <p>{head(7).job}</p>
-      <p class="tech-source">Recipe card <code>{head(7).source}</code></p>
+      <p class="tech-source">Registry item <a href="/blocks/line-work"><code>line-work</code></a>, one CSS file: <code>@import "./techniques/line-work.css";</code></p>
     </div>
     <div class="tech-panels">
       <TechniquePanel
@@ -452,12 +476,12 @@ const photo = {
       <p class="tech-index">S9 · {head(8).kind}</p>
       <h2 id={`${head(8).id}-title`}>{head(8).title}</h2>
       <p>{head(8).job}</p>
-      <p class="tech-source">Recipe card <code>{head(8).source}</code></p>
+      <p class="tech-source">Registry item <a href="/blocks/scroll-reveal"><code>scroll-reveal</code></a>, one CSS file: <code>@import "./techniques/scroll-reveal.css";</code></p>
     </div>
     <div class="tech-panels">
       <TechniquePanel
         brand="cedar"
-        knobs={`.route-base (full, static)  +  .draw-in pathLength="1" aria-hidden="true"\n--draw-range: entry 0% entry 100%`}
+        knobs={`recipe extension, not in the item: .route-base (full, static)  +  .draw-in pathLength="1" aria-hidden="true"\n--draw-range: entry 0% entry 100%  (animates stroke-dashoffset, so it stays a Site Boulder recipe)`}
         grammar="accent: the Saturday shop ride drawing over its own elevation profile; job: show where the climb comes in the ride. One accent on the page."
       >
         <figure class="d-route">
@@ -472,21 +496,164 @@ const photo = {
           </figcaption>
         </figure>
       </TechniquePanel>
-      <TechniquePanel brand="lantern" knobs="li.ink-in  --ink-color: var(--color-accent); --ink-range: entry 0% entry 90%" grammar="accent: an amber ink rule down the room's dated milestones; job: show four decades of order while every line stays full contrast.">
-        <ol class="d-milestones" style="--ink-color: var(--color-accent); --ink-range: entry 0% entry 90%;">
-          <li class="ink-in"><strong>1958</strong> Opens in the basement of 14 Arden Row, with a borrowed upright piano.</li>
-          <li class="ink-in"><strong>1974</strong> The first set to run past two in the morning.</li>
-          <li class="ink-in"><strong>2003</strong> Rebuilt after the flood, keeping the original bar.</li>
-          <li class="ink-in"><strong>2024</strong> A step-free entrance from the street, and a tuned piano at last.</li>
+      <TechniquePanel brand="lantern" knobs="li.reveal-rule  --reveal-color: var(--color-accent); --reveal-range: entry 0% entry 90%" grammar="accent: an amber ink rule down the room's dated milestones; job: show four decades of order while every line stays full contrast.">
+        <ol class="d-milestones" style="--reveal-color: var(--color-accent); --reveal-range: entry 0% entry 90%;">
+          <li class="reveal-rule"><strong>1958</strong> Opens in the basement of 14 Arden Row, with a borrowed upright piano.</li>
+          <li class="reveal-rule"><strong>1974</strong> The first set to run past two in the morning.</li>
+          <li class="reveal-rule"><strong>2003</strong> Rebuilt after the flood, keeping the original bar.</li>
+          <li class="reveal-rule"><strong>2024</strong> A step-free entrance from the street, and a tuned piano at last.</li>
         </ol>
       </TechniquePanel>
     </div>
   </section>
+  {/* S10 */}
+  <section class="tech" id={head(9).id} aria-labelledby={`${head(9).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S10 · {head(9).kind}</p>
+      <h2 id={`${head(9).id}-title`}>{head(9).title}</h2>
+      <p>{head(9).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/type-lockup"><code>type-lockup</code></a>, one CSS file: <code>@import "./techniques/type-lockup.css";</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="harbor"
+        knobs={`hgroup.lockup  --lockup-size: clamp(2.5rem, 1.6rem + 4vw, 4rem)\n.lockup-label · .lockup-display (text-box: trim-both cap alphabetic) · .lockup-meta\nem.mark-under  --mark-color: var(--color-accent); --mark-weight: .1em`}
+        grammar="type: the district's name as cut into the lintel of the Harbor Street office; job: be the sign over the door on a site with no photographs."
+      >
+        <hgroup class="lockup" style="--lockup-size: clamp(2.5rem, 1.6rem + 4vw, 4rem);">
+          <p class="lockup-label">District office · Room 104</p>
+          <h3 class="lockup-display">Harbor District</h3>
+          <p class="lockup-meta">Permits · Parking · Records</p>
+        </hgroup>
+        <p class="d-plain">Most permits are <em class="mark-under" style="--mark-color: var(--color-accent); --mark-weight: 0.1em;">online in about five minutes</em>; the counter handles the rest.</p>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="field"
+        knobs={`hgroup.lockup.is-centered  --lockup-rule: var(--color-accent)\nmark.mark-highlight  --mark-color: color-mix(in oklab, var(--color-accent) 55%, transparent); --mark-height: 30%`}
+        grammar="type: the studio's drawing title block, centered and ruled; job: name the lecture series with the same authority as a sheet title."
+      >
+        <hgroup class="lockup is-centered" style="--lockup-rule: var(--color-accent); --lockup-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.5rem);">
+          <p class="lockup-label">Lecture series · Spring</p>
+          <h3 class="lockup-display">Thick Walls</h3>
+          <p class="lockup-meta">Six Thursdays · 18:30 · The model room</p>
+        </hgroup>
+        <p class="d-plain" style="text-align: center;">Six architects on buildings <mark class="mark-highlight" style="--mark-color: color-mix(in oklab, var(--color-accent) 55%, transparent); --mark-height: 30%;">meant to last a century</mark>.</p>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S11 */}
+  <section class="tech" id={head(10).id} aria-labelledby={`${head(10).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S11 · {head(10).kind}</p>
+      <h2 id={`${head(10).id}-title`}>{head(10).title}</h2>
+      <p>{head(10).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/image-mount"><code>image-mount</code></a>, one CSS file: <code>@import "./techniques/image-mount.css";</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel brand="field" knobs=".mount.mount-arch  (natural 4:5, no --mount-ratio)\n.mount.mount-frame  --mount-paper: var(--color-surface); --mount-inset: 1rem" grammar="shape: the arched window of the studio's first library; job: give the one portrait-format project photo the building's own outline.">
+        <div class="d-mounts">
+          <figure class="d-fig">
+            <div class="mount mount-arch"><img src="/gallery/atelier.svg" width="1200" height="1500" alt="The library reading room under its arched window" loading="lazy" decoding="async" /></div>
+            <figcaption>Hollis Street Library, 2024</figcaption>
+          </figure>
+          <figure class="d-fig">
+            <div class="mount mount-frame" style="--mount-paper: var(--color-surface); --mount-inset: 1rem;"><img src="/gallery/field.svg" width="1200" height="900" alt="The library's site before building: fields and a red barn" loading="lazy" decoding="async" /></div>
+            <figcaption>The site, 2019</figcaption>
+          </figure>
+        </div>
+      </TechniquePanel>
+      <TechniquePanel brand="cedar" knobs=".mount.mount-chamfer  --chamfer: 1.25rem; --mount-ratio: 1 / 1" grammar="shape: the chamfered corners of the shop's stamped steel tool tags; job: frame the bench photo like the tags on the wall behind it.">
+        <figure class="d-fig">
+          <div class="mount mount-chamfer" style="--chamfer: 1.25rem; --mount-ratio: 1 / 1;"><img src={photo.src} width={photo.width} height={photo.height} alt="Drawing of a commuter bike on the workshop stand" loading="lazy" decoding="async" /></div>
+          <figcaption>Tune-up bench, Cedar Street</figcaption>
+        </figure>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S12 */}
+  <section class="tech" id={head(11).id} aria-labelledby={`${head(11).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S12 · {head(11).kind}</p>
+      <h2 id={`${head(11).id}-title`}>{head(11).title}</h2>
+      <p>{head(11).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/diptych"><code>diptych</code></a>, one CSS file: <code>@import "./techniques/diptych.css";</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel wide brand="field" knobs=".diptych > .diptych-spread  --diptych-split: 3fr 2fr; --diptych-offset: 12cqi; --diptych-paper: var(--color-bg)\nfigcaption.diptych-caption on the second" grammar="pair: the site before and the room after, from the project archive; job: make the case study's argument in two pictures before a word of copy.">
+        <div class="diptych" style="--diptych-paper: var(--color-bg);">
+          <div class="diptych-spread">
+            <figure class="diptych-lead">
+              <img src="/gallery/field.svg" width="1200" height="900" alt="Open fields and a red barn on the edge of the village" loading="lazy" decoding="async" />
+              <figcaption>Before: four hectares of grazing on the edge of the village.</figcaption>
+            </figure>
+            <figure class="diptych-second">
+              <img src="/gallery/atelier.svg" width="1200" height="1500" alt="The finished reading room with its arched window" loading="lazy" decoding="async" />
+              <figcaption class="diptych-caption">After: the reading room faces the same field.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S13 */}
+  <section class="tech" id={head(12).id} aria-labelledby={`${head(12).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S13 · {head(12).kind}</p>
+      <h2 id={`${head(12).id}-title`}>{head(12).title}</h2>
+      <p>{head(12).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/marginalia"><code>marginalia</code></a>, one CSS file: <code>@import "./techniques/marginalia.css";</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel wide brand="harbor" knobs=".marginalia  --margin-width: 12rem; --note-rule: var(--color-accent)\naside.margin-note before its paragraph · p.section-index · dl.colophon" grammar="voice: the annual report's figures and sources, kept beside the argument; job: let residents check the numbers without the prose stopping for them.">
+        <div class="marginalia" style="--margin-width: 12rem;">
+          <p class="section-index"><span>03</span> Parking</p>
+          <h3 class="d-title" style="margin-block-end: 1rem;">Renewals moved online; the counter stayed</h3>
+          <aside class="margin-note"><p><strong>71%</strong> of renewals online, up from 38%.</p></aside>
+          <p class="d-plain" style="margin-block-end: 1rem;">Most residents now renew their parking permit without visiting the office. The counter queue on a Monday morning has fallen from forty minutes to under ten.</p>
+          <aside class="margin-note"><p>Queue times sampled each Monday, 9:00–11:00, January to June.</p></aside>
+          <p class="d-plain">We kept the counter open the same hours, because the people who still come in are the ones the website doesn't serve well yet.</p>
+        </div>
+        <dl class="colophon">
+          <div><dt>Report</dt><dd>Services review 2026</dd></div>
+          <div><dt>Data</dt><dd>Open on the records page</dd></div>
+        </dl>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S14 */}
+  <section class="tech" id={head(13).id} aria-labelledby={`${head(13).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S14 · {head(13).kind}</p>
+      <h2 id={`${head(13).id}-title`}>{head(13).title}</h2>
+      <p>{head(13).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/color-field"><code>color-field</code></a>, one CSS file: <code>@import "./techniques/color-field.css";</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel brand="harbor" knobs=".field-wash  --field-tint: var(--color-accent); --field-strength: 20%; --field-angle: 150deg" grammar="ground: the harbour blue of the district's signage, as a wash; job: give the one service notice presence without a photo.">
+        <section class="field-wash d-field" style="--field-tint: var(--color-accent); --field-strength: 20%; --field-angle: 150deg;" aria-label="Service notice">
+          <p class="lockup-label">Notice</p>
+          <h3 class="d-title">Counter closed Friday 14 March for staff training</h3>
+          <p class="d-plain">Online services stay open. Urgent permits: call 555 0142.</p>
+        </section>
+      </TechniquePanel>
+      <TechniquePanel brand="field" knobs=".field-split  --field-base: var(--color-bg); --field-tint: var(--color-accent); --field-strength: 100%; --field-angle: 118deg; --field-split: 66%" grammar="ground: the ochre panel on the studio's own façade, as a hard plane; job: carry the open-house band at night, no photograph needed.">
+        <section class="field-split d-field" style="--field-base: var(--color-bg); --field-tint: var(--color-accent); --field-strength: 100%; --field-angle: 118deg; --field-split: 66%;" aria-label="Open house">
+          <p class="lockup-label">Open house</p>
+          <h3 class="d-title">The studio, open the first Friday of every month</h3>
+        </section>
+      </TechniquePanel>
+    </div>
+  </section>
+
   <section class="tech together" id="together" aria-labelledby="together-title">
     <div class="tech-head">
       <p class="tech-index">Compositions</p>
       <h2 id="together-title">Techniques working together</h2>
-      <p>Three unrelated sites, each pairing techniques that do different jobs. They show the judgment, not a preset: copy the reasoning, then pick from the owner’s own material.</p>
+      <p>Six unrelated sites, from none to three techniques, each doing a different job. They show the judgment, not a preset: copy the reasoning, then pick from the owner’s own material.</p>
     </div>
 
     <article class="combo" aria-labelledby="combo-ledger-title">
@@ -509,9 +676,9 @@ const photo = {
           </div>
           <figure class="c-figure">
             <div class="duotone" style="--duo-dark: #1c1b19; --duo-light: #f4f1ea;">
-              <img src={photo.src} width={photo.width} height={photo.height} alt="A mechanic adjusts the rear derailleur of a green commuter bike on a stand" loading="lazy" decoding="async" />
+              <img src={photo.src} width={photo.width} height={photo.height} alt="Drawing of a green commuter bike's rear wheel and drivetrain on a workshop stand by a window" loading="lazy" decoding="async" />
             </div>
-            <figcaption>A reader’s phone photo, set in the Ledger’s ink like every other.</figcaption>
+            <figcaption>A reader’s picture, set in the Ledger’s ink like every other.</figcaption>
           </figure>
         </div>
       </div>
@@ -582,12 +749,89 @@ const photo = {
         <div><dt><a href="/blocks/cut-edges">cut-edges</a></dt><dd>Each screening as a ticket stub, on solid paper for full-contrast text.</dd></div>
       </dl>
     </article>
+
+    <article class="combo" aria-labelledby="combo-plain-title">
+      <div class="combo-copy">
+        <h3 id="combo-plain-title">Restrained: no techniques at all</h3>
+        <p>Okafor &amp; Lind, a two-partner accountancy. Nothing on the page needs a surface, an object or a treatment, so it gets type, a measure, one rule and space. This is a complete answer, not a draft waiting for effects.</p>
+      </div>
+      <div class="combo-stage c-plain" style={combos.plain}>
+        <p class="c-label">Okafor &amp; Lind · Chartered accountants</p>
+        <h4 class="c-headline">Accounts, tax and payroll for small firms that would rather be doing their work</h4>
+        <dl class="c-fees">
+          <div><dt>Sole traders</dt><dd>from £85 a month</dd></div>
+          <div><dt>Limited companies</dt><dd>from £160 a month</dd></div>
+          <div><dt>Payroll, up to ten staff</dt><dd>£40 a month</dd></div>
+        </dl>
+        <p class="c-contact">Call 0161 496 0730, or write to hello@okaforlind.example. We reply the same working day.</p>
+      </div>
+      <dl class="combo-jobs">
+        <div><dt>Left out</dt><dd>Every technique. Fees, a promise and a phone number are the content; decoration would only slow them down.</dd></div>
+        <div><dt>Doing the work</dt><dd>The display face at one size, a 60ch measure, one hairline under the fees, and generous space.</dd></div>
+      </dl>
+    </article>
+
+    <article class="combo" aria-labelledby="combo-harbor-title">
+      <div class="combo-copy">
+        <h3 id="combo-harbor-title">Civic and photo-free: three techniques, three jobs</h3>
+        <p>Harbor District Services has no photographs and shouldn’t pretend to. Its name, its blue and its paperwork are the material.</p>
+      </div>
+      <div class="combo-stage c-harbor" style={combos.harbor}>
+        <section class="field-wash c-harbor-band" style="--field-tint: #1d4f91; --field-strength: 18%; --field-angle: 155deg;" aria-label="Harbor District Services">
+          <hgroup class="lockup" style="--lockup-size: clamp(2.25rem, 1.2rem + 5cqi, 3.75rem);">
+            <p class="lockup-label">District office · Room 104</p>
+            <h4 class="lockup-display">Harbor District</h4>
+            <p class="lockup-meta">Open today until 17:00</p>
+          </hgroup>
+        </section>
+        <div class="c-harbor-body">
+          <p class="c-label">Collections this week</p>
+          <ol class="ledger c-ledger-rows" style="--ledger-row: 2.75rem;">
+            <li><span>Mon · Bins, north of Pier Road</span><span>from 6:00</span></li>
+            <li><span>Wed · Recycling, all streets</span><span>from 6:00</span></li>
+            <li><span>Fri · Garden waste, by request</span><span>book by Wed</span></li>
+          </ol>
+        </div>
+      </div>
+      <dl class="combo-jobs">
+        <div><dt><a href="/blocks/type-lockup">type-lockup</a></dt><dd>The district’s name, set like the lettering over the door.</dd></div>
+        <div><dt><a href="/blocks/color-field">color-field</a></dt><dd>A wash of the signage blue, so the opening has presence without a picture.</dd></div>
+        <div><dt><a href="/blocks/line-work">line-work</a></dt><dd>Ledger rows for the collection days, read like the paper notice.</dd></div>
+      </dl>
+    </article>
+
+    <article class="combo" aria-labelledby="combo-studio-title">
+      <div class="combo-copy">
+        <h3 id="combo-studio-title">Modern studio: one shaped photo and a second voice</h3>
+        <p>Field Office, an architecture studio on near-black. One project photograph, mounted in the shape of the building, and the write-up’s figures kept in the margin.</p>
+      </div>
+      <div class="combo-stage" style={combos.studio}>
+        <div class="c-studio">
+        <figure class="c-studio-figure">
+          <div class="mount mount-arch"><img src="/gallery/atelier.svg" width="1200" height="1500" alt="The library reading room under its arched window" loading="lazy" decoding="async" /></div>
+        </figure>
+        <div class="c-studio-copy">
+          <p class="c-label">Project · Hollis Street Library</p>
+          <h4 class="c-headline">A reading room <mark class="mark-highlight" style="--mark-color: color-mix(in oklab, #d9a441 60%, transparent); --mark-height: 28%;">built around one window</mark></h4>
+          <div class="marginalia" style="--margin-width: 9rem;">
+            <aside class="margin-note"><p>Window: 6.2 m, oak frame, single arch.</p></aside>
+            <p>The brief asked for quiet. We gave the room one tall north window and no others, so the light is even all day and the street disappears.</p>
+          </div>
+        </div>
+        </div>
+      </div>
+      <dl class="combo-jobs">
+        <div><dt><a href="/blocks/image-mount">image-mount</a></dt><dd>The arch is the building’s own window, so the shape is evidence, not ornament.</dd></div>
+        <div><dt><a href="/blocks/marginalia">marginalia</a></dt><dd>The window’s size and material, beside the sentence about it.</dd></div>
+        <div><dt><a href="/blocks/type-lockup">type-lockup</a></dt><dd>One highlighted phrase, in the studio’s ochre.</dd></div>
+      </dl>
+    </article>
   </section>
 </Base>
 
 <style is:global>
-  /* The three remaining recipes, verbatim from Site Boulder's merged recipe cards (siteboulder-platform 09cd3b2,
-     docs/design-library/techniques/). Grain, duotone and cut edges are imported above from the registry's own files.
+  /* The remaining recipes, verbatim from Site Boulder's merged recipe cards (siteboulder-platform 09cd3b2,
+     docs/design-library/techniques/). Every installable technique is imported above from the registry's own files.
      Only the brand knob values in the markup differ; the selectors and fallbacks are the cards'. */
 
   /* brand-motif-field */
@@ -613,82 +857,24 @@ const photo = {
     .motif::before { display: none; }
   }
 
-  /* gradient-line-work */
-  .ruled, .graph, .hatch {
-    --_w: var(--rule-weight, 1px);
-    --_ink: var(--line-color, var(--color-rule, color-mix(in oklab, currentColor 14%, transparent)));
-  }
-  .ruled {
-    --_gap: var(--line-gap, 1.75rem);
-    --_mx: var(--margin-x, 3rem);
-    line-height: var(--_gap);
-    background:
-      linear-gradient(90deg, #0000 var(--_mx), var(--margin-color, var(--color-accent)) 0 calc(var(--_mx) + var(--_w)), #0000 0),
-      repeating-linear-gradient(#0000 0 calc(var(--_gap) - var(--_w)), var(--_ink) 0 var(--_gap));
-  }
-  .graph {
-    --_cell: var(--grid-cell, 24px);
-    background:
-      repeating-linear-gradient(90deg, var(--_ink) 0 var(--_w), #0000 0 var(--_cell)),
-      repeating-linear-gradient(var(--_ink) 0 var(--_w), #0000 0 var(--_cell));
-  }
-  .hatch {
-    background: repeating-linear-gradient(var(--hatch-angle, 45deg), var(--_ink) 0 var(--_w), #0000 0 var(--hatch-gap, 8px));
-  }
-  .crop {
-    --_l: var(--crop-len, 1.25rem);
-    --_w: var(--rule-weight, 1px);
-    --_bar: linear-gradient(var(--crop-color, var(--color-text)) 0 0);
-    background:
-      var(--_bar) top left / var(--_l) var(--_w), var(--_bar) top left / var(--_w) var(--_l),
-      var(--_bar) top right / var(--_l) var(--_w), var(--_bar) top right / var(--_w) var(--_l),
-      var(--_bar) bottom left / var(--_l) var(--_w), var(--_bar) bottom left / var(--_w) var(--_l),
-      var(--_bar) bottom right / var(--_l) var(--_w), var(--_bar) bottom right / var(--_w) var(--_l);
-    background-repeat: no-repeat;
-  }
-  @media (forced-colors: active) {
-    .ruled, .graph, .hatch, .crop { background: none; }
-  }
-
-  /* narrative-scroll-accent */
-  .ink-in {
-    position: relative;
-    padding-inline-start: 1rem;
-  }
-  .ink-in::before {
-    content: "";
-    position: absolute;
-    inset-block: .15rem;
-    inset-inline-start: 0;
-    inline-size: 3px;
-    background: var(--ink-color, var(--color-accent));
-    transform-origin: top;
-  }
-  @keyframes ink-rule {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
-  }
+  /* narrative-scroll-accent: the route draw-in extension. Its milestone rule is the registry's scroll-reveal item. */
   @keyframes draw-in {
     from { stroke-dashoffset: 1; }
     to { stroke-dashoffset: 0; }
   }
   @media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
     @supports (animation-timeline: view()) {
-      .ink-in::before {
-        animation: ink-rule linear both;
-        animation-timeline: view();
-        animation-range: var(--ink-range, entry 0% entry 90%);
-      }
       .draw-in {
         stroke-dasharray: 1;
-        animation: draw-in linear both;
+        animation-name: draw-in;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: var(--draw-range, entry 0% entry 100%);
       }
     }
   }
   @media (forced-colors: active) {
-    .ink-in::before { background: CanvasText; }
     .draw-in { display: none; }
   }
 </style>
@@ -945,6 +1131,41 @@ const photo = {
     margin: 0;
     color: var(--color-muted);
     font-size: 0.875rem;
+  }
+  .d-plain {
+    margin: 0;
+    max-inline-size: 52ch;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  :global(.brand-harbor) .d-title,
+  :global(.brand-field) .d-title {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .d-mounts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 1rem;
+    align-items: end;
+  }
+  .d-fig {
+    margin: 0;
+  }
+  .d-fig figcaption {
+    margin-block-start: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .d-field {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    padding-block-end: clamp(3rem, 8vw, 4rem);
+  }
+  .d-field .d-title {
+    max-inline-size: 18ch;
   }
   .d-source {
     display: flex;
@@ -1232,6 +1453,88 @@ const photo = {
     font-weight: 400;
     line-height: 1.05;
     text-wrap: balance;
+  }
+  /* Okafor & Lind: no techniques */
+  .c-plain {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 6cqi, 4rem);
+  }
+  .c-plain .c-headline {
+    max-inline-size: 22ch;
+    font-size: clamp(1.75rem, 1rem + 3.6cqi, 2.75rem);
+  }
+  .c-fees {
+    display: grid;
+    max-inline-size: 60ch;
+    margin: 0;
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .c-fees div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 0.625rem;
+  }
+  .c-fees dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-contact {
+    max-inline-size: 60ch;
+    margin: 0;
+    color: var(--color-muted);
+  }
+  /* Harbor District: lockup, field, ledger */
+  .c-harbor-band {
+    padding: clamp(1.5rem, 6cqi, 3.5rem);
+  }
+  .c-harbor-body {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 5cqi, 3rem);
+  }
+  .c-ledger-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-ledger-rows li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0 1rem;
+    padding-inline: 0.5rem;
+  }
+  /* Field Office: mount, marginalia, highlight */
+  .c-studio {
+    display: grid;
+    gap: clamp(1.5rem, 4cqi, 3rem);
+    padding: clamp(1.25rem, 5cqi, 3.5rem);
+  }
+  .c-studio-figure {
+    margin: 0;
+    max-inline-size: 22rem;
+  }
+  .c-studio-copy {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+  }
+  .c-studio .c-headline {
+    font-weight: 650;
+    font-size: clamp(1.75rem, 1rem + 3.4cqi, 2.75rem);
+  }
+  .c-studio .marginalia p {
+    margin: 0;
+  }
+  @container (min-width: 46rem) {
+    .c-studio {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
   }
   /* The Alder Ledger */
   .c-ledger {

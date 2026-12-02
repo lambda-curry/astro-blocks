@@ -21,7 +21,7 @@ type Font = {
   license: string;
   source: string;
 };
-type Item = { name: string; title: string; description: string; useWhen: string; avoidWhen: string; dependencies: string[]; install: string; font?: Font };
+type Item = { name: string; title: string; description: string; useWhen: string; avoidWhen: string; dependencies: string[]; font?: Font };
 
 const items = catalog.items as Item[];
 const fonts = items.filter((item): item is Item & { font: Font } => Boolean(item.font));
@@ -243,7 +243,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
                   <div><dt>Weight</dt><dd>{kib(font.latinBytes)} Latin, {kib(font.totalBytes)} all faces</dd></div>
                   <div><dt>License</dt><dd>{font.license} · {font.source}</dd></div>
                 </dl>
-                <CodeBlock code={`${item.install}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n:root {\n${font.tokens.map((token) => `  ${token}: ${font.stack};`).join("\n")}\n}\n\n/* Site Boulder serves /_astro/sbo-fonts/ automatically.\n   Standalone Astro: download each pinned WOFF2 from the comment in ${font.stylesheet}\n   into public/_astro/sbo-fonts/<sha256>.woff2 and copy ${item.name.slice("font-".length)}-LICENSE.txt\n   from src/data/font-pack.json into public/_astro/sbo-fonts/licenses/. */`} label={`Install ${item.name}`} />
+                <CodeBlock code={`npx shadcn@latest add ${catalog.repository}/${item.name}#v${catalog.version}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n:root {\n${font.tokens.map((token) => `  ${token}: ${font.stack};`).join("\n")}\n}\n\n/* Site Boulder serves /_astro/sbo-fonts/ automatically.\n   Standalone Astro: download each pinned WOFF2 from the comment in ${font.stylesheet}\n   into public/_astro/sbo-fonts/<sha256>.woff2 and copy ${item.name.slice("font-".length)}-LICENSE.txt\n   from src/data/font-pack.json into public/_astro/sbo-fonts/licenses/. */`} label={`Install ${item.name}`} />
               </div>
             </article>
           );
