@@ -13,6 +13,8 @@ if (direction !== "editorial" && direction !== "workshop") {
 const workshop = direction === "workshop";
 const directionName = workshop ? "Workshop Utility" : "Editorial Practice";
 const email = "bench@cedarstreetcycles.example";
+const emailLink = `mailto:${email}`;
+const phoneLink = "tel:+15035550138";
 ---
 
 <Canvas title={`${directionName} · Cedar Street Cycles`} theme={workshop ? "ink" : "paper"}>
@@ -88,8 +90,8 @@ const email = "bench@cedarstreetcycles.example";
           {
             title: "Contact",
             facts: [
-              { label: "Email", value: email },
-              { label: "Phone", value: "(503) 555-0138" },
+              { label: "Email", value: email, href: emailLink },
+              { label: "Phone", value: "(503) 555-0138", href: phoneLink },
             ],
           },
         ]}
@@ -103,7 +105,8 @@ const email = "bench@cedarstreetcycles.example";
       name="Cedar Street Cycles"
       year={2026}
       actions={[
-        { label: "Workshop hours and contact details", href: "#visit" },
+        { label: "Email the workshop", href: emailLink },
+        { label: "Check opening hours", href: "#visit", variant: "quiet" },
       ]}
     />
   </div>

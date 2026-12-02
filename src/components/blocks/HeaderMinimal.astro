@@ -78,11 +78,12 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     --_ink: var(--color-on-accent, #ffffff);
   }
   .header-minimal:not(.tone-base) {
+    --color-rule: color-mix(in oklab, var(--_ink) 18%, transparent);
     background: var(--_band);
     color: var(--_ink);
   }
   .header-minimal:not(.tone-base) .row {
-    --color-muted: var(--_ink);
+    --color-muted: color-mix(in oklab, var(--_ink) 82%, var(--_band));
     --color-accent: var(--_ink);
     --color-focus: var(--_ink);
   }

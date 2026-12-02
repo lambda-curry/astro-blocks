@@ -28,13 +28,13 @@ const brands = {
 };
 const room = { src: "/gallery/atelier.svg", alt: "The reading room: a tall arched window, a long oak table and a fig tree", width: 1200, height: 1500 };
 const tasks = [
-  { label: "Check branch hours", href: "#visit", text: "Eastside and Harbor share one card" },
-  { label: "Find the repair café", href: "#repair-day", text: "Bring one broken thing" },
-  { label: "Browse the building archive", href: "#archive", text: "Drawings and photographs from 1927 to now" },
+  { label: "Renew or reserve a book", href: "/account/loans", text: "Online with your card number" },
+  { label: "Book a computer", href: "/visit/computers", text: "One hour, free, printing 10p a page" },
+  { label: "Join the library", href: "/library-card", text: "Bring proof of address; it takes five minutes" },
 ];
 const sessions = [
-  { day: "Thu", date: "12", datetime: "2027-03-12", title: "Author talk: Writing the river", time: "18:30", place: "Reading room", tag: "Free" },
-  { day: "Sat", date: "14", datetime: "2027-03-14", title: "Storytime for under-fives", time: "10:30", place: "Children's corner" },
+  { day: "Thu", date: "12", datetime: "2027-03-12", title: "Author talk: Writing the river", time: "18:30", place: "Reading room", tag: "Free", href: "/events/writing-the-river" },
+  { day: "Sat", date: "14", datetime: "2027-03-14", title: "Storytime for under-fives", time: "10:30", place: "Children's corner", href: "/events/storytime" },
   { day: "Sun", date: "15", datetime: "2027-03-15", title: "Repair café", time: "13:00–16:00", place: "Basement", tag: "Bring one item", href: "#repair-day" },
 ];
 const openings = [
@@ -80,9 +80,10 @@ const openings = [
               lede="Books, computers, quiet tables and a repair café, five minutes from the market."
               status="Open today until 20:00"
               tasks={tasks}
-              actions={[{ label: "See library events", href: "#program" }]}
+              actions={[{ label: "Ask a librarian", href: "/ask-a-librarian" }]}
               details={[
                 { label: "Hours", value: "Mon–Sat 9:00–20:00" },
+                { label: "Phone", value: "555 0190", href: "tel:5550190" },
                 { label: "Address", value: "220 Market Street" },
               ]}
             />
@@ -95,9 +96,9 @@ const openings = [
               title="Spring at Eastside"
               dates="March to May 2027"
               lede="Talks, storytimes and a monthly repair café, all free, all in the building."
-              actions={[{ label: "Plan a visit", href: "#visit" }]}
+              actions={[{ label: "See every event", href: "/events" }]}
               sessions={sessions}
-              more={{ label: "See the repair café schedule", href: "#repair-day" }}
+              more={{ label: "Full spring programme", href: "/events" }}
             />
           )}
           {opening.block === "hero-typographic" && (
@@ -108,7 +109,7 @@ const openings = [
               meta={["1927", "Eastside Library", "2027"]}
               title="A hundred years on Market Street"
               lede="A year of open evenings, a new reading room and every borrowing record since 1927, online."
-              actions={[{ label: "Browse the centenary archive", href: "#archive" }]}
+              actions={[{ label: "The centenary year", href: "/centenary" }]}
               facts={["Free to join", "Open six days", "Step-free throughout"]}
             />
           )}
@@ -118,7 +119,7 @@ const openings = [
               kicker="Eastside Library · Civic Trust award 2026"
               title="A room built around one window"
               lede="The reading room faces north through a single six-metre arch, so the light is even all day and the street disappears."
-              actions={[{ label: "See the reopening poster", href: "#immersive" }]}
+              actions={[{ label: "Read the write-up", href: "/journal/reading-room-award" }]}
               image={room}
               caption="Reading room, north window, March."
               credit="Drawing: library archive"
@@ -163,7 +164,6 @@ const openings = [
     </div>
     <div class="stage" style={brands.night}>
       <Gallery
-        id="archive"
         title="From the building archive"
         intro="The library's own drawings and photographs, 1927 to now."
         layout="mosaic"
@@ -192,6 +192,8 @@ const openings = [
               { days: "Mon–Sat", time: "9:00–20:00" },
               { days: "Sunday", time: "Closed" },
             ],
+            phone: "555 0190",
+            directions: "https://www.openstreetmap.org/search?query=220%20Market%20Street",
             note: "Step-free entrance on Pier Road.",
           },
           {
@@ -201,6 +203,8 @@ const openings = [
               { days: "Tue–Thu", time: "10:00–16:00" },
               { days: "Saturday", time: "10:00–13:00" },
             ],
+            phone: "555 0191",
+            directions: "https://www.openstreetmap.org/search?query=3%20Quay%20Lane",
           },
         ]}
       />

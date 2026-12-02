@@ -178,7 +178,7 @@ const styleText = (value: unknown) =>
   }
   {
     schedule.length > 1 && (
-      <nav class="day-nav" aria-label={title ? `${title}: ${daysLabel}` : daysLabel}>
+      <nav class="day-nav" data-schedule-days aria-label={title ? `${title}: ${daysLabel}` : daysLabel}>
         <ul>
           {schedule.map((day) => (
             <li>
@@ -262,6 +262,27 @@ const styleText = (value: unknown) =>
     }
   </div>
 </section>
+
+<script>
+  // A width query alone cannot tell when custom fonts or long labels wrap the row.
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const nav = target as HTMLElement;
+      const schedule = nav.parentElement!;
+      const links = [...nav.querySelectorAll("li")];
+      const top = links[0].getBoundingClientRect().top;
+      const singleRow = links.every((link) => link.getBoundingClientRect().top === top);
+      schedule.style.setProperty("--_day-bar-height", `${nav.getBoundingClientRect().height}px`);
+      nav.toggleAttribute("data-single-row", singleRow);
+    }
+  });
+  const observeDayBars = () => {
+    observer.disconnect();
+    for (const nav of document.querySelectorAll("[data-schedule-days]")) observer.observe(nav);
+  };
+  observeDayBars();
+  document.addEventListener("astro:page-load", observeDayBars);
+</script>
 
 <style>
   .schedule {
@@ -354,7 +375,7 @@ const styleText = (value: unknown) =>
     white-space: nowrap;
   }
 
-  /* Keep wrapped day links in flow so a tall bar cannot cover the programme. */
+  /* A tall bar stays in flow so it cannot cover the programme. */
   .day-nav {
     box-sizing: border-box;
     inline-size: fit-content;
@@ -362,9 +383,6 @@ const styleText = (value: unknown) =>
     margin-block-end: clamp(1.5rem, 4cqi, 2.5rem);
     border: 1px solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent));
     border-radius: calc(var(--_control-radius) + min(var(--_bar-inset) + 1px, var(--_control-radius) * 100));
-    background: color-mix(in oklab, var(--color-bg, #ffffff) 88%, transparent);
-    box-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.4);
-    backdrop-filter: saturate(1.4) blur(12px);
   }
   .day-nav ul {
     display: flex;
@@ -401,6 +419,18 @@ const styleText = (value: unknown) =>
     outline-offset: -2px;
   }
 
+  @container (min-width: 64rem) {
+    .day-nav[data-single-row] {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: var(--_sticky-top);
+      background: var(--color-bg, #ffffff);
+    }
+    .day-nav[data-single-row] + .days {
+      --_below-bar: calc(var(--_sticky-top) + var(--_day-bar-height) + 0.5rem);
+    }
+  }
+
   /* Every day is a subgrid of one grid, so the time gutter fits the widest time of the whole programme and
      track columns line up from day to day. */
   .days {
@@ -427,7 +457,7 @@ const styleText = (value: unknown) =>
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: 1.15;
-    scroll-margin-block-start: calc(var(--_sticky-top) + 0.5rem);
+    scroll-margin-block-start: calc(var(--_below-bar, var(--_sticky-top)) + 0.5rem);
   }
 
   /* Agenda, and the narrow fallback for tracks: a time gutter beside the sessions that start then. */
@@ -596,7 +626,7 @@ const styleText = (value: unknown) =>
     .columns .track-heads {
       position: sticky;
       z-index: 1;
-      inset-block-start: var(--_sticky-top);
+      inset-block-start: var(--_below-bar, var(--_sticky-top));
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;

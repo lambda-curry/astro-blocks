@@ -10,11 +10,12 @@ const reading = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 <Collection
   title="What's on"
   intro="Talks, workshops and exhibitions at the paper library this winter."
-  action={{ label: "See a full programme", href: "/canvas/schedule" }}
+  action={{ label: "All events", href: "/events" }}
   items={[
     {
       title: "The paper trail: letters from the flood archive",
       text: "Archivist Mara Ellison reads from the letters rescued after the 1968 flood, and shows how they were dried.",
+      href: "/events/paper-trail",
       image: { src: letters, alt: "Two handwritten letters, one stamped with a red seal", width: 800, height: 600 },
       label: "Talk",
       date: "2026-12-04",
@@ -24,6 +25,7 @@ const reading = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     {
       title: "Japanese stab binding for beginners",
       text: "Sew a notebook in an afternoon. Paper, thread and tools provided.",
+      href: "/events/stab-binding",
       image: { src: binding, alt: "A cream notebook with stitched holes along its spine", width: 800, height: 600 },
       label: "Workshop",
       date: "2026-12-06",
@@ -33,32 +35,34 @@ const reading = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     {
       title: "Marbled: 300 years of decorated paper",
       text: "Endpapers, wrappers and wallpapers from the collection, most shown for the first time.",
+      href: "/exhibitions/marbled",
       image: { src: marbled, alt: "Marbled paper in waves of indigo, ochre and red", width: 800, height: 600 },
       label: "Exhibition",
       dateLabel: "Until 22 February",
       meta: ["Long gallery", "Free"],
     },
     {
-      title: "The reading room reopens",
-      text: "Take a seat at the long table and see the building’s arched north window.",
-      href: "/compositions#immersive",
+      title: "After hours in the reading room",
+      text: "A late opening with the rare books out of their cases and the curators on hand.",
+      href: "/events/after-hours",
       image: { src: reading, alt: "A green reading lamp lighting a desk in the dark", width: 800, height: 600 },
-      label: "Reopening",
-      dateLabel: "Saturday 5 April, from 9am",
+      label: "Members' event",
+      date: "2026-12-11",
+      dateLabel: "Fri 11 Dec, 6pm",
       meta: ["Reading room"],
     },
   ]}
 />
 
 <Collection
-  id="journal"
   title="From the journal"
   layout="list"
+  action={{ label: "Journal archive", href: "/journal" }}
   items={[
     {
       title: "Repairing a book at home: what to try and when to stop",
       text: "Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.",
-      href: "/canvas/article",
+      href: "/journal/home-repair",
       date: "2026-11-18",
       dateLabel: "18 November 2026",
       label: "Guide",
@@ -67,6 +71,7 @@ const reading = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     {
       title: "Why we stopped using archival tape",
       text: "A product sold as safe for decades, and the yellow stains it left on half our pamphlets.",
+      href: "/journal/archival-tape",
       date: "2026-10-30",
       dateLabel: "30 October 2026",
       meta: ["Conservation", "6 min read"],
@@ -74,6 +79,7 @@ const reading = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     {
       title: "A year of the flood letters",
       text: "Four hundred letters dried, flattened and catalogued, and the families who came to read them.",
+      href: "/journal/flood-letters-year",
       date: "2026-09-12",
       dateLabel: "12 September 2026",
       label: "Collection",
@@ -86,9 +92,9 @@ const reading = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   title="How can we help?"
   layout="links"
   items={[
-    { title: "See what’s on", text: "Talks, storytimes and a monthly repair café.", href: "/compositions#program" },
-    { title: "Explore the reading room", text: "A room built around one window.", href: "/compositions#editorial" },
-    { title: "Repair a book at home", text: "What you can mend and when to ask for help.", href: "/canvas/article" },
-    { title: "Opening hours and access", text: "Find both branches and check their hours.", href: "/compositions#visit" },
+    { title: "Renew or reserve a book", text: "Renew loans, place holds and see what's due.", href: "/account/loans" },
+    { title: "Book a reading room seat", text: "Two-hour slots, rare books on request.", href: "/visit/reading-room" },
+    { title: "Ask about a donation", text: "Letters, papers and bindings we can take in.", href: "/collections/donate" },
+    { title: "Opening hours and access", text: "Step-free entrance, lockers and quiet rooms.", href: "/visit" },
   ]}
 />
