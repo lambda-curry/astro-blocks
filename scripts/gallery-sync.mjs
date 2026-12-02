@@ -205,6 +205,32 @@ const maxBatchBytes = 120 * 1024;
 
 // Upgrading to a new release replaces only files that are untouched copies of a committed version
 // (identical to that file on a branch, tag or remote here). A customized file stops the sync instead.
+// The draft's file list and source budget. A partial list would hide files from the plan, so it stops the sync.
+async function draftListing(siteId) {
+  const listed = await tool("inspect_site", { siteId, draft: true });
+  if (listed.isError) throw new Error(`inspect_site: ${listed.error} ${listed.message ?? ""}`);
+  if (listed.hasMore) throw new Error("inspect_site listed only part of the draft; refusing to plan a sync from a partial file list.");
+  return { files: new Map(listed.files.map((file) => [file.path, file])), budget: listed.sourceBudget };
+}
+
+// Reads files that exist on the draft. inspect_site can leave a file out of a multi-path read without
+// saying so, so a missing file is read again alone; one that still can't be read stops the sync rather
+// than being overwritten without its revision.
+async function readFiles(siteId, paths) {
+  const found = new Map();
+  const read = async (group) => {
+    const result = await tool("inspect_site", { siteId, paths: group });
+    if (result.isError) throw new Error(`inspect_site: ${result.error} ${result.message ?? ""}`);
+    for (const file of result.files) if (typeof file.content === "string") found.set(file.path, file);
+  };
+  for (let start = 0; start < paths.length; start += 6) await read(paths.slice(start, start + 6));
+  const missed = paths.filter((path) => !found.has(path));
+  for (const path of missed) await read([path]);
+  const unread = paths.filter((path) => !found.has(path));
+  if (unread.length) throw new Error(`Could not read ${unread.join(", ")} from the draft; refusing to overwrite without their revisions.`);
+  return Object.assign(found, { reread: missed.length });
+}
+
 async function upgrade(siteId, batch, version, conflicts = []) {
   // A draft file that equals a version on a branch, tag or remote here (a release, or a branch the
   // gallery once synced) is untouched, so it can be replaced. Anything else was customized on the draft.
@@ -222,12 +248,8 @@ async function upgrade(siteId, batch, version, conflicts = []) {
           }
         }),
     );
-  const contents = new Map();
-  for (let start = 0; start < conflicts.length; start += 6) {
-    const read = await tool("inspect_site", { siteId, paths: conflicts.slice(start, start + 6).map(({ path }) => path) });
-    if (read.isError) throw new Error(`inspect_site: ${read.error} ${read.message ?? ""}`);
-    for (const file of read.files) contents.set(file.path, file.content);
-  }
+  const read = await readFiles(siteId, conflicts.map(({ path }) => path));
+  const contents = new Map([...read].map(([path, file]) => [path, file.content]));
   const customized = conflicts.filter(({ path, reason }) => reason !== "differs" || !released(path).has(contents.get(path)));
   if (customized.length) throw new Error(`Not overwriting customized files: ${customized.map(({ path }) => path).join(", ")}. Merge them by hand or pass them to registry_add as keep.`);
   console.log(`upgrading ${conflicts.map(({ path }) => path).join(", ")} (untouched copies of a committed version)`);
@@ -269,6 +291,29 @@ async function sync() {
       last.bytes += bytes;
     } else batches.push({ items: [name], bytes });
   }
+  // Plan before writing anything: a sync that would cross the draft's source budget stops here, so a
+  // release never lands half-installed. Sizes come from the draft's real files and this checkout.
+  const paths = await manifest();
+  const plan = await phase("plan", async () => {
+    const listing = await draftListing(siteId);
+    const managed = [...new Set([...installs.flatMap(({ files }) => files.map(({ target }) => target)), ...paths])];
+    const present = managed.filter((path) => listing.files.has(path));
+    const current = await readFiles(siteId, present);
+    const next = new Map();
+    for (const { files } of installs) for (const { target, bytes: size } of files) next.set(target, size);
+    for (const path of paths) next.set(path, bytes(await readFile(join(root, path), "utf8")));
+    const removed = present.reduce((sum, path) => sum + bytes(current.get(path).content), 0);
+    const projected = listing.budget.bytes - removed + [...next.values()].reduce((sum, size) => sum + size, 0);
+    const files = listing.files.size + managed.filter((path) => !listing.files.has(path)).length;
+    console.log(
+      `plan: read ${present.length} managed files (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files.`,
+    );
+    if (projected > listing.budget.limitBytes)
+      throw new Error(`This sync needs ${projected - listing.budget.limitBytes} bytes more than the draft's ${listing.budget.limitBytes}-byte source budget. Nothing was written.`);
+    if (files > listing.budget.limitFiles) throw new Error(`This sync needs ${files} files; the draft allows ${listing.budget.limitFiles}. Nothing was written.`);
+    return { listing };
+  });
+
   if (!dryRun)
     await phase("registry", async () => {
       for (const { items: batch } of batches) {
@@ -280,15 +325,7 @@ async function sync() {
       }
     });
 
-  const paths = await manifest();
-  const current = new Map();
-  await phase("read", async () => {
-    for (let start = 0; start < paths.length; start += 6) {
-      const read = await tool("inspect_site", { siteId, paths: paths.slice(start, start + 6) });
-      if (read.isError) throw new Error(`inspect_site: ${read.error} ${read.message ?? ""}`);
-      for (const file of read.files) current.set(file.path, file);
-    }
-  });
+  const current = await phase("read", () => readFiles(siteId, paths.filter((path) => plan.listing.files.has(path))));
   const writes = [];
   for (const path of paths) {
     const content = await readFile(join(root, path), "utf8");
