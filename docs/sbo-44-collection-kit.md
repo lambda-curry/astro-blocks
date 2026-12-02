@@ -123,7 +123,7 @@ Red Tails was read as the founder-endorsed bar, not a template: its strength is 
 credential table) comes from the trade's own documents. The same rule produced the stock tag, the catalogue number and
 the when-band here; none of its visual moves were reused.
 
-## Evidence (all in `qa/` next to this repo checkout)
+## Evidence (screenshots and QA reports in `docs/sbo-44/qa/`)
 
 - **Behaviour, real Chrome, 27 checks × 3 brands, 27/27 each, 0 console errors** (`workbench-qa.mjs`): empty state and
   clear (focus returns to search); combobox opened by keyboard (`aria-expanded`), filtering and combining with segments;
@@ -146,9 +146,9 @@ the when-band here; none of its visual moves were reused.
 - **Source-native install**: `shadcn@4.23.1 add public/r/{catalog,record-sheet,shortlist}.json` into a fresh plain
   Astro project wrote six ordinary `.astro` files under `src/components/kit/` plus `Button` from the pinned v0.1.15
   GitHub registry, and a page using them built with no `tokens.css` (fallbacks) — about 56 KB of source at install time.
-- Screenshots: `qa/<brand>/<brand>-{1440,390}-{fold,full}.png` and the states `1440-empty`, `1440-combobox-open`,
+- Screenshots: `docs/sbo-44/qa/<brand>/<brand>-{1440,390}-{fold,full}.png` and the states `1440-empty`, `1440-combobox-open`,
   `1440-filtered-tray-full`, `1440-review`, `1440-sheet`, `1440-form-errors`, `1440-form-sent`, `390-sheet`,
-  `1440-nojs-filtered`; `qa/baseline/` for the v0.1.15 comparison.
+  `1440-nojs-filtered`, plus `<brand>-qa.json` with every check's detail; `docs/sbo-44/qa/baseline/` for the v0.1.15 comparison.
 
 ## Critique of the current codebase and guidance
 
