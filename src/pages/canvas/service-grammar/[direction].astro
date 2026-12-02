@@ -1,0 +1,183 @@
+---
+import Canvas from "../../../layouts/Canvas.astro";
+import HeroSplit from "../../../components/blocks/HeroSplit.astro";
+import FeaturesEditorial from "../../../components/blocks/FeaturesEditorial.astro";
+import StepsNumbered from "../../../components/blocks/StepsNumbered.astro";
+import Facts from "../../../components/blocks/Facts.astro";
+import FooterCta from "../../../components/blocks/FooterCta.astro";
+
+const direction = Astro.params.direction;
+if (direction !== "editorial" && direction !== "workshop") {
+  return new Response("Not found", { status: 404 });
+}
+const workshop = direction === "workshop";
+const directionName = workshop ? "Workshop Utility" : "Editorial Practice";
+const email = "bench@cedarstreetcycles.example";
+const emailLink = `mailto:${email}`;
+const phoneLink = "tel:+15035550138";
+---
+
+<Canvas title={`${directionName} · Cedar Street Cycles`} theme={workshop ? "ink" : "paper"}>
+  <div class:list={["demo", direction]}>
+    <nav class="directions" aria-label="Design direction">
+      <a href="/canvas/service-grammar/editorial" aria-current={!workshop ? "page" : undefined}>Editorial Practice</a>
+      <a href="/canvas/service-grammar/workshop" aria-current={workshop ? "page" : undefined}>Workshop Utility</a>
+    </nav>
+    <main>
+      <HeroSplit
+        title="Bicycle repair for the miles ahead."
+        lede="Bring us the bike you ride every day. We’ll find what’s worn, tell you what needs fixing and get you rolling again."
+        tone={workshop ? "accent" : "surface"}
+        mediaSide={workshop ? "start" : "end"}
+        ratio={workshop ? "5 / 4" : "4 / 5"}
+        image={{
+          src: "/gallery/cedar-street-workshop.webp",
+          alt: "A mechanic adjusts a green commuter bike on a stand in the workshop",
+          width: 1040,
+          height: 1300,
+        }}
+        actions={[
+          { label: "Request a repair", href: "#book" },
+          { label: "See services", href: "#services" },
+        ]}
+      >
+        <p slot="meta">Cedar Street Cycles · Portland, Oregon</p>
+      </HeroSplit>
+      <FeaturesEditorial
+        id="services"
+        title="Repairs & tune-ups"
+        intro="We’ll quote the work before picking up a wrench."
+        tone="surface"
+        items={[
+          { title: "Flat repair", text: "We replace the tube, then check the tire and rim for whatever caused the puncture.", label: "From $25" },
+          { title: "Brake & shift adjustment", text: "We tune the controls and check cables, pads and chain wear.", label: "From $45" },
+          { title: "Commuter tune-up", text: "A safety check, brake and shift adjustments, chain lubrication and a test ride.", label: "From $95", href: "#how-it-works" },
+        ]}
+        note="Parts are quoted separately. Call ahead for e-bikes and cargo bikes."
+      />
+      <StepsNumbered
+        id="how-it-works"
+        title="From drop-off to test ride"
+        intro="You’ll hear from the person doing the work."
+        tone={workshop ? "inverse" : "surface"}
+        layout={workshop ? "track" : "list"}
+        steps={[
+          { title: "Bring it by", text: "Tell us what you’ve noticed on the road. We’ll put the bike on a stand and take a look.", detail: "10–15 minutes" },
+          { title: "Approve the estimate", text: "We’ll explain the work and confirm the price and pickup time before starting.", detail: "At drop-off" },
+          { title: "Pick up and ride", text: "We’ll show you what changed and check your fit before you head out.", detail: "Usually 1–3 days" },
+        ]}
+      />
+      <Facts
+        id="visit"
+        title="Plan your visit"
+        variant="ledger"
+        tone={workshop ? "accent" : "inverse"}
+        groups={[
+          {
+            title: "Visit",
+            facts: [
+              { label: "Workshop", value: "18 Cedar Street" },
+              { label: "Access", value: "Step-free side entrance", note: "Use the blue door off the alley." },
+            ],
+          },
+          {
+            title: "Hours",
+            facts: [
+              { label: "Tuesday–Friday", value: "10 am–6 pm" },
+              { label: "Saturday", value: "10 am–3 pm" },
+            ],
+          },
+          {
+            title: "Contact",
+            facts: [
+              { label: "Email", value: email, href: emailLink },
+              { label: "Phone", value: "(503) 555-0138", href: phoneLink },
+            ],
+          },
+        ]}
+      />
+    </main>
+    <FooterCta
+      id="book"
+      title="Tell us what your bike needs."
+      text="Send a note with the make, model and what you’ve noticed. We’ll get back to you during workshop hours."
+      tone={workshop ? "inverse" : "surface"}
+      name="Cedar Street Cycles"
+      year={2026}
+      actions={[
+        { label: "Email the workshop", href: emailLink },
+        { label: "Check opening hours", href: "#visit", variant: "quiet" },
+      ]}
+    />
+  </div>
+</Canvas>
+
+<style>
+  .demo {
+    --color-link: var(--color-text);
+    --color-focus: var(--color-text);
+    --color-rule: currentColor;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: var(--step-0) / var(--leading-body) var(--font-body);
+  }
+  .editorial {
+    --color-bg: #f5ede0;
+    --color-surface: #faf4ea;
+    --color-text: #23342c;
+    --color-muted: #56574d;
+    --color-accent: #315546;
+    --color-on-accent: #fff9ed;
+    --color-inverse-bg: #23342c;
+    --color-inverse-text: #fff5e4;
+    --font-label: var(--font-body);
+    --label-size: 0.8125rem;
+    --label-tracking: 0.05em;
+    --width-content: 68rem;
+    --space-gutter: clamp(1.5rem, 6vw, 5rem);
+    --section-gap: clamp(3.5rem, 9vw, 8rem);
+    --frame-border: 1px solid #4a4436;
+  }
+  .workshop {
+    color-scheme: light;
+    --color-bg: #eee9da;
+    --color-surface: #f0ede0;
+    --color-text: #19221b;
+    --color-muted: #4c5548;
+    --color-accent: #f4bd48;
+    --color-on-accent: #19221b;
+    --color-inverse-bg: #19221b;
+    --color-inverse-text: #fcf1d5;
+    --font-label: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --label-size: 0.8125rem;
+    --label-tracking: 0.07em;
+    --label-transform: uppercase;
+    --weight-display: 800;
+    --tracking-display: -0.045em;
+    --width-content: 72rem;
+    --section-gap: clamp(3rem, 6vw, 5.5rem);
+    --rule-weight: 2px;
+    --frame-border: 3px solid #19221b;
+    --frame-shadow: 7px 7px 0 #19221b;
+    --radius-sm: 0;
+    --radius-lg: 0;
+  }
+  .directions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+    font: 600 0.875rem / 1.3 var(--font-body);
+    overflow-wrap: anywhere;
+  }
+  .directions a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .directions [aria-current="page"] {
+    text-decoration-thickness: 2px;
+  }
+</style>

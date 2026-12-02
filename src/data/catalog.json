@@ -1,6 +1,6 @@
 {
   "name": "astro-blocks",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "repository": "lambda-curry/astro-blocks",
   "items": [
     {
@@ -8,7 +8,7 @@
       "title": "Semantic tokens",
       "description": "The color, type, space, shape and motion custom properties every block reads, with neutral defaults.",
       "category": "foundation",
-      "version": "0.1.3",
+      "version": "0.1.5",
       "tags": [
         "theme",
         "tokens",
@@ -20,11 +20,11 @@
       "files": [
         {
           "target": "src/styles/tokens.css",
-          "bytes": 2734,
-          "sha256": "4f861c1946e2f54e82a220b596afbed1ae4c254b737f02b6ca54911fd8936dc7"
+          "bytes": 3103,
+          "sha256": "e0865152361ecb815ff1c446c110cb662d29f3d97b8ef004b3dcc88a3523cfa2"
         }
       ],
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.16"
     },
     {
       "name": "pairing-editorial",
@@ -50,7 +50,7 @@
           "sha256": "779648c422ed3745b3891f1b609857959045450b8594b70c58bf9c52c2b288f8"
         }
       ],
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-editorial#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-editorial#v0.1.16"
     },
     {
       "name": "pairing-product",
@@ -76,7 +76,7 @@
           "sha256": "6633fe85be1859962a29ecb47cae483825d9c93fe96a45a635fb4a83ace23b1f"
         }
       ],
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-product#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-product#v0.1.16"
     },
     {
       "name": "pairing-warm",
@@ -102,7 +102,7 @@
           "sha256": "efc8f12574dbc5ca15e12594ccdea76bcdff9294ae3857969520e0dc2b8d1f6b"
         }
       ],
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-warm#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-warm#v0.1.16"
     },
     {
       "name": "button",
@@ -159,7 +159,7 @@
       ],
       "clientScript": false,
       "usage": "---\nimport Button from \"../components/ui/Button.astro\";\n---\n\n<div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 3rem 1.5rem;\">\n  <Button href=\"/start\">Book a visit</Button>\n  <Button href=\"/menu\" variant=\"outline\">See the menu</Button>\n  <Button href=\"/story\" variant=\"quiet\">Read our story</Button>\n  <Button size=\"lg\" href=\"/start\">Large solid</Button>\n  <Button type=\"submit\" variant=\"outline\">A real button</Button>\n</div>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/button#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/button#v0.1.16"
     },
     {
       "name": "breadcrumbs",
@@ -216,7 +216,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Breadcrumbs from \"../components/ui/Breadcrumbs.astro\";\n---\n\n<div style=\"padding: 3rem 0;\">\n  <Breadcrumbs\n    items={[\n      { label: \"Home\", href: \"/\" },\n      { label: \"Collection\", href: \"/collection\" },\n      { label: \"Ceramics\", href: \"/collection/ceramics\" },\n      { label: \"Stoneware, 1850–1950\", href: \"/collection/ceramics/stoneware\" },\n    ]}\n  />\n</div>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/breadcrumbs#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/breadcrumbs#v0.1.16"
     },
     {
       "name": "pager",
@@ -323,7 +323,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Pager from \"../components/ui/Pager.astro\";\n---\n\n<div style=\"display: grid; gap: 4rem; padding: 3rem 0;\">\n  <Pager current={4} total={12} href=\"/journal/page/{n}/\" firstHref=\"/journal/\" label=\"Journal pages\" />\n\n  <Pager\n    label=\"Lessons\"\n    previousLabel=\"Previous lesson\"\n    nextLabel=\"Next lesson\"\n    previous={{ label: \"Folding and pressing the signatures\", href: \"/learn/binding/folding\" }}\n    next={{ label: \"Sewing on tapes: the kettle stitch\", href: \"/learn/binding/sewing-on-tapes\" }}\n  />\n</div>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pager#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pager#v0.1.16"
     },
     {
       "name": "field",
@@ -439,7 +439,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Field from \"../components/ui/Field.astro\";\n---\n\n<div class=\"fields\">\n  <div class=\"row\">\n    <Field label=\"Email\" name=\"email\" type=\"email\" autocomplete=\"email\" required value=\"robin.hale@\" error=\"Enter an email address like name@example.com\" />\n    <Field label=\"Phone\" name=\"phone\" type=\"tel\" autocomplete=\"tel\" hint=\"Only if you'd rather we call.\" />\n  </div>\n  <div class=\"row\">\n    <Field label=\"Preferred date\" name=\"date\" type=\"date\" />\n    <Field\n      label=\"Party size\"\n      name=\"party\"\n      type=\"select\"\n      options={[\n        { label: \"Choose…\", value: \"\" },\n        { label: \"1–2 people\", value: \"small\" },\n        { label: \"3–6 people\", value: \"medium\" },\n        { label: \"7 or more\", value: \"large\" },\n      ]}\n    />\n  </div>\n  <Field label=\"Message\" name=\"message\" type=\"textarea\" rows={4} hint=\"Anything we should know before we reply.\" />\n</div>\n\n<style>\n  .fields {\n    container-type: inline-size;\n    display: grid;\n    gap: 1.5rem;\n    max-inline-size: 44rem;\n    padding-block: 3rem;\n  }\n  .row {\n    display: grid;\n    gap: 1.5rem;\n  }\n  @container (min-width: 32rem) {\n    .row {\n      grid-template-columns: repeat(2, minmax(0, 1fr));\n    }\n  }\n</style>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/field#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/field#v0.1.16"
     },
     {
       "name": "choice-group",
@@ -537,7 +537,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport ChoiceGroup from \"../components/ui/ChoiceGroup.astro\";\n---\n\n<div style=\"display: grid; gap: 2.5rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <ChoiceGroup\n    legend=\"How should we reply?\"\n    name=\"reply\"\n    required\n    options={[\n      { label: \"Email\", value: \"email\", checked: true },\n      { label: \"Phone call\", value: \"phone\" },\n      { label: \"Text message\", value: \"text\" },\n    ]}\n  />\n  <ChoiceGroup\n    legend=\"What is your request about?\"\n    name=\"topics\"\n    type=\"checkbox\"\n    hint=\"Choose all that apply. Weekend visits are full this month.\"\n    options={[\n      { label: \"A booking\", value: \"booking\", checked: true },\n      { label: \"Prices\", value: \"prices\" },\n      { label: \"Access and seating\", value: \"access\" },\n      { label: \"Weekend visits\", value: \"weekend\", disabled: true },\n      { label: \"Something else\", value: \"other\" },\n    ]}\n  />\n</div>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/choice-group#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/choice-group#v0.1.16"
     },
     {
       "name": "form-status",
@@ -633,7 +633,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport FormStatus from \"../components/ui/FormStatus.astro\";\n---\n\n<div style=\"display: grid; gap: 3rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <FormStatus\n    state=\"sent\"\n    title=\"Request received\"\n    text=\"Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com.\"\n    next={[\"We check availability for your date, usually within one working day.\", \"You get an email to confirm, or to suggest another time.\", \"Nothing is charged until you confirm.\"]}\n    action={{ label: \"Back to the home page\", href: \"/\" }}\n  />\n  {/* Each error href is the id of an invalid field on the page, such as a Field or ChoiceGroup id. */}\n  <FormStatus\n    state=\"invalid\"\n    id=\"form-errors\"\n    title=\"Check 2 answers\"\n    errors={[\n      { label: \"Enter an email address like name@example.com\", href: \"#email\" },\n      { label: \"Choose how we should reply\", href: \"#reply\" },\n    ]}\n  />\n</div>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/form-status#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/form-status#v0.1.16"
     },
     {
       "name": "header-floating",
@@ -731,7 +731,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport HeaderFloating from \"../components/blocks/HeaderFloating.astro\";\n---\n\n<HeaderFloating\n  brand=\"Fernhill Studio\"\n  links={[\n    { label: \"Work\", href: \"/work\" },\n    { label: \"Practice\", href: \"/practice\" },\n    { label: \"Journal\", href: \"/journal\" },\n    { label: \"Contact\", href: \"/contact\" },\n  ]}\n  action={{ label: \"Start a project\", href: \"/contact\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-floating#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-floating#v0.1.16"
     },
     {
       "name": "header-editorial",
@@ -822,7 +822,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport HeaderEditorial from \"../components/blocks/HeaderEditorial.astro\";\n---\n\n<HeaderEditorial\n  brand=\"Kestrel Review\"\n  tagline=\"Essays, fiction and criticism from the Pacific Northwest\"\n  meta=\"Issue 42 · Autumn 2026\"\n  links={[\n    { label: \"Essays\", href: \"/essays\" },\n    { label: \"Fiction\", href: \"/fiction\" },\n    { label: \"Poetry\", href: \"/poetry\" },\n    { label: \"Interviews\", href: \"/interviews\" },\n    { label: \"Archive\", href: \"/archive\" },\n  ]}\n  action={{ label: \"Subscribe\", href: \"/subscribe\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-editorial#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-editorial#v0.1.16"
     },
     {
       "name": "header-transparent",
@@ -927,7 +927,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport HeaderTransparent from \"../components/blocks/HeaderTransparent.astro\";\n---\n\n<HeaderTransparent\n  brand=\"Dunewalk\"\n  links={[\n    { label: \"Trips\", href: \"/trips\" },\n    { label: \"Guides\", href: \"/guides\" },\n    { label: \"Journal\", href: \"/journal\" },\n  ]}\n  action={{ label: \"Plan a trip\", href: \"/plan\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-transparent#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-transparent#v0.1.16"
     },
     {
       "name": "header-minimal",
@@ -1012,22 +1012,22 @@
       ],
       "clientScript": false,
       "usage": "---\nimport HeaderMinimal from \"../components/blocks/HeaderMinimal.astro\";\n---\n\n<HeaderMinimal\n  brand=\"Quarry Bread\"\n  links={[\n    { label: \"Menu\", href: \"/menu\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Visit\", href: \"/visit\" },\n  ]}\n  action={{ label: \"Order for Saturday\", href: \"/order\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-minimal#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-minimal#v0.1.16"
     },
     {
       "name": "hero-split",
       "title": "Split hero",
       "description": "Headline, lede and actions beside one framed image or artwork, stacking copy-first on narrow screens.",
       "category": "hero",
-      "version": "0.1.5",
+      "version": "0.1.7",
       "tags": [
         "opening",
         "image",
         "two column"
       ],
-      "useWhen": "There is one strong, real image that shows the actual work, or original SVG or CSS artwork made for the site, and a clear first action.",
+      "useWhen": "One strong image shows the actual work and the page has a clear first action. Use tone for a full-width opening or a frame token to give the media an edge.",
       "avoidWhen": "There is no genuine image. Use hero-typographic rather than a stock or decorative picture.",
-      "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, media slot)",
+      "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, tone?, media slot)",
       "placement": "section",
       "dependencies": [
         "button"
@@ -1035,8 +1035,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroSplit.astro",
-          "bytes": 5544,
-          "sha256": "99847c828f8089ad1649e780e2553b8fd6a3f52d21660115f6cc937b356ac45e"
+          "bytes": 7188,
+          "sha256": "afcc3c34b9a5718b5c7c8ebcedcc0d27fb72e2e6e000c92d6e65da90c5944594"
         }
       ],
       "import": "../components/blocks/HeroSplit.astro",
@@ -1085,6 +1085,13 @@
           "description": "Vertical alignment of the copy against the media."
         },
         {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Base sits in a content column. Other tones fill the parent and inset their own content rail."
+        },
+        {
           "name": "headingLevel",
           "type": "1 | 2",
           "required": false,
@@ -1103,8 +1110,8 @@
         "media"
       ],
       "clientScript": false,
-      "usage": "---\nimport HeroSplit from \"../components/blocks/HeroSplit.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst tide = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23dfe6e3'/%3E%3Cstop offset='1' stop-color='%23f3ede2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f7d7b'/%3E%3Cstop offset='1' stop-color='%231f3d3f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1200' fill='url(%23s)'/%3E%3Ccircle cx='820' cy='540' r='120' fill='%23f6d7a7'/%3E%3Crect y='560' width='1200' height='640' fill='url(%23w)'/%3E%3Cpath d='M0 560h1200' stroke='%23f3ede2' stroke-width='3' opacity='.7'/%3E%3Cg fill='none' stroke='%23cfe0dc' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M140 650h260M520 650h420' stroke-width='6'/%3E%3Cpath d='M60 730h520M700 730h300' stroke-width='5'/%3E%3Cpath d='M220 820h360M760 820h380' stroke-width='4'/%3E%3C/g%3E%3Cpath d='M0 930c180-40 360-40 600 0s420 40 600 0v270H0Z' fill='%23e9dfcd'/%3E%3Cpath d='M0 1010c220-30 420-30 600 0s400 30 600 0' fill='none' stroke='%23f8f3ea' stroke-width='8' opacity='.9'/%3E%3Cpath d='M0 1060c220-26 420-26 600 0s400 26 600 0v140H0Z' fill='%23d8c9b0'/%3E%3C/svg%3E\";\n---\n\n<HeroSplit\n  title=\"Recover from injury with a plan you can follow\"\n  lede=\"Tidewater Physio pairs each patient with one clinician for the whole course of care, from the first assessment to the last session.\"\n  actions={[\n    { label: \"Book an assessment\", href: \"/book\" },\n    { label: \"Meet the clinicians\", href: \"/team\" },\n  ]}\n  image={{ src: tide, alt: \"A calm sea meeting a sandy shore under a rising sun\", width: 1200, height: 1200 }}\n>\n  <p slot=\"meta\">Same-week appointments · Most insurance accepted</p>\n</HeroSplit>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-split#v0.1.15"
+      "usage": "---\nimport HeroSplit from \"../components/blocks/HeroSplit.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst tide = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23dfe6e3'/%3E%3Cstop offset='1' stop-color='%23f3ede2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f7d7b'/%3E%3Cstop offset='1' stop-color='%231f3d3f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1200' fill='url(%23s)'/%3E%3Ccircle cx='820' cy='540' r='120' fill='%23f6d7a7'/%3E%3Crect y='560' width='1200' height='640' fill='url(%23w)'/%3E%3Cpath d='M0 560h1200' stroke='%23f3ede2' stroke-width='3' opacity='.7'/%3E%3Cg fill='none' stroke='%23cfe0dc' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M140 650h260M520 650h420' stroke-width='6'/%3E%3Cpath d='M60 730h520M700 730h300' stroke-width='5'/%3E%3Cpath d='M220 820h360M760 820h380' stroke-width='4'/%3E%3C/g%3E%3Cpath d='M0 930c180-40 360-40 600 0s420 40 600 0v270H0Z' fill='%23e9dfcd'/%3E%3Cpath d='M0 1010c220-30 420-30 600 0s400 30 600 0' fill='none' stroke='%23f8f3ea' stroke-width='8' opacity='.9'/%3E%3Cpath d='M0 1060c220-26 420-26 600 0s400 26 600 0v140H0Z' fill='%23d8c9b0'/%3E%3C/svg%3E\";\n---\n\n<HeroSplit\n  mediaSide=\"start\"\n  title=\"Recover from injury with a plan you can follow\"\n  lede=\"Tidewater Physio pairs each patient with one clinician for the whole course of care, from the first assessment to the last session.\"\n  actions={[\n    { label: \"Book an assessment\", href: \"/book\" },\n    { label: \"Meet the clinicians\", href: \"/team\" },\n  ]}\n  image={{ src: tide, alt: \"A calm sea meeting a sandy shore under a rising sun\", width: 1200, height: 1200 }}\n>\n  <p slot=\"meta\">Same-week appointments · Most insurance accepted</p>\n</HeroSplit>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-split#v0.1.16"
     },
     {
       "name": "hero-immersive",
@@ -1209,7 +1216,7 @@
       ],
       "clientScript": false,
       "usage": "---\nimport HeroImmersive from \"../components/blocks/HeroImmersive.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst tide = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230f2233'/%3E%3Cstop offset='.6' stop-color='%235b7c8f'/%3E%3Cstop offset='1' stop-color='%23d9c6a5'/%3E%3C/linearGradient%3E%3ClinearGradient id='sea' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233e5f72'/%3E%3Cstop offset='1' stop-color='%230c1c28'/%3E%3C/linearGradient%3E%3ClinearGradient id='glint' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f3dfb8' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%23f3dfb8' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23sky)'/%3E%3Ccircle cx='420' cy='560' r='70' fill='%23f6e4c2' opacity='.9'/%3E%3Crect y='600' width='1600' height='400' fill='url(%23sea)'/%3E%3Cpath d='M370 600 h100 l60 400 h-220z' fill='url(%23glint)'/%3E%3Cpath d='M0 700 Q200 690 400 702 T800 698 T1200 704 T1600 699' fill='none' stroke='%239fb6c2' stroke-opacity='.35' stroke-width='3'/%3E%3Cpath d='M0 800 Q260 785 520 803 T1040 796 T1600 801' fill='none' stroke='%239fb6c2' stroke-opacity='.25' stroke-width='3'/%3E%3Cpath d='M1080 600 l90 -260 l8 260z' fill='%23e9e1d1'/%3E%3Cpath d='M1184 600 l4 -200 l70 200z' fill='%23cfc6b4'/%3E%3Cpath d='M1040 606 h250 l-30 34 h-190z' fill='%231d2b35'/%3E%3C/svg%3E\";\n---\n\n<HeroImmersive\n  title=\"Learn to sail on the quietest water on the coast\"\n  lede=\"Saltmarsh Sailing runs small-boat courses in a sheltered estuary, two students to an instructor.\"\n  actions={[\n    { label: \"Book a taster evening\", href: \"/taster\" },\n    { label: \"Course dates\", href: \"/courses\" },\n  ]}\n  image={{ src: tide, alt: \"A small sailboat on calm water at dusk\", width: 1600, height: 1000 }}\n  position=\"82% 58%\"\n  narrowPosition=\"58% 50%\"\n>\n  <p slot=\"meta\">RYA recognised · April to October</p>\n</HeroImmersive>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-immersive#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-immersive#v0.1.16"
     },
     {
       "name": "hero-typographic",
@@ -1294,14 +1301,14 @@
       ],
       "clientScript": false,
       "usage": "---\nimport HeroTypographic from \"../components/blocks/HeroTypographic.astro\";\n---\n\n<HeroTypographic\n  title=\"Analytics your whole team can actually read\"\n  emphasis=\"actually read\"\n  lede=\"Orbit turns product events into one plain-language weekly report, so decisions stop waiting for the data team.\"\n  actions={[\n    { label: \"Start free\", href: \"/signup\" },\n    { label: \"Read a sample report\", href: \"/sample\" },\n  ]}\n  facts={[\"No SQL required\", \"SOC 2 Type II\", \"Setup in an afternoon\"]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-typographic#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-typographic#v0.1.16"
     },
     {
       "name": "steps-numbered",
       "title": "Numbered steps",
-      "description": "An ordered list of two to five steps with large numerals, set side by side on wide screens or one per line for longer text.",
+      "description": "An ordered list of two to five steps, in a row, per line for longer copy, or connected along a track.",
       "category": "walkthrough",
-      "version": "0.1.4",
+      "version": "0.1.6",
       "tags": [
         "process",
         "how it works",
@@ -1309,16 +1316,16 @@
         "onboarding",
         "booking"
       ],
-      "useWhen": "Visitors need to understand a real sequence, such as how booking, a project or a course of care unfolds.",
+      "useWhen": "Visitors need to know what happens and when. Use track for stages of a single process, list for longer explanations, or row for concise numbered steps.",
       "avoidWhen": "The items have no inherent order. Numbering unordered features is decoration; use features-editorial instead.",
-      "summary": "booking or project steps (title?, intro?, steps[{title,text,detail?}], layout?)",
+      "summary": "booking or project steps (title?, intro?, steps[{title,text,detail?}], layout?, tone?)",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/StepsNumbered.astro",
-          "bytes": 5054,
-          "sha256": "de0b4838785fecf7c6251f6fe9d519d3e785c44a2a2dec0cee6c6585d3358d84"
+          "bytes": 8058,
+          "sha256": "d56a087ee3f40cffc6595a96b0c921186b1b9477d3644bbbeca03580dd44c61f"
         }
       ],
       "import": "../components/blocks/StepsNumbered.astro",
@@ -1341,10 +1348,17 @@
         },
         {
           "name": "layout",
-          "type": "\"row\" | \"list\"",
+          "type": "\"row\" | \"list\" | \"track\"",
           "required": false,
           "default": "\"row\"",
-          "description": "row: steps side by side on wide screens. list: one step per line, for longer step text."
+          "description": "row sets steps side by side on wide screens, list gives each step a full row, track connects them along a rail."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Base sits in a content column. Other tones fill the parent and inset their own content rail."
         },
         {
           "name": "headingLevel",
@@ -1361,8 +1375,8 @@
       },
       "slots": [],
       "clientScript": false,
-      "usage": "---\nimport StepsNumbered from \"../components/blocks/StepsNumbered.astro\";\n---\n\n<StepsNumbered\n  title=\"How a course of care works\"\n  intro=\"One clinician sees you through every step, so you never repeat your story.\"\n  steps={[\n    { title: \"Assessment\", text: \"A full hour to understand the injury, your history and what you want to get back to.\", detail: \"60 minutes\" },\n    { title: \"Plan\", text: \"A written plan with milestones you can check yourself, not just a list of exercises.\", detail: \"Same day\" },\n    { title: \"Treatment\", text: \"Hands-on sessions alongside a home programme sized to your week.\", detail: \"Weekly\" },\n    { title: \"Review\", text: \"We retest against your first assessment and decide together when you are done.\", detail: \"At week six\" },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/steps-numbered#v0.1.15"
+      "usage": "---\nimport StepsNumbered from \"../components/blocks/StepsNumbered.astro\";\n---\n\n<StepsNumbered\n  layout=\"track\"\n  title=\"How a course of care works\"\n  intro=\"One clinician sees you through every step, so you never repeat your story.\"\n  steps={[\n    { title: \"Assessment\", text: \"A full hour to understand the injury, your history and what you want to get back to.\", detail: \"60 minutes\" },\n    { title: \"Plan\", text: \"A written plan with milestones you can check yourself, not just a list of exercises.\", detail: \"Same day\" },\n    { title: \"Treatment\", text: \"Hands-on sessions alongside a home programme sized to your week.\", detail: \"Weekly\" },\n    { title: \"Review\", text: \"We retest against your first assessment and decide together when you are done.\", detail: \"At week six\" },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/steps-numbered#v0.1.16"
     },
     {
       "name": "timeline",
@@ -1424,7 +1438,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Timeline from \"../components/blocks/Timeline.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst shop = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='800' fill='%23e9dfcf'/%3E%3Crect y='640' width='1200' height='160' fill='%23b9ab95'/%3E%3Crect x='240' y='170' width='720' height='470' fill='%235b4636'/%3E%3Crect x='280' y='300' width='380' height='300' fill='%23f3e3c0'/%3E%3Crect x='700' y='300' width='220' height='340' fill='%233b2d23'/%3E%3Ccircle cx='880' cy='470' r='9' fill='%23e8b24a'/%3E%3Cpath d='M220 220 H980 L940 300 H260Z' fill='%23a5452f'/%3E%3Cpath d='M260 300 h85 v26 h-85z M430 300 h85 v26 h-85z M600 300 h85 v26 h-85z M770 300 h85 v26 h-85z' fill='%23f3e3c0' opacity='.85'/%3E%3Crect x='300' y='190' width='600' height='26' fill='%233b2d23'/%3E%3Cg fill='%23c98b4f'%3E%3Cellipse cx='370' cy='560' rx='52' ry='28'/%3E%3Cellipse cx='470' cy='566' rx='46' ry='24'/%3E%3Cellipse cx='565' cy='558' rx='50' ry='28'/%3E%3Cellipse cx='420' cy='510' rx='44' ry='24'/%3E%3Cellipse cx='520' cy='512' rx='46' ry='24'/%3E%3C/g%3E%3Crect x='280' y='584' width='380' height='16' fill='%238a6f55'/%3E%3C/svg%3E\";\n---\n\n<Timeline\n  title=\"From one borrowed oven to four\"\n  intro=\"Quarry Bread grew one bake at a time.\"\n  items={[\n    { label: \"2016\", title: \"A borrowed oven\", text: \"Weekend loaves baked overnight in a friend's restaurant kitchen and sold from a market table.\" },\n    { label: \"2018\", title: \"Mill Lane opens\", text: \"Our own shop and a wood-fired deck oven, open four mornings a week.\", image: { src: shop, alt: \"The Mill Lane shopfront under a red awning, loaves in the window\", width: 1200, height: 800 } },\n    { label: \"2021\", title: \"Wholesale\", text: \"Bread for twelve cafés within cycling distance, delivered before seven.\" },\n    { label: \"Now\", title: \"A second bakery\", text: \"A night-bake kitchen across town so the shop can open every day.\", current: true },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/timeline#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/timeline#v0.1.16"
     },
     {
       "name": "alternating-rows",
@@ -1506,7 +1520,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport AlternatingRows from \"../components/blocks/AlternatingRows.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst atelier = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1500' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e3d8'/%3E%3Cstop offset='1' stop-color='%23cfc6b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='glass' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bcd3d6'/%3E%3Cstop offset='1' stop-color='%23eef3ee'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff8e8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23fff8e8' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='floor' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239c8f7b'/%3E%3Cstop offset='1' stop-color='%236f6453'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1500' fill='url(%23wall)'/%3E%3Cpath d='M300 1080 V520 A300 300 0 0 1 900 520 V1080Z' fill='url(%23glass)'/%3E%3Cpath d='M600 220 V1080 M300 760 H900' stroke='%23cfc6b6' stroke-width='16'/%3E%3Cpath d='M300 1080 L120 1500 H1080 L900 1080Z' fill='url(%23beam)'/%3E%3Crect y='1080' width='1200' height='420' fill='url(%23floor)' opacity='.55'/%3E%3Crect x='160' y='1150' width='520' height='34' fill='%233d352c'/%3E%3Crect x='200' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Crect x='620' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Ccircle cx='860' cy='1110' r='96' fill='%235d7356'/%3E%3Crect x='845' y='1150' width='30' height='190' fill='%234a5c45'/%3E%3Crect x='800' y='1330' width='120' height='90' fill='%238a6f55'/%3E%3C/svg%3E\";\nconst fields = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4d3'/%3E%3Cstop offset='1' stop-color='%23f5f0e1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='900' cy='230' r='90' fill='%23e8b24a'/%3E%3Cpath d='M0 420 C300 360 600 400 900 380 S1150 360 1200 370 V900 H0Z' fill='%237d9a5b'/%3E%3Cpath d='M0 520 C320 470 640 520 1200 470 V900 H0Z' fill='%235f7f45'/%3E%3Cpath d='M0 640 C360 590 760 650 1200 600 V900 H0Z' fill='%233f5f33'/%3E%3Cg stroke='%232e4826' stroke-width='10' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M100 900 L420 640'/%3E%3Cpath d='M300 900 L520 640'/%3E%3Cpath d='M520 900 L620 640'/%3E%3Cpath d='M740 900 L720 640'/%3E%3Cpath d='M960 900 L820 640'/%3E%3Cpath d='M1160 900 L920 640'/%3E%3C/g%3E%3Crect x='180' y='330' width='120' height='80' fill='%23a5452f'/%3E%3Cpath d='M170 335 L240 285 L310 335Z' fill='%236f2a1d'/%3E%3C/svg%3E\";\n---\n\n<AlternatingRows\n  numbered\n  title=\"How a Fernhill project runs\"\n  intro=\"Three phases, each with a clear handover, so you always know what comes next.\"\n  rows={[\n    {\n      title: \"Survey and brief\",\n      text: \"We spend a morning and an evening in the space before drawing anything, recording where the light falls and how you use each room.\",\n      figure: \"2 visits\",\n      figureLabel: \"before the first sketch\",\n    },\n    {\n      title: \"Design\",\n      text: \"Drawings and a light study for every main room, revised with you until the plan feels obvious.\",\n      image: { src: atelier, alt: \"A sunlit room with an arched window and a long table\", width: 1200, height: 1500 },\n      link: { label: \"See a finished study\", href: \"/work/light-study\" },\n    },\n    {\n      title: \"Build\",\n      text: \"We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day.\",\n      image: { src: fields, alt: \"A small farmhouse in rolling green fields\", width: 1200, height: 900 },\n    },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/alternating-rows#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/alternating-rows#v0.1.16"
     },
     {
       "name": "features-bento",
@@ -1567,14 +1581,14 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport FeaturesBento from \"../components/blocks/FeaturesBento.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst report = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='900' fill='%23d9dfe4'/%3E%3Cg transform='rotate(-4 600 450)'%3E%3Crect x='300' y='120' width='600' height='760' rx='18' fill='%231c2530' opacity='.18' transform='translate(16 22)'/%3E%3Crect x='300' y='120' width='600' height='760' rx='18' fill='%23fbfaf7'/%3E%3Crect x='360' y='180' width='150' height='18' rx='9' fill='%234a5bd6'/%3E%3Crect x='360' y='230' width='420' height='34' rx='8' fill='%231c2530'/%3E%3Crect x='360' y='282' width='300' height='34' rx='8' fill='%231c2530'/%3E%3Cg fill='%238a949e'%3E%3Crect x='360' y='352' width='470' height='12' rx='6'/%3E%3Crect x='360' y='380' width='440' height='12' rx='6'/%3E%3Crect x='360' y='408' width='360' height='12' rx='6'/%3E%3C/g%3E%3Crect x='360' y='460' width='480' height='250' rx='12' fill='%23eef0f3'/%3E%3Cpath d='M390 660 470 640 550 650 630 600 710 560 790 500' fill='none' stroke='%234a5bd6' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='790' cy='500' r='16' fill='%23fbfaf7' stroke='%234a5bd6' stroke-width='8'/%3E%3Cpath d='M390 690h420' stroke='%23c9cfd6' stroke-width='3'/%3E%3Cg fill='%238a949e'%3E%3Crect x='360' y='750' width='460' height='12' rx='6'/%3E%3Crect x='360' y='778' width='380' height='12' rx='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\";\n---\n\n<FeaturesBento\n  title=\"What Orbit does each week\"\n  intro=\"Everything below runs automatically once your events are connected.\"\n  items={[\n    {\n      title: \"One report in plain language\",\n      text: \"Every Monday, the five changes that matter, written as sentences your whole team can act on.\",\n      image: { src: report, alt: \"A one-page weekly report with a short summary and a rising trend line\", width: 1200, height: 900 },\n      size: \"large\",\n      href: \"/sample\",\n    },\n    { label: \"Saved per analyst each week\", title: \"4.2 hours\", tone: \"accent\" },\n    { label: \"Audited every year\", title: \"SOC 2\", tone: \"outline\" },\n    { title: \"Alerts that explain themselves\", text: \"Every alert names the segment, the size of the change and its likely cause, so nobody has to dig.\", size: \"wide\" },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-bento#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-bento#v0.1.16"
     },
     {
       "name": "features-editorial",
       "title": "Editorial features",
       "description": "A large heading and intro that stay in view beside a ruled list of offers, each with a title, a sentence or two and an optional label.",
       "category": "features",
-      "version": "0.1.5",
+      "version": "0.1.7",
       "tags": [
         "features",
         "services",
@@ -1585,9 +1599,9 @@
         "prices",
         "price list"
       ],
-      "useWhen": "Services or offers need a sentence each, and reading them in order matters more than visual variety.",
+      "useWhen": "Three to five concise services, prices or offers need a sentence each. Use a label for a price or category and tone for a section-wide band.",
       "avoidWhen": "There are only one or two items, or each needs an image. Use alternating-rows. The items are pages a visitor opens, such as articles, events or projects; use collection.",
-      "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}])",
+      "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}], tone?)",
       "placement": "section",
       "dependencies": [
         "button"
@@ -1595,8 +1609,8 @@
       "files": [
         {
           "target": "src/components/blocks/FeaturesEditorial.astro",
-          "bytes": 6572,
-          "sha256": "e0ed0028ef7605e9ca72496eec4edef29ca1c1df469d8a61e04ecb92bcea3477"
+          "bytes": 7958,
+          "sha256": "e06276db259a9277313b1d639c45d16d24bcec81225ab77349a1d6583c1586ac"
         }
       ],
       "import": "../components/blocks/FeaturesEditorial.astro",
@@ -1629,6 +1643,13 @@
           "description": "A short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup."
         },
         {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Base sits in a content column. Other tones fill the parent and inset their own content rail."
+        },
+        {
           "name": "headingLevel",
           "type": "2 | 3",
           "required": false,
@@ -1646,7 +1667,7 @@
       ],
       "clientScript": false,
       "usage": "---\nimport FeaturesEditorial from \"../components/blocks/FeaturesEditorial.astro\";\n---\n\n<FeaturesEditorial\n  title=\"What we treat\"\n  intro=\"Most people come to us with one of these. If yours isn't here, ask; we will tell you honestly if we are the right clinic.\"\n  action={{ label: \"Ask about your injury\", href: \"/contact\" }}\n  items={[\n    { title: \"Sports injuries\", text: \"Sprains, strains and overuse injuries, with a return-to-play plan you can test yourself against.\", label: \"Most common\" },\n    { title: \"Back and neck pain\", text: \"Assessment of posture, load and work habits alongside hands-on treatment.\", href: \"/back-pain\" },\n    { title: \"After surgery\", text: \"Rehabilitation after joint replacement or ligament repair, coordinated with your surgeon.\" },\n    { title: \"Pelvic health\", text: \"Pre- and postnatal care with a specialist clinician in a private room.\", label: \"Women's health\" },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-editorial#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-editorial#v0.1.16"
     },
     {
       "name": "collection",
@@ -1746,7 +1767,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Collection from \"../components/blocks/Collection.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst letters = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23e9e2d3'/%3E%3Cg transform='rotate(-8 400 300)'%3E%3Crect x='170' y='150' width='420' height='300' fill='%23cbbfa6'/%3E%3C/g%3E%3Cg transform='rotate(5 400 300)'%3E%3Crect x='200' y='130' width='400' height='300' fill='%23f8f4ea'/%3E%3Cg fill='%238a8174'%3E%3Crect x='240' y='190' width='220' height='8'/%3E%3Crect x='240' y='215' width='300' height='8'/%3E%3Crect x='240' y='240' width='280' height='8'/%3E%3Crect x='240' y='265' width='310' height='8'/%3E%3Crect x='240' y='290' width='190' height='8'/%3E%3C/g%3E%3Ccircle cx='520' cy='370' r='34' fill='none' stroke='%23a8432b' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E\";\nconst binding = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%2326413a'/%3E%3Crect x='250' y='130' width='300' height='360' fill='%23d9c9a3'/%3E%3Crect x='250' y='130' width='60' height='360' fill='%23b9a57a'/%3E%3Cg fill='none' stroke='%2326413a' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M280 170v60M280 270v60M280 370v60M280 230h-30M280 330h-30M280 430h-30'/%3E%3C/g%3E%3Crect x='380' y='200' width='110' height='70' fill='%23f4ecd8'/%3E%3C/svg%3E\";\nconst marbled = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%231f3b63'/%3E%3Cg fill='none' stroke-width='38'%3E%3Cpath d='M-40 120c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23e0a64b'/%3E%3Cpath d='M-40 240c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3Cpath d='M-40 360c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23c2553b'/%3E%3Cpath d='M-40 480c120-80 200 80 320 0s200-80 320 0 200 80 240 0' stroke='%23f2e6cf'/%3E%3C/g%3E%3C/svg%3E\";\nconst reading = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='800' height='600' fill='%23141b26'/%3E%3Ccircle cx='400' cy='250' r='190' fill='%23f2c46b' opacity='.18'/%3E%3Cpath d='M350 120h100l40 110H310z' fill='%232f6b4f'/%3E%3Crect x='392' y='230' width='16' height='190' fill='%23c9a24b'/%3E%3Crect x='120' y='420' width='560' height='22' fill='%235b3a24'/%3E%3Crect x='300' y='396' width='120' height='24' fill='%23e9e2d3'/%3E%3C/svg%3E\";\n---\n\n<Collection\n  title=\"What's on\"\n  intro=\"Talks, workshops and exhibitions at the paper library this winter.\"\n  action={{ label: \"All events\", href: \"/events\" }}\n  items={[\n    {\n      title: \"The paper trail: letters from the flood archive\",\n      text: \"Archivist Mara Ellison reads from the letters rescued after the 1968 flood, and shows how they were dried.\",\n      href: \"/events/paper-trail\",\n      image: { src: letters, alt: \"Two handwritten letters, one stamped with a red seal\", width: 800, height: 600 },\n      label: \"Talk\",\n      date: \"2026-12-04\",\n      dateLabel: \"Fri 4 Dec, 7pm\",\n      meta: [\"Reading room\", \"£6\"],\n    },\n    {\n      title: \"Japanese stab binding for beginners\",\n      text: \"Sew a notebook in an afternoon. Paper, thread and tools provided.\",\n      href: \"/events/stab-binding\",\n      image: { src: binding, alt: \"A cream notebook with stitched holes along its spine\", width: 800, height: 600 },\n      label: \"Workshop\",\n      date: \"2026-12-06\",\n      dateLabel: \"Sun 6 Dec, 10am\",\n      meta: [\"Bindery\", \"£35\", \"8 places\"],\n    },\n    {\n      title: \"Marbled: 300 years of decorated paper\",\n      text: \"Endpapers, wrappers and wallpapers from the collection, most shown for the first time.\",\n      href: \"/exhibitions/marbled\",\n      image: { src: marbled, alt: \"Marbled paper in waves of indigo, ochre and red\", width: 800, height: 600 },\n      label: \"Exhibition\",\n      dateLabel: \"Until 22 February\",\n      meta: [\"Long gallery\", \"Free\"],\n    },\n    {\n      title: \"After hours in the reading room\",\n      text: \"A late opening with the rare books out of their cases and the curators on hand.\",\n      href: \"/events/after-hours\",\n      image: { src: reading, alt: \"A green reading lamp lighting a desk in the dark\", width: 800, height: 600 },\n      label: \"Members' event\",\n      date: \"2026-12-11\",\n      dateLabel: \"Fri 11 Dec, 6pm\",\n      meta: [\"Reading room\"],\n    },\n  ]}\n/>\n\n<Collection\n  title=\"From the journal\"\n  layout=\"list\"\n  action={{ label: \"Journal archive\", href: \"/journal\" }}\n  items={[\n    {\n      title: \"Repairing a book at home: what to try and when to stop\",\n      text: \"Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.\",\n      href: \"/journal/home-repair\",\n      date: \"2026-11-18\",\n      dateLabel: \"18 November 2026\",\n      label: \"Guide\",\n      meta: [\"Conservation\", \"9 min read\"],\n    },\n    {\n      title: \"Why we stopped using archival tape\",\n      text: \"A product sold as safe for decades, and the yellow stains it left on half our pamphlets.\",\n      href: \"/journal/archival-tape\",\n      date: \"2026-10-30\",\n      dateLabel: \"30 October 2026\",\n      meta: [\"Conservation\", \"6 min read\"],\n    },\n    {\n      title: \"A year of the flood letters\",\n      text: \"Four hundred letters dried, flattened and catalogued, and the families who came to read them.\",\n      href: \"/journal/flood-letters-year\",\n      date: \"2026-09-12\",\n      dateLabel: \"12 September 2026\",\n      label: \"Collection\",\n      meta: [\"Archive\", \"12 min read\"],\n    },\n  ]}\n/>\n\n<Collection\n  title=\"How can we help?\"\n  layout=\"links\"\n  items={[\n    { title: \"Renew or reserve a book\", text: \"Renew loans, place holds and see what's due.\", href: \"/account/loans\" },\n    { title: \"Book a reading room seat\", text: \"Two-hour slots, rare books on request.\", href: \"/visit/reading-room\" },\n    { title: \"Ask about a donation\", text: \"Letters, papers and bindings we can take in.\", href: \"/collections/donate\" },\n    { title: \"Opening hours and access\", text: \"Step-free entrance, lockers and quiet rooms.\", href: \"/visit\" },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/collection#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/collection#v0.1.16"
     },
     {
       "name": "article",
@@ -1931,7 +1952,7 @@
       ],
       "clientScript": false,
       "usage": "---\nimport Article from \"../components/blocks/Article.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst bench = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%23d8d1c2'/%3E%3Crect y='560' width='1600' height='340' fill='%238b6a4a'/%3E%3Crect y='560' width='1600' height='14' fill='%236d5139'/%3E%3Cg transform='rotate(-6 760 470)'%3E%3Crect x='520' y='300' width='520' height='330' fill='%23f6f1e6'/%3E%3Crect x='780' y='300' width='4' height='330' fill='%23cfc5b2'/%3E%3Cg fill='%23a59b8a'%3E%3Crect x='560' y='350' width='180' height='8'/%3E%3Crect x='560' y='375' width='190' height='8'/%3E%3Crect x='560' y='400' width='160' height='8'/%3E%3Crect x='820' y='350' width='180' height='8'/%3E%3Crect x='820' y='375' width='170' height='8'/%3E%3C/g%3E%3Cpath d='M880 430l60 120' stroke='%23a8432b' stroke-width='5'/%3E%3C/g%3E%3Crect x='1130' y='470' width='240' height='36' rx='18' fill='%232b4a3f'/%3E%3Crect x='1180' y='440' width='26' height='60' fill='%23e9e2d3'/%3E%3Ccircle cx='300' cy='520' r='70' fill='%23c9b28a'/%3E%3Ccircle cx='300' cy='520' r='40' fill='%23efe7d4'/%3E%3C/svg%3E\";\nconst tear = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 700' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='700' fill='%23e4ddcd'/%3E%3Cpath d='M250 120h700v460H250z' fill='%23f8f4ea'/%3E%3Cpath d='M600 120l-30 90 40 60-30 80 50 70-20 160' fill='none' stroke='%23b8ab93' stroke-width='6'/%3E%3Cg fill='%239b9283'%3E%3Crect x='300' y='180' width='220' height='10'/%3E%3Crect x='300' y='210' width='240' height='10'/%3E%3Crect x='300' y='240' width='200' height='10'/%3E%3Crect x='680' y='180' width='220' height='10'/%3E%3Crect x='680' y='210' width='200' height='10'/%3E%3C/g%3E%3Crect x='560' y='300' width='90' height='140' fill='%23efe3c4' opacity='.85'/%3E%3C/svg%3E\";\n// With Markdown or MDX, pass these straight through: const { Content, headings } = await render(entry);\nconst headings = [\n  { depth: 2, slug: \"before-you-start\", text: \"Before you start\" },\n  { depth: 2, slug: \"loose-pages\", text: \"Loose pages\" },\n  { depth: 2, slug: \"tears\", text: \"Tears\" },\n  { depth: 3, slug: \"clean-tears\", text: \"Clean tears\" },\n  { depth: 3, slug: \"torn-corners\", text: \"Torn corners\" },\n  { depth: 2, slug: \"adhesives\", text: \"Choosing an adhesive\" },\n  { depth: 2, slug: \"when-to-stop\", text: \"When to stop\" },\n];\n---\n\n<Article\n  trail={[\n    { label: \"Home\", href: \"/\" },\n    { label: \"Journal\", href: \"/journal\" },\n    { label: \"Conservation\", href: \"/journal/conservation\" },\n  ]}\n  label=\"Guide\"\n  title=\"Repairing a book at home: what to try and when to stop\"\n  dek=\"Most damage a careful reader can fix with wheat starch paste and patience. Some gets worse the moment you touch it. Here is how to tell the two apart.\"\n  byline=\"By Ines Okafor, conservator\"\n  date=\"2026-11-18\"\n  dateLabel=\"18 November 2026\"\n  updated=\"2026-11-26\"\n  updatedLabel=\"26 November 2026\"\n  readingTime=\"9 min read\"\n  headings={headings}\n  image={{ src: bench, alt: \"An open book on a wooden workbench beside a roll of mending tissue\", width: 1600, height: 900 }}\n  caption=\"The bench in the bindery, set up for a clean tear: tissue, paste, a bone folder and a weight. Photograph by the author.\"\n  previous={{ label: \"Why we stopped using archival tape\", href: \"/journal/archival-tape\" }}\n  next={{ label: \"Boxing a book that can't be mended\", href: \"/journal/boxing\" }}\n>\n  <p>\n    A book that is falling apart is usually asking for less than you think. Most of what goes wrong with a well-loved paperback or an old hardback is mechanical: a page has come loose, a sheet has\n    torn along a fold, a corner has worn through. Those you can mend at a kitchen table. <a href=\"/journal/archival-tape\">Tape is not one of the tools</a>.\n  </p>\n\n  <h2 id=\"before-you-start\">Before you start</h2>\n  <p>Work on a clean, dry surface in good light, and give yourself more time than the repair seems to need. Paste dries slowly, and the most common mistake is lifting a weight too soon.</p>\n  <ul>\n    <li>Wheat starch paste, or methyl cellulose if you can't cook the paste</li>\n    <li>Japanese tissue, thin enough to read through</li>\n    <li>A bone folder, a soft brush and a few sheets of blotting paper</li>\n    <li>Something flat and heavy: a board and two dictionaries will do</li>\n  </ul>\n\n  <h2 id=\"loose-pages\">Loose pages</h2>\n  <p>\n    A single loose leaf goes back with a hinge: a strip of tissue, three or four millimetres wide, pasted half to the leaf and half to its neighbour. Paste the strip, not the page, and use\n    less than you think you need.<sup><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>\n  </p>\n\n  <h2 id=\"tears\">Tears</h2>\n  <p>How a tear is cut decides how it mends. Look at its edge against the light before you reach for anything.</p>\n  <h3 id=\"clean-tears\">Clean tears</h3>\n  <p>A straight tear with no overlap is the easiest repair there is. Close it on blotting paper, lay a strip of tissue over it, and brush paste through the tissue from the centre out.</p>\n  <figure>\n    <img src={tear} alt=\"A torn page with a strip of mending tissue laid across the tear\" width=\"1200\" height=\"700\" loading=\"lazy\" decoding=\"async\" />\n    <figcaption>Tissue laid across a clean tear. Its torn, feathered edges disappear into the paper once the paste dries.</figcaption>\n  </figure>\n  <h3 id=\"torn-corners\">Torn corners</h3>\n  <p>A missing corner needs a fill: a piece of paper of the same weight, torn rather than cut so its fibres can overlap the page.</p>\n\n  <h2 id=\"adhesives\">Choosing an adhesive</h2>\n  <table>\n    <thead>\n      <tr><th scope=\"col\">Adhesive</th><th scope=\"col\">Reversible</th><th scope=\"col\">Dries in</th><th scope=\"col\">Use it for</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>Wheat starch paste</td><td>Yes, with water</td><td>2–4 hours</td><td>Tissue repairs, hinges</td></tr>\n      <tr><td>Methyl cellulose</td><td>Yes, with water</td><td>1–2 hours</td><td>Delicate or coated paper</td></tr>\n      <tr><td>PVA glue</td><td>No</td><td>20 minutes</td><td>Covers and boards, never pages</td></tr>\n    </tbody>\n  </table>\n  <blockquote>\n    <p>Every repair should be one the next person can undo. If you can't take it apart again, don't put it together that way.</p>\n    <cite>The rule we teach on the first day</cite>\n  </blockquote>\n\n  <h2 id=\"when-to-stop\">When to stop</h2>\n  <p>\n    Stop if the paper crumbles at the edge of a tear, if you smell mould, or if the book is the only copy of something. Damp and brittle paper need a conservator's bench, and the first\n    attempt is the one that matters. <a href=\"/visit\">Bring it to us</a>; we look at books every Thursday afternoon, free.\n  </p>\n\n  <section data-footnotes>\n    <h2 class=\"sr-only\" id=\"footnote-label\">Footnotes</h2>\n    <ol>\n      <li id=\"fn-1\"><p>Paste on the page soaks in and cockles it. Paste on the tissue stays where you put it. <a href=\"#fnref-1\" data-footnote-backref aria-label=\"Back to reference 1\">↩</a></p></li>\n    </ol>\n  </section>\n</Article>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/article#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/article#v0.1.16"
     },
     {
       "name": "gallery",
@@ -2028,14 +2049,14 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Gallery from \"../components/blocks/Gallery.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own images.\nconst kiln = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 1000%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffd27a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0823c%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%221600%22 height=%221000%22 fill=%22%232b2622%22/%3E%3Crect x=%22520%22 y=%22160%22 width=%22560%22 height=%22620%22 rx=%2224%22 fill=%22%234a3f37%22/%3E%3Crect x=%22580%22 y=%22230%22 width=%22440%22 height=%22470%22 rx=%2212%22 fill=%22%23e0823c%22/%3E%3Crect x=%22580%22 y=%22230%22 width=%22440%22 height=%22470%22 rx=%2212%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22%237a3f22%22%3E%3Cpath d=%22M640 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3Cpath d=%22M760 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3Cpath d=%22M880 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3C/g%3E%3Crect x=%22560%22 y=%22440%22 width=%22480%22 height=%2214%22 fill=%22%235a4a3e%22/%3E%3Crect y=%22780%22 width=%221600%22 height=%22220%22 fill=%22%233a332d%22/%3E%3C/svg%3E\";\nconst vase = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1300%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221300%22 fill=%22%23e7e2d6%22/%3E%3Crect y=%22980%22 width=%22900%22 height=%22320%22 fill=%22%23d2cbbb%22/%3E%3Cpath d=%22M370 300c-20 80 40 120 40 200s-120 180-110 330c8 120 80 170 150 170s142-50 150-170c10-150-110-250-110-330s60-120 40-200z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M360 300h180%22 stroke=%22%232c4250%22 stroke-width=%2216%22/%3E%3Cpath d=%22M330 760c90 30 150 30 240 0%22 stroke=%22%23e7e2d6%22 stroke-width=%226%22 opacity=%22.5%22 fill=%22none%22/%3E%3C/svg%3E\";\nconst raw = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%23c4b69c%22 stroke-width=%2210%22/%3E%3C/svg%3E\";\nconst glazed = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%2345634f%22 stroke-width=%2210%22/%3E%3Cpath d=%22M290 660c60 40 260 40 320 0v60c-60 40-260 40-320 0z%22 fill=%22%23c98a3c%22 opacity=%22.85%22/%3E%3C/svg%3E\";\nconst studio = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 900%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221600%22 height=%22900%22 fill=%22%23efe9de%22/%3E%3Crect x=%22980%22 y=%22120%22 width=%22460%22 height=%22420%22 fill=%22%23cfdfe0%22/%3E%3Cpath d=%22M1210 120v420M980 330h460%22 stroke=%22%23efe9de%22 stroke-width=%2214%22/%3E%3Crect x=%22120%22 y=%22300%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Crect x=%22120%22 y=%22470%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Cpath d=%22M170 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M280 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M390 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%238a5a3c%22/%3E%3Cpath d=%22M500 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M610 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cellipse cx=%22200%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22320%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22440%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%233e5a6b%22/%3E%3Cellipse cx=%22560%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23c98a3c%22/%3E%3Cellipse cx=%22680%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Crect y=%22700%22 width=%221600%22 height=%22200%22 fill=%22%23c7b79c%22/%3E%3Ccircle cx=%221180%22 cy=%22700%22 r=%22120%22 fill=%22%236e5b48%22/%3E%3Cellipse cx=%221180%22 cy=%22600%22 rx=%2290%22 ry=%2222%22 fill=%22%23a08a6e%22/%3E%3C/svg%3E\";\nconst bowls = \"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221200%22 height=%221200%22 fill=%22%23cdd3c8%22/%3E%3Crect y=%22760%22 width=%221200%22 height=%22440%22 fill=%22%23b5bdb0%22/%3E%3Cpath d=%22M220 620h360c0 140-80 220-180 220s-180-80-180-220z%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22400%22 cy=%22620%22 rx=%22180%22 ry=%2234%22 fill=%22%23d9c9a8%22/%3E%3Cpath d=%22M640 680h340c0 120-76 190-170 190s-170-70-170-190z%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22810%22 cy=%22680%22 rx=%22170%22 ry=%2230%22 fill=%22%236d4630%22/%3E%3C/svg%3E\";\n---\n\n<Gallery\n  title=\"Autumn firing\"\n  intro=\"Six pieces from the October kiln, from the first throw to the last glaze test.\"\n  counter\n  items={[\n    { src: kiln, alt: \"The kiln open and glowing orange, three pots on the top shelf\", width: 1600, height: 1000, caption: \"Third firing, cone 6, opened at dawn.\", credit: \"Photo: Odile Marsh\" },\n    { src: vase, alt: \"A tall blue-grey vase with a narrow neck\", width: 900, height: 1300, caption: \"Harbour vase, 42 cm.\" },\n    {\n      pair: [\n        { src: raw, alt: \"An unglazed jar in pale bisque clay\", width: 900, height: 1100, caption: \"Before: bisque, unglazed.\" },\n        { src: glazed, alt: \"The same jar glazed sea green with an amber band\", width: 900, height: 1100, caption: \"After: celadon with an iron band.\" },\n      ],\n      caption: \"The same jar either side of the glaze firing.\",\n    },\n    { src: bowls, alt: \"Two bowls on a grey table, one cream and one brown\", width: 1200, height: 1200, caption: \"Breakfast bowls in oat and iron.\" },\n    { src: studio, alt: \"Shelves of drying pots beside a window and a wheel\", width: 1600, height: 900, caption: \"The studio on Lantern Street.\", credit: \"Photo: Odile Marsh\" },\n  ]}\n/>\n\n<Gallery\n  title=\"On the shelf this month\"\n  layout=\"grid\"\n  ratio=\"4 / 3\"\n  items={[\n    { src: vase, alt: \"A tall blue-grey vase with a narrow neck\", width: 900, height: 1300, caption: \"Harbour vase, £140\" },\n    { src: bowls, alt: \"Two bowls on a grey table, one cream and one brown\", width: 1200, height: 1200, caption: \"Breakfast bowls, £38 each\" },\n    {\n      pair: [\n        { src: raw, alt: \"An unglazed jar in pale bisque clay\", width: 900, height: 1100, caption: \"Bisque\" },\n        { src: glazed, alt: \"The same jar glazed sea green with an amber band\", width: 900, height: 1100, caption: \"Glazed\" },\n      ],\n      caption: \"Storage jar, £64, glazed to order.\",\n    },\n  ]}\n/>\n\n<Gallery\n  title=\"The studio\"\n  layout=\"rail\"\n  counter\n  items={[\n    { src: studio, alt: \"Shelves of drying pots beside a window and a wheel\", width: 1600, height: 900, caption: \"Drying shelves by the north window.\" },\n    { src: kiln, alt: \"The kiln open and glowing orange, three pots on the top shelf\", width: 1600, height: 1000, caption: \"The kiln on firing day.\" },\n    { src: vase, alt: \"A tall blue-grey vase with a narrow neck\", width: 900, height: 1300, caption: \"A finished Harbour vase.\" },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/gallery#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/gallery#v0.1.16"
     },
     {
       "name": "facts",
       "title": "Facts",
       "description": "A detail or spec sheet: labelled values in titled groups, beside the object's image or as ruled columns, with an optional short summary and the full record under All details.",
       "category": "content",
-      "version": "0.1.1",
+      "version": "0.1.3",
       "tags": [
         "details",
         "specifications",
@@ -2052,16 +2073,16 @@
         "location",
         "contact details"
       ],
-      "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning. With summaryCount, the first facts lead and the disclosure still holds the whole record in its groups, those facts included.",
+      "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
       "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
-      "summary": "record, specs, hours or location details (title?, intro?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, media slot)",
+      "summary": "record, specs, hours or contact details (title?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, tone?, media slot)",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/Facts.astro",
-          "bytes": 12485,
-          "sha256": "9b4a1ba6dac3e7e87eb8cf12acf49d573bd7f157a540e6c10394b17cd7f43853"
+          "bytes": 14330,
+          "sha256": "0b8b8c5b963f4f05e3e4207f79ff4102ac47745538cea399d6b7bd4fbd6d47f9"
         }
       ],
       "import": "../components/blocks/Facts.astro",
@@ -2088,6 +2109,13 @@
           "required": false,
           "default": "\"sheet\"",
           "description": "sheet: one record beside the media slot. ledger: the groups as ruled columns that fit the width."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Base sits in a content column. Other tones fill the parent and inset their own content rail."
         },
         {
           "name": "headingLevel",
@@ -2120,8 +2148,8 @@
         "media"
       ],
       "clientScript": false,
-      "usage": "---\nimport Facts from \"../components/blocks/Facts.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with a photograph of the object.\nconst jar = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4da'/%3E%3Cstop offset='1' stop-color='%23d9d2c4'/%3E%3C/linearGradient%3E%3ClinearGradient id='j' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236b5440'/%3E%3Cstop offset='.38' stop-color='%23a88a68'/%3E%3Cstop offset='.62' stop-color='%2394775a'/%3E%3Cstop offset='1' stop-color='%234c3b2d'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.4' cy='.35' r='.6'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1000' height='1200' fill='url(%23b)'/%3E%3Crect y='930' width='1000' height='270' fill='%23cdc4b3'/%3E%3Cellipse cx='500' cy='955' rx='270' ry='34' fill='%233a2d22' opacity='.22'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23j)'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23g)'/%3E%3Crect x='380' y='232' width='240' height='30' rx='12' fill='%235a4636'/%3E%3Cpath d='M190 560c200 40 420 40 620 0' fill='none' stroke='%233f3125' stroke-width='5' opacity='.45'/%3E%3Cpath d='M200 600c200 36 400 36 600 0' fill='none' stroke='%233f3125' stroke-width='3' opacity='.35'/%3E%3Cg fill='%23f3ead9' opacity='.16'%3E%3Ccircle cx='330' cy='440' r='7'/%3E%3Ccircle cx='410' cy='700' r='5'/%3E%3Ccircle cx='620' cy='480' r='6'/%3E%3Ccircle cx='560' cy='760' r='4'/%3E%3Ccircle cx='300' cy='650' r='4'/%3E%3Ccircle cx='690' cy='640' r='5'/%3E%3C/g%3E%3C/svg%3E\";\n---\n\n<Facts\n  title=\"Salt-glazed storage jar\"\n  intro=\"Thrown at the Harlow pottery for a Fenmouth fishmonger, it held pickled herring behind the same counter for sixty years.\"\n  summaryCount={5}\n  groups={[\n    {\n      title: \"Identification\",\n      facts: [\n        { label: \"Object number\", value: \"FM.1987.42\" },\n        { label: \"Object type\", value: \"Storage jar\" },\n        { label: \"Maker\", value: \"Harlow Pottery\", href: \"/makers/harlow-pottery\" },\n        { label: \"Date\", value: \"About 1912\", datetime: \"1912\", note: \"From the maker's stamp under the rim\" },\n        { label: \"On view\", value: \"Gallery 2, The working harbour\" },\n      ],\n    },\n    {\n      title: \"Material and technique\",\n      facts: [\n        { label: \"Material\", value: \"Stoneware, salt glaze\" },\n        { label: \"Technique\", value: \"Thrown in two sections, joined at the shoulder\" },\n        { label: \"Dimensions\", value: \"41 × 33 cm\", note: \"Height × diameter\" },\n        { label: \"Weight\", value: \"6.2 kg\" },\n      ],\n    },\n    {\n      title: \"Acquisition and rights\",\n      facts: [\n        { label: \"Credit\", value: \"Gift of the Marr family\" },\n        { label: \"Acquired\", value: \"14 March 1987\", datetime: \"1987-03-14\" },\n        { label: \"Image rights\", value: \"Public domain (CC0)\", href: \"https://creativecommons.org/publicdomain/zero/1.0/\" },\n      ],\n    },\n  ]}\n>\n  <img slot=\"media\" src={jar} alt=\"A tall brown stoneware jar with a speckled salt glaze and a narrow rim\" width=\"1000\" height=\"1200\" />\n</Facts>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/facts#v0.1.15"
+      "usage": "---\nimport Facts from \"../components/blocks/Facts.astro\";\n---\n\n<Facts\n  title=\"Plan your visit\"\n  variant=\"ledger\"\n  groups={[\n    {\n      title: \"Visit\",\n      facts: [\n        { label: \"Workshop\", value: \"18 Cedar Street\" },\n        { label: \"Access\", value: \"Step-free side entrance\", note: \"Use the blue door off the alley.\" },\n      ],\n    },\n    {\n      title: \"Hours\",\n      facts: [\n        { label: \"Tuesday–Friday\", value: \"10 am–6 pm\" },\n        { label: \"Saturday\", value: \"10 am–3 pm\" },\n      ],\n    },\n    {\n      title: \"Contact\",\n      facts: [\n        { label: \"Email\", value: \"bench@cedarstreetcycles.example\", href: \"mailto:bench@cedarstreetcycles.example\" },\n        { label: \"Phone\", value: \"(503) 555-0138\", href: \"tel:+15035550138\" },\n      ],\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/facts#v0.1.16"
     },
     {
       "name": "schedule",
@@ -2245,7 +2273,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Schedule from \"../components/blocks/Schedule.astro\";\n---\n\n<Schedule\n  title=\"Programme\"\n  intro=\"Two days of talks and workshops on making things for the web. Doors open at 9:00 each morning.\"\n  timezone=\"British Summer Time (BST)\"\n  variant=\"tracks\"\n  tracks={[\"Main hall\", \"Studio\", \"Garden room\"]}\n  days={[\n    {\n      label: \"Thursday 11 June\",\n      date: \"2026-06-11\",\n      sessions: [\n        { time: \"09:00\", end: \"09:45\", title: \"Doors, coffee and badges\", kind: \"break\" },\n        { time: \"09:45\", end: \"10:30\", title: \"Opening keynote: the slow web\", people: \"Mira Okafor\", place: \"Main hall\", href: \"/talks/the-slow-web\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Type that survives translation\", people: \"Jonas Weller\", track: \"Main hall\", href: \"/talks/type-in-translation\" },\n        { time: \"10:45\", end: \"12:15\", title: \"Container queries, hands on\", people: \"Priya Nair\", track: \"Studio\", tag: \"Workshop\", text: \"Bring a laptop. We rebuild one card layout four ways.\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Maps without a map library\", people: \"Sam Ortiz\", track: \"Garden room\" },\n        { time: \"12:15\", end: \"13:30\", title: \"Lunch in the courtyard\", kind: \"break\" },\n        { time: \"13:30\", end: \"14:15\", title: \"What screen readers hear\", people: \"Ada Lindqvist\", track: \"Main hall\" },\n        { time: \"13:30\", end: \"14:15\", title: \"Designing for slow phones\", people: \"Tomás Ruiz and Hana Sato\", track: \"Garden room\" },\n      ],\n    },\n    {\n      label: \"Friday 12 June\",\n      date: \"2026-06-12\",\n      sessions: [\n        { time: \"09:30\", end: \"10:15\", title: \"Print stylesheets are back\", people: \"Oona Baird\", track: \"Main hall\" },\n        { time: \"09:30\", end: \"11:00\", title: \"Accessible forms clinic\", people: \"Kwame Asante\", track: \"Studio\", tag: \"Booking needed\" },\n        { time: \"10:30\", end: \"11:15\", title: \"The view transitions field guide\", people: \"Lena Fischer\", track: \"Main hall\" },\n        { time: \"11:15\", end: \"11:45\", title: \"Coffee\", kind: \"break\" },\n        { time: \"11:45\", end: \"12:30\", title: \"Closing keynote: build less\", people: \"Rafael Costa\", place: \"Main hall\" },\n      ],\n    },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/schedule#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/schedule#v0.1.16"
     },
     {
       "name": "compare",
@@ -2390,7 +2418,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport Compare from \"../components/blocks/Compare.astro\";\n---\n\n<Compare\n  title=\"Three ways up Ben Arran\"\n  intro=\"All three start from the glen and meet at the summit cairn. They differ in how much hill you want under your hands.\"\n  caption=\"The three main routes to the summit, compared\"\n  options={[\n    { name: \"The pony track\", note: \"From the Glen Arran car park\", href: \"/routes/pony-track\", recommended: true },\n    { name: \"North ridge\", note: \"From Inverlair bridge\", href: \"/routes/north-ridge\" },\n    { name: \"Coire na Creige scramble\", note: \"From Inverlair bridge\", href: \"/routes/coire-scramble\" },\n  ]}\n  groups={[\n    {\n      title: \"The route\",\n      rows: [\n        { label: \"Distance, there and back\", values: [\"14.2 km\", \"12.8 km\", \"11.5 km\"] },\n        { label: \"Total ascent\", values: [\"1,120 m\", \"1,180 m\", \"1,210 m\"], note: 1 },\n        { label: \"Time\", values: [\"6–7 hours\", \"6–8 hours\", \"7–9 hours\"], note: 2 },\n        { label: \"Waymarked\", values: [true, false, false] },\n        { label: \"Scrambling\", values: [null, \"Grade 1, short steps\", \"Grade 2, sustained\"] },\n      ],\n    },\n    {\n      title: \"Getting there\",\n      rows: [\n        { label: \"Parking\", values: [\"Pay and display, 120 spaces\", \"Verge, 12 cars\", \"Verge, 12 cars\"] },\n        { label: \"Bus to the start\", values: [\"Daily, from Kinloch\", \"Summer weekends\", \"Summer weekends\"] },\n      ],\n    },\n    {\n      title: \"Who it suits\",\n      rows: [\n        { label: \"Dogs\", values: [true, true, false] },\n        { label: \"Children under 12\", values: [true, false, false] },\n        { label: \"In winter\", values: [\"With an axe and crampons\", \"Mountaineers only\", \"Not advised\"], note: 3 },\n      ],\n    },\n  ]}\n  notes={[\n    \"Measured from the car park or bridge to the summit cairn by the visitor centre's rangers in 2025.\",\n    \"For a steady walker with short stops. Allow an hour more in poor visibility.\",\n    \"Snow lies on the upper mountain from November to April. Check the avalanche report before you set out.\",\n  ]}\n/>\n\n<Compare\n  variant=\"cards\"\n  headingLevel={3}\n  caption=\"Crossings to the island\"\n  options={[\n    { name: \"Ardmore car ferry\", note: \"Ardmore pier to Port Sorne\", recommended: true },\n    { name: \"Kilbride foot ferry\", note: \"Kilbride slip to North Bay\" },\n    { name: \"Summer fast boat\", note: \"Kinloch harbour to Port Sorne\" },\n  ]}\n  groups={[\n    {\n      rows: [\n        { label: \"Crossing\", values: [\"35 minutes\", \"15 minutes\", \"50 minutes\"] },\n        { label: \"Sailings a day\", values: [\"9\", \"14, on demand after 6pm\", \"2\"] },\n        { label: \"Takes cars\", values: [true, false, false] },\n        { label: \"Takes bikes\", values: [true, true, \"Two per sailing\"] },\n        { label: \"Booking\", values: [\"Needed for cars in July and August\", \"Not taken\", \"Needed\"], note: 1 },\n        { label: \"Runs in winter\", values: [true, true, null] },\n      ],\n    },\n  ]}\n  notes={[\"Book online or at the pier office. Foot passengers can always turn up and go.\"]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare#v0.1.16"
     },
     {
       "name": "footer-minimal",
@@ -2464,7 +2492,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport FooterMinimal from \"../components/blocks/FooterMinimal.astro\";\n---\n\n<FooterMinimal\n  name=\"Quarry Bread\"\n  note=\"14 Mill Lane · Wed–Sun 7–2\"\n  links={[\n    { label: \"Instagram\", href: \"https://instagram.com/\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Careers\", href: \"/careers\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-minimal#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-minimal#v0.1.16"
     },
     {
       "name": "footer-columns",
@@ -2556,7 +2584,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport FooterColumns from \"../components/blocks/FooterColumns.astro\";\n---\n\n<FooterColumns\n  name=\"Orbit\"\n  description=\"Plain-language product analytics for teams without a data department.\"\n  action={{ label: \"Start free\", href: \"/signup\" }}\n  columns={[\n    { title: \"Product\", links: [{ label: \"Weekly report\", href: \"/report\" }, { label: \"Alerts\", href: \"/alerts\" }, { label: \"Pricing\", href: \"/pricing\" }] },\n    { title: \"Company\", links: [{ label: \"About\", href: \"/about\" }, { label: \"Customers\", href: \"/customers\" }, { label: \"Careers\", href: \"/careers\" }] },\n    { title: \"Resources\", links: [{ label: \"Docs\", href: \"/docs\" }, { label: \"Security\", href: \"/security\" }, { label: \"Status\", href: \"/status\" }] },\n  ]}\n  legal={[\n    { label: \"Privacy\", href: \"/privacy\" },\n    { label: \"Terms\", href: \"/terms\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-columns#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-columns#v0.1.16"
     },
     {
       "name": "footer-wordmark",
@@ -2643,7 +2671,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport FooterWordmark from \"../components/blocks/FooterWordmark.astro\";\n---\n\n<FooterWordmark\n  name=\"Fernhill\"\n  note=\"An architecture studio for homes and small workplaces, in Bristol and by appointment.\"\n  links={[\n    { label: \"Work\", href: \"/work\" },\n    { label: \"Practice\", href: \"/practice\" },\n    { label: \"Journal\", href: \"/journal\" },\n    { label: \"Contact\", href: \"/contact\" },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-wordmark#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-wordmark#v0.1.16"
     },
     {
       "name": "footer-cta",
@@ -2738,7 +2766,7 @@
       "slots": [],
       "clientScript": false,
       "usage": "---\nimport FooterCta from \"../components/blocks/FooterCta.astro\";\n---\n\n<FooterCta\n  title=\"Book your first assessment\"\n  text=\"Same-week appointments, and one clinician from the first session to the last.\"\n  actions={[\n    { label: \"Book online\", href: \"/book\" },\n    { label: \"Call 555-0142\", href: \"tel:+15555550142\" },\n  ]}\n  name=\"Tidewater Physio\"\n  links={[\n    { label: \"Clinicians\", href: \"/team\" },\n    { label: \"Prices\", href: \"/prices\" },\n    { label: \"Find us\", href: \"/visit\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-cta#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-cta#v0.1.16"
     },
     {
       "name": "detail-dialog",
@@ -2836,7 +2864,7 @@
       ],
       "clientScript": true,
       "usage": "---\nimport DetailDialog from \"../components/blocks/DetailDialog.astro\";\n---\n\n<DetailDialog\n  triggerLabel=\"Inspect build specs\"\n  title=\"Flatiron Steel Gravel\"\n  description=\"Double-butted chromoly · $2,480\"\n  facts={[\n    { label: \"Weight\", value: \"9.8 kg\" },\n    { label: \"Drivetrain\", value: \"1x12 GRX\" },\n    { label: \"Max tire\", value: \"50 mm\" },\n    { label: \"Sizes\", value: \"S, M, L, XL\" },\n  ]}\n  highlights={[\n    \"Internal dynamo routing through fork blade\",\n    \"Three bottle mounts plus fork cargo bosses\",\n    \"Hand-built tubeless 45mm wheelset\",\n  ]}\n  closeLabel=\"Done\"\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/detail-dialog#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/detail-dialog#v0.1.16"
     },
     {
       "name": "filter-collection",
@@ -2960,7 +2988,7 @@
       "slots": [],
       "clientScript": true,
       "usage": "---\nimport FilterCollection from \"../components/blocks/FilterCollection.astro\";\n---\n\n<FilterCollection\n  title=\"Trail & Workshop Directory\"\n  intro=\"Filter by region or resource type, or open full access notes in a modal dialog.\"\n  searchPlaceholder=\"Search trails, clinics, tools…\"\n  filters={[\n    {\n      name: \"region\",\n      label: \"Region\",\n      options: [\n        { value: \"boulder\", label: \"Boulder Foothills\" },\n        { value: \"nederland\", label: \"Peak to Peak\" },\n      ],\n    },\n    {\n      name: \"kind\",\n      label: \"Resource type\",\n      options: [\n        { value: \"trailhead\", label: \"Trailhead\" },\n        { value: \"clinic\", label: \"Repair clinic\" },\n      ],\n    },\n  ]}\n  items={[\n    {\n      id: \"chautauqua\",\n      title: \"Chautauqua Trailhead\",\n      meta: \"Open daily · Dawn to dusk\",\n      summary: \"Primary access for Royal Arch, Bluebell, and Flagstaff connectors.\",\n      tags: [\"Boulder Foothills\", \"Trailhead\"],\n      filters: { region: \"boulder\", kind: \"trailhead\" },\n      facts: [{ label: \"Parking\", value: \"Paid weekends\" }, { label: \"Transit\", value: \"Park-to-Park shuttle\" }],\n      actionLabel: \"Access notes\",\n      detailFacts: [{ label: \"Elevation\", value: \"5,710 ft\" }, { label: \"Water\", value: \"Ranger cottage tap\" }],\n      detailHighlights: [\"Free Park-to-Park shuttle from downtown\", \"Leash rules apply on Bluebell\"],\n    },\n    {\n      id: \"ned-coop\",\n      title: \"Nederland Tool Co-op\",\n      meta: \"Sat 10:00–14:00\",\n      summary: \"Community stands, bleed kits, and volunteer mechanics for mountain and gravel riders.\",\n      tags: [\"Peak to Peak\", \"Repair clinic\"],\n      filters: { region: \"nederland\", kind: \"clinic\" },\n      facts: [{ label: \"Cost\", value: \"Pay what you can\" }, { label: \"Booking\", value: \"Drop-in\" }],\n      actionLabel: \"Clinic details\",\n      detailFacts: [{ label: \"Location\", value: \"80 E 2nd St, Nederland\" }, { label: \"Stands\", value: \"4 repair bays\" }],\n      detailHighlights: [\"Bring your own brake pads or sealant\", \"Loaner torque wrenches available\"],\n    },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/filter-collection#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/filter-collection#v0.1.16"
     },
     {
       "name": "compare-tray",
@@ -3070,7 +3098,7 @@
       "slots": [],
       "clientScript": true,
       "usage": "---\nimport CompareTray from \"../components/blocks/CompareTray.astro\";\n---\n\n<CompareTray\n  title=\"Compare workshop builds\"\n  intro=\"Toggle up to three models to inspect geometry and drivetrain specs side by side.\"\n  max={3}\n  columns={[\n    { key: \"price\", label: \"Price\" },\n    { key: \"weight\", label: \"Weight\" },\n    { key: \"clearance\", label: \"Max tire\" },\n    { key: \"drivetrain\", label: \"Drivetrain\" },\n  ]}\n  items={[\n    {\n      id: \"flatiron\",\n      title: \"Flatiron Steel Gravel\",\n      badge: \"Gravel\",\n      subtitle: \"$2,480\",\n      summary: \"Chromoly frame tuned for washboard fire roads and multi-day dirt loops.\",\n      specs: { price: \"$2,480\", weight: \"9.8 kg\", clearance: \"50 mm\", drivetrain: \"1x12 GRX\" },\n    },\n    {\n      id: \"eldora\",\n      title: \"Eldora 140 Trail\",\n      badge: \"Trail\",\n      subtitle: \"$3,650\",\n      summary: \"Balanced 140mm alloy trail bike for technical Front Range singletrack.\",\n      specs: { price: \"$3,650\", weight: \"13.6 kg\", clearance: \"66 mm\", drivetrain: \"1x12 XT\" },\n    },\n    {\n      id: \"valmont\",\n      title: \"Valmont Belt Commuter\",\n      badge: \"Commuter\",\n      subtitle: \"$1,590\",\n      summary: \"Weather-sealed belt-drive commuter with dynamo lighting and full fenders.\",\n      specs: { price: \"$1,590\", weight: \"11.4 kg\", clearance: \"42 mm\", drivetrain: \"Belt + Alfine 8\" },\n    },\n  ]}\n/>\n",
-      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare-tray#v0.1.15"
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare-tray#v0.1.16"
     }
   ]
 }
