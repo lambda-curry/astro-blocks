@@ -1,0 +1,165 @@
+---
+// One technique as one brand uses it: the live render on that brand's tokens and fonts, then the knob values
+// it sets and the Brand grammar line that earns it. The brands are gallery fixtures, not registry items.
+import catalog from "../../data/gallery-catalog.json";
+
+interface Props {
+  brand: "cedar" | "lantern";
+  /** The custom properties this render sets, one per line, exactly as written in the markup. */
+  knobs: string;
+  /** The DESIGN.md Brand grammar line: role, source in the owner's material, and job. */
+  grammar: string;
+  /** Span both columns when the render needs the width, such as a figure with its key beside it. */
+  wide?: boolean;
+}
+
+const { brand, knobs, grammar, wide = false } = Astro.props;
+const stack = (slug: string) => (catalog.items.find(({ name }) => name === `font-${slug}`) as { font?: { stack: string } } | undefined)?.font?.stack ?? "system-ui, sans-serif";
+const brands = {
+  cedar: {
+    name: "Cedar Street Cycles",
+    kind: "Bike repair workshop · light",
+    tokens: `--font-display: ${stack("barlow-condensed")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("ibm-plex-mono")};`,
+  },
+  lantern: {
+    name: "The Blue Lantern",
+    kind: "Late-night jazz room · dark",
+    tokens: `--font-display: ${stack("instrument-serif")}; --font-body: ${stack("instrument-sans")}; --font-label: ${stack("instrument-sans")};`,
+  },
+}[brand];
+---
+
+<article class:list={["panel", { wide }]}>
+  <div class:list={["stage", `brand-${brand}`]} style={brands.tokens}>
+    <p class="stage-brand"><span class="stage-mark" aria-hidden="true"></span>{brands.name} <span>{brands.kind}</span></p>
+    <slot />
+  </div>
+  <dl class="panel-meta">
+    <div>
+      <dt>Knobs</dt>
+      <dd><pre><code>{knobs}</code></pre></dd>
+    </div>
+    <div>
+      <dt>Brand grammar</dt>
+      <dd>{grammar}</dd>
+    </div>
+  </dl>
+</article>
+
+<style>
+  .panel {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-inline-size: 0;
+    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 16%, transparent);
+    border-radius: var(--radius-lg, 1rem);
+    /* clip, not hidden: hidden makes the panel a scroll container, and a view() timeline inside it would never move. */
+    overflow: hidden;
+    overflow: clip;
+  }
+  .panel.wide {
+    grid-column: 1 / -1;
+  }
+  .stage {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    min-inline-size: 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+  }
+  /* Each brand's tokens: the techniques read these exactly as a site's blocks would. */
+  .brand-cedar {
+    --color-bg: #efebe2;
+    --color-surface: #e3ddd0;
+    --color-text: #1c1e20;
+    --color-muted: #4a4f54;
+    --color-accent: #a8380b;
+    --color-on-accent: #ffffff;
+    --color-focus: #a8380b;
+    --color-rule: color-mix(in oklab, currentColor 22%, transparent);
+    --steel: #22323d;
+    --radius-sm: 2px;
+    --radius-lg: 4px;
+  }
+  .brand-lantern {
+    --color-bg: #140f16;
+    --color-surface: #221a27;
+    --color-text: #f6efe3;
+    --color-muted: #c9bdab;
+    --color-accent: #e8a948;
+    --color-on-accent: #140f16;
+    --color-focus: #e8a948;
+    --color-rule: color-mix(in oklab, currentColor 24%, transparent);
+    --oxblood: #5c1a29;
+    --radius-sm: 10px;
+    --radius-lg: 18px;
+    color-scheme: dark;
+  }
+  .stage-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .stage-brand span:last-child {
+    color: var(--color-muted);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+  }
+  .stage-mark {
+    inline-size: 1.5rem;
+    aspect-ratio: 1;
+    background: var(--color-accent);
+  }
+  .brand-cedar .stage-mark {
+    mask: url("/gallery/motif-chainring.svg") center / contain no-repeat;
+  }
+  .brand-lantern .stage-mark {
+    mask: url("/gallery/motif-lantern.svg") center / contain no-repeat;
+  }
+  .panel-meta {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1rem clamp(1rem, 3vw, 1.75rem) 1.25rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 16%, transparent);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .panel-meta div {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .panel-meta dt {
+    color: var(--color-muted, #555c62);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .panel-meta dd {
+    margin: 0;
+  }
+  .panel-meta pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+  @media (forced-colors: active) {
+    .stage-mark {
+      background: CanvasText;
+    }
+  }
+</style>

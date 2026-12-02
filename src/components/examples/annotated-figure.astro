@@ -1,0 +1,36 @@
+---
+import AnnotatedFigure from "../ui/AnnotatedFigure.astro";
+---
+
+<div style="padding-block: 3rem;">
+  <AnnotatedFigure
+    caption="What our commuter tune-up checks, from $95. Parts are quoted before we fit them."
+    keyLabel="Tune-up checks"
+    markers={[
+      { x: 80, y: 20, point: { x: 74, y: 40 }, label: "Brakes", text: "Pads, cables and lever travel. Pads under 1.5 mm are replaced." },
+      { x: 61, y: 14, point: { x: 68.5, y: 35 }, label: "Headset and bars", text: "No play under braking; the bars tight and straight." },
+      { x: 41, y: 46, point: { x: 36, y: 61.5 }, label: "Chain", text: "Measured for stretch and replaced at 0.5%, before it wears the cassette." },
+      { x: 18, y: 93, point: { x: 27, y: 75 }, label: "Gears", text: "Indexing and limit screws, so each shift lands first time." },
+      { x: 6, y: 42, point: { x: 10, y: 62 }, label: "Tyres", text: "Pressure, tread depth and sidewall cuts, under a bright lamp." },
+    ]}
+  >
+    <svg viewBox="0 0 800 500" role="img" aria-label="Side view of a commuter bike: two wheels, a diamond frame, chain, gears, brakes and handlebars" style="background: var(--color-surface, #f3f4f1);">
+      <g fill="none" style="stroke: var(--color-text, #1b1f22);" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="210" cy="330" r="124" stroke-width="12" />
+        <circle cx="600" cy="330" r="124" stroke-width="12" />
+        <circle cx="210" cy="330" r="104" stroke-width="2" opacity=".5" />
+        <circle cx="600" cy="330" r="104" stroke-width="2" opacity=".5" />
+        <path d="M210 330 L370 340 L330 168 Z M330 168 L542 160 L370 340 M548 186 L600 330" stroke-width="9" />
+        <path d="M542 160 L556 214" stroke-width="12" />
+        <path d="M542 160 L536 128 Q560 118 590 126 Q606 132 600 150" stroke-width="7" />
+        <path d="M330 168 L322 140 M292 134 Q322 126 362 136" stroke-width="7" />
+        <circle cx="370" cy="340" r="34" stroke-width="5" />
+        <circle cx="210" cy="330" r="18" stroke-width="5" />
+        <path d="M370 306 L210 312 M370 374 L226 360" stroke-width="3" stroke-dasharray="6 4" />
+        <path d="M216 346 L222 372 L236 372" stroke-width="5" />
+        <path d="M370 340 L392 398 M378 402 L408 396" stroke-width="7" />
+        <path d="M578 196 L600 202" stroke-width="6" />
+      </g>
+    </svg>
+  </AnnotatedFigure>
+</div>

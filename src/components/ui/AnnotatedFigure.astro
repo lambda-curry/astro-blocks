@@ -1,0 +1,251 @@
+---
+// Astro Blocks — annotated-figure — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Point {
+  /** Percent of the figure's width, 0 to 100. */
+  x: number;
+  /** Percent of the figure's height, 0 to 100. */
+  y: number;
+}
+interface Marker extends Point {
+  /** The key's short name for this part, such as "Chain". */
+  label: string;
+  /** The fact this marker carries, such as what is checked and why. */
+  text?: string;
+  /** The exact spot a leader line points to, when the number sits in clear space beside it. */
+  point?: Point;
+  /** Link the marker to more detail; it gets a 44px target. */
+  href?: string;
+}
+interface Props extends HTMLAttributes<"figure"> {
+  /** Numbered in order; each one must carry a fact, never decoration. */
+  markers: Marker[];
+  /** A photo. Without one, put an SVG diagram in the default slot. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  caption?: string;
+  /** The key's accessible name. */
+  keyLabel?: string;
+  /** The key beside the figure in wide containers, or always below it. */
+  layout?: "beside" | "below";
+}
+
+const { markers, image, caption, keyLabel = "Key", layout = "beside", class: className, ...attrs } = Astro.props;
+const inRange = (value: number) => Number.isFinite(value) && value >= 0 && value <= 100;
+for (const [index, marker] of markers.entries()) {
+  if (!inRange(marker.x) || !inRange(marker.y) || (marker.point && (!inRange(marker.point.x) || !inRange(marker.point.y))))
+    throw new Error(`AnnotatedFigure marker ${index + 1} (${marker.label}) needs x and y between 0 and 100, as percentages of the figure.`);
+}
+const leaders = markers.filter((marker) => marker.point);
+const at = ({ x, y }: Point) => `--x: ${x}%; --y: ${y}%`;
+---
+
+<figure {...attrs} class:list={["annotated-figure", className]} data-layout={layout}>
+  <div class="annotated-layout">
+    <div class="annotated-media">
+      {image ? <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" /> : <slot />}
+      {
+        leaders.length > 0 && (
+          <svg class="annotated-leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {leaders.map(({ x, y, point }) => (
+              <g>
+                <line class="annotated-halo" x1={x} y1={y} x2={point!.x} y2={point!.y} vector-effect="non-scaling-stroke" />
+                <line class="annotated-line" x1={x} y1={y} x2={point!.x} y2={point!.y} vector-effect="non-scaling-stroke" />
+              </g>
+            ))}
+          </svg>
+        )
+      }
+      {leaders.map(({ point }) => <span class="annotated-point" style={at(point!)} aria-hidden="true" />)}
+      {
+        markers.map((marker, index) =>
+          marker.href ? (
+            <a class="annotated-marker" href={marker.href} style={at(marker)} aria-label={`${index + 1}. ${marker.label}`}>
+              {index + 1}
+            </a>
+          ) : (
+            <span class="annotated-marker" style={at(marker)} aria-hidden="true">
+              {index + 1}
+            </span>
+          ),
+        )
+      }
+    </div>
+    <ol class="annotated-key" role="list" aria-label={keyLabel}>
+      {
+        markers.map((marker, index) => (
+          <li>
+            <span class="annotated-number">{index + 1}</span>
+            <p>
+              <strong>{marker.label}</strong>
+              {marker.text && <span> {marker.text}</span>}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .annotated-figure {
+    --_plate: var(--marker-bg, var(--color-text, #1b1f22));
+    --_ink: var(--marker-ink, var(--color-bg, #ffffff));
+    --_size: var(--marker-size, clamp(1.75rem, 1.45rem + 1.2cqi, 2.25rem));
+    container-type: inline-size;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .annotated-layout {
+    display: grid;
+    gap: var(--space-5, 1.5rem) var(--space-6, 2rem);
+  }
+  @container (min-width: 44rem) {
+    [data-layout="beside"] .annotated-layout {
+      grid-template-columns: minmax(0, 3fr) minmax(15rem, 2fr);
+      align-items: start;
+    }
+  }
+  .annotated-media {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .annotated-media > :global(img),
+  .annotated-media > :global(svg:not(.annotated-leaders)) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  .annotated-leaders {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* A light halo under a thin dark line, so a leader reads on any part of a photo. */
+  .annotated-halo {
+    stroke: var(--_ink);
+    stroke-width: 4px;
+    stroke-linecap: round;
+  }
+  .annotated-line {
+    stroke: var(--_plate);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+  }
+  .annotated-point {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    inline-size: 0.625rem;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: 2px solid var(--_ink);
+    border-radius: 50%;
+    background: var(--_plate);
+    translate: -50% -50%;
+  }
+  /* Marker coordinates belong to the image, so they stay physical (left/top) in right-to-left pages too. */
+  /* Markers and key numbers share one plate: dark fill, light numeral and a light ring that separates it from the photo. */
+  .annotated-marker,
+  .annotated-number {
+    display: grid;
+    place-items: center;
+    inline-size: var(--_size);
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--_plate);
+    color: var(--_ink);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: calc(var(--_size) * 0.46);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .annotated-marker {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    box-shadow: 0 0 0 2px var(--_ink);
+    text-decoration: none;
+    translate: -50% -50%;
+  }
+  a.annotated-marker::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, (var(--_size) - 44px) / 2);
+    border-radius: 50%;
+  }
+  a.annotated-marker {
+    transition: scale var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  a.annotated-marker:hover {
+    scale: 1.08;
+  }
+  a.annotated-marker:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+  .annotated-key {
+    display: grid;
+    gap: var(--space-4, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .annotated-key li {
+    display: grid;
+    grid-template-columns: var(--_size) minmax(0, 1fr);
+    gap: var(--space-3, 0.75rem);
+    align-items: start;
+  }
+  .annotated-key p {
+    margin: 0;
+    padding-block-start: calc((var(--_size) - 1lh) / 2);
+    color: var(--color-muted, #555c62);
+    line-height: var(--leading-body, 1.6);
+  }
+  .annotated-key strong {
+    color: var(--color-text, #1b1f22);
+  }
+  .annotated-figure figcaption {
+    margin-block-start: var(--space-4, 1rem);
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  @media (prefers-contrast: more) {
+    .annotated-marker {
+      box-shadow: 0 0 0 3px var(--_ink);
+    }
+    .annotated-halo {
+      stroke-width: 6px;
+    }
+    .annotated-line {
+      stroke-width: 2.5px;
+    }
+  }
+  @media (forced-colors: active) {
+    .annotated-marker,
+    .annotated-number,
+    .annotated-point {
+      border: 2px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+    }
+    a.annotated-marker {
+      border-color: LinkText;
+      color: LinkText;
+    }
+    .annotated-halo {
+      stroke: Canvas;
+    }
+    .annotated-line {
+      stroke: CanvasText;
+    }
+  }
+</style>

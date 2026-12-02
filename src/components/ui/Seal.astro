@@ -1,0 +1,116 @@
+---
+// Astro Blocks — seal — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"span">, "role"> {
+  /** A real fact for the ring, such as "Cedar Street Cycles · Portland". Short text repeats to fill it; over 44 characters is refused. */
+  text: string;
+  /** A short center line, such as a year or batch number: up to 6 characters. */
+  center?: string;
+  /** A small word above the center, such as "Est." or "Batch": up to 10 characters. */
+  kicker?: string;
+  /** What the seal states, for assistive technology. Defaults to the kicker, center and ring text. */
+  label?: string;
+  /** Hide the seal from assistive technology when the same fact is in the text beside it. */
+  decorative?: boolean;
+  /** Wear the ink with a static noise mask, like a rubber stamp. */
+  worn?: boolean;
+}
+
+const { text, center, kicker, label, decorative = false, worn = false, class: className, id, ...attrs } = Astro.props;
+const fact = text.trim().replace(/\s+/g, " ");
+// The ring holds about 44 characters at a legible size; longer facts belong in text beside the seal.
+if (fact.length < 3 || fact.length > 44) throw new Error(`Seal text is ${fact.length} characters; use 3 to 44 so it fits the ring legibly.`);
+if (center && center.length > 6) throw new Error(`Seal center "${center}" is ${center.length} characters; keep it to 6, such as a year.`);
+if (kicker && kicker.length > 10) throw new Error(`Seal kicker "${kicker}" is ${kicker.length} characters; keep it to 10.`);
+
+// Repeat short facts so the ring reads as one continuous band, ending on a separator so the join is seamless.
+const separator = " · ";
+let ring = `${fact}${separator}`;
+while (ring.length < 26) ring += `${fact}${separator}`;
+// The text sits on a circle of radius 67 in a 200-unit box. textLength spaces the glyphs to exactly its circumference;
+// the font size keeps the average uppercase advance near that spacing so letters never crowd or float apart.
+const radius = 67;
+const circumference = 2 * Math.PI * radius;
+const fontSize = Math.min(18, Math.max(11, circumference / (ring.length * 0.72)));
+const centerSize = !center ? 0 : center.length <= 4 ? 36 : 28;
+const arcId = `${id ?? `seal-${[kicker, center, fact].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}-arc`;
+const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
+---
+
+<span {...attrs} id={id} class:list={["seal", className, { worn }]}>
+  <svg viewBox="0 0 200 200" role={decorative ? undefined : "img"} aria-label={decorative ? undefined : spoken} aria-hidden={decorative ? "true" : undefined} focusable="false">
+    <path id={arcId} d={`M100,${100 - radius} a${radius},${radius} 0 1,1 0,${2 * radius} a${radius},${radius} 0 1,1 0,${-2 * radius}`} fill="none" />
+    <circle class="seal-line" cx="100" cy="100" r="95" stroke-width="3" />
+    <circle class="seal-line" cx="100" cy="100" r="89" stroke-width="1.25" />
+    <circle class="seal-line" cx="100" cy="100" r="60" stroke-width="1.5" />
+    <text class="seal-ring" font-size={fontSize.toFixed(2)}>
+      <textPath href={`#${arcId}`} textLength={circumference.toFixed(2)} lengthAdjust="spacing">{ring}</textPath>
+    </text>
+    {kicker && (
+      <text class="seal-kicker" x="100" y={center ? 86 : 104} text-anchor="middle" font-size="13">
+        {kicker}
+      </text>
+    )}
+    {center && (
+      <text class="seal-center" x="100" y={kicker ? 86 + 6 + centerSize * 0.74 : 100 + centerSize * 0.36} text-anchor="middle" font-size={centerSize}>
+        {center}
+      </text>
+    )}
+  </svg>
+</span>
+
+<style>
+  .seal {
+    --_ink: var(--seal-ink, var(--color-accent, #1f4f5f));
+    display: inline-block;
+    inline-size: var(--seal-size, 10rem);
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    vertical-align: middle;
+    color: var(--_ink);
+  }
+  .seal svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    rotate: var(--seal-rotate, -6deg);
+  }
+  .seal-line {
+    fill: none;
+    stroke: currentColor;
+  }
+  .seal text {
+    fill: currentColor;
+    font-family: var(--font-label, var(--font-display, system-ui, sans-serif));
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .seal-kicker {
+    letter-spacing: 0.22em;
+  }
+  .seal-center {
+    font-family: var(--font-display, system-ui, sans-serif);
+    letter-spacing: 0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  /* Static wear: an alpha speckle that lifts small flecks of ink, rasterized once. Never animated. */
+  .worn svg {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 0 4.6'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3C/svg%3E")
+      0 0 / 10rem;
+  }
+  @media (prefers-contrast: more) {
+    .worn svg {
+      mask: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .seal {
+      color: CanvasText;
+    }
+    .worn svg {
+      mask: none;
+    }
+  }
+</style>

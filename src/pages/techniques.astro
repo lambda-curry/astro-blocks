@@ -1,0 +1,1166 @@
+---
+import Base from "../layouts/Base.astro";
+import TechniquePanel from "../components/gallery/TechniquePanel.astro";
+import ScreenTone from "../components/ui/ScreenTone.astro";
+import Seal from "../components/ui/Seal.astro";
+import AnnotatedFigure from "../components/ui/AnnotatedFigure.astro";
+import catalog from "../data/gallery-catalog.json";
+
+// Six techniques are recipe cards in Site Boulder's design library; three are installable registry items.
+const card = (slug: string) => `docs/design-library/techniques/${slug}.md`;
+const techniques = [
+  { id: "paper-grain", kind: "Recipe", source: card("paper-grain-and-textured-gradients"), title: "Paper grain and textured gradients", job: "A static noise tile adds paper tooth to flat fields and turns a three-to-five stop ramp into a textured, band-free gradient." },
+  { id: "screen-tone", kind: "Primitive", source: "screen-tone", title: "Screen tone", job: "A two-token ramp seen through a printed screen: a fixed dot, line, hatch or grain screen that can fade in, or a threshold halftone whose marks grow with tone." },
+  { id: "token-duotone", kind: "Recipe", source: card("token-duotone"), title: "Token duotone", job: "Maps every photo onto two brand tokens, shadows to the dark one and highlights to the light one, so an uneven set reads as one treatment." },
+  { id: "brand-motif", kind: "Recipe", source: card("brand-motif-field"), title: "Brand-derived motif field", job: "Tiles one shape from the owner's own mark as a faint token-colored field, giving a quiet band identity without photos." },
+  { id: "cut-edges", kind: "Recipe", source: card("cut-and-perforated-edges"), title: "Cut and perforated edges", job: "Cuts ticket notches, pinked zigzags or scallops into a card's paper layer, never the content, so a ticket or price list reads as an object." },
+  { id: "seal", kind: "Primitive", source: "seal", title: "Seal", job: "A circular ink stamp stating one real owner fact (a founding year, an address, a service date) with character." },
+  { id: "annotated-figure", kind: "Primitive", source: "annotated-figure", title: "Annotated figure", job: "A picture with a job: numbered markers on a photo or diagram, leader lines to the exact spot, and a key that says it in words." },
+  { id: "line-work", kind: "Recipe", source: card("gradient-line-work"), title: "Gradient line-work", job: "Ruled, graph and hatch grounds and crop corners from repeating gradients, built on --rule-weight and --color-rule." },
+  { id: "scroll-accent", kind: "Recipe", source: card("narrative-scroll-accent"), title: "Narrative scroll accent", job: "One scroll-linked accent on a sequence that means something, with all text and data complete and full-contrast at every scroll position." },
+];
+const fonts = ["barlow-condensed", "source-sans-3", "ibm-plex-mono", "instrument-serif", "instrument-sans"].flatMap(
+  (slug) => (catalog.items.find(({ name }) => name === `font-${slug}`) as { font?: { stylesheet: string } } | undefined)?.font?.stylesheet ?? [],
+);
+const head = (index: number) => techniques[index];
+const photo = { src: "/gallery/cedar-street-workshop.webp", width: 1040, height: 1300 };
+---
+
+<Base title="Techniques" description="Nine design techniques rendered live in two contrasting brands, each with its knob values and the Brand grammar line that earns it.">
+  {fonts.map((href) => <link rel="stylesheet" href={href} />)}
+
+  <header class="tech-intro">
+    <p class="kicker">Design techniques</p>
+    <h1>Nine techniques, two brands, one rule: name the job</h1>
+    <p class="lede">
+      Six are recipe cards in Site Boulder’s design library and three install from this registry. Each renders below in two unrelated brands, on their own tokens and type, with the knob values it sets and the Brand grammar line that earns it. A technique without a named source and job is a defect, so use at most one surface technique and one device per site unless DESIGN.md gives another a separate job.
+    </p>
+    <dl class="brands">
+      <div>
+        <dt>Cedar Street Cycles</dt>
+        <dd>A bike repair workshop in Portland. Light shop paper, steel and safety orange; Barlow Condensed, Source Sans 3 and IBM Plex Mono.</dd>
+      </div>
+      <div>
+        <dt>The Blue Lantern</dt>
+        <dd>A late-night jazz room on Arden Row. Lamp-black, oxblood and candle amber; Instrument Serif and Instrument Sans.</dd>
+      </div>
+    </dl>
+    <nav class="jump" aria-label="Techniques">
+      <ol>
+        {
+          techniques.map((technique, index) => (
+            <li>
+              <a href={`#${technique.id}`}>
+                <span>S{index + 1}</span> {technique.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </header>
+
+  {/* S1 */}
+  <section class="tech" id={head(0).id} aria-labelledby={`${head(0).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S1 · {head(0).kind}</p>
+      <h2 id={`${head(0).id}-title`}>{head(0).title}</h2>
+      <p>{head(0).job}</p>
+      <p class="tech-source">Recipe card <code>{head(0).source}</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`.grain  --grain-bg: #e9dfcb; --grain-blend: multiply; --grain-opacity: .08\n.grain.grain-ramp  --ramp: #f1e7d6, #e8c9a0 30%, #d98a4e 60%, #a8380b 85%, #5a230a; --ramp-angle: 100deg;\n  --ramp-solid: #f1e7d6; --ramp-ink: #1c1e20; --grain-blend: overlay; --grain-opacity: .35`}
+        grammar="surface: kraft tooth from the shop's paper claim tags; job: warm the flat hours band. Ramp: the orange of the shop door to rust, for the tune-up week banner only."
+      >
+        <div class="grain d-hours" style="--grain-bg: #e9dfcb; --grain-blend: multiply; --grain-opacity: .08;">
+          <h3 class="d-title">Workshop hours</h3>
+          <dl class="d-rows">
+            <div><dt>Mon–Fri</dt><dd>8:00–18:00</dd></div>
+            <div><dt>Saturday</dt><dd>9:00–16:00</dd></div>
+            <div><dt>Sunday</dt><dd>Closed; ride day</dd></div>
+          </dl>
+        </div>
+        <div class="grain grain-ramp d-ramp" style="--ramp: #f1e7d6, #e8c9a0 30%, #d98a4e 60%, #a8380b 85%, #5a230a; --ramp-angle: 100deg; --ramp-solid: #f1e7d6; --ramp-ink: #1c1e20; --grain-blend: overlay; --grain-opacity: .35;">
+          <p class="d-title">Tune-up week</p>
+          <p class="d-small">March 3–8 · $85</p>
+        </div>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="lantern"
+        knobs={`.grain.grain-ramp  --ramp: #140f16, #2a1220 45%, #5c1a29 80%, #8a2333; --ramp-angle: 165deg;\n  --ramp-solid: #140f16; --ramp-ink: #fbf6ee; --grain-blend: soft-light; --grain-opacity: .5; color: #fbf6ee`}
+        grammar="surface: lamp-black to oxblood, from the room's velvet and painted walls; job: carry the photo-less hero without banding."
+      >
+        <div class="grain grain-ramp d-night" style="--ramp: #140f16, #2a1220 45%, #5c1a29 80%, #8a2333; --ramp-angle: 165deg; --ramp-solid: #140f16; --ramp-ink: #fbf6ee; --grain-blend: soft-light; --grain-opacity: .5; color: #fbf6ee;">
+          <p class="d-label">Arden Row · downstairs</p>
+          <h3 class="d-title d-display">Late sets, <em>until the band stops</em></h3>
+          <p>Friday and Saturday from 23:00. Two sets, no minimum, last orders at 01:30.</p>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S2 */}
+  <section class="tech" id={head(1).id} aria-labelledby={`${head(1).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S2 · {head(1).kind}</p>
+      <h2 id={`${head(1).id}-title`}>{head(1).title}</h2>
+      <p>{head(1).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/screen-tone"><code>screen-tone</code></a></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`mode="mask" shape="dot"  --tone-from: var(--color-accent); --tone-to: var(--steel); --tone-angle: 160deg;\n  --screen-cell: 14px; --screen-angle: 45deg; --screen-fade: 55%\nshape="line" | "hatch" | "dot"  --tone-from: var(--steel); --tone-to: var(--color-text); --screen-cell: 7–9px`}
+        grammar="surface: 45° dot screen from the shop's screen-printed tote; job: hold the hero media slot until the bench photo exists. Pattern: line, hatch and dot code the three tune-up tiers, each labelled."
+      >
+        <ScreenTone ratio="16 / 9" class="d-tone" style="--tone-from: var(--color-accent); --tone-to: var(--steel); --tone-angle: 160deg; --screen-cell: 14px; --screen-angle: 45deg; --screen-fade: 55%;">
+          <p class="d-plate">Hero media slot, until the owner sends a bench photo.</p>
+        </ScreenTone>
+        <ul class="d-tiers">
+          <li>
+            <ScreenTone shape="line" ratio="3 / 2" style="--tone-from: var(--steel); --tone-to: var(--color-text); --screen-cell: 7px; --screen-angle: -45deg; --screen-dot: 50%;" />
+            <span><strong>Safety check</strong> $45</span>
+          </li>
+          <li>
+            <ScreenTone shape="hatch" ratio="3 / 2" style="--tone-from: var(--steel); --tone-to: var(--color-text); --screen-cell: 9px; --screen-angle: 45deg;" />
+            <span><strong>Commuter</strong> $95</span>
+          </li>
+          <li>
+            <ScreenTone shape="dot" ratio="3 / 2" style="--tone-from: var(--steel); --tone-to: var(--color-text); --screen-cell: 8px; --screen-dot: 80%;" />
+            <span><strong>Overhaul</strong> $240</span>
+          </li>
+        </ul>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="lantern"
+        knobs={`mode="threshold" shape="dot" ground="dark"  --tone-ground: #140f16; --tone-from: #e8a948; --tone-to: #8a2333;\n  --tone-angle: 200deg; --screen-cell: 10px; --screen-angle: 15deg\nmode="threshold" shape="line" ground="dark"  --screen-cell: 6px; --screen-angle: -20deg\nshape="grain"  --tone-from: #233a6b; --tone-to: #8a2333; --screen-fade: 35%`}
+        grammar="surface: threshold halftone like the room's photocopied gig posters; job: give the late-set panel a printed-poster feel without a photo."
+      >
+        <ScreenTone mode="threshold" ground="dark" ratio="16 / 9" class="d-tone" style="--tone-ground: #140f16; --tone-from: #e8a948; --tone-to: #8a2333; --tone-angle: 200deg; --screen-cell: 10px; --screen-angle: 15deg;">
+          <p class="d-plate">Late set · Friday &amp; Saturday · 23:00</p>
+        </ScreenTone>
+        <div class="d-pair">
+          <ScreenTone mode="threshold" shape="line" ground="dark" ratio="4 / 3" style="--tone-ground: #140f16; --tone-from: #e8a948; --tone-to: #8a2333; --tone-angle: 90deg; --screen-cell: 6px; --screen-angle: -20deg;" />
+          <ScreenTone shape="grain" ratio="4 / 3" style="--tone-ground: #140f16; --tone-from: #233a6b; --tone-to: #8a2333; --tone-angle: 120deg; --screen-fade: 35%;" />
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S3 */}
+  <section class="tech" id={head(2).id} aria-labelledby={`${head(2).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S3 · {head(2).kind}</p>
+      <h2 id={`${head(2).id}-title`}>{head(2).title}</h2>
+      <p>{head(2).job}</p>
+      <p class="tech-source">Recipe card <code>{head(2).source}</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel brand="cedar" knobs="--duo-dark: #22323d; --duo-light: #efe6d6; --duo-contrast: 1.1" grammar="treatment: steel and paper duotone across the owner's bench photos; job: unify phone shots from three mechanics into one set.">
+        <div class="d-duo">
+          <figure class="duotone" style="--duo-dark: #22323d; --duo-light: #efe6d6; --duo-contrast: 1.1;">
+            <img src={photo.src} width={photo.width} height={photo.height} alt="A mechanic adjusts the rear derailleur of a green commuter bike on a stand" loading="lazy" decoding="async" />
+          </figure>
+          <figure class="d-original">
+            <img src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" decoding="async" />
+            <figcaption>The owner’s photo, untreated</figcaption>
+          </figure>
+        </div>
+      </TechniquePanel>
+      <TechniquePanel brand="lantern" knobs="--duo-dark: #2a1430; --duo-light: #f3dcb0; --duo-contrast: 1.05" grammar="treatment: plum and candlelight duotone across the house photographer's stage shots; job: one mood for every set, whatever the lighting rig did.">
+        <div class="d-duo">
+          <figure class="duotone" style="--duo-dark: #2a1430; --duo-light: #f3dcb0; --duo-contrast: 1.05;">
+            <img src={photo.src} width={photo.width} height={photo.height} alt="The same workshop photo under the Lantern's plum and candlelight tokens" loading="lazy" decoding="async" />
+          </figure>
+          <p class="d-note">Range check on the same photo: the treatment travels with the tokens. On the Lantern’s own site it would go on the owner’s stage photos, never on a borrowed image.</p>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S4 */}
+  <section class="tech" id={head(3).id} aria-labelledby={`${head(3).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S4 · {head(3).kind}</p>
+      <h2 id={`${head(3).id}-title`}>{head(3).title}</h2>
+      <p>{head(3).job}</p>
+      <p class="tech-source">Recipe card <code>{head(3).source}</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`--motif-image: url("/gallery/motif-chainring.svg"); --motif-size: 72px;\n--motif-color: color-mix(in oklab, var(--color-text) 7%, transparent)`}
+        grammar="motif: the chainring from the shop's hanging sign, simplified to one color; job: identity on the quote band."
+      >
+        <p class="d-source"><img src="/gallery/motif-chainring.svg" alt="" width="40" height="40" /> <span>Source: the chainring on the hanging sign, simplified to <code>motif-chainring.svg</code></span></p>
+        <blockquote class="motif d-quote" style={`--motif-image: url("/gallery/motif-chainring.svg"); --motif-size: 72px; --motif-color: color-mix(in oklab, var(--color-text) 7%, transparent);`}>
+          <p class="d-title">We quote the work before we pick up a wrench.</p>
+          <p class="d-small">Estimates are free and take about ten minutes on the stand.</p>
+        </blockquote>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="lantern"
+        knobs={`.motif.offset  --motif-image: url("/gallery/motif-lantern.svg"); --motif-size: 88px;\n--motif-color: color-mix(in oklab, var(--color-accent) 10%, transparent)`}
+        grammar="motif: the lantern from the door sign; job: identity on the membership card only."
+      >
+        <p class="d-source"><span class="d-mark" aria-hidden="true"></span> <span>Source: the lantern painted on the street door, simplified to <code>motif-lantern.svg</code></span></p>
+        <div class="motif offset d-card" style={`--motif-image: url("/gallery/motif-lantern.svg"); --motif-size: 88px; --motif-color: color-mix(in oklab, var(--color-accent) 10%, transparent);`}>
+          <p class="d-label">Lantern membership</p>
+          <p class="d-title d-display">Your table, <em>held till the second set</em></p>
+          <p class="d-small">$40 a year · members’ table by the piano</p>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S5 */}
+  <section class="tech" id={head(4).id} aria-labelledby={`${head(4).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S5 · {head(4).kind}</p>
+      <h2 id={`${head(4).id}-title`}>{head(4).title}</h2>
+      <p>{head(4).job}</p>
+      <p class="tech-source">Recipe card <code>{head(4).source}</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`.cut.ticket  --notch-x: 6.5rem; --notch-r: 12px; --cut-paper: #fbf8f1\n.cut.pinked  --edge: 9px; --cut-offset: 0 2px; --cut-paper: #fbf8f1`}
+        grammar="device: claim ticket, like the paper tags tied to every bike on the rack; job: make each repair a takeable object."
+      >
+        <article class="cut ticket d-ticket" style="--notch-x: 6.5rem; --notch-r: 12px; --cut-paper: #fbf8f1;">
+          <div class="cut-stub d-stub">
+            <span class="d-label">Ticket</span>
+            <strong>0412</strong>
+          </div>
+          <div class="d-ticket-body">
+            <h3 class="d-title">Commuter tune-up</h3>
+            <p>Green Raleigh, ready Thursday after 2 pm.</p>
+            <a href="#cut-edges">Check status</a>
+          </div>
+        </article>
+        <div class="cut pinked d-tag" style="--edge: 9px; --cut-offset: 0 2px; --cut-paper: #fbf8f1;">
+          <h3 class="d-title">Parts on the wall</h3>
+          <dl class="d-rows">
+            <div><dt>Inner tube, 700c</dt><dd>$9</dd></div>
+            <div><dt>Brake pads, pair</dt><dd>$18</dd></div>
+            <div><dt>Chain, 9-speed</dt><dd>$32</dd></div>
+          </dl>
+        </div>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="lantern"
+        knobs={`.cut.ticket  --notch-x: 7rem; --notch-r: 12px   (and the same ticket in dir="rtl")\n.cut.scalloped  --edge: 12px; --cut-paper: var(--oxblood)`}
+        grammar="device: ticket stub, like the door tickets; job: make each set a takeable object. Scallop: the late-kitchen card, like the paper doilies under the bar snacks."
+      >
+        <article class="cut ticket d-ticket" style="--notch-x: 7rem; --notch-r: 12px;">
+          <div class="cut-stub d-stub">
+            <span class="d-label">Fri 12 Dec</span>
+            <strong>23:00</strong>
+          </div>
+          <div class="d-ticket-body">
+            <h3 class="d-title d-display">The late set</h3>
+            <p>Doors 22:30 · table B4 · trio with guest tenor.</p>
+            <a href="#cut-edges">Book seats</a>
+          </div>
+        </article>
+        <article class="cut ticket d-ticket" dir="rtl" style="--notch-x: 7rem; --notch-r: 12px;">
+          <div class="cut-stub d-stub">
+            <span class="d-label">dir=rtl</span>
+            <strong>23:00</strong>
+          </div>
+          <div class="d-ticket-body">
+            <p>Mirror check: the notches follow the tear line to the logical end</p>
+          </div>
+        </article>
+        <div class="cut scalloped d-tag" style="--edge: 12px; --cut-paper: var(--oxblood);">
+          <h3 class="d-title d-display">Late kitchen</h3>
+          <p>Toasted sandwiches and olives until 01:00.</p>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S6 */}
+  <section class="tech" id={head(5).id} aria-labelledby={`${head(5).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S6 · {head(5).kind}</p>
+      <h2 id={`${head(5).id}-title`}>{head(5).title}</h2>
+      <p>{head(5).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/seal"><code>seal</code></a></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`<Seal text="Cedar Street Cycles · Portland, Oregon" kicker="Est." center="2011" />  --seal-ink: var(--color-accent)\n<Seal … decorative worn />  --seal-ink: var(--steel); --seal-rotate: 7deg; --seal-size: 7.5rem`}
+        grammar="mark: the founding year and city from the owner (real facts only); job: quiet heritage beside the wordmark. The worn service stamp repeats the date printed beside it."
+      >
+        <div class="d-seals">
+          <div class="d-lockup">
+            <Seal text="Cedar Street Cycles · Portland, Oregon" kicker="Est." center="2011" style="--seal-ink: var(--color-accent);" />
+            <p class="d-title">Cedar Street<br />Cycles</p>
+          </div>
+          <div class="d-lockup">
+            <Seal text="Cedar Street Cycles · Bench 2" kicker="Serviced" center="11·28" decorative worn style="--seal-ink: var(--steel); --seal-rotate: 7deg; --seal-size: 7.5rem;" />
+            <p>Serviced 28 November on bench 2. Next check in about 2,000 miles.</p>
+          </div>
+        </div>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="lantern"
+        knobs={`<Seal text="The Blue Lantern · 14 Arden Row" kicker="Since" center="1958" worn />  --seal-ink: var(--color-accent); --seal-rotate: -4deg\n<Seal … decorative />  --seal-ink: var(--color-text); --seal-size: 7.5rem`}
+        grammar="mark: the year and address from the brass door plaque; job: character on the footer. Never an award or a 'best jazz bar' badge."
+      >
+        <div class="d-seals">
+          <div class="d-lockup">
+            <Seal text="The Blue Lantern · 14 Arden Row" kicker="Since" center="1958" worn style="--seal-ink: var(--color-accent); --seal-rotate: -4deg;" />
+            <p class="d-title d-display">The Blue<br /><em>Lantern</em></p>
+          </div>
+          <div class="d-lockup">
+            <Seal text="Fridays and Saturdays" kicker="Late set" center="23:00" decorative style="--seal-ink: var(--color-text); --seal-size: 7.5rem;" />
+            <p>The late set starts at 23:00 on Fridays and Saturdays.</p>
+          </div>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S7 */}
+  <section class="tech" id={head(6).id} aria-labelledby={`${head(6).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S7 · {head(6).kind}</p>
+      <h2 id={`${head(6).id}-title`}>{head(6).title}</h2>
+      <p>{head(6).job}</p>
+      <p class="tech-source">Registry item <a href="/blocks/annotated-figure"><code>annotated-figure</code></a></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel wide brand="cedar" knobs={'image={…} layout="beside"  4 markers with leader points; key beside at 44rem+, below at phone widths'} grammar="diagram: the owner's own bench photo with callouts; job: show what a commuter tune-up checks before anyone books one.">
+        <AnnotatedFigure
+          image={{ ...photo, alt: "A mechanic adjusts the rear derailleur of a green commuter bike on a stand, with the chain, cassette and chainring in view" }}
+          caption="Commuter tune-up, $95. Parts are quoted before we fit them."
+          keyLabel="What the tune-up checks"
+          markers={[
+            { x: 47, y: 43, point: { x: 40, y: 55 }, label: "Cassette", text: "Cleaned and checked for hooked teeth before a new chain goes on." },
+            { x: 56, y: 90, point: { x: 46, y: 66 }, label: "Rear derailleur", text: "Hanger aligned and indexing set, so each shift lands first time." },
+            { x: 74, y: 86, point: { x: 66, y: 73.5 }, label: "Chain", text: "Measured for stretch and replaced at 0.5%, before it wears the cassette." },
+            { x: 90, y: 44, point: { x: 86, y: 60.5 }, label: "Chainring and cranks", text: "Bolts torqued and bearings checked for play." },
+          ]}
+        />
+      </TechniquePanel>
+      <TechniquePanel wide brand="lantern" knobs="SVG floor plan in the default slot; 5 markers, leader points on the door, toilet and quiet tables; --marker-bg: var(--color-accent); --marker-ink: var(--color-bg)" grammar="diagram: the room's floor plan; job: show the step-free entrance, stage, bar and quiet tables before someone books.">
+        <AnnotatedFigure
+          caption="Downstairs at 14 Arden Row. Ask at the door for a table by the step-free entrance."
+          keyLabel="Floor plan key"
+          style="--marker-bg: var(--color-accent); --marker-ink: var(--color-bg);"
+          markers={[
+            { x: 12, y: 92, point: { x: 12, y: 80 }, label: "Step-free entrance", text: "A level door off Arden Row; the street stairs are the other way in." },
+            { x: 23, y: 22, label: "Stage", text: "Upright piano and a trio most nights. First set 21:00." },
+            { x: 82, y: 40, label: "Bar", text: "Eight stools, and table service everywhere else." },
+            { x: 50, y: 92, point: { x: 62, y: 72 }, label: "Quiet tables", text: "Furthest from the stage, for talking between sets." },
+            { x: 33, y: 92, point: { x: 28, y: 80 }, label: "Accessible toilet", text: "Beside the entrance, on the same level." },
+          ]}
+        >
+          <svg class="d-plan" viewBox="0 0 600 360" role="img" aria-label="Floor plan of the room: stage at the back left, bar along the right wall, tables in the middle, quiet tables at the front right, entrance and toilet at the front left">
+            <rect x="10" y="10" width="580" height="280" rx="6" class="d-plan-room" />
+            <path d="M30 30h180v90c0 18-14 30-30 30H60c-18 0-30-12-30-30Z" class="d-plan-stage" />
+            <rect x="60" y="50" width="70" height="34" rx="3" class="d-plan-line" />
+            <rect x="470" y="40" width="60" height="200" rx="4" class="d-plan-stage" />
+            <g class="d-plan-line">
+              <circle cx="270" cy="110" r="18" /><circle cx="340" cy="110" r="18" /><circle cx="270" cy="185" r="18" /><circle cx="340" cy="185" r="18" />
+              <circle cx="410" cy="150" r="18" />
+              <rect x="350" y="240" width="60" height="34" rx="4" /><rect x="420" y="240" width="60" height="34" rx="4" />
+            </g>
+            <path d="M40 290v-22h64v22" class="d-plan-line" />
+            <rect x="140" y="250" width="56" height="40" rx="3" class="d-plan-line" />
+          </svg>
+        </AnnotatedFigure>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S8 */}
+  <section class="tech" id={head(7).id} aria-labelledby={`${head(7).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S8 · {head(7).kind}</p>
+      <h2 id={`${head(7).id}-title`}>{head(7).title}</h2>
+      <p>{head(7).job}</p>
+      <p class="tech-source">Recipe card <code>{head(7).source}</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`.graph  --grid-cell: 24px; --line-color: color-mix(in oklab, var(--color-text) 10%, transparent)\n.crop  --crop-len: 1.25rem; --crop-color: var(--color-accent)\n.hatch  --hatch-gap: 7px; --line-color: var(--steel)`}
+        grammar="ground: graph paper from the fit sheets clipped to each bike; job: make fit numbers read as measured. Crop corners frame the one sheet per bike."
+      >
+        <div class="graph d-sheet" style="--grid-cell: 24px; --line-color: color-mix(in oklab, var(--color-text) 10%, transparent);">
+          <div class="crop d-crop" style="--crop-len: 1.25rem; --crop-color: var(--color-accent);">
+            <p class="d-label">Fit sheet · ticket 0412</p>
+            <dl class="d-rows">
+              <div><dt>Saddle height</dt><dd>742 mm</dd></div>
+              <div><dt>Stack</dt><dd>580 mm</dd></div>
+              <div><dt>Reach</dt><dd>385 mm</dd></div>
+            </dl>
+            <p class="d-legend"><span class="hatch" style="--hatch-gap: 7px; --line-color: var(--steel);"></span> Parts to order</p>
+          </div>
+        </div>
+      </TechniquePanel>
+      <TechniquePanel
+        brand="lantern"
+        knobs="--line-gap: 1.75rem; --margin-x: 3rem; --margin-color: var(--color-accent); --color-rule: color-mix(in oklab, currentColor 22%, transparent)"
+        grammar="ground: the ruled pages of the bandleader's set-list notebook; job: make tonight's running order read as written by hand."
+      >
+        <div class="ruled d-setlist" style="--line-gap: 1.75rem; --margin-x: 3rem; --margin-color: var(--color-accent); --color-rule: color-mix(in oklab, currentColor 22%, transparent);">
+          <p class="d-display d-line">Tonight, second set</p>
+          <ol>
+            <li>Arden Row at Two</li>
+            <li>Lamp-black Waltz</li>
+            <li>Oxblood (ballad, tenor)</li>
+            <li>Last Orders Blues</li>
+          </ol>
+        </div>
+      </TechniquePanel>
+    </div>
+  </section>
+
+  {/* S9 */}
+  <section class="tech" id={head(8).id} aria-labelledby={`${head(8).id}-title`}>
+    <div class="tech-head">
+      <p class="tech-index">S9 · {head(8).kind}</p>
+      <h2 id={`${head(8).id}-title`}>{head(8).title}</h2>
+      <p>{head(8).job}</p>
+      <p class="tech-source">Recipe card <code>{head(8).source}</code></p>
+    </div>
+    <div class="tech-panels">
+      <TechniquePanel
+        brand="cedar"
+        knobs={`.route-base (full, static)  +  .draw-in pathLength="1" aria-hidden="true"\n--draw-range: entry 0% entry 100%`}
+        grammar="accent: the Saturday shop ride drawing over its own elevation profile; job: show where the climb comes in the ride. One accent on the page."
+      >
+        <figure class="d-route">
+          <svg viewBox="0 0 600 220" role="img" aria-label="Elevation profile of the Saturday shop ride: 40 m at the shop, climbing to 312 m at Council Crest at kilometre 9, back to 40 m at kilometre 21">
+            <path d="M0 196 C60 192 90 170 140 150 S220 60 270 44 S330 70 380 120 S480 186 600 194" class="route-area" />
+            <path d="M0 196 C60 192 90 170 140 150 S220 60 270 44 S330 70 380 120 S480 186 600 194" class="route-base" />
+            <path d="M0 196 C60 192 90 170 140 150 S220 60 270 44 S330 70 380 120 S480 186 600 194" class="draw-in" pathLength="1" aria-hidden="true" style="--draw-range: entry 0% entry 100%;" />
+            <circle cx="270" cy="44" r="5" class="route-peak" />
+          </svg>
+          <figcaption>
+            <span>Shop · 40 m</span><span>Council Crest · 312 m · km 9</span><span>Shop · km 21</span>
+          </figcaption>
+        </figure>
+      </TechniquePanel>
+      <TechniquePanel brand="lantern" knobs="li.ink-in  --ink-color: var(--color-accent); --ink-range: entry 0% entry 90%" grammar="accent: an amber ink rule down the room's dated milestones; job: show four decades of order while every line stays full contrast.">
+        <ol class="d-milestones" style="--ink-color: var(--color-accent); --ink-range: entry 0% entry 90%;">
+          <li class="ink-in"><strong>1958</strong> Opens in the basement of 14 Arden Row, with a borrowed upright piano.</li>
+          <li class="ink-in"><strong>1974</strong> The first set to run past two in the morning.</li>
+          <li class="ink-in"><strong>2003</strong> Rebuilt after the flood, keeping the original bar.</li>
+          <li class="ink-in"><strong>2024</strong> A step-free entrance from the street, and a tuned piano at last.</li>
+        </ol>
+      </TechniquePanel>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  /* The six recipes, verbatim from Site Boulder's merged recipe cards (siteboulder-platform 09cd3b2,
+     docs/design-library/techniques/). Only the brand knob values in the markup differ; the selectors and fallbacks are the cards'. */
+
+  /* paper-grain-and-textured-gradients */
+  .grain {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--grain-bg, var(--color-bg));
+  }
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-.6'/><feFuncG type='linear' slope='2.2' intercept='-.6'/><feFuncB type='linear' slope='2.2' intercept='-.6'/></feComponentTransfer></filter><rect width='200' height='200' filter='url(%23n)'/></svg>") 0 0 / var(--grain-size, 200px);
+    opacity: var(--grain-opacity, .06);
+    mix-blend-mode: var(--grain-blend, multiply);
+  }
+  .grain-ramp {
+    --_ramp: var(--ramp, var(--color-bg), var(--color-surface));
+    background-color: var(--ramp-solid, var(--color-bg));
+    background-image: linear-gradient(var(--ramp-angle, 160deg), var(--_ramp));
+  }
+  @supports (background-image: linear-gradient(in oklab, #000, #fff)) {
+    .grain-ramp {
+      background-image: linear-gradient(var(--ramp-angle, 160deg) in oklab, var(--_ramp));
+    }
+  }
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .grain::before { display: none; }
+  }
+  @media (prefers-contrast: more) {
+    .grain-ramp {
+      background-image: none;
+      background-color: var(--ramp-solid, var(--color-bg));
+      color: var(--ramp-ink, var(--color-text));
+    }
+  }
+  @media (forced-colors: active) {
+    .grain-ramp { background: Canvas; color: CanvasText; }
+  }
+
+  /* token-duotone */
+  .duotone {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--duo-light, var(--color-bg));
+  }
+  .duotone img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(var(--duo-contrast, 1.1));
+    mix-blend-mode: multiply;
+  }
+  .duotone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--duo-dark, var(--color-accent));
+    mix-blend-mode: lighten;
+  }
+  @media (forced-colors: active) {
+    .duotone::after { display: none; }
+    .duotone img { mix-blend-mode: normal; }
+  }
+
+  /* brand-motif-field */
+  .motif {
+    position: relative;
+    isolation: isolate;
+  }
+  .motif::before {
+    --_m: var(--motif-image, url("/motifs/mark.svg"));
+    --_s: var(--motif-size, 96px);
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--motif-color, color-mix(in oklab, var(--color-text) 8%, transparent));
+    mask: var(--_m) 0 0 / var(--_s);
+  }
+  .motif.offset::before {
+    mask: var(--_m) 0 0 / var(--_s), var(--_m) calc(var(--_s) / 2) calc(var(--_s) / 2) / var(--_s);
+  }
+  @media (forced-colors: active) {
+    .motif::before { display: none; }
+  }
+
+  /* cut-and-perforated-edges (with the card's ticket markup rule) */
+  .ticket { display: grid; grid-template-columns: var(--notch-x, 7rem) 1fr; }
+  .cut {
+    --_x: var(--notch-x, 7rem);
+    --_mx: var(--_x);
+    --_r: var(--notch-r, 12px);
+    --_e: var(--edge, 10px);
+    --_mask:
+      radial-gradient(circle at var(--_mx) 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) top / 100% 51% no-repeat,
+      radial-gradient(circle at var(--_mx) 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) bottom / 100% 51% no-repeat;
+    position: relative;
+    isolation: isolate;
+  }
+  .cut:dir(rtl) {
+    --_mx: calc(100% - var(--_x));
+  }
+  .cut.pinked {
+    --_mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
+      conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+  }
+  .cut.scalloped {
+    --_mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
+      radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+  }
+  .cut::before,
+  .cut::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask: var(--_mask);
+  }
+  .cut::before {
+    z-index: -1;
+    background: var(--cut-paper, var(--color-surface));
+  }
+  .cut::after {
+    z-index: -2;
+    background: var(--cut-shadow, color-mix(in oklab, var(--color-text) 25%, transparent));
+    translate: var(--cut-offset, 0 3px);
+  }
+  .cut-stub {
+    inline-size: var(--_x);
+    box-sizing: border-box;
+    border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
+  }
+  @media (forced-colors: active) {
+    .cut::before, .cut::after { display: none; }
+    .cut { outline: 1px solid CanvasText; }
+  }
+
+  /* gradient-line-work */
+  .ruled, .graph, .hatch {
+    --_w: var(--rule-weight, 1px);
+    --_ink: var(--line-color, var(--color-rule, color-mix(in oklab, currentColor 14%, transparent)));
+  }
+  .ruled {
+    --_gap: var(--line-gap, 1.75rem);
+    --_mx: var(--margin-x, 3rem);
+    line-height: var(--_gap);
+    background:
+      linear-gradient(90deg, #0000 var(--_mx), var(--margin-color, var(--color-accent)) 0 calc(var(--_mx) + var(--_w)), #0000 0),
+      repeating-linear-gradient(#0000 0 calc(var(--_gap) - var(--_w)), var(--_ink) 0 var(--_gap));
+  }
+  .graph {
+    --_cell: var(--grid-cell, 24px);
+    background:
+      repeating-linear-gradient(90deg, var(--_ink) 0 var(--_w), #0000 0 var(--_cell)),
+      repeating-linear-gradient(var(--_ink) 0 var(--_w), #0000 0 var(--_cell));
+  }
+  .hatch {
+    background: repeating-linear-gradient(var(--hatch-angle, 45deg), var(--_ink) 0 var(--_w), #0000 0 var(--hatch-gap, 8px));
+  }
+  .crop {
+    --_l: var(--crop-len, 1.25rem);
+    --_w: var(--rule-weight, 1px);
+    --_bar: linear-gradient(var(--crop-color, var(--color-text)) 0 0);
+    background:
+      var(--_bar) top left / var(--_l) var(--_w), var(--_bar) top left / var(--_w) var(--_l),
+      var(--_bar) top right / var(--_l) var(--_w), var(--_bar) top right / var(--_w) var(--_l),
+      var(--_bar) bottom left / var(--_l) var(--_w), var(--_bar) bottom left / var(--_w) var(--_l),
+      var(--_bar) bottom right / var(--_l) var(--_w), var(--_bar) bottom right / var(--_w) var(--_l);
+    background-repeat: no-repeat;
+  }
+  @media (forced-colors: active) {
+    .ruled, .graph, .hatch, .crop { background: none; }
+  }
+
+  /* narrative-scroll-accent */
+  .ink-in {
+    position: relative;
+    padding-inline-start: 1rem;
+  }
+  .ink-in::before {
+    content: "";
+    position: absolute;
+    inset-block: .15rem;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background: var(--ink-color, var(--color-accent));
+    transform-origin: top;
+  }
+  @keyframes ink-rule {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  @keyframes draw-in {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+    @supports (animation-timeline: view()) {
+      .ink-in::before {
+        animation: ink-rule linear both;
+        animation-timeline: view();
+        animation-range: var(--ink-range, entry 0% entry 90%);
+      }
+      .draw-in {
+        stroke-dasharray: 1;
+        animation: draw-in linear both;
+        animation-timeline: view();
+        animation-range: var(--draw-range, entry 0% entry 100%);
+      }
+    }
+  }
+  @media (forced-colors: active) {
+    .ink-in::before { background: CanvasText; }
+    .draw-in { display: none; }
+  }
+</style>
+
+<style>
+  .tech-intro {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tech-intro h1 {
+    max-inline-size: 22ch;
+    margin: 0;
+    font-size: var(--step-4);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .lede {
+    max-inline-size: 66ch;
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .brands {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 0.5rem 0 0;
+  }
+  .brands div {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .brands dt {
+    font-weight: 700;
+  }
+  .brands dd {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .jump ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 44px;
+    color: var(--color-text);
+    text-underline-offset: 0.3em;
+  }
+  .jump span {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tech {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+    scroll-margin-top: 1rem;
+  }
+  .tech-head {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 70ch;
+  }
+  .tech-head h2 {
+    margin: 0;
+    font-size: var(--step-3);
+    line-height: var(--leading-display);
+  }
+  .tech-head p {
+    margin: 0;
+  }
+  .tech-index {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tech-source {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  .tech-source a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+  }
+  .tech-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+    gap: 1.5rem;
+  }
+
+  /* Demo content inside the brand stages. Brand classes come from TechniquePanel, so they are global here. */
+  .d-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.05;
+  }
+  :global(.brand-cedar) .d-title {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .d-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  :global(.brand-lantern) .d-title {
+    font-size: var(--step-3);
+    font-weight: 400;
+    line-height: 1;
+  }
+  .d-display em {
+    font-style: italic;
+  }
+  .d-label {
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .d-small {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+  .d-rows {
+    display: grid;
+    margin: 0;
+  }
+  .d-rows div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.4rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule);
+  }
+  .d-rows dd {
+    margin: 0;
+    font-family: var(--font-label);
+    font-variant-numeric: tabular-nums;
+  }
+  .d-hours {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.5rem;
+  }
+  .d-ramp {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    min-block-size: 9rem;
+    align-content: center;
+  }
+  .d-night {
+    overflow: hidden;
+    overflow: clip;
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    min-block-size: 20rem;
+    align-content: end;
+    border-radius: var(--radius-lg);
+  }
+  .d-night p {
+    margin: 0;
+    max-inline-size: 34ch;
+  }
+  .d-tone {
+    border-radius: var(--radius-lg);
+  }
+  .d-plate {
+    align-self: end;
+    justify-self: start;
+    margin: 1rem;
+    padding: 0.6rem 0.9rem;
+    max-inline-size: 30ch;
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+  }
+  .d-tiers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .d-tiers li {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .d-tiers span {
+    font-size: 0.9375rem;
+  }
+  .d-tiers strong {
+    display: block;
+  }
+  .d-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .d-pair > :global(*) {
+    border-radius: var(--radius-sm);
+  }
+  .d-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: end;
+  }
+  .d-duo .duotone {
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-sm);
+  }
+  .d-original {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .d-original img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-sm);
+  }
+  .d-original figcaption,
+  .d-note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .d-source {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .d-source img {
+    flex-shrink: 0;
+  }
+  .d-mark {
+    flex-shrink: 0;
+    inline-size: 40px;
+    aspect-ratio: 1;
+    background: var(--color-accent);
+    mask: url("/gallery/motif-lantern.svg") center / contain no-repeat;
+  }
+  .d-quote {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--color-surface);
+  }
+  .d-card {
+    display: grid;
+    gap: 0.6rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-lg);
+  }
+  .d-card p {
+    margin: 0;
+  }
+  .d-ticket {
+    min-block-size: 9rem;
+  }
+  .d-stub {
+    display: grid;
+    align-content: center;
+    gap: 0.15rem;
+    padding: 1rem 0.75rem;
+    text-align: center;
+  }
+  .d-stub strong {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1;
+  }
+  .d-ticket-body {
+    display: grid;
+    align-content: center;
+    gap: 0.4rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .d-ticket-body p {
+    margin: 0;
+  }
+  .d-ticket-body a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+  }
+  .d-ticket-body a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .d-tag {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.25rem 1.5rem 2rem;
+  }
+  .d-tag p {
+    margin: 0;
+  }
+  :global(.brand-lantern) .d-tag {
+    color: #fbf6ee;
+  }
+  .d-seals {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .d-lockup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .d-lockup p {
+    margin: 0;
+    max-inline-size: 28ch;
+  }
+  :global(.brand-cedar) .d-lockup .d-title {
+    font-size: var(--step-3);
+    line-height: 0.95;
+  }
+  .d-plan {
+    background: var(--color-surface);
+  }
+  .d-plan-room {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 3;
+  }
+  .d-plan-stage {
+    fill: color-mix(in oklab, var(--color-accent) 22%, transparent);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+  .d-plan-line,
+  .d-plan-line * {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 2;
+  }
+  .d-sheet {
+    padding: 1.5rem;
+    border-radius: var(--radius-sm);
+  }
+  .d-crop {
+    display: grid;
+    gap: 0.75rem;
+    max-inline-size: 22rem;
+    padding: 1.25rem 1.5rem;
+    background-color: var(--color-bg);
+  }
+  .d-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+  .d-legend .hatch {
+    inline-size: 2.5rem;
+    block-size: 1.25rem;
+    outline: 1px solid var(--color-rule);
+  }
+  .d-setlist {
+    padding: 1.75rem 1rem 1.75rem 4rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+  }
+  .d-setlist ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  .d-line {
+    margin: 0;
+    font-size: 1.375rem;
+    font-style: italic;
+  }
+  .d-route {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .d-route svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+  .route-area {
+    fill: color-mix(in oklab, var(--color-text) 6%, transparent);
+    stroke: none;
+  }
+  .route-base {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 3;
+  }
+  .draw-in {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+  .route-peak {
+    fill: var(--color-accent);
+  }
+  .d-route figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+  }
+  .d-milestones {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .d-milestones strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  @media (max-width: 30rem) {
+    .d-duo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (forced-colors: active) {
+    .route-base {
+      stroke: CanvasText;
+    }
+    .d-mark {
+      background: CanvasText;
+    }
+  }
+</style>

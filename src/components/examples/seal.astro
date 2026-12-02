@@ -1,0 +1,16 @@
+---
+import Seal from "../ui/Seal.astro";
+---
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2.5rem; padding-block: 3rem;">
+  {/* The seal states a real fact on its own, so it is an image with a label. */}
+  <div style="display: flex; align-items: center; gap: 1.5rem;">
+    <Seal text="Hollis Hardware · Cedar Rapids, Iowa" kicker="Est." center="1962" />
+    <p style="margin: 0; max-inline-size: 24ch;">Keys cut, screens rewired and paint mixed on the same counter for three generations.</p>
+  </div>
+  {/* The fact is in the text beside it, so the worn seal is decoration. */}
+  <div style="display: flex; align-items: center; gap: 1.5rem;">
+    <Seal text="Roasted Tuesday" kicker="Batch" center="214" decorative worn style="--seal-rotate: 8deg; --seal-size: 7.5rem;" />
+    <p style="margin: 0; max-inline-size: 24ch;"><strong>Batch 214</strong>, roasted Tuesday. Washed Huila, Colombia: red apple, panela, cocoa.</p>
+  </div>
+</div>
