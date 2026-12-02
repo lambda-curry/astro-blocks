@@ -49,6 +49,7 @@ async function manifest() {
     ...(await list("src/components/gallery", /\.astro$/)),
     ...(await list("src/components/examples", /\.astro$/)),
     "src/pages/index.astro",
+    "src/pages/typography.astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
     ...(await list("public/gallery", /\.svg$/)),
@@ -287,9 +288,9 @@ async function sync() {
     console.log(`${created.replayed ? "Found" : "Created"} draft ${created.site.name} (${siteId}).`);
   }
 
-  // Install every block and the type pairings the canvases load; the draft keeps its own tokens.
-  // registry_add takes at most four items and 128 KiB of writes per call, so a pairing goes alone.
-  const installs = catalog.items.filter(({ name, usage }) => (usage && name !== "tokens") || name.startsWith("pairing-"));
+  // Install every block, the type pairings the canvases load and the font items the type specimens link; the draft
+  // keeps its own tokens. Font items are text stylesheets only: their WOFF2 binaries come from the platform's pack.
+  const installs = catalog.items.filter(({ name, usage }) => (usage && name !== "tokens") || /^(pairing|font)-/.test(name));
   const batches = [];
   for (const { name, files } of installs) {
     const bytes = files.reduce((sum, file) => sum + file.bytes, 0);

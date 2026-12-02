@@ -26,6 +26,7 @@ const heights: Record<string, number> = { "page-start": 820, section: 760, "page
 const blocks = catalog.items.filter(({ example }) => example);
 const sections = blocks.filter(({ category }) => category !== "primitive" && categories.some(({ id }) => id === category));
 const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catalog.version}`;
+const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).length;
 ---
 
 <Base title="Astro Blocks" description="Polished, open-source Astro sections you copy into your project, own and restyle.">
@@ -110,6 +111,14 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
     </div>
   </section>
 
+  <section class="type-band" aria-labelledby="type-title">
+    <h2 id="type-title">Type</h2>
+    <p>
+      {fontCount} self-hosted typefaces, each its own registry item with a job, a use-when and an avoid-when, plus three installable pairings. Every specimen renders live: display, text, labels, numbers, a 390px wrap and the variable axes each file really has.
+    </p>
+    <a href="/typography">Open the type specimens</a>
+  </section>
+
   <FeaturesEditorial
     title="Optional by design"
     intro="Astro Blocks is a toolbox, not a design system to comply with. The best site may use one block, five, or none."
@@ -186,6 +195,36 @@ const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catal
   }
   .install-path code {
     font: 0.875em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .type-band {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  }
+  @media (min-width: 52rem) {
+    .type-band {
+      grid-template-columns: 12rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+  .type-band h2 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+  .type-band p {
+    max-inline-size: 60ch;
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .type-band a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-weight: var(--weight-action);
+    text-underline-offset: 0.35em;
   }
   .catalog {
     padding-block: clamp(2.5rem, 6vw, 4.5rem);

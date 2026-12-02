@@ -7,7 +7,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - **The registry is optional.** Design for the site first: its audience, material and thesis. Reach for a block only when it is the fastest route to the structure you already want.
 - After adding a block, the copy belongs to the site. Change its markup, styles and behavior freely. Compose blocks, cut parts you don't need, or write an original component when that fits better. Never measure success by how many blocks a site uses.
 - Blocks read the site's semantic tokens (`--color-*`, `--font-*`, `--step-*`, `--space-*`, `--radius-*`). Restyle through the site's theme before editing a block's CSS. Keep the site's own tokens, CMS hooks, content and footer credit.
-- A site with no type direction can install one of three free pairings (`pairing-editorial`, `pairing-product`, `pairing-warm`; see [`docs/type-pairings.md`](docs/type-pairings.md)): one self-hosted CSS file each, setting only type tokens. Install through the registry, never by retyping the file. Installs stay on `system-ui` unless a site opts in.
+- A site with no type direction can install `font-*` families (one small stylesheet each, loading pinned WOFF2 by sha256) or one of three pairings built from them (`pairing-editorial`, `pairing-product`, `pairing-warm`); see [`docs/type-pairings.md`](docs/type-pairings.md). Install through the registry, never by retyping a file, and never embed font bytes in source. Installs stay on `system-ui` unless a site opts in.
 - Each catalog item states `useWhen` and `avoidWhen`. Respect `avoidWhen`; it encodes the taste judgment behind the item.
 
 ## Layout
@@ -17,7 +17,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - Composed pages are optional gallery inspiration, never registry items. Add one only when its art direction is exceptional; the blocks come first. The Lake weekend decision guide was retired from the gallery and stays at tag `v0.1.4`.
 - `src/components/examples/<item>.astro`: one usage example per item. The gallery renders it live and shows it as the usage code, so docs cannot drift from the preview.
 - `src/pages/`, `src/components/gallery/`, `src/styles/gallery-*.css`, `src/data/`: the gallery site, synced to a Site Boulder draft.
-- Generated, never hand-edited: `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), and `src/data/gallery-catalog.json` (the same without usage, which the gallery reads; its block pages show each example's own source).
+- Generated, never hand-edited: `public/fonts/*.css`, `src/data/font-pack.json` and the `font-*` entries in `registry.json` (`scripts/build-fonts.mjs`), `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), and `src/data/gallery-catalog.json` (the same without usage, which the gallery reads; its block pages show each example's own source).
 
 ## Conventions the build enforces
 
@@ -44,6 +44,7 @@ Design rules the build cannot check:
 ```sh
 npm ci
 npm run dev          # workbench and gallery at http://localhost:4321
+npm run fonts        # regenerate font stylesheets, font-pack.json and font-* items (--check / --hydrate)
 npm run registry     # validate, shadcn build, derive catalog
 npm run check        # generated files current + astro check
 npm run validate     # shadcn registry validate

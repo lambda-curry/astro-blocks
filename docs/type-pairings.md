@@ -1,72 +1,129 @@
-# Type pairings
+# Type: font catalog and pairings
 
-Three heading and body pairings we like, each built only from free fonts and packed into one CSS file. They are optional. Blocks install on the stock tokens (`system-ui`), and nothing here changes that. A pairing is a starting voice for a site that has no type direction yet, and the gallery uses one per demo theme so the examples look designed.
+Sixteen curated typefaces, three pairing companions, and three pairings built from them. All are optional. Blocks install on the stock tokens (`system-ui`), and nothing here changes that. Every family and pairing renders live, with the same four checks, at [`/typography`](../src/pages/typography.astro).
 
-| Pairing | Display | Body | File | Gallery theme |
+## Font catalog
+
+Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–3.4 KB). Its `@font-face` rules point at pinned Fontsource WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`, with Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses. No font bytes are in the registry or a draft.
+
+| Item | Roles | Cut (axes read from the binary) | Latin faces |
+| --- | --- | --- | ---: |
+| `font-barlow-condensed` | display, label | static 600, 700 | 44 KB |
+| `font-archivo` | display, ui | `wght` 100–900, `wdth` 62–125, + italic | 187 KB |
+| `font-fraunces` | display | `opsz` 9–144, `wght` 100–900, `SOFT` 0–100, `WONK` 0–1, + italic | 264 KB |
+| `font-instrument-serif` | display | static 400, + italic | 42 KB |
+| `font-source-serif-4` | reading, display | `wght` 200–900, `opsz` 8–60, + italic | 247 KB |
+| `font-eb-garamond` | reading, display | `wght` 400–800, + italic | 90 KB |
+| `font-ibm-plex-mono` | data, label | static 400, 500, 600 | 44 KB |
+| `font-jetbrains-mono` | code, data | `wght` 100–800, + italic | 81 KB |
+| `font-public-sans` | ui, body | `wght` 100–900, + italic | 54 KB |
+| `font-source-sans-3` | body, ui | `wght` 200–900, + italic | 56 KB |
+| `font-outfit` | display, ui | `wght` 100–900 | 32 KB |
+| `font-atkinson-hyperlegible-next` | body, ui, data | `wght` 200–800, + italic | 70 KB |
+| `font-bricolage-grotesque` | display, body | `wght` 200–800, `opsz` 12–96 | 75 KB |
+| `font-zilla-slab` | display, reading | static 400, 700, 400 italic | 78 KB |
+| `font-climate-crisis` | display | `YEAR` 1979–2050 | 49 KB |
+| `font-koulen` | display | static 400; Latin + Khmer | 8 KB |
+| `font-instrument-sans` | body, ui (Editorial) | `wght` 400–700 | 29 KB |
+| `font-funnel-display` | display (Product) | `wght` 300–800 | 17 KB |
+| `font-funnel-sans` | body, ui (Product) | `wght` 300–800 | 17 KB |
+
+Every family also ships Latin Extended, except Koulen, which ships Khmer. Sizes are both styles where there is an italic; a page that uses only the upright loads about half. Each item's `useWhen` and `avoidWhen` carry the taste call, and `meta.font` in the catalog carries roles, axes, styles, subsets and bytes.
+
+**Use one.** Link the stylesheet in `<head>`, then give the family a job in `theme.css`:
+
+```astro
+<link rel="stylesheet" href="/fonts/source-serif-4.css" />
+```
+
+```css
+--font-body: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+```
+
+Assign each family one role (`--font-display`, `--font-body`, or `--font-label` for labels and aligned values). A third family needs a distinct job, such as mono for prices and specs.
+
+## Recipes
+
+Optional starting points, each shown on the specimen page:
+
+| Brief | Display | Body / data | Why |
+| --- | --- | --- | --- |
+| Repair shop with prices and hours | Barlow Condensed 700 | Source Sans 3 | Workshop-sign headings over a comfortable humanist text face. |
+| Bakery with a dense menu | Fraunces | Public Sans | Soft, expressive headings; the menu and prices stay plain and easy to scan. |
+| Archive with a task-based index | EB Garamond | Public Sans | Historical reading voice; civic sans for search, booking and forms. |
+| Instrument catalog with real specs | Outfit | IBM Plex Mono (`--font-label`) | Clean geometric voice; specs and prices align in mono. |
+| Workshop journal | Zilla Slab | Zilla Slab | One sturdy slab for headings and reading, with a true italic. |
+| Public service | Atkinson Hyperlegible Next | Atkinson Hyperlegible Next | Unambiguous letterforms for times, codes and error messages. |
+
+## Pairings
+
+Three installable pairings set type tokens for a site with no type direction yet; the gallery uses one per demo theme.
+
+| Pairing | Display | Body | Installs | Gallery theme |
 | --- | --- | --- | --- | --- |
-| **Editorial** | Instrument Serif 400, plus italic | Instrument Sans, 400–700 | [`editorial.css`](../src/styles/pairings/editorial.css), 102 KB | Editorial (`?theme=paper`) |
-| **Product** | Funnel Display, 300–800 | Funnel Sans, 300–800 | [`product.css`](../src/styles/pairings/product.css), 52 KB | Product (`?theme=ink`) |
-| **Warm** | Bricolage Grotesque, 96pt optical cut, 200–800 | Bricolage Grotesque, text optical cut | [`warm.css`](../src/styles/pairings/warm.css), 106 KB | Warm (`?theme=grove`) |
+| **Editorial** | Instrument Serif 400, plus italic | Instrument Sans, 400–700 | `font-instrument-serif`, `font-instrument-sans`, [`editorial.css`](../src/styles/pairings/editorial.css) | Editorial (`?theme=paper`) |
+| **Product** | Funnel Display, 300–800 | Funnel Sans, 300–800 | `font-funnel-display`, `font-funnel-sans`, [`product.css`](../src/styles/pairings/product.css) | Product (`?theme=ink`) |
+| **Warm** | Bricolage Grotesque, 96pt optical cut, 200–800 | Bricolage Grotesque, text optical cut | `font-bricolage-grotesque`, [`warm.css`](../src/styles/pairings/warm.css) | Warm (`?theme=grove`) |
 
-## Choosing one
+### Choosing one
 
 - **Editorial** suits publications, studios, practices, hospitality, and any brand whose authority comes from writing. Instrument Serif is a narrow, high-contrast display face with one weight. It works when the page leans on scale contrast: a very large headline over quiet, small text. Avoid it for dense dashboards, long button labels, and UI-heavy pages. It is a display face, so never set body copy in it.
 - **Product** suits software, tools, services and fintech. The two Funnel faces share a skeleton, so headings and body feel like one voice at two volumes. Display uses tight tracking (-0.035em) at 600. Avoid it where warmth matters more than precision, for example food, kids or craft.
 - **Warm** suits community, food, wellness, education and local businesses. One family with two voices: Bricolage Grotesque's optical-size axis gives headings its tight, inky 96pt cut and body text its open text cut. The browser picks the cut from the font size, and measured widths confirm it does. Avoid it for luxury, legal and finance.
 
-  It started with Figtree for body, but Fontsource's static and `wght` Bricolage files are the 14pt text cut; only the optical-size file has the display cut. With a second family, that file would pass Site Boulder's 128 KiB limit per file. The generator now fails any pairing over that limit.
+  Fontsource's static and `wght` Bricolage files are the 14pt text cut; only the optical-size file has the display cut, so the pairing uses that one file for both roles.
 
-Pick by the site's material, not by preference. If the brand already has fonts, use them; a pairing is for sites that don't.
+Pick by the site's material, not by preference. If the brand already has fonts, use them; a pairing is for sites that don't. For a direction the three don't cover, combine catalog families instead (see Recipes).
 
-## What each file sets
+### What each pairing sets
 
-Type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Colors, space and shape stay the site's own.
+Each pairing's token file (about 1 KB) sets type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Colors, space and shape stay the site's own.
 
-**Leading follows the font.** Blocks set section headings at `--leading-display` and large multi-line titles (the three heroes, footer-cta, features-editorial) at `--leading-tight`, so a pairing can give its face the line spacing it needs. The rule a pairing must keep: its display face's descender-to-ascender span, times its `size-adjust`, stays under both leadings, or a descender on one line can touch an ascender on the next. `qa/` checks for this with each glyph's bounds and on-screen position.
+**Leading follows the font.** Blocks set section headings at `--leading-display` and large multi-line titles (the three heroes, footer-cta, features-editorial) at `--leading-tight`, so a pairing can give its face the line spacing it needs. The rule a pairing must keep: its display face's descender-to-ascender span, times its `size-adjust` (set on the face in its `font-*` stylesheet), stays under both leadings, or a descender on one line can touch an ascender on the next. `qa/` checks for this with each glyph's bounds and on-screen position.
 
 - **Editorial:** display weight 400 (Instrument Serif has only one weight; a higher value makes the browser fake a bold), tracking -0.012em, `--leading-display` 1.06, `--leading-tight` 1.04, and larger `--step-4`/`--step-5`. The display face has `size-adjust: 106%`, because its small x-height reads smaller than a grotesk. Its span is 0.963 em, so 106% gives 1.02, under both leadings. (112% gave 1.08 and overlapped lines in hero titles set at 0.98–1.)
 - **Product:** display 600, tracking -0.035em, `--leading-display` 1.02, `--leading-tight` 0.98, and larger `--step-4`/`--step-5`. Funnel Display has `size-adjust: 95%`: it runs wide at display weights, and at full size two-word card headings broke at a hyphen. Its span is 0.91 em, 0.87 after the adjust.
 - **Warm:** one family for `--font-display` and `--font-body`, display 700, tracking -0.03em, `--leading-display` 1.02, `--leading-tight` 0.98, and larger `--step-4`/`--step-5`. Its span is 0.88 em.
 
-Fallbacks, used only for characters outside the embedded Latin subset:
+Fallbacks, used only for characters outside the shipped Latin and Latin Extended subsets:
 
 - Editorial display: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`.
 - Every other role: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
 
-## Apply one
-
-Each pairing is a registry item: `pairing-editorial`, `pairing-product` and `pairing-warm`. Installing copies the file byte for byte, so nobody, person or AI, ever retypes the embedded fonts.
+### Apply a pairing
 
 **Any Astro project.**
 
 ```sh
-npx shadcn@latest add lambda-curry/astro-blocks/pairing-editorial#v0.1.4
+npx shadcn@latest add lambda-curry/astro-blocks/pairing-editorial
 ```
 
-Then import it once, after your tokens, so its type tokens win:
+That installs the pairing's token file and its `font-*` stylesheets. Link the font stylesheets in `<head>` and import the tokens once, after your own, so they win:
 
 ```astro
 ---
 import "../styles/tokens.css";
 import "../styles/pairings/editorial.css";
 ---
+<link rel="stylesheet" href="/fonts/instrument-serif.css" />
+<link rel="stylesheet" href="/fonts/instrument-sans.css" />
 ```
 
-**A Site Boulder site.** The AI building the site calls `registry_add` with `pairing-editorial`. The platform copies the pinned file into the draft server-side, then the AI adds one line at the top of `src/styles/theme.css`: `@import "./pairings/editorial.css";`. The theme's own rules come after the import, so the site keeps the last word. Add a pairing in its own `registry_add` call: the largest file is 106 KB, and a call writes at most 128 KiB.
+**A Site Boulder site.** The AI building the site calls `registry_add` with `pairing-editorial`; the platform installs the token file and both font stylesheets, about 5 KB in all. It links the stylesheets in the layout's `<head>` and adds `@import "./pairings/editorial.css";` at the top of `src/styles/theme.css`, so the theme's own rules keep the last word.
 
-**Budget.** Install one pairing per site, the one you use. A Site Boulder draft can hold 768 KiB of source in total, so a pairing takes 7–14% of it. The fonts are Latin only; text in other scripts falls back to the listed system fonts.
+**Override.** Set any token after the import. For example, to keep a pairing's headings with your brand's body font, set `--font-body` in your theme.
 
-**Override.** Set any token after the import. For example, to keep a pairing's headings with your brand's body font, set `--font-body` in your theme. To use only the fonts, keep the `@font-face` blocks and drop the `:root` block.
+## Binaries
 
-**Verified install (v0.1.3 blocks, before pairings were registry items).** A fresh `npm create astro` minimal project got `tokens`, `hero-split` and `features-bento` from `#v0.1.3`, and each pairing file copied from the repository at `040fe0b`. In `astro build` + `astro preview` at 390px and 1440px:
+The WOFF2 files live outside the registry, in a pack described by [`src/data/font-pack.json`](../src/data/font-pack.json): for each face its sha256, its URL `/_astro/sbo-fonts/<sha256>.woff2`, its Fontsource package, version, file, subset, weight, style, `fvar` axes, size and license file, plus the verbatim upstream license for each family under `licenses`.
 
-- `h1`, `h2` and `p` rendered in the pairing's own faces (checked through the browser's platform-font report, not only `font-family`).
-- No horizontal overflow and no external font requests.
-- The page without a pairing stayed on `system-ui`.
+- **Site Boulder** serves the pack's bytes in preview and copies the faces a site's stylesheets reference, with their licenses at `/_astro/sbo-fonts/licenses/<family>-LICENSE.txt`, into each release and export. The relative URL keeps a release's fonts inside that release.
+- **This repository** runs `node scripts/build-fonts.mjs --hydrate` before `npm run dev` and `npm run build`. It fills the gitignored `public/_astro/sbo-fonts/` from jsDelivr, verifying every sha256, and works offline once filled.
+- **Another Astro project** fetches each face from the jsDelivr path in the comment above it, `https://cdn.jsdelivr.net/npm/<path>`, and saves it as `public/_astro/sbo-fonts/<sha256>.woff2`.
 
 ## Licenses
 
-All five fonts use the SIL Open Font License 1.1, which allows free commercial use, embedding and redistribution. None of them declares a Reserved Font Name, so the Latin subsets keep their names.
+Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any package whose Fontsource metadata says otherwise. None declares a Reserved Font Name, so the subsets keep their names. The pairing faces:
 
 | Font | Copyright | Upstream |
 | --- | --- | --- |
@@ -75,35 +132,29 @@ All five fonts use the SIL Open Font License 1.1, which allows free commercial u
 | Funnel Display, Funnel Sans | 2023 The Funnel Project Authors | https://github.com/Dicotype/Funnel |
 | Bricolage Grotesque | 2022 The Bricolage Grotesque Project Authors | https://github.com/ateliertriay/bricolage |
 
-- Each CSS file starts with the registry's attribution line for its CSS (MIT), then a `/*!` legal comment with the font copyright lines and the full OFL text. Keep that header.
-- Production builds strip that comment. Vite 8's CSS minifier, which Astro 7 and Site Boulder's customer build use, keeps a `/*!` comment only at the very start of its output, and a pairing's license comment never sits there: each file opens with its MIT line, and bundling puts other CSS first. Checked on 2026-11-29: Astro 7.3.2 (the customer toolchain) and Astro 7.4.13, both on Vite 8.4.0, served each pairing with no notice text, whether imported with `@import`, a frontmatter import or `?url`.
-- The served fonts comply anyway, with no step from you. Minifiers don't touch font data, and each WOFF2 carries its copyright (name ID 0) and a link to the OFL (name ID 14). Funnel links openfontlicense.org. Instrument and Bricolage link SIL's older `scripts.sil.org/OFL`, which redirects there. [OFL FAQ 1.10](https://openfontlicense.org/ofl-faq/) calls a link in font metadata legally sufficient. The full text it recommends ships in the source file in your repository.
-- So add no `OFL.txt`, license page or visible credit for these fonts, and don't edit the fonts or the build to keep the comment.
-- The files are byte-for-byte Fontsource 5.3.0 WOFF2 subsets, pinned by sha256 in [`fonts.lock.json`](../src/styles/pairings/fonts.lock.json).
+- Each `public/fonts/*.css` starts with the registry's attribution line for its CSS (MIT), then a `/*!` comment with the family's copyright line, `SPDX-License-Identifier: OFL-1.1` and the path of its full license text. Keep that header.
+- Each WOFF2 carries its own copyright (name ID 0) and a link to the OFL (name ID 14), which [OFL FAQ 1.10](https://openfontlicense.org/ofl-faq/) calls legally sufficient. The verbatim upstream `LICENSE` of every family is in `font-pack.json` and is served beside the binaries.
+- The faces are byte-for-byte Fontsource WOFF2 subsets. The six faces the pairings shipped before (base64 in their CSS) have the same sha256 now.
 
 ## Maintain
 
 ```sh
-node scripts/build-pairings.mjs          # regenerate all pairings from the pinned packages
-node scripts/build-pairings.mjs --check  # fail if a committed file is stale
+node scripts/build-fonts.mjs            # fetch the pinned packages; write public/fonts/*.css, font-pack.json and the font-* items
+node scripts/build-fonts.mjs --check    # fail if any of those differs from the spec, or upstream bytes differ from the pack
+node scripts/build-fonts.mjs --hydrate  # fill public/_astro/sbo-fonts/ for local dev and build
 ```
 
-- The spec is at the top of [`scripts/build-pairings.mjs`](../scripts/build-pairings.mjs). Edit tokens and fonts there, never in the generated CSS.
-- The script refuses fonts that aren't OFL-1.1 and refuses bytes that don't match the lock. To change a font file, delete its lock entry.
-- To add a pairing:
-  1. Add its spec, run the script and check its span against both leadings.
-  2. Add a `pairing-<id>` item to `registry.json` (category `foundation`) and run `npm run registry`.
-  3. Import its `?url` in [`Canvas.astro`](../src/layouts/Canvas.astro).
-  4. Give a theme `"pairing": "<id>"` in [`gallery-themes.json`](../src/data/gallery-themes.json).
-
-  `scripts/gallery-sync.mjs` installs every `pairing-*` registry item on the draft through `registry_add`, so a pairing without an item never reaches it.
-- Keep the library small. A fourth pairing must be a genuinely different direction, not a variation on one of these.
+- The spec is at the top of [`scripts/build-fonts.mjs`](../scripts/build-fonts.mjs): package, version, cuts, subsets, roles, `useWhen` and `avoidWhen`. Edit there, never in the generated CSS or the `font-*` entries in `registry.json`. Axes, weight ranges and widths come from each file's `fvar` table.
+- `font-pack.json` is the lock. Bytes that differ from a recorded sha256 fail the build; to change a face, delete its entry.
+- `npm run registry` checks that every stylesheet URL names a face of the same family in the pack, that every pack face is used, and that no registry file embeds base64.
+- To add a family, add its spec, run the script and `npm run registry`, and give it a specimen in [`typography.astro`](../src/pages/typography.astro). To add a pairing, add a `pairing-<id>` item whose `registryDependencies` are its `font-*` items and whose one file sets tokens, then give a theme `"pairing": "<id>"` in [`gallery-themes.json`](../src/data/gallery-themes.json) and import its `?url` in [`Canvas.astro`](../src/layouts/Canvas.astro).
+- Keep the catalog small. A new family needs a role and a brief the others don't serve.
 
 ## How the gallery uses them
 
 - **Stock** is the install itself: the token defaults and the system font.
 - **Editorial**, **Product** and **Warm** each combine a pairing with a demo palette. The label names the pairing, so a styled preview never passes for stock.
-- A canvas links only its theme's pairing file, as the first element of `<body>`. That puts it after the bundled `tokens.css` in the cascade, and it still blocks rendering of what follows, so there is no flash of system font.
+- A canvas links only its theme's pairing: its font stylesheets, then its token file, as the first elements of `<body>`. That puts it after the bundled `tokens.css` in the cascade, and it still blocks rendering of what follows, so there is no flash of system font.
 
 ## What makes a gallery look designed
 

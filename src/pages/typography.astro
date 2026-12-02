@@ -1,0 +1,615 @@
+---
+import Base from "../layouts/Base.astro";
+import CodeBlock from "../components/gallery/CodeBlock.astro";
+import catalog from "../data/gallery-catalog.json";
+
+type Axis = { tag: string; min: number; default: number; max: number };
+type Font = {
+  family: string;
+  roles: string[];
+  stylesheet: string;
+  stack: string;
+  tokens: string[];
+  weights: string[];
+  styles: string[];
+  subsets: string[];
+  axes: Axis[];
+  sizeAdjust?: string;
+  faces: number;
+  latinBytes: number;
+  totalBytes: number;
+  license: string;
+  source: string;
+};
+type Item = { name: string; title: string; description: string; useWhen: string; avoidWhen: string; dependencies: string[]; install: string; font?: Font };
+
+const items = catalog.items as Item[];
+const fonts = items.filter((item): item is Item & { font: Font } => Boolean(item.font));
+const bySlug = new Map(fonts.map((item) => [item.name.slice("font-".length), item]));
+// Faces that exist for a pairing rather than as a first pick; they still get the full specimen.
+const companions = ["instrument-sans", "funnel-display", "funnel-sans"];
+const curated = fonts.filter(({ name }) => !companions.includes(name.slice("font-".length)));
+const companionFonts = fonts.filter(({ name }) => companions.includes(name.slice("font-".length)));
+
+// One real brief per family: a two-line display phrase, a paragraph with emphasis, a label and an action, and a
+// numeric row with prices, hours and the confusable 0/O and 1/I/l.
+type Specimen = { weight: number; display: [string, string]; text: [string, string, string]; label: string; action: string; numbers: string; locale?: { text: string; lang: string } };
+const specimens: Record<string, Specimen> = {
+  "barlow-condensed": { weight: 700, display: ["Brake and clutch repair", "Same day on most vans"], text: ["Bring it in before nine and we call you by noon with a fixed quote. ", "No surprise invoices", ", and the old parts go back in your boot so you can see what we replaced."], label: "Bay 3 · MOT testing", action: "Book a slot", numbers: "MOT £54.85 · Mon–Fri 07:30–18:00 · Reg OI10 IOL" },
+  archivo: { weight: 750, display: ["Precision castings,", "made to your drawing"], text: ["We machine aluminium and bronze parts from one-offs to runs of 5,000, with ", "a full inspection report", " on every batch."], label: "Part A-1140 · In stock", action: "Request a quote", numbers: "$1,249.00 · Lead time 10–14 days · 0O 1Il" },
+  fraunces: { weight: 600, display: ["Sourdough, slowly,", "since six this morning"], text: ["Our loaves ferment for thirty hours, so the crust shatters and the crumb stays ", "soft and tangy", ". Order by 4 pm for tomorrow’s bake."], label: "Daily bake · Rye & spelt", action: "Order for tomorrow", numbers: "Country loaf $9.50 · Open 07:00–14:00 · 0O 1Il" },
+  "instrument-serif": { weight: 400, display: ["A small studio for", "considered rooms"], text: ["We design homes and restaurants around ", "how people actually gather", ": where the light falls at dinner, and where the coats go."], label: "Interiors · Since 2014", action: "See the work", numbers: "Consultations from $350 · Tue–Sat 10:00–17:00 · 0O 1Il" },
+  "source-serif-4": { weight: 600, display: ["The river report:", "what changed in 2025"], text: ["Water quality improved at nine of twelve sites, but ", "phosphate at Mill Weir", " rose for the third year running. Here is what we measured, and how."], label: "Annual report · 14 min read", action: "Read the findings", numbers: "12 sites · 3,418 samples · pH 7.21 · 0O 1Il" },
+  "eb-garamond": { weight: 500, display: ["Letters from the", "harbour, 1887–1912"], text: ["The collection holds 412 letters from lighthouse keepers’ families, ", "transcribed by volunteers", " and searchable by name, place and date."], label: "Archive · Box 14, folder 3", action: "Search the letters", numbers: "Reading room 10:00–16:00 · MS 1887/014 · 0O 1Il" },
+  "ibm-plex-mono": { weight: 500, display: ["Model R-220", "bench power supply"], text: ["Output 0–30 V at up to 5 A, with ", "constant-current limiting", " and a ten-turn fine adjust. Ships calibrated, certificate in the box."], label: "SKU R220-EU · 2 in stock", action: "Add to cart", numbers: "€389.00 · 0–30 V / 0–5 A · S/N 0O1Il-2207" },
+  "jetbrains-mono": { weight: 700, display: ["const draft = await", "site.preview();"], text: ["Run check_site before every release. It type-checks your components, ", "fails on a missing token", ", and prints the exact file and line."], label: "CLI · v0.1.16", action: "Copy command", numbers: "0O 1Il => !== <= 404 · 12:04:59" },
+  "public-sans": { weight: 700, display: ["Renew your permit", "in about ten minutes"], text: ["You’ll need your permit number and a card for the $45 fee. ", "If your address has changed", ", update it first so the new permit reaches you."], label: "Step 2 of 4 · Payment", action: "Continue", numbers: "Fee $45.00 · Counter 08:30–16:30 · Permit 0O-1Il-7" },
+  "source-sans-3": { weight: 700, display: ["Fix a dripping tap", "in four steps"], text: ["Turn off the water under the sink, then open the tap to drain the pipe. ", "Lay a towel in the basin", " so small screws can’t escape down the drain."], label: "Guide · 15 minutes", action: "Start step 1", numbers: "Washers $2.40 · Help line 08:00–20:00 · 0O 1Il" },
+  outfit: { weight: 600, display: ["Music lessons for", "curious beginners"], text: ["Weekly one-to-one lessons in piano, guitar and voice, ", "for ages seven and up", ". The first lesson is a free half hour to see if it fits."], label: "Spring term · 12 weeks", action: "Book a trial", numbers: "$38 a lesson · Sat 09:00–15:00 · Room 1 · 0O 1Il" },
+  "atkinson-hyperlegible-next": { weight: 700, display: ["Your appointment is", "Tuesday at 10:40"], text: ["Bring your health card and a list of your medicines. ", "If you need to cancel", ", call before 8 am so someone else can have the slot."], label: "Clinic B · Level 1", action: "Get directions", numbers: "Ref 0O1Il-8842 · Mon–Fri 07:00–19:00 · Room 11" },
+  "bricolage-grotesque": { weight: 700, display: ["Saturday market,", "rain or shine"], text: ["Forty stalls of local produce, bread and plants in the old tram depot, ", "with live music from eleven", ". Bring a bag; we’re plastic-free."], label: "Community · Free entry", action: "See the stalls", numbers: "Stalls from $25 · Sat 08:00–13:00 · 0O 1Il" },
+  "zilla-slab": { weight: 700, display: ["Notes from the", "letterpress workshop"], text: ["This week we set a poster in wood type and learned why ", "the ink wants warmth", ": a cold press leaves the reds patchy."], label: "Journal · Issue 7", action: "Read the issue", numbers: "Workshop $120 · Thu 18:00–21:00 · 0O 1Il" },
+  "climate-crisis": { weight: 400, display: ["1.5°C is", "not a target"], text: ["Cities that cut emissions fastest share three habits: ", "they measure every street", ", publish the numbers, and fund the boring fixes first."], label: "Campaign · March 22", action: "Pledge your support", numbers: "March 22 · 11:00 · City Hall · 0O 1Il" },
+  koulen: { weight: 400, display: ["Water Festival", "on the river"], text: ["Boat races from Friday to Sunday, ", "with lanterns after dark", "."], label: "Riverside · Free", action: "See the schedule", numbers: "Nov 4–6 · 14:00–22:00 · 0O 1Il", locale: { text: "បុណ្យអុំទូក", lang: "km" } },
+  "instrument-sans": { weight: 600, display: ["Quiet text under", "a loud headline"], text: ["A crisp grotesk for paragraphs, captions and controls, ", "with a variable weight", " from 400 to 700 and no italic in this cut."], label: "Body · UI", action: "Read more", numbers: "From $29 a month · 09:00–17:30 · 0O 1Il" },
+  "funnel-display": { weight: 600, display: ["Weekly reports,", "written plainly"], text: ["One page every Monday with the three numbers that moved and ", "why they moved", ", in sentences your whole team can read."], label: "Reporting · Weekly", action: "Start free", numbers: "$12 per seat · Mondays 07:00 · 0O 1Il" },
+  "funnel-sans": { weight: 600, display: ["Billing without", "the surprises"], text: ["Invoices go out on the first, with every line explained. ", "Cancel any time", " from the account page; nothing to call about."], label: "Billing · Account", action: "View invoices", numbers: "Invoice 0O-1Il-2026 · $1,480.00 · Due 30 days" },
+};
+const latinExt = "Łódź · Dvořák · Şişli · Ōsaka · Grüße";
+
+// Recipes from docs/type-pairings.md: a family per job, shown together. Installable pairings come last.
+type Recipe = { title: string; brief: string; display: string; body: string; label?: string; heading: string; text: string; rows: [string, string][]; install?: string };
+const recipes: Recipe[] = [
+  { title: "Repair shop", brief: "Barlow Condensed + Source Sans 3", display: "barlow-condensed", body: "source-sans-3", heading: "Brakes, clutches and MOTs", text: "Fixed quotes by noon, and the old parts back in your boot.", rows: [["MOT", "£54.85"], ["Brake pads, front", "£128.00"], ["Mon–Fri", "07:30–18:00"]] },
+  { title: "Bakery with a dense menu", brief: "Fraunces + Public Sans", display: "fraunces", body: "public-sans", heading: "Today’s bake", text: "Thirty-hour sourdough, laminated pastry and one cake that changes weekly.", rows: [["Country loaf", "$9.50"], ["Cardamom bun", "$4.25"], ["Rye & spelt", "$10.00"]] },
+  { title: "Archive with a task index", brief: "EB Garamond + Public Sans", display: "eb-garamond", body: "public-sans", heading: "Letters from the harbour", text: "Find a letter by name, place or date, or browse a box in the reading room.", rows: [["Search by name", "412 letters"], ["Book the reading room", "10:00–16:00"], ["Order a copy", "$6 per page"]] },
+  { title: "Instrument catalog", brief: "Outfit + IBM Plex Mono", display: "outfit", body: "outfit", label: "ibm-plex-mono", heading: "Bench power supplies", text: "Calibrated linear supplies for repair benches and teaching labs.", rows: [["R-220", "0–30 V · 5 A · €389"], ["R-440", "0–60 V · 4 A · €612"], ["R-110", "0–15 V · 3 A · €214"]] },
+  { title: "Workshop journal", brief: "Zilla Slab on its own", display: "zilla-slab", body: "zilla-slab", heading: "Issue 7: wood type", text: "Why the ink wants warmth, and what a cold press does to reds.", rows: [["Workshop", "Thu 18:00–21:00"], ["Places", "8 of 10 left"], ["Fee", "$120"]] },
+  { title: "Public service", brief: "Atkinson Hyperlegible Next on its own", display: "atkinson-hyperlegible-next", body: "atkinson-hyperlegible-next", heading: "Book a blood test", text: "Pick a time, bring your card, and arrive five minutes early.", rows: [["Clinic B, Level 1", "Room 11"], ["Next free slot", "Tue 10:40"], ["Reference", "0O1Il-8842"]] },
+  { title: "Pairing: Editorial", brief: "Instrument Serif + Instrument Sans", display: "instrument-serif", body: "instrument-sans", heading: "Considered rooms", text: "A small studio designing homes and restaurants around how people gather.", rows: [["Consultation", "from $350"], ["Studio hours", "Tue–Sat"]], install: "pairing-editorial" },
+  { title: "Pairing: Product", brief: "Funnel Display + Funnel Sans", display: "funnel-display", body: "funnel-sans", heading: "Weekly reports, plainly", text: "The three numbers that moved, and why, every Monday morning.", rows: [["Per seat", "$12 / month"], ["Delivered", "Mon 07:00"]], install: "pairing-product" },
+  { title: "Pairing: Warm", brief: "Bricolage Grotesque, two optical sizes", display: "bricolage-grotesque", body: "bricolage-grotesque", heading: "Saturday market", text: "Forty stalls in the old tram depot, with live music from eleven.", rows: [["Stalls", "from $25"], ["Saturdays", "08:00–13:00"]], install: "pairing-warm" },
+];
+
+const kib = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
+const packBytes = fonts.reduce((sum, { font }) => sum + font.totalBytes, 0);
+const stackOf = (slug: string) => bySlug.get(slug)?.font.stack ?? "system-ui, sans-serif";
+const slugOf = (item: Item) => item.name.slice("font-".length);
+const subsetLabel: Record<string, string> = { latin: "Latin", "latin-ext": "Latin Extended", khmer: "Khmer" };
+// A starting position for each axis control: display weight, the largest optical size (the samples are large).
+const start = (axis: Axis, weight: number) => (axis.tag === "wght" ? Math.min(axis.max, Math.max(axis.min, weight)) : axis.tag === "opsz" ? axis.max : axis.default);
+const stops = (axis: Axis) => [...new Set([axis.min, Math.round((axis.min + axis.max) / 2), axis.max])];
+const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-weight: ${value}` : `font-variation-settings: "${axis.tag}" ${value}`);
+---
+
+<Base title="Typography" description="Sixteen self-hosted typefaces, each with a job, and recipes for combining them.">
+  {fonts.map(({ font }) => <link rel="stylesheet" href={font.stylesheet} />)}
+
+  <header class="type-intro">
+    <p class="kicker">Font catalog</p>
+    <h1>Sixteen typefaces, each with a job</h1>
+    <p class="lede">
+      Every family is its own registry item: a small stylesheet whose faces load pinned WOFF2 files by content address. A page downloads only the faces and subsets its text uses. Pick by the site’s material, assign each family one role, and check the 390px wrap before committing.
+    </p>
+    <dl class="totals">
+      <div><dt>Families</dt><dd>{curated.length} + {companionFonts.length} pairing faces</dd></div>
+      <div><dt>Pinned faces</dt><dd>{fonts.reduce((sum, { font }) => sum + font.faces, 0)} across {fonts.length} stylesheets</dd></div>
+      <div><dt>Pack</dt><dd>{kib(packBytes)} of WOFF2, none in the registry</dd></div>
+      <div><dt>License</dt><dd>SIL OFL 1.1</dd></div>
+    </dl>
+    <nav class="jump" aria-label="Families">
+      <ul>
+        {fonts.map((item) => <li><a href={`#${slugOf(item)}`} style={`font-family: ${item.font.stack}`}>{item.font.family}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+
+  <section class="recipes" aria-labelledby="recipes-title">
+    <div class="section-head">
+      <h2 id="recipes-title">Recipes</h2>
+      <p>Optional starting points. Each assigns one job per family; add a third only when it has a distinct job, such as mono for aligned values.</p>
+    </div>
+    <div class="recipe-grid">
+      {
+        recipes.map((recipe) => (
+          <article class="recipe" style={`--r-display: ${stackOf(recipe.display)}; --r-body: ${stackOf(recipe.body)}; --r-label: ${stackOf(recipe.label ?? recipe.body)}; --r-weight: ${specimens[recipe.display]?.weight ?? 600}`}>
+            <p class="recipe-title">{recipe.title}</p>
+            <h3>{recipe.heading}</h3>
+            <p class="recipe-text">{recipe.text}</p>
+            <dl class="recipe-rows">
+              {recipe.rows.map(([term, value]) => (
+                <div>
+                  <dt>{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="recipe-brief">
+              {recipe.brief}
+              {recipe.install && (
+                <>
+                  {" · "}
+                  <code>{recipe.install}</code>
+                </>
+              )}
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    [
+      { id: "families", title: "Families", note: "The curated catalog, each with the same four checks, a 390px wrap and controls for the axes its files actually contain.", list: curated },
+      { id: "companions", title: "Pairing faces", note: "Installed by the Editorial and Product pairings; usable on their own.", list: companionFonts },
+    ].map((group) => (
+      <section class="families" aria-labelledby={`${group.id}-title`}>
+        <div class="section-head">
+          <h2 id={`${group.id}-title`}>{group.title}</h2>
+          <p>{group.note}</p>
+        </div>
+        {group.list.map((item) => {
+          const slug = slugOf(item);
+          const { font } = item;
+          const specimen = specimens[slug];
+          return (
+            <article class="specimen" id={slug} style={`--face: ${font.stack}; --display-weight: ${specimen.weight}`} data-specimen>
+              <header class="specimen-head">
+                <h3>{font.family}</h3>
+                <ul class="roles" aria-label="Roles">
+                  {font.roles.map((role) => (
+                    <li>{role}</li>
+                  ))}
+                </ul>
+              </header>
+              <div class="specimen-body">
+                <div class="checks">
+                  <p class="check-display">
+                    {specimen.display[0]}
+                    <br />
+                    {specimen.display[1]}
+                  </p>
+                  <p class="check-text">
+                    {specimen.text[0]}
+                    <em>{specimen.text[1]}</em>
+                    {specimen.text[2]}
+                  </p>
+                  <div class="check-ui">
+                    <span class="check-label">{specimen.label}</span>
+                    <span class="check-action">{specimen.action}</span>
+                  </div>
+                  <p class="check-numbers">{specimen.numbers}</p>
+                  {specimen.locale ? (
+                    <p class="check-locale" lang={specimen.locale.lang}>
+                      {specimen.locale.text} <span lang="en">(Khmer; have a fluent reader check real copy)</span>
+                    </p>
+                  ) : (
+                    font.subsets.includes("latin-ext") && <p class="check-locale">{latinExt}</p>
+                  )}
+                  {font.axes.length > 0 && (
+                    <div class="axes" data-axes>
+                      <p class="axis-sample" data-axis-sample style={`font-weight: ${specimen.weight}`}>
+                        {specimen.display[0]}
+                      </p>
+                      {font.axes.map((axis) => (
+                        <div class="axis">
+                          <label>
+                            <span>
+                              {axis.tag} <output data-axis-output={axis.tag}>{start(axis, specimen.weight)}</output>
+                            </span>
+                            <input type="range" min={axis.min} max={axis.max} step={axis.max - axis.min <= 1 ? 1 : axis.max - axis.min > 200 ? 1 : 0.5} value={start(axis, specimen.weight)} data-axis={axis.tag} />
+                          </label>
+                          <p class="axis-stops" aria-hidden="true">
+                            {stops(axis).map((value) => (
+                              <span style={settings(axis, value)}>
+                                {font.family.split(" ")[0]} <small>{value}</small>
+                              </span>
+                            ))}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <figure class="phone">
+                  <div class="phone-screen">
+                    <p class="phone-display">
+                      {specimen.display[0]} {specimen.display[1]}
+                    </p>
+                    <p class="phone-text">
+                      {specimen.text[0]}
+                      <em>{specimen.text[1]}</em>
+                      {specimen.text[2]}
+                    </p>
+                    <span class="check-action">{specimen.action}</span>
+                  </div>
+                  <figcaption>390px wrap</figcaption>
+                </figure>
+              </div>
+              <div class="specimen-meta">
+                <dl>
+                  <div><dt>Use when</dt><dd>{item.useWhen}</dd></div>
+                  <div><dt>Avoid when</dt><dd>{item.avoidWhen}</dd></div>
+                  <div><dt>Cut</dt><dd>{font.axes.length ? font.axes.map((axis) => `${axis.tag} ${axis.min}–${axis.max}`).join(", ") : `static ${font.weights.join(", ")}`}; {font.styles.includes("italic") ? "upright and italic" : "upright only"}{font.sizeAdjust && `; size-adjust ${font.sizeAdjust}`}</dd></div>
+                  <div><dt>Scripts</dt><dd>{font.subsets.map((subset) => subsetLabel[subset] ?? subset).join(", ")}</dd></div>
+                  <div><dt>Weight</dt><dd>{kib(font.latinBytes)} Latin, {kib(font.totalBytes)} all faces</dd></div>
+                  <div><dt>License</dt><dd>{font.license} · {font.source}</dd></div>
+                </dl>
+                <CodeBlock code={`${item.install}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n${font.tokens.map((token) => `${token}: ${font.stack};`).join("\n")}`} label={`Install ${item.name}`} />
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    ))
+  }
+</Base>
+
+<script>
+  // Axis controls drive only their own sample, so the four checks above always show the shipped defaults.
+  for (const group of document.querySelectorAll<HTMLElement>("[data-axes]")) {
+    const sample = group.querySelector<HTMLElement>("[data-axis-sample]");
+    const inputs = [...group.querySelectorAll<HTMLInputElement>("input[data-axis]")];
+    const apply = () => {
+      if (!sample) return;
+      const variations: string[] = [];
+      for (const input of inputs) {
+        const tag = input.dataset.axis ?? "";
+        if (tag === "wght") sample.style.fontWeight = input.value;
+        else variations.push(`"${tag}" ${input.value}`);
+        const output = group.querySelector<HTMLOutputElement>(`[data-axis-output="${tag}"]`);
+        if (output) output.value = input.value;
+      }
+      sample.style.fontVariationSettings = variations.join(", ") || "normal";
+    };
+    for (const input of inputs) input.addEventListener("input", apply);
+    apply();
+  }
+</script>
+
+<style>
+  .type-intro {
+    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 5vw, 3rem);
+  }
+  .kicker {
+    margin: 0 0 0.75rem;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-weight: var(--weight-action);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .type-intro h1 {
+    max-inline-size: 18ch;
+    margin: 0;
+    font-size: var(--step-5);
+  }
+  .lede {
+    max-inline-size: 62ch;
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 2rem 0 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  }
+  .totals dt,
+  .specimen-meta dt,
+  .recipe-title {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--weight-action);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .totals dd {
+    margin: 0.25rem 0 0;
+    font-size: var(--step-0);
+  }
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.9rem;
+    border: 1px solid color-mix(in oklab, var(--color-text) 22%, transparent);
+    border-radius: 999px;
+    color: var(--color-text);
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .jump a:hover {
+    border-color: var(--color-text);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    margin-block-end: 1.5rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 2px solid var(--color-text);
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+  .section-head p {
+    max-inline-size: 60ch;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  .recipes,
+  .families {
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+  }
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem;
+  }
+  .recipe {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    font-synthesis: none;
+  }
+  .recipe-title {
+    margin: 0;
+  }
+  .recipe h3 {
+    margin: 0;
+    font-family: var(--r-display);
+    font-size: 2rem;
+    font-weight: var(--r-weight);
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+  .recipe-text {
+    margin: 0;
+    font-family: var(--r-body);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .recipe-rows {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.25rem 0 0;
+    font-family: var(--r-body);
+    font-size: 0.9375rem;
+  }
+  .recipe-rows div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px dotted color-mix(in oklab, var(--color-text) 30%, transparent);
+  }
+  .recipe-rows dd {
+    margin: 0;
+    font-family: var(--r-label);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .recipe-brief {
+    margin: auto 0 0;
+    padding-block-start: 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .recipe-brief code {
+    font: 0.875em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .specimen {
+    container-type: inline-size;
+    margin-block-end: 2.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+    border-radius: var(--radius-lg);
+    scroll-margin-block-start: 1rem;
+  }
+  .specimen-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: 1.25rem;
+  }
+  .specimen-head h3 {
+    margin: 0;
+    font-size: var(--step-2);
+  }
+  .roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .roles li {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 0.8125rem;
+    font-weight: var(--weight-action);
+  }
+  /* The specimen shows the shipped faces only: no synthesized bold or oblique hides a missing style. */
+  .specimen-body {
+    display: grid;
+    gap: 2rem;
+    font-family: var(--face);
+    font-synthesis: none;
+  }
+  @container (min-width: 52rem) {
+    .specimen-body {
+      grid-template-columns: minmax(0, 1fr) 390px;
+      align-items: start;
+    }
+  }
+  .checks {
+    display: grid;
+    gap: 1.1rem;
+    min-inline-size: 0;
+  }
+  .checks p {
+    margin: 0;
+  }
+  .check-display {
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
+    font-weight: var(--display-weight);
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .check-text {
+    max-inline-size: 60ch;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  .check-ui {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .check-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .check-action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .check-numbers {
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .check-locale {
+    color: var(--color-muted);
+    font-size: 1.125rem;
+  }
+  .check-locale span {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+  }
+  .axes {
+    display: grid;
+    gap: 0.9rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px dashed color-mix(in oklab, var(--color-text) 25%, transparent);
+  }
+  .axis-sample {
+    font-size: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
+    line-height: 1.1;
+  }
+  .axis label {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+  }
+  .axis input {
+    inline-size: 100%;
+    min-block-size: 44px;
+    accent-color: var(--color-accent);
+  }
+  .axis output {
+    font-variant-numeric: tabular-nums;
+  }
+  .axis-stops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0.25rem 0 0;
+    font-size: 1.5rem;
+  }
+  .axis-stops small {
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-variation-settings: normal;
+  }
+  .phone {
+    margin: 0;
+    inline-size: min(100%, 390px);
+  }
+  .phone-screen {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    padding: 1.5rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-text) 22%, transparent);
+    border-radius: 1.5rem;
+    background: var(--color-bg);
+  }
+  .phone-screen p {
+    margin: 0;
+  }
+  .phone-display {
+    font-size: 2.15rem;
+    font-weight: var(--display-weight);
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .phone-text {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .phone figcaption {
+    margin-block-start: 0.5rem;
+    font-family: var(--font-body);
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .specimen-meta {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: 1.75rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  }
+  .specimen-meta dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+  .specimen-meta dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+  }
+</style>

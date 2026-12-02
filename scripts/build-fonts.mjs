@@ -264,7 +264,7 @@ const families = [
     blurb: "A condensed poster face for Khmer and Latin headlines.",
     tags: ["display", "poster", "khmer", "condensed"],
     useWhen: "Short event or venue headlines, and Khmer-language sites that need a display face.",
-    avoidWhen: "Long text, Latin Extended characters (it has none), and Khmer copy nobody fluent has checked.",
+    avoidWhen: "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
   },
   {
     slug: "instrument-sans",
@@ -509,6 +509,7 @@ async function buildFamily(spec) {
         subsets: spec.subsets,
         axes,
         ...(spec.sizeAdjust && { sizeAdjust: spec.sizeAdjust }),
+        faces: faces.length,
         latinBytes,
         totalBytes: faces.reduce((sum, { bytes }) => sum + bytes, 0),
         license: "OFL-1.1",
