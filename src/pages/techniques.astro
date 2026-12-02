@@ -284,7 +284,7 @@ const photo = {
           <div class="d-ticket-body">
             <h3 class="d-title">Commuter tune-up</h3>
             <p>Green Raleigh, ready Thursday after 2 pm.</p>
-            <a href="#cut-edges">Check status</a>
+            <p class="ticket-note">Ready for pickup</p>
           </div>
         </article>
         <div class="cut pinked d-tag" style="--edge: 9px; --cut-offset: 0 2px; --cut-paper: #fbf8f1;">
@@ -309,7 +309,7 @@ const photo = {
           <div class="d-ticket-body">
             <h3 class="d-title d-display">The late set</h3>
             <p>Doors 22:30 · table B4 · trio with guest tenor.</p>
-            <a href="#cut-edges">Book seats</a>
+            <p class="ticket-note">Tickets at the door</p>
           </div>
         </article>
         <article class="cut ticket d-ticket" dir="rtl" style="--notch-x: 7rem; --notch-r: 12px;">
@@ -734,11 +734,11 @@ const photo = {
             <h4 class="c-headline">Two films, one ticket, every Friday in December</h4>
             <article class="cut ticket c-ticket" style="--notch-x: 6rem; --notch-r: 11px; --cut-paper: #f5efe3; --cut-shadow: transparent;">
               <div class="cut-stub c-stub"><span class="c-label">Fri 12</span><strong>19:00</strong></div>
-              <div class="c-ticket-body"><p><strong>Noir night</strong> · 35mm</p><a href="#together">Book seats</a></div>
+              <div class="c-ticket-body"><p><strong>Noir night</strong> · 35mm</p><p class="ticket-note">Tickets at the door</p></div>
             </article>
             <article class="cut ticket c-ticket" style="--notch-x: 6rem; --notch-r: 11px; --cut-paper: #f5efe3; --cut-shadow: transparent;">
               <div class="cut-stub c-stub"><span class="c-label">Fri 19</span><strong>19:00</strong></div>
-              <div class="c-ticket-body"><p><strong>Musicals</strong> · sing-along</p><a href="#together">Book seats</a></div>
+              <div class="c-ticket-body"><p><strong>Musicals</strong> · sing-along</p><p class="ticket-note">Tickets at the door</p></div>
             </article>
           </div>
         </section>
@@ -1226,18 +1226,8 @@ const photo = {
   .d-ticket-body p {
     margin: 0;
   }
-  .d-ticket-body a {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    min-block-size: 44px;
-    color: var(--color-text);
+  .ticket-note {
     font-weight: 600;
-    text-underline-offset: 0.3em;
-  }
-  .d-ticket-body a:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
   }
   .d-tag {
     display: grid;
@@ -1728,19 +1718,6 @@ const photo = {
   }
   .c-ticket-body p {
     margin: 0;
-  }
-  .c-ticket-body a {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    min-block-size: 44px;
-    color: #15131a;
-    font-weight: 600;
-    text-underline-offset: 0.3em;
-  }
-  .c-ticket-body a:focus-visible {
-    outline: 2px solid #15131a;
-    outline-offset: 2px;
   }
   @media (prefers-contrast: more) {
     .c-rialto .c-label {

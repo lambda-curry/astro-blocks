@@ -17,13 +17,15 @@ interface Props extends HTMLAttributes<"header"> {
   /** Two to five links. They wrap onto their own row on narrow screens instead of hiding in a menu. */
   links?: Link[];
   action?: Link;
+  /** Match the opening's surface. Base inherits the page background. */
+  tone?: "base" | "surface" | "inverse" | "accent";
   /** Draw a hairline under the header. */
   divider?: boolean;
   /** Names the header's navigation for screen readers, such as "Primary". */
   navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, links = [], action, divider = true, navLabel = "Primary", class: className, ...attrs } = Astro.props;
+const { brand, homeHref = "/", logo, links = [], action, tone = "base", divider = true, navLabel = "Primary", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -33,7 +35,7 @@ const composed = Astro.slots.has("brand");
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
-<header {...attrs} class:list={["header-minimal", { divider }, className]}>
+<header {...attrs} class:list={["header-minimal", `tone-${tone}`, { divider }, className]}>
   <div class="row">
     <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
       <slot name="brand">{logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}</slot>
@@ -62,6 +64,27 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     overflow-wrap: anywhere;
     container-type: inline-size;
     color: var(--color-text, #1b1f22);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .header-minimal:not(.tone-base) {
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .header-minimal:not(.tone-base) .row {
+    --color-muted: var(--_ink);
+    --color-accent: var(--_ink);
+    --color-focus: var(--_ink);
   }
   .divider {
     border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 13%, transparent));
@@ -141,6 +164,10 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     text-decoration: underline;
     text-decoration-color: var(--color-accent, #1f4f5f);
     text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+  .header-minimal:not(.tone-base) nav a:hover {
+    text-decoration: underline;
     text-underline-offset: 0.45em;
   }
   :focus-visible {

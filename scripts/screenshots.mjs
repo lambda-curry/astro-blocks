@@ -50,6 +50,15 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const problems = [];
 const shots = new Map();
 const overflowOf = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const clippedDayLinks = () =>
+  [...document.querySelectorAll(".schedule .day-nav a")].filter((link) => {
+    const list = link.closest("ul").getBoundingClientRect();
+    const box = link.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(link);
+    return box.left < list.left - 0.5 || box.right > list.right + 0.5 ||
+      [...text.getClientRects()].some((line) => line.left < box.left - 0.5 || line.right > box.right + 0.5);
+  }).map((link) => link.textContent.trim());
 
 // Long copy a real site writes: wordier headings, two-word nav labels, longer actions and paragraphs.
 const stress = () => {
@@ -62,6 +71,7 @@ const stress = () => {
       }
   // A pasted URL is one unbreakable word, and an image that fails to load leaves only its alt text.
   document.querySelector("p")?.append(" https://example.com/reservations/spring/the-long-weekend-retreat-for-two");
+  for (const link of document.querySelectorAll(".schedule .day-nav a")) link.append(" — screenings and discussions with visiting filmmakers");
   for (const image of document.querySelectorAll("img")) image.src = "/missing-image.png";
 };
 
@@ -112,6 +122,7 @@ for (const viewport of widths) {
       if (!response?.ok()) problems.push(`${label}: HTTP ${response?.status()}`);
       const overflow = await overflowOf(page);
       if (overflow > 0) problems.push(`${label}: ${overflow}px horizontal overflow`);
+      for (const day of await page.evaluate(clippedDayLinks)) problems.push(`${label}: clipped day link "${day}"`);
       for (const touch of await page.evaluate(touchingLines)) problems.push(`${label}: heading lines touch: ${touch}`);
       const path = `${out}/${slug(name)}-${theme}-${viewport.width}.png`;
       await page.screenshot({ path, fullPage });
@@ -163,6 +174,7 @@ for (const viewport of widths) {
         await page.evaluate(stress);
         const stressed = await overflowOf(page);
         if (stressed > 0) problems.push(`${label}: ${stressed}px horizontal overflow with long copy`);
+        for (const day of await page.evaluate(clippedDayLinks)) problems.push(`${label}: clipped day link with long copy "${day}"`);
         for (const touch of await page.evaluate(touchingLines)) problems.push(`${label}: heading lines touch: ${touch}`);
         const stressPath = `${out}/${slug(name)}-${theme}-${viewport.width}-stress.png`;
         await page.screenshot({ path: stressPath, fullPage });

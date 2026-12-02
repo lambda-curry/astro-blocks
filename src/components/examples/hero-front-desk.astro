@@ -7,15 +7,19 @@ import HeroFrontDesk from "../blocks/HeroFrontDesk.astro";
   lede="Most of what you need is online. The counter in Room 104 is open for everything else, no appointment needed."
   status="Open today until 17:00"
   tasks={[
-    { label: "Renew a parking permit", href: "/parking/renew", text: "Online, about 5 minutes" },
-    { label: "Apply for a building permit", href: "/building/apply", text: "Online, with drawings as PDF" },
-    { label: "Pay a parking fine", href: "/fines/pay", text: "Have the notice number ready" },
-    { label: "Report a street problem", href: "/report", text: "Potholes, lights, signs and litter" },
+    { label: "Find the public counter", href: "#counter", text: "Room 104 on Market Street" },
+    { label: "See a steps example", href: "/canvas/steps-numbered", text: "A numbered walkthrough" },
+    { label: "See the civic noticeboard", href: "/techniques#color-field", text: "Public information and collection dates" },
+    { label: "See a form example", href: "/canvas/field", text: "Labels, hints and validation" },
   ]}
-  actions={[{ label: "Book a counter appointment", href: "/appointments" }]}
+  actions={[{ label: "View counter hours", href: "#counter" }]}
   details={[
     { label: "Counter hours", value: "Mon–Fri 8:30–17:00" },
-    { label: "Phone", value: "555 0142", href: "tel:5550142" },
     { label: "Walk in", value: "Room 104, 220 Market Street" },
   ]}
 />
+
+<section id="counter" aria-labelledby="counter-title">
+  <h2 id="counter-title">Eastside public counter</h2>
+  <p>Visit Room 104 at 220 Market Street, Monday to Friday, 8:30–17:00. The entrance on Market Street is step-free.</p>
+</section>
