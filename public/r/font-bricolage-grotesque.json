@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-bricolage-grotesque",
+  "title": "Font: Bricolage Grotesque",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "A lively grotesque in two optical sizes: a tight, inky display cut and an open text cut. opsz 12–96, wght 200–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 75.1 KiB.",
+  "files": [
+    {
+      "path": "public/fonts/bricolage-grotesque.css",
+      "content": "/* Astro Blocks — font-bricolage-grotesque — MIT — https://github.com/lambda-curry/astro-blocks */\n/*! Bricolage Grotesque: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)\n   SPDX-License-Identifier: OFL-1.1. Full text: ../_astro/sbo-fonts/licenses/bricolage-grotesque-LICENSE.txt\n   Faces are byte-for-byte @fontsource-variable/bricolage-grotesque@5.3.0 WOFF2, named by sha256 (src/data/font-pack.json). */\n/* @fontsource-variable/bricolage-grotesque@5.3.0/files/bricolage-grotesque-latin-ext-opsz-normal.woff2 */\n@font-face {\n  font-family: \"Bricolage Grotesque\";\n  font-style: normal;\n  font-weight: 200 800;\n  font-display: swap;\n  src: url(\"../_astro/sbo-fonts/776f6dcaf03636cd69a5802c94808cc8896c0a66c8e9ce0fe147231b6ee01957.woff2\") format(\"woff2\");\n  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;\n}\n/* @fontsource-variable/bricolage-grotesque@5.3.0/files/bricolage-grotesque-latin-opsz-normal.woff2 */\n@font-face {\n  font-family: \"Bricolage Grotesque\";\n  font-style: normal;\n  font-weight: 200 800;\n  font-display: swap;\n  src: url(\"../_astro/sbo-fonts/a79fdb52d4a5c76552452f69202add96e287401fff03d3e8c0e38b4dcb5a99cd.woff2\") format(\"woff2\");\n  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;\n}\n",
+      "type": "registry:file",
+      "target": "~/public/fonts/bricolage-grotesque.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "typography",
+      "font",
+      "grotesque",
+      "friendly",
+      "variable",
+      "optical size"
+    ],
+    "useWhen": "A single-family identity for community, food or education when its quirky large forms earn their place.",
+    "avoidWhen": "Making it the automatic pick for every local business; luxury, legal or finance sites that need restraint.",
+    "summary": "display + body font (link /fonts/bricolage-grotesque.css: Bricolage Grotesque, opsz+wght)",
+    "font": {
+      "family": "Bricolage Grotesque",
+      "roles": [
+        "display",
+        "body"
+      ],
+      "stylesheet": "/fonts/bricolage-grotesque.css",
+      "stack": "\"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "tokens": [
+        "--font-display",
+        "--font-body"
+      ],
+      "weights": [
+        "200 800"
+      ],
+      "styles": [
+        "normal"
+      ],
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "axes": [
+        {
+          "tag": "opsz",
+          "min": 12,
+          "default": 96,
+          "max": 96
+        },
+        {
+          "tag": "wght",
+          "min": 200,
+          "default": 800,
+          "max": 800
+        }
+      ],
+      "latinBytes": 76888,
+      "totalBytes": 107624,
+      "license": "OFL-1.1",
+      "source": "@fontsource-variable/bricolage-grotesque@5.3.0"
+    }
+  },
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/bricolage-grotesque.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: --font-display: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; opsz 12–96, wght 200–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) and save it as public/_astro/sbo-fonts/<sha256>.woff2.",
+  "categories": [
+    "foundation"
+  ],
+  "type": "registry:item"
+}

@@ -9,9 +9,10 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "node scripts/build-registry.mjs && astro build",
+    "dev": "node scripts/build-fonts.mjs --hydrate && astro dev",
+    "build": "node scripts/build-fonts.mjs --hydrate && node scripts/build-registry.mjs && astro build",
     "registry": "node scripts/build-registry.mjs",
+    "fonts": "node scripts/build-fonts.mjs",
     "check": "node scripts/build-registry.mjs --check && astro check",
     "validate": "shadcn registry validate registry.json",
     "shots": "node scripts/screenshots.mjs"

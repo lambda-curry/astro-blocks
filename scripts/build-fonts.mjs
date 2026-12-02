@@ -1,0 +1,590 @@
+// Build the font catalog: one small `font-<slug>` registry item per family, each installing a text-only
+// stylesheet at public/fonts/<slug>.css whose faces point at pinned WOFF2 binaries by content address,
+// /_astro/sbo-fonts/<sha256>.woff2. The binaries never enter the registry or a draft. Site Boulder serves them
+// from its pinned pack in preview and hydrates them into release and export; locally, --hydrate copies them
+// into public/_astro/sbo-fonts/, which git ignores.
+//
+//   node scripts/build-fonts.mjs            fetch the pinned packages, then write public/fonts/*.css,
+//                                           src/data/font-pack.json and the font-* items in registry.json
+//   node scripts/build-fonts.mjs --check    fail if any of those differs from what this spec produces
+//   node scripts/build-fonts.mjs --hydrate  put every pack binary and license in public/_astro/sbo-fonts/,
+//                                           verified by sha256 (offline once cached)
+//
+// Bytes come from Fontsource's npm packages at a pinned version, through jsDelivr. src/data/font-pack.json is the
+// lock: a face whose bytes differ from its recorded sha256 fails the build. To change a face, delete its entry.
+// Axes, weight ranges and widths are read from each binary's fvar table, never typed by hand.
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { brotliDecompressSync } from "node:zlib";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repository = "lambda-curry/astro-blocks";
+const packPath = join(root, "src/data/font-pack.json");
+const cacheDir = join(root, "public/_astro/sbo-fonts");
+
+const stacks = {
+  sans: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
+  serif: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`,
+  mono: `ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`,
+  condensed: `"Arial Narrow", "Roboto Condensed", ui-sans-serif, system-ui, sans-serif`,
+  poster: `Impact, "Arial Black", ui-sans-serif, system-ui, sans-serif`,
+  khmer: `"Noto Sans Khmer", "Khmer OS", Impact, ui-sans-serif, system-ui, sans-serif`,
+};
+// Which semantic token a role belongs in, for the docs snippet.
+const roleToken = { display: "--font-display", body: "--font-body", reading: "--font-body", ui: "--font-body", label: "--font-label", data: "--font-label", code: "--font-label" };
+
+// One entry per family. `cuts` names Fontsource files: a static weight ("600") or a variable axis file ("wght",
+// "wdth", "opsz", "full", "year"), each in the styles listed. Every cut ships in every subset listed.
+const families = [
+  {
+    slug: "barlow-condensed",
+    family: "Barlow Condensed",
+    pkg: "@fontsource/barlow-condensed",
+    version: "5.3.0",
+    cuts: [{ file: "600", style: "normal" }, { file: "700", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display", "label"],
+    stack: "condensed",
+    blurb: "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets.",
+    tags: ["condensed", "grotesk", "signage", "industrial"],
+    useWhen: "Trades, workshops, transit and venues whose own signs, tickets or stencils are condensed; headings and labels that must fit narrow columns.",
+    avoidWhen: "Paragraphs and long service descriptions; brands that read soft, literary or luxurious.",
+  },
+  {
+    slug: "archivo",
+    family: "Archivo",
+    pkg: "@fontsource-variable/archivo",
+    version: "5.3.0",
+    cuts: [{ file: "wdth", style: "normal" }, { file: "wdth", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display", "ui"],
+    stack: "sans",
+    blurb: "An industrial grotesk with a width axis, so a headline can narrow to fit its column instead of wrapping.",
+    tags: ["grotesk", "variable", "width axis", "industrial"],
+    useWhen: "Industrial, engineering or parts businesses where a headline's width should follow the layout; one family for both headings and UI.",
+    avoidWhen: "Narrow widths in paragraphs; warm, handmade or literary voices.",
+  },
+  {
+    slug: "fraunces",
+    family: "Fraunces",
+    pkg: "@fontsource-variable/fraunces",
+    version: "5.3.0",
+    cuts: [{ file: "full", style: "normal" }, { file: "full", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display"],
+    stack: "serif",
+    blurb: "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings.",
+    tags: ["serif", "display", "variable", "expressive", "food"],
+    useWhen: "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
+    avoidWhen: "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
+  },
+  {
+    slug: "instrument-serif",
+    family: "Instrument Serif",
+    pkg: "@fontsource/instrument-serif",
+    version: "5.3.0",
+    cuts: [{ file: "400", style: "normal" }, { file: "400", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display"],
+    stack: "serif",
+    // Its small x-height reads a size smaller than a grotesk; this evens part of that out wherever the face is
+    // used. Its descender-to-ascender span is 0.963 em, so 106% gives 1.02, under pairing-editorial's leadings.
+    sizeAdjust: "106%",
+    blurb: "A narrow, high-contrast display serif in one weight, with a true italic.",
+    tags: ["serif", "display", "editorial", "italic"],
+    useWhen: "Publications, studios, practices and hospitality with a few large, elegant headings or an italic quotation.",
+    avoidWhen: "Small labels, body copy or many headings; anywhere bold is expected, since it has one weight.",
+  },
+  {
+    slug: "source-serif-4",
+    family: "Source Serif 4",
+    pkg: "@fontsource-variable/source-serif-4",
+    version: "5.3.1",
+    cuts: [{ file: "opsz", style: "normal" }, { file: "opsz", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["reading", "display"],
+    stack: "serif",
+    blurb: "A sturdy reading serif whose optical sizes tighten for headings and open up for text.",
+    tags: ["serif", "reading", "variable", "optical size", "long-form"],
+    useWhen: "Articles, guides, reports and institutions with substantial prose; one serif for both headings and text.",
+    avoidWhen: "Sites with little reading, where the larger optical-size file buys nothing; playful or tech-forward voices.",
+  },
+  {
+    slug: "eb-garamond",
+    family: "EB Garamond",
+    pkg: "@fontsource-variable/eb-garamond",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["reading", "display"],
+    stack: "serif",
+    blurb: "A classical Garamond for archives, letters and historical material, with a graceful italic.",
+    tags: ["serif", "garamond", "classical", "reading", "archive"],
+    useWhen: "Archives, museums, letters, oral histories and historical societies with long reading and dated material.",
+    avoidWhen: "Tiny metadata and UI labels, where its small x-height suffers; contemporary product or tech brands.",
+  },
+  {
+    slug: "ibm-plex-mono",
+    family: "IBM Plex Mono",
+    pkg: "@fontsource/ibm-plex-mono",
+    version: "5.3.0",
+    cuts: [{ file: "400", style: "normal" }, { file: "500", style: "normal" }, { file: "600", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["data", "label"],
+    stack: "mono",
+    blurb: "A neutral monospace for spec plates, prices, serials and short labels.",
+    tags: ["mono", "data", "labels", "specs"],
+    useWhen: "Specifications, schedules, prices and serial numbers that should align; short uppercase labels beside a sans or serif.",
+    avoidWhen: "Paragraphs of mono text; code-heavy documentation that needs italics, where JetBrains Mono fits better.",
+  },
+  {
+    slug: "jetbrains-mono",
+    family: "JetBrains Mono",
+    pkg: "@fontsource-variable/jetbrains-mono",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["code", "data"],
+    stack: "mono",
+    blurb: "A code monospace with clear 0/O and 1/I/l and a full weight range in upright and italic.",
+    tags: ["mono", "code", "developer", "variable"],
+    useWhen: "Documentation and developer tools where code is visible content and needs several weights or italics.",
+    avoidWhen: "A few simple labels or prices, where IBM Plex Mono or system mono is lighter; body copy.",
+  },
+  {
+    slug: "public-sans",
+    family: "Public Sans",
+    pkg: "@fontsource-variable/public-sans",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["ui", "body"],
+    stack: "sans",
+    blurb: "A plain, sturdy sans from civic design: forms, service links and directories read without fuss.",
+    tags: ["sans", "civic", "ui", "body", "neutral"],
+    useWhen: "Civic services, forms, menus and practical directories; a quiet body face under an expressive display face.",
+    avoidWhen: "As the signature face when the brief calls for expressive display lettering.",
+  },
+  {
+    slug: "source-sans-3",
+    family: "Source Sans 3",
+    pkg: "@fontsource-variable/source-sans-3",
+    version: "5.3.1",
+    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["body", "ui"],
+    stack: "sans",
+    blurb: "A humanist sans that stays comfortable over long instructions, with a real italic.",
+    tags: ["sans", "humanist", "body", "ui"],
+    useWhen: "Body text and instructional flows under a condensed or serif display face; services that explain a lot.",
+    avoidWhen: "Oversized neutral headlines when the brand has distinctive lettering to draw on.",
+  },
+  {
+    slug: "outfit",
+    family: "Outfit",
+    pkg: "@fontsource-variable/outfit",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display", "ui"],
+    stack: "sans",
+    blurb: "A clean geometric sans with round forms, for studios, education and simple products.",
+    tags: ["sans", "geometric", "display", "ui", "variable"],
+    useWhen: "Studios, schools and products with simple forms; headings and navigation in one geometric voice.",
+    avoidWhen: "Long reading that relies on italics, since it has none; traditional or institutional voices.",
+  },
+  {
+    slug: "atkinson-hyperlegible-next",
+    family: "Atkinson Hyperlegible Next",
+    pkg: "@fontsource-variable/atkinson-hyperlegible-next",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["body", "ui", "data"],
+    stack: "sans",
+    blurb: "A sans drawn for low-vision readers, with letterforms that never mistake 1, I and l.",
+    tags: ["sans", "accessibility", "legibility", "wayfinding", "body"],
+    useWhen: "Health, wayfinding, public services and accessibility-led sites; appointment times, codes and error messages.",
+    avoidWhen: "As a substitute for adequate size and contrast; luxury or expressive display.",
+  },
+  {
+    slug: "bricolage-grotesque",
+    family: "Bricolage Grotesque",
+    pkg: "@fontsource-variable/bricolage-grotesque",
+    version: "5.3.0",
+    cuts: [{ file: "opsz", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display", "body"],
+    stack: "sans",
+    blurb: "A lively grotesque in two optical sizes: a tight, inky display cut and an open text cut.",
+    tags: ["grotesque", "friendly", "variable", "optical size"],
+    useWhen: "A single-family identity for community, food or education when its quirky large forms earn their place.",
+    avoidWhen: "Making it the automatic pick for every local business; luxury, legal or finance sites that need restraint.",
+  },
+  {
+    slug: "zilla-slab",
+    family: "Zilla Slab",
+    pkg: "@fontsource/zilla-slab",
+    version: "5.3.0",
+    cuts: [{ file: "400", style: "normal" }, { file: "700", style: "normal" }, { file: "400", style: "italic" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display", "reading"],
+    stack: "serif",
+    blurb: "A sturdy slab serif with print character, for headings and reading alike.",
+    tags: ["slab", "serif", "print", "workshop", "journal"],
+    useWhen: "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
+    avoidWhen: "Narrow price columns at heavy weights; sleek tech or luxury voices.",
+  },
+  {
+    slug: "climate-crisis",
+    family: "Climate Crisis",
+    pkg: "@fontsource-variable/climate-crisis",
+    version: "5.3.0",
+    cuts: [{ file: "year", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display"],
+    stack: "poster",
+    blurb: "A poster face whose YEAR axis melts the letters from 1979 to 2050.",
+    tags: ["display", "poster", "variable", "campaign"],
+    useWhen: "A campaign or event headline where the changing letterform carries the story.",
+    avoidWhen: "Navigation, body copy, labels and decorative axis animation with no story behind it.",
+  },
+  {
+    slug: "koulen",
+    family: "Koulen",
+    pkg: "@fontsource/koulen",
+    version: "5.3.0",
+    cuts: [{ file: "400", style: "normal" }],
+    subsets: ["latin", "khmer"],
+    roles: ["display"],
+    stack: "khmer",
+    blurb: "A condensed poster face for Khmer and Latin headlines.",
+    tags: ["display", "poster", "khmer", "condensed"],
+    useWhen: "Short event or venue headlines, and Khmer-language sites that need a display face.",
+    avoidWhen: "Long text, Latin Extended characters (it has none), and Khmer copy nobody fluent has checked.",
+  },
+  {
+    slug: "instrument-sans",
+    family: "Instrument Sans",
+    pkg: "@fontsource-variable/instrument-sans",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["body", "ui"],
+    stack: "sans",
+    blurb: "A crisp grotesk for text and UI; pairing-editorial's body face.",
+    tags: ["sans", "grotesk", "body", "ui"],
+    useWhen: "Body and UI text under Instrument Serif or another high-contrast display face.",
+    avoidWhen: "Text that needs italics, since this cut has none; a signature display role.",
+  },
+  {
+    slug: "funnel-display",
+    family: "Funnel Display",
+    pkg: "@fontsource-variable/funnel-display",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display"],
+    stack: "sans",
+    // Wide at display weights; a touch smaller keeps two-word headings from breaking at a hyphen in narrow cards.
+    sizeAdjust: "95%",
+    blurb: "The display half of the Funnel superfamily: compact, confident headings; pairing-product's display face.",
+    tags: ["sans", "display", "software", "variable"],
+    useWhen: "Software, tools and services that want precise, confident headings, usually over Funnel Sans.",
+    avoidWhen: "Warm, handmade or literary brands, where it reads cold; body copy.",
+  },
+  {
+    slug: "funnel-sans",
+    family: "Funnel Sans",
+    pkg: "@fontsource-variable/funnel-sans",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["body", "ui"],
+    stack: "sans",
+    blurb: "The text half of the Funnel superfamily; pairing-product's body face.",
+    tags: ["sans", "body", "ui", "software"],
+    useWhen: "Body and UI text for software and services, under Funnel Display.",
+    avoidWhen: "Text that needs italics, since this cut has none; warm or literary brands.",
+  },
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// WOFF2 → fvar. The table directory gives each table's length in the decompressed stream; fvar is never transformed.
+const knownTags = "cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill";
+const tagList = knownTags.match(/.{4}(?: |$)/g).map((tag) => tag.slice(0, 4));
+
+function readAxes(bytes, label) {
+  if (bytes.toString("latin1", 0, 4) !== "wOF2") throw new Error(`${label}: not a WOFF2 file`);
+  const numTables = bytes.readUInt16BE(12);
+  const compressedLength = bytes.readUInt32BE(20);
+  let offset = 48;
+  const base128 = () => {
+    let value = 0;
+    for (let index = 0; index < 5; index++) {
+      const byte = bytes[offset++];
+      value = value * 128 + (byte & 0x7f);
+      if (!(byte & 0x80)) return value;
+    }
+    throw new Error(`${label}: bad UIntBase128`);
+  };
+  const tables = [];
+  for (let index = 0; index < numTables; index++) {
+    const flags = bytes[offset++];
+    const tag = (flags & 0x3f) === 63 ? bytes.toString("latin1", offset, (offset += 4)) : tagList[flags & 0x3f];
+    const version = flags >> 6;
+    const length = base128();
+    const transformed = tag === "glyf" || tag === "loca" ? version !== 3 : version !== 0;
+    tables.push({ tag, length: transformed ? base128() : length });
+  }
+  const stream = brotliDecompressSync(bytes.subarray(offset, offset + compressedLength));
+  let position = 0;
+  for (const { tag, length } of tables) {
+    if (tag === "fvar") {
+      const fvar = stream.subarray(position, position + length);
+      const [major, axesOffset, axisCount, axisSize] = [0, 4, 8, 10].map((at) => fvar.readUInt16BE(at));
+      if (major !== 1 || axisSize !== 20) throw new Error(`${label}: unexpected fvar ${major}/${axisSize}`);
+      const fixed = (at) => Math.round((fvar.readInt32BE(at) / 65536) * 1000) / 1000;
+      return Array.from({ length: axisCount }, (_, axis) => {
+        const at = axesOffset + axis * axisSize;
+        return { tag: fvar.toString("latin1", at, at + 4), min: fixed(at + 4), default: fixed(at + 8), max: fixed(at + 12) };
+      });
+    }
+    position += length;
+  }
+  if (position !== stream.length) throw new Error(`${label}: table lengths ${position} don't add up to the stream's ${stream.length}`);
+  return [];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const cdn = (pkg, version, path) => `https://cdn.jsdelivr.net/npm/${pkg}@${version}/${path}`;
+const fetchOk = async (url) => {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url).catch((error) => ({ ok: false, status: error.message }));
+    if (response.ok) return response;
+    if (attempt === 3) throw new Error(`${url}: HTTP ${response.status}`);
+    await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
+  }
+};
+const fileName = (id, subset, cut) => `${id}-${subset}-${cut.file}-${cut.style}.woff2`;
+const binaryUrl = (hash) => `/_astro/sbo-fonts/${hash}.woff2`;
+const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;
+
+const previous = JSON.parse(await readFile(packPath, "utf8").catch(() => '{"fonts":[]}'));
+const recorded = new Map(previous.fonts.map((font) => [`${font.pkg}@${font.version}/files/${font.file}`, font.sha256]));
+
+// The bytes for one pinned file: the hydrated copy when its recorded hash matches, otherwise jsDelivr.
+async function bytesFor(pkg, version, file) {
+  const key = `${pkg}@${version}/files/${file}`;
+  const expected = recorded.get(key);
+  if (expected && existsSync(join(cacheDir, `${expected}.woff2`))) {
+    const cached = await readFile(join(cacheDir, `${expected}.woff2`));
+    if (sha256(cached) === expected) return cached;
+  }
+  const bytes = Buffer.from(await (await fetchOk(cdn(pkg, version, `files/${file}`))).arrayBuffer());
+  if (expected && sha256(bytes) !== expected) throw new Error(`${key}: sha256 ${sha256(bytes)} does not match the recorded ${expected}`);
+  return bytes;
+}
+
+const range = (axis) => (axis.min === axis.max ? `${axis.min}` : `${axis.min} ${axis.max}`);
+
+async function buildFamily(spec) {
+  const [metadata, unicode, license] = await Promise.all([
+    fetchOk(cdn(spec.pkg, spec.version, "metadata.json")).then((response) => response.json()),
+    fetchOk(cdn(spec.pkg, spec.version, "unicode.json")).then((response) => response.json()),
+    fetchOk(cdn(spec.pkg, spec.version, "LICENSE")).then((response) => response.text()),
+  ]);
+  if (metadata.family !== spec.family) throw new Error(`${spec.pkg}: family is ${metadata.family}, not ${spec.family}`);
+  if (metadata.license?.type !== "OFL-1.1") throw new Error(`${spec.pkg}: expected OFL-1.1, got ${metadata.license?.type}`);
+  // Fontsource joins one copyright line per source file ("… Name-Italic.ttf: Copyright …"); keep each line once.
+  const copyright = [...new Set(metadata.license.attribution.split(/\s+\S+\.(?:ttf|otf): /).map((line) => line.trim()))].join(" ");
+  const licenseFile = `${spec.slug}-LICENSE.txt`;
+  const faces = [];
+  // Fontsource's own order: extended subsets first, so the basic Latin face wins where ranges overlap.
+  const subsets = [...spec.subsets].sort((a, b) => (a === "latin") - (b === "latin"));
+  for (const cut of spec.cuts)
+    for (const subset of subsets) {
+      if (!unicode[subset]) throw new Error(`${spec.pkg}: no ${subset} subset`);
+      const file = fileName(metadata.id, subset, cut);
+      const bytes = await bytesFor(spec.pkg, spec.version, file);
+      const hash = sha256(bytes);
+      const axes = readAxes(bytes, file);
+      for (const axis of axes) {
+        const declared = metadata.variable?.[axis.tag];
+        if (!declared || Number(declared.min) !== axis.min || Number(declared.max) !== axis.max)
+          throw new Error(`${file}: fvar ${axis.tag} ${range(axis)} disagrees with metadata ${JSON.stringify(declared)}`);
+      }
+      const wght = axes.find(({ tag }) => tag === "wght");
+      const wdth = axes.find(({ tag }) => tag === "wdth");
+      if (/^\d+$/.test(cut.file) && axes.length) throw new Error(`${file}: a static cut has axes`);
+      faces.push({
+        sha256: hash,
+        path: binaryUrl(hash),
+        family: spec.family,
+        slug: spec.slug,
+        pkg: spec.pkg,
+        version: spec.version,
+        file,
+        subset,
+        weight: wght ? range(wght) : /^\d+$/.test(cut.file) ? cut.file : "400",
+        style: cut.style,
+        axes,
+        bytes: bytes.length,
+        license: "OFL-1.1",
+        licenseFile,
+        _bytes: bytes,
+        _stretch: wdth && `${wdth.min}% ${wdth.max}%`,
+        _range: unicode[subset],
+      });
+    }
+
+  const css = [
+    `/* Astro Blocks — font-${spec.slug} — MIT — https://github.com/${repository} */`,
+    `/*! ${spec.family}: ${copyright}`,
+    `   SPDX-License-Identifier: OFL-1.1. Full text: ../_astro/sbo-fonts/licenses/${licenseFile}`,
+    `   Faces are byte-for-byte ${spec.pkg}@${spec.version} WOFF2, named by sha256 (src/data/font-pack.json). */`,
+    ...faces.map((face) =>
+      [
+        `/* ${face.pkg}@${face.version}/files/${face.file} */`,
+        "@font-face {",
+        `  font-family: "${spec.family}";`,
+        `  font-style: ${face.style};`,
+        `  font-weight: ${face.weight};`,
+        ...(face._stretch ? [`  font-stretch: ${face._stretch};`] : []),
+        "  font-display: swap;",
+        ...(spec.sizeAdjust ? [`  size-adjust: ${spec.sizeAdjust};`] : []),
+        `  src: url("..${face.path}") format("woff2");`,
+        `  unicode-range: ${face._range};`,
+        "}",
+      ].join("\n"),
+    ),
+    "",
+  ].join("\n");
+
+  // Axes shared by the family, merged across styles and subsets (every face of a cut carries the same fvar).
+  const axes = [];
+  for (const face of faces) for (const axis of face.axes) if (!axes.some(({ tag }) => tag === axis.tag)) axes.push(axis);
+  const latinBytes = faces.filter(({ subset }) => subset === "latin").reduce((sum, { bytes }) => sum + bytes, 0);
+  const styles = [...new Set(faces.map(({ style }) => style))];
+  const weights = [...new Set(faces.map(({ weight }) => weight))];
+  const stack = `"${spec.family}", ${stacks[spec.stack]}`;
+  const describe = [
+    axes.length ? axes.map((axis) => `${axis.tag} ${axis.min}–${axis.max}`).join(", ") : `static ${weights.join("/")}`,
+    styles.includes("italic") ? "upright and italic" : "upright",
+    spec.subsets.map((subset) => ({ latin: "Latin", "latin-ext": "Latin Extended", khmer: "Khmer" })[subset]).join(" + "),
+  ].join("; ");
+  const tokens = [...new Set(spec.roles.map((role) => roleToken[role]))];
+  const item = {
+    name: `font-${spec.slug}`,
+    type: "registry:item",
+    title: `Font: ${spec.family}`,
+    description: `${spec.blurb} ${describe}. Self-hosted, OFL-1.1; Latin faces ${kib(latinBytes)}.`,
+    author: "Lambda Curry <https://github.com/lambda-curry>",
+    categories: ["foundation"],
+    docs: [
+      `Link the stylesheet in your page <head>: <link rel="stylesheet" href="/fonts/${spec.slug}.css" />`,
+      `Then give the family a job in src/styles/theme.css, after your tokens: ${tokens.map((token) => `${token}: ${stack};`).join(" ")}`,
+      `${describe}. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses.`,
+      "The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export.",
+      "In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) and save it as public/_astro/sbo-fonts/<sha256>.woff2.",
+    ].join(" "),
+    meta: {
+      version: "0.1.0",
+      tags: ["typography", "font", ...spec.tags],
+      useWhen: spec.useWhen,
+      avoidWhen: spec.avoidWhen,
+      summary: `${spec.roles.join(" + ")} font (link /fonts/${spec.slug}.css: ${spec.family}, ${axes.length ? axes.map(({ tag }) => tag).join("+") : weights.join("/")})`,
+      font: {
+        family: spec.family,
+        roles: spec.roles,
+        stylesheet: `/fonts/${spec.slug}.css`,
+        stack,
+        tokens,
+        weights,
+        styles,
+        subsets: spec.subsets,
+        axes,
+        ...(spec.sizeAdjust && { sizeAdjust: spec.sizeAdjust }),
+        latinBytes,
+        totalBytes: faces.reduce((sum, { bytes }) => sum + bytes, 0),
+        license: "OFL-1.1",
+        source: `${spec.pkg}@${spec.version}`,
+      },
+    },
+    files: [{ path: `public/fonts/${spec.slug}.css`, type: "registry:file", target: `~/public/fonts/${spec.slug}.css` }],
+  };
+  return { spec, css, faces, item, licenseFile, license };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+const mode = process.argv.includes("--check") ? "check" : process.argv.includes("--hydrate") ? "hydrate" : "write";
+
+async function hydrate(pack) {
+  await mkdir(join(cacheDir, "licenses"), { recursive: true });
+  let fetched = 0;
+  for (const font of pack.fonts) {
+    const target = join(cacheDir, `${font.sha256}.woff2`);
+    if (existsSync(target) && sha256(await readFile(target)) === font.sha256) continue;
+    const bytes = Buffer.from(await (await fetchOk(cdn(font.pkg, font.version, `files/${font.file}`))).arrayBuffer());
+    if (sha256(bytes) !== font.sha256 || bytes.length !== font.bytes) throw new Error(`${font.pkg}@${font.version}/files/${font.file}: served bytes don't match the pack`);
+    await writeFile(target, bytes);
+    fetched += 1;
+  }
+  for (const [file, text] of Object.entries(pack.licenses)) await writeFile(join(cacheDir, "licenses", file), text);
+  // Binaries a previous pack named and this one doesn't would otherwise be served forever.
+  const keep = new Set(pack.fonts.map(({ sha256: hash }) => `${hash}.woff2`));
+  for (const name of await readdir(cacheDir)) if (name.endsWith(".woff2") && !keep.has(name)) await rm(join(cacheDir, name));
+  const total = pack.fonts.reduce((sum, { bytes }) => sum + bytes, 0);
+  console.log(`Hydrated ${pack.fonts.length} faces (${kib(total)}; ${fetched} fetched) and ${Object.keys(pack.licenses).length} licenses into public/_astro/sbo-fonts/.`);
+}
+
+if (mode === "hydrate") {
+  await hydrate(previous);
+} else {
+  const built = await Promise.all(families.map(buildFamily));
+  const pack = {
+    schemaVersion: 1,
+    fonts: built.flatMap(({ faces }) => faces.map(({ _bytes, _stretch, _range, ...face }) => face)),
+    licenses: Object.fromEntries(built.map(({ licenseFile, license }) => [licenseFile, license])),
+  };
+  const packText = `${JSON.stringify(pack, null, 2)}\n`;
+  const registryText = await readFile(join(root, "registry.json"), "utf8");
+  const registry = JSON.parse(registryText);
+  // Font items sit together after the last foundation item that isn't one, in spec order.
+  const others = registry.items.filter(({ name }) => !name.startsWith("font-"));
+  const at = others.findLastIndex(({ categories }) => categories?.[0] === "foundation") + 1;
+  registry.items = [...others.slice(0, at), ...built.map(({ item }) => item), ...others.slice(at)];
+  const outputs = new Map([
+    [packPath, packText],
+    [join(root, "registry.json"), `${JSON.stringify(registry, null, 2)}\n`],
+    ...built.map(({ spec, css }) => [join(root, "public/fonts", `${spec.slug}.css`), css]),
+  ]);
+  const committedFonts = (await readdir(join(root, "public/fonts")).catch(() => [])).map((name) => join(root, "public/fonts", name));
+  const strays = committedFonts.filter((path) => !outputs.has(path));
+  if (mode === "check") {
+    const stale = [];
+    for (const [path, text] of outputs) if ((await readFile(path, "utf8").catch(() => "")) !== text) stale.push(path.slice(root.length + 1));
+    stale.push(...strays.map((path) => `${path.slice(root.length + 1)} (no family in the spec)`));
+    if (stale.length) {
+      console.error(`Font outputs are stale; run node scripts/build-fonts.mjs:\n- ${stale.join("\n- ")}`);
+      process.exit(1);
+    }
+  } else {
+    await mkdir(join(root, "public/fonts"), { recursive: true });
+    for (const path of strays) await rm(path);
+    for (const [path, text] of outputs) await writeFile(path, text);
+    // Hydrate from the bytes already in memory, so a fresh pack needs no second download.
+    await mkdir(cacheDir, { recursive: true });
+    for (const { faces } of built) for (const face of faces) await writeFile(join(cacheDir, `${face.sha256}.woff2`), face._bytes);
+    await hydrate(pack);
+  }
+  const total = pack.fonts.reduce((sum, { bytes }) => sum + bytes, 0);
+  const cssBytes = built.reduce((sum, { css }) => sum + Buffer.byteLength(css), 0);
+  console.log(
+    `${mode === "check" ? "Fonts OK" : "Wrote fonts"}: ${built.length} families, ${pack.fonts.length} faces (${kib(total)} of WOFF2 in the pack), ${kib(cssBytes)} of stylesheets, font-pack.json ${kib(Buffer.byteLength(packText))}.`,
+  );
+}
