@@ -37,7 +37,9 @@ Every family also ships Latin Extended, except Koulen, which ships Khmer. Sizes 
 ```
 
 ```css
---font-body: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+:root {
+  --font-body: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
 ```
 
 Assign each family one role (`--font-display`, `--font-body`, or `--font-label` for labels and aligned values). A third family needs a distinct job, such as mono for prices and specs.
