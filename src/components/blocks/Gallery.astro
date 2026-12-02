@@ -27,7 +27,7 @@ interface Props extends HTMLAttributes<"section"> {
   items: (Figure | Pair)[];
   /** sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways.
       mosaic: an archive spread on a fixed rhythm, the first and eighth of every nine set large, every image cropped to its cell;
-      a pair takes a full row, so place it first or last. */
+      a pair takes a full row and resets the rhythm cleanly on either side. */
   layout?: "sequence" | "grid" | "rail" | "mosaic";
   /** In a sequence, center every figure or alternate narrower ones between the start and end. */
   rhythm?: "center" | "alternate";
@@ -53,8 +53,36 @@ let narrow = 0;
 const entries = items.map((entry) => {
   const figures = (isPair(entry) ? entry.pair : [entry]).map((figure) => ({ ...figure, index: ++position, shape: shape(figure) }));
   const side = !isPair(entry) && figures[0].shape !== "wide" ? (narrow++ % 2 ? "end" : "start") : undefined;
-  return { pair: isPair(entry), caption: isPair(entry) ? entry.caption : undefined, figures, side };
+  return { pair: isPair(entry), caption: isPair(entry) ? entry.caption : undefined, figures, side, mosaicMid: undefined as string | undefined, mosaicWide: undefined as string | undefined };
 });
+// Assign mosaic cell spans per contiguous run of non-pair figures so a pair anywhere closes every row cleanly.
+if (layout === "mosaic") {
+  for (let start = 0; start < entries.length; ) {
+    if (entries[start].pair) {
+      start++;
+      continue;
+    }
+    let end = start;
+    while (end < entries.length && !entries[end].pair) end++;
+    const len = end - start;
+    for (let i = 0; i < len; i++) {
+      const m = (i % 5) + 1;
+      const k = (i % 9) + 1;
+      const isLast = i === len - 1;
+      const isSecondLast = i === len - 2;
+      entries[start + i].mosaicMid = m === 1 ? "lead" : isLast && (m === 2 || m === 4) ? "full" : undefined;
+      entries[start + i].mosaicWide =
+        k === 1 ? (isLast ? "full" : "lead")
+        : k === 2 ? (isLast ? "tall" : undefined)
+        : k === 4 ? (isLast ? "full" : undefined)
+        : k === 5 ? (isLast ? "wide" : undefined)
+        : k === 7 ? (isLast ? "full" : isSecondLast ? "tall" : undefined)
+        : k === 8 ? "lead"
+        : undefined;
+    }
+    start = end;
+  }
+}
 // The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
 const styleText = (value: unknown) =>
   typeof value === "string"
@@ -90,7 +118,12 @@ const region =
     {
       entries.map((entry) => {
         const figures = entry.figures.map((figure) => (
-          <figure class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`]} style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}>
+          <figure
+            class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`]}
+            data-mosaic-mid={!entry.pair ? entry.mosaicMid : undefined}
+            data-mosaic-wide={!entry.pair ? entry.mosaicWide : undefined}
+            style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}
+          >
             <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading="lazy" decoding="async" />
             {(counter || figure.caption || figure.credit) && (
               <figcaption>
@@ -358,17 +391,17 @@ const region =
   .layout-mosaic .pair-figures {
     gap: clamp(1rem, 2.4cqi, 1.5rem);
   }
-  /* Two columns: every fifth figure, and a last one left alone, takes the row. */
+  /* Two columns: every fifth figure in a run, and a last one left alone, takes the row. */
   @container (34rem <= inline-size < 56rem) {
     .layout-mosaic .figures {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .layout-mosaic .figures > :nth-child(5n + 1),
-    .layout-mosaic .figures > .pair,
-    .layout-mosaic .figures > :last-child:is(:nth-child(5n + 2), :nth-child(5n + 4)) {
+    .layout-mosaic .figures > [data-mosaic-mid="lead"],
+    .layout-mosaic .figures > [data-mosaic-mid="full"],
+    .layout-mosaic .figures > .pair {
       grid-column: 1 / -1;
     }
-    .layout-mosaic .figures > :nth-child(5n + 1) img {
+    .layout-mosaic .figures > [data-mosaic-mid="lead"] img {
       aspect-ratio: 16 / 9;
     }
   }
@@ -381,25 +414,18 @@ const region =
       grid-column: span 2;
       grid-row: span 1;
     }
-    .layout-mosaic .figures > :is(:nth-child(9n + 1), :nth-child(9n + 8)) {
+    .layout-mosaic .figures > [data-mosaic-wide="lead"] {
       grid-column: span 4;
       grid-row: span 2;
     }
-    /* A set that stops mid-rhythm closes its last row instead of leaving a gap. */
-    .layout-mosaic .figures > :last-child:nth-child(9n + 1) {
-      grid-column: 1 / -1;
-    }
-    .layout-mosaic .figures > :last-child:nth-child(9n + 2),
-    .layout-mosaic .figures > :nth-child(9n + 7):nth-last-child(2) {
+    /* A run that stops mid-rhythm closes its last row instead of leaving a gap. */
+    .layout-mosaic .figures > [data-mosaic-wide="tall"] {
       grid-row: span 2;
     }
-    .layout-mosaic .figures > :last-child:is(:nth-child(9n + 4), :nth-child(9n + 7)) {
-      grid-column: 1 / -1;
-      grid-row: span 2;
-    }
-    .layout-mosaic .figures > :last-child:nth-child(9n + 5) {
+    .layout-mosaic .figures > [data-mosaic-wide="wide"] {
       grid-column: span 4;
     }
+    .layout-mosaic .figures > [data-mosaic-wide="full"],
     .layout-mosaic .figures > .pair {
       grid-column: 1 / -1;
       grid-row: span 2;
