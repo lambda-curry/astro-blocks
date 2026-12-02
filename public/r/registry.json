@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "theme",
           "tokens",
@@ -235,7 +235,7 @@
       ],
       "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "form",
           "input",
@@ -275,7 +275,7 @@
       ],
       "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "form",
           "radio",
@@ -1240,6 +1240,178 @@
           "path": "src/components/blocks/CompareTray.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/CompareTray.astro"
+        }
+      ]
+    },
+    {
+      "name": "catalog",
+      "type": "registry:item",
+      "title": "Catalog",
+      "description": "A searchable, filterable list of records whose markup the site writes. Search, a UI SDK combobox or a native radio row per facet, a live count, an empty state and URL sync; filters by GET with JavaScript off.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.15"
+      ],
+      "docs": "Import from src/components/kit/Catalog.astro. Pass id, label, records (each {id, title, facets: {name: value}, keywords?}) and facets ({name, label, options, control: \"combobox\" | \"segments\", allLabel?}). The child is a function that renders one record: {(r) => <article>…</article>}; the catalog wraps each in an li it can hide. layout=\"aside\" moves the controls to a side column once the catalog is wide; the rail slot adds content under them, such as a ShortlistTray. Restyle through tokens, then [data-part] hooks: controls, search, combobox, segments, status, empty, records, record.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "catalog",
+          "directory",
+          "filter",
+          "search",
+          "combobox",
+          "collection",
+          "index",
+          "products",
+          "records",
+          "ui-sdk"
+        ],
+        "useWhen": "Visitors narrow a set of comparable records (parts, programs, exhibitions, listings) by words and a few facets, and the site wants its own record design.",
+        "avoidWhen": "There are fewer than about six records, or they share no facets; a plain list or a static index reads better.",
+        "placement": "section",
+        "summary": "filterable records; a function child renders each (id, label, records[{id,title,facets}], facets?[{name,label,options,control?}], layout?)"
+      },
+      "files": [
+        {
+          "path": "src/components/kit/Catalog.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/Catalog.astro"
+        }
+      ]
+    },
+    {
+      "name": "record-sheet",
+      "type": "registry:item",
+      "title": "Record sheet",
+      "description": "One UI SDK drawer that shows any record's detail: a side sheet on wide screens, a bottom sheet on phones. Triggers anywhere on the page open it with their record; focus returns to the trigger. Without JavaScript each trigger links to the same detail rendered in the page.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import RecordSheet and SheetTrigger from src/components/kit/. Render <RecordSheet id=\"sheet\" records={records}>{(r) => detail markup}</RecordSheet> once, and <SheetTrigger sheet=\"sheet\" record={r.id} title={r.title}>Details</SheetTrigger> beside each record. Detail markup is rendered once per record and copied into the sheet when opened, so it can hold a SaveToggle.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "drawer",
+          "sheet",
+          "detail",
+          "dialog",
+          "record",
+          "ui-sdk"
+        ],
+        "useWhen": "Each record in a list has more detail than fits in the row, and visitors compare several without leaving the list.",
+        "avoidWhen": "Records have their own pages worth linking and sharing; link to them instead.",
+        "placement": "inline",
+        "summary": "one drawer for every record's detail; a function child renders it (id, records[{id,title}], label?, backHref?)"
+      },
+      "files": [
+        {
+          "path": "src/components/kit/RecordSheet.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/RecordSheet.astro"
+        },
+        {
+          "path": "src/components/kit/SheetTrigger.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/SheetTrigger.astro"
+        }
+      ]
+    },
+    {
+      "name": "shortlist",
+      "type": "registry:item",
+      "title": "Shortlist",
+      "description": "A capped saved list built on @ui-sdk/core definePrimitive: toggles anywhere inside it, a tray with remove, clear and a side-by-side review, and a form checkbox group that mirrors the list. Announces each change and keeps the list for the browser tab.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "docs": "Import Shortlist, SaveToggle and ShortlistTray from src/components/kit/. Wrap everything that saves, shows or submits the list in <Shortlist id max>. Put <SaveToggle value title /> in each record, <ShortlistTray records /> where the list should sit (dock sticks it to the bottom edge), and give a form's ChoiceGroup type=\"checkbox\" the data-shortlist-field attribute to mirror the list. Saved state is exposed as aria-pressed on toggles and data-count/data-full on the root, so CSS like [data-part=record]:has([aria-pressed=true]) can mark saved rows.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "shortlist",
+          "compare",
+          "save",
+          "favourites",
+          "selection",
+          "tray",
+          "ui-sdk"
+        ],
+        "useWhen": "Visitors gather a few records to compare or ask about together.",
+        "avoidWhen": "Only one item is ever chosen; use a link or a single-choice form instead.",
+        "placement": "inline",
+        "summary": "capped saved list, toggles and tray (id, max?, announceText?, body slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/kit/Shortlist.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/Shortlist.astro"
+        },
+        {
+          "path": "src/components/kit/SaveToggle.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/SaveToggle.astro"
+        },
+        {
+          "path": "src/components/kit/ShortlistTray.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/ShortlistTray.astro"
+        }
+      ]
+    },
+    {
+      "name": "demo-form",
+      "type": "registry:item",
+      "title": "Demo form",
+      "description": "A form shell that validates Field and ChoiceGroup answers in place, with an error summary that links to each problem, and shows a receipt that says plainly nothing was sent. Posts back to the page with JavaScript off.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.15",
+        "lambda-curry/astro-blocks/form-status#v0.1.15",
+        "lambda-curry/astro-blocks/field#v0.1.15",
+        "lambda-curry/astro-blocks/choice-group#v0.1.15"
+      ],
+      "docs": "Import from src/components/kit/DemoForm.astro and put Field and ChoiceGroup inside. A data-message attribute on a control or group sets its error text. For a real form, keep the markup and replace the submit handler with the site's own action.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "validation",
+          "error summary",
+          "demo",
+          "enquiry"
+        ],
+        "useWhen": "A prototype or preview needs a believable request form with validation and a receipt, without a backend.",
+        "avoidWhen": "The form must deliver; wire Field and ChoiceGroup to the site's real action instead.",
+        "placement": "inline",
+        "summary": "validating demo form with error summary and receipt (id, submitLabel?, sentTitle?, sentText?, next?, body slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/kit/DemoForm.astro",
+          "type": "registry:file",
+          "target": "~/src/components/kit/DemoForm.astro"
         }
       ]
     }

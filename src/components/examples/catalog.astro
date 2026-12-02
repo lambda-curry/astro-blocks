@@ -1,0 +1,27 @@
+---
+import Catalog from "../kit/Catalog.astro";
+
+const records = [
+  { id: "oak", title: "Oak bench", facets: { room: "garden", stock: "now" }, keywords: "seat outdoor" },
+  { id: "ash", title: "Ash stool", facets: { room: "kitchen", stock: "now" }, keywords: "seat counter" },
+  { id: "elm", title: "Elm table", facets: { room: "kitchen", stock: "order" }, keywords: "dining" },
+];
+---
+
+<Catalog
+  id="furniture"
+  label="Furniture"
+  records={records}
+  searchLabel="Search"
+  countText="{shown} of {total} pieces"
+  facets={[
+    { name: "room", label: "Room", options: [{ value: "garden", label: "Garden" }, { value: "kitchen", label: "Kitchen" }], control: "combobox", allLabel: "Any room" },
+    { name: "stock", label: "Stock", options: [{ value: "now", label: "In stock" }, { value: "order", label: "Made to order" }], control: "segments" },
+  ]}
+>
+  {(r: (typeof records)[number]) => (
+    <div style="padding-block: 1rem; border-block-end: 1px solid var(--color-border, #8e979e)">
+      <h3 style="margin: 0">{r.title}</h3>
+    </div>
+  )}
+</Catalog>

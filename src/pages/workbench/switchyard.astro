@@ -1,0 +1,534 @@
+---
+// Switchyard Equipment: a parts counter, not a storefront. Everything below the intro is kit parts;
+// the row, the sheet body and the header are this site's own markup.
+import Workbench from "../../layouts/Workbench.astro";
+import Catalog from "../../components/kit/Catalog.astro";
+import Shortlist from "../../components/kit/Shortlist.astro";
+import ShortlistTray from "../../components/kit/ShortlistTray.astro";
+import SaveToggle from "../../components/kit/SaveToggle.astro";
+import RecordSheet from "../../components/kit/RecordSheet.astro";
+import SheetTrigger from "../../components/kit/SheetTrigger.astro";
+import DemoForm from "../../components/kit/DemoForm.astro";
+import Field from "../../components/ui/Field.astro";
+import ChoiceGroup from "../../components/ui/ChoiceGroup.astro";
+import KitStates from "../../components/workbench/KitStates.astro";
+import PartDrawing from "../../components/workbench/PartDrawing.astro";
+import data from "../../data/workbench/switchyard.json";
+import "../../styles/workbench/switchyard.css";
+
+type Part = (typeof data.records)[number];
+const label = (list: { value: string; label: string }[], value: string) => list.find((o) => o.value === value)?.label ?? value;
+const records = data.records.map((r) => ({
+  ...r,
+  facets: { category: r.category, state: r.state },
+  keywords: `${r.code} ${r.summary} ${r.facts.map((f) => f.value).join(" ")}`,
+  meta: r.code,
+  facts: [...r.facts, { label: "Availability", value: label(data.states, r.state) }],
+}));
+const shortSpec = (r: { facts: Part["facts"] }) => r.facts.slice(0, 3);
+---
+
+<Workbench title="Parts counter — Switchyard Equipment" description="Find, check and quote maintenance parts." brand="switchyard">
+  <header slot="header" class="sy-header">
+    <div class="wrap-wide sy-header-row">
+      <a class="sy-brand" href="/workbench/switchyard/">
+        <svg width="34" height="22" viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M1 6h32M1 16h12c6 0 9-10 20-10" />
+        </svg>
+        <span>Switchyard</span><span class="sy-brand-sub">Equipment</span>
+      </a>
+      <p class="sy-counter"><span class="sy-dot" aria-hidden="true"></span>Counter open 06:00–16:00 · orders by 14:00 ship today</p>
+    </div>
+  </header>
+
+  <section class="sy-intro wrap-wide">
+    <p class="sy-kicker">Maintenance parts &amp; service</p>
+    <h1 class="sy-h1">Find the part.<br />Check the fit.<br /><span>Get the line moving.</span></h1>
+    <p class="sy-lede">Search by part number, size or what it fits. Add up to three lines to one quote and we price them together.</p>
+    <dl class="sy-stats">
+      <div><dt>Ships</dt><dd>Same day before 14:00</dd></div>
+      <div><dt>Gauges</dt><dd>Calibrated in-house</dd></div>
+      <div><dt>Belts</dt><dd>Matched sets, tension checked</dd></div>
+    </dl>
+  </section>
+
+  <Shortlist id="sy-quote" max={3} announceText="{n} of {max} lines on the quote">
+    <div class="wrap-wide sy-catalog">
+      <h2 class="sy-section-title">Stocked lines</h2>
+      <Catalog
+        id="parts"
+        label="Parts"
+        records={records}
+        searchLabel="Search parts"
+        searchPlaceholder="Part no., size or fit"
+        countText="{shown} of {total} lines"
+        emptyTitle="No part matches that"
+        emptyText="Check the part number, or clear the filters. The counter can source most bearings and belts by size."
+        facets={[
+          { name: "category", label: "Category", options: data.categories, control: "combobox", allLabel: "All categories" },
+          { name: "state", label: "Availability", options: data.states, control: "segments", allLabel: "Any" },
+        ]}
+      >
+        {(r: (typeof records)[number]) => (
+          <article class="sy-row">
+            <div class="sy-grid">
+            <div class="sy-fig"><PartDrawing part={r.id} size={56} /></div>
+            <div class="sy-id">
+              <p class="sy-code">{r.code}</p>
+              <h3 class="sy-title">{r.title}</h3>
+              <p class="sy-summary">{r.summary}</p>
+            </div>
+            <dl class="sy-facts">
+              {shortSpec(r).map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p class="sy-tag" data-state={r.state}>
+              <span class="sy-tag-text">{label(data.states, r.state)}</span>
+              <span class="sy-tag-cat">{label(data.categories, r.category)}</span>
+            </p>
+            <div class="sy-actions">
+              <SheetTrigger sheet="part-sheet" record={r.id} title={r.title}>Specs</SheetTrigger>
+              <SaveToggle value={r.id} title={r.title} label="Add to quote" savedLabel="On quote" fullLabel="Quote full" />
+            </div>
+            </div>
+          </article>
+        )}
+      </Catalog>
+    </div>
+
+    <div class="sy-dock wrap-wide">
+      <ShortlistTray
+        dock
+        records={records}
+        title="Quote"
+        countText="{n}/{max} lines"
+        emptyText="Add up to three lines to price them together."
+        fullText="Three lines is the most one quote holds. Remove one to add another."
+        reviewLabel="Compare lines"
+        clearLabel="Clear quote"
+        reviewTitle="Lines on this quote"
+        reviewText="Same rows for every part, so the differences line up."
+        requestFor="q-name"
+        requestLabel="Request a quote for these"
+      />
+    </div>
+
+    <div class="wrap-wide">
+    <RecordSheet id="part-sheet" records={records} label="Part details" backHref="#parts" headingLevel={3}>
+      {(r: (typeof records)[number]) => (
+        <div class="sy-sheet">
+          <div class="sy-sheet-fig"><PartDrawing part={r.id} size={160} /></div>
+          <p class="sy-code">{r.code} · {label(data.categories, r.category)}</p>
+          <p class="sy-sheet-text">{r.detail}</p>
+          <table class="sy-spec">
+            <caption>Specification</caption>
+            <tbody>
+              {r.facts.map((f) => (
+                <tr>
+                  <th scope="row">{f.label}</th>
+                  <td>{f.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <ul class="sy-points">{r.points.map((p) => <li>{p}</li>)}</ul>
+          <SaveToggle value={r.id} title={r.title} label="Add to quote" savedLabel="On quote" fullLabel="Quote full" />
+        </div>
+      )}
+    </RecordSheet>
+    </div>
+
+    <section class="sy-quote-form wrap-wide" id="quote" aria-labelledby="quote-title">
+      <div class="sy-quote-intro">
+        <h2 id="quote-title" class="sy-section-title">Request a quote</h2>
+        <p>We reply with price, lead time and any fit questions. Lines you added above are already ticked.</p>
+        <p class="sy-small">Line down? Call the counter on 0100 555 0199. This form is not watched overnight.</p>
+      </div>
+      <DemoForm
+        id="quote-form"
+        class="sy-form"
+        submitLabel="Request quote"
+        summaryTitle="Check {n} answers before sending"
+        sentTitle="Quote request ready"
+        sentText="This is a demo: nothing was sent and nothing was stored."
+        next={["A live site would confirm receipt here.", "The counter would reply with price and lead time."]}
+        echoLabel="Lines"
+      >
+        <div class="sy-form-grid">
+          <Field label="Name" name="name" id="q-name" required autocomplete="name" data-message="Enter your name" />
+          <Field label="Work email" name="email" type="email" required autocomplete="email" data-message="Enter an email like name@yard.com" />
+          <Field label="Site or company" name="site" hint="So we can check delivery to your yard." />
+        </div>
+        <ChoiceGroup
+          legend="Needed by"
+          name="urgency"
+          required
+          data-message="Choose when you need the parts"
+          options={[
+            { label: "Routine, within two weeks", value: "routine" },
+            { label: "This week", value: "week" },
+            { label: "Line down: call instead", value: "down", disabled: true },
+          ]}
+        />
+        <ChoiceGroup
+          type="checkbox"
+          legend="Lines on this quote"
+          name="items"
+          data-shortlist-field
+          hint="Kept in step with your quote list, up to three."
+          options={records.map((r) => ({ label: r.title, value: r.id }))}
+        />
+        <Field label="Quantities and notes" name="notes" type="textarea" rows={3} />
+      </DemoForm>
+    </section>
+  </Shortlist>
+
+  <KitStates
+    saveLabel="Add to quote"
+    savedLabel="On quote"
+    fullLabel="Quote full"
+    actionLabel="Request quote"
+    inputLabel="Part number"
+    inputValue="SY-BK-6205"
+    errorText="Part numbers look like SY-BK-6205"
+    choiceLegend="Needed by"
+    choices={["Routine", "This week", "Line down"]}
+  />
+
+  <footer slot="footer" class="sy-footer">
+    <div class="wrap-wide">Switchyard Equipment is a fictional supplier made for a component study. Drawings are original.</div>
+  </footer>
+</Workbench>
+
+<style>
+  .sy-header {
+    border-block-end: 2px solid var(--color-text);
+  }
+  .sy-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 0.75rem;
+  }
+  .sy-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 44px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .sy-brand-sub {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+  }
+  .sy-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: 0.8125rem;
+  }
+  .sy-dot {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    background: #1d7a3d;
+  }
+  .sy-intro {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-7) var(--space-6);
+  }
+  .sy-kicker,
+  .sy-code {
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .sy-h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 5.75rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+  }
+  .sy-h1 span {
+    color: var(--color-accent);
+  }
+  .sy-lede {
+    margin: 0;
+    max-inline-size: 46ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .sy-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    margin: var(--space-3) 0 0;
+    border-block: 1px solid var(--color-text);
+  }
+  .sy-stats div {
+    padding: 0.75rem 1rem 0.75rem 0;
+  }
+  .sy-stats div + div {
+    border-block-start: 1px solid var(--color-border);
+  }
+  @media (min-width: 44rem) {
+    .sy-stats div + div {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-border);
+      padding-inline-start: 1rem;
+    }
+  }
+  .sy-stats dt {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .sy-stats dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-data);
+    font-weight: 600;
+  }
+  .sy-catalog {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+  }
+  .sy-section-title {
+    margin: 0;
+    font-size: var(--step-3);
+    text-transform: uppercase;
+  }
+
+  /* One part per ruled line. The row is a container so it reflows by its own width, not the viewport's. */
+  .sy-row {
+    container: row / inline-size;
+  }
+  .sy-grid {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0.75rem 1.25rem;
+    padding-block: 1.25rem;
+  }
+  .sy-fig {
+    color: var(--color-text);
+  }
+  .sy-id {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+  }
+  .sy-title {
+    margin: 0;
+    font-size: var(--step-2);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .sy-summary {
+    margin: 0;
+    color: var(--color-muted);
+    max-inline-size: 44ch;
+  }
+  .sy-facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0;
+  }
+  .sy-facts dt {
+    font-family: var(--font-label);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .sy-facts dd {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9375rem;
+  }
+  .sy-tag {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0.4rem 0.75rem 0.4rem 1.6rem;
+    border: 1.5px solid currentColor;
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    position: relative;
+  }
+  /* The punched hole of a stock tag. */
+  .sy-tag::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.55rem;
+    inset-block-start: 50%;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-block-start: -0.25rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+  .sy-tag[data-state="ready"] {
+    color: #135c2c;
+  }
+  .sy-tag[data-state="request"] {
+    color: #6e4a00;
+    border-style: dashed;
+  }
+  .sy-tag-text {
+    font-weight: 600;
+  }
+  .sy-tag-cat {
+    color: var(--color-muted);
+    letter-spacing: 0.06em;
+  }
+  .sy-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @container row (min-width: 52rem) {
+    .sy-grid {
+      grid-template-columns: 64px minmax(13rem, 1.15fr) minmax(19rem, 1.6fr) 9.5rem auto;
+      align-items: start;
+    }
+    .sy-facts,
+    .sy-tag,
+    .sy-actions {
+      grid-column: auto;
+    }
+    .sy-facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sy-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .sy-dock {
+    padding-block-end: var(--space-4);
+  }
+
+  .sy-sheet {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .sy-sheet-fig {
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    color: var(--color-text);
+    background:
+      linear-gradient(var(--color-bg) 0 0) padding-box,
+      repeating-linear-gradient(0deg, transparent 0 15px, color-mix(in oklab, var(--color-text) 10%, transparent) 15px 16px),
+      repeating-linear-gradient(90deg, transparent 0 15px, color-mix(in oklab, var(--color-text) 10%, transparent) 15px 16px);
+    background-blend-mode: normal;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-text);
+  }
+  .sy-sheet-text {
+    margin: 0;
+    font-size: var(--step-0);
+  }
+  .sy-spec {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
+  }
+  .sy-spec caption {
+    text-align: start;
+    padding-block-end: 0.4rem;
+    font-size: var(--label-size);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .sy-spec th,
+  .sy-spec td {
+    padding: 0.55rem 0;
+    border-block-start: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+  .sy-spec th {
+    inline-size: 9rem;
+    font-weight: 400;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .sy-points {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+  }
+
+  .sy-quote-form {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-8);
+    border-block-start: 2px solid var(--color-text);
+  }
+  @media (min-width: 60rem) {
+    .sy-quote-form {
+      grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.6fr);
+      column-gap: var(--space-8);
+    }
+  }
+  .sy-quote-intro {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+  .sy-quote-intro p {
+    margin: 0;
+  }
+  .sy-small {
+    font-family: var(--font-data);
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+  .sy-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-4);
+  }
+  .sy-footer {
+    padding-block: var(--space-5);
+    border-block-start: 2px solid var(--color-text);
+    font-family: var(--font-data);
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+</style>

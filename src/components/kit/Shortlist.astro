@@ -1,0 +1,206 @@
+---
+// Astro Blocks — shortlist — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"div">, "id"> {
+  /** Required: names the saved list for this browser tab and the live announcements. */
+  id: string;
+  /** How many records can be saved at once. */
+  max?: number;
+  /** Read after each change, such as "{n} of {max} saved". */
+  announceText?: string;
+}
+
+const { id, max = 3, announceText = "{n} of {max} saved", class: className, ...attrs } = Astro.props;
+---
+
+{/* Wrap everything that saves, shows or submits the list: record toggles, a tray, a sheet and a form's checkbox group. */}
+<ab-shortlist {...attrs} id={id} max={String(max)} class:list={["shortlist", className]} data-shortlist data-announce={announceText}>
+  <slot />
+  <p class="announcer" aria-live="polite" data-shortlist-live></p>
+</ab-shortlist>
+
+<script>
+  import { createChange, createSelection, definePrimitive } from "@ui-sdk/core";
+  import { createParts, wrappedButton } from "@ui-sdk/web";
+
+  interface Options {
+    max?: number;
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[], details: { reason: string; event?: Event }) => void;
+  }
+  type Api = {
+    toggle: (id: string, event?: Event) => void;
+    remove: (id: string, event?: Event) => void;
+    set: (ids: string[]) => void;
+    clear: (event?: Event) => void;
+  };
+
+  const shortlist = definePrimitive({
+    name: "ab-shortlist",
+    options: { max: "number", value: "value", defaultValue: "value", onValueChange: "callback" },
+    controlled: ["value"],
+    state: (options: Options) => ({ value: options.value ?? options.defaultValue ?? ([] as string[]) }),
+    sync: (options: Options) => (options.value === undefined ? {} : { value: options.value }),
+    api: (context) => {
+      const change = createChange(context);
+      const value = () => context.store.get().value;
+      const max = () => {
+        const limit = context.options().max;
+        return typeof limit === "number" && limit > 0 ? limit : 3;
+      };
+      const selection = createSelection(context, {
+        key: "value",
+        multiple: () => true,
+        order: value,
+        selectable: (id) => value().includes(id) || value().length < max(),
+        set: (next, details) => next.length <= max() && change("value", next, details),
+      });
+      return {
+        max,
+        toggle: (id: string, event?: Event) => selection.toggle(id, { reason: "toggle-press", event }),
+        remove: (id: string, event?: Event) => {
+          if (value().includes(id)) change("value", value().filter((x) => x !== id), { reason: "remove-press", event });
+        },
+        set: (ids: string[]) => {
+          change("value", ids.slice(0, max()), { reason: "restore" });
+        },
+        clear: (event?: Event) => {
+          change("value", [], { reason: "clear-press", event });
+        },
+      };
+    },
+    slots: (slot) => ({
+      root: slot({
+        attrs: (state, part) => ({
+          "data-count": String(state.value.length),
+          "data-full": state.value.length >= part.api.max() ? "" : undefined,
+        }),
+      }),
+      toggle: slot<{ value: string }>({
+        props: { value: "string" },
+        attrs: (state, part) => {
+          const id = part.props.value ?? "";
+          const selected = state.value.includes(id);
+          const full = !selected && state.value.length >= part.api.max();
+          return {
+            "aria-pressed": String(selected),
+            "data-selected": selected ? "" : undefined,
+            "data-full": full ? "" : undefined,
+            disabled: full ? "" : undefined,
+          };
+        },
+        press: ({ api, props }, event) => {
+          if (props.value) api.toggle(props.value, event);
+        },
+      }),
+    }),
+  });
+
+  if (!customElements.get("ab-shortlist")) {
+    createParts(shortlist, {
+      root: { tag: "ab-shortlist", display: "block", api: ["toggle", "remove", "set", "clear"] },
+      toggle: { tag: "ab-shortlist-toggle", target: wrappedButton, display: "contents" },
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement & { api?: Api }>("[data-shortlist]")) {
+    const max = Number(root.getAttribute("max") ?? 3);
+    const live = root.querySelector<HTMLElement>("[data-shortlist-live]");
+    const key = `shortlist:${root.id}`;
+    const announce = root.dataset.announce ?? "{n} of {max} saved";
+    const titleOf = (id: string) =>
+      root.querySelector<HTMLElement>(`[data-shortlist-title="${CSS.escape(id)}"]`)?.dataset.title ??
+      root.querySelector<HTMLElement>(`[data-shortlist-item="${CSS.escape(id)}"]`)?.dataset.title ??
+      id;
+    let previous: string[] = [];
+
+    const render = (ids: string[]) => {
+      const full = ids.length >= max;
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-count]")) {
+        el.textContent = (el.dataset.template ?? "{n}/{max}").replace("{n}", String(ids.length)).replace("{max}", String(max));
+      }
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-item]")) el.hidden = !ids.includes(el.dataset.shortlistItem ?? "");
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-col]")) el.hidden = !ids.includes(el.dataset.shortlistCol ?? "");
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-empty]")) el.hidden = ids.length > 0;
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-filled]")) el.hidden = ids.length === 0;
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-full]")) el.hidden = !full;
+      for (const el of root.querySelectorAll<HTMLButtonElement>("[data-shortlist-needs]")) el.disabled = ids.length === 0;
+      // A form's checkbox group mirrors the list, so what was saved is what gets asked about.
+      for (const box of root.querySelectorAll<HTMLInputElement>("[data-shortlist-field] input[type=checkbox]")) {
+        box.checked = ids.includes(box.value);
+        if (!box.dataset.locked) box.disabled = !box.checked && full;
+      }
+      // Order follows the order things were saved in.
+      for (const el of root.querySelectorAll<HTMLElement>("[data-shortlist-item]")) {
+        el.style.order = String(ids.indexOf(el.dataset.shortlistItem ?? ""));
+      }
+      try {
+        sessionStorage.setItem(key, JSON.stringify(ids));
+      } catch {}
+    };
+
+    root.addEventListener("valuechange", (event) => {
+      const ids = (event as CustomEvent<{ value?: string[] }>).detail?.value ?? [];
+      const added = ids.find((id) => !previous.includes(id));
+      const removed = previous.find((id) => !ids.includes(id));
+      const status = announce.replace("{n}", String(ids.length)).replace("{max}", String(max));
+      if (live) {
+        live.textContent = ids.length === 0
+          ? "List cleared."
+          : `${added ? `${titleOf(added)} saved.` : removed ? `${titleOf(removed)} removed.` : ""} ${status}.`;
+      }
+      previous = ids;
+      render(ids);
+    });
+
+    root.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const remove = target?.closest<HTMLElement>("[data-shortlist-remove]");
+      if (remove) {
+        const id = remove.dataset.shortlistRemove ?? "";
+        const list = remove.closest("ul");
+        root.api?.remove(id, event);
+        // Keep focus in the list: the next remaining remove button, else the list's heading.
+        const next = [...(list?.querySelectorAll<HTMLElement>("[data-shortlist-item]:not([hidden]) [data-shortlist-remove]") ?? [])][0];
+        (next ?? root.querySelector<HTMLElement>("[data-shortlist-home]"))?.focus();
+      }
+      if (target?.closest("[data-shortlist-clear]")) {
+        root.api?.clear(event);
+        root.querySelector<HTMLElement>("[data-shortlist-home]")?.focus();
+      }
+    });
+
+    root.addEventListener("change", (event) => {
+      const box = event.target as HTMLInputElement;
+      if (!box.matches?.("[data-shortlist-field] input[type=checkbox]")) return;
+      root.api?.toggle(box.value, event);
+    });
+
+    let saved: string[] = [];
+    try {
+      saved = JSON.parse(sessionStorage.getItem(key) ?? "[]");
+    } catch {}
+    customElements.whenDefined("ab-shortlist").then(() => {
+      root.dataset.enhanced = "";
+      if (saved.length) root.api?.set(saved);
+      else render([]);
+    });
+  }
+</script>
+
+<style>
+  .shortlist {
+    display: block;
+  }
+  .announcer {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

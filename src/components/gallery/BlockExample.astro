@@ -32,6 +32,10 @@ import FooterCta from "../examples/footer-cta.astro";
 import DetailDialog from "../examples/detail-dialog.astro";
 import FilterCollection from "../examples/filter-collection.astro";
 import CompareTray from "../examples/compare-tray.astro";
+import Catalog from "../examples/catalog.astro";
+import RecordSheet from "../examples/record-sheet.astro";
+import Shortlist from "../examples/shortlist.astro";
+import DemoForm from "../examples/demo-form.astro";
 
 interface Props {
   name: string;
@@ -69,6 +73,10 @@ const examples: Record<string, (props: Record<string, never>) => unknown> = {
   "detail-dialog": DetailDialog,
   "filter-collection": FilterCollection,
   "compare-tray": CompareTray,
+  "catalog": Catalog,
+  "record-sheet": RecordSheet,
+  "shortlist": Shortlist,
+  "demo-form": DemoForm,
 };
 const Example = examples[Astro.props.name];
 ---

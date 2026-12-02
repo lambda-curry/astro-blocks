@@ -1,0 +1,149 @@
+/* Margin Archive theme: plays the role of a site's src/styles/theme.css.
+   Purpose: readers deciding what deserves an afternoon. Material: catalogue indexes, call numbers, marginalia.
+   So: one serif family with optical sizes carrying everything from a 6rem headline to a margin note, labels that
+   whisper in italic instead of shouting in capitals, rules and space instead of boxes, oxblood for what is open now. */
+@import "./fonts-margin.css";
+
+[data-brand="margin"] {
+  --color-bg: #f4efe6;
+  --color-surface: #ebe3d4;
+  --color-text: #1f1b16;
+  --color-muted: #5b5246;
+  --color-accent: #8a1f1b;
+  --color-on-accent: #f8f3ea;
+  --color-border: #8a7f70;
+  --color-link: #8a1f1b;
+  --color-focus: #8a1f1b;
+  --color-selected: #1f1b16;
+  --color-on-selected: #f4efe6;
+  --color-error: #9c1f17;
+  --color-inverse-bg: #1f1b16;
+  --color-inverse-text: #f4efe6;
+
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-data: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --weight-display: 400;
+  --weight-action: 600;
+  --tracking-display: -0.02em;
+  --leading-display: 1.04;
+  --leading-body: 1.55;
+  --label-case: none;
+  --label-style: italic;
+  --label-tracking: 0;
+  --label-weight: 400;
+  --label-size: 1.0625rem;
+  --step-0: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --control-radius: 0px;
+  --rule-width: 1px;
+  --sticky-top: 1.5rem;
+}
+
+[data-brand="margin"] [data-part="record"] + [data-part="record"] {
+  border-block-start: 1px solid var(--color-border);
+}
+[data-brand="margin"] [data-part="records"] {
+  border-block-start: 1px solid var(--color-text);
+}
+
+/* Controls in the margin: underlined fields, like the ruled lines of an index card. */
+[data-brand="margin"] :is(.catalog .input, .catalog .combo, .control) {
+  border-width: 0 0 1px;
+  border-color: var(--color-text);
+  background: transparent;
+  box-shadow: none;
+}
+[data-brand="margin"] .catalog .combo {
+  box-shadow: inset 0 -1px 0 var(--color-text);
+}
+[data-brand="margin"] .catalog .combo-button {
+  border-inline-start: 0;
+}
+[data-brand="margin"] .catalog .segment-row {
+  border: 0;
+  gap: 0.25rem;
+  background: transparent;
+}
+[data-brand="margin"] .catalog .segment {
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+}
+[data-brand="margin"] .catalog .segment + .segment {
+  border-inline-start: 0;
+}
+[data-brand="margin"] .catalog .segment:has(input:checked) {
+  background: transparent;
+  color: var(--color-accent);
+  border-block-end: 3px solid var(--color-accent);
+  font-style: italic;
+}
+
+/* Actions read as text: an archive asks, it does not sell. */
+[data-brand="margin"] [data-part="sheet-trigger"] {
+  border: 0;
+  padding-inline: 0;
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: 500;
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+[data-brand="margin"] [data-part="sheet-trigger"]::after {
+  content: "→";
+  font-style: normal;
+}
+[data-brand="margin"] [data-part="save"] {
+  font-family: var(--font-data);
+  font-size: 0.875rem;
+  border-radius: 999px;
+}
+
+/* The reading list lives in the margin under the filters, like a pencilled note. */
+[data-brand="margin"] .ma-tray {
+  background: transparent;
+  border: 0;
+  border-block: 1px solid var(--color-text);
+  padding: 1rem 0;
+}
+[data-brand="margin"] .ma-tray .tray-items {
+  flex-direction: column;
+}
+[data-brand="margin"] .ma-tray .tray-item {
+  justify-content: space-between;
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  padding-inline-start: 0;
+  font-style: italic;
+  font-size: var(--step-1);
+}
+[data-brand="margin"] .ma-tray .tray-button.primary {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  border-radius: 999px;
+}
+
+[data-brand="margin"] [data-part="sheet"][data-side="right"] {
+  inline-size: min(42rem, 100vw - 2.5rem);
+  border-inline-start: 1px solid var(--color-text);
+}
+[data-brand="margin"] [data-part="sheet-head"] {
+  padding-block-start: 2rem;
+}
+[data-brand="margin"] [data-part="review"] {
+  border-radius: 0;
+}
+[data-brand="margin"] .ab-button.solid {
+  border-radius: 999px;
+}
+[data-brand="margin"] .ab-button {
+  font-family: var(--font-data);
+}

@@ -1,0 +1,30 @@
+/* Verbatim copy of Site Boulder Starter v11 src/styles/global.css (siteboulder-platform@2205bb8), so the workbench sits on a real site base. */
+@layer ui-sdk;
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); min-height: 100svh; display: flex; flex-direction: column; font: var(--step-0)/var(--leading-body) var(--font-body); }
+button, input, select, textarea { font: inherit; }
+img, video, svg { max-inline-size: 100%; }
+img, video { height: auto; }
+h1, h2, h3 { font-family: var(--font-display); line-height: var(--leading-display); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); scroll-margin-top: var(--space-5); margin: 0 0 .5em; text-wrap: balance; }
+h1 { font-size: var(--step-4); }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); }
+p { max-inline-size: var(--width-text); }
+a { color: var(--color-link); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
+[id] { scroll-margin-top: var(--space-5); }
+/* main is a full-width canvas: sections fill it, and .wrap centres content inside one. */
+.site-main { flex-grow: 1; overflow-wrap: anywhere; }
+.wrap, .wrap-wide { width: min(var(--width-content), 100% - var(--space-gutter) * 2); margin-inline: auto; }
+.wrap-wide { width: min(var(--width-wide), 100% - var(--space-gutter) * 2); }
+.section { padding-block: var(--section-gap); }
+/* Content routes (posts, pages, archives) use .page for a readable column and list rhythm. */
+.page > article { max-inline-size: var(--width-text); }
+.page > article :is(h2, h3) { margin-top: 1.5em; }
+.page pre { overflow: auto; padding: 1rem; background: var(--color-surface); }
+.page > ul { padding-left: 1.25rem; }
+.page > ul > li { padding-block: 1rem; border-top: 1px solid var(--color-border); }
+.skip-link { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 10; padding: .65rem 1rem; background: var(--color-bg); }
+.skip-link:not(:focus) { clip-path: inset(50%); }
+.site-button { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1.15rem; border: 1px solid var(--action-border-color); border-radius: var(--radius-sm); box-shadow: var(--action-shadow); background: var(--color-accent); color: var(--color-on-accent); text-decoration: none; font-weight: var(--weight-action); cursor: pointer; }
+.site-button:hover { text-decoration: underline; }

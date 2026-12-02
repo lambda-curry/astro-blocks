@@ -1,0 +1,131 @@
+/* Switchyard Equipment theme: plays the role of a site's src/styles/theme.css.
+   Purpose: maintenance buyers matching a part to a machine under time pressure. Material: parts catalogues,
+   stock tags, requisition slips. So: condensed type that fits long names in narrow columns, a mono for every
+   number a buyer copies, hard rules instead of boxes, and one high-visibility yellow kept for "this is on my quote". */
+@import "./fonts-switchyard.css";
+
+[data-brand="switchyard"] {
+  --color-bg: #f2f1ed;
+  --color-surface: #e5e3dd;
+  --color-text: #15181b;
+  --color-muted: #4a5056;
+  --color-accent: #0a4c96;
+  --color-on-accent: #ffffff;
+  --color-border: #6f767c;
+  --color-link: #0a4c96;
+  --color-focus: #0a4c96;
+  --color-selected: #f2b300;
+  --color-on-selected: #15181b;
+  --color-error: #a8261b;
+  --color-inverse-bg: #15181b;
+  --color-inverse-text: #f2f1ed;
+
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --weight-display: 700;
+  --weight-action: 600;
+  --tracking-display: -0.01em;
+  --leading-display: 0.98;
+  --leading-body: 1.5;
+  --label-case: uppercase;
+  --label-tracking: 0.08em;
+  --label-weight: 600;
+  --label-size: 0.75rem;
+
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --control-radius: 0px;
+  --rule-width: 1px;
+  --action-border-color: #15181b;
+  --sticky-top: 1rem;
+}
+
+/* Parts: the list is a ledger, so records are ruled lines, not boxes. */
+[data-brand="switchyard"] [data-part="records"] {
+  border-block-start: 2px solid var(--color-text);
+}
+[data-brand="switchyard"] [data-part="record"] {
+  border-block-end: 1px solid var(--color-border);
+  transition: box-shadow var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+/* A line on the quote gets the yellow marker strip, the way a picker flags a line on a paper slip. */
+[data-brand="switchyard"] [data-part="record"]:has([aria-pressed="true"]) {
+  box-shadow: inset 6px 0 0 var(--color-selected);
+  background: color-mix(in oklab, var(--color-selected) 9%, var(--color-bg));
+}
+[data-brand="switchyard"] [data-part="record"] > article {
+  padding-inline-start: 1rem;
+}
+
+[data-brand="switchyard"] [data-part="controls"] {
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-text);
+}
+[data-brand="switchyard"] [data-part="controls"] :is(.segment:has(input:checked)) {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+[data-brand="switchyard"] [data-part="save"],
+[data-brand="switchyard"] [data-part="sheet-trigger"] {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-width: 1.5px;
+}
+[data-brand="switchyard"] [data-part="save"][aria-pressed="true"] {
+  border-color: var(--color-text);
+}
+
+/* The quote travels with you as a dark slip pinned to the bottom edge. */
+[data-brand="switchyard"] [data-part="tray"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+  border: 0;
+  border-block-start: 5px solid var(--color-selected);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+[data-brand="switchyard"] [data-part="tray"] .tray-head {
+  gap: 0.75rem;
+}
+[data-brand="switchyard"] [data-part="tray"] .tray-note {
+  flex: 1 1 16rem;
+}
+[data-brand="switchyard"] [data-part="tray"] .tray-actions {
+  margin-inline-start: auto;
+}
+[data-brand="switchyard"] [data-part="tray-count"] {
+  padding: 0.15rem 0.5rem;
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+}
+[data-brand="switchyard"] [data-part="tray"] .tray-note {
+  color: color-mix(in oklab, var(--color-bg) 78%, var(--color-text));
+}
+[data-brand="switchyard"] [data-part="tray"] .tray-button.primary {
+  background: var(--color-selected);
+  border-color: var(--color-selected);
+  color: var(--color-on-selected);
+}
+
+[data-brand="switchyard"] [data-part="sheet"] {
+  border-inline-start: 2px solid var(--color-text);
+}
+[data-brand="switchyard"] [data-part="sheet-head"] {
+  border-block-end: 2px solid var(--color-text);
+  margin-block-end: 1.25rem;
+  text-transform: uppercase;
+}
+
+[data-brand="switchyard"] .ab-button {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

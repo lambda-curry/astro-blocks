@@ -49,14 +49,16 @@ const {
 } = Astro.props;
 const controlId = id ?? (name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "field");
 const hintId = hint ? `${controlId}-hint` : undefined;
-const errorId = error ? `${controlId}-error` : undefined;
+// The error element always renders, empty and hidden until needed, so a script can show a client-side message
+// with the same styles; it joins aria-describedby only while it has text.
+const errorId = `${controlId}-error`;
 const control = {
   ...attrs,
   id: controlId,
   name,
   required,
   class: "control",
-  "aria-describedby": [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined,
+  "aria-describedby": [describedBy, hintId, error ? errorId : undefined].filter(Boolean).join(" ") || undefined,
   // An error forces the invalid state; otherwise a caller's own aria-invalid stands.
   "aria-invalid": error ? ("true" as const) : attrs["aria-invalid"],
 };
@@ -82,14 +84,10 @@ const control = {
     )
   }
   {hint && <p class="hint" id={hintId}>{hint}</p>}
-  {
-    error && (
-      <p class="error" id={errorId}>
-        <span class="visually-hidden">{errorLabel} </span>
-        {error}
-      </p>
-    )
-  }
+  <p class="error" id={errorId} hidden={!error} data-field-error data-error-label={errorLabel}>
+    {error && <span class="visually-hidden">{errorLabel} </span>}
+    {error}
+  </p>
 </div>
 
 <style>
@@ -106,6 +104,10 @@ const control = {
     color: var(--color-text, #1b1f22);
   }
   label {
+    font-family: var(--font-label, system-ui, sans-serif);
+    font-style: var(--label-style, normal);
+    letter-spacing: var(--label-tracking, 0.01em);
+    text-transform: var(--label-case, none);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
     line-height: 1.35;

@@ -1,0 +1,178 @@
+---
+// Astro Blocks — record-sheet — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface SheetRecord {
+  id: string;
+  title: string;
+  [key: string]: unknown;
+}
+interface Props extends Omit<HTMLAttributes<"div">, "id"> {
+  /** Required: SheetTrigger's sheet prop names it. */
+  id: string;
+  records: SheetRecord[];
+  /** Read when no record is open yet. */
+  label?: string;
+  closeLabel?: string;
+  /** Heading level of each record in the no-JavaScript list. The open sheet's title is always the dialog's own heading. */
+  headingLevel?: 2 | 3;
+  /** Where the no-JavaScript list links back to, such as "#parts". */
+  backHref?: string;
+  backLabel?: string;
+}
+
+const { id, records, label = "Details", closeLabel = "Close", headingLevel = 2, backHref, backLabel = "Back to the list", class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const rendered = [];
+for (const record of records) rendered.push({ record, html: await Astro.slots.render("default", [record]) });
+---
+
+<div {...attrs} class:list={["record-sheet", className]} data-record-sheet>
+  {/* Each record's detail renders once. Without JavaScript this list is the detail view, reached by each trigger's link;
+      with it, the drawer shows a copy of the requested record and the list steps aside. */}
+  <div class="fallback" data-sheet-fallback>
+    {
+      rendered.map(({ record, html }) => (
+        <article class="fallback-article" id={`${id}-${record.id}`} data-sheet-article={record.id} data-title={record.title}>
+          <Heading class="fallback-title">{record.title}</Heading>
+          <div class="detail" data-sheet-detail set:html={html} />
+          {backHref && <a class="back" href={backHref}>{backLabel}</a>}
+        </article>
+      ))
+    }
+  </div>
+
+  <ui-drawer id={id} side="right" data-sheet>
+    <ui-drawer-backdrop hidden class="backdrop"></ui-drawer-backdrop>
+    <ui-drawer-content hidden class="sheet" data-part="sheet">
+      <div class="sheet-head" data-part="sheet-head">
+        <ui-drawer-title class="sheet-title" data-sheet-title>{label}</ui-drawer-title>
+        <ui-drawer-close>
+          <button type="button" class="close" aria-label={closeLabel}><span aria-hidden="true">×</span></button>
+        </ui-drawer-close>
+      </div>
+      <div class="sheet-body" data-sheet-body></div>
+    </ui-drawer-content>
+  </ui-drawer>
+</div>
+
+<script>
+  import "@ui-sdk/web/drawer";
+
+  // A bottom sheet on a phone, where a thumb can reach it and drag it away; a side sheet beside the list everywhere else.
+  const narrow = matchMedia("(max-width: 40rem)");
+  for (const host of document.querySelectorAll<HTMLElement>("[data-record-sheet]")) {
+    const drawer = host.querySelector<HTMLElement>("[data-sheet]");
+    const title = host.querySelector<HTMLElement>("[data-sheet-title]");
+    const body = host.querySelector<HTMLElement>("[data-sheet-body]");
+    const fallback = host.querySelector<HTMLElement>("[data-sheet-fallback]");
+    if (!drawer || !body) continue;
+    const side = () => drawer.setAttribute("side", narrow.matches ? "bottom" : "right");
+    side();
+    narrow.addEventListener("change", side);
+    customElements.whenDefined("ui-drawer").then(() => {
+      if (fallback) fallback.hidden = true;
+    });
+    drawer.addEventListener("payloadchange", (event) => {
+      const id = String((event as CustomEvent<{ value?: unknown }>).detail?.value ?? "");
+      const article = host.querySelector<HTMLElement>(`[data-sheet-article="${CSS.escape(id)}"]`);
+      const detail = article?.querySelector("[data-sheet-detail]");
+      if (title) title.textContent = article?.dataset.title ?? "";
+      body.replaceChildren(...[...(detail?.childNodes ?? [])].map((node) => node.cloneNode(true)));
+    });
+  }
+</script>
+
+<style>
+  .record-sheet {
+    display: contents;
+  }
+  .fallback {
+    display: grid;
+    gap: var(--space-6, 2rem);
+  }
+  .fallback[hidden],
+  ui-drawer-backdrop[hidden],
+  ui-drawer-content[hidden] {
+    display: none;
+  }
+  .fallback-article {
+    padding-block-start: var(--space-5, 1.5rem);
+    border-block-start: var(--rule-width, 1px) solid var(--color-border, #8e979e);
+    scroll-margin-top: var(--sticky-top, 6rem);
+  }
+  .fallback-title {
+    margin: 0 0 var(--space-3, 0.75rem);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+  }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 50%, transparent);
+  }
+  .sheet {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    overflow-wrap: anywhere;
+  }
+  .sheet[data-side="right"] {
+    inline-size: min(34rem, 100vw - 2.5rem);
+    block-size: 100dvh;
+    border-inline-start: var(--rule-width, 1px) solid var(--color-text, #1b1f22);
+  }
+  .sheet[data-side="bottom"] {
+    inline-size: 100vw;
+    max-block-size: 88dvh;
+    border-block-start: var(--rule-width, 1px) solid var(--color-text, #1b1f22);
+    border-start-start-radius: var(--radius-lg, 1rem);
+    border-start-end-radius: var(--radius-lg, 1rem);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-3, 0.75rem);
+    padding: var(--space-5, 1.5rem) var(--space-5, 1.5rem) var(--space-3, 0.75rem);
+  }
+  .sheet-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: var(--rule-width, 1px) solid currentColor;
+    border-radius: var(--control-radius, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .close:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .sheet-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    padding: 0 var(--space-5, 1.5rem) var(--space-6, 2rem);
+  }
+</style>

@@ -1,0 +1,101 @@
+---
+// SBO-44 workbench, Switchyard: original line drawings of each part, in the way a parts catalogue draws them:
+// one view, a centreline where the part turns, no shading. Stroke is currentColor so the theme owns the ink.
+interface Props {
+  part: string;
+  size?: number;
+}
+const { part, size = 64 } = Astro.props;
+const balls = Array.from({ length: 9 }, (_, i) => {
+  const a = (i / 9) * Math.PI * 2;
+  return { x: 32 + Math.cos(a) * 20.5, y: 32 + Math.sin(a) * 20.5 };
+});
+const ticks = Array.from({ length: 11 }, (_, i) => {
+  const a = Math.PI * (0.75 + (i / 10) * 1.5);
+  const r1 = i % 5 === 0 ? 17 : 19.5;
+  return { x1: 32 + Math.cos(a) * r1, y1: 30 + Math.sin(a) * r1, x2: 32 + Math.cos(a) * 22, y2: 30 + Math.sin(a) * 22 };
+});
+---
+
+<svg class="part-drawing" width={size} height={size} viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {
+    part === "bearing-kit" && (
+      <g>
+        <circle cx="32" cy="32" r="28" />
+        <circle cx="32" cy="32" r="24.5" />
+        <circle cx="32" cy="32" r="16.5" />
+        <circle cx="32" cy="32" r="12" />
+        {balls.map((b) => <circle cx={b.x.toFixed(2)} cy={b.y.toFixed(2)} r="3.4" />)}
+        <path d="M32 1v8M32 55v8M1 32h8M55 32h8" stroke-dasharray="2 2" />
+      </g>
+    )
+  }
+  {
+    part === "drive-belt" && (
+      <g>
+        <circle cx="19" cy="32" r="14" />
+        <circle cx="19" cy="32" r="3" />
+        <circle cx="49" cy="32" r="9" />
+        <circle cx="49" cy="32" r="2.5" />
+        <path d="M19 15.5 L49 20.5 M19 48.5 L49 43.5" stroke-width="2.6" />
+        <path d="M19 15.5 A16.5 16.5 0 0 0 19 48.5 M49 20.5 A11.5 11.5 0 0 1 49 43.5" stroke-width="2.6" />
+      </g>
+    )
+  }
+  {
+    part === "seal-pack" && (
+      <g>
+        <circle cx="26" cy="32" r="22" />
+        <circle cx="26" cy="32" r="13" />
+        <path d="M26 10v4M26 50v4" />
+        <rect x="50" y="12" width="9" height="16" />
+        <path d="M50 20l-3 2v4h3M59 16l3-1" />
+        <rect x="50" y="36" width="9" height="16" />
+        <path d="M50 44l-3-2v-4h3M59 48l3 1" />
+        <path d="M54.5 6v52" stroke-dasharray="2 2" />
+      </g>
+    )
+  }
+  {
+    part === "filter-set" && (
+      <g>
+        <rect x="18" y="6" width="28" height="52" rx="3" />
+        <path d="M18 12h28M18 52h28" />
+        <path d="M22 16 L26 18.5 L22 21 L26 23.5 L22 26 L26 28.5 L22 31 L26 33.5 L22 36 L26 38.5 L22 41 L26 43.5 L22 46 L26 48.5" />
+        <path d="M42 16 L38 18.5 L42 21 L38 23.5 L42 26 L38 28.5 L42 31 L38 33.5 L42 36 L38 38.5 L42 41 L38 43.5 L42 46 L38 48.5" />
+        <path d="M32 2v60" stroke-dasharray="2 2" />
+      </g>
+    )
+  }
+  {
+    part === "coupling" && (
+      <g>
+        <rect x="4" y="18" width="20" height="28" />
+        <rect x="40" y="18" width="20" height="28" />
+        <path d="M24 20h5v8h-5M24 36h5v8h-5M40 28h-5v8h5M40 20h-3v4h3M40 40h-3v4h3" />
+        <path d="M29 22h6v20h-6z" stroke-dasharray="1.5 1.5" />
+        <path d="M0 32h64" stroke-dasharray="2 2" />
+      </g>
+    )
+  }
+  {
+    part === "pressure-gauge" && (
+      <g>
+        <circle cx="32" cy="30" r="26" />
+        <circle cx="32" cy="30" r="23" />
+        {ticks.map((t) => <path d={`M${t.x1.toFixed(2)} ${t.y1.toFixed(2)}L${t.x2.toFixed(2)} ${t.y2.toFixed(2)}`} />)}
+        <path d="M32 30 L44 21" stroke-width="2.2" />
+        <circle cx="32" cy="30" r="2.2" fill="currentColor" />
+        <path d="M28 56v4h8v-4" />
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .part-drawing {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+</style>

@@ -1,0 +1,99 @@
+---
+// SBO-44 workbench: every primitive the brand page uses, in each state, under the brand's own theme.
+import Button from "../ui/Button.astro";
+import Field from "../ui/Field.astro";
+import ChoiceGroup from "../ui/ChoiceGroup.astro";
+import SaveToggle from "../kit/SaveToggle.astro";
+
+interface Props {
+  title?: string;
+  saveLabel: string;
+  savedLabel: string;
+  fullLabel: string;
+  actionLabel: string;
+  inputLabel: string;
+  inputValue: string;
+  errorText: string;
+  choiceLegend: string;
+  choices: [string, string, string];
+}
+const { title = "Parts and states", saveLabel, savedLabel, fullLabel, actionLabel, inputLabel, inputValue, errorText, choiceLegend, choices } = Astro.props;
+---
+
+<section class="kit-states" aria-labelledby="kit-states-title">
+  <div class="wrap-wide">
+    <h2 id="kit-states-title" class="ks-title">{title}</h2>
+    <p class="ks-note">The same components as the page above, shown in every state. Nothing here submits.</p>
+    <div class="ks-grid">
+      <div class="ks-group">
+        <p class="ks-label">Actions</p>
+        <div class="ks-row">
+          <Button>{actionLabel}</Button>
+          <Button variant="outline">Secondary</Button>
+          <Button variant="quiet" href="#kit-states-title">Quiet link</Button>
+          <Button disabled>Disabled</Button>
+        </div>
+      </div>
+      <div class="ks-group">
+        <p class="ks-label">Save toggle</p>
+        <div class="ks-row">
+          <SaveToggle preview="off" value="a" title="example" label={saveLabel} savedLabel={savedLabel} fullLabel={fullLabel} />
+          <SaveToggle preview="on" value="b" title="example" label={saveLabel} savedLabel={savedLabel} fullLabel={fullLabel} />
+          <SaveToggle preview="full" value="c" title="example" label={saveLabel} savedLabel={savedLabel} fullLabel={fullLabel} />
+        </div>
+      </div>
+      <div class="ks-group ks-fields">
+        <p class="ks-label">Inputs</p>
+        <Field label={inputLabel} name="ks-default" id="ks-default" />
+        <Field label={inputLabel} name="ks-filled" id="ks-filled" value={inputValue} />
+        <Field label={inputLabel} name="ks-error" id="ks-error" error={errorText} />
+        <Field label={inputLabel} name="ks-disabled" id="ks-disabled" value={inputValue} disabled />
+      </div>
+      <div class="ks-group ks-fields">
+        <p class="ks-label">Choices</p>
+        <ChoiceGroup legend={choiceLegend} name="ks-radio" options={[{ label: choices[0], value: "a", checked: true }, { label: choices[1], value: "b" }, { label: choices[2], value: "c", disabled: true }]} />
+        <ChoiceGroup type="checkbox" legend={choiceLegend} name="ks-check" error={errorText} options={[{ label: choices[0], value: "a", checked: true }, { label: choices[1], value: "b" }]} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kit-states {
+    padding-block: var(--section-gap, clamp(3rem, 8vw, 7rem));
+    border-block-start: var(--rule-width, 1px) solid var(--color-border, #8e979e);
+  }
+  .ks-title {
+    margin: 0;
+  }
+  .ks-note {
+    margin: 0.5rem 0 var(--space-6, 2rem);
+    color: var(--color-muted, #555c62);
+  }
+  .ks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-6, 2rem) var(--space-7, 3rem);
+  }
+  .ks-group {
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+    align-content: start;
+  }
+  .ks-label {
+    margin: 0;
+    font-family: var(--font-label, system-ui, sans-serif);
+    font-size: var(--label-size, 0.8125rem);
+    font-weight: var(--label-weight, 600);
+    letter-spacing: var(--label-tracking, 0.01em);
+    text-transform: var(--label-case, none);
+    font-style: var(--label-style, normal);
+    color: var(--color-muted, #555c62);
+  }
+  .ks-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem);
+    align-items: center;
+  }
+</style>

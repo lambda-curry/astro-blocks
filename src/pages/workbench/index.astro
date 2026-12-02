@@ -1,0 +1,58 @@
+---
+import Workbench from "../../layouts/Workbench.astro";
+const brands = [
+  { slug: "switchyard", name: "Switchyard Equipment", thesis: "A parts counter, not a storefront: ruled ledger lines, a mono for every number a buyer copies, a yellow marker for what is on the quote." },
+  { slug: "margin", name: "Margin Archive", thesis: "An index you want to read: one optical-size serif from headline to margin note, filters and the reading list in the margin, a reading pane for detail." },
+  { slug: "common-hours", name: "Common Hours", thesis: "The week, at a glance: flyers that lead with when, a typeface drawn for low-vision readers, big friendly targets, colour always backed by words." },
+];
+---
+
+<Workbench title="SBO-44 collection kit workbench" description="One component architecture, three brands." brand="workbench">
+  <div class="wb wrap">
+    <p class="wb-k">SBO-44 · Claude Opus exploration · astro-blocks@56b49c3 + Starter v11 + @ui-sdk 0.1.0-beta.23</p>
+    <h1>One collection kit, three brands</h1>
+    <p>Each page below composes the same seven parts: <code>Catalog</code>, <code>RecordSheet</code> + <code>SheetTrigger</code>, <code>Shortlist</code> + <code>SaveToggle</code> + <code>ShortlistTray</code>, <code>DemoForm</code>, plus the existing <code>Field</code>, <code>ChoiceGroup</code>, <code>Button</code> and <code>FormStatus</code>. The kit owns behaviour, accessibility and progressive enhancement; each site owns its record markup, its theme and its words.</p>
+    <ul class="wb-list">
+      {brands.map((b) => (
+        <li>
+          <a href={`/workbench/${b.slug}/`}>{b.name}</a>
+          <p>{b.thesis}</p>
+          <p class="wb-k"><a href={`/workbench/${b.slug}/?state=${b.slug === "switchyard" ? "request" : b.slug === "margin" ? "archive" : "waitlist"}`}>Filtered by URL</a> · try it with JavaScript off</p>
+        </li>
+      ))}
+      <li>
+        <a href="/workbench/baseline/">v0.1.15 baseline</a>
+        <p>The shipped filter-collection + compare-tray pairing with the same Switchyard data and theme, for comparison.</p>
+      </li>
+    </ul>
+  </div>
+</Workbench>
+
+<style>
+  .wb {
+    padding-block: 4rem 6rem;
+  }
+  .wb-k {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+  .wb-list {
+    display: grid;
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wb-list li {
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .wb-list > li > a {
+    font-size: var(--step-2);
+    font-weight: 650;
+  }
+  .wb-list p {
+    margin: 0.4rem 0 0;
+  }
+</style>

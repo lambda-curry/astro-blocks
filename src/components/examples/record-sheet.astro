@@ -1,0 +1,16 @@
+---
+import RecordSheet from "../kit/RecordSheet.astro";
+import SheetTrigger from "../kit/SheetTrigger.astro";
+
+const records = [
+  { id: "oak", title: "Oak bench", detail: "Air-dried oak, oiled, seats three." },
+  { id: "elm", title: "Elm table", detail: "Made to order in eight weeks." },
+];
+---
+
+<ul style="display: flex; gap: 0.5rem; list-style: none; padding: 0">
+  {records.map((r) => <li><SheetTrigger sheet="piece" record={r.id} title={r.title}>Details</SheetTrigger></li>)}
+</ul>
+<RecordSheet id="piece" records={records} label="Piece">
+  {(r: (typeof records)[number]) => <p>{r.detail}</p>}
+</RecordSheet>

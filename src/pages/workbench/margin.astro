@@ -1,0 +1,477 @@
+---
+// Margin Archive: an index you want to read. The same kit parts as Switchyard; the entry, the margin and the
+// reading pane are this site's own markup.
+import Workbench from "../../layouts/Workbench.astro";
+import Catalog from "../../components/kit/Catalog.astro";
+import Shortlist from "../../components/kit/Shortlist.astro";
+import ShortlistTray from "../../components/kit/ShortlistTray.astro";
+import SaveToggle from "../../components/kit/SaveToggle.astro";
+import RecordSheet from "../../components/kit/RecordSheet.astro";
+import SheetTrigger from "../../components/kit/SheetTrigger.astro";
+import DemoForm from "../../components/kit/DemoForm.astro";
+import Field from "../../components/ui/Field.astro";
+import ChoiceGroup from "../../components/ui/ChoiceGroup.astro";
+import KitStates from "../../components/workbench/KitStates.astro";
+import data from "../../data/workbench/margin.json";
+import "../../styles/workbench/margin.css";
+
+const label = (list: { value: string; label: string }[], value: string) => list.find((o) => o.value === value)?.label ?? value;
+// Each entry's specimen: the letter its subject turns on. Letterforms is an essay about the lowercase g.
+const glyphs: Record<string, string> = { "field-notes": "f", "type-specimens": "Aa", "city-atlas": "c", "studio-visits": "s", "material-studies": "m", "letterforms": "g" };
+const records = data.records.map((r, i) => ({
+  ...r,
+  n: String(i + 1).padStart(2, "0"),
+  facets: { category: r.category, state: r.state },
+  keywords: `${r.code} ${r.summary} ${r.facts.map((f) => f.value).join(" ")}`,
+  meta: `${label(data.categories, r.category)} · ${label(data.states, r.state)}`,
+}));
+type Entry = (typeof records)[number];
+---
+
+<Workbench title="The index — Margin Archive" description="Exhibitions and essays from the Margin Archive." brand="margin">
+  <header slot="header" class="ma-header">
+    <div class="wrap-wide ma-header-row">
+      <a class="ma-mast" href="/workbench/margin/">Margin <em>Archive</em></a>
+      <p class="ma-hours">Galleries open Tuesday to Sunday, 10–6. Entry is free.</p>
+    </div>
+  </header>
+
+  <section class="ma-intro wrap-wide">
+    <h1 class="ma-h1">Things worth reading slowly, and the rooms they hang in.</h1>
+    <aside class="ma-intro-note">
+      <p>Three exhibitions are open now. Everything we have shown or published since 2019 stays here, in the archive.</p>
+      <p class="ma-intro-small">Keep up to three on a reading list, then ask the reading room about a visit.</p>
+    </aside>
+  </section>
+
+  <Shortlist id="ma-list" max={3} announceText="{n} of {max} on your reading list">
+    <div class="wrap-wide ma-index">
+      <h2 class="ma-section">The index</h2>
+      <Catalog
+        id="index"
+        label="Exhibitions and essays"
+        layout="aside"
+        records={records}
+        searchLabel="Search the index"
+        searchPlaceholder="A title, a curator, a room"
+        countText="{shown} of {total} entries"
+        emptyTitle="Nothing in the index by that name"
+        emptyText="Try a curator or a room, or clear the filters and browse the whole index."
+        facets={[
+          { name: "category", label: "Format", options: data.categories, control: "combobox", allLabel: "Exhibitions and essays" },
+          { name: "state", label: "Status", options: data.states, control: "segments", allLabel: "All" },
+        ]}
+      >
+        <ShortlistTray
+          slot="rail"
+          class="ma-tray"
+          records={records}
+          title="Reading list"
+          countText="{n} of {max}"
+          emptyText="Add entries as you browse; they wait here."
+          fullText="Three is plenty for one visit. Remove one to add another."
+          reviewLabel="Read side by side"
+          clearLabel="Clear the list"
+          reviewTitle="Your reading list"
+          requestFor="v-name"
+          requestLabel="Ask about a visit"
+        />
+        {(r: Entry) => (
+          <article class="ma-entry">
+            <p class="ma-num" aria-hidden="true">{r.n}</p>
+            <div class="ma-body">
+              <p class="ma-kind">
+                {label(data.categories, r.category)}
+                <span class="ma-status" data-state={r.state}>{label(data.states, r.state)}</span>
+              </p>
+              <h3 class="ma-title">{r.title}</h3>
+              <p class="ma-summary">{r.summary}</p>
+              <dl class="ma-facts">
+                {r.facts.map((f) => (
+                  <div>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div class="ma-actions">
+                <SheetTrigger sheet="entry-sheet" record={r.id} title={r.title} class="ma-read">{r.category === "essay" ? "Read the note" : "About the show"}</SheetTrigger>
+                <SaveToggle value={r.id} title={r.title} label="Add to reading list" savedLabel="On your list" fullLabel="List is full" />
+              </div>
+            </div>
+            <p class="ma-glyph" aria-hidden="true">{glyphs[r.id]}</p>
+          </article>
+        )}
+      </Catalog>
+    </div>
+
+    <div class="wrap-wide">
+    <RecordSheet id="entry-sheet" records={records} label="Entry" backHref="#index" headingLevel={3}>
+      {(r: Entry) => (
+        <div class="ma-pane">
+          <p class="ma-kind">
+            {r.code} · {label(data.categories, r.category)}
+            <span class="ma-status" data-state={r.state}>{label(data.states, r.state)}</span>
+          </p>
+          <p class="ma-pane-lede">{r.summary}</p>
+          <p class="ma-pane-text">{r.detail}</p>
+          <dl class="ma-pane-facts">
+            {r.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul class="ma-pane-notes">{r.points.map((p) => <li>{p}</li>)}</ul>
+          <SaveToggle value={r.id} title={r.title} label="Add to reading list" savedLabel="On your list" fullLabel="List is full" />
+        </div>
+      )}
+    </RecordSheet>
+    </div>
+
+    <section class="ma-visit wrap-wide" id="visit" aria-labelledby="visit-title">
+      <div class="ma-visit-head">
+        <h2 id="visit-title" class="ma-section">Ask the reading room</h2>
+        <p>Plan a visit, book time with the print editions, or ask about anything on your list. A librarian answers within two working days.</p>
+      </div>
+      <DemoForm
+        id="visit-form"
+        class="ma-form"
+        submitLabel="Send to the reading room"
+        summaryTitle="{n} things to check"
+        sentTitle="Your note is written"
+        sentText="This is a demo, so it went nowhere and nothing was kept."
+        next={["A live site would confirm receipt here.", "A librarian would reply within two working days."]}
+        echoLabel="About"
+      >
+        <div class="ma-form-grid">
+          <Field label="Your name" name="name" id="v-name" required autocomplete="name" data-message="Tell us your name" />
+          <Field label="Email" name="email" type="email" required autocomplete="email" data-message="Add an email we can reply to" />
+        </div>
+        <ChoiceGroup
+          legend="I am planning"
+          name="plan"
+          required
+          data-message="Choose what you are planning"
+          options={[
+            { label: "A visit", value: "visit" },
+            { label: "Time with the print editions", value: "research" },
+            { label: "A group tour (back in spring)", value: "group", disabled: true },
+          ]}
+        />
+        <ChoiceGroup
+          type="checkbox"
+          legend="From your reading list"
+          name="items"
+          data-shortlist-field
+          hint="These follow your reading list, up to three."
+          options={records.map((r) => ({ label: r.title, value: r.id }))}
+        />
+        <Field label="Anything else" name="note" type="textarea" rows={3} />
+      </DemoForm>
+    </section>
+  </Shortlist>
+
+  <KitStates
+    title="Parts and their states"
+    saveLabel="Add to reading list"
+    savedLabel="On your list"
+    fullLabel="List is full"
+    actionLabel="Send to the reading room"
+    inputLabel="Curator or author"
+    inputValue="Ines Varga"
+    errorText="Tell us who you are looking for"
+    choiceLegend="I am planning"
+    choices={["A visit", "Research time", "A group tour"]}
+  />
+
+  <footer slot="footer" class="ma-footer">
+    <div class="wrap-wide">Margin Archive is a fictional institution made for a component study. Its specimens are set in Newsreader.</div>
+  </footer>
+</Workbench>
+
+<style>
+  .ma-header {
+    border-block-end: 3px double var(--color-text);
+  }
+  .ma-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 1rem 0.75rem;
+  }
+  .ma-mast {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    min-block-size: 44px;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+    font-variation-settings: "opsz" 48;
+    color: var(--color-text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .ma-mast em {
+    color: var(--color-accent);
+  }
+  .ma-hours {
+    margin: 0;
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .ma-intro {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-8) var(--space-7);
+  }
+  @media (min-width: 64rem) {
+    .ma-intro {
+      grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr);
+      align-items: end;
+      column-gap: var(--space-8);
+    }
+  }
+  .ma-h1 {
+    margin: 0;
+    max-inline-size: 17ch;
+    font-size: clamp(2.7rem, 1.2rem + 5.4vw, 6.4rem);
+    font-weight: 330;
+    font-variation-settings: "opsz" 72;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+  .ma-intro-note {
+    display: grid;
+    gap: 0.75rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-text);
+  }
+  .ma-intro-note p {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .ma-intro .ma-intro-small {
+    font-size: var(--step-0);
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .ma-index {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6) var(--space-7);
+  }
+  .ma-section {
+    margin: 0;
+    font-size: var(--step-3);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* An index entry: number in the gutter, a title you can read from across the room, facts on one quiet line. */
+  .ma-entry {
+    container: entry / inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding-block: 2rem 2.25rem;
+    overflow: hidden;
+  }
+  .ma-num {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    font-variant-numeric: oldstyle-nums;
+    color: var(--color-accent);
+  }
+  .ma-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .ma-kind {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .ma-status::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-end: 0.4rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    vertical-align: 0.05em;
+  }
+  .ma-status[data-state="open"] {
+    color: var(--color-accent);
+  }
+  .ma-status[data-state="open"]::before {
+    background: currentColor;
+  }
+  .ma-status[data-state="archive"] {
+    color: var(--color-muted);
+  }
+  .ma-title {
+    margin: 0;
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem);
+    font-weight: 380;
+    font-variation-settings: "opsz" 60;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .ma-summary {
+    margin: 0;
+    max-inline-size: 38ch;
+    font-size: var(--step-1);
+    line-height: 1.38;
+  }
+  .ma-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0.25rem 0 0;
+  }
+  .ma-facts div {
+    display: flex;
+    gap: 0.4rem;
+    align-items: baseline;
+  }
+  .ma-facts dt {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .ma-facts dd {
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: 0.9375rem;
+  }
+  .ma-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-block-start: 0.5rem;
+  }
+  /* The specimen: the entry's letter, set huge in the margin it is named for. */
+  .ma-glyph {
+    position: absolute;
+    inset-block-start: -0.12em;
+    inset-inline-end: -0.04em;
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(9rem, 6rem + 10cqi, 15rem);
+    line-height: 1;
+    color: color-mix(in oklab, var(--color-accent) 16%, var(--color-bg));
+    pointer-events: none;
+    user-select: none;
+  }
+  @container entry (max-width: 34rem) {
+    .ma-glyph {
+      font-size: 7rem;
+      opacity: 0.8;
+    }
+    .ma-entry {
+      grid-template-columns: 1fr;
+    }
+    .ma-num {
+      margin: 0 0 0.25rem;
+    }
+  }
+
+  .ma-pane {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .ma-pane-lede {
+    margin: 0;
+    font-size: var(--step-2);
+    line-height: 1.25;
+    font-variation-settings: "opsz" 36;
+  }
+  .ma-pane-text {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+  .ma-pane-text::first-letter {
+    float: left;
+    margin: 0.06em 0.08em 0 0;
+    font-size: 3.6em;
+    line-height: 0.8;
+    color: var(--color-accent);
+  }
+  .ma-pane-facts {
+    display: grid;
+    margin: 0;
+    border-block-start: 1px solid var(--color-text);
+  }
+  .ma-pane-facts div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .ma-pane-facts dt {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .ma-pane-facts dd {
+    margin: 0;
+    font-family: var(--font-data);
+  }
+  .ma-pane-notes {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    font-style: italic;
+  }
+
+  .ma-visit {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-8);
+    border-block-start: 3px double var(--color-text);
+  }
+  @media (min-width: 64rem) {
+    .ma-visit {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      column-gap: var(--space-8);
+    }
+  }
+  .ma-visit-head {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+  .ma-visit-head p {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .ma-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-5);
+  }
+  .ma-footer {
+    padding-block: var(--space-6);
+    border-block-start: 1px solid var(--color-text);
+    font-style: italic;
+    color: var(--color-muted);
+  }
+</style>

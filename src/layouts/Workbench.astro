@@ -1,0 +1,65 @@
+---
+// SBO-44 research workbench layout: the shape of a Site Boulder Starter v11 Base.astro (tokens, then theme, then the
+// starter's global.css), minus EmDash. Each brand page imports its own theme CSS, which plays the site's theme.css.
+import "../styles/tokens.css";
+import "../styles/workbench/starter-global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  brand: "switchyard" | "margin" | "common-hours" | "workbench";
+}
+const { title, description, brand } = Astro.props;
+const brands = [
+  { slug: "switchyard", name: "Switchyard Equipment" },
+  { slug: "margin", name: "Margin Archive" },
+  { slug: "common-hours", name: "Common Hours" },
+];
+---
+
+<!doctype html>
+<html lang="en" data-brand={brand}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23111%22/%3E%3C/svg%3E" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot name="header" />
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <nav class="wb-nav" aria-label="Workbench">
+      <a href="/workbench/">SBO-44 workbench</a>
+      {brands.map((b) => <a href={`/workbench/${b.slug}/`} aria-current={b.slug === brand ? "page" : undefined}>{b.name}</a>)}
+      <a href="/workbench/baseline/">v0.1.15 baseline</a>
+    </nav>
+  </body>
+</html>
+
+<style is:global>
+  /* The workbench strip is not part of any brand; it stays in a neutral system voice. */
+  .wb-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem var(--space-gutter, 1.25rem);
+    background: #111;
+    color: #eee;
+    font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .wb-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: #eee;
+  }
+  .wb-nav a[aria-current] {
+    color: #ffd54a;
+  }
+</style>

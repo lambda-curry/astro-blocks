@@ -1,0 +1,250 @@
+---
+// Astro Blocks — demo-form — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+import FormStatus from "../ui/FormStatus.astro";
+
+interface Props extends Omit<HTMLAttributes<"form">, "id" | "method"> {
+  id: string;
+  submitLabel?: string;
+  /** Shown beside the submit button, so nobody believes a demo delivered anything. */
+  demoNote?: string;
+  /** {n} is replaced. */
+  summaryTitle?: string;
+  sentTitle?: string;
+  sentText?: string;
+  next?: string[];
+  /** Introduces the checked items echoed back after sending, such as "You asked about". */
+  echoLabel?: string;
+  againLabel?: string;
+}
+
+const {
+  id,
+  submitLabel = "Send",
+  demoNote = "Demo form: nothing is sent or stored.",
+  summaryTitle = "Check {n} answers",
+  sentTitle = "Request ready",
+  sentText = "This is a demo, so nothing was sent.",
+  next = [],
+  echoLabel = "You asked about",
+  againLabel = "Start a new request",
+  class: className,
+  ...attrs
+} = Astro.props;
+// With JavaScript off the browser's own checks run, then the form posts back here and the page shows the same receipt.
+const sent = Astro.request.method === "POST";
+---
+
+<div class:list={["demo-form", className]} data-demo-form-host>
+  <div class="summary" role="alert" tabindex="-1" hidden data-demo-summary data-template={summaryTitle}>
+    <p class="summary-title" data-summary-title></p>
+    <ul class="summary-list" data-summary-list></ul>
+  </div>
+
+  <form {...attrs} id={id} method="post" action={`#${id}`} hidden={sent} data-demo-form>
+    <slot />
+    <div class="submit-row">
+      <Button type="submit">{submitLabel}</Button>
+      <p class="demo-note">{demoNote}</p>
+    </div>
+  </form>
+
+  <div class="sent" hidden={!sent} tabindex="-1" data-demo-sent>
+    <FormStatus state="sent" title={sentTitle} text={sentText} next={next} headingLevel={3} />
+    <p class="echo" hidden data-demo-echo><span class="echo-label">{echoLabel}:</span> <span data-demo-echo-list></span></p>
+    <a class="again" href={`${Astro.url.pathname}#${id}`} data-demo-again>{againLabel}</a>
+  </div>
+</div>
+
+<script>
+  type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const scopeOf = (el: Element) => [...el.attributes].filter((a) => a.name.startsWith("data-astro-cid"));
+  const adopt = (child: Element, like: Element) => {
+    for (const attr of scopeOf(like)) child.setAttribute(attr.name, attr.value);
+    return child;
+  };
+
+  for (const host of document.querySelectorAll<HTMLElement>("[data-demo-form-host]")) {
+    const form = host.querySelector<HTMLFormElement>("[data-demo-form]");
+    const summary = host.querySelector<HTMLElement>("[data-demo-summary]");
+    const summaryTitle = host.querySelector<HTMLElement>("[data-summary-title]");
+    const summaryList = host.querySelector<HTMLElement>("[data-summary-list]");
+    const sent = host.querySelector<HTMLElement>("[data-demo-sent]");
+    const echo = host.querySelector<HTMLElement>("[data-demo-echo]");
+    const echoList = host.querySelector<HTMLElement>("[data-demo-echo-list]");
+    const again = host.querySelector<HTMLElement>("[data-demo-again]");
+    if (!form || !summary || !summaryList) continue;
+    form.noValidate = true;
+
+    // Field and ChoiceGroup each render an empty error element; this fills it and wires it up.
+    const groupOf = (control: Control) => control.closest<HTMLElement>(".choice-group, .field");
+    const show = (group: HTMLElement, control: Control, message: string) => {
+      const error = group.querySelector<HTMLElement>("[data-field-error]");
+      if (!error) return;
+      const prefix = adopt(document.createElement("span"), error);
+      prefix.className = "visually-hidden";
+      prefix.textContent = `${error.dataset.errorLabel ?? "Error:"} `;
+      error.replaceChildren(prefix, document.createTextNode(message));
+      error.hidden = false;
+      const described = group.matches("fieldset") ? group : control;
+      const ids = new Set((described.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean));
+      ids.add(error.id);
+      described.setAttribute("aria-describedby", [...ids].join(" "));
+      for (const input of group.querySelectorAll<Control>("input, select, textarea")) input.setAttribute("aria-invalid", "true");
+      group.classList.add("invalid");
+    };
+    const hide = (group: HTMLElement) => {
+      const error = group.querySelector<HTMLElement>("[data-field-error]");
+      if (!error || error.hidden) return;
+      error.hidden = true;
+      error.replaceChildren();
+      for (const el of [group, ...group.querySelectorAll("input, select, textarea")]) {
+        const ids = (el.getAttribute("aria-describedby") ?? "").split(" ").filter((x) => x && x !== error.id);
+        ids.length ? el.setAttribute("aria-describedby", ids.join(" ")) : el.removeAttribute("aria-describedby");
+        el.removeAttribute("aria-invalid");
+      }
+      group.classList.remove("invalid");
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const problems: { group: HTMLElement; control: Control; message: string }[] = [];
+      for (const control of [...form.elements] as Control[]) {
+        if (!("checkValidity" in control) || !control.willValidate) continue;
+        const group = groupOf(control);
+        if (!group || problems.some((p) => p.group === group)) continue;
+        if (control.checkValidity()) {
+          hide(group);
+          continue;
+        }
+        const message = control.dataset.message ?? group.dataset.message ?? control.validationMessage;
+        problems.push({ group, control, message });
+        show(group, control, message);
+      }
+      if (problems.length) {
+        if (summaryTitle) summaryTitle.textContent = (summary.dataset.template ?? "Check {n} answers").replace("{n}", String(problems.length));
+        summaryList.replaceChildren(
+          ...problems.map(({ group, control, message }) => {
+            const li = adopt(document.createElement("li"), summaryList);
+            const a = adopt(document.createElement("a"), summaryList) as HTMLAnchorElement;
+            const target = group.matches("fieldset") ? group.querySelector<Control>("input:not(:disabled)") ?? control : control;
+            a.href = `#${target.id || group.id}`;
+            a.textContent = message;
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              target.focus();
+            });
+            li.appendChild(a);
+            return li;
+          }),
+        );
+        summary.hidden = false;
+        summary.focus();
+        return;
+      }
+      summary.hidden = true;
+      const checked = [...form.querySelectorAll<HTMLInputElement>("[data-shortlist-field] input:checked")].map(
+        (input) => input.closest("label")?.textContent?.trim() ?? input.value,
+      );
+      if (echo && echoList) {
+        echo.hidden = checked.length === 0;
+        echoList.textContent = checked.join(", ");
+      }
+      form.hidden = true;
+      if (sent) sent.hidden = false;
+      sent?.focus();
+    });
+
+    form.addEventListener("input", (event) => {
+      const control = event.target as Control;
+      const group = groupOf(control);
+      if (group && control.checkValidity?.()) hide(group);
+    });
+    form.addEventListener("change", (event) => {
+      const control = event.target as Control;
+      const group = groupOf(control);
+      if (group && control.checkValidity?.()) hide(group);
+    });
+
+    again?.addEventListener("click", (event) => {
+      event.preventDefault();
+      // Keep the saved items checked: they mirror the shortlist, which outlives one request.
+      for (const control of [...form.elements] as Control[]) {
+        if (control.closest("[data-shortlist-field]")) continue;
+        if (control instanceof HTMLInputElement && (control.type === "radio" || control.type === "checkbox")) control.checked = control.defaultChecked;
+        else if ("value" in control && control.type !== "submit") control.value = "";
+      }
+      if (sent) sent.hidden = true;
+      form.hidden = false;
+      form.querySelector<Control>("input, select, textarea")?.focus();
+    });
+  }
+</script>
+
+<style>
+  .demo-form {
+    display: grid;
+    gap: var(--space-4, 1rem);
+    overflow-wrap: anywhere;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  form {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+  }
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  }
+  .demo-note,
+  .echo {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .echo-label {
+    font-weight: var(--weight-action, 600);
+    color: var(--color-text, #1b1f22);
+  }
+  .summary {
+    padding: var(--space-4, 1rem) var(--space-5, 1.5rem);
+    border: 2px solid var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-bg, #ffffff);
+  }
+  .summary:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .summary-title {
+    margin: 0 0 var(--space-2, 0.5rem);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+  }
+  .summary-list {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  .summary-list a {
+    color: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    font-weight: var(--weight-action, 600);
+  }
+  .sent {
+    outline: none;
+    display: grid;
+    gap: var(--space-4, 1rem);
+  }
+  .again {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+  }
+</style>

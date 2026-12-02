@@ -1,0 +1,18 @@
+---
+import Shortlist from "../kit/Shortlist.astro";
+import SaveToggle from "../kit/SaveToggle.astro";
+import ShortlistTray from "../kit/ShortlistTray.astro";
+
+const records = [
+  { id: "oak", title: "Oak bench", facts: [{ label: "Wood", value: "Oak" }, { label: "Seats", value: "3" }] },
+  { id: "ash", title: "Ash stool", facts: [{ label: "Wood", value: "Ash" }, { label: "Seats", value: "1" }] },
+  { id: "elm", title: "Elm table", facts: [{ label: "Wood", value: "Elm" }, { label: "Seats", value: "6" }] },
+];
+---
+
+<Shortlist id="favourites" max={2}>
+  <ul style="display: grid; gap: 0.5rem; list-style: none; padding: 0">
+    {records.map((r) => <li style="display: flex; gap: 1rem; align-items: center">{r.title} <SaveToggle value={r.id} title={r.title} /></li>)}
+  </ul>
+  <ShortlistTray records={records} title="Favourites" />
+</Shortlist>

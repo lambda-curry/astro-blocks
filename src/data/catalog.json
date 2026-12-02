@@ -8,7 +8,7 @@
       "title": "Semantic tokens",
       "description": "The color, type, space, shape and motion custom properties every block reads, with neutral defaults.",
       "category": "foundation",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "theme",
         "tokens",
@@ -20,8 +20,8 @@
       "files": [
         {
           "target": "src/styles/tokens.css",
-          "bytes": 2734,
-          "sha256": "4f861c1946e2f54e82a220b596afbed1ae4c254b737f02b6ca54911fd8936dc7"
+          "bytes": 3456,
+          "sha256": "0d051171d052c0bf77b310a9b704bd13effb0a062c82742f9911cfc9a85186f7"
         }
       ],
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.15"
@@ -330,7 +330,7 @@
       "title": "Field",
       "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint, an error and a 44px control that never stretches to match a taller neighbour.",
       "category": "primitive",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "form",
         "input",
@@ -354,8 +354,8 @@
       "files": [
         {
           "target": "src/components/ui/Field.astro",
-          "bytes": 6468,
-          "sha256": "6cd72d56746e7c03396f223eb5b78f2e6e7571d86ee4d7260bcb1f9059cdbdf2"
+          "bytes": 6882,
+          "sha256": "e3432ea5d59cf6bbc9f0cc9ba28b417b3b7877cdcb5b3a64f06554c9d9b9604e"
         }
       ],
       "import": "../components/ui/Field.astro",
@@ -446,7 +446,7 @@
       "title": "Choice group",
       "description": "A fieldset of radio or checkbox options as selectable chips: native inputs kept focusable but out of sight, one filled state per chip, a visible focus ring and 44px targets that wrap in narrow containers.",
       "category": "primitive",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "tags": [
         "form",
         "radio",
@@ -466,8 +466,8 @@
       "files": [
         {
           "target": "src/components/ui/ChoiceGroup.astro",
-          "bytes": 6600,
-          "sha256": "ffdff7260d591eb69f8c3be64dc72add03df2ca6ed0991f8311f91936a460959"
+          "bytes": 7014,
+          "sha256": "996f81b34dc2f97c7161f1a485c3db3ee1a18b21d7d881776b0776a742eb357b"
         }
       ],
       "import": "../components/ui/ChoiceGroup.astro",
@@ -3071,6 +3071,392 @@
       "clientScript": true,
       "usage": "---\nimport CompareTray from \"../components/blocks/CompareTray.astro\";\n---\n\n<CompareTray\n  title=\"Compare workshop builds\"\n  intro=\"Toggle up to three models to inspect geometry and drivetrain specs side by side.\"\n  max={3}\n  columns={[\n    { key: \"price\", label: \"Price\" },\n    { key: \"weight\", label: \"Weight\" },\n    { key: \"clearance\", label: \"Max tire\" },\n    { key: \"drivetrain\", label: \"Drivetrain\" },\n  ]}\n  items={[\n    {\n      id: \"flatiron\",\n      title: \"Flatiron Steel Gravel\",\n      badge: \"Gravel\",\n      subtitle: \"$2,480\",\n      summary: \"Chromoly frame tuned for washboard fire roads and multi-day dirt loops.\",\n      specs: { price: \"$2,480\", weight: \"9.8 kg\", clearance: \"50 mm\", drivetrain: \"1x12 GRX\" },\n    },\n    {\n      id: \"eldora\",\n      title: \"Eldora 140 Trail\",\n      badge: \"Trail\",\n      subtitle: \"$3,650\",\n      summary: \"Balanced 140mm alloy trail bike for technical Front Range singletrack.\",\n      specs: { price: \"$3,650\", weight: \"13.6 kg\", clearance: \"66 mm\", drivetrain: \"1x12 XT\" },\n    },\n    {\n      id: \"valmont\",\n      title: \"Valmont Belt Commuter\",\n      badge: \"Commuter\",\n      subtitle: \"$1,590\",\n      summary: \"Weather-sealed belt-drive commuter with dynamo lighting and full fenders.\",\n      specs: { price: \"$1,590\", weight: \"11.4 kg\", clearance: \"42 mm\", drivetrain: \"Belt + Alfine 8\" },\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare-tray#v0.1.15"
+    },
+    {
+      "name": "catalog",
+      "title": "Catalog",
+      "description": "A searchable, filterable list of records whose markup the site writes. Search, a UI SDK combobox or a native radio row per facet, a live count, an empty state and URL sync; filters by GET with JavaScript off.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "catalog",
+        "directory",
+        "filter",
+        "search",
+        "combobox",
+        "collection",
+        "index",
+        "products",
+        "records",
+        "ui-sdk"
+      ],
+      "useWhen": "Visitors narrow a set of comparable records (parts, programs, exhibitions, listings) by words and a few facets, and the site wants its own record design.",
+      "avoidWhen": "There are fewer than about six records, or they share no facets; a plain list or a static index reads better.",
+      "summary": "filterable records; a function child renders each (id, label, records[{id,title,facets}], facets?[{name,label,options,control?}], layout?)",
+      "placement": "section",
+      "dependencies": [
+        "button"
+      ],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/kit/Catalog.astro",
+          "bytes": 19472,
+          "sha256": "75b310a243a74ba9dd62ecb16f6fa7de172f69c4e94127dcae35c779cb8eaf29"
+        }
+      ],
+      "import": "../components/kit/Catalog.astro",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Required: it scopes the query string, the record sheet and the shortlist."
+        },
+        {
+          "name": "records",
+          "type": "CatalogRecord[]",
+          "required": true
+        },
+        {
+          "name": "facets",
+          "type": "Facet[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Search\""
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string",
+          "required": false,
+          "default": "\"\""
+        },
+        {
+          "name": "layout",
+          "type": "\"bar\" | \"aside\"",
+          "required": false,
+          "default": "\"bar\"",
+          "description": "bar: controls above the list. aside: controls in a side column once the catalog is wide enough, stacked above it otherwise."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the list for screen readers, such as \"Parts\"."
+        },
+        {
+          "name": "countText",
+          "type": "string",
+          "required": false,
+          "default": "\"{shown} of {total}\"",
+          "description": "{shown} and {total} are replaced, such as \"{shown} of {total} parts\"."
+        },
+        {
+          "name": "emptyTitle",
+          "type": "string",
+          "required": false,
+          "default": "\"Nothing matches yet\""
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "required": false,
+          "default": "\"Try fewer words, or clear the filters to see everything.\""
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Clear filters\""
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Option": "{ value: string; label: string }",
+        "Facet": "{ name: string; label: string; options: Option[]; control?: \"combobox\" | \"segments\"; allLabel?: string }",
+        "CatalogRecord": "{ id: string; title: string; facets: Record<string, string>; keywords?: string; [key: string]: unknown }"
+      },
+      "slots": [
+        "rail"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport Catalog from \"../kit/Catalog.astro\";\n\nconst records = [\n  { id: \"oak\", title: \"Oak bench\", facets: { room: \"garden\", stock: \"now\" }, keywords: \"seat outdoor\" },\n  { id: \"ash\", title: \"Ash stool\", facets: { room: \"kitchen\", stock: \"now\" }, keywords: \"seat counter\" },\n  { id: \"elm\", title: \"Elm table\", facets: { room: \"kitchen\", stock: \"order\" }, keywords: \"dining\" },\n];\n---\n\n<Catalog\n  id=\"furniture\"\n  label=\"Furniture\"\n  records={records}\n  searchLabel=\"Search\"\n  countText=\"{shown} of {total} pieces\"\n  facets={[\n    { name: \"room\", label: \"Room\", options: [{ value: \"garden\", label: \"Garden\" }, { value: \"kitchen\", label: \"Kitchen\" }], control: \"combobox\", allLabel: \"Any room\" },\n    { name: \"stock\", label: \"Stock\", options: [{ value: \"now\", label: \"In stock\" }, { value: \"order\", label: \"Made to order\" }], control: \"segments\" },\n  ]}\n>\n  {(r: (typeof records)[number]) => (\n    <div style=\"padding-block: 1rem; border-block-end: 1px solid var(--color-border, #8e979e)\">\n      <h3 style=\"margin: 0\">{r.title}</h3>\n    </div>\n  )}\n</Catalog>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/catalog#v0.1.15"
+    },
+    {
+      "name": "record-sheet",
+      "title": "Record sheet",
+      "description": "One UI SDK drawer that shows any record's detail: a side sheet on wide screens, a bottom sheet on phones. Triggers anywhere on the page open it with their record; focus returns to the trigger. Without JavaScript each trigger links to the same detail rendered in the page.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "drawer",
+        "sheet",
+        "detail",
+        "dialog",
+        "record",
+        "ui-sdk"
+      ],
+      "useWhen": "Each record in a list has more detail than fits in the row, and visitors compare several without leaving the list.",
+      "avoidWhen": "Records have their own pages worth linking and sharing; link to them instead.",
+      "summary": "one drawer for every record's detail; a function child renders it (id, records[{id,title}], label?, backHref?)",
+      "placement": "inline",
+      "dependencies": [],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/kit/RecordSheet.astro",
+          "bytes": 6406,
+          "sha256": "4a3f52bc9244e7029a0a6c6ca7b092a70d2b7792f747a9583baeb07840a7145c"
+        },
+        {
+          "target": "src/components/kit/SheetTrigger.astro",
+          "bytes": 2140,
+          "sha256": "9e1cac8db728310dd57271b7c5b907f10b30b6f088b59691112e8da0c2dfb651"
+        }
+      ],
+      "import": "../components/kit/RecordSheet.astro",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Required: SheetTrigger's sheet prop names it."
+        },
+        {
+          "name": "records",
+          "type": "SheetRecord[]",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Details\"",
+          "description": "Read when no record is open yet."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2",
+          "description": "Heading level of each record in the no-JavaScript list. The open sheet's title is always the dialog's own heading."
+        },
+        {
+          "name": "backHref",
+          "type": "string",
+          "required": false,
+          "description": "Where the no-JavaScript list links back to, such as \"#parts\"."
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Back to the list\""
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "SheetRecord": "{ id: string; title: string; [key: string]: unknown }"
+      },
+      "slots": [],
+      "clientScript": true,
+      "usage": "---\nimport RecordSheet from \"../kit/RecordSheet.astro\";\nimport SheetTrigger from \"../kit/SheetTrigger.astro\";\n\nconst records = [\n  { id: \"oak\", title: \"Oak bench\", detail: \"Air-dried oak, oiled, seats three.\" },\n  { id: \"elm\", title: \"Elm table\", detail: \"Made to order in eight weeks.\" },\n];\n---\n\n<ul style=\"display: flex; gap: 0.5rem; list-style: none; padding: 0\">\n  {records.map((r) => <li><SheetTrigger sheet=\"piece\" record={r.id} title={r.title}>Details</SheetTrigger></li>)}\n</ul>\n<RecordSheet id=\"piece\" records={records} label=\"Piece\">\n  {(r: (typeof records)[number]) => <p>{r.detail}</p>}\n</RecordSheet>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/record-sheet#v0.1.15"
+    },
+    {
+      "name": "shortlist",
+      "title": "Shortlist",
+      "description": "A capped saved list built on @ui-sdk/core definePrimitive: toggles anywhere inside it, a tray with remove, clear and a side-by-side review, and a form checkbox group that mirrors the list. Announces each change and keeps the list for the browser tab.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "shortlist",
+        "compare",
+        "save",
+        "favourites",
+        "selection",
+        "tray",
+        "ui-sdk"
+      ],
+      "useWhen": "Visitors gather a few records to compare or ask about together.",
+      "avoidWhen": "Only one item is ever chosen; use a link or a single-choice form instead.",
+      "summary": "capped saved list, toggles and tray (id, max?, announceText?, body slot)",
+      "placement": "inline",
+      "dependencies": [],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/kit/Shortlist.astro",
+          "bytes": 8690,
+          "sha256": "deac1398ea48964ed93a6e1e1817bb18ac9671a498bd1c381dfcdab966692d5c"
+        },
+        {
+          "target": "src/components/kit/SaveToggle.astro",
+          "bytes": 3722,
+          "sha256": "1976dceb7c01634c4da7039407d366088a1485c8a6451379b45bb8a0f9d5036d"
+        },
+        {
+          "target": "src/components/kit/ShortlistTray.astro",
+          "bytes": 12188,
+          "sha256": "0d1f782ba77c758dfa88977e951dc10343c338be0ac6ca413867efc2a079b113"
+        }
+      ],
+      "import": "../components/kit/Shortlist.astro",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Required: names the saved list for this browser tab and the live announcements."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "How many records can be saved at once."
+        },
+        {
+          "name": "announceText",
+          "type": "string",
+          "required": false,
+          "default": "\"{n} of {max} saved\"",
+          "description": "Read after each change, such as \"{n} of {max} saved\"."
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "slots": [
+        "default"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport Shortlist from \"../kit/Shortlist.astro\";\nimport SaveToggle from \"../kit/SaveToggle.astro\";\nimport ShortlistTray from \"../kit/ShortlistTray.astro\";\n\nconst records = [\n  { id: \"oak\", title: \"Oak bench\", facts: [{ label: \"Wood\", value: \"Oak\" }, { label: \"Seats\", value: \"3\" }] },\n  { id: \"ash\", title: \"Ash stool\", facts: [{ label: \"Wood\", value: \"Ash\" }, { label: \"Seats\", value: \"1\" }] },\n  { id: \"elm\", title: \"Elm table\", facts: [{ label: \"Wood\", value: \"Elm\" }, { label: \"Seats\", value: \"6\" }] },\n];\n---\n\n<Shortlist id=\"favourites\" max={2}>\n  <ul style=\"display: grid; gap: 0.5rem; list-style: none; padding: 0\">\n    {records.map((r) => <li style=\"display: flex; gap: 1rem; align-items: center\">{r.title} <SaveToggle value={r.id} title={r.title} /></li>)}\n  </ul>\n  <ShortlistTray records={records} title=\"Favourites\" />\n</Shortlist>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/shortlist#v0.1.15"
+    },
+    {
+      "name": "demo-form",
+      "title": "Demo form",
+      "description": "A form shell that validates Field and ChoiceGroup answers in place, with an error summary that links to each problem, and shows a receipt that says plainly nothing was sent. Posts back to the page with JavaScript off.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "form",
+        "validation",
+        "error summary",
+        "demo",
+        "enquiry"
+      ],
+      "useWhen": "A prototype or preview needs a believable request form with validation and a receipt, without a backend.",
+      "avoidWhen": "The form must deliver; wire Field and ChoiceGroup to the site's real action instead.",
+      "summary": "validating demo form with error summary and receipt (id, submitLabel?, sentTitle?, sentText?, next?, body slot)",
+      "placement": "inline",
+      "dependencies": [
+        "button",
+        "form-status",
+        "field",
+        "choice-group"
+      ],
+      "files": [
+        {
+          "target": "src/components/kit/DemoForm.astro",
+          "bytes": 9905,
+          "sha256": "a5a405ecd6dfc1b0b3f137be525ff1afde8ac0dabd9d58963e3189a8aa8d27bf"
+        }
+      ],
+      "import": "../components/kit/DemoForm.astro",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Send\""
+        },
+        {
+          "name": "demoNote",
+          "type": "string",
+          "required": false,
+          "default": "\"Demo form: nothing is sent or stored.\"",
+          "description": "Shown beside the submit button, so nobody believes a demo delivered anything."
+        },
+        {
+          "name": "summaryTitle",
+          "type": "string",
+          "required": false,
+          "default": "\"Check {n} answers\"",
+          "description": "{n} is replaced."
+        },
+        {
+          "name": "sentTitle",
+          "type": "string",
+          "required": false,
+          "default": "\"Request ready\""
+        },
+        {
+          "name": "sentText",
+          "type": "string",
+          "required": false,
+          "default": "\"This is a demo, so nothing was sent.\""
+        },
+        {
+          "name": "next",
+          "type": "string[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "echoLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"You asked about\"",
+          "description": "Introduces the checked items echoed back after sending, such as \"You asked about\"."
+        },
+        {
+          "name": "againLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Start a new request\""
+        }
+      ],
+      "passthrough": [
+        "form"
+      ],
+      "slots": [
+        "default"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport DemoForm from \"../kit/DemoForm.astro\";\nimport Field from \"../components/ui/Field.astro\";\n---\n\n<DemoForm id=\"ask\" submitLabel=\"Ask\">\n  <Field label=\"Name\" name=\"name\" required data-message=\"Enter your name\" />\n  <Field label=\"Email\" name=\"email\" type=\"email\" required data-message=\"Enter an email address\" />\n</DemoForm>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/demo-form#v0.1.15"
     }
   ]
 }

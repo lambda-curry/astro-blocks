@@ -1,0 +1,50 @@
+---
+// Baseline: the shipped v0.1.15 blocks (filter-collection + compare-tray, the documented unforked pairing), fed the
+// same Switchyard records and the same Switchyard theme. This is what tokens alone can do today.
+import Workbench from "../../layouts/Workbench.astro";
+import FilterCollection from "../../components/blocks/FilterCollection.astro";
+import CompareTray from "../../components/blocks/CompareTray.astro";
+import data from "../../data/workbench/switchyard.json";
+import "../../styles/workbench/switchyard.css";
+
+const label = (list: { value: string; label: string }[], value: string) => list.find((o) => o.value === value)?.label ?? value;
+---
+
+<Workbench title="Baseline — v0.1.15 blocks in the Switchyard theme" description="The shipped blocks with the same data and tokens." brand="switchyard">
+  <div class="wrap-wide" style="padding-block: 2rem 6rem">
+    <h1 style="font-size: var(--step-4); text-transform: uppercase">v0.1.15 baseline</h1>
+    <p style="max-inline-size: 60ch">filter-collection with toggleLabel, plus compare-tray with cards=false: the documented pairing, unedited, on the Switchyard theme and records. Compare with <a href="/workbench/switchyard/">the kit version</a>.</p>
+    <FilterCollection
+      id="parts"
+      title="Stocked lines"
+      searchLabel="Search parts"
+      searchPlaceholder="Part no., size or fit"
+      toggleLabel="Add to quote"
+      filters={[
+        { name: "category", label: "Category", options: data.categories },
+        { name: "state", label: "Availability", options: data.states },
+      ]}
+      items={data.records.map((r) => ({
+        id: r.id,
+        title: r.title,
+        summary: r.summary,
+        meta: r.code,
+        tags: [label(data.categories, r.category), label(data.states, r.state)],
+        facts: r.facts,
+        filters: { category: r.category, state: r.state },
+        detailDescription: r.detail,
+        detailFacts: r.facts,
+        detailHighlights: r.points,
+        actionLabel: "Specs",
+      }))}
+    />
+    <CompareTray
+      cards={false}
+      for="parts"
+      max={3}
+      openLabel="Compare lines"
+      columns={data.factLabels.map((l) => ({ key: l, label: l }))}
+      items={data.records.map((r) => ({ id: r.id, title: r.title, specs: Object.fromEntries(r.facts.map((f) => [f.label, f.value])) }))}
+    />
+  </div>
+</Workbench>

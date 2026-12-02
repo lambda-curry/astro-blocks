@@ -1,0 +1,131 @@
+/* Common Hours theme: plays the role of a site's src/styles/theme.css.
+   Purpose: anyone in the neighbourhood, of any age, reading level or eyesight, finding something for this week.
+   Material: library flyers, a corkboard, sign-up sheets. So: Atkinson Hyperlegible Next for every word that must be
+   read (it was drawn for low-vision readers), a warm grotesque for headings, big targets, plain sentence-case labels,
+   soft corners and a colour per kind of thing, always backed by words. */
+@import "./fonts-common-hours.css";
+
+[data-brand="common-hours"] {
+  --color-bg: #fff8ec;
+  --color-surface: #fbecd2;
+  --color-card: #fffdf8;
+  --color-text: #1d2a30;
+  --color-muted: #475860;
+  --color-accent: #0e6661;
+  --color-on-accent: #ffffff;
+  --color-border: #6a797f;
+  --color-link: #0e6661;
+  --color-focus: #0e6661;
+  --color-selected: #f2b632;
+  --color-on-selected: #1d2a30;
+  --color-error: #b02a10;
+  --color-sun: #f9cf5e;
+  --color-activity: #ffd8c4;
+  --color-resource: #cbe8e2;
+  --color-inverse-bg: #1d2a30;
+  --color-inverse-text: #fff8ec;
+
+  --font-display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-data: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-label: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --weight-display: 760;
+  --weight-action: 700;
+  --tracking-display: -0.03em;
+  --leading-display: 1.02;
+  --leading-body: 1.55;
+  --step-0: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --label-case: none;
+  --label-style: normal;
+  --label-tracking: 0;
+  --label-weight: 700;
+  --label-size: 1rem;
+
+  --radius-sm: 12px;
+  --radius-lg: 22px;
+  --control-radius: 12px;
+  --rule-width: 2px;
+  --sticky-top: 1rem;
+}
+
+/* The board: a grid of flyers that grows to three across when there is room. */
+[data-brand="common-hours"] [data-part="records"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1.25rem;
+}
+[data-brand="common-hours"] [data-part="record"]:has([aria-pressed="true"]) .ch-card {
+  box-shadow: 0 0 0 4px var(--color-selected), 6px 6px 0 4px var(--color-selected);
+}
+
+[data-brand="common-hours"] [data-part="controls"] {
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+}
+[data-brand="common-hours"] .catalog {
+  --_control-font: 1.0625rem;
+  --_control-height: 52px;
+}
+[data-brand="common-hours"] .catalog .segment:has(input:checked) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+[data-brand="common-hours"] .catalog .label {
+  font-size: 1.0625rem;
+}
+
+[data-brand="common-hours"] [data-part="save"],
+[data-brand="common-hours"] [data-part="sheet-trigger"] {
+  min-block-size: 48px;
+  padding-inline: 1.1rem;
+  font-size: 1rem;
+  border-width: 2px;
+  border-radius: 999px;
+}
+[data-brand="common-hours"] [data-part="sheet-trigger"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+/* My list: a friendly bar along the bottom, rounded like everything else here. */
+[data-brand="common-hours"] [data-part="tray"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  background: var(--color-card);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1.1rem;
+}
+[data-brand="common-hours"] [data-part="tray"] .tray-head {
+  gap: 0.6rem;
+}
+[data-brand="common-hours"] [data-part="tray"] .tray-note {
+  flex: 1 1 14rem;
+}
+[data-brand="common-hours"] [data-part="tray"] .tray-actions {
+  margin-inline-start: auto;
+}
+[data-brand="common-hours"] [data-part="tray-count"] {
+  padding: 0.1rem 0.6rem;
+  background: var(--color-selected);
+  border-radius: 999px;
+}
+[data-brand="common-hours"] [data-part="tray"] .tray-button,
+[data-brand="common-hours"] [data-part="tray"] .tray-item {
+  border-radius: 999px;
+}
+
+[data-brand="common-hours"] .ab-button {
+  border-radius: 999px;
+  min-block-size: 48px;
+}
+[data-brand="common-hours"] .control {
+  border-width: 2px;
+  min-block-size: 52px;
+}
+[data-brand="common-hours"] .choice-group .option {
+  border-radius: 999px;
+}

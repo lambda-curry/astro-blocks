@@ -1,0 +1,589 @@
+---
+// Astro Blocks — catalog — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Option {
+  value: string;
+  label: string;
+}
+interface Facet {
+  /** Query parameter and the key in each record's facets. */
+  name: string;
+  label: string;
+  options: Option[];
+  /** combobox: a searchable list, for facets that grow past a handful of values. segments: a native radio row, for two to four values. */
+  control?: "combobox" | "segments";
+  /** The "no filter" choice, such as "All formats". */
+  allLabel?: string;
+}
+interface CatalogRecord {
+  id: string;
+  title: string;
+  /** facet name -> option value */
+  facets: Record<string, string>;
+  /** Extra words search should match, such as a part number or a curator. Title is always searched. */
+  keywords?: string;
+  [key: string]: unknown;
+}
+interface Props extends Omit<HTMLAttributes<"section">, "id"> {
+  /** Required: it scopes the query string, the record sheet and the shortlist. */
+  id: string;
+  records: CatalogRecord[];
+  facets?: Facet[];
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  /** bar: controls above the list. aside: controls in a side column once the catalog is wide enough, stacked above it otherwise. */
+  layout?: "bar" | "aside";
+  /** Names the list for screen readers, such as "Parts". */
+  label: string;
+  /** {shown} and {total} are replaced, such as "{shown} of {total} parts". */
+  countText?: string;
+  emptyTitle?: string;
+  emptyText?: string;
+  clearLabel?: string;
+}
+
+const {
+  id,
+  records,
+  facets = [],
+  searchLabel = "Search",
+  searchPlaceholder = "",
+  layout = "bar",
+  label,
+  countText = "{shown} of {total}",
+  emptyTitle = "Nothing matches yet",
+  emptyText = "Try fewer words, or clear the filters to see everything.",
+  clearLabel = "Clear filters",
+  class: className,
+  ...attrs
+} = Astro.props;
+
+// The first render honours ?q= and each facet, so a plain GET form filters with JavaScript off.
+const params = Astro.url.searchParams;
+const query = (params.get("q") ?? "").trim();
+const chosen = Object.fromEntries(
+  facets.map((facet) => {
+    const value = params.get(facet.name) ?? "";
+    return [facet.name, facet.options.some((option) => option.value === value) ? value : ""];
+  }),
+);
+const haystack = (record: CatalogRecord) =>
+  [record.title, record.keywords ?? "", ...facets.map((f) => f.options.find((o) => o.value === record.facets[f.name])?.label ?? "")]
+    .join(" ")
+    .toLowerCase();
+const matches = (record: CatalogRecord) =>
+  (!query || haystack(record).includes(query.toLowerCase())) &&
+  facets.every((facet) => !chosen[facet.name] || record.facets[facet.name] === chosen[facet.name]);
+
+const rendered = [];
+for (const record of records) {
+  rendered.push({ record, html: await Astro.slots.render("default", [record]), shown: matches(record) });
+}
+const shown = rendered.filter((entry) => entry.shown).length;
+const filtered = Boolean(query) || Object.values(chosen).some(Boolean);
+const count = (n: number) => countText.replace("{shown}", String(n)).replace("{total}", String(records.length));
+const searchId = `${id}-q`;
+---
+
+<section {...attrs} id={id} class:list={["catalog", className]} data-catalog data-layout={layout} data-count-text={countText}>
+  <div class="frame">
+  <div class="rail" data-part="rail">
+  <form class="controls" method="get" action={`#${id}`} role="search" aria-label={`Filter ${label.toLowerCase()}`} data-part="controls" data-catalog-form>
+    <div class="control" data-part="search">
+      <label class="label" for={searchId}>{searchLabel}</label>
+      <input class="input" id={searchId} type="search" name="q" value={query} placeholder={searchPlaceholder} autocomplete="off" data-catalog-search />
+    </div>
+    {
+      facets.map((facet) =>
+        facet.control === "segments" ? (
+          <fieldset class="control segments" data-part="segments" data-catalog-facet={facet.name}>
+            <legend class="label">{facet.label}</legend>
+            <div class="segment-row">
+              {[{ value: "", label: facet.allLabel ?? "All" }, ...facet.options].map((option) => (
+                <label class="segment">
+                  <input type="radio" name={facet.name} value={option.value} checked={chosen[facet.name] === option.value} />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <div class="control" data-part="combobox">
+            <ui-combobox name={facet.name} default-value={chosen[facet.name] || undefined} auto-highlight="always" data-catalog-combobox={facet.name}>
+              <ui-combobox-label class="label">{facet.label}</ui-combobox-label>
+              <div class="combo">
+                <ui-combobox-input>
+                  <input type="text" placeholder={facet.allLabel ?? "All"} autocomplete="off" value={facet.options.find((o) => o.value === chosen[facet.name])?.label ?? ""} />
+                </ui-combobox-input>
+                <ui-combobox-clear>
+                  <button type="button" class="combo-button" hidden aria-label={`Clear ${facet.label.toLowerCase()}`}>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </ui-combobox-clear>
+                <ui-combobox-trigger>
+                  <button type="button" class="combo-button" aria-label={`Show ${facet.label.toLowerCase()} options`}>
+                    <span class="chevron" aria-hidden="true" />
+                  </button>
+                </ui-combobox-trigger>
+              </div>
+              <ui-combobox-content hidden side="bottom" align="start" side-offset="6" data-part="listbox">
+                <ui-combobox-empty>No matching {facet.label.toLowerCase()}.</ui-combobox-empty>
+                <ui-combobox-list>
+                  {facet.options.map((option) => (
+                    <ui-combobox-item value={option.value} label={option.label}>
+                      <span>{option.label}</span>
+                      <ui-combobox-item-indicator aria-hidden="true">✓</ui-combobox-item-indicator>
+                    </ui-combobox-item>
+                  ))}
+                </ui-combobox-list>
+              </ui-combobox-content>
+            </ui-combobox>
+            {/* A combobox joins the form only once its script loads; this select submits the facet until then. */}
+            <label class="native">
+              <span class="label">{facet.label}</span>
+              <span class="select">
+                <select class="input" name={facet.name} data-catalog-native>
+                  <option value="">{facet.allLabel ?? "All"}</option>
+                  {facet.options.map((option) => (
+                    <option value={option.value} selected={chosen[facet.name] === option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            </label>
+          </div>
+        ),
+      )
+    }
+    <div class="apply" data-part="apply">
+      <Button type="submit" variant="outline">Apply</Button>
+    </div>
+  </form>
+  <slot name="rail" />
+  </div>
+
+  <div class="main">
+  <div class="status" data-part="status">
+    <p class="count" aria-live="polite" data-catalog-count>{count(shown)}</p>
+    <a class="clear" href={`${Astro.url.pathname}#${id}`} hidden={!filtered} data-catalog-clear>{clearLabel}</a>
+  </div>
+
+  <div class="empty" hidden={shown > 0} data-part="empty" data-catalog-empty>
+    <p class="empty-title">{emptyTitle}</p>
+    <p class="empty-text">{emptyText}</p>
+    <Button variant="outline" data-catalog-clear>{clearLabel}</Button>
+  </div>
+
+  <ul class="records" aria-label={label} data-part="records">
+    {
+      rendered.map(({ record, html, shown }) => (
+        <li
+          class="record"
+          data-part="record"
+          data-record={record.id}
+          data-facets={JSON.stringify(record.facets)}
+          data-text={haystack(record)}
+          hidden={!shown}
+          set:html={html}
+        />
+      ))
+    }
+  </ul>
+  </div>
+  </div>
+</section>
+
+<script>
+  import "@ui-sdk/web/combobox";
+
+  type Box = HTMLElement & { api?: { clear?: () => void } };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-catalog]")) {
+    const form = root.querySelector<HTMLFormElement>("[data-catalog-form]");
+    const search = root.querySelector<HTMLInputElement>("[data-catalog-search]");
+    const boxes = [...root.querySelectorAll<Box>("[data-catalog-combobox]")];
+    const segments = [...root.querySelectorAll<HTMLFieldSetElement>("[data-catalog-facet]")];
+    const records = [...root.querySelectorAll<HTMLElement>("[data-record]")];
+    const count = root.querySelector<HTMLElement>("[data-catalog-count]");
+    const empty = root.querySelector<HTMLElement>("[data-catalog-empty]");
+    const clears = [...root.querySelectorAll<HTMLElement>("[data-catalog-clear]")];
+    const statusClear = root.querySelector<HTMLElement>(".status [data-catalog-clear]");
+    const template = root.dataset.countText ?? "{shown} of {total}";
+
+    // Filtering is live from here on: the native selects step aside for the comboboxes, and Apply is no longer needed.
+    for (const select of root.querySelectorAll<HTMLSelectElement>("[data-catalog-native]")) select.disabled = true;
+    root.dataset.enhanced = "";
+
+    const chosen = new Map<string, string>();
+    for (const box of boxes) chosen.set(box.dataset.catalogCombobox ?? "", box.getAttribute("default-value") ?? "");
+    for (const set of segments) {
+      chosen.set(set.dataset.catalogFacet ?? "", set.querySelector<HTMLInputElement>("input:checked")?.value ?? "");
+    }
+
+    const apply = () => {
+      const q = (search?.value ?? "").trim().toLowerCase();
+      let shown = 0;
+      for (const record of records) {
+        let facets: Record<string, string> = {};
+        try {
+          facets = JSON.parse(record.dataset.facets ?? "{}");
+        } catch {}
+        const match =
+          (!q || (record.dataset.text ?? "").includes(q)) && [...chosen].every(([name, value]) => !value || facets[name] === value);
+        record.hidden = !match;
+        if (match) shown++;
+      }
+      const filtered = Boolean(q) || [...chosen.values()].some(Boolean);
+      if (count) count.textContent = template.replace("{shown}", String(shown)).replace("{total}", String(records.length));
+      if (empty) empty.hidden = shown > 0;
+      if (statusClear) statusClear.hidden = !filtered;
+      const url = new URL(location.href);
+      q ? url.searchParams.set("q", q) : url.searchParams.delete("q");
+      for (const [name, value] of chosen) value ? url.searchParams.set(name, value) : url.searchParams.delete(name);
+      history.replaceState(history.state, "", url);
+    };
+
+    search?.addEventListener("input", apply);
+    for (const box of boxes) {
+      box.addEventListener("valuechange", (event) => {
+        const value = (event as CustomEvent<{ value?: string }>).detail?.value;
+        chosen.set(box.dataset.catalogCombobox ?? "", typeof value === "string" ? value : "");
+        apply();
+      });
+    }
+    for (const set of segments) {
+      set.addEventListener("change", (event) => {
+        const input = event.target as HTMLInputElement;
+        chosen.set(set.dataset.catalogFacet ?? "", input.value);
+        apply();
+      });
+    }
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      apply();
+    });
+    for (const clear of clears) {
+      clear.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (search) search.value = "";
+        for (const box of boxes) box.api?.clear?.();
+        for (const set of segments) {
+          const all = set.querySelector<HTMLInputElement>('input[value=""]');
+          if (all) all.checked = true;
+        }
+        for (const name of chosen.keys()) chosen.set(name, "");
+        apply();
+        search?.focus();
+      });
+    }
+  }
+</script>
+
+<style>
+  .catalog {
+    --_line: var(--color-border, #8e979e);
+    --_control-font: max(16px, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    --_control-height: max(44px, calc(var(--_control-font) * 1.4 + 1.2rem + 2px));
+    container: catalog / inline-size;
+    color: var(--color-text, #1b1f22);
+    overflow-wrap: anywhere;
+  }
+  .catalog *,
+  .catalog *::before,
+  .catalog *::after {
+    box-sizing: border-box;
+  }
+  [hidden],
+  ui-combobox-content[hidden] {
+    display: none !important;
+  }
+
+  .frame,
+  .rail,
+  .main {
+    display: grid;
+    gap: var(--space-4, 1rem);
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .frame {
+    gap: var(--space-5, 1.5rem);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3, 0.75rem);
+    align-items: end;
+    margin: 0;
+  }
+  .control {
+    display: grid;
+    gap: 0.4rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .label {
+    display: block;
+    padding: 0;
+    font-family: var(--font-label, system-ui, sans-serif);
+    font-size: var(--label-size, 0.8125rem);
+    font-weight: var(--label-weight, 600);
+    letter-spacing: var(--label-tracking, 0.01em);
+    text-transform: var(--label-case, none);
+    font-style: var(--label-style, normal);
+    color: var(--color-text, #1b1f22);
+  }
+  .input,
+  .combo,
+  .segment-row {
+    min-block-size: var(--_control-height);
+    inline-size: 100%;
+    font: inherit;
+    font-size: var(--_control-font);
+    line-height: 1.4;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-bg, #ffffff);
+    border: var(--rule-width, 1px) solid var(--_line);
+    border-radius: var(--control-radius, 0.375rem);
+  }
+  .input {
+    padding: 0.6rem 0.75rem;
+  }
+  .input::placeholder {
+    color: var(--color-muted, #555c62);
+    opacity: 1;
+  }
+  .input:focus-visible,
+  .combo:focus-within,
+  .segment:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .select {
+    position: relative;
+    display: block;
+  }
+  .select select {
+    appearance: none;
+    padding-inline-end: 2.5rem;
+  }
+  .select::after,
+  .chevron {
+    content: "";
+    display: block;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+  }
+  .select::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1rem;
+    margin-block-start: -0.25rem;
+    pointer-events: none;
+  }
+
+  /* Before the combobox script runs, the native select is the control. */
+  ui-combobox:not(:defined) {
+    display: none;
+  }
+  [data-enhanced] .native,
+  [data-enhanced] .apply {
+    display: none;
+  }
+  .native {
+    display: grid;
+    gap: 0.4rem;
+  }
+  ui-combobox {
+    display: grid;
+    gap: 0.4rem;
+  }
+  /* The edge is drawn inside, so the input and buttons fill the full control height as targets. */
+  .combo {
+    display: flex;
+    align-items: stretch;
+    padding: 0;
+    border: 0;
+    box-shadow: inset 0 0 0 var(--rule-width, 1px) var(--_line);
+  }
+  ui-combobox-input {
+    display: flex;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+  ui-combobox-input input {
+    inline-size: 100%;
+    min-block-size: 0;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: none;
+  }
+  ui-combobox-clear,
+  ui-combobox-trigger {
+    display: contents;
+  }
+  .combo-button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    padding: 0;
+    border: 0;
+    border-inline-start: var(--rule-width, 1px) solid var(--_line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  ui-combobox-content {
+    margin: 0;
+    padding: 0.3rem;
+    min-inline-size: var(--anchor-width, 14rem);
+    max-block-size: min(18rem, var(--available-height, 18rem));
+    overflow: auto;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: var(--rule-width, 1px) solid var(--color-text, #1b1f22);
+    border-radius: var(--control-radius, 0.375rem);
+    box-shadow: 0 12px 32px color-mix(in oklab, var(--color-text, #1b1f22) 18%, transparent);
+  }
+  ui-combobox-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--control-radius, 0.375rem);
+    cursor: pointer;
+  }
+  ui-combobox-item[data-highlighted] {
+    background: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+  }
+  ui-combobox-item-indicator {
+    visibility: hidden;
+  }
+  ui-combobox-item[data-selected] ui-combobox-item-indicator {
+    visibility: visible;
+  }
+  ui-combobox-empty:not([data-empty]) {
+    display: none;
+  }
+  ui-combobox-empty {
+    display: block;
+    padding: 0.75rem;
+    color: var(--color-muted, #555c62);
+  }
+
+  /* A floated legend is an ordinary grid child, so it lines up with the labels beside it. */
+  .segments > legend {
+    float: inline-start;
+    inline-size: 100%;
+  }
+  .segment-row {
+    display: flex;
+    padding: 0;
+    overflow: hidden;
+  }
+  .segment {
+    position: relative;
+    display: grid;
+    flex: 1 1 auto;
+    place-items: center;
+    min-inline-size: 0;
+    cursor: pointer;
+  }
+  .segment + .segment {
+    border-inline-start: var(--rule-width, 1px) solid var(--_line);
+  }
+  .segment input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .segment span {
+    padding: 0.5rem 0.75rem;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .segment:has(input:checked) {
+    background: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+  }
+
+  .status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2, 0.5rem) var(--space-4, 1rem);
+  }
+  .count {
+    margin: 0;
+    font-family: var(--font-data, system-ui, sans-serif);
+    font-variant-numeric: var(--numeric, tabular-nums);
+    color: var(--color-muted, #555c62);
+  }
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2, 0.5rem);
+    padding: var(--space-6, 2rem) 0;
+    border-block: var(--rule-width, 1px) solid var(--_line);
+  }
+  .empty-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+  }
+  .empty-text {
+    margin: 0 0 var(--space-2, 0.5rem);
+    color: var(--color-muted, #555c62);
+  }
+  .records {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .record {
+    min-inline-size: 0;
+  }
+
+  /* aside: controls take a side column once the catalog itself is wide, whatever the viewport. */
+  @container catalog (min-width: 56rem) {
+    [data-layout="aside"] .frame {
+      grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+      column-gap: var(--space-7, 3rem);
+      align-items: start;
+    }
+    [data-layout="aside"] .rail {
+      position: sticky;
+      top: var(--sticky-top, 6rem);
+    }
+    [data-layout="aside"] .controls {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

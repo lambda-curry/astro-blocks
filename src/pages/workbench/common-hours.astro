@@ -1,0 +1,496 @@
+---
+// Common Hours: the week, at a glance. The same kit parts as Switchyard and Margin; the cards, the open-today note
+// and the sheet body are this site's own markup.
+import Workbench from "../../layouts/Workbench.astro";
+import Catalog from "../../components/kit/Catalog.astro";
+import Shortlist from "../../components/kit/Shortlist.astro";
+import ShortlistTray from "../../components/kit/ShortlistTray.astro";
+import SaveToggle from "../../components/kit/SaveToggle.astro";
+import RecordSheet from "../../components/kit/RecordSheet.astro";
+import SheetTrigger from "../../components/kit/SheetTrigger.astro";
+import DemoForm from "../../components/kit/DemoForm.astro";
+import Field from "../../components/ui/Field.astro";
+import ChoiceGroup from "../../components/ui/ChoiceGroup.astro";
+import KitStates from "../../components/workbench/KitStates.astro";
+import data from "../../data/workbench/common-hours.json";
+import "../../styles/workbench/common-hours.css";
+
+const label = (list: { value: string; label: string }[], value: string) => list.find((o) => o.value === value)?.label ?? value;
+const records = data.records.map((r) => {
+  const [day, time] = r.facts[0].value.split(", ");
+  return {
+    ...r,
+    day,
+    time,
+    where: r.facts[1].value,
+    cost: r.facts[2].value,
+    facets: { category: r.category, state: r.state },
+    keywords: `${r.summary} ${r.facts.map((f) => f.value).join(" ")}`,
+    meta: label(data.categories, r.category),
+    facts: [...r.facts, { label: "Places", value: label(data.states, r.state) }],
+  };
+});
+type Program = (typeof records)[number];
+---
+
+<Workbench title="This week — Common Hours" description="Free things to do and borrow at Elm Street Library." brand="common-hours">
+  <header slot="header" class="ch-header">
+    <div class="wrap-wide ch-header-row">
+      <a class="ch-brand" href="/workbench/common-hours/">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="16" fill="#f2b632" />
+          <path d="M18 8v10l6 4" fill="none" stroke="#1d2a30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Common Hours
+      </a>
+      <p class="ch-where">Elm Street Library and friends</p>
+    </div>
+  </header>
+
+  <section class="ch-intro wrap-wide">
+    <div class="ch-intro-text">
+      <h1 class="ch-h1">Find something good for your week.</h1>
+      <p class="ch-lede">Free things to do and things to borrow, run by neighbours. Save up to three, then ask to join. We will tell you if there is room.</p>
+    </div>
+    <aside class="ch-today" aria-label="Opening hours">
+      <p class="ch-today-label">Open today</p>
+      <p class="ch-today-hours">9 am – 7 pm</p>
+      <p class="ch-today-note">18 Elm Street. Step-free entrance on Mill Lane.</p>
+    </aside>
+  </section>
+
+  <Shortlist id="ch-list" max={3} announceText="{n} of {max} on your list">
+    <div class="wrap-wide ch-directory">
+      <h2 class="ch-section">What's on</h2>
+      <Catalog
+        id="programs"
+        label="Programs and resources"
+        records={records}
+        searchLabel="What are you looking for?"
+        searchPlaceholder="Try “bike”, “Saturday” or “kids”"
+        countText="Showing {shown} of {total}"
+        emptyTitle="We couldn't find that one"
+        emptyText="Try a simpler word, or clear the filters. You can also ask at the front desk; we know what's coming up."
+        clearLabel="Show everything"
+        facets={[
+          { name: "category", label: "Type", options: data.categories, control: "combobox", allLabel: "Everything" },
+          { name: "state", label: "Places", options: data.states, control: "segments", allLabel: "Any" },
+        ]}
+      >
+        {(r: Program) => (
+          <article class="ch-card" data-category={r.category}>
+            <p class="ch-when">
+              <span class="ch-day">{r.day}</span>
+              <span class="ch-time">{r.time}</span>
+            </p>
+            <div class="ch-main">
+              <p class="ch-type">{label(data.categories, r.category)}</p>
+              <h3 class="ch-title">{r.title}</h3>
+              <p class="ch-summary">{r.summary}</p>
+              <dl class="ch-facts">
+                <div>
+                  <dt>Where</dt>
+                  <dd>{r.where}</dd>
+                </div>
+                <div>
+                  <dt>Cost</dt>
+                  <dd>{r.cost}</dd>
+                </div>
+              </dl>
+              <p class="ch-status" data-state={r.state}>
+                <span class="ch-status-mark" aria-hidden="true">{r.state === "available" ? "✓" : "…"}</span>
+                {label(data.states, r.state)}
+              </p>
+              <div class="ch-actions">
+                <SheetTrigger sheet="program-sheet" record={r.id} title={r.title}>More info</SheetTrigger>
+                <SaveToggle value={r.id} title={r.title} label="Add to my list" savedLabel="On my list" fullLabel="My list is full" />
+              </div>
+            </div>
+          </article>
+        )}
+      </Catalog>
+    </div>
+
+    <div class="wrap-wide ch-dock">
+      <ShortlistTray
+        dock
+        records={records}
+        title="My list"
+        countText="{n} of {max}"
+        emptyText="Tap “Add to my list” on anything you like the look of."
+        fullText="Your list is full. Take one off to add another."
+        reviewLabel="See them together"
+        clearLabel="Start again"
+        reviewTitle="Your list"
+        reviewText="When, where and whether there is room, side by side."
+        requestFor="j-name"
+        requestLabel="Ask to join these"
+      />
+    </div>
+
+    <div class="wrap-wide">
+    <RecordSheet id="program-sheet" records={records} label="About this" backHref="#programs" headingLevel={3}>
+      {(r: Program) => (
+        <div class="ch-sheet" data-category={r.category}>
+          <p class="ch-when ch-sheet-when">
+            <span class="ch-day">{r.day}</span>
+            <span class="ch-time">{r.time}</span>
+          </p>
+          <p class="ch-sheet-text">{r.detail}</p>
+          <dl class="ch-sheet-facts">
+            {r.facts.slice(1).map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul class="ch-good">{r.points.map((p) => <li>{p}</li>)}</ul>
+          <SaveToggle value={r.id} title={r.title} label="Add to my list" savedLabel="On my list" fullLabel="My list is full" />
+        </div>
+      )}
+    </RecordSheet>
+    </div>
+
+    <section class="ch-join wrap-wide" id="join" aria-labelledby="join-title">
+      <div class="ch-join-head">
+        <h2 id="join-title" class="ch-section">Ask to join</h2>
+        <p>Tell us who it's for and what you picked. A volunteer will get back to you within three days, or say hello at the front desk.</p>
+      </div>
+      <DemoForm
+        id="join-form"
+        class="ch-form"
+        submitLabel="Send my request"
+        summaryTitle="Please fix {n} things"
+        sentTitle="All done, thank you"
+        sentText="This is a demo, so nothing was sent and nothing was saved."
+        next={["A live site would confirm we got it.", "A volunteer would reply within three days."]}
+        echoLabel="You asked about"
+      >
+        <div class="ch-form-grid">
+          <Field label="Your name" name="name" id="j-name" required autocomplete="name" data-message="Please tell us your name" />
+          <Field label="Email" name="email" type="email" required autocomplete="email" hint="We only use it to reply." data-message="Please add an email so we can reply" />
+        </div>
+        <ChoiceGroup
+          legend="Who is it for?"
+          name="who"
+          required
+          data-message="Please choose who it is for"
+          options={[
+            { label: "Me", value: "me" },
+            { label: "My child", value: "child" },
+            { label: "A group: please call us", value: "group", disabled: true },
+          ]}
+        />
+        <ChoiceGroup
+          type="checkbox"
+          legend="What you'd like to join"
+          name="items"
+          data-shortlist-field
+          hint="These match your list. Up to three."
+          options={records.map((r) => ({ label: r.title, value: r.id }))}
+        />
+        <Field label="Anything we should know?" name="note" type="textarea" rows={3} hint="Access needs, ages, best time to call." />
+      </DemoForm>
+    </section>
+  </Shortlist>
+
+  <KitStates
+    title="Parts and states"
+    saveLabel="Add to my list"
+    savedLabel="On my list"
+    fullLabel="My list is full"
+    actionLabel="Send my request"
+    inputLabel="Your name"
+    inputValue="Sam Okoro"
+    errorText="Please tell us your name"
+    choiceLegend="Who is it for?"
+    choices={["Me", "My child", "A group"]}
+  />
+
+  <footer slot="footer" class="ch-footer">
+    <div class="wrap-wide">Common Hours is a fictional community directory made for a component study.</div>
+  </footer>
+</Workbench>
+
+<style>
+  .ch-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem;
+  }
+  .ch-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 44px;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .ch-where {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .ch-intro {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
+  }
+  @media (min-width: 60rem) {
+    .ch-intro {
+      grid-template-columns: minmax(0, 2fr) minmax(16rem, 0.8fr);
+      align-items: end;
+      column-gap: var(--space-7);
+    }
+  }
+  .ch-h1 {
+    margin: 0 0 1rem;
+    max-inline-size: 14ch;
+    font-size: clamp(2.6rem, 1.5rem + 4.6vw, 5.4rem);
+    font-weight: 780;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .ch-lede {
+    margin: 0;
+    max-inline-size: 40ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .ch-today {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-sun);
+    border-radius: var(--radius-lg);
+    rotate: -1.5deg;
+  }
+  .ch-today p {
+    margin: 0;
+  }
+  .ch-today-label {
+    font-weight: 700;
+  }
+  .ch-today-hours {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 780;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .ch-directory {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-4) var(--space-6);
+  }
+  .ch-section {
+    margin: 0;
+    font-size: var(--step-3);
+    font-weight: 760;
+  }
+
+  /* A flyer pinned to the board: when first, because that's the first thing anyone asks. */
+  .ch-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    block-size: 100%;
+    overflow: hidden;
+    background: var(--color-card);
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-lg);
+  }
+  .ch-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    padding: 0.9rem 1.25rem;
+    background: var(--band);
+    border-block-end: 2px solid var(--color-text);
+  }
+  [data-category="activity"] {
+    --band: var(--color-activity);
+  }
+  [data-category="resource"] {
+    --band: var(--color-resource);
+  }
+  .ch-day {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 760;
+    letter-spacing: -0.01em;
+  }
+  .ch-time {
+    font-family: var(--font-data);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ch-main {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+  }
+  .ch-type {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .ch-title {
+    margin: 0;
+    font-size: var(--step-2);
+    font-weight: 760;
+  }
+  .ch-summary {
+    margin: 0;
+  }
+  .ch-facts {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+  }
+  .ch-facts div {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .ch-facts dt {
+    min-inline-size: 3.5rem;
+    font-weight: 700;
+  }
+  .ch-facts dd {
+    margin: 0;
+  }
+  .ch-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    justify-self: start;
+    margin: 0.25rem 0 0;
+    padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .ch-status-mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+  .ch-status[data-state="available"] {
+    background: #dcefe2;
+    color: #1b5e33;
+  }
+  .ch-status[data-state="available"] .ch-status-mark {
+    background: #1b5e33;
+    color: #fff;
+  }
+  .ch-status[data-state="waitlist"] {
+    background: #f6e3c7;
+    color: #7a4100;
+  }
+  .ch-status[data-state="waitlist"] .ch-status-mark {
+    background: #7a4100;
+    color: #fff;
+  }
+  .ch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+  }
+  .ch-dock {
+    padding-block-end: var(--space-4);
+  }
+
+  .ch-sheet {
+    display: grid;
+    gap: 1rem;
+  }
+  .ch-sheet-when {
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-sm);
+  }
+  .ch-sheet-text {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .ch-sheet-facts {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .ch-sheet-facts div {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: 0.75rem;
+  }
+  .ch-sheet-facts dt {
+    font-weight: 700;
+  }
+  .ch-sheet-facts dd {
+    margin: 0;
+  }
+  .ch-good {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ch-good li::before {
+    content: "✓";
+    content: "✓" / "";
+    margin-inline-end: 0.5rem;
+    color: #1b5e33;
+    font-weight: 700;
+  }
+
+  .ch-join {
+    display: grid;
+    gap: var(--space-6);
+    margin-block: var(--space-6);
+    padding: var(--space-7) var(--space-6);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+  }
+  @media (min-width: 60rem) {
+    .ch-join {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+      column-gap: var(--space-7);
+      padding: var(--space-8) var(--space-7);
+    }
+  }
+  .ch-join-head {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+  .ch-join-head p {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .ch-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-4);
+  }
+  .ch-footer {
+    padding-block: var(--space-6);
+    color: var(--color-muted);
+  }
+</style>
