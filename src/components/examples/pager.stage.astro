@@ -1,0 +1,22 @@
+---
+import Pager from "../ui/Pager.astro";
+
+const total = 12;
+const requested = Number(Astro.url.searchParams.get("page") ?? 4);
+const current = Number.isInteger(requested) && requested >= 1 && requested <= total ? requested : 4;
+const query = new URLSearchParams(Astro.url.search);
+query.delete("page");
+const pageHref = query.size ? `?${query}&page={n}` : "?page={n}";
+---
+
+<div style="display: grid; gap: 4rem; padding: 3rem 0;">
+  <Pager current={current} total={total} href={pageHref} label="Journal pages" />
+
+  <Pager
+    label="Lessons"
+    previousLabel="Previous lesson"
+    nextLabel="Next lesson"
+    previous={{ label: "Folding and pressing the signatures", href: "/learn/binding/folding" }}
+    next={{ label: "Sewing on tapes: the kettle stitch", href: "/learn/binding/sewing-on-tapes" }}
+  />
+</div>

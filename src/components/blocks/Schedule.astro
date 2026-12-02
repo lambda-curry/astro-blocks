@@ -159,13 +159,19 @@ const styleText = (value: unknown) =>
         .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
         .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
         .join("; ");
+const dayColumns = Math.min(schedule.length, 4);
+const dayRows = Math.ceil(schedule.length / 4);
 ---
 
 <section
   {...attrs}
   id={id}
-  class:list={["schedule", `variant-${variant}`, `tone-${tone}`, { columns, "has-day-nav": schedule.length > 1 }, className]}
-  style={[styleText(style), columns ? `--_tracks: ${trackList.length}` : undefined].filter(Boolean).join("; ") || undefined}
+  class:list={["schedule", `variant-${variant}`, `tone-${tone}`, { columns }, className]}
+  style={[
+    styleText(style),
+    columns ? `--_tracks: ${trackList.length}` : undefined,
+    dayRows ? `--_day-columns: ${dayColumns}; --_day-rows: ${dayRows}` : undefined,
+  ].filter(Boolean).join("; ") || undefined}
 >
   {
     (title || intro || timezone) && (
@@ -271,10 +277,11 @@ const styleText = (value: unknown) =>
        square theme stays square whether it writes 0 or 0px. */
     --_control-radius: var(--radius-sm, 0.375rem);
     --_bar-inset: 0.3125rem;
-    /* Room for a sticky site header above the day bar, and for both above a day's heading or track names. */
+    --_day-gap: 0.25rem;
+    --_day-padding: 0.375rem;
+    --_day-type: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    /* Room for a sticky site header above a day's heading or track names. */
     --_sticky-top: var(--sticky-top, 6rem);
-    --_bar-height: calc(44px + 2 * var(--_bar-inset) + 2px);
-    --_below-bar: var(--_sticky-top);
     container-type: inline-size;
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
@@ -347,9 +354,6 @@ const styleText = (value: unknown) =>
   .title + .zone {
     margin-block-start: 1rem;
   }
-  .has-day-nav {
-    --_below-bar: calc(var(--_sticky-top) + var(--_bar-height) + 0.5rem);
-  }
   .visually-hidden {
     position: absolute;
     inline-size: 1px;
@@ -359,54 +363,73 @@ const styleText = (value: unknown) =>
     white-space: nowrap;
   }
 
-  /* Day links: in-page anchors in a bar that stays in view while the programme scrolls. */
   .day-nav {
     box-sizing: border-box;
-    position: sticky;
-    z-index: 2;
-    inset-block-start: var(--_sticky-top);
     inline-size: fit-content;
     max-inline-size: 100%;
     margin-block-end: clamp(1.5rem, 4cqi, 2.5rem);
     border: 1px solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent));
     border-radius: calc(var(--_control-radius) + min(var(--_bar-inset) + 1px, var(--_control-radius) * 100));
-    background: color-mix(in oklab, var(--color-bg, #ffffff) 88%, transparent);
-    box-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.4);
-    backdrop-filter: saturate(1.4) blur(12px);
   }
   .day-nav ul {
     display: flex;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    gap: var(--_day-gap);
     margin: 0;
     padding: var(--_bar-inset);
-    overflow-x: auto;
-    border-radius: inherit;
     list-style: none;
-    scrollbar-width: none;
   }
   .day-nav li {
     flex: none;
+    max-inline-size: 100%;
   }
   .day-nav a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    box-sizing: border-box;
     min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-block: var(--_day-padding);
     padding-inline: 0.875rem;
     border-radius: var(--_control-radius);
     color: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-size: var(--_day-type);
     font-weight: var(--weight-action, 600);
     text-decoration: none;
-    white-space: nowrap;
     transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
   .day-nav a:hover {
     background: color-mix(in oklab, currentColor 8%, transparent);
   }
-  /* The bar clips its scrolling row, so the ring sits inside each link. */
   .day-nav a:focus-visible {
     outline: 2px solid var(--color-focus, #1f4f5f);
     outline-offset: -2px;
+  }
+
+  @container (min-width: 64rem) {
+    /* Reserve four lines per grid row. The same limit caps the sticky bar and clears its jump targets. */
+    .schedule > * {
+      --_day-row-limit: max(44px, calc(4 * 1.4 * var(--_day-type) + 2 * var(--_day-padding)));
+      --_day-bar-limit: min(35svh, calc(var(--_day-rows) * var(--_day-row-limit) + (var(--_day-rows) - 1) * var(--_day-gap) + 2 * var(--_bar-inset) + 2px));
+    }
+    .day-nav {
+      position: sticky;
+      z-index: 2;
+      inset-block-start: var(--_sticky-top);
+      max-block-size: var(--_day-bar-limit);
+      overflow-y: auto;
+      background: var(--color-bg, #ffffff);
+    }
+    .day-nav ul {
+      display: grid;
+      grid-template-columns: repeat(var(--_day-columns), minmax(0, 1fr));
+    }
+    .day-nav a {
+      line-height: 1.4;
+    }
+    .day-nav + .days {
+      --_below-bar: calc(var(--_sticky-top) + var(--_day-bar-limit) + 0.5rem);
+    }
   }
 
   /* Every day is a subgrid of one grid, so the time gutter fits the widest time of the whole programme and
@@ -435,7 +458,7 @@ const styleText = (value: unknown) =>
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: 1.15;
-    scroll-margin-block-start: calc(var(--_below-bar) + 0.5rem);
+    scroll-margin-block-start: calc(var(--_below-bar, var(--_sticky-top)) + 0.5rem);
   }
 
   /* Agenda, and the narrow fallback for tracks: a time gutter beside the sessions that start then. */
@@ -600,11 +623,11 @@ const styleText = (value: unknown) =>
       grid-template-columns: var(--_gutter) repeat(var(--_tracks), minmax(0, 1fr));
       column-gap: 0.75rem;
     }
-    /* The track names stay in view below the day bar while the day scrolls. */
+    /* The track names stay in view while the day scrolls. */
     .columns .track-heads {
       position: sticky;
       z-index: 1;
-      inset-block-start: var(--_below-bar);
+      inset-block-start: var(--_below-bar, var(--_sticky-top));
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;

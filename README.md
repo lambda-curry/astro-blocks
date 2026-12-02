@@ -1,11 +1,11 @@
 # Astro Blocks
 
-Polished website sections for Astro, distributed as source you own. Every block is a native `.astro` component with scoped CSS, typed props, and semantic design tokens; all 32 static blocks ship zero client JavaScript, while three optional interactive blocks (`detail-dialog`, `filter-collection`, `compare-tray`) load exact-pinned `@ui-sdk/web` scripts.
+Polished website sections for Astro, distributed as source you own. Every block is a native `.astro` component with scoped CSS, typed props, and semantic design tokens; all 32 static blocks ship zero client JavaScript. Three optional interactive blocks (`detail-dialog`, `filter-collection`, `compare-tray`) load exact-pinned `@ui-sdk/web` scripts.
 
 Astro Blocks is a [shadcn](https://ui.shadcn.com/docs/registry)-compatible registry. Installing a block copies ordinary, editable files into your project. Nothing stays linked: no runtime package, no hidden updates. Change anything.
 
 ```sh
-npx shadcn@latest add lambda-curry/astro-blocks/hero-split#v0.1.19
+npx shadcn@latest add lambda-curry/astro-blocks/hero-split#v0.1.20
 ```
 
 That writes `src/components/blocks/HeroSplit.astro` and its one dependency, `src/components/ui/Button.astro`. It works in any Astro project, without Tailwind, React or a `components.json`. Then:
@@ -39,19 +39,19 @@ import HeroSplit from "../components/blocks/HeroSplit.astro";
 List, search or inspect them from the CLI:
 
 ```sh
-npx shadcn@latest list lambda-curry/astro-blocks#v0.1.19
-npx shadcn@latest view lambda-curry/astro-blocks/timeline#v0.1.19
+npx shadcn@latest list lambda-curry/astro-blocks#v0.1.20
+npx shadcn@latest view lambda-curry/astro-blocks/timeline#v0.1.20
 ```
 
 Each item in [`registry.json`](registry.json) says when to use it and, as importantly, when not to. A numbered list is for a real sequence, a bento grid is for related items of different weight, and a giant footer wordmark is for a short name on an otherwise quiet site.
 
 ## Design
 
-- **Tokens, not themes.** Blocks read semantic custom properties: `--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-accent`, `--color-on-accent`, `--font-display`, `--font-body`, the `--step-*` type scale, `--leading-display` and `--leading-tight`, `--space-gutter`, `--section-gap`, `--radius-sm` and `--radius-lg`. Set them once, in your own theme, and every block follows. Each block also falls back to the neutral defaults in [`tokens.css`](src/styles/tokens.css) (`npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.19`), so nothing breaks without them. One more is optional and absent from `tokens.css`: `--color-rule` recolors every structural hairline (row and table rules, dividers, header and footer rules, and the outlines of bars, panels and tiles). Unset, each keeps its own translucent mix of the text color. Write it with `currentColor`, such as `--color-rule: color-mix(in oklab, currentColor 20%, transparent)`, so rules stay right on inverse footers. Forms read one more optional token, `--color-error`, for error text, borders and the error summary. Unset, it is a red mixed with the text color, which measured at least 4.7:1 on the background and surface of the four gallery themes (default, paper, ink and grove). Check it against a theme with a strongly colored surface, and set the token there if needed.
+- **Tokens, not themes.** Blocks read semantic custom properties: `--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-accent`, `--color-on-accent`, `--font-display`, `--font-body`, the `--step-*` type scale, `--leading-display` and `--leading-tight`, `--space-gutter`, `--section-gap`, `--radius-sm` and `--radius-lg`. Set them once, in your own theme, and every block follows. Each block also falls back to the neutral defaults in [`tokens.css`](src/styles/tokens.css) (`npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.20`), so nothing breaks without them. One more is optional and absent from `tokens.css`: `--color-rule` recolors every structural hairline (row and table rules, dividers, header and footer rules, and the outlines of bars, panels and tiles). Unset, each keeps its own translucent mix of the text color. Write it with `currentColor`, such as `--color-rule: color-mix(in oklab, currentColor 20%, transparent)`, so rules stay right on inverse footers. Forms read one more optional token, `--color-error`, for error text, borders and the error summary. Unset, it is a red mixed with the text color, which measured at least 4.7:1 on the background and surface of the four gallery themes (default, paper, ink and grove). Check it against a theme with a strongly colored surface, and set the token there if needed.
 - **Optional type.** Sixteen curated self-hosted typefaces, each its own `font-*` item installing a small stylesheet that loads pinned WOFF2 by sha256, plus three pairings built from them (`pairing-editorial`, `pairing-product`, `pairing-warm`) that set only type tokens. Installs stay on the system font until a site adds one. See [docs/type-pairings.md](docs/type-pairings.md) and the live specimens at `/typography`.
 - **Optional techniques.** Thirteen visual devices in the `technique` category, each with one job. Ten are one small CSS file each: install it, `@import "./techniques/<name>.css";` in your theme, and tune it with custom properties: surfaces (`grain`, `color-field`, `line-work`), photo treatments (`duotone`, `image-mount`, `diptych`), type (`type-lockup`, `marginalia`), an object (`cut-edges`) and one scroll accent (`scroll-reveal`). `screen-tone`, `seal` and `annotated-figure` are components. All use no JavaScript, keep text full-contrast, and drop their decoration under forced colors (and, where it touches text, more contrast). `/techniques` renders each in contrasting brands, plus compositions from none to three techniques; `/compositions` opens one site's content five ways with the hero blocks.
 - **Container queries.** Blocks lay out from the width they are given, so they work full-width or inside a narrow column.
-- **Zero JS for static blocks; opt-in `@ui-sdk/web` for interactive blocks.** Narrow-screen menus use the HTML `popover` attribute, the transparent header turns solid via CSS scroll-driven animation, and the wordmark footer sizes with container units—shipping 0 B JS across all 32 static blocks. Only `detail-dialog`, `filter-collection`, and `compare-tray` import exact-pinned `@ui-sdk/core@0.1.0-beta.23` and `@ui-sdk/web@0.1.0-beta.23` in `<script>` tags.
+- **Native layouts and controls.** Narrow-screen menus use the HTML `popover` attribute, the transparent header uses CSS scroll-driven animation, and the wordmark footer sizes with container units. Schedule’s day links wrap and stick in wide containers using CSS. Only `detail-dialog`, `filter-collection`, and `compare-tray` import exact-pinned `@ui-sdk/core@0.1.0-beta.23` and `@ui-sdk/web@0.1.0-beta.23` in `<script>` tags.
 - **Accessible by default.** One `h1` per page (heroes take `headingLevel`), visible focus, 44px targets, landmarks, alt text through props, and motion that respects `prefers-reduced-motion`.
 - **Props for content, slots for media.** Props are typed and documented, so people and AI agents fill them reliably. Slots accept a `<picture>`, video or SVG where a plain image isn't enough. Every section, header and footer passes other attributes, such as `id`, `class`, `style`, `data-*` and `aria-*`, to its root element, so `<FeaturesEditorial id="services" style="--color-bg: #f6efe4">` needs no wrapper.
 

@@ -1,12 +1,23 @@
 ---
 // Preview stage: the header-minimal usage example above a page opening. Not part of the usage.
-import Example from "./header-minimal.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
 import HeroTypographic from "../blocks/HeroTypographic.astro";
 ---
 
-<Example />
-<main style="inline-size: min(72rem, 100% - 2.5rem); margin-inline: auto;">
+<HeaderMinimal
+  brand="Quarry Bread"
+  tone="inverse"
+  divider={false}
+  links={[
+    { label: "Menu", href: "/menu" },
+    { label: "Wholesale", href: "/wholesale" },
+    { label: "Visit", href: "/visit" },
+  ]}
+  action={{ label: "Order for Saturday", href: "/order" }}
+/>
+<main>
   <HeroTypographic
+    tone="inverse"
     title="Slow-fermented bread, baked before the street wakes up"
     emphasis="before the street wakes up"
     actions={[{ label: "See this week's bakes", href: "/menu" }]}

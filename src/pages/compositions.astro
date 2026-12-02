@@ -28,14 +28,14 @@ const brands = {
 };
 const room = { src: "/gallery/atelier.svg", alt: "The reading room: a tall arched window, a long oak table and a fig tree", width: 1200, height: 1500 };
 const tasks = [
-  { label: "Renew or reserve a book", href: "#renew", text: "Online with your card number" },
-  { label: "Book a computer", href: "#computers", text: "One hour, free, printing 10p a page" },
-  { label: "Join the library", href: "#join", text: "Bring proof of address; it takes five minutes" },
+  { label: "Renew or reserve a book", href: "/account/loans", text: "Online with your card number" },
+  { label: "Book a computer", href: "/visit/computers", text: "One hour, free, printing 10p a page" },
+  { label: "Join the library", href: "/library-card", text: "Bring proof of address; it takes five minutes" },
 ];
 const sessions = [
-  { day: "Thu", date: "12", datetime: "2027-03-12", title: "Author talk: Writing the river", time: "18:30", place: "Reading room", tag: "Free", href: "#talk" },
-  { day: "Sat", date: "14", datetime: "2027-03-14", title: "Storytime for under-fives", time: "10:30", place: "Children's corner", href: "#storytime" },
-  { day: "Sun", date: "15", datetime: "2027-03-15", title: "Repair café", time: "13:00–16:00", place: "Basement", tag: "Bring one item", href: "#repair" },
+  { day: "Thu", date: "12", datetime: "2027-03-12", title: "Author talk: Writing the river", time: "18:30", place: "Reading room", tag: "Free", href: "/events/writing-the-river" },
+  { day: "Sat", date: "14", datetime: "2027-03-14", title: "Storytime for under-fives", time: "10:30", place: "Children's corner", href: "/events/storytime" },
+  { day: "Sun", date: "15", datetime: "2027-03-15", title: "Repair café", time: "13:00–16:00", place: "Basement", tag: "Bring one item", href: "#repair-day" },
 ];
 const openings = [
   { id: "front-desk", block: "hero-front-desk", brand: "civic", label: "Task first, civic", note: "For a library most people visit to do something. The three common jobs are one tap each, and today's hours lead." },
@@ -80,7 +80,7 @@ const openings = [
               lede="Books, computers, quiet tables and a repair café, five minutes from the market."
               status="Open today until 20:00"
               tasks={tasks}
-              actions={[{ label: "Ask a librarian", href: "#ask" }]}
+              actions={[{ label: "Ask a librarian", href: "/ask-a-librarian" }]}
               details={[
                 { label: "Hours", value: "Mon–Sat 9:00–20:00" },
                 { label: "Phone", value: "555 0190", href: "tel:5550190" },
@@ -96,9 +96,9 @@ const openings = [
               title="Spring at Eastside"
               dates="March to May 2027"
               lede="Talks, storytimes and a monthly repair café, all free, all in the building."
-              actions={[{ label: "See every event", href: "#events" }]}
+              actions={[{ label: "See every event", href: "/events" }]}
               sessions={sessions}
-              more={{ label: "Full spring programme", href: "#events" }}
+              more={{ label: "Full spring programme", href: "/events" }}
             />
           )}
           {opening.block === "hero-typographic" && (
@@ -109,7 +109,7 @@ const openings = [
               meta={["1927", "Eastside Library", "2027"]}
               title="A hundred years on Market Street"
               lede="A year of open evenings, a new reading room and every borrowing record since 1927, online."
-              actions={[{ label: "The centenary year", href: "#centenary" }]}
+              actions={[{ label: "The centenary year", href: "/centenary" }]}
               facts={["Free to join", "Open six days", "Step-free throughout"]}
             />
           )}
@@ -119,7 +119,7 @@ const openings = [
               kicker="Eastside Library · Civic Trust award 2026"
               title="A room built around one window"
               lede="The reading room faces north through a single six-metre arch, so the light is even all day and the street disappears."
-              actions={[{ label: "Read the write-up", href: "#award" }]}
+              actions={[{ label: "Read the write-up", href: "/journal/reading-room-award" }]}
               image={room}
               caption="Reading room, north window, March."
               credit="Drawing: library archive"
@@ -180,6 +180,7 @@ const openings = [
     </div>
     <div class="stage" style={brands.civic}>
       <LocationsVisit
+        id="visit"
         tone="surface"
         title="Branches"
         intro="Eastside and its smaller sister library share one card and one catalogue."
