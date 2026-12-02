@@ -2286,8 +2286,8 @@
         "portfolio",
         "photography"
       ],
-      "useWhen": "Two of the owner's pictures explain each other (the place and the detail, the process and the result) and the page needs one moment of magazine layout between plain sections.",
-      "avoidWhen": "A strict before-and-after comparison, where both must read level and equal size; use gallery's pair. More than one diptych in a row, or two unrelated pictures put side by side to fill space.",
+      "useWhen": "Two of the owner's pictures explain each other (the place and the detail, the process and the result) and the page wants an editorial spread between calmer bands.",
+      "avoidWhen": "A strict before-and-after comparison, where both must read level and equal size (use gallery's pair), two unrelated pictures put side by side to fill space, or stacked spreads that flatten the pacing contrast.",
       "summary": "two-picture editorial spread with offset and layered caption (CSS: .diptych > .diptych-spread > .diptych-lead + .diptych-second; --diptych-split)",
       "placement": "inline",
       "dependencies": [],
@@ -2430,19 +2430,19 @@
         "sequence",
         "progressive enhancement"
       ],
-      "useWhen": "The page has one real sequence whose order is the point (a dated history, a route, a making process) and the rest of the page is still.",
-      "avoidWhen": "Fading up every section (the most common AI-site cliché), the hero, a call to action, a form, reading text, or a second accent on the same page.",
-      "summary": "one scroll-driven accent on a real sequence, static by default (CSS: .reveal-rule, .reveal-media; --reveal-color, --reveal-range)",
+      "useWhen": "A real sequence whose order is the point (a dated history, a route, a making process) benefits from a quiet scroll beat while surrounding bands stay still.",
+      "avoidWhen": "Fading up every section (the most common AI-site cliché), the hero, a call to action, a form, reading text or captions, or repeating the reveal until movement competes with the content.",
+      "summary": "scroll-driven accent on a real sequence, static by default (CSS: .reveal-rule, .reveal-media; --reveal-color, --reveal-range)",
       "placement": "inline",
       "dependencies": [],
       "files": [
         {
           "target": "src/styles/techniques/scroll-reveal.css",
-          "bytes": 3230,
-          "sha256": "d0daf5c79426f48562be54cc4507a27dc7362437762d68c7e281bf1310acd57c"
+          "bytes": 3488,
+          "sha256": "8cfd6b81994a1da67dbf98c00220c54c7c92768bd514df6f76b712615525e7bf"
         }
       ],
-      "usage": "---\nimport \"../styles/techniques/scroll-reveal.css\";\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3rem; padding-block: 3rem; align-items: start;\">\n  {/* A family hardware store's history: the dates are the sequence, so only the rule along them grows. */}\n  <ol style=\"display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none;\">\n    <li class=\"reveal-rule\"><strong>1961</strong> Opens on Union Street with one counter and a key-cutting machine.</li>\n    <li class=\"reveal-rule\"><strong>1978</strong> Buys the shop next door and adds timber and paint.</li>\n    <li class=\"reveal-rule\"><strong>2004</strong> The second generation takes over and starts lending tools.</li>\n    <li class=\"reveal-rule\"><strong>2026</strong> The tool library passes 1,000 members.</li>\n  </ol>\n\n  {/* One picture settles into place beside the history; it is never the only copy of anything. */}\n  <figure class=\"reveal-media\" style=\"margin: 0;\">\n    <img src=\"/gallery/bench-by-the-window.svg\" width=\"1040\" height=\"1300\" alt=\"A bike on the repair stand by the shop window\" loading=\"lazy\" decoding=\"async\" style=\"display: block; width: 100%; height: auto;\" />\n    <figcaption style=\"margin-top: 0.5rem;\">The repair bench, where the key machine used to stand.</figcaption>\n  </figure>\n</div>\n",
+      "usage": "---\nimport \"../styles/techniques/scroll-reveal.css\";\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3rem; padding-block: 3rem; align-items: start;\">\n  {/* A family hardware store's history: the dates are the sequence, so only the rule along them grows. */}\n  <ol style=\"display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none;\">\n    <li class=\"reveal-rule\"><strong>1961</strong> Opens on Union Street with one counter and a key-cutting machine.</li>\n    <li class=\"reveal-rule\"><strong>1978</strong> Buys the shop next door and adds timber and paint.</li>\n    <li class=\"reveal-rule\"><strong>2004</strong> The second generation takes over and starts lending tools.</li>\n    <li class=\"reveal-rule\"><strong>2026</strong> The tool library passes 1,000 members.</li>\n  </ol>\n\n  {/* One picture settles into place beside the history; its caption stays full-contrast and static. */}\n  <figure style=\"margin: 0;\">\n    <img class=\"reveal-media\" src=\"/gallery/bench-by-the-window.svg\" width=\"1040\" height=\"1300\" alt=\"A bike on the repair stand by the shop window\" loading=\"lazy\" decoding=\"async\" style=\"display: block; width: 100%; height: auto;\" />\n    <figcaption style=\"margin-top: 0.5rem;\">The repair bench, where the key machine used to stand.</figcaption>\n  </figure>\n</div>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/scroll-reveal#v0.1.19"
     },
     {
@@ -4185,8 +4185,8 @@
       "files": [
         {
           "target": "src/components/blocks/Gallery.astro",
-          "bytes": 15593,
-          "sha256": "626905005476745ba445638362c2ce49e365c5d04f66f517fa2b19997fe49835"
+          "bytes": 15756,
+          "sha256": "43b4a230fd3fc9578397a76836f2c69191cbd9199a3c59f4deb62a631c09a282"
         }
       ],
       "import": "../components/blocks/Gallery.astro",

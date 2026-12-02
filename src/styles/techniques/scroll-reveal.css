@@ -3,14 +3,16 @@
    milestones, the stages of a route, the steps of a making process). Text and data are never faded: they are complete
    and full-contrast at every scroll position. Only a decorative rule grows, or a picture settles into place.
    .reveal-rule: an ink rule along the start edge of each item grows to full length as the item enters the view.
-   .reveal-media: a figure rises a few pixels and comes up from 60% opacity as it enters, for pictures only, never text.
+   .reveal-media: a picture rises a few pixels and comes up from 60% opacity as it enters, for pictures only, never text
+   or captions. Put it on the <img> (or <picture>); if placed on a <figure>, only its image child animates so <figcaption>
+   stays at full opacity.
    Both animate only transform and opacity, from a view() timeline, and only when the browser supports scroll-driven
    animation and the visitor has no reduced-motion preference. Everywhere else the finished state shows from the start.
    Import once, after your tokens: @import "./techniques/scroll-reveal.css";
-   Markup: <ol><li class="reveal-rule">…</li>…</ol>, <figure class="reveal-media"><img …></figure>.
+   Markup: <ol><li class="reveal-rule">…</li>…</ol>, <figure><img class="reveal-media" …><figcaption>…</figcaption></figure>.
    Knobs: --reveal-color (the rule, --color-accent), --reveal-weight (its width, 3px), --reveal-range (when it runs,
    entry 0% entry 90%; keep it inside entry so items near the page end still finish) and --reveal-rise (the picture's travel, 1.5rem).
-   Use it once per page. Never on the hero, a call to action, a form or reading text, and not on every section.
+   Keep the surrounding bands still so the motion earns attention; never animate the hero, calls to action, forms or reading text.
    An ancestor that clips must use overflow: clip, not hidden, or the timeline stops following the page. Keep the longhands
    below if you edit them: folded into the animation shorthand, the timeline makes the declaration invalid. */
 .reveal-rule {
@@ -55,7 +57,8 @@
       animation-timeline: view();
       animation-range: var(--reveal-range, entry 0% entry 90%);
     }
-    .reveal-media {
+    .reveal-media:not(figure),
+    figure.reveal-media > :is(img, picture, svg) {
       animation-name: reveal-media;
       animation-timing-function: linear;
       animation-fill-mode: both;

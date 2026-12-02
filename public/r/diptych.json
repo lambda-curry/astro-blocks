@@ -28,8 +28,8 @@
       "portfolio",
       "photography"
     ],
-    "useWhen": "Two of the owner's pictures explain each other (the place and the detail, the process and the result) and the page needs one moment of magazine layout between plain sections.",
-    "avoidWhen": "A strict before-and-after comparison, where both must read level and equal size; use gallery's pair. More than one diptych in a row, or two unrelated pictures put side by side to fill space.",
+    "useWhen": "Two of the owner's pictures explain each other (the place and the detail, the process and the result) and the page wants an editorial spread between calmer bands.",
+    "avoidWhen": "A strict before-and-after comparison, where both must read level and equal size (use gallery's pair), two unrelated pictures put side by side to fill space, or stacked spreads that flatten the pacing contrast.",
     "summary": "two-picture editorial spread with offset and layered caption (CSS: .diptych > .diptych-spread > .diptych-lead + .diptych-second; --diptych-split)"
   },
   "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/diptych.css\"; (or import it once in your layout). Markup: <div class=\"diptych\"><div class=\"diptych-spread\"><figure class=\"diptych-lead\">…</figure><figure class=\"diptych-second\">…<figcaption class=\"diptych-caption\">…</figcaption></figure></div></div>; add is-flipped to lead from the end. The spread lays out above 40rem of its own width (a container query). Knobs: --diptych-split, --diptych-offset, --diptych-gap, --diptych-paper. Contrasting uses: an architect's site before and the built room after, a ceramicist's wheel and the finished bowl, a restaurant's farm and the plate. Different from gallery's pair, which sets before and after level and equal.",

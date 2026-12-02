@@ -386,7 +386,11 @@ const region =
       grid-row: span 2;
     }
     /* A set that stops mid-rhythm closes its last row instead of leaving a gap. */
-    .layout-mosaic .figures > :last-child:nth-child(9n + 2) {
+    .layout-mosaic .figures > :last-child:nth-child(9n + 1) {
+      grid-column: 1 / -1;
+    }
+    .layout-mosaic .figures > :last-child:nth-child(9n + 2),
+    .layout-mosaic .figures > :nth-child(9n + 7):nth-last-child(2) {
       grid-row: span 2;
     }
     .layout-mosaic .figures > :last-child:is(:nth-child(9n + 4), :nth-child(9n + 7)) {
