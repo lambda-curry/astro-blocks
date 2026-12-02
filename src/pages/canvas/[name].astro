@@ -2,12 +2,12 @@
 // Renders one example exactly as a site would. The gallery frames this page at real widths.
 import Canvas from "../../layouts/Canvas.astro";
 import BlockExample from "../../components/gallery/BlockExample.astro";
-import catalog from "../../data/catalog.json";
+import catalog from "../../data/gallery-catalog.json";
 
 const name = Astro.params.name ?? "";
 const item = catalog.items.find((entry) => entry.name === name);
 // Every item with a usage example has a canvas.
-if (!item?.usage) return new Response("Not found", { status: 404 });
+if (!item?.example) return new Response("Not found", { status: 404 });
 // Sections and inline pieces sit inside a page's content column; headers and footers span the page.
 const shell = item.placement === "section" || item.placement === "inline";
 ---

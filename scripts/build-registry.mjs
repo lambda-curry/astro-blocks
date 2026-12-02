@@ -1,6 +1,7 @@
 // Validate registry.json against the repository, run `shadcn build`, and derive
-// src/data/catalog.json: the compact, typed index the gallery and Site Boulder read.
-// src/components/gallery/Block{Example,Sources}.astro: the gallery's explicit imports.
+// src/data/catalog.json: the compact, typed index Site Boulder's registry reads, usage included.
+// src/data/gallery-catalog.json: the same index without usage, which the gallery reads.
+// src/components/gallery/Block{Example,Sources,Usage}.astro: the gallery's explicit imports.
 // `--check` fails instead of writing when committed outputs are stale.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -29,6 +30,10 @@ const maxFileBytes = 32 * 1024;
 const maxFontFileBytes = 128 * 1024;
 const fileLimit = (name, path) => (name.startsWith("pairing-") && /^src\/styles\/pairings\/[a-z-]+\.css$/.test(path) ? maxFontFileBytes : maxFileBytes);
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+// Usage is the gallery example with its imports rewritten for a file in src/pages/. BlockUsage.astro applies
+// the same rewrites to the example's own source, so the gallery doesn't carry usage a second time.
+const usageRewrites = [['from "../blocks/', 'from "../components/blocks/'], ['from "../ui/', 'from "../components/ui/']];
+const toUsage = (example) => usageRewrites.reduce((text, [from, to]) => text.replaceAll(from, to), example);
 
 // Canonical token defaults, resolved through var() references inside tokens.css.
 const tokenSource = read("src/styles/tokens.css");
@@ -330,8 +335,7 @@ for (const item of registry.items) {
       slots: main.component.slots,
       clientScript: files.some(({ component }) => component?.clientScript),
     }),
-    // Usage is the gallery example, with imports rewritten for a file in src/pages/.
-    ...(hasExample && { usage: read(examplePath).replaceAll('from "../blocks/', 'from "../components/blocks/').replaceAll('from "../ui/', 'from "../components/ui/') }),
+    ...(hasExample && { usage: toUsage(read(examplePath)) }),
     install: `npx shadcn@latest add ${repository}/${name}#v${version}`,
   });
 }
@@ -349,7 +353,12 @@ const examples = catalog.filter(({ usage }) => usage).map(({ name }) => {
 });
 // Only items with a gallery page (a usage example) show their source there; pairings and tokens have none.
 const sourceTargets = [...new Set(catalog.filter(({ usage }) => usage).flatMap(({ files }) => files.map(({ target }) => target)))].sort();
+const withUsage = catalog.filter(({ usage }) => usage).map(({ name }) => name);
+// One item per line keeps diffs readable; `example` marks the items that have a gallery page.
+const galleryItems = catalog.map(({ usage, ...item }) => ({ ...item, ...(usage && { example: true }) }));
+const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
 const generated = {
+  "src/data/gallery-catalog.json": galleryCatalog,
   "src/components/gallery/BlockExample.astro": [
     "---",
     generatedNote,
@@ -386,6 +395,28 @@ const generated = {
     "---",
     "",
     "{Astro.props.targets.map((target) => sources[target] && <CodeBlock code={sources[target]} label={target} collapsed />)}",
+    "",
+  ].join("\n"),
+  "src/components/gallery/BlockUsage.astro": [
+    "---",
+    generatedNote,
+    "// Each item's usage: its example read as text, with imports rewritten for a file in src/pages/.",
+    'import CodeBlock from "./CodeBlock.astro";',
+    ...withUsage.map((name, index) => `import example${index} from "${fromGallery(`src/components/examples/${name}.astro`)}?raw";`),
+    "",
+    "interface Props {",
+    "  name: string;",
+    "}",
+    "",
+    "const examples: Record<string, string> = {",
+    ...withUsage.map((name, index) => `  "${name}": example${index},`),
+    "};",
+    `const rewrites: [string, string][] = ${JSON.stringify(usageRewrites)};`,
+    "const example = examples[Astro.props.name];",
+    "const usage = example && rewrites.reduce((text, [from, to]) => text.replaceAll(from, to), example);",
+    "---",
+    "",
+    '{usage && <CodeBlock code={usage} label="src/pages/index.astro" />}',
     "",
   ].join("\n"),
 };

@@ -6,7 +6,7 @@ import BlockCard from "../components/gallery/BlockCard.astro";
 import CodeBlock from "../components/gallery/CodeBlock.astro";
 import ThemePicker from "../components/gallery/ThemePicker.astro";
 import SearchField from "../components/gallery/SearchField.astro";
-import catalog from "../data/catalog.json";
+import catalog from "../data/gallery-catalog.json";
 import themes from "../data/gallery-themes.json";
 
 const requested = Astro.url.searchParams.get("theme");
@@ -23,7 +23,7 @@ const categories = [
   { id: "primitive", label: "Primitives", blurb: "Small pieces the sections share, installed with them automatically." },
 ];
 const heights: Record<string, number> = { "page-start": 820, section: 760, "page-end": 620, inline: 420 };
-const blocks = catalog.items.filter(({ usage }) => usage);
+const blocks = catalog.items.filter(({ example }) => example);
 const sections = blocks.filter(({ category }) => category !== "primitive" && categories.some(({ id }) => id === category));
 const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catalog.version}`;
 ---

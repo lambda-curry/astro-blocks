@@ -37,7 +37,7 @@ async function manifest() {
   return [
     "DESIGN.md",
     "src/data/site.json",
-    "src/data/catalog.json",
+    "src/data/gallery-catalog.json",
     "src/data/gallery-themes.json",
     "src/styles/theme.css",
     "src/styles/gallery-fonts.css",
@@ -54,6 +54,11 @@ async function manifest() {
     ...(await list("public/gallery", /\.svg$/)),
   ];
 }
+
+// Gallery files an earlier sync wrote that the gallery no longer reads. The sync removes each one that is still
+// an untouched copy of a committed version. The gallery reads gallery-catalog.json now; Site Boulder's registry
+// still reads the repository's catalog.json, which stays.
+const retired = ["src/data/catalog.json"];
 
 async function discover() {
   const resource = await (await fetch(new URL(`/.well-known/oauth-protected-resource${mcpUrl.pathname}`, mcpUrl))).json();
@@ -231,25 +236,26 @@ async function readFiles(siteId, paths) {
   return Object.assign(found, { reread: missed.length });
 }
 
+// Every committed version of a path. A draft file that equals one (a release, or a branch the gallery once
+// synced) is untouched, so the sync may replace or remove it; anything else was customized on the draft.
+// Not --all: stashes and tool checkpoints hold unreviewed snapshots, which must never count as released.
+const released = (path) =>
+  new Set(
+    execFileSync("git", ["log", "--branches", "--tags", "--remotes", "--format=%H", "--", path], { cwd: root, encoding: "utf8" })
+      .split("\n")
+      .filter(Boolean)
+      .flatMap((commit) => {
+        try {
+          return [execFileSync("git", ["show", `${commit}:${path}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 24 })];
+        } catch {
+          return [];
+        }
+      }),
+  );
+
 // Upgrading to a new release replaces only files that are untouched copies of a committed version
 // (identical to that file on a branch, tag or remote here). A customized file stops the sync instead.
 async function upgrade(siteId, batch, version, conflicts = []) {
-  // A draft file that equals a version on a branch, tag or remote here (a release, or a branch the
-  // gallery once synced) is untouched, so it can be replaced. Anything else was customized on the draft.
-  // Not --all: stashes and tool checkpoints hold unreviewed snapshots, which must never count as released.
-  const released = (path) =>
-    new Set(
-      execFileSync("git", ["log", "--branches", "--tags", "--remotes", "--format=%H", "--", path], { cwd: root, encoding: "utf8" })
-        .split("\n")
-        .filter(Boolean)
-        .flatMap((commit) => {
-          try {
-            return [execFileSync("git", ["show", `${commit}:${path}`], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 24 })];
-          } catch {
-            return [];
-          }
-        }),
-    );
   const read = await readFiles(siteId, conflicts.map(({ path }) => path));
   const contents = new Map([...read].map(([path, file]) => [path, file.content]));
   const customized = conflicts.filter(({ path, reason }) => reason !== "differs" || !released(path).has(contents.get(path)));
@@ -296,15 +302,17 @@ async function sync() {
   // Plan before writing anything. Draft writes check the file count and refuse a file or an install over
   // 128 KiB, but not the total: the build checks that, so a sync over the budget would write every file
   // and leave a draft that won't build, and an oversized file or item would fail after earlier writes
-  // landed. For the total, only the final size matters, since nothing builds mid-sync. The build also caps the JSON-encoded
-  // source at 64,000 bytes over the budget; this gallery's escaping adds about 6%, below the 8% that
-  // would make that cap bind first. Sizes come from the draft's real files and this checkout.
+  // landed. For the total, only the final size matters, since nothing builds mid-sync. The build also
+  // caps the JSON-encoded source at 64,000 bytes over the budget; this gallery's escaping adds about 6%,
+  // below the 8% that would make that cap bind first. Sizes come from the draft's real files and this
+  // checkout.
   const paths = await manifest();
   const plan = await phase("plan", async () => {
     const listing = await draftListing(siteId);
     const managed = [...new Set([...installs.flatMap(({ files }) => files.map(({ target }) => target)), ...paths])];
     const present = managed.filter((path) => listing.files.has(path));
-    const current = await readFiles(siteId, present);
+    const leaving = retired.filter((path) => listing.files.has(path) && !managed.includes(path));
+    const current = await readFiles(siteId, [...present, ...leaving]);
     const next = new Map();
     for (const { files } of installs) for (const { target, bytes: size } of files) next.set(target, size);
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
@@ -313,12 +321,13 @@ async function sync() {
       contents.set(path, await readFile(join(root, path), "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
-    const removed = present.reduce((sum, path) => sum + bytes(current.get(path).content), 0);
+    const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
     const projected = listing.budget.bytes - removed + [...next.values()].reduce((sum, size) => sum + size, 0);
-    const files = listing.files.size + managed.filter((path) => !listing.files.has(path)).length;
+    const files = listing.files.size + managed.filter((path) => !listing.files.has(path)).length - leaving.length;
     console.log(
-      `plan: read ${present.length} managed files (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files.`,
+      `plan: read ${present.length} managed files${leaving.length ? ` and ${leaving.length} retired` : ""} (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files.`,
     );
+    const edited = leaving.filter((path) => !released(path).has(current.get(path).content));
     // registry_add installs a whole item in one call; edit_site writes gallery files one by one at most.
     const oversized = [
       ...installs.map(({ name, files }) => [`the ${name} item`, files.reduce((sum, file) => sum + file.bytes, 0)]),
@@ -330,9 +339,12 @@ async function sync() {
       projected > listing.budget.limitBytes && `it needs ${projected - listing.budget.limitBytes} bytes more than the draft's ${listing.budget.limitBytes}-byte source budget`,
       files > listing.budget.limitFiles && `it needs ${files} files and the draft allows ${listing.budget.limitFiles}`,
       oversized.length && `the platform refuses a file or an install over ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
+      edited.length && `${edited.join(", ")} changed on the draft after a release synced it, so the sync won't remove it; merge or delete it by hand`,
     ].filter(Boolean);
     if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
-    return { listing, contents };
+    // Removed with the revision read here, so a change made after planning fails the delete instead of being lost.
+    const retire = leaving.map((path) => ({ path, expectedRevision: current.get(path).revision, expectedFileId: current.get(path).fileId }));
+    return { listing, contents, retire };
   });
 
   if (!dryRun)
@@ -354,9 +366,10 @@ async function sync() {
     if (existing?.content === content) continue;
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
   }
-  console.log(`${paths.length} gallery files: ${writes.length} to write, ${paths.length - writes.length} unchanged.`);
+  console.log(`${paths.length} gallery files: ${writes.length} to write, ${paths.length - writes.length} unchanged${plan.retire.length ? `; ${plan.retire.length} retired to remove` : ""}.`);
   if (dryRun) {
     for (const { path, expectedRevision } of writes) console.log(`  ${expectedRevision ? "update" : "create"} ${path}`);
+    for (const { path } of plan.retire) console.log(`  delete ${path} (an untouched copy of a committed version)`);
     return;
   }
   await phase("write", async () => {
@@ -373,6 +386,12 @@ async function sync() {
       batch.push(file);
     }
     await flush();
+    // Retired files go last, once the files that replace them are saved.
+    if (plan.retire.length) {
+      const deleted = await tool("edit_site", { siteId, change: { type: "delete", files: plan.retire } });
+      if (deleted.isError) throw new Error(`edit_site delete: ${deleted.error} ${deleted.message ?? ""} ${JSON.stringify(deleted.path ?? deleted.current ?? "")}`);
+      console.log(`edit_site: removed ${plan.retire.map(({ path }) => path).join(", ")}`);
+    }
   });
 
   const digest = await phase("check", async () => {

@@ -1,11 +1,12 @@
 ---
 import Base from "../../layouts/Base.astro";
 import BlockSources from "../../components/gallery/BlockSources.astro";
+import BlockUsage from "../../components/gallery/BlockUsage.astro";
 import CodeBlock from "../../components/gallery/CodeBlock.astro";
 import Frame from "../../components/gallery/Frame.astro";
 import PropsTable from "../../components/gallery/PropsTable.astro";
 import ThemePicker from "../../components/gallery/ThemePicker.astro";
-import catalog from "../../data/catalog.json";
+import catalog from "../../data/gallery-catalog.json";
 import themes from "../../data/gallery-themes.json";
 
 type CatalogItem = {
@@ -22,12 +23,12 @@ type CatalogItem = {
   types?: Record<string, string>;
   slots?: string[];
   passthrough?: string[];
-  usage?: string;
+  example?: boolean;
   install: string;
 };
 
 const items = catalog.items as CatalogItem[];
-const blocks = items.filter(({ usage }) => usage);
+const blocks = items.filter(({ example }) => example);
 const index = blocks.findIndex(({ name }) => name === Astro.params.name);
 if (index === -1) return new Response("Not found", { status: 404 });
 const item = blocks[index];
@@ -97,7 +98,7 @@ const next = blocks[(index + 1) % blocks.length];
         ))}. In a Site Boulder site, ask your AI to add <code>{item.name}</code> from Astro Blocks; it copies the same files with <code>registry_add</code>.
       </p>
       <h2>Usage</h2>
-      <CodeBlock code={item.usage!} label={`src/pages/index.astro`} />
+      <BlockUsage name={item.name} />
     </section>
 
     {
