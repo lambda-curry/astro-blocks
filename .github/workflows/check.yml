@@ -21,4 +21,8 @@ jobs:
       # Generated registry files are current, the registry rules hold, and Astro types check.
       - run: npm run check
       - run: npm run validate
+      # Every font face in src/data/font-pack.json still matches the bytes Fontsource serves, and the font
+      # stylesheets and registry items are what scripts/build-fonts.mjs produces from its spec.
+      - run: node scripts/build-fonts.mjs --check
+      - run: node scripts/build-fonts.mjs --hydrate
       - run: npx astro build

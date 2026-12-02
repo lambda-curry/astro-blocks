@@ -25,10 +25,6 @@ const placements = ["inline", "page-start", "section", "page-end"];
 // Mirrors Site Boulder's authorable paths: no TypeScript or JavaScript files.
 const authorable = /^(?:src\/(?:components\/.+\.astro|styles\/.+\.css|data\/.+\.(?:json|md))|public\/.+\.(?:svg|txt|css))$/;
 const maxFileBytes = 32 * 1024;
-// Type pairings embed their fonts, so they may use Site Boulder's whole 128 KiB per-file allowance. registry_add
-// copies them server-side, and one pairing must fit a single call, whose writes are also capped at 128 KiB.
-const maxFontFileBytes = 128 * 1024;
-const fileLimit = (name, path) => (name.startsWith("pairing-") && /^src\/styles\/pairings\/[a-z-]+\.css$/.test(path) ? maxFontFileBytes : maxFileBytes);
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 // Usage is the gallery example with its imports rewritten for a file in src/pages/. BlockUsage.astro applies
 // the same rewrites to the example's own source, so the gallery doesn't carry usage a second time.
@@ -279,7 +275,9 @@ for (const item of registry.items) {
     }
     const content = read(file.path);
     const bytes = Buffer.byteLength(content);
-    if (bytes > fileLimit(name, file.path)) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${fileLimit(name, file.path)}`);
+    if (bytes > maxFileBytes) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${maxFileBytes}`);
+    // Font binaries live in the pinned pack (src/data/font-pack.json), never inside a source file.
+    if (/;base64,|data:font\//.test(content)) fail(`${name}: ${file.path} embeds base64 data; reference a pack binary by its /_astro/sbo-fonts/<sha256>.woff2 URL instead`);
     const banner = file.path.endsWith(".astro") ? `---\n// Astro Blocks — ${name} — MIT — https://github.com/${repository}\n` : `/* Astro Blocks — ${name} — MIT — https://github.com/${repository}`;
     if (!content.startsWith(banner)) fail(`${name}: ${file.path} must start with the attribution line "${banner.trim()}"`);
     if (file.path !== "src/styles/tokens.css") checkTokenFallbacks(file.path, content);
@@ -324,6 +322,7 @@ for (const item of registry.items) {
     avoidWhen: meta.avoidWhen,
     ...(meta.summary && { summary: meta.summary }),
     ...(placement && { placement }),
+    ...(meta.font && { font: meta.font }),
     dependencies: dependencyNames(item).filter(Boolean),
     ...(npmDependencies.length && { npmDependencies }),
     files: files.map(({ target, bytes, sha256: hash }) => ({ target, bytes, sha256: hash })),
@@ -338,6 +337,47 @@ for (const item of registry.items) {
     ...(hasExample && { usage: toUsage(read(examplePath)) }),
     install: `npx shadcn@latest add ${repository}/${name}#v${version}`,
   });
+}
+
+// Font items install one stylesheet each, public/fonts/<slug>.css, whose faces name pinned binaries by content
+// address. Every URL must resolve to a face in src/data/font-pack.json, or the face 404s in every lane, and every
+// pack face must be used by its family's stylesheet, or Site Boulder hydrates bytes nothing loads.
+const pack = JSON.parse(read("src/data/font-pack.json"));
+if (pack.schemaVersion !== 1) fail("src/data/font-pack.json: schemaVersion must be 1");
+const packFaces = new Map();
+for (const face of pack.fonts ?? []) {
+  const label = `font-pack ${face.pkg}@${face.version}/files/${face.file}`;
+  if (!/^[0-9a-f]{64}$/.test(face.sha256 ?? "")) fail(`${label}: sha256 must be 64 lowercase hex characters`);
+  if (face.path !== `/_astro/sbo-fonts/${face.sha256}.woff2`) fail(`${label}: path must be /_astro/sbo-fonts/<sha256>.woff2`);
+  if (!pack.licenses?.[face.licenseFile]) fail(`${label}: license file ${face.licenseFile} is missing from licenses`);
+  if (!items.has(`font-${face.slug}`)) fail(`${label}: no font-${face.slug} item installs it`);
+  if (packFaces.has(face.sha256)) fail(`${label}: duplicates sha256 ${face.sha256}`);
+  packFaces.set(face.sha256, face);
+}
+const stylesheets = new Map(
+  registry.items.filter(({ name }) => name.startsWith("font-")).map((item) => {
+    const slug = item.name.slice("font-".length);
+    const path = `public/fonts/${slug}.css`;
+    if (item.files.length !== 1 || item.files[0].path !== path) fail(`${item.name}: install exactly one file, ${path}`);
+    if (item.meta?.font?.stylesheet !== `/fonts/${slug}.css`) fail(`${item.name}: meta.font.stylesheet must be /fonts/${slug}.css`);
+    return [path, slug];
+  }),
+);
+for (const entry of existsSync(join(root, "public/fonts")) ? readdirSync(join(root, "public/fonts")) : [])
+  if (!stylesheets.has(`public/fonts/${entry}`)) fail(`public/fonts/${entry}: no font-* item installs it`);
+for (const [path, slug] of stylesheets) {
+  if (!existsSync(join(root, path))) continue;
+  const css = read(path);
+  const used = new Set();
+  for (const face of css.match(/@font-face\s*\{[^}]*\}/g) ?? []) {
+    if (!/font-display:\s*swap;/.test(face) || !/unicode-range:/.test(face)) fail(`${path}: every @font-face needs font-display: swap and a unicode-range`);
+    const urls = [...face.matchAll(/url\(([^)]*)\)/g)].map(([, url]) => url);
+    const hash = urls.length === 1 && urls[0].match(/^"\.\.\/_astro\/sbo-fonts\/([0-9a-f]{64})\.woff2"$/)?.[1];
+    if (!hash) fail(`${path}: each @font-face has one src, url("../_astro/sbo-fonts/<sha256>.woff2"), relative so it resolves inside a release; found ${urls.join(", ")}`);
+    else if (packFaces.get(hash)?.slug !== slug) fail(`${path}: ${hash} is not a ${slug} face in src/data/font-pack.json`);
+    else used.add(hash);
+  }
+  for (const face of packFaces.values()) if (face.slug === slug && !used.has(face.sha256)) fail(`${path}: never loads pack face ${face.file}`);
 }
 
 const output = `${JSON.stringify({ name: registry.name, version, repository, items: catalog }, null, 2)}\n`;

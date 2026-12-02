@@ -4,6 +4,7 @@ import "../styles/tokens.css";
 import "../styles/gallery-base.css";
 import "../styles/gallery-themes.css";
 import galleryThemes from "../data/gallery-themes.json";
+import catalog from "../data/gallery-catalog.json";
 import editorial from "../styles/pairings/editorial.css?url";
 import product from "../styles/pairings/product.css?url";
 import warm from "../styles/pairings/warm.css?url";
@@ -15,9 +16,11 @@ interface Props {
 
 const { title, theme } = Astro.props;
 const known = galleryThemes.some(({ id }) => id === theme && id !== "default");
-// Each pairing is one large file of embedded fonts, so a canvas links only the one its theme uses.
+// A canvas links only its theme's pairing: the token file, and the font stylesheets of the font-* items it installs.
 const pairings: Record<string, string> = { editorial, product, warm };
 const pairing = galleryThemes.find(({ id }) => id === theme)?.pairing;
+const byName = new Map(catalog.items.map((item) => [item.name, item as { dependencies: string[]; font?: { stylesheet: string } }]));
+const fonts = pairing ? (byName.get(`pairing-${pairing}`)?.dependencies ?? []).flatMap((name) => byName.get(name)?.font?.stylesheet ?? []) : [];
 ---
 
 <!doctype html>
@@ -29,7 +32,8 @@ const pairing = galleryThemes.find(({ id }) => id === theme)?.pairing;
     <title>{title} · Astro Blocks canvas</title>
   </head>
   <body class="canvas">
-    {/* After the bundled styles, so its tokens win over tokens.css. It still blocks rendering of what follows. */}
+    {/* After the bundled styles, so its tokens win over tokens.css. They still block rendering of what follows. */}
+    {fonts.map((href) => <link rel="stylesheet" href={href} />)}
     {pairing && <link rel="stylesheet" href={pairings[pairing]} data-pairing={pairing} />}
     <slot />
   </body>

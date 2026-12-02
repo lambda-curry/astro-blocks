@@ -35,14 +35,14 @@
       "name": "pairing-editorial",
       "type": "registry:item",
       "title": "Type pairing: Editorial",
-      "description": "Instrument Serif headings over Instrument Sans text, self-hosted with their OFL licenses. About 103 KB.",
+      "description": "Instrument Serif headings over Instrument Sans text. Installs font-instrument-serif and font-instrument-sans, plus a 1 KB token stylesheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/editorial.css\"; The file embeds its own Latin fonts and sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. Install one pairing per site, and only the one you use.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/editorial.css\"; It sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. The fonts are self-hosted WOFF2 pinned by sha256 under /_astro/sbo-fonts/, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "tags": [
           "typography",
           "fonts",
@@ -51,9 +51,13 @@
           "pairing"
         ],
         "useWhen": "The site earns trust through writing and scale contrast: publications, studios, practices, hospitality, cultural work. Headings can be large and few.",
-        "avoidWhen": "Dense product UI, long button labels or many small headings; a brand that already has fonts; text that needs non-Latin scripts.",
-        "summary": "editorial serif display + sans body (@import pairing CSS: Instrument Serif / Instrument Sans)"
+        "avoidWhen": "Dense product UI, long button labels or many small headings; a brand that already has fonts; text in scripts beyond Latin and Latin Extended.",
+        "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)"
       },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.16",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.16"
+      ],
       "files": [
         {
           "path": "src/styles/pairings/editorial.css",
@@ -66,14 +70,14 @@
       "name": "pairing-product",
       "type": "registry:item",
       "title": "Type pairing: Product",
-      "description": "Funnel Display headings over Funnel Sans text, one superfamily at two volumes, self-hosted with their OFL licenses. About 53 KB.",
+      "description": "Funnel Display headings over Funnel Sans text, one superfamily at two volumes. Installs font-funnel-display and font-funnel-sans, plus a 1 KB token stylesheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/product.css\"; The file embeds its own Latin fonts and sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. Install one pairing per site, and only the one you use.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-display.css\" /> <link rel=\"stylesheet\" href=\"/fonts/funnel-sans.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/product.css\"; It sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. The fonts are self-hosted WOFF2 pinned by sha256 under /_astro/sbo-fonts/, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "tags": [
           "typography",
           "fonts",
@@ -82,9 +86,13 @@
           "pairing"
         ],
         "useWhen": "Software, tools, services and fintech that want precise, confident type without a serif.",
-        "avoidWhen": "Warm, handmade or literary brands, where it reads cold; a brand that already has fonts; non-Latin text.",
-        "summary": "precise sans display + body (@import pairing CSS: Funnel Display / Funnel Sans)"
+        "avoidWhen": "Warm, handmade or literary brands, where it reads cold; a brand that already has fonts; scripts beyond Latin and Latin Extended.",
+        "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)"
       },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-funnel-display#v0.1.16",
+        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.16"
+      ],
       "files": [
         {
           "path": "src/styles/pairings/product.css",
@@ -97,14 +105,14 @@
       "name": "pairing-warm",
       "type": "registry:item",
       "title": "Type pairing: Warm",
-      "description": "Bricolage Grotesque in two optical sizes, a tight display cut and an open text cut, self-hosted with its OFL license. About 106 KB.",
+      "description": "Bricolage Grotesque in two optical sizes, a tight display cut and an open text cut. Installs font-bricolage-grotesque, plus a 1 KB token stylesheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/warm.css\"; The file embeds its own Latin fonts and sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. Install one pairing per site, and only the one you use.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/bricolage-grotesque.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/warm.css\"; It sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. The fonts are self-hosted WOFF2 pinned by sha256 under /_astro/sbo-fonts/, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "tags": [
           "typography",
           "fonts",
@@ -113,14 +121,1318 @@
           "pairing"
         ],
         "useWhen": "Community, food, education, wellness and local businesses that want a characterful, approachable voice.",
-        "avoidWhen": "Luxury, legal or finance sites that need restraint; a brand that already has fonts; non-Latin text; a source budget too tight for a 106 KB file.",
-        "summary": "approachable display + body (@import pairing CSS: Bricolage Grotesque optical sizes)"
+        "avoidWhen": "Luxury, legal or finance sites that need restraint; a brand that already has fonts; scripts beyond Latin and Latin Extended.",
+        "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)"
       },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.16"
+      ],
       "files": [
         {
           "path": "src/styles/pairings/warm.css",
           "type": "registry:file",
           "target": "~/src/styles/pairings/warm.css"
+        }
+      ]
+    },
+    {
+      "name": "font-barlow-condensed",
+      "type": "registry:item",
+      "title": "Font: Barlow Condensed",
+      "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/barlow-condensed.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; --font-label: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; } static 600/700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/barlow-condensed-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "condensed",
+          "grotesk",
+          "signage",
+          "industrial"
+        ],
+        "useWhen": "Trades, workshops, transit and venues whose own signs, tickets or stencils are condensed; headings and labels that must fit narrow columns.",
+        "avoidWhen": "Paragraphs and long service descriptions; brands that read soft, literary or luxurious.",
+        "summary": "display + label font (link /fonts/barlow-condensed.css: Barlow Condensed, 600/700)",
+        "font": {
+          "family": "Barlow Condensed",
+          "roles": [
+            "display",
+            "label"
+          ],
+          "stylesheet": "/fonts/barlow-condensed.css",
+          "stack": "\"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif",
+          "tokens": [
+            "--font-display",
+            "--font-label"
+          ],
+          "weights": [
+            "600",
+            "700"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [],
+          "faces": 4,
+          "latinBytes": 44752,
+          "totalBytes": 73908,
+          "license": "OFL-1.1",
+          "source": "@fontsource/barlow-condensed@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/barlow-condensed.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/barlow-condensed.css"
+        }
+      ]
+    },
+    {
+      "name": "font-archivo",
+      "type": "registry:item",
+      "title": "Font: Archivo",
+      "description": "An industrial grotesk with a width axis, so a headline can narrow to fit its column instead of wrapping. wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 187.3 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/archivo-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "grotesk",
+          "variable",
+          "width axis",
+          "industrial"
+        ],
+        "useWhen": "Industrial, engineering or parts businesses where a headline's width should follow the layout; one family for both headings and UI.",
+        "avoidWhen": "Narrow widths in paragraphs; warm, handmade or literary voices.",
+        "summary": "display + ui font (link /fonts/archivo.css: Archivo, wght+wdth)",
+        "font": {
+          "family": "Archivo",
+          "roles": [
+            "display",
+            "ui"
+          ],
+          "stylesheet": "/fonts/archivo.css",
+          "stack": "\"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-display",
+            "--font-body"
+          ],
+          "weights": [
+            "100 900"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 600,
+              "max": 900
+            },
+            {
+              "tag": "wdth",
+              "min": 62,
+              "default": 100,
+              "max": 125
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 191780,
+          "totalBytes": 371164,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/archivo@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/archivo.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/archivo.css"
+        }
+      ]
+    },
+    {
+      "name": "font-fraunces",
+      "type": "registry:item",
+      "title": "Font: Fraunces",
+      "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fraunces.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/fraunces-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "serif",
+          "display",
+          "variable",
+          "expressive",
+          "food"
+        ],
+        "useWhen": "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
+        "avoidWhen": "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
+        "summary": "display font (link /fonts/fraunces.css: Fraunces, opsz+wght+SOFT+WONK)",
+        "font": {
+          "family": "Fraunces",
+          "roles": [
+            "display"
+          ],
+          "stylesheet": "/fonts/fraunces.css",
+          "stack": "\"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "100 900"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "opsz",
+              "min": 9,
+              "default": 9,
+              "max": 144
+            },
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 900,
+              "max": 900
+            },
+            {
+              "tag": "SOFT",
+              "min": 0,
+              "default": 0,
+              "max": 100
+            },
+            {
+              "tag": "WONK",
+              "min": 0,
+              "default": 1,
+              "max": 1
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 270736,
+          "totalBytes": 506076,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/fraunces@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/fraunces.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/fraunces.css"
+        }
+      ]
+    },
+    {
+      "name": "font-instrument-serif",
+      "type": "registry:item",
+      "title": "Font: Instrument Serif",
+      "description": "A narrow, high-contrast display serif in one weight, with a true italic. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-serif-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "serif",
+          "display",
+          "editorial",
+          "italic"
+        ],
+        "useWhen": "Publications, studios, practices and hospitality with a few large, elegant headings or an italic quotation.",
+        "avoidWhen": "Small labels, body copy or many headings; anywhere bold is expected, since it has one weight.",
+        "summary": "display font (link /fonts/instrument-serif.css: Instrument Serif, 400)",
+        "font": {
+          "family": "Instrument Serif",
+          "roles": [
+            "display"
+          ],
+          "stylesheet": "/fonts/instrument-serif.css",
+          "stack": "\"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "400"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [],
+          "sizeAdjust": "106%",
+          "faces": 4,
+          "latinBytes": 43160,
+          "totalBytes": 67148,
+          "license": "OFL-1.1",
+          "source": "@fontsource/instrument-serif@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/instrument-serif.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/instrument-serif.css"
+        }
+      ]
+    },
+    {
+      "name": "font-source-serif-4",
+      "type": "registry:item",
+      "title": "Font: Source Serif 4",
+      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 246.6 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-serif-4.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-display: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-serif-4-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "serif",
+          "reading",
+          "variable",
+          "optical size",
+          "long-form"
+        ],
+        "useWhen": "Articles, guides, reports and institutions with substantial prose; one serif for both headings and text.",
+        "avoidWhen": "Sites with little reading, where the larger optical-size file buys nothing; playful or tech-forward voices.",
+        "summary": "reading + display font (link /fonts/source-serif-4.css: Source Serif 4, wght+opsz)",
+        "font": {
+          "family": "Source Serif 4",
+          "roles": [
+            "reading",
+            "display"
+          ],
+          "stylesheet": "/fonts/source-serif-4.css",
+          "stack": "\"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-body",
+            "--font-display"
+          ],
+          "weights": [
+            "200 900"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 200,
+              "default": 400,
+              "max": 900
+            },
+            {
+              "tag": "opsz",
+              "min": 8,
+              "default": 20,
+              "max": 60
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 252548,
+          "totalBytes": 463744,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/source-serif-4@5.3.1"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/source-serif-4.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/source-serif-4.css"
+        }
+      ]
+    },
+    {
+      "name": "font-eb-garamond",
+      "type": "registry:item",
+      "title": "Font: EB Garamond",
+      "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-display: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } wght 400–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/eb-garamond@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/eb-garamond-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "serif",
+          "garamond",
+          "classical",
+          "reading",
+          "archive"
+        ],
+        "useWhen": "Archives, museums, letters, oral histories and historical societies with long reading and dated material.",
+        "avoidWhen": "Tiny metadata and UI labels, where its small x-height suffers; contemporary product or tech brands.",
+        "summary": "reading + display font (link /fonts/eb-garamond.css: EB Garamond, wght)",
+        "font": {
+          "family": "EB Garamond",
+          "roles": [
+            "reading",
+            "display"
+          ],
+          "stylesheet": "/fonts/eb-garamond.css",
+          "stack": "\"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-body",
+            "--font-display"
+          ],
+          "weights": [
+            "400 800"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 400,
+              "default": 400,
+              "max": 800
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 92276,
+          "totalBytes": 294780,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/eb-garamond@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/eb-garamond.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/eb-garamond.css"
+        }
+      ]
+    },
+    {
+      "name": "font-ibm-plex-mono",
+      "type": "registry:item",
+      "title": "Font: IBM Plex Mono",
+      "description": "A neutral monospace for spec plates, prices, serials and short labels. static 400/500/600; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 44.2 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-label: \"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } static 400/500/600; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/ibm-plex-mono-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "mono",
+          "data",
+          "labels",
+          "specs"
+        ],
+        "useWhen": "Specifications, schedules, prices and serial numbers that should align; short uppercase labels beside a sans or serif.",
+        "avoidWhen": "Paragraphs of mono text; code-heavy documentation that needs italics, where JetBrains Mono fits better.",
+        "summary": "data + label font (link /fonts/ibm-plex-mono.css: IBM Plex Mono, 400/500/600)",
+        "font": {
+          "family": "IBM Plex Mono",
+          "roles": [
+            "data",
+            "label"
+          ],
+          "stylesheet": "/fonts/ibm-plex-mono.css",
+          "stack": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
+          "tokens": [
+            "--font-label"
+          ],
+          "weights": [
+            "400",
+            "500",
+            "600"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [],
+          "faces": 6,
+          "latinBytes": 45216,
+          "totalBytes": 86324,
+          "license": "OFL-1.1",
+          "source": "@fontsource/ibm-plex-mono@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/ibm-plex-mono.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/ibm-plex-mono.css"
+        }
+      ]
+    },
+    {
+      "name": "font-jetbrains-mono",
+      "type": "registry:item",
+      "title": "Font: JetBrains Mono",
+      "description": "A code monospace with clear 0/O and 1/I/l and a full weight range in upright and italic. wght 100–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 81.4 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/jetbrains-mono.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-label: \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } wght 100–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/jetbrains-mono-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "mono",
+          "code",
+          "developer",
+          "variable"
+        ],
+        "useWhen": "Documentation and developer tools where code is visible content and needs several weights or italics.",
+        "avoidWhen": "A few simple labels or prices, where IBM Plex Mono or system mono is lighter; body copy.",
+        "summary": "code + data font (link /fonts/jetbrains-mono.css: JetBrains Mono, wght)",
+        "font": {
+          "family": "JetBrains Mono",
+          "roles": [
+            "code",
+            "data"
+          ],
+          "stylesheet": "/fonts/jetbrains-mono.css",
+          "stack": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
+          "tokens": [
+            "--font-label"
+          ],
+          "weights": [
+            "100 800"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 400,
+              "max": 800
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 83368,
+          "totalBytes": 115084,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/jetbrains-mono@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/jetbrains-mono.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/jetbrains-mono.css"
+        }
+      ]
+    },
+    {
+      "name": "font-public-sans",
+      "type": "registry:item",
+      "title": "Font: Public Sans",
+      "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/public-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/public-sans-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "civic",
+          "ui",
+          "body",
+          "neutral"
+        ],
+        "useWhen": "Civic services, forms, menus and practical directories; a quiet body face under an expressive display face.",
+        "avoidWhen": "As the signature face when the brief calls for expressive display lettering.",
+        "summary": "ui + body font (link /fonts/public-sans.css: Public Sans, wght)",
+        "font": {
+          "family": "Public Sans",
+          "roles": [
+            "ui",
+            "body"
+          ],
+          "stylesheet": "/fonts/public-sans.css",
+          "stack": "\"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-body"
+          ],
+          "weights": [
+            "100 900"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 100,
+              "max": 900
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 55124,
+          "totalBytes": 92908,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/public-sans@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/public-sans.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/public-sans.css"
+        }
+      ]
+    },
+    {
+      "name": "font-source-sans-3",
+      "type": "registry:item",
+      "title": "Font: Source Sans 3",
+      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 200–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "humanist",
+          "body",
+          "ui"
+        ],
+        "useWhen": "Body text and instructional flows under a condensed or serif display face; services that explain a lot.",
+        "avoidWhen": "Oversized neutral headlines when the brand has distinctive lettering to draw on.",
+        "summary": "body + ui font (link /fonts/source-sans-3.css: Source Sans 3, wght)",
+        "font": {
+          "family": "Source Sans 3",
+          "roles": [
+            "body",
+            "ui"
+          ],
+          "stylesheet": "/fonts/source-sans-3.css",
+          "stack": "\"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-body"
+          ],
+          "weights": [
+            "200 900"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 200,
+              "default": 200,
+              "max": 900
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 57332,
+          "totalBytes": 176916,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/source-sans-3@5.3.1"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/source-sans-3.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/source-sans-3.css"
+        }
+      ]
+    },
+    {
+      "name": "font-outfit",
+      "type": "registry:item",
+      "title": "Font: Outfit",
+      "description": "A clean geometric sans with round forms, for studios, education and simple products. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/outfit-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "geometric",
+          "display",
+          "ui",
+          "variable"
+        ],
+        "useWhen": "Studios, schools and products with simple forms; headings and navigation in one geometric voice.",
+        "avoidWhen": "Long reading that relies on italics, since it has none; traditional or institutional voices.",
+        "summary": "display + ui font (link /fonts/outfit.css: Outfit, wght)",
+        "font": {
+          "family": "Outfit",
+          "roles": [
+            "display",
+            "ui"
+          ],
+          "stylesheet": "/fonts/outfit.css",
+          "stack": "\"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-display",
+            "--font-body"
+          ],
+          "weights": [
+            "100 900"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 100,
+              "max": 900
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 32292,
+          "totalBytes": 47100,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/outfit@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/outfit.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/outfit.css"
+        }
+      ]
+    },
+    {
+      "name": "font-atkinson-hyperlegible-next",
+      "type": "registry:item",
+      "title": "Font: Atkinson Hyperlegible Next",
+      "description": "A sans drawn for low-vision readers, with letterforms that never mistake 1, I and l. wght 200–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 70.0 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-label: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 200–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/atkinson-hyperlegible-next-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "accessibility",
+          "legibility",
+          "wayfinding",
+          "body"
+        ],
+        "useWhen": "Health, wayfinding, public services and accessibility-led sites; appointment times, codes and error messages.",
+        "avoidWhen": "As a substitute for adequate size and contrast; luxury or expressive display.",
+        "summary": "body + ui + data font (link /fonts/atkinson-hyperlegible-next.css: Atkinson Hyperlegible Next, wght)",
+        "font": {
+          "family": "Atkinson Hyperlegible Next",
+          "roles": [
+            "body",
+            "ui",
+            "data"
+          ],
+          "stylesheet": "/fonts/atkinson-hyperlegible-next.css",
+          "stack": "\"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-body",
+            "--font-label"
+          ],
+          "weights": [
+            "200 800"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 200,
+              "default": 400,
+              "max": 800
+            }
+          ],
+          "faces": 4,
+          "latinBytes": 71640,
+          "totalBytes": 110864,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/atkinson-hyperlegible-next@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/atkinson-hyperlegible-next.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/atkinson-hyperlegible-next.css"
+        }
+      ]
+    },
+    {
+      "name": "font-bricolage-grotesque",
+      "type": "registry:item",
+      "title": "Font: Bricolage Grotesque",
+      "description": "A lively grotesque in two optical sizes: a tight, inky display cut and an open text cut. opsz 12–96, wght 200–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 75.1 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/bricolage-grotesque.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } opsz 12–96, wght 200–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/bricolage-grotesque-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "grotesque",
+          "friendly",
+          "variable",
+          "optical size"
+        ],
+        "useWhen": "A single-family identity for community, food or education when its quirky large forms earn their place.",
+        "avoidWhen": "Making it the automatic pick for every local business; luxury, legal or finance sites that need restraint.",
+        "summary": "display + body font (link /fonts/bricolage-grotesque.css: Bricolage Grotesque, opsz+wght)",
+        "font": {
+          "family": "Bricolage Grotesque",
+          "roles": [
+            "display",
+            "body"
+          ],
+          "stylesheet": "/fonts/bricolage-grotesque.css",
+          "stack": "\"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-display",
+            "--font-body"
+          ],
+          "weights": [
+            "200 800"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "opsz",
+              "min": 12,
+              "default": 96,
+              "max": 96
+            },
+            {
+              "tag": "wght",
+              "min": 200,
+              "default": 800,
+              "max": 800
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 76888,
+          "totalBytes": 107624,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/bricolage-grotesque@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/bricolage-grotesque.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/bricolage-grotesque.css"
+        }
+      ]
+    },
+    {
+      "name": "font-zilla-slab",
+      "type": "registry:item",
+      "title": "Font: Zilla Slab",
+      "description": "A sturdy slab serif with print character, for headings and reading alike. static 400/700; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 78.2 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-body: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400/700; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/zilla-slab@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/zilla-slab-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "slab",
+          "serif",
+          "print",
+          "workshop",
+          "journal"
+        ],
+        "useWhen": "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
+        "avoidWhen": "Narrow price columns at heavy weights; sleek tech or luxury voices.",
+        "summary": "display + reading font (link /fonts/zilla-slab.css: Zilla Slab, 400/700)",
+        "font": {
+          "family": "Zilla Slab",
+          "roles": [
+            "display",
+            "reading"
+          ],
+          "stylesheet": "/fonts/zilla-slab.css",
+          "stack": "\"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-display",
+            "--font-body"
+          ],
+          "weights": [
+            "400",
+            "700"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [],
+          "faces": 6,
+          "latinBytes": 80084,
+          "totalBytes": 136176,
+          "license": "OFL-1.1",
+          "source": "@fontsource/zilla-slab@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/zilla-slab.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/zilla-slab.css"
+        }
+      ]
+    },
+    {
+      "name": "font-climate-crisis",
+      "type": "registry:item",
+      "title": "Font: Climate Crisis",
+      "description": "A poster face whose YEAR axis melts the letters from 1979 to 2050. YEAR 1979–2050; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 48.9 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/climate-crisis.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Climate Crisis\", Impact, \"Arial Black\", ui-sans-serif, system-ui, sans-serif; } YEAR 1979–2050; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/climate-crisis@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/climate-crisis-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "display",
+          "poster",
+          "variable",
+          "campaign"
+        ],
+        "useWhen": "A campaign or event headline where the changing letterform carries the story.",
+        "avoidWhen": "Navigation, body copy, labels and decorative axis animation with no story behind it.",
+        "summary": "display font (link /fonts/climate-crisis.css: Climate Crisis, YEAR)",
+        "font": {
+          "family": "Climate Crisis",
+          "roles": [
+            "display"
+          ],
+          "stylesheet": "/fonts/climate-crisis.css",
+          "stack": "\"Climate Crisis\", Impact, \"Arial Black\", ui-sans-serif, system-ui, sans-serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "400"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "YEAR",
+              "min": 1979,
+              "default": 1979,
+              "max": 2050
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 50056,
+          "totalBytes": 85612,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/climate-crisis@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/climate-crisis.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/climate-crisis.css"
+        }
+      ]
+    },
+    {
+      "name": "font-koulen",
+      "type": "registry:item",
+      "title": "Font: Koulen",
+      "description": "A condensed poster face for Khmer and Latin headlines. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif; } static 400; upright; Latin + Khmer. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/koulen@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/koulen-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "display",
+          "poster",
+          "khmer",
+          "condensed"
+        ],
+        "useWhen": "Short event or venue headlines, and Khmer-language sites that need a display face.",
+        "avoidWhen": "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
+        "summary": "display font (link /fonts/koulen.css: Koulen, 400)",
+        "font": {
+          "family": "Koulen",
+          "roles": [
+            "display"
+          ],
+          "stylesheet": "/fonts/koulen.css",
+          "stack": "\"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "400"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "khmer"
+          ],
+          "axes": [],
+          "faces": 2,
+          "latinBytes": 8384,
+          "totalBytes": 28868,
+          "license": "OFL-1.1",
+          "source": "@fontsource/koulen@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/koulen.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/koulen.css"
+        }
+      ]
+    },
+    {
+      "name": "font-instrument-sans",
+      "type": "registry:item",
+      "title": "Font: Instrument Sans",
+      "description": "A crisp grotesk for text and UI; pairing-editorial's body face. wght 400–700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 29.4 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 400–700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-sans-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "grotesk",
+          "body",
+          "ui"
+        ],
+        "useWhen": "Body and UI text under Instrument Serif or another high-contrast display face.",
+        "avoidWhen": "Text that needs italics, since this cut has none; a signature display role.",
+        "summary": "body + ui font (link /fonts/instrument-sans.css: Instrument Sans, wght)",
+        "font": {
+          "family": "Instrument Sans",
+          "roles": [
+            "body",
+            "ui"
+          ],
+          "stylesheet": "/fonts/instrument-sans.css",
+          "stack": "\"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-body"
+          ],
+          "weights": [
+            "400 700"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 400,
+              "default": 400,
+              "max": 700
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 30092,
+          "totalBytes": 41236,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/instrument-sans@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/instrument-sans.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/instrument-sans.css"
+        }
+      ]
+    },
+    {
+      "name": "font-funnel-display",
+      "type": "registry:item",
+      "title": "Font: Funnel Display",
+      "description": "The display half of the Funnel superfamily: compact, confident headings; pairing-product's display face. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.3 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-display.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Funnel Display\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 300–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/funnel-display@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/funnel-display-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "display",
+          "software",
+          "variable"
+        ],
+        "useWhen": "Software, tools and services that want precise, confident headings, usually over Funnel Sans.",
+        "avoidWhen": "Warm, handmade or literary brands, where it reads cold; body copy.",
+        "summary": "display font (link /fonts/funnel-display.css: Funnel Display, wght)",
+        "font": {
+          "family": "Funnel Display",
+          "roles": [
+            "display"
+          ],
+          "stylesheet": "/fonts/funnel-display.css",
+          "stack": "\"Funnel Display\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "300 800"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 300,
+              "default": 300,
+              "max": 800
+            }
+          ],
+          "sizeAdjust": "95%",
+          "faces": 2,
+          "latinBytes": 17740,
+          "totalBytes": 27244,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/funnel-display@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/funnel-display.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/funnel-display.css"
+        }
+      ]
+    },
+    {
+      "name": "font-funnel-sans",
+      "type": "registry:item",
+      "title": "Font: Funnel Sans",
+      "description": "The text half of the Funnel superfamily; pairing-product's body face. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.0 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Funnel Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 300–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/funnel-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/funnel-sans-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "sans",
+          "body",
+          "ui",
+          "software"
+        ],
+        "useWhen": "Body and UI text for software and services, under Funnel Display.",
+        "avoidWhen": "Text that needs italics, since this cut has none; warm or literary brands.",
+        "summary": "body + ui font (link /fonts/funnel-sans.css: Funnel Sans, wght)",
+        "font": {
+          "family": "Funnel Sans",
+          "roles": [
+            "body",
+            "ui"
+          ],
+          "stylesheet": "/fonts/funnel-sans.css",
+          "stack": "\"Funnel Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-body"
+          ],
+          "weights": [
+            "300 800"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 300,
+              "default": 300,
+              "max": 800
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 17440,
+          "totalBytes": 26980,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/funnel-sans@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/funnel-sans.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/funnel-sans.css"
         }
       ]
     },
