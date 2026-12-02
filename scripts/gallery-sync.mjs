@@ -307,7 +307,12 @@ async function sync() {
     const current = await readFiles(siteId, present);
     const next = new Map();
     for (const { files } of installs) for (const { target, bytes: size } of files) next.set(target, size);
-    for (const path of paths) next.set(path, bytes(await readFile(join(root, path), "utf8")));
+    // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
+    const contents = new Map();
+    for (const path of paths) {
+      contents.set(path, await readFile(join(root, path), "utf8"));
+      next.set(path, bytes(contents.get(path)));
+    }
     const removed = present.reduce((sum, path) => sum + bytes(current.get(path).content), 0);
     const projected = listing.budget.bytes - removed + [...next.values()].reduce((sum, size) => sum + size, 0);
     const files = listing.files.size + managed.filter((path) => !listing.files.has(path)).length;
@@ -326,8 +331,8 @@ async function sync() {
       files > listing.budget.limitFiles && `it needs ${files} files and the draft allows ${listing.budget.limitFiles}`,
       oversized.length && `the platform refuses a file or an install over ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
     ].filter(Boolean);
-    if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. Nothing was written.`);
-    return { listing };
+    if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
+    return { listing, contents };
   });
 
   if (!dryRun)
@@ -344,7 +349,7 @@ async function sync() {
   const current = await phase("read", () => readFiles(siteId, paths.filter((path) => plan.listing.files.has(path))));
   const writes = [];
   for (const path of paths) {
-    const content = await readFile(join(root, path), "utf8");
+    const content = plan.contents.get(path);
     const existing = current.get(path);
     if (existing?.content === content) continue;
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
