@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "theme",
           "tokens",
@@ -492,17 +492,17 @@
       "registryDependencies": [
         "lambda-curry/astro-blocks/button#v0.1.15"
       ],
-      "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. In the site theme, use --frame-border and --frame-shadow to style the artwork’s edge.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "opening",
           "image",
           "two column"
         ],
-        "useWhen": "There is one strong, real image that shows the actual work, or original SVG or CSS artwork made for the site, and a clear first action.",
+        "useWhen": "One strong image shows the actual work and the page has a clear first action. Use tone for a full-width opening or a frame token to give the media an edge.",
         "avoidWhen": "There is no genuine image. Use hero-typographic rather than a stock or decorative picture.",
-        "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, media slot)"
+        "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, tone?, media slot)"
       },
       "files": [
         {
@@ -585,14 +585,14 @@
       "name": "steps-numbered",
       "type": "registry:item",
       "title": "Numbered steps",
-      "description": "An ordered list of two to five steps with large numerals, set side by side on wide screens or one per line for longer text.",
+      "description": "An ordered list of two to five steps, in a row, per line for longer copy, or connected along a track.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "walkthrough"
       ],
-      "docs": "Import from src/components/blocks/StepsNumbered.astro. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/StepsNumbered.astro. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. Use layout=\"track\" for a connected sequence. A track runs down the page until there is room to run across.",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "process",
           "how it works",
@@ -600,10 +600,10 @@
           "onboarding",
           "booking"
         ],
-        "useWhen": "Visitors need to understand a real sequence, such as how booking, a project or a course of care unfolds.",
+        "useWhen": "Visitors need to know what happens and when. Use track for stages of a single process, list for longer explanations, or row for concise numbered steps.",
         "avoidWhen": "The items have no inherent order. Numbering unordered features is decoration; use features-editorial instead.",
         "placement": "section",
-        "summary": "booking or project steps (title?, intro?, steps[{title,text,detail?}], layout?)"
+        "summary": "booking or project steps (title?, intro?, steps[{title,text,detail?}], layout?, tone?)"
       },
       "files": [
         {
@@ -723,9 +723,9 @@
       "registryDependencies": [
         "lambda-curry/astro-blocks/button#v0.1.15"
       ],
-      "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "features",
           "services",
@@ -736,10 +736,10 @@
           "prices",
           "price list"
         ],
-        "useWhen": "Services or offers need a sentence each, and reading them in order matters more than visual variety.",
+        "useWhen": "Three to five concise services, prices or offers need a sentence each. Use a label for a price or category and tone for a section-wide band.",
         "avoidWhen": "There are only one or two items, or each needs an image. Use alternating-rows. The items are pages a visitor opens, such as articles, events or projects; use collection.",
         "placement": "section",
-        "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}])"
+        "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}], tone?)"
       },
       "files": [
         {
@@ -885,9 +885,9 @@
       "categories": [
         "content"
       ],
-      "docs": "Import from src/components/blocks/Facts.astro. Pass groups of { label, value } facts; add href, datetime or note per fact. variant=\"sheet\" puts the media slot beside the record, variant=\"ledger\" sets the groups as columns. summaryCount shows that many facts first and keeps the whole record in a native <details>. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/Facts.astro. Pass groups of { label, value } facts; add href, datetime or note per fact. variant=\"sheet\" puts the media slot beside the record, variant=\"ledger\" sets the groups as columns. summaryCount shows that many facts first and keeps the whole record in a native <details>. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "details",
           "specifications",
@@ -904,10 +904,10 @@
           "location",
           "contact details"
         ],
-        "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning. With summaryCount, the first facts lead and the disclosure still holds the whole record in its groups, those facts included.",
+        "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
         "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
         "placement": "section",
-        "summary": "record, specs, hours or location details (title?, intro?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, media slot)"
+        "summary": "record, specs, hours or contact details (title?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, tone?, media slot)"
       },
       "files": [
         {

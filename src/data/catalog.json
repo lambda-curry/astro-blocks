@@ -8,7 +8,7 @@
       "title": "Semantic tokens",
       "description": "The color, type, space, shape and motion custom properties every block reads, with neutral defaults.",
       "category": "foundation",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "theme",
         "tokens",
@@ -1019,15 +1019,15 @@
       "title": "Split hero",
       "description": "Headline, lede and actions beside one framed image or artwork, stacking copy-first on narrow screens.",
       "category": "hero",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "tags": [
         "opening",
         "image",
         "two column"
       ],
-      "useWhen": "There is one strong, real image that shows the actual work, or original SVG or CSS artwork made for the site, and a clear first action.",
+      "useWhen": "One strong image shows the actual work and the page has a clear first action. Use tone for a full-width opening or a frame token to give the media an edge.",
       "avoidWhen": "There is no genuine image. Use hero-typographic rather than a stock or decorative picture.",
-      "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, media slot)",
+      "summary": "headline beside a photo or original artwork (title, lede?, image?{src,alt}, actions?[{label,href,variant?}], mediaSide?, tone?, media slot)",
       "placement": "section",
       "dependencies": [
         "button"
@@ -1035,8 +1035,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroSplit.astro",
-          "bytes": 7061,
-          "sha256": "58de1f5a410f529caaf148b258c2c046b8bbe6543f08f5fd571250a79d81f893"
+          "bytes": 7188,
+          "sha256": "afcc3c34b9a5718b5c7c8ebcedcc0d27fb72e2e6e000c92d6e65da90c5944594"
         }
       ],
       "import": "../components/blocks/HeroSplit.astro",
@@ -1110,7 +1110,7 @@
         "media"
       ],
       "clientScript": false,
-      "usage": "---\nimport HeroSplit from \"../components/blocks/HeroSplit.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst tide = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23dfe6e3'/%3E%3Cstop offset='1' stop-color='%23f3ede2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f7d7b'/%3E%3Cstop offset='1' stop-color='%231f3d3f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1200' fill='url(%23s)'/%3E%3Ccircle cx='820' cy='540' r='120' fill='%23f6d7a7'/%3E%3Crect y='560' width='1200' height='640' fill='url(%23w)'/%3E%3Cpath d='M0 560h1200' stroke='%23f3ede2' stroke-width='3' opacity='.7'/%3E%3Cg fill='none' stroke='%23cfe0dc' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M140 650h260M520 650h420' stroke-width='6'/%3E%3Cpath d='M60 730h520M700 730h300' stroke-width='5'/%3E%3Cpath d='M220 820h360M760 820h380' stroke-width='4'/%3E%3C/g%3E%3Cpath d='M0 930c180-40 360-40 600 0s420 40 600 0v270H0Z' fill='%23e9dfcd'/%3E%3Cpath d='M0 1010c220-30 420-30 600 0s400 30 600 0' fill='none' stroke='%23f8f3ea' stroke-width='8' opacity='.9'/%3E%3Cpath d='M0 1060c220-26 420-26 600 0s400 26 600 0v140H0Z' fill='%23d8c9b0'/%3E%3C/svg%3E\";\n---\n\n<HeroSplit\n  title=\"Recover from injury with a plan you can follow\"\n  lede=\"Tidewater Physio pairs each patient with one clinician for the whole course of care, from the first assessment to the last session.\"\n  actions={[\n    { label: \"Book an assessment\", href: \"/book\" },\n    { label: \"Meet the clinicians\", href: \"/team\" },\n  ]}\n  image={{ src: tide, alt: \"A calm sea meeting a sandy shore under a rising sun\", width: 1200, height: 1200 }}\n>\n  <p slot=\"meta\">Same-week appointments · Most insurance accepted</p>\n</HeroSplit>\n",
+      "usage": "---\nimport HeroSplit from \"../components/blocks/HeroSplit.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst tide = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23dfe6e3'/%3E%3Cstop offset='1' stop-color='%23f3ede2'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%234f7d7b'/%3E%3Cstop offset='1' stop-color='%231f3d3f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1200' fill='url(%23s)'/%3E%3Ccircle cx='820' cy='540' r='120' fill='%23f6d7a7'/%3E%3Crect y='560' width='1200' height='640' fill='url(%23w)'/%3E%3Cpath d='M0 560h1200' stroke='%23f3ede2' stroke-width='3' opacity='.7'/%3E%3Cg fill='none' stroke='%23cfe0dc' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M140 650h260M520 650h420' stroke-width='6'/%3E%3Cpath d='M60 730h520M700 730h300' stroke-width='5'/%3E%3Cpath d='M220 820h360M760 820h380' stroke-width='4'/%3E%3C/g%3E%3Cpath d='M0 930c180-40 360-40 600 0s420 40 600 0v270H0Z' fill='%23e9dfcd'/%3E%3Cpath d='M0 1010c220-30 420-30 600 0s400 30 600 0' fill='none' stroke='%23f8f3ea' stroke-width='8' opacity='.9'/%3E%3Cpath d='M0 1060c220-26 420-26 600 0s400 26 600 0v140H0Z' fill='%23d8c9b0'/%3E%3C/svg%3E\";\n---\n\n<HeroSplit\n  mediaSide=\"start\"\n  title=\"Recover from injury with a plan you can follow\"\n  lede=\"Tidewater Physio pairs each patient with one clinician for the whole course of care, from the first assessment to the last session.\"\n  actions={[\n    { label: \"Book an assessment\", href: \"/book\" },\n    { label: \"Meet the clinicians\", href: \"/team\" },\n  ]}\n  image={{ src: tide, alt: \"A calm sea meeting a sandy shore under a rising sun\", width: 1200, height: 1200 }}\n>\n  <p slot=\"meta\">Same-week appointments · Most insurance accepted</p>\n</HeroSplit>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-split#v0.1.15"
     },
     {
@@ -1306,9 +1306,9 @@
     {
       "name": "steps-numbered",
       "title": "Numbered steps",
-      "description": "An ordered list of two to five steps with large numerals, set side by side on wide screens or one per line for longer text.",
+      "description": "An ordered list of two to five steps, in a row, per line for longer copy, or connected along a track.",
       "category": "walkthrough",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "tags": [
         "process",
         "how it works",
@@ -1316,16 +1316,16 @@
         "onboarding",
         "booking"
       ],
-      "useWhen": "Visitors need to understand a real sequence, such as how booking, a project or a course of care unfolds.",
+      "useWhen": "Visitors need to know what happens and when. Use track for stages of a single process, list for longer explanations, or row for concise numbered steps.",
       "avoidWhen": "The items have no inherent order. Numbering unordered features is decoration; use features-editorial instead.",
-      "summary": "booking or project steps (title?, intro?, steps[{title,text,detail?}], layout?)",
+      "summary": "booking or project steps (title?, intro?, steps[{title,text,detail?}], layout?, tone?)",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/StepsNumbered.astro",
-          "bytes": 6264,
-          "sha256": "954636b4ce5643fb77c568daa29b771a8a978d05c145e774b0c3870977355d2f"
+          "bytes": 8058,
+          "sha256": "d56a087ee3f40cffc6595a96b0c921186b1b9477d3644bbbeca03580dd44c61f"
         }
       ],
       "import": "../components/blocks/StepsNumbered.astro",
@@ -1348,10 +1348,10 @@
         },
         {
           "name": "layout",
-          "type": "\"row\" | \"list\"",
+          "type": "\"row\" | \"list\" | \"track\"",
           "required": false,
           "default": "\"row\"",
-          "description": "row: steps side by side on wide screens. list: one step per line, for longer step text."
+          "description": "row sets steps side by side on wide screens, list gives each step a full row, track connects them along a rail."
         },
         {
           "name": "tone",
@@ -1375,7 +1375,7 @@
       },
       "slots": [],
       "clientScript": false,
-      "usage": "---\nimport StepsNumbered from \"../components/blocks/StepsNumbered.astro\";\n---\n\n<StepsNumbered\n  title=\"How a course of care works\"\n  intro=\"One clinician sees you through every step, so you never repeat your story.\"\n  steps={[\n    { title: \"Assessment\", text: \"A full hour to understand the injury, your history and what you want to get back to.\", detail: \"60 minutes\" },\n    { title: \"Plan\", text: \"A written plan with milestones you can check yourself, not just a list of exercises.\", detail: \"Same day\" },\n    { title: \"Treatment\", text: \"Hands-on sessions alongside a home programme sized to your week.\", detail: \"Weekly\" },\n    { title: \"Review\", text: \"We retest against your first assessment and decide together when you are done.\", detail: \"At week six\" },\n  ]}\n/>\n",
+      "usage": "---\nimport StepsNumbered from \"../components/blocks/StepsNumbered.astro\";\n---\n\n<StepsNumbered\n  layout=\"track\"\n  title=\"How a course of care works\"\n  intro=\"One clinician sees you through every step, so you never repeat your story.\"\n  steps={[\n    { title: \"Assessment\", text: \"A full hour to understand the injury, your history and what you want to get back to.\", detail: \"60 minutes\" },\n    { title: \"Plan\", text: \"A written plan with milestones you can check yourself, not just a list of exercises.\", detail: \"Same day\" },\n    { title: \"Treatment\", text: \"Hands-on sessions alongside a home programme sized to your week.\", detail: \"Weekly\" },\n    { title: \"Review\", text: \"We retest against your first assessment and decide together when you are done.\", detail: \"At week six\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/steps-numbered#v0.1.15"
     },
     {
@@ -1588,7 +1588,7 @@
       "title": "Editorial features",
       "description": "A large heading and intro that stay in view beside a ruled list of offers, each with a title, a sentence or two and an optional label.",
       "category": "features",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "tags": [
         "features",
         "services",
@@ -1599,9 +1599,9 @@
         "prices",
         "price list"
       ],
-      "useWhen": "Services or offers need a sentence each, and reading them in order matters more than visual variety.",
+      "useWhen": "Three to five concise services, prices or offers need a sentence each. Use a label for a price or category and tone for a section-wide band.",
       "avoidWhen": "There are only one or two items, or each needs an image. Use alternating-rows. The items are pages a visitor opens, such as articles, events or projects; use collection.",
-      "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}])",
+      "summary": "services/prices list (title, intro?, items[{title,text,label?,href?}], tone?)",
       "placement": "section",
       "dependencies": [
         "button"
@@ -1609,8 +1609,8 @@
       "files": [
         {
           "target": "src/components/blocks/FeaturesEditorial.astro",
-          "bytes": 7838,
-          "sha256": "f815f6070a2e7968c71e32d0189c7f97014b6b0156edf0564d16ede0b1bbb7b7"
+          "bytes": 7958,
+          "sha256": "e06276db259a9277313b1d639c45d16d24bcec81225ab77349a1d6583c1586ac"
         }
       ],
       "import": "../components/blocks/FeaturesEditorial.astro",
@@ -2056,7 +2056,7 @@
       "title": "Facts",
       "description": "A detail or spec sheet: labelled values in titled groups, beside the object's image or as ruled columns, with an optional short summary and the full record under All details.",
       "category": "content",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "tags": [
         "details",
         "specifications",
@@ -2073,16 +2073,16 @@
         "location",
         "contact details"
       ],
-      "useWhen": "Visitors inspect one thing closely: a museum object, a product's specifications, a property, a course's details or a report's key figures. Labels and values carry the meaning. With summaryCount, the first facts lead and the disclosure still holds the whole record in its groups, those facts included.",
+      "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
       "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
-      "summary": "record, specs, hours or location details (title?, intro?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, media slot)",
+      "summary": "record, specs, hours or contact details (title?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, tone?, media slot)",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/Facts.astro",
-          "bytes": 13866,
-          "sha256": "5f895b1f5115b743b3a47dbfa4a2fda9fb40572d941e0f9759f4972c31a13d1b"
+          "bytes": 14330,
+          "sha256": "0b8b8c5b963f4f05e3e4207f79ff4102ac47745538cea399d6b7bd4fbd6d47f9"
         }
       ],
       "import": "../components/blocks/Facts.astro",
@@ -2148,7 +2148,7 @@
         "media"
       ],
       "clientScript": false,
-      "usage": "---\nimport Facts from \"../components/blocks/Facts.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with a photograph of the object.\nconst jar = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4da'/%3E%3Cstop offset='1' stop-color='%23d9d2c4'/%3E%3C/linearGradient%3E%3ClinearGradient id='j' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236b5440'/%3E%3Cstop offset='.38' stop-color='%23a88a68'/%3E%3Cstop offset='.62' stop-color='%2394775a'/%3E%3Cstop offset='1' stop-color='%234c3b2d'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.4' cy='.35' r='.6'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.28'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1000' height='1200' fill='url(%23b)'/%3E%3Crect y='930' width='1000' height='270' fill='%23cdc4b3'/%3E%3Cellipse cx='500' cy='955' rx='270' ry='34' fill='%233a2d22' opacity='.22'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23j)'/%3E%3Cpath d='M395 250h210v40c0 14 10 22 24 28 130 52 196 160 196 300 0 150-62 262-150 320-24 16-30 26-30 40H355c0-14-6-24-30-40-88-58-150-170-150-320 0-140 66-248 196-300 14-6 24-14 24-28Z' fill='url(%23g)'/%3E%3Crect x='380' y='232' width='240' height='30' rx='12' fill='%235a4636'/%3E%3Cpath d='M190 560c200 40 420 40 620 0' fill='none' stroke='%233f3125' stroke-width='5' opacity='.45'/%3E%3Cpath d='M200 600c200 36 400 36 600 0' fill='none' stroke='%233f3125' stroke-width='3' opacity='.35'/%3E%3Cg fill='%23f3ead9' opacity='.16'%3E%3Ccircle cx='330' cy='440' r='7'/%3E%3Ccircle cx='410' cy='700' r='5'/%3E%3Ccircle cx='620' cy='480' r='6'/%3E%3Ccircle cx='560' cy='760' r='4'/%3E%3Ccircle cx='300' cy='650' r='4'/%3E%3Ccircle cx='690' cy='640' r='5'/%3E%3C/g%3E%3C/svg%3E\";\n---\n\n<Facts\n  title=\"Salt-glazed storage jar\"\n  intro=\"Thrown at the Harlow pottery for a Fenmouth fishmonger, it held pickled herring behind the same counter for sixty years.\"\n  summaryCount={5}\n  groups={[\n    {\n      title: \"Identification\",\n      facts: [\n        { label: \"Object number\", value: \"FM.1987.42\" },\n        { label: \"Object type\", value: \"Storage jar\" },\n        { label: \"Maker\", value: \"Harlow Pottery\", href: \"/makers/harlow-pottery\" },\n        { label: \"Date\", value: \"About 1912\", datetime: \"1912\", note: \"From the maker's stamp under the rim\" },\n        { label: \"On view\", value: \"Gallery 2, The working harbour\" },\n      ],\n    },\n    {\n      title: \"Material and technique\",\n      facts: [\n        { label: \"Material\", value: \"Stoneware, salt glaze\" },\n        { label: \"Technique\", value: \"Thrown in two sections, joined at the shoulder\" },\n        { label: \"Dimensions\", value: \"41 × 33 cm\", note: \"Height × diameter\" },\n        { label: \"Weight\", value: \"6.2 kg\" },\n      ],\n    },\n    {\n      title: \"Acquisition and rights\",\n      facts: [\n        { label: \"Credit\", value: \"Gift of the Marr family\" },\n        { label: \"Acquired\", value: \"14 March 1987\", datetime: \"1987-03-14\" },\n        { label: \"Image rights\", value: \"Public domain (CC0)\", href: \"https://creativecommons.org/publicdomain/zero/1.0/\" },\n      ],\n    },\n  ]}\n>\n  <img slot=\"media\" src={jar} alt=\"A tall brown stoneware jar with a speckled salt glaze and a narrow rim\" width=\"1000\" height=\"1200\" />\n</Facts>\n",
+      "usage": "---\nimport Facts from \"../components/blocks/Facts.astro\";\n---\n\n<Facts\n  title=\"Plan your visit\"\n  variant=\"ledger\"\n  groups={[\n    {\n      title: \"Visit\",\n      facts: [\n        { label: \"Workshop\", value: \"18 Cedar Street\" },\n        { label: \"Access\", value: \"Step-free side entrance\", note: \"Use the blue door off the alley.\" },\n      ],\n    },\n    {\n      title: \"Hours\",\n      facts: [\n        { label: \"Tuesday–Friday\", value: \"10 am–6 pm\" },\n        { label: \"Saturday\", value: \"10 am–3 pm\" },\n      ],\n    },\n    {\n      title: \"Contact\",\n      facts: [\n        { label: \"Email\", value: \"bench@cedarstreetcycles.example\", href: \"mailto:bench@cedarstreetcycles.example\" },\n        { label: \"Phone\", value: \"(503) 555-0138\", href: \"tel:+15035550138\" },\n      ],\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/facts#v0.1.15"
     },
     {

@@ -13,8 +13,8 @@ interface Props extends HTMLAttributes<"section"> {
   intro?: string;
   /** Two to five steps of a real sequence. Numbers carry meaning here, so don't use this for unordered features. */
   steps: Step[];
-  /** row: steps side by side on wide screens. list: one step per line, for longer step text. */
-  layout?: "row" | "list";
+  /** row sets steps side by side on wide screens, list gives each step a full row, track connects them along a rail. */
+  layout?: "row" | "list" | "track";
   /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
   tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 2 | 3;
@@ -139,14 +139,11 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
     max-inline-size: 52ch;
     color: var(--color-muted, #555c62);
   }
-  /* The detail (a duration, a time) is a chip, so it reads as a property of the step rather than a stray line. */
   .step-detail {
     justify-self: start;
-    margin: 1rem 0 0;
-    padding: 0.25rem 0.625rem;
-    border-radius: var(--radius-sm, 0.375rem);
-    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 10%, transparent);
-    color: inherit;
+    margin: 0.75rem 0 0;
+    padding-inline-start: 0.625rem;
+    border-inline-start: var(--rule-weight, 1px) solid var(--color-rule, currentColor);
     font-family: var(--font-label, inherit);
     font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
     letter-spacing: var(--label-tracking, inherit);
@@ -155,8 +152,69 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
     font-weight: var(--weight-action, 600);
     line-height: 1.4;
   }
-  .steps-numbered:not(.tone-base) .step-detail {
-    background: transparent;
+  .layout-track .steps {
+    --_marker-size: 2.75rem;
+    --_track-gap: clamp(1rem, 3cqi, 2rem);
+    --_track-rule: var(--rule-weight, 1px) solid var(--color-rule, currentColor);
+    --_track-center: calc((var(--_marker-size) - var(--rule-weight, 1px)) / 2);
+  }
+  .layout-track .step {
+    position: relative;
+    grid-template-columns: var(--_marker-size) minmax(0, 1fr);
+    border-block-start: 0;
+    padding-block: 0;
+  }
+  .layout-track .step:not(:last-child) {
+    padding-block-end: 1.75rem;
+  }
+  .layout-track .step::before {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    inline-size: var(--_marker-size);
+    block-size: var(--_marker-size);
+    border: var(--_track-rule);
+    border-radius: var(--radius-sm, 0.375rem);
+    font-family: var(--font-label, var(--font-display, system-ui, sans-serif));
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1;
+  }
+  .layout-track .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--_marker-size) 0;
+    inset-inline-start: var(--_track-center);
+    border-inline-start: var(--_track-rule);
+  }
+  .layout-track .step-title {
+    margin-block-start: 0.25rem;
+  }
+  @container (min-width: 63rem) {
+    .layout-track .steps {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: var(--_track-gap);
+    }
+    .layout-track .step {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr auto;
+    }
+    .layout-track .step:not(:last-child) {
+      padding-block-end: 0;
+    }
+    .layout-track .step::before {
+      grid-row: auto;
+      margin-block-end: 1rem;
+    }
+    .layout-track .step:not(:last-child)::after {
+      inset-block: var(--_track-center) auto;
+      inset-inline: var(--_marker-size) calc(-1 * var(--_track-gap));
+      border-inline-start: 0;
+      border-block-start: var(--_track-rule);
+    }
+    .layout-track .step-title {
+      margin-block-start: 0;
+    }
   }
   @container (min-width: 50rem) {
     .layout-row .steps {
