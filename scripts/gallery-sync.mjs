@@ -211,6 +211,9 @@ const bytes = (text) => Buffer.byteLength(text);
 // The platform refuses a file, and a registry_add or edit_site call, over 128 KiB of source.
 const maxFileBytes = 128 * 1024;
 const maxBatchBytes = 120 * 1024;
+// registry_add takes at most four items and writes at most eight files per call.
+const maxAddItems = 4;
+const maxAddWrites = 8;
 
 // The draft's file list and source budget. A partial list would hide files from the plan, so it stops the sync.
 async function draftListing(siteId) {
@@ -318,7 +321,7 @@ async function sync() {
     const fresh = [...closure(name)].flatMap((item) => byName.get(item).files).filter(({ target }) => !written.has(target));
     const last = batches.at(-1);
     const merged = last && new Map([...last.files, ...fresh.map((file) => [file.target, file])]);
-    if (last && last.items.length < 4 && merged.size <= 8 && [...merged.values()].reduce((sum, file) => sum + file.bytes, 0) <= 100 * 1024) {
+    if (last && last.items.length < maxAddItems && merged.size <= maxAddWrites && [...merged.values()].reduce((sum, file) => sum + file.bytes, 0) <= 100 * 1024) {
       last.items.push(name);
       last.files = merged;
     } else batches.push({ items: [name], files: new Map(fresh.map((file) => [file.target, file])) });
@@ -356,17 +359,18 @@ async function sync() {
       `plan: read ${present.length} managed files${leaving.length ? ` and ${leaving.length} retired` : ""} (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files${leaving.length ? ` (${peak} before the retired go)` : ""}.`,
     );
     const edited = leaving.filter((path) => !released(path).has(current.get(path).content));
-    // registry_add installs a whole item in one call; edit_site writes gallery files one by one at most.
+    // Each registry_add call writes its items' new closure files, and one item's closure can't be split across
+    // calls; edit_site writes gallery files one by one at most.
     const oversized = [
-      ...installs.map(({ name, files }) => [`the ${name} item`, files.reduce((sum, file) => sum + file.bytes, 0)]),
-      ...paths.map((path) => [path, next.get(path)]),
+      ...batches.map(({ items, files }) => [`registry_add ${items.join(", ")}`, [...files.values()].reduce((sum, file) => sum + file.bytes, 0), files.size]),
+      ...paths.map((path) => [path, next.get(path), 1]),
     ]
-      .filter(([, size]) => size > maxFileBytes)
-      .map(([what, size]) => `${what} (${size} bytes)`);
+      .filter(([, size, count]) => size > maxFileBytes || count > maxAddWrites)
+      .map(([what, size, count]) => `${what} (${count > 1 ? `${count} files, ` : ""}${size} bytes)`);
     const problems = [
       projected > listing.budget.limitBytes && `it needs ${projected - listing.budget.limitBytes} bytes more than the draft's ${listing.budget.limitBytes}-byte source budget`,
       peak > listing.budget.limitFiles && `it needs ${peak} files${leaving.length ? " before the retired ones go" : ""} and the draft allows ${listing.budget.limitFiles}`,
-      oversized.length && `the platform refuses a file or an install over ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
+      oversized.length && `the platform refuses a file over ${maxFileBytes} bytes and a registry_add call over ${maxAddWrites} files or ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
       edited.length && `${edited.join(", ")} changed on the draft after a release synced it, so the sync won't remove it; merge or delete it by hand`,
     ].filter(Boolean);
     if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
