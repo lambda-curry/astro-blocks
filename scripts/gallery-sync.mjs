@@ -201,6 +201,8 @@ async function phase(name, run) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const bytes = (text) => Buffer.byteLength(text);
+// The platform refuses a file, and a registry_add or edit_site call, over 128 KiB of source.
+const maxFileBytes = 128 * 1024;
 const maxBatchBytes = 120 * 1024;
 
 // The draft's file list and source budget. A partial list would hide files from the plan, so it stops the sync.
@@ -291,9 +293,10 @@ async function sync() {
       last.bytes += bytes;
     } else batches.push({ items: [name], bytes });
   }
-  // Plan before writing anything. Draft writes enforce only the file count; the byte budget is checked
-  // when the draft builds, so a sync over it would write every file and leave a draft that won't build.
-  // Only the final size matters, since nothing builds mid-sync. The build also caps the JSON-encoded
+  // Plan before writing anything. Draft writes check the file count and refuse a file or an install over
+  // 128 KiB, but not the total: the build checks that, so a sync over the budget would write every file
+  // and leave a draft that won't build, and an oversized file or item would fail after earlier writes
+  // landed. For the total, only the final size matters, since nothing builds mid-sync. The build also caps the JSON-encoded
   // source at 64,000 bytes over the budget; this gallery's escaping adds about 6%, below the 8% that
   // would make that cap bind first. Sizes come from the draft's real files and this checkout.
   const paths = await manifest();
@@ -304,17 +307,32 @@ async function sync() {
     const current = await readFiles(siteId, present);
     const next = new Map();
     for (const { files } of installs) for (const { target, bytes: size } of files) next.set(target, size);
-    for (const path of paths) next.set(path, bytes(await readFile(join(root, path), "utf8")));
+    // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
+    const contents = new Map();
+    for (const path of paths) {
+      contents.set(path, await readFile(join(root, path), "utf8"));
+      next.set(path, bytes(contents.get(path)));
+    }
     const removed = present.reduce((sum, path) => sum + bytes(current.get(path).content), 0);
     const projected = listing.budget.bytes - removed + [...next.values()].reduce((sum, size) => sum + size, 0);
     const files = listing.files.size + managed.filter((path) => !listing.files.has(path)).length;
     console.log(
       `plan: read ${present.length} managed files (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files.`,
     );
-    if (projected > listing.budget.limitBytes)
-      throw new Error(`This sync needs ${projected - listing.budget.limitBytes} bytes more than the draft's ${listing.budget.limitBytes}-byte source budget. Nothing was written.`);
-    if (files > listing.budget.limitFiles) throw new Error(`This sync needs ${files} files; the draft allows ${listing.budget.limitFiles}. Nothing was written.`);
-    return { listing };
+    // registry_add installs a whole item in one call; edit_site writes gallery files one by one at most.
+    const oversized = [
+      ...installs.map(({ name, files }) => [`the ${name} item`, files.reduce((sum, file) => sum + file.bytes, 0)]),
+      ...paths.map((path) => [path, next.get(path)]),
+    ]
+      .filter(([, size]) => size > maxFileBytes)
+      .map(([what, size]) => `${what} (${size} bytes)`);
+    const problems = [
+      projected > listing.budget.limitBytes && `it needs ${projected - listing.budget.limitBytes} bytes more than the draft's ${listing.budget.limitBytes}-byte source budget`,
+      files > listing.budget.limitFiles && `it needs ${files} files and the draft allows ${listing.budget.limitFiles}`,
+      oversized.length && `the platform refuses a file or an install over ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
+    ].filter(Boolean);
+    if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
+    return { listing, contents };
   });
 
   if (!dryRun)
@@ -331,7 +349,7 @@ async function sync() {
   const current = await phase("read", () => readFiles(siteId, paths.filter((path) => plan.listing.files.has(path))));
   const writes = [];
   for (const path of paths) {
-    const content = await readFile(join(root, path), "utf8");
+    const content = plan.contents.get(path);
     const existing = current.get(path);
     if (existing?.content === content) continue;
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
