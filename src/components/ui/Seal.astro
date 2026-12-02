@@ -32,8 +32,9 @@ while (ring.length < 26) ring += `${fact}${separator}`;
 // the font size keeps the average uppercase advance near that spacing so letters never crowd or float apart.
 const radius = 67;
 const circumference = 2 * Math.PI * radius;
-const fontSize = Math.min(18, Math.max(11, circumference / (ring.length * 0.72)));
-const centerSize = !center ? 0 : center.length <= 4 ? 36 : 28;
+const fontSize = Math.min(16, Math.max(9.5, circumference / (ring.length * 0.95)));
+const centerSize = !center ? 0 : center.length <= 4 ? 32 : center.length === 5 ? 21 : 16;
+const kickerSize = !kicker ? 0 : kicker.length <= 6 ? 11.5 : 8.5;
 const arcId = `${id ?? `seal-${[kicker, center, fact].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}-arc`;
 const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
 ---
@@ -45,15 +46,15 @@ const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
     <circle class="seal-line" cx="100" cy="100" r="89" stroke-width="1.25" />
     <circle class="seal-line" cx="100" cy="100" r="60" stroke-width="1.5" />
     <text class="seal-ring" font-size={fontSize.toFixed(2)}>
-      <textPath href={`#${arcId}`} textLength={circumference.toFixed(2)} lengthAdjust="spacing">{ring}</textPath>
+      <textPath href={`#${arcId}`} textLength={circumference.toFixed(2)} lengthAdjust="spacingAndGlyphs">{ring}</textPath>
     </text>
     {kicker && (
-      <text class="seal-kicker" x="100" y={center ? 86 : 104} text-anchor="middle" font-size="13">
+      <text class="seal-kicker" x="100" y={center ? 84 : 104} text-anchor="middle" font-size={kickerSize}>
         {kicker}
       </text>
     )}
     {center && (
-      <text class="seal-center" x="100" y={kicker ? 86 + 6 + centerSize * 0.74 : 100 + centerSize * 0.36} text-anchor="middle" font-size={centerSize}>
+      <text class="seal-center" x="100" y={kicker ? 84 + 6 + centerSize * 0.78 : 100 + centerSize * 0.36} text-anchor="middle" font-size={centerSize}>
         {center}
       </text>
     )}
@@ -88,7 +89,7 @@ const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
     text-transform: uppercase;
   }
   .seal-kicker {
-    letter-spacing: 0.22em;
+    letter-spacing: 0.1em;
   }
   .seal-center {
     font-family: var(--font-display, system-ui, sans-serif);

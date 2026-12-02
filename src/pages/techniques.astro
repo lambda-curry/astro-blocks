@@ -23,7 +23,11 @@ const fonts = ["barlow-condensed", "source-sans-3", "ibm-plex-mono", "instrument
   (slug) => (catalog.items.find(({ name }) => name === `font-${slug}`) as { font?: { stylesheet: string } } | undefined)?.font?.stylesheet ?? [],
 );
 const head = (index: number) => techniques[index];
-const photo = { src: "/gallery/cedar-street-workshop.webp", width: 1040, height: 1300 };
+const photo = {
+  src: "https://raw.githubusercontent.com/lambda-curry/astro-blocks/73233e12a54bf6edd9207c1c26959a64936734f4/public/gallery/cedar-street-workshop.webp",
+  width: 1040,
+  height: 1300,
+};
 ---
 
 <Base title="Techniques" description="Nine design techniques rendered live in two contrasting brands, each with its knob values and the Brand grammar line that earns it.">

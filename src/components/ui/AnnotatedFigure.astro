@@ -110,6 +110,8 @@ const at = ({ x, y }: Point) => `--x: ${x}%; --y: ${y}%`;
   .annotated-media {
     position: relative;
     min-inline-size: 0;
+    overflow: hidden;
+    overflow: clip;
   }
   .annotated-media > :global(img),
   .annotated-media > :global(svg:not(.annotated-leaders)) {
@@ -169,8 +171,8 @@ const at = ({ x, y }: Point) => `--x: ${x}%; --y: ${y}%`;
   }
   .annotated-marker {
     position: absolute;
-    top: var(--y);
-    left: var(--x);
+    top: clamp(22px, var(--y), calc(100% - 22px));
+    left: clamp(22px, var(--x), calc(100% - 22px));
     box-shadow: 0 0 0 2px var(--_ink);
     text-decoration: none;
     translate: -50% -50%;
@@ -178,18 +180,25 @@ const at = ({ x, y }: Point) => `--x: ${x}%; --y: ${y}%`;
   a.annotated-marker::before {
     content: "";
     position: absolute;
-    inset: min(0px, (var(--_size) - 44px) / 2);
+    top: 50%;
+    left: 50%;
+    inline-size: max(100%, 44px);
+    block-size: max(100%, 44px);
+    translate: -50% -50%;
     border-radius: 50%;
   }
-  a.annotated-marker {
-    transition: scale var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
-  }
-  a.annotated-marker:hover {
-    scale: 1.08;
+  @media (prefers-reduced-motion: no-preference) {
+    a.annotated-marker {
+      transition: scale var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+    }
+    a.annotated-marker:hover {
+      scale: 1.08;
+    }
   }
   a.annotated-marker:focus-visible {
+    box-shadow: 0 0 0 2px var(--_ink), 0 0 0 5px var(--_plate);
     outline: 3px solid var(--color-focus, #1f4f5f);
-    outline-offset: 3px;
+    outline-offset: 5px;
   }
   .annotated-key {
     display: grid;

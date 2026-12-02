@@ -111,21 +111,27 @@ const { mode = "mask", shape = "dot", ground = "light", ratio = "16 / 9", class:
   [data-mode="mask"] .screen-tone-screen {
     background: var(--_ground);
   }
-  /* --screen-dot is the mark's share of its cell: 100% dots touch, 100% lines close. */
+  /* --screen-dot is the mark's share of its cell: 100% dots touch, 100% lines and hatch close. */
   [data-mode="mask"][data-shape="dot"] .screen-tone-screen {
     mask: radial-gradient(circle closest-side, #0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / var(--_cell) var(--_cell);
   }
+  [data-mode="mask"][data-shape="line"] {
+    --_dot: var(--screen-dot, 35%);
+  }
   [data-mode="mask"][data-shape="line"] .screen-tone-screen {
-    mask: linear-gradient(#0000 calc(var(--_dot) / 2), #000 calc(var(--_dot) / 2 + 1px)) 0 0 / 100% var(--_cell);
+    mask: linear-gradient(#0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / 100% var(--_cell);
   }
   /* The sheet shows only where neither set of lines is: intersect the two masks. Composite after the shorthand, which resets it. */
+  [data-mode="mask"][data-shape="hatch"] {
+    --_dot: var(--screen-dot, 24%);
+  }
   [data-mode="mask"][data-shape="hatch"] .screen-tone-screen {
     -webkit-mask:
-      linear-gradient(#0000 calc(var(--_dot) / 3), #000 calc(var(--_dot) / 3 + 1px)) 0 0 / 100% var(--_cell),
-      linear-gradient(90deg, #0000 calc(var(--_dot) / 3), #000 calc(var(--_dot) / 3 + 1px)) 0 0 / var(--_cell) 100%;
+      linear-gradient(#0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / 100% var(--_cell),
+      linear-gradient(90deg, #0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / var(--_cell) 100%;
     mask:
-      linear-gradient(#0000 calc(var(--_dot) / 3), #000 calc(var(--_dot) / 3 + 1px)) 0 0 / 100% var(--_cell),
-      linear-gradient(90deg, #0000 calc(var(--_dot) / 3), #000 calc(var(--_dot) / 3 + 1px)) 0 0 / var(--_cell) 100%;
+      linear-gradient(#0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / 100% var(--_cell),
+      linear-gradient(90deg, #0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / var(--_cell) 100%;
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
