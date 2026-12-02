@@ -67,7 +67,12 @@ const lines = code.trimEnd().split("\n").length;
     font-size: var(--step--1);
     font-weight: var(--weight-action);
   }
+  .label {
+    min-inline-size: 0;
+  }
   .copy {
+    flex-shrink: 0;
+    white-space: nowrap;
     min-block-size: 44px;
     padding-inline: 0.75rem;
     border: 1px solid color-mix(in oklab, var(--color-text) 18%, transparent);

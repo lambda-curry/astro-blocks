@@ -1,0 +1,43 @@
+/* Astro Blocks — duotone — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Token duotone: maps a photo onto two brand tokens, shadows to --duo-dark and highlights to --duo-light, so an
+   uneven set of real photos (different cameras, light and white balance) reads as one art-directed treatment.
+   A greyscale image is multiplied over the light token, then the dark token is applied with screen so every shadow
+   tone lifts smoothly toward --duo-dark without crushing dark detail into flat patches.
+   Import once, after your tokens: @import "./techniques/duotone.css";
+   Markup: <figure class="duotone"><img src="…" alt="…" /></figure>. Wrap only the image, because screen lifts
+   anything inside the box; keep captions and text outside it. Leave alt text as it was.
+   Knobs: --duo-dark (low luminance: deep navy, forest or ink), --duo-light (warm paper or pale tint, lighter than
+   --duo-dark in every RGB channel) and --duo-contrast (1 by default to preserve all shadow tones; raising it above 1
+   adds punch at the cost of clipping the darkest shadows and brightest highlights).
+   Apply it to every photo of one role, or to none of them. */
+.duotone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--duo-light, #f6f4ef);
+}
+.duotone img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(var(--duo-contrast, 1));
+  mix-blend-mode: multiply;
+}
+.duotone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--duo-dark, #111820);
+  mix-blend-mode: screen;
+}
+/* The tint drops and the greyscale photo stays. */
+@media (forced-colors: active) {
+  .duotone::after {
+    display: none;
+  }
+  .duotone img {
+    mix-blend-mode: normal;
+  }
+}

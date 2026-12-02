@@ -5,23 +5,36 @@ import ScreenTone from "../components/ui/ScreenTone.astro";
 import Seal from "../components/ui/Seal.astro";
 import AnnotatedFigure from "../components/ui/AnnotatedFigure.astro";
 import catalog from "../data/gallery-catalog.json";
+// The three CSS techniques render from the exact files the registry installs.
+import "../styles/techniques/grain.css";
+import "../styles/techniques/duotone.css";
+import "../styles/techniques/cut-edges.css";
 
-// Six techniques are recipe cards in Site Boulder's design library; three are installable registry items.
+// Six techniques install from this registry (three CSS files, three components); three are recipe cards in Site Boulder's design library.
 const card = (slug: string) => `docs/design-library/techniques/${slug}.md`;
 const techniques = [
-  { id: "paper-grain", kind: "Recipe", source: card("paper-grain-and-textured-gradients"), title: "Paper grain and textured gradients", job: "A static noise tile adds paper tooth to flat fields and turns a three-to-five stop ramp into a textured, band-free gradient." },
-  { id: "screen-tone", kind: "Primitive", source: "screen-tone", title: "Screen tone", job: "A two-token ramp seen through a printed screen: a fixed dot, line, hatch or grain screen that can fade in, or a threshold halftone whose marks grow with tone." },
-  { id: "token-duotone", kind: "Recipe", source: card("token-duotone"), title: "Token duotone", job: "Maps every photo onto two brand tokens, shadows to the dark one and highlights to the light one, so an uneven set reads as one treatment." },
+  { id: "paper-grain", kind: "CSS item", source: "grain", title: "Paper grain and textured gradients", job: "A static noise tile adds paper tooth to flat fields and turns a three-to-five stop ramp into a textured, band-free gradient." },
+  { id: "screen-tone", kind: "Component", source: "screen-tone", title: "Screen tone", job: "A two-token ramp seen through a printed screen: a fixed dot, line, hatch or grain screen that can fade in, or a threshold halftone whose marks grow with tone." },
+  { id: "token-duotone", kind: "CSS item", source: "duotone", title: "Token duotone", job: "Maps every photo onto two brand tokens, shadows to the dark one and highlights to the light one, so an uneven set reads as one treatment." },
   { id: "brand-motif", kind: "Recipe", source: card("brand-motif-field"), title: "Brand-derived motif field", job: "Tiles one shape from the owner's own mark as a faint token-colored field, giving a quiet band identity without photos." },
-  { id: "cut-edges", kind: "Recipe", source: card("cut-and-perforated-edges"), title: "Cut and perforated edges", job: "Cuts ticket notches, pinked zigzags or scallops into a card's paper layer, never the content, so a ticket or price list reads as an object." },
-  { id: "seal", kind: "Primitive", source: "seal", title: "Seal", job: "A circular ink stamp stating one real owner fact (a founding year, an address, a service date) with character." },
-  { id: "annotated-figure", kind: "Primitive", source: "annotated-figure", title: "Annotated figure", job: "A picture with a job: numbered markers on a photo or diagram, leader lines to the exact spot, and a key that says it in words." },
+  { id: "cut-edges", kind: "CSS item", source: "cut-edges", title: "Cut and perforated edges", job: "Cuts ticket notches, pinked zigzags or scallops into a card's paper layer, never the content, so a ticket or price list reads as an object." },
+  { id: "seal", kind: "Component", source: "seal", title: "Seal", job: "A circular ink stamp stating one real owner fact (a founding year, an address, a service date) with character." },
+  { id: "annotated-figure", kind: "Component", source: "annotated-figure", title: "Annotated figure", job: "A picture with a job: numbered markers on a photo or diagram, leader lines to the exact spot, and a key that says it in words." },
   { id: "line-work", kind: "Recipe", source: card("gradient-line-work"), title: "Gradient line-work", job: "Ruled, graph and hatch grounds and crop corners from repeating gradients, built on --rule-weight and --color-rule." },
   { id: "scroll-accent", kind: "Recipe", source: card("narrative-scroll-accent"), title: "Narrative scroll accent", job: "One scroll-linked accent on a sequence that means something, with all text and data complete and full-contrast at every scroll position." },
 ];
-const fonts = ["barlow-condensed", "source-sans-3", "ibm-plex-mono", "instrument-serif", "instrument-sans"].flatMap(
-  (slug) => (catalog.items.find(({ name }) => name === `font-${slug}`) as { font?: { stylesheet: string } } | undefined)?.font?.stylesheet ?? [],
+type FontItem = { font?: { stylesheet: string; stack: string } } | undefined;
+const fontItem = (slug: string) => catalog.items.find(({ name }) => name === `font-${slug}`) as FontItem;
+const fonts = ["barlow-condensed", "source-sans-3", "ibm-plex-mono", "instrument-serif", "instrument-sans", "source-serif-4", "fraunces"].flatMap(
+  (slug) => fontItem(slug)?.font?.stylesheet ?? [],
 );
+const stack = (slug: string) => fontItem(slug)?.font?.stack ?? "system-ui, sans-serif";
+// Three fixture brands for the compositions, each on its own tokens and type.
+const combos = {
+  ledger: `--color-bg: #f7f5f0; --color-surface: #ece8df; --color-text: #161514; --color-muted: #4f4b45; --color-accent: #8c2f1b; --color-rule: color-mix(in oklab, #161514 22%, transparent); --font-display: ${stack("source-serif-4")}; --font-body: ${stack("source-serif-4")}; --font-label: ${stack("ibm-plex-mono")};`,
+  hearth: `--color-bg: #fbf6ec; --color-surface: #fffaf1; --color-text: #2a1d12; --color-muted: #5a4634; --color-accent: #9a3d12; --color-rule: color-mix(in oklab, #2a1d12 30%, transparent); --font-display: ${stack("fraunces")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("source-sans-3")};`,
+  rialto: `--color-bg: #0e1420; --color-surface: #f5efe3; --color-text: #f5efe3; --color-muted: #cfc6b6; --color-accent: #f0b44c; --font-display: ${stack("barlow-condensed")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("ibm-plex-mono")};`,
+};
 const head = (index: number) => techniques[index];
 const photo = {
   src: "https://raw.githubusercontent.com/lambda-curry/astro-blocks/73233e12a54bf6edd9207c1c26959a64936734f4/public/gallery/cedar-street-workshop.webp",
@@ -30,14 +43,17 @@ const photo = {
 };
 ---
 
-<Base title="Techniques" description="Nine design techniques rendered live in two contrasting brands, each with its knob values and the Brand grammar line that earns it.">
+<Base title="Techniques" description="Nine design techniques rendered live in two contrasting brands, six of them installable, with their knob values, the Brand grammar line that earns each, and compositions that pair them.">
   {fonts.map((href) => <link rel="stylesheet" href={href} />)}
 
   <header class="tech-intro">
     <p class="kicker">Design techniques</p>
     <h1>Nine techniques, two brands, one rule: name the job</h1>
     <p class="lede">
-      Six are recipe cards in Site Boulder’s design library and three install from this registry. Each renders below in two unrelated brands, on their own tokens and type, with the knob values it sets and the Brand grammar line that earns it. A technique without a named source and job is a defect, so use at most one surface technique and one device per site unless DESIGN.md gives another a separate job.
+      Six install from this registry: cut edges, paper grain and duotone as one small CSS file each, and screen tone, seal and annotated figure as components. Three more are recipe cards in Site Boulder’s design library. Each renders below in two unrelated brands, on their own tokens and type, with the knob values it sets and the Brand grammar line that earns it.
+    </p>
+    <p class="lede">
+      A site can use none of them, one, or several. What earns each one a place is a source in the owner’s own material and a job no other technique on the page is already doing: grain for the surface, a ticket edge for the object, duotone for the photos. Two techniques doing the same job is the defect, not the count. <a href="#together">Techniques working together</a> shows three such compositions.
     </p>
     <dl class="brands">
       <div>
@@ -60,6 +76,9 @@ const photo = {
             </li>
           ))
         }
+        <li>
+          <a href="#together"><span>+</span> Working together</a>
+        </li>
       </ol>
     </nav>
   </header>
@@ -70,7 +89,7 @@ const photo = {
       <p class="tech-index">S1 · {head(0).kind}</p>
       <h2 id={`${head(0).id}-title`}>{head(0).title}</h2>
       <p>{head(0).job}</p>
-      <p class="tech-source">Recipe card <code>{head(0).source}</code></p>
+      <p class="tech-source">Registry item <a href="/blocks/grain"><code>grain</code></a>, one CSS file: <code>@import "./techniques/grain.css";</code></p>
     </div>
     <div class="tech-panels">
       <TechniquePanel
@@ -159,12 +178,12 @@ const photo = {
       <p class="tech-index">S3 · {head(2).kind}</p>
       <h2 id={`${head(2).id}-title`}>{head(2).title}</h2>
       <p>{head(2).job}</p>
-      <p class="tech-source">Recipe card <code>{head(2).source}</code></p>
+      <p class="tech-source">Registry item <a href="/blocks/duotone"><code>duotone</code></a>, one CSS file: <code>@import "./techniques/duotone.css";</code></p>
     </div>
     <div class="tech-panels">
-      <TechniquePanel brand="cedar" knobs="--duo-dark: #22323d; --duo-light: #efe6d6; --duo-contrast: 1.1" grammar="treatment: steel and paper duotone across the owner's bench photos; job: unify phone shots from three mechanics into one set.">
+      <TechniquePanel brand="cedar" knobs="--duo-dark: #22323d; --duo-light: #efe6d6" grammar="treatment: steel and paper duotone across the owner's bench photos; job: unify phone shots from three mechanics into one set.">
         <div class="d-duo">
-          <figure class="duotone" style="--duo-dark: #22323d; --duo-light: #efe6d6; --duo-contrast: 1.1;">
+          <figure class="duotone" style="--duo-dark: #22323d; --duo-light: #efe6d6;">
             <img src={photo.src} width={photo.width} height={photo.height} alt="A mechanic adjusts the rear derailleur of a green commuter bike on a stand" loading="lazy" decoding="async" />
           </figure>
           <figure class="d-original">
@@ -173,9 +192,9 @@ const photo = {
           </figure>
         </div>
       </TechniquePanel>
-      <TechniquePanel brand="lantern" knobs="--duo-dark: #2a1430; --duo-light: #f3dcb0; --duo-contrast: 1.05" grammar="treatment: plum and candlelight duotone across the house photographer's stage shots; job: one mood for every set, whatever the lighting rig did.">
+      <TechniquePanel brand="lantern" knobs="--duo-dark: #2a1430; --duo-light: #f3dcb0" grammar="treatment: plum and candlelight duotone across the house photographer's stage shots; job: one mood for every set, whatever the lighting rig did.">
         <div class="d-duo">
-          <figure class="duotone" style="--duo-dark: #2a1430; --duo-light: #f3dcb0; --duo-contrast: 1.05;">
+          <figure class="duotone" style="--duo-dark: #2a1430; --duo-light: #f3dcb0;">
             <img src={photo.src} width={photo.width} height={photo.height} alt="The same workshop photo under the Lantern's plum and candlelight tokens" loading="lazy" decoding="async" />
           </figure>
           <p class="d-note">Range check on the same photo: the treatment travels with the tokens. On the Lantern’s own site it would go on the owner’s stage photos, never on a borrowed image.</p>
@@ -225,7 +244,7 @@ const photo = {
       <p class="tech-index">S5 · {head(4).kind}</p>
       <h2 id={`${head(4).id}-title`}>{head(4).title}</h2>
       <p>{head(4).job}</p>
-      <p class="tech-source">Recipe card <code>{head(4).source}</code></p>
+      <p class="tech-source">Registry item <a href="/blocks/cut-edges"><code>cut-edges</code></a>, one CSS file: <code>@import "./techniques/cut-edges.css";</code></p>
     </div>
     <div class="tech-panels">
       <TechniquePanel
@@ -463,79 +482,113 @@ const photo = {
       </TechniquePanel>
     </div>
   </section>
+  <section class="tech together" id="together" aria-labelledby="together-title">
+    <div class="tech-head">
+      <p class="tech-index">Compositions</p>
+      <h2 id="together-title">Techniques working together</h2>
+      <p>Three unrelated sites, each pairing techniques that do different jobs. They show the judgment, not a preset: copy the reasoning, then pick from the owner’s own material.</p>
+    </div>
+
+    <article class="combo" aria-labelledby="combo-ledger-title">
+      <div class="combo-copy">
+        <h3 id="combo-ledger-title">Restrained editorial: two techniques and a lot of white space</h3>
+        <p>The Alder Ledger, a neighbourhood quarterly. Readers send the photos, so they arrive from every phone; the type and the margin carry everything else.</p>
+      </div>
+      <div class="combo-stage c-ledger" style={combos.ledger}>
+        <header class="c-masthead">
+          <p class="c-wordmark">The Alder Ledger</p>
+          <p class="c-label">No. 12 · Winter</p>
+          <Seal text="The Alder Ledger · Alder District" kicker="Est." center="2016" style="--seal-ink: var(--color-text); --seal-size: 5.5rem; --seal-rotate: -3deg;" />
+        </header>
+        <div class="c-feature">
+          <div class="c-story">
+            <p class="c-label">Workshops</p>
+            <h4 class="c-headline">The bench on Cedar Street</h4>
+            <p>Twelve years, three mechanics and one green stand by the window. What a neighbourhood bike shop knows about the people who ride past it.</p>
+            <p class="c-byline">Words by Mara Okafor · Photographs by readers</p>
+          </div>
+          <figure class="c-figure">
+            <div class="duotone" style="--duo-dark: #1c1b19; --duo-light: #f4f1ea;">
+              <img src={photo.src} width={photo.width} height={photo.height} alt="A mechanic adjusts the rear derailleur of a green commuter bike on a stand" loading="lazy" decoding="async" />
+            </div>
+            <figcaption>A reader’s phone photo, set in the Ledger’s ink like every other.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <dl class="combo-jobs">
+        <div><dt><a href="/blocks/duotone">duotone</a></dt><dd>Ink and paper across every reader photo, so a dozen phones read as one paper.</dd></div>
+        <div><dt><a href="/blocks/seal">seal</a></dt><dd>The founding year, once, in the masthead.</dd></div>
+        <div><dt>Left out</dt><dd>Grain, edges and screens. The page has no surface or object that needs them.</dd></div>
+      </dl>
+    </article>
+
+    <article class="combo" aria-labelledby="combo-hearth-title">
+      <div class="combo-copy">
+        <h3 id="combo-hearth-title">Warm and tactile: a surface and an object</h3>
+        <p>Hearth, a wood-oven bakery. No photos yet; the brown paper bags and the handwritten pickup slips are the material.</p>
+      </div>
+      <div class="combo-stage c-hearth" style={combos.hearth}>
+        <section class="grain c-band" style="--grain-bg: #f2e6d0; --grain-blend: multiply; --grain-opacity: .08;" aria-label="Pickup">
+          <div class="c-band-copy">
+            <h4 class="c-headline">Bread from the wood oven, Tuesday to Saturday</h4>
+            <dl class="c-hours">
+              <div><dt>Tue–Fri</dt><dd>7:00–15:00</dd></div>
+              <div><dt>Saturday</dt><dd>8:00 until it’s gone</dd></div>
+            </dl>
+          </div>
+          <div class="cut scalloped c-slip" style="--edge: 11px; --cut-paper: #fffaf1; --cut-offset: 0 2px;">
+            <p class="c-label">Pickup slip · order 57</p>
+            <p class="c-slip-items">2 country loaves<br />6 morning buns</p>
+            <p>Ready Saturday from 8:00 at the side door.</p>
+          </div>
+        </section>
+      </div>
+      <dl class="combo-jobs">
+        <div><dt><a href="/blocks/grain">grain</a></dt><dd>Kraft tooth from the paper bags, on the one hours band.</dd></div>
+        <div><dt><a href="/blocks/cut-edges">cut-edges</a></dt><dd>The scalloped pickup slip, the only object on the page.</dd></div>
+        <div><dt>Left out</dt><dd>Duotone, because there are no photos to unify, and a seal, because no fact needs one yet.</dd></div>
+      </dl>
+    </article>
+
+    <article class="combo" aria-labelledby="combo-rialto-title">
+      <div class="combo-copy">
+        <h3 id="combo-rialto-title">Night poster: three techniques, three jobs</h3>
+        <p>The Rialto, a single-screen cinema with no licence for film stills. Night is the surface, a printed poster is the picture, and each screening is a ticket.</p>
+      </div>
+      <div class="combo-stage c-rialto" style={combos.rialto}>
+        <section class="grain grain-ramp c-night" style="--ramp: #0e1420, #1b2140 50%, #3a1d3a 85%, #5a1f2e; --ramp-angle: 160deg; --ramp-solid: #0e1420; --ramp-ink: #f5efe3; --grain-blend: soft-light; --grain-opacity: .5; color: #f5efe3;" aria-label="This week">
+          <div class="c-poster">
+            <ScreenTone mode="threshold" ground="dark" ratio="4 / 5" style="--tone-ground: #0e1420; --tone-from: #f0b44c; --tone-to: #c2362f; --tone-angle: 200deg; --screen-cell: 9px; --screen-angle: 20deg;">
+              <p class="c-plate">Winter double bills</p>
+            </ScreenTone>
+          </div>
+          <div class="c-program">
+            <p class="c-label">Rialto Picturehouse · one screen</p>
+            <h4 class="c-headline">Two films, one ticket, every Friday in December</h4>
+            <article class="cut ticket c-ticket" style="--notch-x: 6rem; --notch-r: 11px; --cut-paper: #f5efe3; --cut-shadow: transparent;">
+              <div class="cut-stub c-stub"><span class="c-label">Fri 12</span><strong>19:00</strong></div>
+              <div class="c-ticket-body"><p><strong>Noir night</strong> · 35mm</p><a href="#together">Book seats</a></div>
+            </article>
+            <article class="cut ticket c-ticket" style="--notch-x: 6rem; --notch-r: 11px; --cut-paper: #f5efe3; --cut-shadow: transparent;">
+              <div class="cut-stub c-stub"><span class="c-label">Fri 19</span><strong>19:00</strong></div>
+              <div class="c-ticket-body"><p><strong>Musicals</strong> · sing-along</p><a href="#together">Book seats</a></div>
+            </article>
+          </div>
+        </section>
+      </div>
+      <dl class="combo-jobs">
+        <div><dt><a href="/blocks/grain">grain</a></dt><dd>A banding-free night ramp that carries the photo-less band.</dd></div>
+        <div><dt><a href="/blocks/screen-tone">screen-tone</a></dt><dd>A threshold halftone as the poster, in marquee amber and red.</dd></div>
+        <div><dt><a href="/blocks/cut-edges">cut-edges</a></dt><dd>Each screening as a ticket stub, on solid paper for full-contrast text.</dd></div>
+      </dl>
+    </article>
+  </section>
 </Base>
 
 <style is:global>
-  /* The six recipes, verbatim from Site Boulder's merged recipe cards (siteboulder-platform 09cd3b2,
-     docs/design-library/techniques/). Only the brand knob values in the markup differ; the selectors and fallbacks are the cards'. */
-
-  /* paper-grain-and-textured-gradients */
-  .grain {
-    position: relative;
-    isolation: isolate;
-    background-color: var(--grain-bg, var(--color-bg));
-  }
-  .grain::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-.6'/><feFuncG type='linear' slope='2.2' intercept='-.6'/><feFuncB type='linear' slope='2.2' intercept='-.6'/></feComponentTransfer></filter><rect width='200' height='200' filter='url(%23n)'/></svg>") 0 0 / var(--grain-size, 200px);
-    opacity: var(--grain-opacity, .06);
-    mix-blend-mode: var(--grain-blend, multiply);
-  }
-  .grain-ramp {
-    --_ramp: var(--ramp, var(--color-bg), var(--color-surface));
-    background-color: var(--ramp-solid, var(--color-bg));
-    background-image: linear-gradient(var(--ramp-angle, 160deg), var(--_ramp));
-  }
-  @supports (background-image: linear-gradient(in oklab, #000, #fff)) {
-    .grain-ramp {
-      background-image: linear-gradient(var(--ramp-angle, 160deg) in oklab, var(--_ramp));
-    }
-  }
-  @media (forced-colors: active), (prefers-contrast: more) {
-    .grain::before { display: none; }
-  }
-  @media (prefers-contrast: more) {
-    .grain-ramp {
-      background-image: none;
-      background-color: var(--ramp-solid, var(--color-bg));
-      color: var(--ramp-ink, var(--color-text));
-    }
-  }
-  @media (forced-colors: active) {
-    .grain-ramp { background: Canvas; color: CanvasText; }
-  }
-
-  /* token-duotone */
-  .duotone {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: var(--duo-light, var(--color-bg));
-  }
-  .duotone img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    filter: grayscale(1) contrast(var(--duo-contrast, 1.1));
-    mix-blend-mode: multiply;
-  }
-  .duotone::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: var(--duo-dark, var(--color-accent));
-    mix-blend-mode: lighten;
-  }
-  @media (forced-colors: active) {
-    .duotone::after { display: none; }
-    .duotone img { mix-blend-mode: normal; }
-  }
+  /* The three remaining recipes, verbatim from Site Boulder's merged recipe cards (siteboulder-platform 09cd3b2,
+     docs/design-library/techniques/). Grain, duotone and cut edges are imported above from the registry's own files.
+     Only the brand knob values in the markup differ; the selectors and fallbacks are the cards'. */
 
   /* brand-motif-field */
   .motif {
@@ -558,59 +611,6 @@ const photo = {
   }
   @media (forced-colors: active) {
     .motif::before { display: none; }
-  }
-
-  /* cut-and-perforated-edges (with the card's ticket markup rule) */
-  .ticket { display: grid; grid-template-columns: var(--notch-x, 7rem) 1fr; }
-  .cut {
-    --_x: var(--notch-x, 7rem);
-    --_mx: var(--_x);
-    --_r: var(--notch-r, 12px);
-    --_e: var(--edge, 10px);
-    --_mask:
-      radial-gradient(circle at var(--_mx) 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) top / 100% 51% no-repeat,
-      radial-gradient(circle at var(--_mx) 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) bottom / 100% 51% no-repeat;
-    position: relative;
-    isolation: isolate;
-  }
-  .cut:dir(rtl) {
-    --_mx: calc(100% - var(--_x));
-  }
-  .cut.pinked {
-    --_mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
-      conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
-  }
-  .cut.scalloped {
-    --_mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
-      radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
-  }
-  .cut::before,
-  .cut::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    mask: var(--_mask);
-  }
-  .cut::before {
-    z-index: -1;
-    background: var(--cut-paper, var(--color-surface));
-  }
-  .cut::after {
-    z-index: -2;
-    background: var(--cut-shadow, color-mix(in oklab, var(--color-text) 25%, transparent));
-    translate: var(--cut-offset, 0 3px);
-  }
-  .cut-stub {
-    inline-size: var(--_x);
-    box-sizing: border-box;
-    border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
-  }
-  @media (forced-colors: active) {
-    .cut::before, .cut::after { display: none; }
-    .cut { outline: 1px solid CanvasText; }
   }
 
   /* gradient-line-work */
@@ -1153,6 +1153,296 @@ const photo = {
     font-size: var(--step-2);
     font-weight: 400;
     line-height: 1.1;
+  }
+  .together {
+    gap: 2.5rem;
+  }
+  .combo {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+  .combo-copy {
+    display: grid;
+    gap: 0.35rem;
+    max-inline-size: 70ch;
+  }
+  .combo-copy h3 {
+    margin: 0;
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .combo-copy p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .combo-stage {
+    container-type: inline-size;
+    min-inline-size: 0;
+    overflow: hidden;
+    overflow: clip;
+    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+  .combo-jobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+  }
+  .combo-jobs div {
+    display: grid;
+    align-content: start;
+    gap: 0.1rem;
+  }
+  .combo-jobs dt {
+    font-weight: 700;
+  }
+  .combo-jobs dt a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9375rem;
+  }
+  .combo-jobs dt:not(:has(a)) {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  .combo-jobs dd {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .c-label {
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .c-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  /* The Alder Ledger */
+  .c-ledger {
+    display: grid;
+    gap: clamp(1.5rem, 4cqi, 2.5rem);
+    padding: clamp(1.25rem, 5cqi, 3.5rem);
+  }
+  .c-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding-block-end: 1rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-text);
+  }
+  .c-wordmark {
+    margin: 0;
+    margin-inline-end: auto;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 5cqi, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .c-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @container (min-width: 44rem) {
+    .c-feature {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+      gap: 3rem;
+      align-items: start;
+    }
+  }
+  .c-story {
+    display: grid;
+    gap: 0.75rem;
+    max-inline-size: 34rem;
+  }
+  .c-story p {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  .c-ledger .c-headline {
+    font-size: clamp(2.25rem, 7cqi, 4rem);
+    font-style: italic;
+  }
+  .c-ledger .c-label {
+    color: var(--color-accent);
+  }
+  .c-story .c-byline {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+  .c-figure {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .c-figure .duotone {
+    aspect-ratio: 4 / 5;
+  }
+  .c-figure figcaption {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-style: italic;
+  }
+  /* Hearth */
+  .c-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: clamp(1.5rem, 6cqi, 4rem);
+  }
+  @container (min-width: 44rem) {
+    .c-band {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+  }
+  .c-band-copy {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .c-hearth .c-headline {
+    font-size: clamp(2rem, 6cqi, 3.25rem);
+    font-weight: 600;
+  }
+  .c-hours {
+    display: grid;
+    margin: 0;
+    max-inline-size: 24rem;
+  }
+  .c-hours div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.45rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule);
+  }
+  .c-hours dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-slip {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.5rem 1.5rem 2.25rem;
+    rotate: -1.5deg;
+  }
+  .c-slip p {
+    margin: 0;
+  }
+  .c-slip .c-label {
+    color: var(--color-accent);
+  }
+  .c-slip-items {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  /* The Rialto */
+  .c-night {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: clamp(1.25rem, 5cqi, 3.5rem);
+  }
+  @container (min-width: 44rem) {
+    .c-night {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+    }
+  }
+  .c-poster > :global(*) {
+    border-radius: var(--radius-sm);
+  }
+  .c-plate {
+    align-self: end;
+    justify-self: start;
+    margin: 1rem;
+    padding: 0.5rem 0.8rem;
+    background: #f5efe3;
+    color: #15131a;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .c-program {
+    display: grid;
+    gap: 1rem;
+  }
+  .c-rialto .c-headline {
+    font-size: clamp(2.25rem, 7cqi, 3.75rem);
+    font-weight: 700;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .c-rialto .c-label {
+    color: var(--color-accent);
+  }
+  .c-ticket {
+    color: #15131a;
+    min-block-size: 6.5rem;
+  }
+  .c-ticket .c-label {
+    color: #15131a;
+  }
+  .c-stub {
+    display: grid;
+    align-content: center;
+    gap: 0.1rem;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+  }
+  .c-stub strong {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .c-ticket-body {
+    display: grid;
+    align-content: center;
+    gap: 0.1rem;
+    padding: 0.75rem 1.25rem;
+  }
+  .c-ticket-body p {
+    margin: 0;
+  }
+  .c-ticket-body a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+    color: #15131a;
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+  }
+  .c-ticket-body a:focus-visible {
+    outline: 2px solid #15131a;
+    outline-offset: 2px;
+  }
+  @media (prefers-contrast: more) {
+    .c-rialto .c-label {
+      color: inherit;
+    }
   }
   @media (max-width: 30rem) {
     .d-duo {

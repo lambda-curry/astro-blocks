@@ -1,0 +1,28 @@
+---
+import "../../styles/techniques/grain.css";
+---
+
+<div style="display: grid; gap: 2rem; padding-block: 3rem;">
+  {/* Paper tooth on one flat band: kraft stock from the bakery's own paper bags. */}
+  <section class="grain" style="--grain-bg: #f4ecdd; --grain-blend: multiply; --grain-opacity: .07; display: grid; gap: 0.75rem; padding: clamp(1.5rem, 4vw, 2.5rem); color: #1f1b16;">
+    <h3 style="margin: 0; font-size: 1.5rem;">Bakery hours</h3>
+    <p style="margin: 0; max-inline-size: 40ch;">Tuesday to Saturday, 7 am until the bread runs out. Closed Sunday and Monday.</p>
+  </section>
+
+  {/* A dark textured gradient with no banding; --ramp-solid and --ramp-ink keep prefers-contrast: more readable. */}
+  <section
+    class="grain grain-ramp"
+    style="--ramp: #140f16, #2a1220 45%, #5c1a29 80%, #8a2333; --ramp-angle: 165deg; --ramp-solid: #140f16; --ramp-ink: #fbf6ee; --grain-blend: soft-light; --grain-opacity: .5; color: #fbf6ee; display: grid; align-content: end; gap: 0.75rem; min-block-size: 16rem; padding: clamp(1.5rem, 4vw, 2.5rem);"
+  >
+    <h3 style="margin: 0; font-size: 2rem; line-height: 1.05;">Late sets until the band stops</h3>
+    <p style="margin: 0; max-inline-size: 36ch;">Friday and Saturday from 23:00. Two sets, no minimum.</p>
+  </section>
+
+  {/* A five-stop light ramp; the heading sits on the light end. */}
+  <section
+    class="grain grain-ramp"
+    style="--ramp: #fbf1e4, #f6d6a8 30%, #f0a868 55%, #e0703a 80%, #b8482a; --ramp-angle: 110deg; --ramp-solid: #fbf1e4; --ramp-ink: #1f1b16; --grain-blend: overlay; --grain-opacity: .35; color: #1f1b16; display: grid; align-content: center; min-block-size: 10rem; padding: clamp(1.5rem, 4vw, 2.5rem);"
+  >
+    <h3 style="margin: 0; font-size: 1.5rem;">Navel oranges, picked this week</h3>
+  </section>
+</div>

@@ -11,31 +11,34 @@ import example5 from "../examples/form-status.astro?raw";
 import example6 from "../examples/screen-tone.astro?raw";
 import example7 from "../examples/seal.astro?raw";
 import example8 from "../examples/annotated-figure.astro?raw";
-import example9 from "../examples/header-floating.astro?raw";
-import example10 from "../examples/header-editorial.astro?raw";
-import example11 from "../examples/header-transparent.astro?raw";
-import example12 from "../examples/header-minimal.astro?raw";
-import example13 from "../examples/hero-split.astro?raw";
-import example14 from "../examples/hero-immersive.astro?raw";
-import example15 from "../examples/hero-typographic.astro?raw";
-import example16 from "../examples/steps-numbered.astro?raw";
-import example17 from "../examples/timeline.astro?raw";
-import example18 from "../examples/alternating-rows.astro?raw";
-import example19 from "../examples/features-bento.astro?raw";
-import example20 from "../examples/features-editorial.astro?raw";
-import example21 from "../examples/collection.astro?raw";
-import example22 from "../examples/article.astro?raw";
-import example23 from "../examples/gallery.astro?raw";
-import example24 from "../examples/facts.astro?raw";
-import example25 from "../examples/schedule.astro?raw";
-import example26 from "../examples/compare.astro?raw";
-import example27 from "../examples/footer-minimal.astro?raw";
-import example28 from "../examples/footer-columns.astro?raw";
-import example29 from "../examples/footer-wordmark.astro?raw";
-import example30 from "../examples/footer-cta.astro?raw";
-import example31 from "../examples/detail-dialog.astro?raw";
-import example32 from "../examples/filter-collection.astro?raw";
-import example33 from "../examples/compare-tray.astro?raw";
+import example9 from "../examples/cut-edges.astro?raw";
+import example10 from "../examples/grain.astro?raw";
+import example11 from "../examples/duotone.astro?raw";
+import example12 from "../examples/header-floating.astro?raw";
+import example13 from "../examples/header-editorial.astro?raw";
+import example14 from "../examples/header-transparent.astro?raw";
+import example15 from "../examples/header-minimal.astro?raw";
+import example16 from "../examples/hero-split.astro?raw";
+import example17 from "../examples/hero-immersive.astro?raw";
+import example18 from "../examples/hero-typographic.astro?raw";
+import example19 from "../examples/steps-numbered.astro?raw";
+import example20 from "../examples/timeline.astro?raw";
+import example21 from "../examples/alternating-rows.astro?raw";
+import example22 from "../examples/features-bento.astro?raw";
+import example23 from "../examples/features-editorial.astro?raw";
+import example24 from "../examples/collection.astro?raw";
+import example25 from "../examples/article.astro?raw";
+import example26 from "../examples/gallery.astro?raw";
+import example27 from "../examples/facts.astro?raw";
+import example28 from "../examples/schedule.astro?raw";
+import example29 from "../examples/compare.astro?raw";
+import example30 from "../examples/footer-minimal.astro?raw";
+import example31 from "../examples/footer-columns.astro?raw";
+import example32 from "../examples/footer-wordmark.astro?raw";
+import example33 from "../examples/footer-cta.astro?raw";
+import example34 from "../examples/detail-dialog.astro?raw";
+import example35 from "../examples/filter-collection.astro?raw";
+import example36 from "../examples/compare-tray.astro?raw";
 
 interface Props {
   name: string;
@@ -51,33 +54,36 @@ const examples: Record<string, string> = {
   "screen-tone": example6,
   "seal": example7,
   "annotated-figure": example8,
-  "header-floating": example9,
-  "header-editorial": example10,
-  "header-transparent": example11,
-  "header-minimal": example12,
-  "hero-split": example13,
-  "hero-immersive": example14,
-  "hero-typographic": example15,
-  "steps-numbered": example16,
-  "timeline": example17,
-  "alternating-rows": example18,
-  "features-bento": example19,
-  "features-editorial": example20,
-  "collection": example21,
-  "article": example22,
-  "gallery": example23,
-  "facts": example24,
-  "schedule": example25,
-  "compare": example26,
-  "footer-minimal": example27,
-  "footer-columns": example28,
-  "footer-wordmark": example29,
-  "footer-cta": example30,
-  "detail-dialog": example31,
-  "filter-collection": example32,
-  "compare-tray": example33,
+  "cut-edges": example9,
+  "grain": example10,
+  "duotone": example11,
+  "header-floating": example12,
+  "header-editorial": example13,
+  "header-transparent": example14,
+  "header-minimal": example15,
+  "hero-split": example16,
+  "hero-immersive": example17,
+  "hero-typographic": example18,
+  "steps-numbered": example19,
+  "timeline": example20,
+  "alternating-rows": example21,
+  "features-bento": example22,
+  "features-editorial": example23,
+  "collection": example24,
+  "article": example25,
+  "gallery": example26,
+  "facts": example27,
+  "schedule": example28,
+  "compare": example29,
+  "footer-minimal": example30,
+  "footer-columns": example31,
+  "footer-wordmark": example32,
+  "footer-cta": example33,
+  "detail-dialog": example34,
+  "filter-collection": example35,
+  "compare-tray": example36,
 };
-const rewrites: [string, string][] = [["from \"../blocks/","from \"../components/blocks/"],["from \"../ui/","from \"../components/ui/"]];
+const rewrites: [string, string][] = [["from \"../blocks/","from \"../components/blocks/"],["from \"../ui/","from \"../components/ui/"],["import \"../../styles/","import \"../styles/"]];
 const example = examples[Astro.props.name];
 const usage = example && rewrites.reduce((text, [from, to]) => text.replaceAll(from, to), example);
 ---

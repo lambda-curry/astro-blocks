@@ -40,7 +40,7 @@ const query = theme === lead ? "" : `?theme=${theme}`;
 const canvas = `/canvas/${item.name}${theme === "default" ? "" : `?theme=${theme}`}`;
 const heights: Record<string, number> = { "page-start": 820, section: 760, "page-end": 620, inline: 420 };
 const height = heights[item.placement ?? "section"] ?? 760;
-const categoryLabels: Record<string, string> = { header: "Headers", hero: "Heroes", walkthrough: "Walkthroughs", features: "Features", content: "Content", footer: "Footers", primitive: "Primitives" };
+const categoryLabels: Record<string, string> = { header: "Headers", hero: "Heroes", walkthrough: "Walkthroughs", features: "Features", content: "Content", footer: "Footers", primitive: "Primitives", technique: "Techniques" };
 const installs = [...new Set(items.filter(({ name }) => name === item.name || item.dependencies.includes(name)).flatMap(({ files }) => files.map(({ target }) => target)))];
 const previous = blocks[(index - 1 + blocks.length) % blocks.length];
 const next = blocks[(index + 1) % blocks.length];

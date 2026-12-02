@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cut-edges",
+  "title": "Cut edges",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Ticket notches, a pinked zigzag or a scalloped edge cut into a card's paper layer, never the content, so a ticket, price list or pickup slip reads as an object. One small CSS file; no images or JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/cut-edges.css",
+      "content": "/* Astro Blocks — cut-edges — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Cut edges: ticket notches, a pinked zigzag or a scalloped edge, cut into a card's paper layer.\n   The mask is on a decorative ::before, never on the element holding content, so text and focus\n   rings are never cropped; ::after repeats the mask as a hard offset shadow. No images, no script.\n   Import once, after your tokens: @import \"./techniques/cut-edges.css\";\n   Markup: <article class=\"cut ticket\"><div class=\"cut-stub\">…</div><div>…</div></article>,\n   or class=\"cut pinked\" / class=\"cut scalloped\" on any card. Keep padding larger than --notch-r or --edge.\n   Knobs: --notch-x (tear line and stub width, 7rem), --notch-r (8-16px), --edge (6-14px),\n   --cut-paper, --cut-shadow (transparent for none) and --cut-offset (keep it vertical).\n   For a soft shadow, set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. */\n.cut {\n  --_x: var(--notch-x, 7rem);\n  --_mx: var(--_x);\n  --_r: var(--notch-r, 12px);\n  --_e: var(--edge, 10px);\n  --_mask:\n    radial-gradient(circle at var(--_mx) 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) top / 100% 51% no-repeat,\n    radial-gradient(circle at var(--_mx) 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) bottom / 100% 51% no-repeat;\n  position: relative;\n  isolation: isolate;\n}\n/* The notch follows the logical tear line (border-inline-end) in right-to-left layouts. */\n.cut:dir(rtl) {\n  --_mx: calc(100% - var(--_x));\n}\n.cut.ticket {\n  display: grid;\n  grid-template-columns: var(--_x) 1fr;\n}\n.cut.pinked {\n  --_mask:\n    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,\n    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;\n}\n.cut.scalloped {\n  --_mask:\n    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,\n    radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;\n}\n.cut::before,\n.cut::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  mask: var(--_mask);\n}\n.cut::before {\n  z-index: -1;\n  background: var(--cut-paper, var(--color-surface, #f3f4f1));\n}\n.cut::after {\n  z-index: -2;\n  background: var(--cut-shadow, color-mix(in oklab, var(--color-text, #1b1f22) 25%, transparent));\n  translate: var(--cut-offset, 0 3px);\n}\n.cut-stub {\n  inline-size: var(--_x);\n  box-sizing: border-box;\n  border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);\n}\n@media (forced-colors: active) {\n  .cut::before,\n  .cut::after {\n    display: none;\n  }\n  .cut {\n    outline: 1px solid CanvasText;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/cut-edges.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "perforated",
+      "ticket",
+      "tear-off",
+      "stub",
+      "scalloped",
+      "pinked",
+      "coupon",
+      "edge",
+      "notch",
+      "price list",
+      "paper",
+      "object",
+      "no photos"
+    ],
+    "useWhen": "The business has a real paper object to echo: a ticketed screening or gig, a price list, an order card or a pickup slip. One object type per page gets character without imagery.",
+    "avoidWhen": "On every card, on forms (cuts read as damage), where the cut would fall on copy, at edges under about 6px, or for coupons and discounts the owner never offered.",
+    "summary": "ticket notches, pinked or scalloped edges cut into a card's paper layer (CSS: .cut.ticket + .cut-stub, .cut.pinked, .cut.scalloped; --notch-x, --edge)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/cut-edges.css\"; (or import it once in your layout). Markup: <article class=\"cut ticket\"><div class=\"cut-stub\">…</div><div>…</div></article> for a ticket whose notches sit on the dashed tear line, or class=\"cut pinked\" / \"cut scalloped\" on any card. The mask cuts a decorative ::before paper layer, so text and focus rings are never cropped; ::after repeats it as a hard offset shadow. Knobs: --notch-x (tear line and stub width, 7rem), --notch-r (8-16px), --edge (6-14px), --cut-paper (--color-surface), --cut-shadow (transparent for none), --cut-offset (0 3px; keep it vertical). Keep padding larger than --notch-r or --edge. For a soft shadow set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. Notches mirror under :dir(rtl); under forced-colors the paper drops to a 1px CanvasText outline. Contrasting uses: a cinema ticket (--notch-x: 7rem; --notch-r: 12px), a tailor's pinked price list (--edge: 9px; --cut-offset: 0 2px), a bakery's scalloped pickup card (--edge: 12px).",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

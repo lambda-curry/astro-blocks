@@ -20,25 +20,23 @@
       "screen",
       "dots",
       "hatch",
-      "grain",
-      "grainy gradient",
-      "textured gradient",
       "pattern",
       "print",
       "risograph",
       "surface",
       "no photos",
       "placeholder media",
-      "decorative"
+      "decorative",
+      "technique"
     ],
     "useWhen": "A site without photos needs a printed-object field (a hero media slot, a category band, a poster panel) whose source and job DESIGN.md names, or chart series and plan tiers need telling apart by pattern as well as color, each with its own label.",
     "avoidWhen": "Behind body text, on more than one band per page, or as a default texture on every site. Don't use it as a stand-in for real photography the owner has, and skip retro glyph or dither looks that carry no brand meaning.",
     "placement": "inline",
-    "summary": "decorative two-token ramp through a dot, line, hatch or grain screen, as a textured gradient or halftone (mode?, shape?, ground?, ratio?)"
+    "summary": "printed dot, line or hatch screen over a two-token ramp, as a media field or halftone; for paper tooth use grain (mode?, shape?, ground?, ratio?)"
   },
-  "docs": "Import from src/components/ui/ScreenTone.astro. mode=\"mask\" shows the ramp from --tone-from to --tone-to through a fixed screen on --tone-ground; --screen-fade fades the screen in along --tone-angle, the textured-gradient look. mode=\"threshold\" makes each mark grow with tone like a printed halftone; it prints dark marks on a light ground, or set ground=\"dark\" for light marks on a dark one. shape is dot, line, hatch or grain. Knobs (custom properties on the element or a parent): --tone-from, --tone-to, --tone-ground, --tone-angle, --screen-cell (mark spacing, 6px or more), --screen-angle, --screen-dot (the mask-mode mark's share of its cell) and --screen-fade. ratio sets the field's aspect ratio; content in the default slot sits above the field and can make it taller, so put any text on a solid plate. The field is aria-hidden, static, and removed under forced-colors and prefers-contrast: more.",
+  "docs": "Import from src/components/ui/ScreenTone.astro. mode=\"mask\" shows the ramp from --tone-from to --tone-to through a fixed screen on --tone-ground; --screen-fade fades the screen in along --tone-angle, the textured-gradient look. mode=\"threshold\" makes each mark grow with tone like a printed halftone; it prints dark marks on a light ground, or set ground=\"dark\" for light marks on a dark one. shape is dot, line, hatch or grain. Knobs (custom properties on the element or a parent): --tone-from, --tone-to, --tone-ground, --tone-angle, --screen-cell (mark spacing, 6px or more), --screen-angle, --screen-dot (the mask-mode mark's share of its cell) and --screen-fade. ratio sets the field's aspect ratio; content in the default slot sits above the field and can make it taller, so put any text on a solid plate. The field is aria-hidden, static, and removed under forced-colors and prefers-contrast: more. For section paper tooth or a textured color ramp behind content, use the grain technique instead; screen tone is a printed screen you look at, grain is a surface you read on.",
   "categories": [
-    "primitive"
+    "technique"
   ],
   "type": "registry:item"
 }

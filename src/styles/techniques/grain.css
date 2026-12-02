@@ -1,0 +1,55 @@
+/* Astro Blocks — grain — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Paper grain and textured gradients: a static feTurbulence tile gives a flat field paper tooth, and over a
+   3-5 stop ramp it dithers the 8-bit steps of dark gradients into a textured, band-free gradient.
+   The tile is rasterised once and repeated: no image request, no script. Never animate it.
+   Import once, after your tokens: @import "./techniques/grain.css";
+   Markup: <section class="grain"> for tooth alone, or class="grain grain-ramp" for a textured gradient.
+   Knobs: --grain-bg (local ground for the blend), --grain-opacity (.04-.08 with multiply on light grounds,
+   .3-.5 with soft-light or overlay on ramps), --grain-blend, --grain-size (150-300px), --ramp (3-5 token stops),
+   --ramp-angle, and --ramp-solid / --ramp-ink: the contrast-checked pair used under prefers-contrast: more.
+   Define both on a dark ramp, so light text never lands on a light default. Measure text against every stop it crosses.
+   For a printed dot, line or hatch screen as a media field, use screen-tone instead. */
+.grain {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--grain-bg, var(--color-bg, #ffffff));
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-.6'/><feFuncG type='linear' slope='2.2' intercept='-.6'/><feFuncB type='linear' slope='2.2' intercept='-.6'/></feComponentTransfer></filter><rect width='200' height='200' filter='url(%23n)'/></svg>") 0 0 / var(--grain-size, 200px);
+  opacity: var(--grain-opacity, .06);
+  mix-blend-mode: var(--grain-blend, multiply);
+}
+.grain-ramp {
+  --_ramp: var(--ramp, var(--color-bg, #ffffff), var(--color-surface, #f3f4f1));
+  background-color: var(--ramp-solid, var(--color-bg, #ffffff));
+  background-image: linear-gradient(var(--ramp-angle, 160deg), var(--_ramp));
+}
+/* Feature-queried, so an unsupported interpolation space can't invalidate the var() gradient at computed-value time. */
+@supports (background-image: linear-gradient(in oklab, #000, #fff)) {
+  .grain-ramp {
+    background-image: linear-gradient(var(--ramp-angle, 160deg) in oklab, var(--_ramp));
+  }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .grain::before {
+    display: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .grain-ramp {
+    background-image: none;
+    background-color: var(--ramp-solid, var(--color-bg, #ffffff));
+    color: var(--ramp-ink, var(--color-text, #1b1f22));
+  }
+}
+@media (forced-colors: active) {
+  .grain-ramp {
+    background: Canvas;
+    color: CanvasText;
+  }
+}

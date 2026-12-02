@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "grain",
+  "title": "Paper grain",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "A static noise tile that gives a flat band paper tooth and turns a three-to-five stop ramp into a textured, band-free gradient. One small CSS file with an inline SVG tile; no images or JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/grain.css",
+      "content": "/* Astro Blocks — grain — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Paper grain and textured gradients: a static feTurbulence tile gives a flat field paper tooth, and over a\n   3-5 stop ramp it dithers the 8-bit steps of dark gradients into a textured, band-free gradient.\n   The tile is rasterised once and repeated: no image request, no script. Never animate it.\n   Import once, after your tokens: @import \"./techniques/grain.css\";\n   Markup: <section class=\"grain\"> for tooth alone, or class=\"grain grain-ramp\" for a textured gradient.\n   Knobs: --grain-bg (local ground for the blend), --grain-opacity (.04-.08 with multiply on light grounds,\n   .3-.5 with soft-light or overlay on ramps), --grain-blend, --grain-size (150-300px), --ramp (3-5 token stops),\n   --ramp-angle, and --ramp-solid / --ramp-ink: the contrast-checked pair used under prefers-contrast: more.\n   Define both on a dark ramp, so light text never lands on a light default. Measure text against every stop it crosses.\n   For a printed dot, line or hatch screen as a media field, use screen-tone instead. */\n.grain {\n  position: relative;\n  isolation: isolate;\n  background-color: var(--grain-bg, var(--color-bg, #ffffff));\n}\n.grain::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  pointer-events: none;\n  background: url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/><feComponentTransfer><feFuncR type='linear' slope='2.2' intercept='-.6'/><feFuncG type='linear' slope='2.2' intercept='-.6'/><feFuncB type='linear' slope='2.2' intercept='-.6'/></feComponentTransfer></filter><rect width='200' height='200' filter='url(%23n)'/></svg>\") 0 0 / var(--grain-size, 200px);\n  opacity: var(--grain-opacity, .06);\n  mix-blend-mode: var(--grain-blend, multiply);\n}\n.grain-ramp {\n  --_ramp: var(--ramp, var(--color-bg, #ffffff), var(--color-surface, #f3f4f1));\n  background-color: var(--ramp-solid, var(--color-bg, #ffffff));\n  background-image: linear-gradient(var(--ramp-angle, 160deg), var(--_ramp));\n}\n/* Feature-queried, so an unsupported interpolation space can't invalidate the var() gradient at computed-value time. */\n@supports (background-image: linear-gradient(in oklab, #000, #fff)) {\n  .grain-ramp {\n    background-image: linear-gradient(var(--ramp-angle, 160deg) in oklab, var(--_ramp));\n  }\n}\n@media (forced-colors: active), (prefers-contrast: more) {\n  .grain::before {\n    display: none;\n  }\n}\n@media (prefers-contrast: more) {\n  .grain-ramp {\n    background-image: none;\n    background-color: var(--ramp-solid, var(--color-bg, #ffffff));\n    color: var(--ramp-ink, var(--color-text, #1b1f22));\n  }\n}\n@media (forced-colors: active) {\n  .grain-ramp {\n    background: Canvas;\n    color: CanvasText;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/grain.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "grain",
+      "paper",
+      "texture",
+      "textured-gradient",
+      "textured gradient",
+      "grainy gradient",
+      "gradient",
+      "noise",
+      "risograph",
+      "tactile",
+      "surface",
+      "no photos"
+    ],
+    "useWhen": "One or two large fields carry the page (a hero band, the hours or order band, the footer) and need material, or a dark gradient bands on ordinary screens. The material source is real: the owner's paper bags, menus or walls.",
+    "avoidWhen": "Behind small or dense text, on every surface, animated, or as an aurora of stacked glows. A regular dot or line screen is screen-tone, not grain.",
+    "summary": "paper tooth on a flat band, or a textured band-free gradient from 3-5 token stops (CSS: .grain, .grain.grain-ramp; --ramp, --ramp-solid, --ramp-ink)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/grain.css\"; (or import it once in your layout). Markup: <section class=\"grain\"> for tooth alone, or class=\"grain grain-ramp\" for a textured gradient. Knobs: --grain-bg (the local ground the blend multiplies into), --grain-opacity (.04-.08 with multiply on light grounds, .3-.5 with soft-light or overlay on ramps), --grain-blend, --grain-size (150-300px), --ramp (3-5 stops from your own tokens), --ramp-angle, and --ramp-solid / --ramp-ink, the contrast-checked pair used under prefers-contrast: more; always set both on a dark ramp. The ramp interpolates in oklab where @supports allows. Grain is removed under forced-colors and prefers-contrast: more, and the ramp becomes Canvas/CanvasText under forced-colors. Measure text against every stop it crosses. Never animate it. Contrasting uses: kraft tooth on a bakery's hours band (--grain-bg: #f4ecdd; --grain-opacity: .07), a jazz room's lamp-black to oxblood hero (--grain-blend: soft-light; --grain-opacity: .5), a citrus grower's five-stop light ramp (--grain-blend: overlay). For a printed dot, line or hatch screen as a media field, use screen-tone.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}
