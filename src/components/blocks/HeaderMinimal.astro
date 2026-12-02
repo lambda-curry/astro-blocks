@@ -19,11 +19,13 @@ interface Props extends HTMLAttributes<"header"> {
   action?: Link;
   /** Draw a hairline under the header. */
   divider?: boolean;
+  /** Surface the header sits on. "inverse" puts it on the dark inverse surface (over or beside a tone="inverse" band) using the theme's inverse tokens; the default keeps the page background. */
+  tone?: "base" | "inverse";
   /** Names the header's navigation for screen readers, such as "Primary". */
   navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, links = [], action, divider = true, navLabel = "Primary", class: className, ...attrs } = Astro.props;
+const { brand, homeHref = "/", logo, links = [], action, divider = true, navLabel = "Primary", tone = "base", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -33,7 +35,7 @@ const composed = Astro.slots.has("brand");
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
-<header {...attrs} class:list={["header-minimal", { divider }, className]}>
+<header {...attrs} class:list={["header-minimal", `tone-${tone}`, { divider }, className]}>
   <div class="row">
     <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
       <slot name="brand">{logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}</slot>
@@ -62,6 +64,21 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     overflow-wrap: anywhere;
     container-type: inline-size;
     color: var(--color-text, #1b1f22);
+  }
+  /* On the inverse surface, swap to the theme's inverse tokens so the header integrates with a dark hero band instead of leaving a light seam above it. */
+  .tone-inverse {
+    background: var(--color-inverse, #1b1f22);
+    color: var(--color-on-inverse, #ffffff);
+  }
+  .tone-inverse nav a {
+    color: color-mix(in oklab, currentColor 72%, transparent);
+  }
+  .tone-inverse nav a:hover,
+  .tone-inverse nav a[aria-current="page"] {
+    color: inherit;
+  }
+  .tone-inverse :focus-visible {
+    outline-color: currentColor;
   }
   .divider {
     border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 13%, transparent));

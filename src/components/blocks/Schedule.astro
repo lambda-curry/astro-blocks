@@ -409,6 +409,25 @@ const styleText = (value: unknown) =>
     outline-offset: -2px;
   }
 
+  /* Narrow phones: wrap the day pills instead of clipping the last one behind a hidden scrollbar. */
+  @media (max-width: 480px) {
+    .has-day-nav {
+      --_below-bar: var(--_sticky-top);
+    }
+    .day-nav {
+      position: static;
+      inline-size: 100%;
+    }
+    .day-nav ul {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+    .day-nav a {
+      min-block-size: 40px;
+      padding-inline: 0.75rem;
+    }
+  }
+
   /* Every day is a subgrid of one grid, so the time gutter fits the widest time of the whole programme and
      track columns line up from day to day. */
   .days {
