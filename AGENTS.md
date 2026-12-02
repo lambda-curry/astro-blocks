@@ -17,7 +17,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - Composed pages are optional gallery inspiration, never registry items. Add one only when its art direction is exceptional; the blocks come first. The Lake weekend decision guide was retired from the gallery and stays at tag `v0.1.4`.
 - `src/components/examples/<item>.astro`: one usage example per item. The gallery renders it live and shows it as the usage code, so docs cannot drift from the preview.
 - `src/pages/`, `src/components/gallery/`, `src/styles/gallery-*.css`, `src/data/`: the gallery site, synced to a Site Boulder draft.
-- Generated, never hand-edited: `public/r/*.json` (`shadcn build`) and `src/data/catalog.json` (props, slots, usage and hashes derived from source).
+- Generated, never hand-edited: `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), and `src/data/gallery-catalog.json` (the same without usage, which the gallery reads; its block pages show each example's own source).
 
 ## Conventions the build enforces
 
@@ -68,7 +68,7 @@ Release: set `version` in `package.json`, update every `#v…` ref (registry.jso
 
 ## Gallery sync
 
-The gallery is a private Site Boulder draft built only through the customer MCP tools: `registry_add` installs the blocks (pinned to this version), and revisioned `edit_site` batches write the gallery files listed in `scripts/gallery-sync.mjs`. Repeat runs write only what changed, and the draft keeps its own `Base.astro` and `tokens.css`.
+The gallery is a private Site Boulder draft built only through the customer MCP tools: `registry_add` installs the blocks (pinned to this version), and revisioned `edit_site` batches write the gallery files listed in `scripts/gallery-sync.mjs`. Repeat runs write only what changed, remove retired gallery files that are still untouched copies, and leave the draft its own `Base.astro` and `tokens.css`.
 
 ```sh
 node scripts/gallery-sync.mjs login --mcp https://siteboulder.com/api/mcp   # one browser approval; token saved to ~/.config/astro-blocks
