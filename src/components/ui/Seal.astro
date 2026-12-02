@@ -33,8 +33,8 @@ while (ring.length < 26) ring += `${fact}${separator}`;
 const radius = 67;
 const circumference = 2 * Math.PI * radius;
 const fontSize = Math.min(16, Math.max(9.5, circumference / (ring.length * 0.95)));
-const centerSize = !center ? 0 : center.length <= 4 ? 32 : center.length === 5 ? 21 : 16;
-const kickerSize = !kicker ? 0 : kicker.length <= 6 ? 11.5 : 8.5;
+const centerSize = !center ? 0 : center.length <= 3 ? 32 : center.length === 4 ? 24 : center.length === 5 ? 20 : 16;
+const kickerSize = !kicker ? 0 : kicker.length <= 5 ? 11.5 : kicker.length <= 8 ? 9.5 : 8;
 const arcId = `${id ?? `seal-${[kicker, center, fact].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}-arc`;
 const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
 ---
