@@ -1,0 +1,207 @@
+---
+// Astro Blocks — screen-tone — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** mask: a two-token ramp seen through a fixed screen. threshold: marks grow with tone, like a printed halftone. */
+  mode?: "mask" | "threshold";
+  /** The screen: a dot grid, parallel lines, crossed hatching or stochastic grain. */
+  shape?: "dot" | "line" | "hatch" | "grain";
+  /** Threshold mode only: dark marks printed on a light ground, or light marks on a dark one. */
+  ground?: "light" | "dark";
+  /** The field's aspect ratio, such as "16 / 9". Content in the slot can make it taller. */
+  ratio?: string;
+}
+
+const { mode = "mask", shape = "dot", ground = "light", ratio = "16 / 9", class: className, ...attrs } = Astro.props;
+---
+
+<div {...attrs} class:list={["screen-tone", className]} data-mode={mode} data-shape={shape} data-ground={ground}>
+  <span class="screen-tone-field" aria-hidden="true">
+    <span class="screen-tone-tone">
+      <span class="screen-tone-screen"></span>
+    </span>
+  </span>
+  <span class="screen-tone-ratio" style={`aspect-ratio: ${ratio}`}></span>
+  {
+    Astro.slots.has("default") && (
+      <div class="screen-tone-content">
+        <slot />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .screen-tone {
+    --_from: var(--tone-from, var(--color-accent, #1f4f5f));
+    --_to: var(--tone-to, var(--color-text, #1b1f22));
+    --_ground: var(--tone-ground, var(--color-bg, #ffffff));
+    --_angle: var(--tone-angle, 135deg);
+    --_cell: var(--screen-cell, 12px);
+    --_turn: var(--screen-angle, 0deg);
+    --_fade: var(--screen-fade, 0%);
+    --_dot: var(--screen-dot, 70%);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    /* clip, where supported, so content in the slot keeps the page as its scroll container for view() timelines. */
+    overflow: hidden;
+    overflow: clip;
+    overflow-wrap: anywhere;
+    background-color: var(--_ground);
+  }
+  .screen-tone-ratio,
+  .screen-tone-content {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+  .screen-tone-content {
+    position: relative;
+    display: grid;
+  }
+  .screen-tone-field,
+  .screen-tone-tone {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .screen-tone-field {
+    z-index: -1;
+  }
+  .screen-tone-tone {
+    container-type: size;
+  }
+  /* A square as wide as the field's diagonal, so any screen angle covers the field. Physical offsets keep it centered in RTL. */
+  .screen-tone-screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    inline-size: calc(100cqw + 100cqh);
+    block-size: calc(100cqw + 100cqh);
+    translate: -50% -50%;
+    rotate: var(--_turn);
+  }
+  @supports (inline-size: hypot(1px, 1px)) {
+    .screen-tone-screen {
+      inline-size: hypot(100cqw, 100cqh);
+      block-size: hypot(100cqw, 100cqh);
+    }
+  }
+
+  /* Mask mode: the ramp fills the field, and a ground-colored sheet with the screen's marks cut out lies over it.
+     The ramp stays fixed to the field however the screen turns. */
+  [data-mode="mask"] .screen-tone-field {
+    background-color: var(--_from);
+    background-image: linear-gradient(var(--_angle), var(--_from), var(--_to));
+  }
+  @supports (background-image: linear-gradient(in oklab, #000, #fff)) {
+    [data-mode="mask"] .screen-tone-field {
+      background-image: linear-gradient(var(--_angle) in oklab, var(--_from), var(--_to));
+    }
+  }
+  /* --screen-fade: the ground covers the ramp's start and clears by this point, so the marks fade in. */
+  [data-mode="mask"] .screen-tone-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--_angle), var(--_ground), transparent var(--_fade));
+  }
+  [data-mode="mask"] .screen-tone-screen {
+    background: var(--_ground);
+  }
+  /* --screen-dot is the mark's share of its cell: 100% dots touch, 100% lines and hatch close. */
+  [data-mode="mask"][data-shape="dot"] .screen-tone-screen {
+    mask: radial-gradient(circle closest-side, #0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / var(--_cell) var(--_cell);
+  }
+  [data-mode="mask"][data-shape="line"] {
+    --_dot: var(--screen-dot, 35%);
+  }
+  [data-mode="mask"][data-shape="line"] .screen-tone-screen {
+    mask: linear-gradient(#0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / 100% var(--_cell);
+  }
+  /* The sheet shows only where neither set of lines is: intersect the two masks. Composite after the shorthand, which resets it. */
+  [data-mode="mask"][data-shape="hatch"] {
+    --_dot: var(--screen-dot, 24%);
+  }
+  [data-mode="mask"][data-shape="hatch"] .screen-tone-screen {
+    -webkit-mask:
+      linear-gradient(#0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / 100% var(--_cell),
+      linear-gradient(90deg, #0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / var(--_cell) 100%;
+    mask:
+      linear-gradient(#0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / 100% var(--_cell),
+      linear-gradient(90deg, #0000 var(--_dot), #000 calc(var(--_dot) + 1px)) 0 0 / var(--_cell) 100%;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* Static noise, rasterized once per tile: an alpha speckle that lets about half the ramp through. */
+  [data-mode="mask"][data-shape="grain"] .screen-tone-screen {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 2.4 2.4 0 -3.1'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / calc(var(--_cell) * 16);
+  }
+
+  /* Threshold mode: a grey ramp multiplied by a tonal pattern, cut to hard marks with contrast(), so each mark grows
+     with tone. The ramp's colors are then laid over the marks, and the result is printed onto the ground. */
+  [data-mode="threshold"] .screen-tone-field {
+    isolation: isolate;
+    background: #fff;
+    mix-blend-mode: multiply;
+  }
+  [data-mode="threshold"] .screen-tone-tone {
+    isolation: isolate;
+    background: linear-gradient(var(--_angle), #fff, #808080);
+    filter: contrast(20);
+  }
+  [data-mode="threshold"] .screen-tone-screen {
+    mix-blend-mode: multiply;
+  }
+  [data-mode="threshold"] .screen-tone-field::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--_from);
+    background-image: linear-gradient(var(--_angle), var(--_from), var(--_to));
+    mix-blend-mode: lighten;
+  }
+  [data-mode="threshold"][data-shape="dot"] .screen-tone-screen {
+    background: radial-gradient(closest-side, #7a7a7a, #fff) 0 0 / var(--_cell) var(--_cell);
+  }
+  [data-mode="threshold"][data-shape="line"] .screen-tone-screen {
+    background: repeating-linear-gradient(#7a7a7a 0, #fff calc(var(--_cell) / 2), #7a7a7a var(--_cell));
+  }
+  [data-mode="threshold"][data-shape="hatch"] .screen-tone-screen {
+    background:
+      repeating-linear-gradient(#b0b0b0 0, #fff calc(var(--_cell) / 2), #b0b0b0 var(--_cell)),
+      repeating-linear-gradient(90deg, #b0b0b0 0, #fff calc(var(--_cell) / 2), #b0b0b0 var(--_cell));
+    background-blend-mode: multiply;
+  }
+  [data-mode="threshold"][data-shape="grain"] .screen-tone-screen {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.9' intercept='-.2'/%3E%3CfeFuncG type='linear' slope='1.9' intercept='-.2'/%3E%3CfeFuncB type='linear' slope='1.9' intercept='-.2'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / calc(var(--_cell) * 16);
+  }
+  /* On a dark ground the marks print light: invert them, color them with darken, and screen them onto the ground. */
+  [data-mode="threshold"][data-ground="dark"] .screen-tone-field {
+    background: #000;
+    mix-blend-mode: screen;
+  }
+  [data-mode="threshold"][data-ground="dark"] .screen-tone-tone {
+    filter: contrast(20) invert(1);
+  }
+  [data-mode="threshold"][data-ground="dark"] .screen-tone-field::after {
+    mix-blend-mode: darken;
+  }
+
+  /* The field is decoration: remove it when the visitor asks for more contrast or forced colors. */
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .screen-tone-field {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .screen-tone {
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+</style>

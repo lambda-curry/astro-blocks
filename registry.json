@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "theme",
           "tokens",
@@ -55,8 +55,8 @@
         "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.16",
-        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.16"
+        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.17",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.17"
       ],
       "files": [
         {
@@ -90,8 +90,8 @@
         "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-funnel-display#v0.1.16",
-        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.16"
+        "lambda-curry/astro-blocks/font-funnel-display#v0.1.17",
+        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.17"
       ],
       "files": [
         {
@@ -125,7 +125,7 @@
         "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.16"
+        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.17"
       ],
       "files": [
         {
@@ -1622,7 +1622,7 @@
         "primitive"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
       "meta": {
@@ -1652,6 +1652,128 @@
       ]
     },
     {
+      "name": "screen-tone",
+      "type": "registry:item",
+      "title": "Screen tone",
+      "description": "A decorative field that shows a two-token color ramp through a printed screen of dots, lines, hatching or grain, either as a fixed screen that can fade in (a textured gradient) or as a threshold halftone whose marks grow with tone. No images or JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/ScreenTone.astro. mode=\"mask\" shows the ramp from --tone-from to --tone-to through a fixed screen on --tone-ground; --screen-fade fades the screen in along --tone-angle, the textured-gradient look. mode=\"threshold\" makes each mark grow with tone like a printed halftone; it prints dark marks on a light ground, or set ground=\"dark\" for light marks on a dark one. shape is dot, line, hatch or grain. Knobs (custom properties on the element or a parent): --tone-from, --tone-to, --tone-ground, --tone-angle, --screen-cell (mark spacing, 6px or more), --screen-angle, --screen-dot (the mask-mode mark's share of its cell) and --screen-fade. ratio sets the field's aspect ratio; content in the default slot sits above the field and can make it taller, so put any text on a solid plate. The field is aria-hidden, static, and removed under forced-colors and prefers-contrast: more.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "texture",
+          "halftone",
+          "screen",
+          "dots",
+          "hatch",
+          "grain",
+          "grainy gradient",
+          "textured gradient",
+          "pattern",
+          "print",
+          "risograph",
+          "surface",
+          "no photos",
+          "placeholder media",
+          "decorative"
+        ],
+        "useWhen": "A site without photos needs a printed-object field (a hero media slot, a category band, a poster panel) whose source and job DESIGN.md names, or chart series and plan tiers need telling apart by pattern as well as color, each with its own label.",
+        "avoidWhen": "Behind body text, on more than one band per page, or as a default texture on every site. Don't use it as a stand-in for real photography the owner has, and skip retro glyph or dither looks that carry no brand meaning.",
+        "placement": "inline",
+        "summary": "decorative two-token ramp through a dot, line, hatch or grain screen, as a textured gradient or halftone (mode?, shape?, ground?, ratio?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/ScreenTone.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ScreenTone.astro"
+        }
+      ]
+    },
+    {
+      "name": "seal",
+      "type": "registry:item",
+      "title": "Seal",
+      "description": "A circular ink stamp that sets one real fact, such as a founding year, a town or a roast batch, around a ring with optional center text, a slight rotation and an optional worn-ink texture. SVG text on a path, sized to fit; no JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/Seal.astro. text runs around the ring (3 to 44 characters; short text repeats to fill it, and longer text is refused at build). center is up to 6 characters, such as a year, and kicker up to 10, such as \"Est.\". It renders role=\"img\" with label (defaulting to the kicker, center and ring text) as its accessible name; pass decorative when the same fact is in the text beside it. worn adds a static noise mask, removed under forced-colors and prefers-contrast: more. Knobs: --seal-size (10rem), --seal-ink (the accent), --seal-rotate (-6deg). The ring and kicker use --font-label, falling back to --font-display.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "stamp",
+          "seal",
+          "badge",
+          "roundel",
+          "est",
+          "founded",
+          "heritage",
+          "batch",
+          "roast date",
+          "provenance",
+          "craft",
+          "ink",
+          "textPath"
+        ],
+        "useWhen": "One real owner fact earns a mark of character: the founding year and town beside a family store's wordmark, a batch and roast date on a coffee bag card, a bake date on a loaf.",
+        "avoidWhen": "Never invent awards, certifications, ratings or guarantees, and never imitate a government, professional-body or quality seal. Use it only for facts the owner gave you, once or twice per page, never as a generic trust badge.",
+        "placement": "inline",
+        "summary": "circular ink stamp stating one real owner fact (text, center?, kicker?, label?, decorative?, worn?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/Seal.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Seal.astro"
+        }
+      ]
+    },
+    {
+      "name": "annotated-figure",
+      "type": "registry:item",
+      "title": "Annotated figure",
+      "description": "A photo or SVG diagram with numbered markers placed by percentage, optional leader lines to the exact spot, and a numbered key that sits beside it in wide containers and below it at phone widths. High-contrast plates on any photo; no JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/AnnotatedFigure.astro. Pass image for a photo, or put an SVG diagram in the default slot. markers are numbered in order; each has x and y (percentages of the figure, 0 to 100) where its number sits, a label and text for the key, an optional point that a leader line runs to, and an optional href that makes the marker a link with a 44px target. The key is an ordered list named by keyLabel; it sits beside the figure when the container is 44rem or wider (layout=\"beside\") or always below it (layout=\"below\"). The image keeps its natural aspect ratio so markers stay on their spot; don't crop it with object-fit. Knobs: --marker-bg and --marker-ink (text and background by default), --marker-size.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "diagram",
+          "callout",
+          "annotation",
+          "hotspot",
+          "markers",
+          "key",
+          "legend",
+          "parts",
+          "what's included",
+          "explainer",
+          "how it works",
+          "figure",
+          "photo"
+        ],
+        "useWhen": "A picture has a job: what a service checks on a bike, which farm each ingredient on a plate comes from, where the step-free entrance and the stage are in a room. Every marker carries a fact the key states in words.",
+        "avoidWhen": "Markers would be decoration, or there is no picture worth pointing at; a plain list reads better. Keep it under about nine markers, and don't cover faces or the part the marker names.",
+        "placement": "inline",
+        "summary": "photo or diagram with numbered callouts and a key (markers[{x,y,label,text?,point?{x,y},href?}], image?{src,alt}, caption?, layout?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/AnnotatedFigure.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/AnnotatedFigure.astro"
+        }
+      ]
+    },
+    {
       "name": "header-floating",
       "type": "registry:item",
       "title": "Floating header",
@@ -1661,7 +1783,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -1696,7 +1818,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -1732,7 +1854,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
@@ -1768,7 +1890,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second.",
       "meta": {
@@ -1802,7 +1924,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. In the site theme, use --frame-border and --frame-shadow to style the artwork’s edge.",
       "meta": {
@@ -1834,7 +1956,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow.",
       "meta": {
@@ -1869,7 +1991,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2033,7 +2155,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
@@ -2071,8 +2193,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16",
-        "lambda-curry/astro-blocks/pager#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17",
+        "lambda-curry/astro-blocks/pager#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). layout=\"links\" lists top tasks in the visitor's words, each item a title (a verb phrase such as \"Pay my bill\"), one line of text naming what it covers, and an href; keep it to four to eight.",
       "meta": {
@@ -2116,8 +2238,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.16",
-        "lambda-curry/astro-blocks/pager#v0.1.16"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.17",
+        "lambda-curry/astro-blocks/pager#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2347,7 +2469,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -2411,7 +2533,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.16"
+        "lambda-curry/astro-blocks/button#v0.1.17"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
