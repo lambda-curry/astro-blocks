@@ -15,15 +15,17 @@ interface Props extends HTMLAttributes<"section"> {
   steps: Step[];
   /** row: steps side by side on wide screens. list: one step per line, for longer step text. */
   layout?: "row" | "list";
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, steps, layout = "row", headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, intro, steps, layout = "row", tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
 
-<section {...attrs} class:list={["steps-numbered", `layout-${layout}`, className]}>
+<section {...attrs} class:list={["steps-numbered", `layout-${layout}`, `tone-${tone}`, className]}>
   {
     (title || intro) && (
       <div class="intro">
@@ -52,6 +54,32 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
     /* Half the section gap on each side, so adjacent sections add up to one gap. */
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
     color: var(--color-text, #1b1f22);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .tone-surface,
+  .tone-inverse,
+  .tone-accent {
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-inverse,
+  .tone-accent {
+    --color-muted: var(--_ink);
   }
   .intro {
     max-inline-size: 40rem;
@@ -84,14 +112,14 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
     grid-template-columns: 2.75rem minmax(0, 1fr);
     column-gap: 1rem;
     padding-block: 1.5rem;
-    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, var(--_ink, color-mix(in oklab, currentColor 16%, transparent)));
     counter-increment: step;
   }
   .step::before {
     content: counter(step);
     content: counter(step) / "";
     grid-row: span 3;
-    color: var(--color-accent, #1f4f5f);
+    color: var(--_ink, var(--color-accent, #1f4f5f));
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
     font-variant-numeric: tabular-nums lining-nums;
@@ -118,11 +146,17 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
     padding: 0.25rem 0.625rem;
     border-radius: var(--radius-sm, 0.375rem);
     background: color-mix(in oklab, var(--color-accent, #1f4f5f) 10%, transparent);
-    color: var(--color-text, #1b1f22);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: inherit;
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, inherit);
+    text-transform: var(--label-transform, inherit);
     font-variant-numeric: tabular-nums lining-nums;
     font-weight: var(--weight-action, 600);
     line-height: 1.4;
+  }
+  .steps-numbered:not(.tone-base) .step-detail {
+    background: transparent;
   }
   @container (min-width: 50rem) {
     .layout-row .steps {
@@ -133,7 +167,7 @@ const StepHeading = `h${headingLevel + 1}` as "h3" | "h4";
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto 1fr auto;
       padding-block: 1.25rem 0;
-      border-block-start-width: 2px;
+      border-block-start-width: max(2px, var(--rule-weight, 1px));
       border-block-start-color: currentColor;
     }
     .layout-row .step::before {

@@ -18,15 +18,17 @@ interface Props extends HTMLAttributes<"section"> {
   items: Item[];
   /** A short practical line after the list, such as "Parts extra; e-bikes by appointment." Children render there too, for richer markup. */
   note?: string;
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, action, items, note, headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, intro, action, items, note, tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
 ---
 
-<section {...attrs} class:list={["features-editorial", className]}>
+<section {...attrs} class:list={["features-editorial", `tone-${tone}`, className]}>
   <div class="inner">
     <div class="lead">
       <Heading class="title">{title}</Heading>
@@ -72,6 +74,32 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
     padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
     color: var(--color-text, #1b1f22);
   }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .tone-surface,
+  .tone-inverse,
+  .tone-accent {
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-inverse,
+  .tone-accent {
+    --color-muted: var(--_ink);
+  }
   .inner {
     --_gap: clamp(2rem, 5cqi, 3rem);
     display: grid;
@@ -100,14 +128,14 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   .items {
     margin: 0;
     padding: 0;
-    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, var(--_ink, color-mix(in oklab, currentColor 16%, transparent)));
     list-style: none;
   }
   .item {
     position: relative;
     isolation: isolate;
     padding-block: clamp(1.25rem, 3cqi, 1.75rem);
-    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, var(--_ink, color-mix(in oklab, currentColor 16%, transparent)));
   }
   .item-head {
     display: flex;
@@ -128,8 +156,11 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   }
   .item-label {
     margin: 0;
-    color: var(--color-accent, #1f4f5f);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--_ink, var(--color-accent, #1f4f5f));
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, inherit);
+    text-transform: var(--label-transform, inherit);
     font-weight: var(--weight-action, 600);
     white-space: nowrap;
   }
@@ -160,8 +191,11 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
     background: transparent;
     transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
-  .linked:hover::before {
+  .tone-base .linked:hover::before {
     background: color-mix(in oklab, currentColor 6%, transparent);
+  }
+  .features-editorial:not(.tone-base) .linked:hover a {
+    text-decoration: underline;
   }
   .item-title a:focus-visible {
     outline: none;
@@ -186,7 +220,7 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
     margin-block-start: 0.5em;
   }
   .item-arrow {
-    color: var(--color-accent, #1f4f5f);
+    color: var(--_ink, var(--color-accent, #1f4f5f));
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
     line-height: 1;
     transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
