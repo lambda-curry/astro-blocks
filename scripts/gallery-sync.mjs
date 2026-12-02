@@ -292,15 +292,39 @@ async function sync() {
   // Install every block, the type pairings the canvases load and the font items the type specimens link; the draft
   // keeps its own tokens. Font items are text stylesheets only: their WOFF2 binaries come from the platform's pack.
   const installs = catalog.items.filter(({ name, usage }) => (usage && name !== "tokens") || /^(pairing|font)-/.test(name));
+  // registry_add installs each item with its dependencies: at most four items and eight written files per call, and
+  // files already identical on the draft don't count. So dependencies go first (fonts before the pairings that load
+  // them), and a batch counts every file its items bring that no earlier batch wrote.
+  const byName = new Map(catalog.items.map((item) => [item.name, item]));
+  const closure = (name, seen = new Set()) => {
+    if (seen.has(name) || !byName.has(name)) return seen;
+    seen.add(name);
+    for (const dependency of byName.get(name).dependencies ?? []) closure(dependency, seen);
+    return seen;
+  };
+  const installing = new Set(installs.map(({ name }) => name));
+  const ordered = [];
+  const placed = new Set();
+  const place = (name) => {
+    if (placed.has(name)) return;
+    placed.add(name);
+    for (const dependency of byName.get(name).dependencies ?? []) if (installing.has(dependency)) place(dependency);
+    ordered.push(name);
+  };
+  for (const { name } of installs) place(name);
   const batches = [];
-  for (const { name, files } of installs) {
-    const bytes = files.reduce((sum, file) => sum + file.bytes, 0);
+  const written = new Set();
+  for (const name of ordered) {
+    const fresh = [...closure(name)].flatMap((item) => byName.get(item).files).filter(({ target }) => !written.has(target));
     const last = batches.at(-1);
-    if (last && last.items.length < 4 && last.bytes + bytes <= 100 * 1024) {
+    const merged = last && new Map([...last.files, ...fresh.map((file) => [file.target, file])]);
+    if (last && last.items.length < 4 && merged.size <= 8 && [...merged.values()].reduce((sum, file) => sum + file.bytes, 0) <= 100 * 1024) {
       last.items.push(name);
-      last.bytes += bytes;
-    } else batches.push({ items: [name], bytes });
+      last.files = merged;
+    } else batches.push({ items: [name], files: new Map(fresh.map((file) => [file.target, file])) });
+    for (const { target } of fresh) written.add(target);
   }
+  console.log(`registry: ${installs.length} items in ${batches.length} registry_add calls, at most ${Math.max(...batches.map(({ files }) => files.size))} new files each.`);
   // Plan before writing anything. Draft writes check the file count and refuse a file or an install over
   // 128 KiB, but not the total: the build checks that, so a sync over the budget would write every file
   // and leave a draft that won't build, and an oversized file or item would fail after earlier writes
@@ -374,6 +398,7 @@ async function sync() {
   if (dryRun) {
     for (const { path, expectedRevision } of writes) console.log(`  ${expectedRevision ? "update" : "create"} ${path}`);
     for (const { path } of plan.retire) console.log(`  delete ${path} (an untouched copy of a committed version)`);
+    for (const { items, files } of batches) console.log(`  registry_add ${items.join(", ")} (${files.size} files not yet written this run)`);
     return;
   }
   await phase("write", async () => {
