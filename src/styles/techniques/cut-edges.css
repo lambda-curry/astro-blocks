@@ -1,0 +1,70 @@
+/* Astro Blocks — cut-edges — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Cut edges: ticket notches, a pinked zigzag or a scalloped edge, cut into a card's paper layer.
+   The mask is on a decorative ::before, never on the element holding content, so text and focus
+   rings are never cropped; ::after repeats the mask as a hard offset shadow. No images, no script.
+   Import once, after your tokens: @import "./techniques/cut-edges.css";
+   Markup: <article class="cut ticket"><div class="cut-stub">…</div><div>…</div></article>,
+   or class="cut pinked" / class="cut scalloped" on any card. Keep padding larger than --notch-r or --edge.
+   Knobs: --notch-x (tear line and stub width, 7rem), --notch-r (8-16px), --edge (6-14px),
+   --cut-paper, --cut-shadow (transparent for none) and --cut-offset (keep it vertical).
+   For a soft shadow, set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. */
+.cut {
+  --_x: var(--notch-x, 7rem);
+  --_mx: var(--_x);
+  --_r: var(--notch-r, 12px);
+  --_e: var(--edge, 10px);
+  --_mask:
+    radial-gradient(circle at var(--_mx) 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--_mx) 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) bottom / 100% 51% no-repeat;
+  position: relative;
+  isolation: isolate;
+}
+/* The notch follows the logical tear line (border-inline-end) in right-to-left layouts. */
+.cut:dir(rtl) {
+  --_mx: calc(100% - var(--_x));
+}
+.cut.ticket {
+  display: grid;
+  grid-template-columns: var(--_x) 1fr;
+}
+.cut.pinked {
+  --_mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+}
+.cut.scalloped {
+  --_mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+}
+.cut::before,
+.cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask: var(--_mask);
+}
+.cut::before {
+  z-index: -1;
+  background: var(--cut-paper, var(--color-surface, #f3f4f1));
+}
+.cut::after {
+  z-index: -2;
+  background: var(--cut-shadow, color-mix(in oklab, var(--color-text, #1b1f22) 25%, transparent));
+  translate: var(--cut-offset, 0 3px);
+}
+.cut-stub {
+  inline-size: var(--_x);
+  box-sizing: border-box;
+  border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
+}
+@media (forced-colors: active) {
+  .cut::before,
+  .cut::after {
+    display: none;
+  }
+  .cut {
+    outline: 1px solid CanvasText;
+  }
+}

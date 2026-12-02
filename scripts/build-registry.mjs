@@ -20,7 +20,7 @@ const repository = "lambda-curry/astro-blocks";
 const errors = [];
 const fail = (message) => errors.push(message);
 
-const categories = ["foundation", "primitive", "header", "hero", "walkthrough", "features", "content", "footer"];
+const categories = ["foundation", "primitive", "technique", "header", "hero", "walkthrough", "features", "content", "footer"];
 const placements = ["inline", "page-start", "section", "page-end"];
 // Mirrors Site Boulder's authorable paths: no TypeScript or JavaScript files.
 const authorable = /^(?:src\/(?:components\/.+\.astro|styles\/.+\.css|data\/.+\.(?:json|md))|public\/.+\.(?:svg|txt|css))$/;
@@ -28,7 +28,7 @@ const maxFileBytes = 32 * 1024;
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 // Usage is the gallery example with its imports rewritten for a file in src/pages/. BlockUsage.astro applies
 // the same rewrites to the example's own source, so the gallery doesn't carry usage a second time.
-const usageRewrites = [['from "../blocks/', 'from "../components/blocks/'], ['from "../ui/', 'from "../components/ui/']];
+const usageRewrites = [['from "../blocks/', 'from "../components/blocks/'], ['from "../ui/', 'from "../components/ui/'], ['import "../../styles/', 'import "../styles/']];
 const toUsage = (example) => usageRewrites.reduce((text, [from, to]) => text.replaceAll(from, to), example);
 
 // Canonical token defaults, resolved through var() references inside tokens.css.

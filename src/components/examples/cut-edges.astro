@@ -1,0 +1,34 @@
+---
+import "../../styles/techniques/cut-edges.css";
+---
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start;">
+  {/* An independent cinema's screening as a takeable ticket: the stub is as wide as the tear line. */}
+  <article class="cut ticket" style="--notch-x: 7rem; --notch-r: 12px; min-block-size: 9rem;">
+    <div class="cut-stub" style="display: grid; align-content: center; gap: 0.15rem; padding: 1rem 0.75rem; text-align: center;">
+      <span style="font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;">Fri 12 Dec</span>
+      <strong style="font-size: 1.75rem; line-height: 1;">19:30</strong>
+    </div>
+    <div style="display: grid; align-content: center; gap: 0.4rem; padding: 1.25rem 1.5rem;">
+      <h3 style="margin: 0; font-size: 1.25rem;">The late double bill</h3>
+      <p style="margin: 0;">Screen 2 · 35mm prints · doors 19:00.</p>
+      <a href="#book" style="display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; font-weight: 600; color: inherit;">Book seats</a>
+    </div>
+  </article>
+
+  {/* A tailor's price list with a pinked edge, like pinking shears. */}
+  <div class="cut pinked" style="--edge: 9px; --cut-offset: 0 2px; --cut-paper: #ffffff; display: grid; gap: 0.5rem; padding: 1.25rem 1.5rem 2rem;">
+    <h3 style="margin: 0; font-size: 1.25rem;">Alterations</h3>
+    <dl style="display: grid; margin: 0;">
+      <div style="display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;"><dt>Hem trousers</dt><dd style="margin: 0;">$18</dd></div>
+      <div style="display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;"><dt>Take in a jacket</dt><dd style="margin: 0;">$45</dd></div>
+      <div style="display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;"><dt>Replace a zip</dt><dd style="margin: 0;">$22</dd></div>
+    </dl>
+  </div>
+
+  {/* A bakery's pickup slip with a scalloped edge. */}
+  <div class="cut scalloped" style="--edge: 12px; display: grid; gap: 0.4rem; padding: 1.25rem 1.5rem 2.25rem;">
+    <h3 style="margin: 0; font-size: 1.25rem;">Saturday pickup</h3>
+    <p style="margin: 0;">Order by Thursday noon. Collect from 8 am at the side door.</p>
+  </div>
+</div>
