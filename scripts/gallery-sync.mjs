@@ -323,9 +323,11 @@ async function sync() {
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
     const projected = listing.budget.bytes - removed + [...next.values()].reduce((sum, size) => sum + size, 0);
-    const files = listing.files.size + managed.filter((path) => !listing.files.has(path)).length - leaving.length;
+    // Writes check the file count as they land and retired files go last, so the count peaks just before.
+    const peak = listing.files.size + managed.filter((path) => !listing.files.has(path)).length;
+    const files = peak - leaving.length;
     console.log(
-      `plan: read ${present.length} managed files${leaving.length ? ` and ${leaving.length} retired` : ""} (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files.`,
+      `plan: read ${present.length} managed files${leaving.length ? ` and ${leaving.length} retired` : ""} (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files${leaving.length ? ` (${peak} before the retired go)` : ""}.`,
     );
     const edited = leaving.filter((path) => !released(path).has(current.get(path).content));
     // registry_add installs a whole item in one call; edit_site writes gallery files one by one at most.
@@ -337,7 +339,7 @@ async function sync() {
       .map(([what, size]) => `${what} (${size} bytes)`);
     const problems = [
       projected > listing.budget.limitBytes && `it needs ${projected - listing.budget.limitBytes} bytes more than the draft's ${listing.budget.limitBytes}-byte source budget`,
-      files > listing.budget.limitFiles && `it needs ${files} files and the draft allows ${listing.budget.limitFiles}`,
+      peak > listing.budget.limitFiles && `it needs ${peak} files${leaving.length ? " before the retired ones go" : ""} and the draft allows ${listing.budget.limitFiles}`,
       oversized.length && `the platform refuses a file or an install over ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
       edited.length && `${edited.join(", ")} changed on the draft after a release synced it, so the sync won't remove it; merge or delete it by hand`,
     ].filter(Boolean);
