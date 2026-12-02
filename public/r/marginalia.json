@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marginalia",
+  "title": "Marginalia",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Gives long reading a second voice: margin notes beside the paragraph they belong to, running section labels, and a colophon rail of facts, all falling back into reading order as indented asides on narrow screens. One small CSS file; no JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/marginalia.css",
+      "content": "/* Astro Blocks — marginalia — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Marginalia: gives long reading a second voice in the margin, the way a printed essay, an annual report or an\n   architect's monograph does. Notes, sources, dates and running section labels sit beside the paragraph they belong to,\n   so the main column stays a clean measure and the aside is there for whoever wants it.\n   .marginalia is the text block: its children run down the main column, and each .margin-note sits in the margin beside\n   whatever follows it. Below a 60rem viewport there is no margin, so every note falls back into reading order as a\n   small indented aside with a rule, exactly where it was written. .section-index is a running label (a number and a short\n   name) that opens a section; inside .marginalia it hangs in the margin beside the section's first paragraph.\n   .colophon is a quiet rail of facts (dates, credits, materials) for the end of an article or a project page.\n   Import once, after your tokens: @import \"./techniques/marginalia.css\";\n   Markup: <div class=\"marginalia\"><p class=\"section-index\"><span>02</span> Method</p><aside class=\"margin-note\">…</aside>\n   <p>…</p></div>. Put each note just before the paragraph it annotates.\n   Knobs: --margin-width (the margin column, 13rem), --margin-gap (clamp(1.5rem, 4cqi, 3rem)), --measure (the main column,\n   --width-text) and --note-rule (the notes' rule color, --color-accent). */\n.marginalia > * {\n  max-inline-size: var(--measure, var(--width-text, 68ch));\n}\n.margin-note {\n  margin-block: 1rem;\n  padding-inline-start: 0.875rem;\n  border-inline-start: calc(var(--rule-weight, 1px) * 2) solid var(--note-rule, var(--color-accent, #1f4f5f));\n  color: var(--color-muted, #555c62);\n  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));\n  line-height: 1.5;\n  text-wrap: pretty;\n}\n.margin-note > * {\n  margin-block: 0;\n}\n.margin-note > * + * {\n  margin-block-start: 0.375rem;\n}\n.section-index {\n  display: flex;\n  align-items: baseline;\n  gap: 0.625rem;\n  margin-block: 0 1rem;\n  padding-block-start: 0.5rem;\n  border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, currentColor 24%, transparent));\n  color: var(--color-muted, #555c62);\n  font-family: var(--font-label, inherit);\n  font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));\n  letter-spacing: var(--label-tracking, 0.04em);\n  text-transform: var(--label-transform, uppercase);\n}\n.section-index > span:first-child {\n  color: var(--color-text, #1b1f22);\n  font-variant-numeric: lining-nums tabular-nums;\n  font-weight: var(--weight-action, 600);\n}\n/* Wide screens: a margin column at the start. Notes take the margin beside the next element; everything else, the\n   measure. A viewport query, because the block itself is the grid. */\n@media (min-width: 60rem) {\n  .marginalia {\n    display: grid;\n    grid-template-columns: var(--margin-width, 13rem) minmax(0, var(--measure, var(--width-text, 68ch)));\n    column-gap: var(--margin-gap, clamp(1.5rem, 4cqi, 3rem));\n    align-items: start;\n  }\n  .marginalia > * {\n    grid-column: 2;\n    max-inline-size: none;\n  }\n  .marginalia > .margin-note,\n  .marginalia > .section-index {\n    grid-column: 1;\n    margin-block: 0.25rem 0;\n  }\n  .marginalia > .margin-note {\n    padding-inline-start: 0;\n    padding-block-start: 0.5rem;\n    border-inline-start: 0;\n    border-block-start: calc(var(--rule-weight, 1px) * 2) solid var(--note-rule, var(--color-accent, #1f4f5f));\n  }\n  .marginalia > .section-index {\n    flex-direction: column;\n    gap: 0.125rem;\n  }\n}\n.colophon {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));\n  gap: 1rem 2rem;\n  margin: 0;\n  padding-block-start: 0.875rem;\n  border-block-start: calc(var(--rule-weight, 1px) * 2) solid currentColor;\n  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));\n}\n.colophon dt {\n  color: var(--color-muted, #555c62);\n  font-family: var(--font-label, inherit);\n  letter-spacing: var(--label-tracking, 0.04em);\n  text-transform: var(--label-transform, uppercase);\n}\n.colophon dd {\n  margin: 0.125rem 0 0;\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/marginalia.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "marginalia",
+      "margin notes",
+      "sidenotes",
+      "annotations",
+      "footnotes",
+      "running head",
+      "section index",
+      "colophon",
+      "long read",
+      "essay",
+      "report",
+      "editorial"
+    ],
+    "useWhen": "Long-form reading that has real asides: figures, sources, dates, definitions or credits that support the argument without interrupting it. Reports, essays, case studies and project write-ups.",
+    "avoidWhen": "Short marketing copy, notes that repeat the paragraph, or notes that hold information people must read (put it in the text). Don't stack several notes before one paragraph.",
+    "summary": "margin notes, running section labels and colophon rails for long reading (CSS: .marginalia > .margin-note|.section-index, dl.colophon; --margin-width)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/marginalia.css\"; (or import it once in your layout). Markup: <div class=\"marginalia\"> around the text; put each <aside class=\"margin-note\"> just before the paragraph it annotates, and open a section with <p class=\"section-index\"><span>02</span> Name</p>. Below a 60rem viewport there is no margin column and notes read inline, in order; place it in a column at least about 44rem wide. <dl class=\"colophon\"> sets facts in a ruled row. Knobs: --margin-width, --margin-gap, --measure, --note-rule. Contrasting uses: a land trust's annual report with figures in the margin, an architect's project essay with dates and materials, a law firm's guide with citations. Pairs with type-lockup and hero-editorial.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

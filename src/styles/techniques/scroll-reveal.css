@@ -1,0 +1,75 @@
+/* Astro Blocks — scroll-reveal — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Scroll reveal: one narrative accent driven by the page's own scroll, for a sequence whose order is the point (dated
+   milestones, the stages of a route, the steps of a making process). Text and data are never faded: they are complete
+   and full-contrast at every scroll position. Only a decorative rule grows, or a picture settles into place.
+   .reveal-rule: an ink rule along the start edge of each item grows to full length as the item enters the view.
+   .reveal-media: a picture rises a few pixels and comes up from 60% opacity as it enters, for pictures only, never text
+   or captions. Put it on the <img> (or <picture>); if placed on a <figure>, only its image child animates so <figcaption>
+   stays at full opacity.
+   Both animate only transform and opacity, from a view() timeline, and only when the browser supports scroll-driven
+   animation and the visitor has no reduced-motion preference. Everywhere else the finished state shows from the start.
+   Import once, after your tokens: @import "./techniques/scroll-reveal.css";
+   Markup: <ol><li class="reveal-rule">…</li>…</ol>, <figure><img class="reveal-media" …><figcaption>…</figcaption></figure>.
+   Knobs: --reveal-color (the rule, --color-accent), --reveal-weight (its width, 3px), --reveal-range (when it runs,
+   entry 0% entry 90%; keep it inside entry so items near the page end still finish) and --reveal-rise (the picture's travel, 1.5rem).
+   Keep the surrounding bands still so the motion earns attention; never animate the hero, calls to action, forms or reading text.
+   An ancestor that clips must use overflow: clip, not hidden, or the timeline stops following the page. Keep the longhands
+   below if you edit them: folded into the animation shorthand, the timeline makes the declaration invalid. */
+.reveal-rule {
+  position: relative;
+  padding-inline-start: calc(var(--reveal-weight, 3px) + 0.875rem);
+}
+.reveal-rule::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.2em;
+  inset-inline-start: 0;
+  inline-size: var(--reveal-weight, 3px);
+  background: var(--reveal-color, var(--color-accent, #1f4f5f));
+  transform-origin: top;
+}
+@keyframes reveal-rule {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes reveal-media {
+  from {
+    opacity: 0.6;
+    transform: translateY(var(--reveal-rise, 1.5rem));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Longhands only: a minifier that folds animation-timeline into the animation shorthand writes a value
+       browsers reject, and the whole declaration drops. */
+    .reveal-rule::before {
+      animation-name: reveal-rule;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: var(--reveal-range, entry 0% entry 90%);
+    }
+    .reveal-media:not(figure),
+    figure.reveal-media > :is(img, picture, svg) {
+      animation-name: reveal-media;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: var(--reveal-range, entry 0% entry 90%);
+    }
+  }
+}
+/* Forced colors paint the rule in the system text color, so it still marks each item. */
+@media (forced-colors: active) {
+  .reveal-rule::before {
+    background: CanvasText;
+  }
+}

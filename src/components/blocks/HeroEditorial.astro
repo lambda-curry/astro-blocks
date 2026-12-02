@@ -1,0 +1,286 @@
+---
+// Astro Blocks — hero-editorial — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Action {
+  label: string;
+  href: string;
+  variant?: "solid" | "outline" | "quiet";
+}
+interface Note {
+  /** A small label, such as "Practice", "Issue" or "Location". */
+  label: string;
+  value: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** A display headline of a few words; it is set very large and steps across the spread. */
+  title: string;
+  /** A short line above the title: a section, an issue or a discipline. */
+  kicker?: string;
+  lede?: string;
+  actions?: Action[];
+  /** One tall photograph or artwork. Use the media slot instead for a picture element or SVG. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** One factual line under the picture: what, where and when. */
+  caption?: string;
+  /** Who made the picture, set quieter after the caption. */
+  credit?: string;
+  /** Two to four colophon facts on a quiet rail beside the copy: founded, place, discipline, issue. */
+  notes?: Note[];
+  /** CSS aspect-ratio of the picture frame. Tall frames suit the spread best. */
+  ratio?: string;
+  /** Which side the picture holds on wide screens. */
+  mediaSide?: "start" | "end";
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  kicker,
+  lede,
+  actions = [],
+  image,
+  caption,
+  credit,
+  notes = [],
+  ratio = "3 / 4",
+  mediaSide = "end",
+  headingLevel = 1,
+  style,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const hasMedia = Boolean(image) || Astro.slots.has("media");
+// The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+---
+
+<section {...attrs} class:list={["hero-editorial", `media-${mediaSide}`, { "has-media": hasMedia }, className]} style={[styleText(style), `--_ratio: ${ratio}`].filter(Boolean).join("; ")}>
+  <div class="spread">
+    <header class="head">
+      {kicker && <p class="kicker">{kicker}</p>}
+      <Heading class="title">{title}</Heading>
+    </header>
+    {
+      hasMedia && (
+        <figure class="figure">
+          <div class="frame">
+            <slot name="media">{image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="eager" fetchpriority="high" decoding="async" />}</slot>
+          </div>
+          {(caption || credit) && (
+            <figcaption>
+              {caption && <span class="caption">{caption}</span>}
+              {credit && <span class="credit">{credit}</span>}
+            </figcaption>
+          )}
+        </figure>
+      )
+    }
+    <div class="body">
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+      {
+        actions.length > 0 && (
+          <div class="actions">
+            {actions.map(({ label, href, variant }, index) => (
+              <Button href={href} variant={variant ?? (index === 0 ? "solid" : "quiet")}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+    {
+      notes.length > 0 && (
+        <dl class="colophon">
+          {notes.map((note) => (
+            <div>
+              <dt>{note.label}</dt>
+              <dd>{note.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero-editorial {
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    padding-block: clamp(2rem, 6vw, 6rem);
+    color: var(--color-text, #1b1f22);
+  }
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 4cqi, 2rem);
+  }
+  .kicker {
+    margin: 0 0 0.875rem;
+    color: var(--color-accent, #1f4f5f);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+  }
+  .title {
+    margin: 0;
+    max-inline-size: 12ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2.6rem, 0.8rem + 7.6cqi, 8rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 0.96;
+    text-wrap: balance;
+  }
+  .figure {
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .frame {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 4 / 3;
+    background: var(--color-surface, #f3f4f1);
+    box-shadow: var(--frame-shadow, none);
+  }
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: var(--frame-border, none);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent);
+    pointer-events: none;
+  }
+  .frame > :global(*) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 0.75rem;
+    margin-block-start: 0.625rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .caption {
+    color: var(--color-text, #1b1f22);
+  }
+  .lede {
+    margin: 0;
+    max-inline-size: 38ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .body > :global(* + *) {
+    margin-block-start: 1rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-block-start: 1.75rem;
+  }
+  .colophon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0;
+    padding-block-start: 0.875rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, currentColor 20%, transparent));
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .colophon dt {
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+  }
+  .colophon dd {
+    margin: 0.125rem 0 0;
+  }
+  /* The spread: a twelve-column grid. The title holds seven columns, the picture the last five and starts lower, so
+     the two step past each other without overlapping, and the colophon runs down a quiet rail beside the body. */
+  @container (min-width: 50rem) {
+    .spread {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr;
+      column-gap: clamp(1rem, 2.4cqi, 2rem);
+      row-gap: 0;
+    }
+    .head {
+      grid-column: 1 / 8;
+      grid-row: 1;
+      position: relative;
+      z-index: 1;
+      padding-block-end: clamp(1.5rem, 4cqi, 3rem);
+    }
+    .title {
+      max-inline-size: 11ch;
+    }
+    .figure {
+      grid-column: 8 / -1;
+      grid-row: 1 / 4;
+      align-self: start;
+      margin-block-start: clamp(3rem, 8cqi, 6.5rem);
+    }
+    .frame {
+      aspect-ratio: var(--_ratio, 3 / 4);
+    }
+    .body {
+      grid-column: 3 / 7;
+      grid-row: 2;
+    }
+    .colophon {
+      grid-column: 1 / 3;
+      grid-row: 2 / 4;
+      align-self: start;
+      flex-direction: column;
+      gap: 1rem;
+      padding-block-start: 0.375rem;
+      border-block-start: 0;
+      border-inline-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, currentColor 20%, transparent));
+      padding-inline-start: 0.875rem;
+    }
+    .has-media.media-start .head {
+      grid-column: 6 / -1;
+    }
+    .has-media.media-start .title {
+      margin-inline-start: auto;
+      text-align: end;
+    }
+    .has-media.media-start .figure {
+      grid-column: 1 / 6;
+    }
+    .has-media.media-start .body {
+      grid-column: 7 / 11;
+    }
+    .has-media.media-start .colophon {
+      grid-column: 11 / -1;
+    }
+    /* Without a picture the title keeps the spread's width and the body moves under it. */
+    .hero-editorial:not(.has-media) .head {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

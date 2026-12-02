@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "image-mount",
+  "title": "Image mount",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Gives one photograph a shape from the place: an arch, a pill, chamfered corners, a soft fade into the page or a passe-partout frame, clipping the box while the image keeps its natural proportions. One small CSS file; no JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/image-mount.css",
+      "content": "/* Astro Blocks — image-mount — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Image mount: gives one photograph a shape that comes from the place, so it reads as chosen rather than dropped in.\n   .mount-arch rounds the top like a doorway or a window bay; .mount-pill rounds both ends like a porthole or a badge;\n   .mount-chamfer cuts the corners like a museum label or a machined plate; .mount-fade lets the picture dissolve into the\n   page on one side; .mount-frame sets it in a passe-partout, a flat border of paper around the picture.\n   The mount clips the box, never the image's proportions: the picture keeps its natural aspect ratio unless you set\n   --mount-ratio, and object-fit covers the frame when you do. Captions sit outside the mount.\n   Import once, after your tokens: @import \"./techniques/image-mount.css\";\n   Markup: <figure><div class=\"mount mount-arch\"><img src=\"…\" alt=\"…\" width=\"…\" height=\"…\" /></div><figcaption>…</figcaption></figure>.\n   Knobs: --mount-ratio (a CSS aspect-ratio such as 4 / 5; unset keeps the image's own), --mount-radius (the arch's\n   rounding; unset gives a true semicircle on a portrait image), --chamfer (corner cut, 1.25rem), --fade-side (to bottom,\n   to left …; the side the picture fades toward), --fade-start (where the fade begins, 62%), --mount-paper (the frame color,\n   --color-surface) and --mount-inset (the frame's width, clamp(.75rem, 3%, 1.5rem)).\n   Fade only images whose faded side carries no information, and never fade an image that text sits on. */\n.mount {\n  position: relative;\n  display: block;\n  overflow: clip;\n  aspect-ratio: var(--mount-ratio, auto);\n  background: var(--color-surface, #f3f4f1);\n}\n.mount > img,\n.mount > picture > img,\n.mount > svg {\n  display: block;\n  inline-size: 100%;\n  block-size: 100%;\n  object-fit: cover;\n}\n.mount-arch {\n  /* Oversized radii scale down together until the top meets, so a portrait mount gets a true semicircle at any width. */\n  border-radius: var(--mount-radius, 100vmax) var(--mount-radius, 100vmax) 0 0;\n}\n.mount-pill {\n  border-radius: 999px;\n}\n.mount-chamfer {\n  --_c: var(--chamfer, 1.25rem);\n  clip-path: polygon(var(--_c) 0, calc(100% - var(--_c)) 0, 100% var(--_c), 100% calc(100% - var(--_c)), calc(100% - var(--_c)) 100%, var(--_c) 100%, 0 calc(100% - var(--_c)), 0 var(--_c));\n}\n.mount-fade {\n  background: none;\n  -webkit-mask-image: linear-gradient(var(--fade-side, to bottom), #000 var(--fade-start, 62%), transparent);\n  mask-image: linear-gradient(var(--fade-side, to bottom), #000 var(--fade-start, 62%), transparent);\n}\n/* The frame is padding on the mount, so the picture sits on a sheet of the site's paper with an even border. */\n.mount-frame {\n  box-sizing: border-box;\n  padding: var(--mount-inset, clamp(0.75rem, 3%, 1.5rem));\n  background: var(--mount-paper, var(--color-surface, #f3f4f1));\n  box-shadow: inset 0 0 0 var(--rule-weight, 1px) var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));\n}\n.mount-frame > img,\n.mount-frame > picture > img {\n  box-shadow: 0 0 0 var(--rule-weight, 1px) color-mix(in oklab, currentColor 18%, transparent);\n}\n/* Forced colors keep the picture and draw the mount's edge, so the shape still reads. */\n@media (forced-colors: active) {\n  .mount {\n    outline: 1px solid CanvasText;\n  }\n  .mount-fade {\n    -webkit-mask-image: none;\n    mask-image: none;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/image-mount.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "image",
+      "photo",
+      "mask",
+      "arch",
+      "pill",
+      "chamfer",
+      "frame",
+      "passe-partout",
+      "fade",
+      "shape",
+      "editorial",
+      "portfolio"
+    ],
+    "useWhen": "A few important photographs need art direction and the shape has a source in the place: an arched window or doorway, machined or cut-corner signage, a framed print, a horizon that can dissolve into the page.",
+    "avoidWhen": "Every image on the page in a different shape, shapes with no source in the brand, or a fade on a picture whose edge carries information or sits under text. Never crop people's faces with a chamfer or pill.",
+    "summary": "shaped image mounts that keep natural proportions (CSS: .mount.mount-arch|.mount-pill|.mount-chamfer|.mount-fade|.mount-frame; --mount-ratio)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/image-mount.css\"; (or import it once in your layout). Markup: <div class=\"mount mount-arch\"><img …></div> (or mount-pill, mount-chamfer, mount-fade, mount-frame), with the caption outside the mount. The image keeps its own aspect ratio unless --mount-ratio is set, when it covers the frame. Knobs: --mount-ratio, --mount-radius, --chamfer, --fade-side, --fade-start, --mount-paper, --mount-inset. Under forced colors the mount draws a CanvasText edge and the fade is removed. Contrasting uses: an architect's arched window echoed on one portrait, a machine shop's chamfered plates, a print studio's work on its own paper stock, a guesthouse's sea fading into its welcome. Pairs with hero-editorial and diptych; with duotone when the photos clash.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

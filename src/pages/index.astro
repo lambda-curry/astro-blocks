@@ -15,13 +15,13 @@ const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "defau
 const theme = themes.some(({ id }) => id === requested) ? requested! : lead;
 const categories = [
   { id: "header", label: "Headers", blurb: "Navigation that floats, overlays, sets a masthead or stays out of the way." },
-  { id: "hero", label: "Heroes", blurb: "Openings led by an image, a full-bleed photograph or a single sentence." },
+  { id: "hero", label: "Heroes", blurb: "Openings with different jobs: an image beside the words, a full-bleed photograph, a poster sentence, an editorial spread, a front desk of tasks, or the next dates in a programme." },
   { id: "walkthrough", label: "Walkthroughs", blurb: "Sequences, histories and step-by-step explanations." },
   { id: "features", label: "Features", blurb: "Offers and capabilities, as a ruled list or a grid of different weights." },
   { id: "content", label: "Content", blurb: "Indexes to browse, long-form pages to read, records and programmes to look things up in, and comparisons to choose between." },
   { id: "footer", label: "Footers", blurb: "Endings from one quiet line to a closing invitation." },
   { id: "primitive", label: "Primitives", blurb: "Small pieces the sections share, installed with them automatically: buttons, breadcrumbs, pagers and form controls." },
-  { id: "technique", label: "Techniques", blurb: "Optional visual devices, each with one job: cut edges, paper grain and duotone as one small CSS file each, and screen tone, seal and annotated figure as components. Use none, one or several." },
+  { id: "technique", label: "Techniques", blurb: "Optional visual devices, each with one job and no JavaScript: surfaces, photo treatments, type, objects and one scroll accent, as one small CSS file each or a component. Use none, one or several." },
 ];
 const heights: Record<string, number> = { "page-start": 820, section: 760, "page-end": 620, inline: 420 };
 const blocks = catalog.items.filter(({ example }) => example);
@@ -123,9 +123,17 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
   <section class="page-band" aria-labelledby="techniques-title">
     <h2 id="techniques-title">Techniques</h2>
     <p>
-      Nine surface, device and motion techniques rendered live in two unrelated brands, six of them installable from this registry, plus compositions that pair several with different jobs. Each shows the knob values it sets and the Brand grammar line, its source and job, that earns its place.
+      Fourteen surface, photo, type, object and motion techniques rendered live in four unrelated brands, thirteen of them installable from this registry, plus compositions that pair several with different jobs and one that uses none. Each shows the knob values it sets and the Brand grammar line, its source and job, that earns its place.
     </p>
     <a href="/techniques">See the techniques</a>
+  </section>
+
+  <section class="page-band" aria-labelledby="compositions-title">
+    <h2 id="compositions-title">Compositions</h2>
+    <p>
+      One library’s content opened five ways in four brands: a front desk of tasks, a programme, a poster, an editorial spread and a full-bleed photograph, then the rest of its page in the same identities.
+    </p>
+    <a href="/compositions">See the compositions</a>
   </section>
 
   <FeaturesEditorial

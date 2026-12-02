@@ -17,18 +17,47 @@ interface Props extends HTMLAttributes<"section"> {
   actions?: Action[];
   /** Two to four short facts shown on a ruled line, such as place, hours or founding year. */
   facts?: string[];
+  /** A dateline above the title: date, venue, issue or edition, such as ["No. 14", "Spring 2027", "Free entry"]. */
+  meta?: string[];
   align?: "start" | "center";
+  /** statement: a headline set large in the column. poster: a centered lockup whose title commands the full width, framed by the
+      meta line above and the facts below, for a name, a date or a single sentence. */
+  layout?: "statement" | "poster";
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 1 | 2;
 }
 
-const { title, emphasis, lede, actions = [], facts = [], align = "start", headingLevel = 1, class: className, ...attrs } = Astro.props;
+const {
+  title,
+  emphasis,
+  lede,
+  actions = [],
+  facts = [],
+  meta = [],
+  align = "start",
+  layout = "statement",
+  tone = "base",
+  headingLevel = 1,
+  class: className,
+  ...attrs
+} = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const at = emphasis ? title.indexOf(emphasis) : -1;
 const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(at + emphasis.length)] : [title, ""];
 ---
 
-<section {...attrs} class:list={["hero-typographic", `align-${align}`, className]}>
+<section {...attrs} class:list={["hero-typographic", `align-${layout === "poster" ? "center" : align}`, `layout-${layout}`, `tone-${tone}`, className]}>
   <div class="inner">
+    {
+      meta.length > 0 && (
+        <ul class="meta">
+          {meta.map((entry) => (
+            <li>{entry}</li>
+          ))}
+        </ul>
+      )
+    }
     <Heading class="title">
       {before}{at >= 0 && <em>{emphasis}</em>}{after}
     </Heading>
@@ -63,6 +92,47 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
     container-type: inline-size;
     padding-block: clamp(2.5rem, 8vw, 7rem) clamp(2.5rem, 6vw, 5rem);
     color: var(--color-text, #1b1f22);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .tone-surface,
+  .tone-inverse,
+  .tone-accent {
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-inverse,
+  .tone-accent {
+    --color-muted: var(--_ink);
+  }
+  /* On a colored band the emphasis can't rely on the accent color, so it keeps the ink and gains an underline instead. */
+  .tone-inverse .title em,
+  .tone-accent .title em {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+  }
+  .hero-typographic:not(.tone-base) .actions {
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+  }
+  .hero-typographic:not(.tone-base) .actions :global(.ab-button.outline) {
+    border-color: currentColor;
   }
   .inner {
     display: grid;
@@ -119,6 +189,55 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
   }
   .align-center .facts {
     justify-content: center;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0 0 clamp(1rem, 2.5cqi, 1.75rem);
+    padding: 0;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+    list-style: none;
+  }
+  .align-center .meta {
+    justify-content: center;
+  }
+  /* Poster: the title takes the width, and the dateline and facts frame it like the head and foot of a bill. */
+  .layout-poster .inner {
+    text-align: center;
+  }
+  .layout-poster .meta {
+    justify-content: space-between;
+    inline-size: 100%;
+    margin-block-end: clamp(1.5rem, 5cqi, 3.5rem);
+    padding-block: 0.75rem;
+    border-block: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, currentColor 22%, transparent));
+  }
+  .layout-poster .title {
+    max-inline-size: 13ch;
+    font-size: clamp(2.75rem, 0.5rem + 11cqi, 11.5rem);
+    line-height: 0.92;
+  }
+  .layout-poster .lede {
+    max-inline-size: 38ch;
+  }
+  .layout-poster .facts {
+    justify-content: space-between;
+    margin-block-start: clamp(2.5rem, 6cqi, 4.5rem);
+  }
+  /* A narrow poster stacks its dateline and facts centered, so nothing is pushed to a lonely edge. */
+  @container (max-width: 34rem) {
+    .layout-poster .meta,
+    .layout-poster .facts {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
   }
   /* Under a display headline the proof row grows with it, so it reads as evidence rather than fine print. */
   @container (min-width: 60rem) {

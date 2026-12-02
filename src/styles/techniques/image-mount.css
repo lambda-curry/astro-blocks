@@ -1,0 +1,66 @@
+/* Astro Blocks — image-mount — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Image mount: gives one photograph a shape that comes from the place, so it reads as chosen rather than dropped in.
+   .mount-arch rounds the top like a doorway or a window bay; .mount-pill rounds both ends like a porthole or a badge;
+   .mount-chamfer cuts the corners like a museum label or a machined plate; .mount-fade lets the picture dissolve into the
+   page on one side; .mount-frame sets it in a passe-partout, a flat border of paper around the picture.
+   The mount clips the box, never the image's proportions: the picture keeps its natural aspect ratio unless you set
+   --mount-ratio, and object-fit covers the frame when you do. Captions sit outside the mount.
+   Import once, after your tokens: @import "./techniques/image-mount.css";
+   Markup: <figure><div class="mount mount-arch"><img src="…" alt="…" width="…" height="…" /></div><figcaption>…</figcaption></figure>.
+   Knobs: --mount-ratio (a CSS aspect-ratio such as 4 / 5; unset keeps the image's own), --mount-radius (the arch's
+   rounding; unset gives a true semicircle on a portrait image), --chamfer (corner cut, 1.25rem), --fade-side (to bottom,
+   to left …; the side the picture fades toward), --fade-start (where the fade begins, 62%), --mount-paper (the frame color,
+   --color-surface) and --mount-inset (the frame's width, clamp(.75rem, 3%, 1.5rem)).
+   Fade only images whose faded side carries no information, and never fade an image that text sits on. */
+.mount {
+  position: relative;
+  display: block;
+  overflow: clip;
+  aspect-ratio: var(--mount-ratio, auto);
+  background: var(--color-surface, #f3f4f1);
+}
+.mount > img,
+.mount > picture > img,
+.mount > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.mount-arch {
+  /* Oversized radii scale down together until the top meets, so a portrait mount gets a true semicircle at any width. */
+  border-radius: var(--mount-radius, 100vmax) var(--mount-radius, 100vmax) 0 0;
+}
+.mount-pill {
+  border-radius: 999px;
+}
+.mount-chamfer {
+  --_c: var(--chamfer, 1.25rem);
+  clip-path: polygon(var(--_c) 0, calc(100% - var(--_c)) 0, 100% var(--_c), 100% calc(100% - var(--_c)), calc(100% - var(--_c)) 100%, var(--_c) 100%, 0 calc(100% - var(--_c)), 0 var(--_c));
+}
+.mount-fade {
+  background: none;
+  -webkit-mask-image: linear-gradient(var(--fade-side, to bottom), #000 var(--fade-start, 62%), transparent);
+  mask-image: linear-gradient(var(--fade-side, to bottom), #000 var(--fade-start, 62%), transparent);
+}
+/* The frame is padding on the mount, so the picture sits on a sheet of the site's paper with an even border. */
+.mount-frame {
+  box-sizing: border-box;
+  padding: var(--mount-inset, clamp(0.75rem, 3%, 1.5rem));
+  background: var(--mount-paper, var(--color-surface, #f3f4f1));
+  box-shadow: inset 0 0 0 var(--rule-weight, 1px) var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
+}
+.mount-frame > img,
+.mount-frame > picture > img {
+  box-shadow: 0 0 0 var(--rule-weight, 1px) color-mix(in oklab, currentColor 18%, transparent);
+}
+/* Forced colors keep the picture and draw the mount's edge, so the shape still reads. */
+@media (forced-colors: active) {
+  .mount {
+    outline: 1px solid CanvasText;
+  }
+  .mount-fade {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

@@ -24,7 +24,6 @@ type CatalogItem = {
   slots?: string[];
   passthrough?: string[];
   example?: boolean;
-  install: string;
 };
 
 const items = catalog.items as CatalogItem[];
@@ -88,7 +87,7 @@ const next = blocks[(index + 1) % blocks.length];
 
     <section class="usage" aria-labelledby="install-title">
       <h2 id="install-title">Install</h2>
-      <CodeBlock code={item.install} label="Any Astro project" />
+      <CodeBlock code={`npx shadcn@latest add ${catalog.repository}/${item.name}#v${catalog.version}`} label="Any Astro project" />
       <p class="note">
         Writes {installs.map((target, position) => (
           <>

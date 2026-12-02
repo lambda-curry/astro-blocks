@@ -1,0 +1,65 @@
+/* Astro Blocks — color-field — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Color field: a restrained tonal ground made only from the brand's own tokens, for a site with no photography or a band
+   that needs presence without a picture. Every color is mixed in oklab from --color-bg, --color-surface, --color-accent
+   and --color-text, so it re-themes with the site and never drifts into a generic glow.
+   .field-wash: one directional wash, the band growing a few percent toward the accent from one side, like light across
+   a wall. .field-split: two flat planes meeting on a hard diagonal, like colour blocking on a poster or a building.
+   .field-horizon: stacked horizontal bands of one hue stepping darker, like a landscape or a paint card.
+   Import once, after your tokens: @import "./techniques/color-field.css";
+   Markup: <section class="field-wash">…</section>; any block or card works. Set the text color you measured.
+   Knobs: --field-base (the ground, --color-bg), --field-tint (the hue mixed in, --color-accent), --field-strength (how much
+   tint reaches the far side, 22%), --field-angle (the wash's or split's direction, 160deg), --field-split (where the split
+   falls, 62%; on phones it becomes a bottom band at --field-split-narrow, 82%) and --field-steps (the horizon's darkest
+   step, 30%; its bands fill the lower 45%, so pad the bottom and keep text above them). Measure text at the strongest point it crosses; the
+   wash keeps 4.5:1 for body text at the default strength on light themes. The field is dropped under forced colors and
+   becomes the plain base under prefers-contrast: more. */
+.field-wash,
+.field-split,
+.field-horizon {
+  --_base: var(--field-base, var(--color-bg, #ffffff));
+  --_tint: var(--field-tint, var(--color-accent, #1f4f5f));
+  --_strength: var(--field-strength, 22%);
+  background-color: var(--_base);
+}
+.field-wash {
+  background-image:
+    linear-gradient(var(--field-angle, 160deg), transparent 30%, color-mix(in oklab, var(--_tint) var(--_strength), transparent)),
+    linear-gradient(calc(var(--field-angle, 160deg) + 90deg), color-mix(in oklab, var(--_tint) calc(var(--_strength) / 3), transparent), transparent 55%);
+}
+.field-split {
+  background-image: linear-gradient(
+    var(--_split-angle, var(--field-angle, 160deg)),
+    transparent var(--_split-at, var(--field-split, 62%)),
+    color-mix(in oklab, var(--_tint) var(--_strength), var(--_base)) var(--_split-at, var(--field-split, 62%))
+  );
+}
+/* On a phone a diagonal would cut through the copy, so the second plane becomes a band along the bottom. */
+@media (max-width: 40rem) {
+  .field-split {
+    --_split-angle: 180deg;
+    --_split-at: var(--field-split-narrow, 82%);
+  }
+}
+.field-horizon {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0 55%,
+    color-mix(in oklab, var(--_tint) calc(var(--field-steps, 30%) / 3), var(--_base)) 55% 70%,
+    color-mix(in oklab, var(--_tint) calc(var(--field-steps, 30%) * 2 / 3), var(--_base)) 70% 85%,
+    color-mix(in oklab, var(--_tint) var(--field-steps, 30%), var(--_base)) 85%
+  );
+}
+@media (prefers-contrast: more) {
+  .field-wash,
+  .field-split,
+  .field-horizon {
+    background-image: none;
+  }
+}
+@media (forced-colors: active) {
+  .field-wash,
+  .field-split,
+  .field-horizon {
+    background: none;
+  }
+}

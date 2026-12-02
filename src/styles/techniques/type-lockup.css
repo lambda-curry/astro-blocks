@@ -1,0 +1,80 @@
+/* Astro Blocks — type-lockup — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Type lockup: makes a name, a date or a statement read as set rather than typed, with no images.
+   .lockup stacks a display line and its metadata into one unit: a small label above or below, ruled apart, with optical
+   trims so the display line's cap height, not its line box, meets the rule and the next element.
+   .trim trims a heading's line box to its cap height and baseline with text-box, so spacing measures from the letters.
+   Browsers without text-box keep their normal leading; nothing breaks.
+   .mark-under draws a heavy brand underline that skips descenders; .mark-highlight lays a low band of color behind the
+   words, cloned across line breaks.
+   Import once, after your tokens: @import "./techniques/type-lockup.css";
+   Markup: <hgroup class="lockup"><p class="lockup-label">Issue 14</p><h1 class="lockup-display">Harbor Days</h1>
+   <p class="lockup-meta">12–21 June · Pier 4</p></hgroup>; <em class="mark-under">…</em> or <mark class="mark-highlight">…</mark>.
+   Knobs: --lockup-gap (space around the rule, .75rem), --lockup-rule (the rule's color, --color-rule or 30% ink; set none to drop it),
+   --mark-color (the underline or band, --color-accent), --mark-weight (underline thickness, .08em), --mark-offset (.14em) and
+   --mark-height (how much of the line the band covers, 38%). Measure text against the band, not just the page. */
+.lockup {
+  display: grid;
+  justify-items: start;
+  gap: var(--lockup-gap, 0.75rem);
+  margin: 0;
+}
+.lockup > * {
+  margin: 0;
+}
+.lockup-label,
+.lockup-meta {
+  color: var(--color-muted, #555c62);
+  font-family: var(--font-label, inherit);
+  font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--label-tracking, 0.04em);
+  text-transform: var(--label-transform, uppercase);
+}
+.lockup-display {
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-size: var(--lockup-size, var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)));
+  font-weight: var(--weight-display, 650);
+  letter-spacing: var(--tracking-display, -0.022em);
+  line-height: var(--leading-tight, 1);
+  text-wrap: balance;
+}
+/* The meta line sits under a rule as wide as the display line, so the pair reads as one stamped unit. */
+.lockup-meta {
+  justify-self: stretch;
+  padding-block-start: var(--lockup-gap, 0.75rem);
+  border-block-start: var(--rule-weight, 1px) solid var(--lockup-rule, var(--color-rule, color-mix(in oklab, currentColor 30%, transparent)));
+}
+.lockup.is-centered {
+  justify-items: center;
+  text-align: center;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .trim,
+  .lockup-display {
+    text-box: trim-both cap alphabetic;
+  }
+}
+.mark-under {
+  color: inherit;
+  font-style: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--mark-color, var(--color-accent, #1f4f5f));
+  text-decoration-thickness: var(--mark-weight, 0.08em);
+  text-underline-offset: var(--mark-offset, 0.14em);
+  text-decoration-skip-ink: auto;
+}
+.mark-highlight {
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+  background: linear-gradient(to top, var(--mark-color, var(--color-accent, #1f4f5f)) 0 var(--mark-height, 38%), transparent 0);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Forced colors drop backgrounds, so the band becomes an underline and the meaning stays. */
+@media (forced-colors: active) {
+  .mark-highlight {
+    background: none;
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,346 @@
+---
+// One library's content opened five ways, each in its own brand, then the rest of its page in those brands. The blocks are
+// the installed registry files; the brands are gallery fixtures. Every hero here uses headingLevel 2: the page owns the h1.
+import Base from "../layouts/Base.astro";
+import HeroFrontDesk from "../components/blocks/HeroFrontDesk.astro";
+import HeroProgram from "../components/blocks/HeroProgram.astro";
+import HeroTypographic from "../components/blocks/HeroTypographic.astro";
+import HeroEditorial from "../components/blocks/HeroEditorial.astro";
+import HeroImmersive from "../components/blocks/HeroImmersive.astro";
+import Gallery from "../components/blocks/Gallery.astro";
+import LocationsVisit from "../components/blocks/LocationsVisit.astro";
+import MenuList from "../components/blocks/MenuList.astro";
+import Schedule from "../components/blocks/Schedule.astro";
+import catalog from "../data/gallery-catalog.json";
+
+type FontItem = { font?: { stylesheet: string; stack: string } } | undefined;
+const fontItem = (slug: string) => catalog.items.find(({ name }) => name === `font-${slug}`) as FontItem;
+const fonts = ["public-sans", "ibm-plex-mono", "funnel-display", "funnel-sans", "fraunces", "source-sans-3", "instrument-serif", "instrument-sans"].flatMap(
+  (slug) => fontItem(slug)?.font?.stylesheet ?? [],
+);
+const stack = (slug: string) => fontItem(slug)?.font?.stack ?? "system-ui, sans-serif";
+// Four identities for one library. Each sets roles only; the blocks do the rest.
+const brands = {
+  civic: `--color-bg: #f7f9fb; --color-surface: #e9eef3; --color-text: #0f1d2b; --color-muted: #44536a; --color-accent: #1d4f91; --color-on-accent: #ffffff; --color-focus: #1d4f91; --color-link: #1d4f91; --color-inverse-bg: #0f1d2b; --color-inverse-text: #f7f9fb; --color-rule: color-mix(in oklab, currentColor 20%, transparent); --radius-sm: 4px; --radius-lg: 8px; --font-display: ${stack("public-sans")}; --font-body: ${stack("public-sans")}; --font-label: ${stack("ibm-plex-mono")};`,
+  night: `--color-bg: #131313; --color-surface: #1f1f1d; --color-text: #ecebe6; --color-muted: #b4b2aa; --color-accent: #d9a441; --color-on-accent: #131313; --color-focus: #d9a441; --color-link: #d9a441; --color-inverse-bg: #1f1f1d; --color-inverse-text: #ecebe6; --color-rule: color-mix(in oklab, currentColor 22%, transparent); --radius-sm: 0px; --radius-lg: 0px; --font-display: ${stack("funnel-display")}; --font-body: ${stack("funnel-sans")}; --font-label: ${stack("funnel-sans")}; color-scheme: dark;`,
+  warm: `--color-bg: #fbf6ec; --color-surface: #f3e9d6; --color-text: #2a1d12; --color-muted: #5a4634; --color-accent: #8f3a12; --color-on-accent: #fff8ee; --color-focus: #8f3a12; --color-link: #8f3a12; --color-inverse-bg: #2a1d12; --color-inverse-text: #fbf6ec; --color-rule: color-mix(in oklab, currentColor 26%, transparent); --radius-sm: 999px; --radius-lg: 18px; --font-display: ${stack("fraunces")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("source-sans-3")};`,
+  editorial: `--color-bg: #f4f1ea; --color-surface: #e9e4d8; --color-text: #1c1b19; --color-muted: #55514a; --color-accent: #6b2d1f; --color-on-accent: #ffffff; --color-focus: #6b2d1f; --color-link: #6b2d1f; --color-inverse-bg: #1c1b19; --color-inverse-text: #f4f1ea; --color-rule: color-mix(in oklab, currentColor 24%, transparent); --radius-sm: 0px; --radius-lg: 0px; --font-display: ${stack("instrument-serif")}; --font-body: ${stack("instrument-sans")}; --font-label: ${stack("instrument-sans")}; --weight-display: 400; --tracking-display: -0.01em;`,
+};
+const room = { src: "/gallery/atelier.svg", alt: "The reading room: a tall arched window, a long oak table and a fig tree", width: 1200, height: 1500 };
+const tasks = [
+  { label: "Renew or reserve a book", href: "#renew", text: "Online with your card number" },
+  { label: "Book a computer", href: "#computers", text: "One hour, free, printing 10p a page" },
+  { label: "Join the library", href: "#join", text: "Bring proof of address; it takes five minutes" },
+];
+const sessions = [
+  { day: "Thu", date: "12", datetime: "2027-03-12", title: "Author talk: Writing the river", time: "18:30", place: "Reading room", tag: "Free", href: "#talk" },
+  { day: "Sat", date: "14", datetime: "2027-03-14", title: "Storytime for under-fives", time: "10:30", place: "Children's corner", href: "#storytime" },
+  { day: "Sun", date: "15", datetime: "2027-03-15", title: "Repair café", time: "13:00–16:00", place: "Basement", tag: "Bring one item", href: "#repair" },
+];
+const openings = [
+  { id: "front-desk", block: "hero-front-desk", brand: "civic", label: "Task first, civic", note: "For a library most people visit to do something. The three common jobs are one tap each, and today's hours lead." },
+  { id: "program", block: "hero-program", brand: "night", label: "Programme first, dark modern", note: "For the same library's events site: the season's name, its dates and the next three sessions in the first screen." },
+  { id: "poster", block: "hero-typographic", brand: "warm", label: "Poster, warm and photo-free", note: "For a centenary: one name and one year command the width, framed by the dateline and the facts." },
+  { id: "editorial", block: "hero-editorial", brand: "editorial", label: "Editorial spread", note: "For the architecture award write-up: a display headline stepping past a tall framed photograph and a colophon rail." },
+];
+---
+
+<Base title="Compositions" description="One library's content opened five ways in four brands with the hero blocks, then the rest of its page in those brands: alternate openings, mosaic, visit and menu sections.">
+  {fonts.map((href) => <link rel="stylesheet" href={href} />)}
+
+  <header class="comp-intro">
+    <p class="kicker">Compositions</p>
+    <h1>One library, five openings</h1>
+    <p class="lede">
+      Eastside Library’s content never changes below: its name, hours, three common tasks, three events and one photograph of the reading room. What changes is the job the first screen does, and the brand it does it in. Each opening is an installed block on its own tokens; resize the window to see each one reflow at phone width.
+    </p>
+    <nav class="jump" aria-label="Openings">
+      <ol>
+        {openings.map((opening) => <li><a href={`#${opening.id}`}>{opening.label}</a></li>)}
+        <li><a href="#immersive">Full bleed, title centered</a></li>
+        <li><a href="#sections">The rest of the page</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  {
+    openings.map((opening) => (
+      <section class="opening" id={opening.id} aria-labelledby={`${opening.id}-label`}>
+        <div class="opening-head">
+          <h2 id={`${opening.id}-label`}>{opening.label}</h2>
+          <p>
+            {opening.note} <a href={`/blocks/${opening.block}`}><code>{opening.block}</code></a>
+          </p>
+        </div>
+        <div class="stage" style={brands[opening.brand as keyof typeof brands]}>
+          {opening.block === "hero-front-desk" && (
+            <HeroFrontDesk
+              headingLevel={2}
+              title="Eastside Library"
+              lede="Books, computers, quiet tables and a repair café, five minutes from the market."
+              status="Open today until 20:00"
+              tasks={tasks}
+              actions={[{ label: "Ask a librarian", href: "#ask" }]}
+              details={[
+                { label: "Hours", value: "Mon–Sat 9:00–20:00" },
+                { label: "Phone", value: "555 0190", href: "tel:5550190" },
+                { label: "Address", value: "220 Market Street" },
+              ]}
+            />
+          )}
+          {opening.block === "hero-program" && (
+            <HeroProgram
+              headingLevel={2}
+              id="program-hero"
+              kicker="Eastside Library · Evenings"
+              title="Spring at Eastside"
+              dates="March to May 2027"
+              lede="Talks, storytimes and a monthly repair café, all free, all in the building."
+              actions={[{ label: "See every event", href: "#events" }]}
+              sessions={sessions}
+              more={{ label: "Full spring programme", href: "#events" }}
+            />
+          )}
+          {opening.block === "hero-typographic" && (
+            <HeroTypographic
+              headingLevel={2}
+              layout="poster"
+              tone="accent"
+              meta={["1927", "Eastside Library", "2027"]}
+              title="A hundred years on Market Street"
+              lede="A year of open evenings, a new reading room and every borrowing record since 1927, online."
+              actions={[{ label: "The centenary year", href: "#centenary" }]}
+              facts={["Free to join", "Open six days", "Step-free throughout"]}
+            />
+          )}
+          {opening.block === "hero-editorial" && (
+            <HeroEditorial
+              headingLevel={2}
+              kicker="Eastside Library · Civic Trust award 2026"
+              title="A room built around one window"
+              lede="The reading room faces north through a single six-metre arch, so the light is even all day and the street disappears."
+              actions={[{ label: "Read the write-up", href: "#award" }]}
+              image={room}
+              caption="Reading room, north window, March."
+              credit="Drawing: library archive"
+              notes={[
+                { label: "Built", value: "1927, reopened 2025" },
+                { label: "Architects", value: "Field Office" },
+                { label: "Seats", value: "64 at the long tables" },
+              ]}
+            />
+          )}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="opening" id="immersive" aria-labelledby="immersive-label">
+    <div class="opening-head">
+      <h2 id="immersive-label">Full bleed, title centered</h2>
+      <p>
+        For the reopening poster: the reading room fills the screen and the title sits on a 60% band in the middle, with the picture’s caption in the far corner. <a href="/blocks/hero-immersive"><code>hero-immersive</code></a> with <code>align="middle"</code> and <code>caption</code>.
+      </p>
+    </div>
+  </section>
+  <div class="bleed" style={brands.editorial}>
+    <HeroImmersive
+      headingLevel={2}
+      align="middle"
+      height="medium"
+      title="The reading room reopens"
+      lede="Saturday 5 April, from 9:00. Come and sit at the long table."
+      actions={[{ label: "Plan a visit", href: "#visit" }]}
+      image={room}
+      position="50% 40%"
+      caption="Reading room, Eastside Library. Drawing: library archive"
+    />
+  </div>
+
+  <section class="opening" id="sections" aria-labelledby="sections-label">
+    <div class="opening-head">
+      <h2 id="sections-label">The rest of the page</h2>
+      <p>The same identities carry on below the opening. The archive is a mosaic on the dark brand’s inverse band; the branches use the civic surface and its repair-café day the civic inverse band; the café counter is a menu on the warm brand.</p>
+    </div>
+    <div class="stage" style={brands.night}>
+      <Gallery
+        title="From the building archive"
+        intro="The library's own drawings and photographs, 1927 to now."
+        layout="mosaic"
+        tone="inverse"
+        counter
+        items={[
+          { src: "/gallery/atelier.svg", alt: "The reading room under its arched window", width: 1200, height: 1500, caption: "Reading room, 2025." },
+          { src: "/gallery/field.svg", alt: "Fields and a red barn where the east wing now stands", width: 1200, height: 900, caption: "The east field, 1926." },
+          { src: "/gallery/tide.svg", alt: "A sailboat at dusk on the estuary behind the library", width: 1600, height: 1000, caption: "The estuary, from the roof." },
+          { src: "/gallery/dune.svg", alt: "Low hills at sunset beyond the town", width: 1600, height: 1000, caption: "The view west, 1950s postcard." },
+          { src: "/gallery/bench-by-the-window.svg", alt: "A bike on the repair café's stand", width: 1040, height: 1300, caption: "Repair café, basement." },
+        ]}
+      />
+    </div>
+    <div class="stage" style={brands.civic}>
+      <LocationsVisit
+        tone="surface"
+        title="Branches"
+        intro="Eastside and its smaller sister library share one card and one catalogue."
+        locations={[
+          {
+            name: "Eastside Library",
+            address: ["220 Market Street", "Eastside"],
+            hours: [
+              { days: "Mon–Sat", time: "9:00–20:00" },
+              { days: "Sunday", time: "Closed" },
+            ],
+            phone: "555 0190",
+            directions: "https://www.openstreetmap.org/search?query=220%20Market%20Street",
+            note: "Step-free entrance on Pier Road.",
+          },
+          {
+            name: "Harbor Reading Room",
+            address: ["3 Quay Lane", "Harbor District"],
+            hours: [
+              { days: "Tue–Thu", time: "10:00–16:00" },
+              { days: "Saturday", time: "10:00–13:00" },
+            ],
+            phone: "555 0191",
+            directions: "https://www.openstreetmap.org/search?query=3%20Quay%20Lane",
+          },
+        ]}
+      />
+    </div>
+    <div class="stage" style={brands.civic}>
+      <Schedule
+        id="repair-day"
+        tone="inverse"
+        title="Repair café day"
+        intro="Bring one broken thing. Volunteers fix what they can and show you how."
+        timezone="local time"
+        days={[
+          {
+            label: "Sunday 15 March",
+            date: "2027-03-15",
+            sessions: [
+              { time: "13:00", title: "Doors open, sign in at the desk", kind: "break" },
+              { time: "13:15", end: "15:30", title: "Lamps, radios and small electricals", place: "Basement, bench A", tag: "Booking needed" },
+              { time: "13:15", end: "15:30", title: "Clothes and bags", place: "Basement, bench B" },
+              { time: "15:45", title: "Last item accepted", kind: "break" },
+            ],
+          },
+        ]}
+      />
+    </div>
+    <div class="stage" style={brands.warm}>
+      <MenuList
+        title="The café counter"
+        intro="Run by volunteers; every penny goes to the children's book fund."
+        leader="rule"
+        groups={[
+          {
+            title: "Drinks",
+            items: [
+              { name: "Filter coffee", price: "£1.50" },
+              { name: "Pot of tea for one", price: "£1.20" },
+              { name: "Hot chocolate", price: "£1.80", tags: ["V"] },
+            ],
+          },
+          {
+            title: "Baking",
+            note: "From Kirkgate bakery, delivered at 9:00",
+            items: [
+              { name: "Morning bun", price: "£2", tags: ["V"] },
+              { name: "Oat and date slice", price: "£1.80", tags: ["VG", "GF"] },
+            ],
+          },
+        ]}
+        note="V vegetarian · VG vegan · GF gluten-free."
+      />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .comp-intro {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .comp-intro h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .lede {
+    max-inline-size: 66ch;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .jump ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+  }
+  .opening {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  }
+  .opening-head {
+    display: grid;
+    gap: 0.35rem;
+    max-inline-size: 70ch;
+  }
+  .opening-head h2 {
+    margin: 0;
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .opening-head p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .opening-head a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+  }
+  /* A brand stage: the block sees only this brand's roles and type, exactly as a site's page would. */
+  .stage {
+    min-inline-size: 0;
+    overflow: hidden;
+    overflow: clip;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+  .stage:has(> :global([class*="tone-"]:not(.tone-base))) {
+    padding-inline: 0;
+  }
+  .bleed {
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+</style>

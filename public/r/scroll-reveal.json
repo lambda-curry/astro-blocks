@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-reveal",
+  "title": "Scroll reveal",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "One narrative scroll accent: an ink rule that grows along each dated item, or a picture that settles into place, driven by a view() timeline. Text is never faded; without support or with reduced motion the finished state shows from the start. One small CSS file; no JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/scroll-reveal.css",
+      "content": "/* Astro Blocks — scroll-reveal — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Scroll reveal: one narrative accent driven by the page's own scroll, for a sequence whose order is the point (dated\n   milestones, the stages of a route, the steps of a making process). Text and data are never faded: they are complete\n   and full-contrast at every scroll position. Only a decorative rule grows, or a picture settles into place.\n   .reveal-rule: an ink rule along the start edge of each item grows to full length as the item enters the view.\n   .reveal-media: a picture rises a few pixels and comes up from 60% opacity as it enters, for pictures only, never text\n   or captions. Put it on the <img> (or <picture>); if placed on a <figure>, only its image child animates so <figcaption>\n   stays at full opacity.\n   Both animate only transform and opacity, from a view() timeline, and only when the browser supports scroll-driven\n   animation and the visitor has no reduced-motion preference. Everywhere else the finished state shows from the start.\n   Import once, after your tokens: @import \"./techniques/scroll-reveal.css\";\n   Markup: <ol><li class=\"reveal-rule\">…</li>…</ol>, <figure><img class=\"reveal-media\" …><figcaption>…</figcaption></figure>.\n   Knobs: --reveal-color (the rule, --color-accent), --reveal-weight (its width, 3px), --reveal-range (when it runs,\n   entry 0% entry 90%; keep it inside entry so items near the page end still finish) and --reveal-rise (the picture's travel, 1.5rem).\n   Keep the surrounding bands still so the motion earns attention; never animate the hero, calls to action, forms or reading text.\n   An ancestor that clips must use overflow: clip, not hidden, or the timeline stops following the page. Keep the longhands\n   below if you edit them: folded into the animation shorthand, the timeline makes the declaration invalid. */\n.reveal-rule {\n  position: relative;\n  padding-inline-start: calc(var(--reveal-weight, 3px) + 0.875rem);\n}\n.reveal-rule::before {\n  content: \"\";\n  position: absolute;\n  inset-block: 0.2em;\n  inset-inline-start: 0;\n  inline-size: var(--reveal-weight, 3px);\n  background: var(--reveal-color, var(--color-accent, #1f4f5f));\n  transform-origin: top;\n}\n@keyframes reveal-rule {\n  from {\n    transform: scaleY(0);\n  }\n  to {\n    transform: scaleY(1);\n  }\n}\n@keyframes reveal-media {\n  from {\n    opacity: 0.6;\n    transform: translateY(var(--reveal-rise, 1.5rem));\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n@supports (animation-timeline: view()) {\n  @media (prefers-reduced-motion: no-preference) {\n    /* Longhands only: a minifier that folds animation-timeline into the animation shorthand writes a value\n       browsers reject, and the whole declaration drops. */\n    .reveal-rule::before {\n      animation-name: reveal-rule;\n      animation-timing-function: linear;\n      animation-fill-mode: both;\n      animation-timeline: view();\n      animation-range: var(--reveal-range, entry 0% entry 90%);\n    }\n    .reveal-media:not(figure),\n    figure.reveal-media > :is(img, picture, svg) {\n      animation-name: reveal-media;\n      animation-timing-function: linear;\n      animation-fill-mode: both;\n      animation-timeline: view();\n      animation-range: var(--reveal-range, entry 0% entry 90%);\n    }\n  }\n}\n/* Forced colors paint the rule in the system text color, so it still marks each item. */\n@media (forced-colors: active) {\n  .reveal-rule::before {\n    background: CanvasText;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/scroll-reveal.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "scroll",
+      "motion",
+      "animation",
+      "scroll-driven",
+      "view timeline",
+      "reveal",
+      "timeline",
+      "history",
+      "milestones",
+      "sequence",
+      "progressive enhancement"
+    ],
+    "useWhen": "A real sequence whose order is the point (a dated history, a route, a making process) benefits from a quiet scroll beat while surrounding bands stay still.",
+    "avoidWhen": "Fading up every section (the most common AI-site cliché), the hero, a call to action, a form, reading text or captions, or repeating the reveal until movement competes with the content.",
+    "summary": "scroll-driven accent on a real sequence, static by default (CSS: .reveal-rule, .reveal-media; --reveal-color, --reveal-range)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/scroll-reveal.css\"; (or import it once in your layout). Markup: class=\"reveal-rule\" on each item of a sequence (the rule is a decorative ::before), class=\"reveal-media\" on a figure. Only transform and opacity animate, and only under @supports (animation-timeline: view()) and prefers-reduced-motion: no-preference. Knobs: --reveal-color, --reveal-weight, --reveal-range (entry 0% entry 90%), --reveal-rise. An ancestor that clips must use overflow: clip, not hidden. Full-page screenshots show the start state; review with reduced motion or a scrolled viewport. Contrasting uses: a hardware store's dated history, a trail's stages, a maker's process steps. Ported from Site Boulder's narrative scroll accent recipe.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

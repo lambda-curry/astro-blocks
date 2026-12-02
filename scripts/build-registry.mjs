@@ -394,8 +394,14 @@ const examples = catalog.filter(({ usage }) => usage).map(({ name }) => {
 // Only items with a gallery page (a usage example) show their source there; pairings and tokens have none.
 const sourceTargets = [...new Set(catalog.filter(({ usage }) => usage).flatMap(({ files }) => files.map(({ target }) => target)))].sort();
 const withUsage = catalog.filter(({ usage }) => usage).map(({ name }) => name);
-// One item per line keeps diffs readable; `example` marks the items that have a gallery page.
-const galleryItems = catalog.map(({ usage, ...item }) => ({ ...item, ...(usage && { example: true }) }));
+// One item per line keeps diffs readable; `example` marks the items that have a gallery page. Only what the gallery
+// reads ships: no usage, summary, import, hashes or install line (pages derive it), so the file stays under
+// gallery-sync's 128 KiB per-file limit as the registry grows.
+const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, files, ...item }) => ({
+  ...item,
+  files: files.map(({ target }) => ({ target })),
+  ...(usage && { example: true }),
+}));
 const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
 const generated = {
   "src/data/gallery-catalog.json": galleryCatalog,

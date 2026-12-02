@@ -1,0 +1,38 @@
+---
+import "../../styles/techniques/image-mount.css";
+// Gallery art served from public/gallery/; mount the owner's own photographs.
+---
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start;">
+  {/* Arch: the studio's own arched window, echoed in the one portrait on its About page. */}
+  <figure style="margin: 0;">
+    <div class="mount mount-arch">
+      <img src="/gallery/atelier.svg" width="1200" height="1500" alt="A reading room with a tall arched window and a long table" loading="lazy" decoding="async" />
+    </div>
+    <figcaption style="margin-top: 0.5rem;">Arch, natural 4:5</figcaption>
+  </figure>
+
+  {/* Chamfer: a machine shop's cut-corner plates, on the workshop photo. */}
+  <figure style="margin: 0;">
+    <div class="mount mount-chamfer" style="--chamfer: 1.5rem; --mount-ratio: 1 / 1;">
+      <img src="/gallery/bench-by-the-window.svg" width="1040" height="1300" alt="A green bike's drivetrain on a workshop stand" loading="lazy" decoding="async" />
+    </div>
+    <figcaption style="margin-top: 0.5rem;">Chamfer, cropped 1:1</figcaption>
+  </figure>
+
+  {/* Frame: a print shop sets each plate in a passe-partout of its own paper stock. */}
+  <figure style="margin: 0;">
+    <div class="mount mount-frame" style="--mount-paper: #efe9dc;">
+      <img src="/gallery/field.svg" width="1200" height="900" alt="Green fields under a pale sky with a red barn and a low sun" loading="lazy" decoding="async" />
+    </div>
+    <figcaption style="margin-top: 0.5rem;">Frame on paper</figcaption>
+  </figure>
+
+  {/* Fade: a coastal guesthouse lets the sea dissolve into the page under its welcome. */}
+  <figure style="margin: 0;">
+    <div class="mount mount-fade" style="--fade-start: 55%;">
+      <img src="/gallery/tide.svg" width="1600" height="1000" alt="A sailboat on calm water at dusk" loading="lazy" decoding="async" />
+    </div>
+    <figcaption>Fade toward the page</figcaption>
+  </figure>
+</div>

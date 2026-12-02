@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "line-work",
+  "title": "Line-work",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Draws the owner's paper idiom from the site's own rules: ruled notebook lines, graph paper, banded ledger rows, a hatch fill and crop marks, all from repeating gradients on --rule-weight and --color-rule. One small CSS file; no images or JavaScript.",
+  "files": [
+    {
+      "path": "src/styles/techniques/line-work.css",
+      "content": "/* Astro Blocks — line-work — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Line-work: draws the owner's paper idiom (a ledger, a ruled notebook, graph or drafting paper, a hatched swatch) and\n   crop or registration marks from repeating gradients built on the site's own --rule-weight and --color-rule, so the\n   lines match every other rule on the site. No images, no requests, no JavaScript.\n   .ruled: notebook lines with an optional margin rule; text sits on the lines. .graph: a square grid. .ledger: alternating\n   row bands with a hairline, like an account book. .hatch: a diagonal fill for a swatch or a reserved area. .crop: eight\n   one-color layers draw four crop corners, so one sheet or card reads as a printed proof.\n   Import once, after your tokens: @import \"./techniques/line-work.css\";\n   Markup: <div class=\"ruled\">…</div>, <div class=\"graph\">…</div>, <ol class=\"ledger\">…</ol>, <span class=\"hatch\"></span>,\n   <article class=\"crop\">…</article>.\n   Knobs: --line-color (all lines; --color-rule, else 14% ink), --line-gap (.ruled's line height, 1.75rem; set line-height and\n   top padding from it so text sits on the rules), --margin-x and --margin-color (.ruled's margin rule, 3rem and --color-accent;\n   set --margin-x: 0 to drop it), --grid-cell (.graph, 24px), --ledger-row (.ledger's row height, 2.75rem) and --ledger-band\n   (its alternate band, 5% ink), --hatch-angle and --hatch-gap (45deg, 8px), --crop-len and --crop-color (1.25rem,\n   --color-text). .crop writes the background shorthand; set any background color after it.\n   Keep line gaps at 6px or more, one ground per page, and grounds out from behind dense text. Under forced colors every\n   ground is removed. */\n.ruled,\n.graph,\n.hatch,\n.ledger {\n  --_w: var(--rule-weight, 1px);\n  --_ink: var(--line-color, var(--color-rule, color-mix(in oklab, currentColor 14%, transparent)));\n}\n.ruled {\n  --_gap: var(--line-gap, 1.75rem);\n  --_mx: var(--margin-x, 3rem);\n  line-height: var(--_gap);\n  background:\n    linear-gradient(90deg, #0000 var(--_mx), var(--margin-color, var(--color-accent, #1f4f5f)) 0 calc(var(--_mx) + var(--_w)), #0000 0),\n    repeating-linear-gradient(#0000 0 calc(var(--_gap) - var(--_w)), var(--_ink) 0 var(--_gap));\n}\n.graph {\n  --_cell: var(--grid-cell, 24px);\n  background:\n    repeating-linear-gradient(90deg, var(--_ink) 0 var(--_w), #0000 0 var(--_cell)),\n    repeating-linear-gradient(var(--_ink) 0 var(--_w), #0000 0 var(--_cell));\n}\n/* An account book: every other row banded, a hairline under each, at the row height the content uses. */\n.ledger {\n  --_row: var(--ledger-row, 2.75rem);\n  background:\n    repeating-linear-gradient(#0000 0 calc(var(--_row) - var(--_w)), var(--_ink) 0 var(--_row)),\n    repeating-linear-gradient(#0000 0 var(--_row), var(--ledger-band, color-mix(in oklab, currentColor 5%, transparent)) 0 calc(2 * var(--_row)));\n}\n.ledger > * {\n  box-sizing: border-box;\n  min-block-size: var(--_row);\n}\n.hatch {\n  background: repeating-linear-gradient(var(--hatch-angle, 45deg), var(--_ink) 0 var(--_w), #0000 0 var(--hatch-gap, 8px));\n}\n.crop {\n  --_l: var(--crop-len, 1.25rem);\n  --_cw: var(--rule-weight, 1px);\n  --_bar: linear-gradient(var(--crop-color, var(--color-text, #1b1f22)) 0 0);\n  background:\n    var(--_bar) top left / var(--_l) var(--_cw),\n    var(--_bar) top left / var(--_cw) var(--_l),\n    var(--_bar) top right / var(--_l) var(--_cw),\n    var(--_bar) top right / var(--_cw) var(--_l),\n    var(--_bar) bottom left / var(--_l) var(--_cw),\n    var(--_bar) bottom left / var(--_cw) var(--_l),\n    var(--_bar) bottom right / var(--_l) var(--_cw),\n    var(--_bar) bottom right / var(--_cw) var(--_l);\n  background-repeat: no-repeat;\n}\n@media (forced-colors: active) {\n  .ruled,\n  .graph,\n  .hatch,\n  .ledger,\n  .crop {\n    background: none;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/techniques/line-work.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "placement": "inline",
+    "tags": [
+      "technique",
+      "lines",
+      "ruled",
+      "notebook",
+      "graph paper",
+      "grid",
+      "ledger",
+      "hatch",
+      "crop marks",
+      "registration marks",
+      "drafting",
+      "architecture",
+      "no photos"
+    ],
+    "useWhen": "The owner works on ruled, gridded or drafted paper (accounts, plans, surveys, timetables, lessons), or one sheet or card per item benefits from crop marks. Works in modern and civic directions as well as vintage ones.",
+    "avoidWhen": "A real data table is nearby, so ground rules would compete with its rules. A gap under 6px, a ground behind dense body text, or grounds stacked on every section.",
+    "summary": "ruled, graph, ledger and hatch grounds and crop marks from the site's rules (CSS: .ruled, .graph, .ledger, .hatch, .crop; --line-color)"
+  },
+  "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/line-work.css\"; (or import it once in your layout). Markup: .ruled, .graph, .ledger (rows get --ledger-row as their minimum height), .hatch, .crop on any element. Knobs: --line-color, --line-gap, --margin-x, --margin-color, --grid-cell, --ledger-row, --ledger-band, --hatch-angle, --hatch-gap, --crop-len, --crop-color. .crop writes the background shorthand, so set any background color after it. Keep gaps at 6px or more and grounds out from behind dense text; measure text over the line overlap. Under forced colors all grounds are removed. Contrasting uses: a landscape architect's survey grid and crop-marked sheets, a community pantry's ledger of deliveries, a tutoring centre's ruled timetable, a planning office's hatched reserved areas. Ported from Site Boulder's gradient line-work recipe.",
+  "categories": [
+    "technique"
+  ],
+  "type": "registry:item"
+}

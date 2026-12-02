@@ -1,0 +1,318 @@
+---
+// Astro Blocks — hero-program — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Action {
+  label: string;
+  href: string;
+  variant?: "solid" | "outline" | "quiet";
+}
+interface Session {
+  /** The day as a short label, such as "Fri". */
+  day: string;
+  /** The date number or short date, such as "12" or "12 Jun". */
+  date: string;
+  /** Machine-readable date, such as "2027-06-12", for <time>. */
+  datetime?: string;
+  title: string;
+  /** Start time, or a range, such as "19:30" or "10:00–12:00". */
+  time?: string;
+  place?: string;
+  /** A short label, such as "Sold out", "Free" or "Family". */
+  tag?: string;
+  href?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** The venue, festival or season name: the identity, set large. */
+  title: string;
+  /** A short line above the title, such as the venue or the edition. */
+  kicker?: string;
+  /** The span of the season in words, such as "12–21 June 2027". Set in display type under the title. */
+  dates?: string;
+  lede?: string;
+  actions?: Action[];
+  /** The next two to four sessions, soonest first. The full programme belongs on its own page. */
+  sessions: Session[];
+  /** Names the list of sessions, as a small label above it. */
+  sessionsLabel?: string;
+  /** A link under the sessions to the full programme. */
+  more?: { label: string; href: string };
+  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  tone?: "base" | "surface" | "inverse" | "accent";
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  kicker,
+  dates,
+  lede,
+  actions = [],
+  sessions,
+  sessionsLabel = "Next up",
+  more,
+  tone = "base",
+  headingLevel = 1,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const SessionHeading = `h${headingLevel + 1}` as "h2" | "h3";
+const labelId = `${(attrs.id as string | undefined) ?? "program"}-next`;
+---
+
+<section {...attrs} class:list={["hero-program", `tone-${tone}`, className]}>
+  <div class="inner">
+    <div class="identity">
+      {kicker && <p class="kicker">{kicker}</p>}
+      <Heading class="title">{title}</Heading>
+      {dates && <p class="dates">{dates}</p>}
+      {lede && <p class="lede">{lede}</p>}
+      {
+        actions.length > 0 && (
+          <div class="actions">
+            {actions.map(({ label, href, variant }, index) => (
+              <Button href={href} size="lg" variant={variant ?? (index === 0 ? "solid" : "quiet")}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+    <div class="next" role="group" aria-labelledby={labelId}>
+      <p class="next-label" id={labelId}>{sessionsLabel}</p>
+      <ol class="sessions">
+        {
+          sessions.map((session) => (
+            <li class="session">
+              <time class="when" datetime={session.datetime}>
+                <span class="day">{session.day}</span>
+                <span class="date">{session.date}</span>
+              </time>
+              <div class="what">
+                <SessionHeading class="session-title">{session.href ? <a href={session.href}>{session.title}</a> : session.title}</SessionHeading>
+                {(session.time || session.place || session.tag) && (
+                  <p class="session-meta">
+                    {session.time && <span>{session.time}</span>}
+                    {session.place && <span>{session.place}</span>}
+                    {session.tag && <span class="tag">{session.tag}</span>}
+                  </p>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      {
+        more && (
+          <a class="more" href={more.href}>
+            {more.label} <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-program {
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    padding-block: clamp(2rem, 6vw, 5.5rem);
+    color: var(--color-text, #1b1f22);
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 20%, transparent));
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+    --_ink: var(--color-text, #1b1f22);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .tone-surface,
+  .tone-inverse,
+  .tone-accent {
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-inverse,
+  .tone-accent {
+    --color-muted: var(--_ink);
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 6cqi, 3.5rem);
+  }
+  .kicker,
+  .next-label {
+    margin: 0 0 0.75rem;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+  }
+  .title {
+    margin: 0;
+    max-inline-size: 12ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2.6rem, 0.9rem + 7cqi, 7rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .dates {
+    margin: clamp(0.75rem, 2cqi, 1.25rem) 0 0;
+    color: var(--color-accent, #1f4f5f);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    font-variant-numeric: lining-nums;
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .lede {
+    margin: 1.25rem 0 0;
+    max-inline-size: 38ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-block-start: 2rem;
+  }
+  .hero-program:not(.tone-base) .actions :global(.ab-button.outline) {
+    border-color: currentColor;
+  }
+  .sessions {
+    margin: 0;
+    padding: 0;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+    list-style: none;
+  }
+  /* A date block and the session: the day number reads first, like a programme's left margin. */
+  .session {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding-block: 1rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .when {
+    display: grid;
+    justify-items: start;
+    line-height: 1;
+  }
+  .day {
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, 0.015em);
+    text-transform: var(--label-transform, inherit);
+  }
+  .date {
+    margin-block-start: 0.25rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .session-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  /* A linked session is one target: the title's link covers the whole row. */
+  .session-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .session-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0 -0.75rem;
+    z-index: -1;
+    border-radius: var(--radius-sm, 0.375rem);
+    transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .session-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+  }
+  .session-title a:hover::after {
+    background: color-mix(in oklab, currentColor 6%, transparent);
+  }
+  .session-title a:focus-visible {
+    outline: none;
+  }
+  .session-title a:focus-visible::after {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  .session-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1rem;
+    margin: 0.375rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums;
+  }
+  .tag {
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+  }
+  .hero-program:not(.tone-base) .tag {
+    color: inherit;
+  }
+  .more {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: 44px;
+    margin-block-start: 0.5rem;
+    color: var(--color-link, #1f4f5f);
+    font-weight: var(--weight-action, 600);
+    text-underline-offset: 0.2em;
+  }
+  .more:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  @container (min-width: 54rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 6cqi, 6rem);
+      align-items: end;
+    }
+  }
+</style>

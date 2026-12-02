@@ -1,0 +1,63 @@
+/* Astro Blocks — diptych — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Diptych: two pictures set as one editorial spread, so the pair says something neither says alone: the room and the
+   detail, the plan and the built thing, the maker and the made. One leads and is larger; the other steps down by an
+   offset, so the spread has the rhythm of a printed page rather than two equal tiles. The second picture's caption can
+   lay over its lower edge on its own paper. Below 40rem of its own width both stack in reading order, full width.
+   Import once, after your tokens: @import "./techniques/diptych.css";
+   Markup: <div class="diptych"><div class="diptych-spread"><figure class="diptych-lead"><img …><figcaption>…</figcaption></figure>
+   <figure class="diptych-second"><img …><figcaption class="diptych-caption">…</figcaption></figure></div></div>.
+   Add is-flipped to the diptych to lead from the end. Give every image its alt text and natural size.
+   Knobs: --diptych-split (the two columns, 3fr 2fr), --diptych-offset (how far the second steps down, 12cqi),
+   --diptych-gap (clamp(1rem, 3cqi, 2rem)) and --diptych-paper (the overlapping caption's paper, --color-bg). */
+.diptych {
+  container-type: inline-size;
+}
+.diptych-spread {
+  display: grid;
+  gap: var(--diptych-gap, clamp(1rem, 3cqi, 2rem));
+}
+.diptych figure {
+  margin: 0;
+  min-inline-size: 0;
+}
+.diptych img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.diptych figcaption {
+  margin-block-start: 0.625rem;
+  color: var(--color-muted, #555c62);
+  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+@container (min-width: 40rem) {
+  .diptych-spread {
+    grid-template-columns: var(--diptych-split, 3fr 2fr);
+    align-items: start;
+  }
+  .diptych .diptych-second {
+    margin-block-start: var(--diptych-offset, 12cqi);
+  }
+  .diptych.is-flipped .diptych-spread {
+    grid-template-columns: var(--diptych-split, 2fr 3fr);
+  }
+  .diptych.is-flipped .diptych-lead {
+    order: 2;
+  }
+  /* The caption overlaps the second picture's lower edge toward the lead, on its own paper, the way a magazine sets one. */
+  .diptych .diptych-caption {
+    position: relative;
+    z-index: 1;
+    inline-size: fit-content;
+    max-inline-size: 28ch;
+    margin: -2.25rem 0 0 calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)) - 0.75rem);
+    padding: 0.75rem 1rem;
+    background: var(--diptych-paper, var(--color-bg, #ffffff));
+    color: var(--color-text, #1b1f22);
+  }
+  .diptych.is-flipped .diptych-caption {
+    margin-inline: auto calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)) - 0.75rem);
+  }
+}
