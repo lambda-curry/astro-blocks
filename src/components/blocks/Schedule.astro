@@ -159,13 +159,19 @@ const styleText = (value: unknown) =>
         .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
         .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
         .join("; ");
+const dayColumns = Math.min(schedule.length, 4);
+const dayRows = Math.ceil(schedule.length / 4);
 ---
 
 <section
   {...attrs}
   id={id}
   class:list={["schedule", `variant-${variant}`, `tone-${tone}`, { columns }, className]}
-  style={[styleText(style), columns ? `--_tracks: ${trackList.length}` : undefined].filter(Boolean).join("; ") || undefined}
+  style={[
+    styleText(style),
+    columns ? `--_tracks: ${trackList.length}` : undefined,
+    dayRows ? `--_day-columns: ${dayColumns}; --_day-rows: ${dayRows}` : undefined,
+  ].filter(Boolean).join("; ") || undefined}
 >
   {
     (title || intro || timezone) && (
@@ -178,7 +184,7 @@ const styleText = (value: unknown) =>
   }
   {
     schedule.length > 1 && (
-      <nav class="day-nav" data-schedule-days aria-label={title ? `${title}: ${daysLabel}` : daysLabel}>
+      <nav class="day-nav" aria-label={title ? `${title}: ${daysLabel}` : daysLabel}>
         <ul>
           {schedule.map((day) => (
             <li>
@@ -263,27 +269,6 @@ const styleText = (value: unknown) =>
   </div>
 </section>
 
-<script>
-  // A width query alone cannot tell when custom fonts or long labels wrap the row.
-  const observer = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      const nav = target as HTMLElement;
-      const schedule = nav.parentElement!;
-      const links = [...nav.querySelectorAll("li")];
-      const top = links[0].getBoundingClientRect().top;
-      const singleRow = links.every((link) => link.getBoundingClientRect().top === top);
-      schedule.style.setProperty("--_day-bar-height", `${nav.getBoundingClientRect().height}px`);
-      nav.toggleAttribute("data-single-row", singleRow);
-    }
-  });
-  const observeDayBars = () => {
-    observer.disconnect();
-    for (const nav of document.querySelectorAll("[data-schedule-days]")) observer.observe(nav);
-  };
-  observeDayBars();
-  document.addEventListener("astro:page-load", observeDayBars);
-</script>
-
 <style>
   .schedule {
     overflow-wrap: anywhere;
@@ -292,6 +277,9 @@ const styleText = (value: unknown) =>
        square theme stays square whether it writes 0 or 0px. */
     --_control-radius: var(--radius-sm, 0.375rem);
     --_bar-inset: 0.3125rem;
+    --_day-gap: 0.25rem;
+    --_day-padding: 0.375rem;
+    --_day-type: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     /* Room for a sticky site header above a day's heading or track names. */
     --_sticky-top: var(--sticky-top, 6rem);
     container-type: inline-size;
@@ -375,7 +363,6 @@ const styleText = (value: unknown) =>
     white-space: nowrap;
   }
 
-  /* A tall bar stays in flow so it cannot cover the programme. */
   .day-nav {
     box-sizing: border-box;
     inline-size: fit-content;
@@ -387,7 +374,7 @@ const styleText = (value: unknown) =>
   .day-nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--_day-gap);
     margin: 0;
     padding: var(--_bar-inset);
     list-style: none;
@@ -402,11 +389,11 @@ const styleText = (value: unknown) =>
     box-sizing: border-box;
     min-block-size: 44px;
     min-inline-size: 44px;
-    padding-block: 0.375rem;
+    padding-block: var(--_day-padding);
     padding-inline: 0.875rem;
     border-radius: var(--_control-radius);
     color: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-size: var(--_day-type);
     font-weight: var(--weight-action, 600);
     text-decoration: none;
     transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
@@ -420,14 +407,28 @@ const styleText = (value: unknown) =>
   }
 
   @container (min-width: 64rem) {
-    .day-nav[data-single-row] {
+    /* Reserve four lines per grid row. The same limit caps the sticky bar and clears its jump targets. */
+    .schedule > * {
+      --_day-row-limit: max(44px, calc(4 * 1.4 * var(--_day-type) + 2 * var(--_day-padding)));
+      --_day-bar-limit: min(35svh, calc(var(--_day-rows) * var(--_day-row-limit) + (var(--_day-rows) - 1) * var(--_day-gap) + 2 * var(--_bar-inset) + 2px));
+    }
+    .day-nav {
       position: sticky;
       z-index: 2;
       inset-block-start: var(--_sticky-top);
+      max-block-size: var(--_day-bar-limit);
+      overflow-y: auto;
       background: var(--color-bg, #ffffff);
     }
-    .day-nav[data-single-row] + .days {
-      --_below-bar: calc(var(--_sticky-top) + var(--_day-bar-height) + 0.5rem);
+    .day-nav ul {
+      display: grid;
+      grid-template-columns: repeat(var(--_day-columns), minmax(0, 1fr));
+    }
+    .day-nav a {
+      line-height: 1.4;
+    }
+    .day-nav + .days {
+      --_below-bar: calc(var(--_sticky-top) + var(--_day-bar-limit) + 0.5rem);
     }
   }
 

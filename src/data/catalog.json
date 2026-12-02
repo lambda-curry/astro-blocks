@@ -2828,7 +2828,7 @@
         "brand"
       ],
       "clientScript": false,
-      "usage": "---\nimport HeaderMinimal from \"../components/blocks/HeaderMinimal.astro\";\n---\n\n<HeaderMinimal\n  brand=\"Quarry Bread\"\n  tone=\"inverse\"\n  divider={false}\n  links={[\n    { label: \"Menu\", href: \"/menu\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Visit\", href: \"/visit\" },\n  ]}\n  action={{ label: \"Order for Saturday\", href: \"/order\" }}\n/>\n",
+      "usage": "---\nimport HeaderMinimal from \"../components/blocks/HeaderMinimal.astro\";\n---\n\n<HeaderMinimal\n  brand=\"Quarry Bread\"\n  links={[\n    { label: \"Menu\", href: \"/menu\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Visit\", href: \"/visit\" },\n  ]}\n  action={{ label: \"Order for Saturday\", href: \"/order\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-minimal#v0.1.20"
     },
     {
@@ -4370,7 +4370,7 @@
     {
       "name": "schedule",
       "title": "Schedule",
-      "description": "Days, times and places: each day under its own heading with a time gutter, parallel sessions in track columns on wide screens, quiet break rows and a wrapping bar of day links that sticks when it fits on one row in a wide container.",
+      "description": "Days, times and places: each day under its own heading with a time gutter, parallel sessions in track columns on wide screens, quiet break rows and a wrapping bar of day links that sticks in wide containers. No JavaScript.",
       "category": "content",
       "version": "0.1.3",
       "tags": [
@@ -4397,8 +4397,8 @@
       "files": [
         {
           "target": "src/components/blocks/Schedule.astro",
-          "bytes": 24993,
-          "sha256": "044d0ebba040243d002cbe2a789fbc7d331bf7db64a234403eedc32f407a1c23"
+          "bytes": 24904,
+          "sha256": "2da76ed7bdef53ebee40846bcf8b6f16ed282afc9516edd7493b6525573aa00c"
         }
       ],
       "import": "../components/blocks/Schedule.astro",
@@ -4494,7 +4494,7 @@
         "Day": "{ label: string; date?: string; sessions: Session[] }"
       },
       "slots": [],
-      "clientScript": true,
+      "clientScript": false,
       "usage": "---\nimport Schedule from \"../components/blocks/Schedule.astro\";\n---\n\n<Schedule\n  title=\"Programme\"\n  intro=\"Two days of talks and workshops on making things for the web. Doors open at 9:00 each morning.\"\n  timezone=\"British Summer Time (BST)\"\n  variant=\"tracks\"\n  tracks={[\"Main hall\", \"Studio\", \"Garden room\"]}\n  days={[\n    {\n      label: \"Thursday 11 June\",\n      date: \"2026-06-11\",\n      sessions: [\n        { time: \"09:00\", end: \"09:45\", title: \"Doors, coffee and badges\", kind: \"break\" },\n        { time: \"09:45\", end: \"10:30\", title: \"Opening keynote: the slow web\", people: \"Mira Okafor\", place: \"Main hall\", href: \"/talks/the-slow-web\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Type that survives translation\", people: \"Jonas Weller\", track: \"Main hall\", href: \"/talks/type-in-translation\" },\n        { time: \"10:45\", end: \"12:15\", title: \"Container queries, hands on\", people: \"Priya Nair\", track: \"Studio\", tag: \"Workshop\", text: \"Bring a laptop. We rebuild one card layout four ways.\" },\n        { time: \"10:45\", end: \"11:30\", title: \"Maps without a map library\", people: \"Sam Ortiz\", track: \"Garden room\" },\n        { time: \"12:15\", end: \"13:30\", title: \"Lunch in the courtyard\", kind: \"break\" },\n        { time: \"13:30\", end: \"14:15\", title: \"What screen readers hear\", people: \"Ada Lindqvist\", track: \"Main hall\" },\n        { time: \"13:30\", end: \"14:15\", title: \"Designing for slow phones\", people: \"Tomás Ruiz and Hana Sato\", track: \"Garden room\" },\n      ],\n    },\n    {\n      label: \"Friday 12 June\",\n      date: \"2026-06-12\",\n      sessions: [\n        { time: \"09:30\", end: \"10:15\", title: \"Print stylesheets are back\", people: \"Oona Baird\", track: \"Main hall\" },\n        { time: \"09:30\", end: \"11:00\", title: \"Accessible forms clinic\", people: \"Kwame Asante\", track: \"Studio\", tag: \"Booking needed\" },\n        { time: \"10:30\", end: \"11:15\", title: \"The view transitions field guide\", people: \"Lena Fischer\", track: \"Main hall\" },\n        { time: \"11:15\", end: \"11:45\", title: \"Coffee\", kind: \"break\" },\n        { time: \"11:45\", end: \"12:30\", title: \"Closing keynote: build less\", people: \"Rafael Costa\", place: \"Main hall\" },\n      ],\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/schedule#v0.1.20"
     },
@@ -4905,7 +4905,7 @@
       },
       "slots": [],
       "clientScript": false,
-      "usage": "---\nimport FooterMinimal from \"../components/blocks/FooterMinimal.astro\";\n---\n\n<FooterMinimal\n  name=\"Quarry Bread\"\n  note=\"14 Mill Lane · Wed–Sun 7–2\"\n  links={[\n    { label: \"Instagram\", href: \"/social/instagram\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Careers\", href: \"/careers\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
+      "usage": "---\nimport FooterMinimal from \"../components/blocks/FooterMinimal.astro\";\n---\n\n<FooterMinimal\n  name=\"Quarry Bread\"\n  note=\"14 Mill Lane · Wed–Sun 7–2\"\n  links={[\n    { label: \"Instagram\", href: \"https://www.instagram.com/example_quarry_bread/\" },\n    { label: \"Wholesale\", href: \"/wholesale\" },\n    { label: \"Careers\", href: \"/careers\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-minimal#v0.1.20"
     },
     {

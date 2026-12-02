@@ -402,7 +402,20 @@ const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, v
   files: files.map(({ target }) => ({ target })),
   ...(usage && { example: true }),
 }));
-const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
+// Stages and composed scenes add gallery-only example links. Keep these alongside the catalog usage paths.
+const demoSources = [
+  ...catalog.flatMap(({ usage }) => usage ? [usage] : []),
+  ...examples.filter(({ path }) => path.endsWith(".stage.astro")).map(({ path }) => read(path)),
+  read("src/pages/compositions.astro"),
+  read("src/pages/techniques.astro"),
+];
+const siteHref = /(?:^|[\s,{])["']?href["']?\s*[:=]\s*(?:{\s*)?(["'`])(\/(?!\/)[^\s"'`{}\\]*)\1/g;
+const exampleDestinations = [...new Set(demoSources.flatMap((source) =>
+  [...source.matchAll(siteHref)]
+    .map(([, , href]) => href.split(/[?#]/, 1)[0].replace(/\/+$/, ""))
+    .filter((path) => path && !/^\/(?:blocks|canvas|compositions|techniques|typography)(?:\/|$)/.test(path)),
+))].sort();
+const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"exampleDestinations":${JSON.stringify(exampleDestinations)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
 const generated = {
   "src/data/gallery-catalog.json": galleryCatalog,
   "src/components/gallery/BlockExample.astro": [
