@@ -487,10 +487,10 @@ async function buildFamily(spec) {
     categories: ["foundation"],
     docs: [
       `Link the stylesheet in your page <head>: <link rel="stylesheet" href="/fonts/${spec.slug}.css" />`,
-      `Then give the family a job in src/styles/theme.css, after your tokens: ${tokens.map((token) => `${token}: ${stack};`).join(" ")}`,
+      `Then give the family a job in src/styles/theme.css, after your tokens: :root { ${tokens.map((token) => `${token}: ${stack};`).join(" ")} }`,
       `${describe}. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses.`,
       "The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export.",
-      "In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) and save it as public/_astro/sbo-fonts/<sha256>.woff2.",
+      `In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/${spec.pkg}@${spec.version}/LICENSE as public/_astro/sbo-fonts/licenses/${licenseFile}.`,
     ].join(" "),
     meta: {
       version: "0.1.0",
