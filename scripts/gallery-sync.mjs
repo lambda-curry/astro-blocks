@@ -30,6 +30,11 @@ const pendingFile = `${tokenFile}.pending`;
 const scope = "openid offline_access site:read site:draft site:preview";
 const receipt = { calls: 0, requestBytes: 0, responseBytes: 0, phases: {} };
 
+// Gallery files that run only on the draft, because they import its EmDash runtime. Each one lives under hosted/
+// here, outside the local site, and is written to the draft at the same path without that prefix.
+const hosted = ["src/pages/[slug].astro"];
+const source = (path) => (hosted.includes(path) ? `hosted/${path}` : path);
+
 // Gallery-owned files. Blocks arrive through registry_add; the draft keeps its own Base and tokens.
 async function manifest() {
   const list = async (directory, pattern) =>
@@ -55,6 +60,7 @@ async function manifest() {
     "src/pages/[...example].astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
+    ...hosted,
     ...(await list("public/gallery", /\.svg$/)),
   ];
 }
@@ -349,7 +355,7 @@ async function sync() {
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
     const contents = new Map();
     for (const path of paths) {
-      contents.set(path, await readFile(join(root, path), "utf8"));
+      contents.set(path, await readFile(join(root, source(path)), "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);

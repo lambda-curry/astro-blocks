@@ -1,0 +1,56 @@
+---
+import { contentId, portableText } from "../utils/cms-fields";
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import ExampleLink from "../components/gallery/ExampleLink.astro";
+
+import site from "../data/site.json";
+import catalog from "../data/gallery-catalog.json";
+
+const slug = decodeSlug(Astro.params.slug);
+
+if (!slug) {
+	return Astro.rewrite("/404");
+}
+
+const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
+
+// Astro Blocks gallery, not Starter v14: this route outranks [...example].astro for one-segment paths, and a
+// rewrite to /404 keeps status 404. So a usage example's destination (such as /menu) with no CMS page renders
+// the gallery's example page here with status 200. A CMS page still wins, and any other path stays a true 404.
+const example = !page && catalog.exampleDestinations.includes(Astro.url.pathname.replace(/\/$/, ""));
+
+if (!page && !example) {
+	return Astro.rewrite("/404");
+}
+
+if (page && Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const { siteTitle: cmsTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const siteTitle = cmsTitle === "My Site" ? site.name : cmsTitle;
+
+const seo = page && getSeoMeta(page, {
+	siteTitle,
+	siteUrl: Astro.url.origin,
+	path: Astro.url.pathname.replace(/\/$/, ""),
+});
+---
+
+{page && seo ? (
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	canonical={seo.canonical}
+	content={{ collection: "pages", id: contentId(page.data.id), slug }}
+>
+<div class="page wrap section">
+	<article>
+		<h1 {...page.edit.title}>{page.data.title}</h1>
+
+		<PortableText value={portableText(page.data.content)} />
+	</article>
+</div>
+</Base>
+) : <ExampleLink />}

@@ -1,0 +1,31 @@
+---
+// The page a usage example's realistic link (such as /menu) opens. [...example].astro renders it, and
+// on the hosted draft so does hosted/src/pages/[slug].astro, which outranks it for one-segment paths.
+import Canvas from "../../layouts/Canvas.astro";
+---
+
+<Canvas title="Example link">
+  <main data-example-destination>
+    <h1>Example link</h1>
+    <p>On a real site this goes to <code>{Astro.url.pathname + Astro.url.search}</code>.</p>
+    <a href="/#blocks" target="_top">Browse the gallery</a>
+  </main>
+</Canvas>
+
+<style>
+  main {
+    inline-size: min(var(--width-text), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-block: var(--section-gap);
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    margin-block: 0;
+    font-size: var(--step-3);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+</style>
