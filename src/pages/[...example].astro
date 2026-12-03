@@ -1,5 +1,5 @@
 ---
-import Canvas from "../layouts/Canvas.astro";
+import ExampleLink from "../components/gallery/ExampleLink.astro";
 
 import catalog from "../data/gallery-catalog.json";
 
@@ -7,28 +7,4 @@ const path = Astro.url.pathname.replace(/\/$/, "");
 if (!catalog.exampleDestinations.includes(path)) return new Response("Not found", { status: 404 });
 ---
 
-<Canvas title="Example link">
-  <main data-example-destination>
-    <h1>Example link</h1>
-    <p>On a real site this goes to <code>{Astro.url.pathname + Astro.url.search}</code>.</p>
-    <a href="/#blocks" target="_top">Browse the gallery</a>
-  </main>
-</Canvas>
-
-<style>
-  main {
-    inline-size: min(var(--width-text), 100% - 2 * var(--space-gutter));
-    margin-inline: auto;
-    padding-block: var(--section-gap);
-    overflow-wrap: anywhere;
-  }
-  h1 {
-    margin-block: 0;
-    font-size: var(--step-3);
-  }
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-  }
-</style>
+<ExampleLink />

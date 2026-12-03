@@ -30,6 +30,23 @@ const pendingFile = `${tokenFile}.pending`;
 const scope = "openid offline_access site:read site:draft site:preview";
 const receipt = { calls: 0, requestBytes: 0, responseBytes: 0, phases: {} };
 
+// Gallery files that run only on the draft, because they import its EmDash runtime. Each one lives under hosted/
+// here, outside the local site, and is written to the draft at the same path without that prefix.
+const hosted = ["src/pages/[slug].astro"];
+const source = (path) => (hosted.includes(path) ? `hosted/${path}` : path);
+// A hosted file replaces a draft route the starter created. The sync replaces it only when the draft copy is an
+// untouched Site Boulder starter copy (sha256 of every starter's version, v1-v15) or a committed gallery version;
+// anything else was customized on the draft and must be merged by hand.
+const starterCopies = {
+  "src/pages/[slug].astro": new Set([
+    "8dcbe33f24c7e21e48c591829d3a1e415f5931445388bbd6f2b67bd4b6384207", // v1-v2
+    "37008ee01fbf2f293c479f0716c11bdd44524a6ec56d0c424b3ca18131117334", // v3-v4
+    "b84020c36ad4892d76850860c0116d8bfe01bfe4b5218eb731b24f42d06e9e03", // v5-v6
+    "16c1933773d3a51b590f43d05339576e8f789851df167873a68ddb1833932a84", // v7-v15
+  ]),
+};
+const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+
 // Gallery-owned files. Blocks arrive through registry_add; the draft keeps its own Base and tokens.
 async function manifest() {
   const list = async (directory, pattern) =>
@@ -55,6 +72,7 @@ async function manifest() {
     "src/pages/[...example].astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
+    ...hosted,
     ...(await list("public/gallery", /\.svg$/)),
   ];
 }
@@ -349,7 +367,7 @@ async function sync() {
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
     const contents = new Map();
     for (const path of paths) {
-      contents.set(path, await readFile(join(root, path), "utf8"));
+      contents.set(path, await readFile(join(root, source(path)), "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
@@ -361,6 +379,12 @@ async function sync() {
       `plan: read ${present.length} managed files${leaving.length ? ` and ${leaving.length} retired` : ""} (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files${leaving.length ? ` (${peak} before the retired go)` : ""}.`,
     );
     const edited = leaving.filter((path) => !released(path).has(current.get(path).content));
+    const customized = hosted.filter((path) => {
+      const draft = current.get(path)?.content;
+      return draft !== undefined && draft !== contents.get(path) && !starterCopies[path]?.has(sha256(draft)) && !released(source(path)).has(draft);
+    });
+    // The write phase must find these exact draft contents again before replacing them.
+    const guarded = new Map(hosted.filter((path) => current.has(path)).map((path) => [path, current.get(path).content]));
     // Each registry_add call writes its items' new closure files, and one item's closure can't be split across
     // calls; edit_site writes gallery files one by one at most.
     const oversized = [
@@ -374,11 +398,12 @@ async function sync() {
       peak > listing.budget.limitFiles && `it needs ${peak} files${leaving.length ? " before the retired ones go" : ""} and the draft allows ${listing.budget.limitFiles}`,
       oversized.length && `the platform refuses a file over ${maxFileBytes} bytes and a registry_add call over ${maxAddWrites} files or ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
       edited.length && `${edited.join(", ")} changed on the draft after a release synced it, so the sync won't remove it; merge or delete it by hand`,
+      customized.length && `${customized.join(", ")} on the draft is neither a starter copy nor a committed gallery version, so the sync won't replace it; merge it by hand`,
     ].filter(Boolean);
     if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
     // Removed with the revision read here, so a change made after planning fails the delete instead of being lost.
     const retire = leaving.map((path) => ({ path, expectedRevision: current.get(path).revision, expectedFileId: current.get(path).fileId }));
-    return { listing, contents, retire };
+    return { listing, contents, retire, guarded };
   });
 
   if (!dryRun)
@@ -398,6 +423,8 @@ async function sync() {
     const content = plan.contents.get(path);
     const existing = current.get(path);
     if (existing?.content === content) continue;
+    if (plan.guarded.has(path) && existing?.content !== plan.guarded.get(path))
+      throw new Error(`${path} changed on the draft after planning; rerun the sync. No gallery files were written.`);
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
   }
   console.log(`${paths.length} gallery files: ${writes.length} to write, ${paths.length - writes.length} unchanged${plan.retire.length ? `; ${plan.retire.length} retired to remove` : ""}.`);
