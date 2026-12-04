@@ -8,11 +8,11 @@ import catalog from "../data/gallery-catalog.json";
 import editorial from "../styles/pairings/editorial.css?url";
 import product from "../styles/pairings/product.css?url";
 import warm from "../styles/pairings/warm.css?url";
-import draftingTable from "../styles/site-styles/drafting-table.css?url";
-import exhibitionWhite from "../styles/site-styles/exhibition-white.css?url";
-import nightScore from "../styles/site-styles/night-score.css?url";
-import posterInk from "../styles/site-styles/poster-ink.css?url";
-import publicCounter from "../styles/site-styles/public-counter.css?url";
+import draftingTable from "../styles/site-styles/drafting-table.css?raw";
+import exhibitionWhite from "../styles/site-styles/exhibition-white.css?raw";
+import nightScore from "../styles/site-styles/night-score.css?raw";
+import posterInk from "../styles/site-styles/poster-ink.css?raw";
+import publicCounter from "../styles/site-styles/public-counter.css?raw";
 
 interface Props {
   title: string;
@@ -21,15 +21,18 @@ interface Props {
 
 const { title, theme } = Astro.props;
 const entry = galleryThemes.find(({ id }) => id === theme && id !== "default");
-// A canvas links only its theme's pairing or style: the installable token file, and the font stylesheets of the font-* items it installs.
+// A canvas loads only its theme's pairing or style: the installable token file, and the font stylesheets of the font-* items it installs.
+// A style's file is inlined byte for byte, and only the families it names are linked: Poster Ink takes Barlow Condensed's
+// digits through its own @font-face, so that stylesheet would be an unused download.
 // A style is a whole installable look, so it replaces the gallery's demo palette instead of layering on one.
 const pairings: Record<string, string> = { editorial, product, warm };
 const styles: Record<string, string> = { "drafting-table": draftingTable, "exhibition-white": exhibitionWhite, "night-score": nightScore, "poster-ink": posterInk, "public-counter": publicCounter };
 const pairing = entry?.pairing;
 const style = entry?.style;
 const item = pairing ? `pairing-${pairing}` : style ? `style-${style}` : undefined;
-const byName = new Map(catalog.items.map((item) => [item.name, item as { dependencies: string[]; font?: { stylesheet: string } }]));
-const fonts = item ? (byName.get(item)?.dependencies ?? []).flatMap((name) => byName.get(name)?.font?.stylesheet ?? []) : [];
+const byName = new Map(catalog.items.map((item) => [item.name, item as { dependencies: string[]; font?: { stylesheet: string; family: string } }]));
+const named = (name: string) => !style || styles[style].includes(`"${byName.get(name)?.font?.family}"`);
+const fonts = item ? (byName.get(item)?.dependencies ?? []).filter(named).flatMap((name) => byName.get(name)?.font?.stylesheet ?? []) : [];
 ---
 
 <!doctype html>
@@ -45,7 +48,7 @@ const fonts = item ? (byName.get(item)?.dependencies ?? []).flatMap((name) => by
     {/* After the bundled styles, so its tokens win over tokens.css. They still block rendering of what follows. */}
     {fonts.map((href) => <link rel="stylesheet" href={href} />)}
     {pairing && <link rel="stylesheet" href={pairings[pairing]} data-pairing={pairing} />}
-    {style && <link rel="stylesheet" href={styles[style]} data-site-style={style} />}
+    {style && <style is:inline data-site-style={style} set:html={styles[style]} />}
     <slot />
   </body>
 </html>
