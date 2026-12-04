@@ -1,0 +1,23 @@
+/* Astro Blocks — duration-strip — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Usage: the strip is a visual summary only. Mark it aria-hidden="true" and pair it with the real list it is
+   derived from (titles, order and durations as text), so nothing is conveyed by bar length alone. */
+.duration-strip {
+  display: flex;
+  align-items: stretch;
+  min-block-size: var(--strip-height, 2.5rem);
+  gap: 1px;
+}
+.duration-strip__part {
+  flex: var(--strip-duration, 1) 1 0;
+  min-inline-size: 0;
+  background: var(--strip-fill, var(--color-accent, #1f4f5f));
+}
+.duration-strip__part:nth-child(even) {
+  --strip-fill: var(--strip-alternate, var(--color-muted, #555c62));
+}
+@media (forced-colors: active) {
+  .duration-strip__part {
+    box-sizing: border-box;
+    border: 1px solid CanvasText;
+  }
+}

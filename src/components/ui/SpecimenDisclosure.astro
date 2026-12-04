@@ -1,0 +1,55 @@
+---
+// Astro Blocks — specimen-disclosure — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"details">, "title"> {
+  /** Name the specific material to be revealed. */
+  label: string;
+}
+
+const { label, class: className, ...attributes } = Astro.props;
+---
+<details {...attributes} class:list={["specimen-disclosure", className]}>
+  <summary>
+    <span>{label}</span>
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.75" />
+    </svg>
+  </summary>
+  <div class="specimen-disclosure__detail">
+    <slot />
+  </div>
+</details>
+<style>
+  .specimen-disclosure {
+    border: var(--rule-weight, 1px) solid var(--color-border, #8e979e);
+    color: var(--color-text, #1b1f22);
+    background: var(--color-surface, #f3f4f1);
+    overflow-wrap: anywhere;
+  }
+  summary {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 44px;
+    padding: var(--specimen-inset, 0.9rem 1rem);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible {
+    outline: 2px solid var(--color-focus, var(--color-accent, #1f4f5f));
+    outline-offset: -3px;
+  }
+  svg { flex: none; }
+  details[open] svg { rotate: 180deg; }
+  .specimen-disclosure__detail {
+    border-block-start: var(--rule-weight, 1px) solid var(--color-border, #8e979e);
+    padding: var(--specimen-inset, 0.9rem 1rem);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { transition: rotate var(--duration, 160ms) ease; }
+  }
+</style>
