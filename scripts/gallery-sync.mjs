@@ -3,7 +3,7 @@
 //   node scripts/gallery-sync.mjs login --mcp https://siteboulder.com/api/mcp [--media] [--resume | --code-url <redirected url>]
 //   node scripts/gallery-sync.mjs sites --mcp https://siteboulder.com/api/mcp [--query <name>]
 //   node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --create "Astro Blocks" [--preview [--capture <dir>]]
-//   node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --site <site id> [--preview [--capture <dir>]] [--approve-media] [--dry-run]
+//   node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --site <site id> [--preview [--capture <dir>]] [--approve-media [--media-preview-file <file>] [--reconcile-media-map]] [--dry-run]
 //
 // Blocks are installed with registry_add, pinned to this repository's version, so the draft
 // renders the exact registry files. Gallery files are written with revisioned edit_site batches.
@@ -11,12 +11,12 @@
 // files this script owns. Tokens live in ~/.config/astro-blocks, never in the repository.
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { galleryMediaUrls, isGalleryMediaSource, nextGalleryMediaSource, readGalleryMedia, reserveGalleryMedia, serializeGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
+import { galleryMediaMapping, galleryMediaUrls, nextGalleryMediaSource, openGalleryMediaReader, printGalleryMediaDiff, readGalleryMedia, reserveGalleryMedia, serializeGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [command, ...rest] = process.argv.slice(2);
@@ -26,7 +26,7 @@ const option = (name) => {
   return index === -1 ? undefined : rest[index + 1];
 };
 const mcpUrl = new URL(option("--mcp") ?? "https://siteboulder.com/api/mcp");
-const tokenFile = join(homedir(), ".config", "astro-blocks", `${mcpUrl.host.replace(/[^a-z0-9.-]/gi, "_")}.json`);
+const tokenFile = join(process.env.ASTRO_BLOCKS_CONFIG_DIR ?? join(homedir(), ".config", "astro-blocks"), `${mcpUrl.host.replace(/[^a-z0-9.-]/gi, "_")}.json`);
 const pendingFile = `${tokenFile}.pending`;
 const baseScope = "openid offline_access site:read site:draft site:preview";
 const scope = flag("--media") ? baseScope + " site:media" : baseScope;
@@ -50,6 +50,30 @@ const starterCopies = {
   ]),
 };
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
+
+function mediaMapRecord(siteId, file) {
+  return { siteId, fileId: file.fileId, revision: file.revision, sha256: sha256(file.content) };
+}
+
+async function readMediaMapRecord(path) {
+  try {
+    return JSON.parse(await readFile(path, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT" || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+async function saveMediaMapRecord(path, record) {
+  const temporary = `${path}.${randomBytes(8).toString("hex")}.tmp`;
+  await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+  await writeFile(temporary, JSON.stringify(record) + "\n", { mode: 0o600, flag: "wx" });
+  try {
+    await rename(temporary, path);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
 
 // Gallery-owned files. Blocks arrive through registry_add; the draft keeps its own Base and tokens.
 async function manifest() {
@@ -306,7 +330,11 @@ async function sites() {
 async function sync() {
   const dryRun = flag("--dry-run");
   const approveMedia = flag("--approve-media");
+  const reconcileMedia = flag("--reconcile-media-map");
+  const previewFile = option("--media-preview-file");
   const fixtures = await readGalleryMedia(root);
+  if (reconcileMedia && (!approveMedia || !fixtures.length)) throw new Error("--reconcile-media-map requires an approved, non-empty fixture manifest.");
+  if (flag("--media-preview-file") && (!previewFile || previewFile.startsWith("--"))) throw new Error("--media-preview-file requires a local file path.");
   if (approveMedia && !option("--site")) throw new Error("--approve-media requires an explicit existing --site.");
   if (fixtures.length && !dryRun && !approveMedia) {
     throw new Error("Media sync requires --approve-media after the owner approves the exact files for public use.");
@@ -323,6 +351,8 @@ async function sync() {
     siteId = created.site.id;
     console.log(`${created.replayed ? "Found" : "Created"} draft ${created.site.name} (${siteId}).`);
   }
+
+  const recordPath = join(dirname(tokenFile), `media-map-${sha256(JSON.stringify([mcpUrl.href, siteId]))}.json`);
 
   // Install every block, the type pairings the canvases load and the font items the type specimens link; the draft
   // keeps its own tokens. Font items are text stylesheets only: their WOFF2 binaries come from the platform's pack.
@@ -376,6 +406,16 @@ async function sync() {
     const leaving = retired.filter((path) => listing.files.has(path) && !managed.includes(path));
     const current = await readFiles(siteId, [...present, ...leaving]);
     const currentMedia = current.get(galleryMediaUrls);
+    const previousMap = currentMedia && galleryMediaMapping(currentMedia.content);
+    if (currentMedia && !previousMap && (!fixtures.length || !reconcileMedia)) {
+      throw new Error(`${galleryMediaUrls} is malformed; repair it or explicitly reconcile it with approved fixtures. No gallery files were written.`);
+    }
+    const expectedMap = fixtures.length && currentMedia ? await readMediaMapRecord(recordPath) : null;
+    const unownedMedia = Boolean(fixtures.length && currentMedia &&
+      (!expectedMap || Object.entries(mediaMapRecord(siteId, currentMedia)).some(([key, value]) => expectedMap[key] !== value)));
+    if (unownedMedia && !dryRun && !reconcileMedia) {
+      throw new Error(`${galleryMediaUrls} differs from the last local sync record or has no record. Use --reconcile-media-map to review the diff before replacement. No gallery files were written.`);
+    }
     const plannedMedia = fixtures.length
       ? serializeGalleryMedia(reserveGalleryMedia(fixtures), (currentMedia?.revision ?? 0) + 1)
       : currentMedia?.content ?? nextGalleryMediaSource(undefined, new Map());
@@ -400,7 +440,6 @@ async function sync() {
       const draft = current.get(path)?.content;
       return draft !== undefined && draft !== contents.get(path) && !starterCopies[path]?.has(sha256(draft)) && !released(source(path)).has(draft);
     });
-    const editedMapping = fixtures.length && currentMedia && !isGalleryMediaSource(currentMedia);
     // Guard both the version and the bytes from planning through the revisioned write.
     const guarded = new Map([...guardedRoutes, galleryMediaUrls].filter((path) => current.has(path)).map((path) => [path, current.get(path)]));
     // Each registry_add call writes its items' new closure files, and one item's closure can't be split across
@@ -416,18 +455,20 @@ async function sync() {
       peak > listing.budget.limitFiles && `it needs ${peak} files${leaving.length ? " before the retired ones go" : ""} and the draft allows ${listing.budget.limitFiles}`,
       oversized.length && `the platform refuses a file over ${maxFileBytes} bytes and a registry_add call over ${maxAddWrites} files or ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
       edited.length && `${edited.join(", ")} changed on the draft after a release synced it, so the sync won't remove it; merge or delete it by hand`,
-      editedMapping && `${galleryMediaUrls} differs from the generated contents for its draft revision; merge it by hand`,
       customized.length && `${customized.join(", ")} on the draft is neither a starter copy nor a committed gallery version, so the sync won't replace it; merge it by hand`,
     ].filter(Boolean);
     if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
     // Removed with the revision read here, so a change made after planning fails the delete instead of being lost.
     const retire = leaving.map((path) => ({ path, expectedRevision: current.get(path).revision, expectedFileId: current.get(path).fileId }));
-    return { listing, contents, retire, guarded };
+    return { listing, contents, retire, guarded, unownedMedia };
   });
 
   if (fixtures.length && !dryRun) {
-    const urls = await phase("media", () => syncGalleryMedia(tool, siteId, fixtures, approveMedia));
-    plan.contents.set(galleryMediaUrls, nextGalleryMediaSource(plan.guarded.get(galleryMediaUrls), urls));
+    const readMedia = await openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl });
+    const urls = await phase("media", () => syncGalleryMedia(tool, siteId, fixtures, approveMedia, readMedia));
+    const previous = plan.guarded.get(galleryMediaUrls);
+    if (plan.unownedMedia) printGalleryMediaDiff(previous, urls);
+    plan.contents.set(galleryMediaUrls, nextGalleryMediaSource(previous, urls));
   }
 
   if (!dryRun)
@@ -447,15 +488,21 @@ async function sync() {
     if (path === galleryMediaUrls && !fixtures.length && plan.listing.files.has(path)) continue;
     const content = plan.contents.get(path);
     const existing = current.get(path);
-    if (existing?.content === content) continue;
     const planned = plan.guarded.get(path);
     if (planned && (existing?.content !== planned.content || existing.revision !== planned.revision || existing.fileId !== planned.fileId))
       throw new Error(`${path} changed on the draft after planning; rerun the sync. No gallery files were written.`);
+    if (existing?.content === content) {
+      if (path === galleryMediaUrls && plan.unownedMedia && !dryRun) await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, existing));
+      continue;
+    }
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
   }
   console.log(`${paths.length} gallery files: ${writes.length} to write, ${paths.length - writes.length} unchanged${plan.retire.length ? `; ${plan.retire.length} retired to remove` : ""}.`);
   if (dryRun) {
-    for (const { path, expectedRevision } of writes) console.log(`  ${expectedRevision ? "update" : "create"} ${path}`);
+    for (const { path, expectedRevision } of writes) {
+      const action = path === galleryMediaUrls && expectedRevision && fixtures.length ? "possible update (dry run)" : expectedRevision ? "update" : "create";
+      console.log(`  ${action} ${path}`);
+    }
     for (const { path } of plan.retire) console.log(`  delete ${path} (an untouched copy of a committed version)`);
     for (const { items, files } of batches) console.log(`  registry_add ${items.join(", ")} (${files.size} files not yet written this run)`);
     return;
@@ -466,6 +513,14 @@ async function sync() {
       if (!batch.length) return;
       const saved = await tool("edit_site", { siteId, change: { type: "files", files: batch } });
       if (saved.isError) throw new Error(`edit_site: ${saved.error} ${saved.message ?? ""} ${JSON.stringify(saved.path ?? saved.current ?? "")}`);
+      const write = batch.find(({ path }) => path === galleryMediaUrls);
+      if (write) {
+        const file = saved.files.find(({ path }) => path === galleryMediaUrls);
+        if (!file?.fileId || file.revision !== write.expectedRevision + 1 || (write.expectedFileId && file.fileId !== write.expectedFileId)) {
+          throw new Error("Site Boulder did not confirm the media map revision. Inspect the draft and reconcile the mapping before retrying.");
+        }
+        await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, { ...file, content: write.content }));
+      }
       console.log(`edit_site: saved ${saved.files.map(({ path }) => path).join(", ")}`);
       batch = [];
     };
@@ -531,7 +586,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === await realpath(process
   else if (command === "sync") await sync();
   else {
     console.log(
-      "Usage: node scripts/gallery-sync.mjs login --mcp <url> [--media] [--resume | --code-url <redirected url>]\n       node scripts/gallery-sync.mjs sites --mcp <url> [--query <name>]\n       node scripts/gallery-sync.mjs sync --mcp <url> [--site <id> | --create <name>] [--preview [--capture <dir>]] [--approve-media] [--dry-run]",
+      "Usage: node scripts/gallery-sync.mjs login --mcp <url> [--media] [--resume | --code-url <redirected url>]\n       node scripts/gallery-sync.mjs sites --mcp <url> [--query <name>]\n       node scripts/gallery-sync.mjs sync --mcp <url> [--site <id> | --create <name>] [--preview [--capture <dir>]] [--approve-media [--media-preview-file <file>] [--reconcile-media-map]] [--dry-run]",
     );
     process.exitCode = 1;
   }

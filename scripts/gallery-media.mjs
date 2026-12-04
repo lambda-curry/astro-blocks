@@ -1,7 +1,8 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
 import { open, readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
+import { validRaster } from "./gallery-raster.mjs";
 
 export const galleryMediaUrls = "src/data/gallery-media-urls.json";
 const generator = "astro-blocks/gallery-sync";
@@ -9,11 +10,10 @@ const maxBytes = 2 * 1024 * 1024;
 const localPath = /^\/gallery\/[a-z0-9][a-z0-9_-]*\.(png|jpe?g|webp)$/;
 const mediaPath = /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.(png|jpe?g|webp)$/i;
 const formats = {
-  png: { type: "image/png", signature: Buffer.from("89504e470d0a1a0a", "hex"), maxExtension: "png" },
-  jpg: { type: "image/jpeg", signature: Buffer.from("ffd8ff", "hex"), maxExtension: "jpeg" },
-  webp: { type: "image/webp", signature: Buffer.from("RIFF"), maxExtension: "webp" },
+  png: { type: "image/png", maxExtension: "png" },
+  jpg: { type: "image/jpeg", maxExtension: "jpeg" },
+  webp: { type: "image/webp", maxExtension: "webp" },
 };
-const webpMarker = Buffer.from("WEBP");
 const formatFor = (extension) => formats[extension.toLowerCase() === "jpeg" ? "jpg" : extension.toLowerCase()];
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const text = (value, max, empty = false) =>
@@ -60,11 +60,10 @@ export async function readGalleryMedia(root) {
     paths.add(path);
     hashes.add(sha256);
     const contents = await readFixture(directory, filename);
-    if (!contents.subarray(0, format.signature.length).equals(format.signature) ||
-        (extension === "webp" && !contents.subarray(8, 12).equals(webpMarker)) || hash(contents) !== sha256) {
-      throw new Error(`${path} does not match its declared digest or MIME.`);
+    if (hash(contents) !== sha256 || !validRaster(contents, contentType)) {
+      throw new Error(`${path} does not match its declared digest or valid raster format and dimensions.`);
     }
-    fixtures.push({ path, filename, format, contents, alt, license, provenance, contentType, approvedUse });
+    fixtures.push({ path, filename, format, contents, sha256, alt, license, provenance, contentType, approvedUse });
   }
   return fixtures;
 }
@@ -76,9 +75,10 @@ function matchesMedia(fixture, item) {
     item.license === fixture.license && item.provenance === fixture.provenance);
 }
 
-export async function syncGalleryMedia(tool, siteId, fixtures, approveMedia) {
+export async function syncGalleryMedia(tool, siteId, fixtures, approveMedia, readMedia) {
   if (fixtures.length && !approveMedia) throw new Error("Media sync requires --approve-media after the owner approves the exact files for public use.");
   if (fixtures.some(({ approvedUse }) => approvedUse !== "public-gallery")) throw new Error("All uploaded gallery media requires explicit public-use approval.");
+  if (fixtures.length && typeof readMedia !== "function") throw new Error("Gallery media requires a live byte reader.");
   const urls = new Map();
   // The upload response binds the answer to these bytes via the platform's deduplication. List responses expose
   // editable provenance and no computed digest, so they cannot establish that binding.
@@ -104,6 +104,9 @@ export async function syncGalleryMedia(tool, siteId, fixtures, approveMedia) {
     if (!matchesMedia(fixture, item) || typeof deduplicated !== "boolean") {
       throw new Error(`media_site returned different approval metadata or an invalid receipt for ${path}. No gallery files were written.`);
     }
+    if (await readMedia(item.url, fixture) !== fixture.sha256) {
+      throw new Error(`Served bytes for ${path} do not match its approved SHA-256. No gallery files were written.`);
+    }
     urls.set(path, item.url);
     console.log(`gallery media: ${path} ${deduplicated ? "reused" : "uploaded"} as ${item.url}`);
   }
@@ -118,20 +121,33 @@ export function reserveGalleryMedia(fixtures) {
 
 export function serializeGalleryMedia(urls, revision) {
   const ordered = Object.fromEntries([...urls.keys()].sort().map((path) => [path, urls.get(path)]));
-  const generated = { revision, urls: ordered };
-  return `${JSON.stringify({ generatedBy: generator, ...generated, sha256: hash(JSON.stringify(generated)) }, null, 2)}\n`;
+  return `${JSON.stringify({ generatedBy: generator, revision, urls: ordered }, null, 2)}\n`;
 }
 
-export function isGalleryMediaSource({ content, revision }) {
+export function galleryMediaMapping(content) {
   try {
     const { urls } = JSON.parse(content);
+    if (!urls || typeof urls !== "object" || Array.isArray(urls)) return null;
     const entries = Object.entries(urls);
-    return Number.isSafeInteger(revision) && revision > 0 &&
-      entries.every(([key, url]) => localPath.test(key) && typeof url === "string" && mediaPath.test(url)) &&
-      content === serializeGalleryMedia(new Map(entries), revision);
+    if (entries.every(([key, url]) => localPath.test(key) && typeof url === "string" && mediaPath.test(url))) return new Map(entries);
   } catch {
-    return false;
+    return null;
   }
+  return null;
+}
+
+export function printGalleryMediaDiff(current, desired) {
+  const previous = galleryMediaMapping(current.content);
+  console.log("Reconciling the current draft media map:");
+  if (!previous) console.log("  The existing resolver is malformed.");
+  const old = previous ?? new Map();
+  const paths = [...new Set([...old.keys(), ...desired.keys()])].sort();
+  for (const path of paths) {
+    if (old.get(path) !== desired.get(path)) {
+      console.log(`  ${path}: ${old.get(path) ?? "(absent)"} -> ${desired.get(path) ?? "(removed)"}`);
+    }
+  }
+  if (previous && paths.every((path) => old.get(path) === desired.get(path))) console.log("  URLs match; recording the verified draft revision.");
 }
 
 export function nextGalleryMediaSource(current, urls) {
@@ -140,3 +156,64 @@ export function nextGalleryMediaSource(current, urls) {
   if (current && current.content === serializeGalleryMedia(urls, revision)) return current.content;
   return serializeGalleryMedia(urls, revision + 1);
 }
+
+// Browser preview grants are distinct from MCP bearer tokens. Scope the existing signed link to this site's draft origin.
+export async function openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl }, get = fetch) {
+  let origin;
+  let cookie;
+  if (previewFile) {
+    const preview = URL.parse((await readFile(previewFile, "utf8")).trim());
+    const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+    const key = uuid.test(siteId) ? "s" + siteId.replaceAll("-", "").slice(0, 12) : null;
+    const allowed = key && [`https://${key}-draft.siteboulder.com`, `https://${key}-draft-stg.siteboulder.com`];
+    if (!preview || !allowed || !allowed.includes(preview.origin) || preview.username || preview.password ||
+        !preview.searchParams.get("access") || !/^(?:\/|\/preview\/[a-z0-9-]+\/?)$/.test(preview.pathname)) {
+      throw new Error("The saved preview link must be a signed Site Boulder draft link for the selected site.");
+    }
+    origin = preview.origin;
+    const grant = await get(preview, { redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15_000) }).catch(() => {
+      throw new Error("Could not open the signed Site Boulder preview link.");
+    });
+    cookie = grant.headers.getSetCookie().find((value) => /^__Host-sbo-draft=(?:release:)?[A-Za-z0-9_.-]+;/.test(value))?.split(";")[0];
+    await grant.body?.cancel();
+    if (grant.status !== 302 || !cookie) throw new Error("Site Boulder refused the preview link. Save a fresh signed link for this site.");
+  } else {
+    const status = await tool("inspect_site", { siteId, releases: true });
+    const published = URL.parse(status.releases?.publicUrl);
+    const local = published?.origin === mcpUrl.origin && ["localhost", "127.0.0.1", "[::1]"].includes(published.hostname);
+    if (status.isError || status.site?.id !== siteId || status.releases?.activationPending !== false ||
+        !status.releases?.activeReleaseId || !published || (published.protocol !== "https:" && !local) || published.username || published.password) {
+      throw new Error("No settled public origin for this site. Use --media-preview-file with its signed private draft link.");
+    }
+    origin = published.origin;
+  }
+
+  return async (path, fixture) => {
+    if (!mediaPath.test(path)) throw new Error("Site Boulder returned an invalid media path.");
+    const url = new URL(path, origin);
+    url.searchParams.set("gallery-verify", randomBytes(8).toString("hex"));
+    const response = await get(url, {
+      redirect: "manual",
+      cache: "no-store",
+      headers: cookie ? { Cookie: cookie } : undefined,
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => { throw new Error(`Could not read the served bytes for ${fixture.path}.`); });
+    if (response.status !== 200 || !response.body) {
+      await response.body?.cancel();
+      throw new Error(`Could not verify the served bytes for ${fixture.path} (HTTP ${response.status}).`);
+    }
+    const reader = response.body.getReader();
+    const digest = createHash("sha256");
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return digest.digest("hex");
+      size += value.byteLength;
+      if (size > fixture.contents.length) {
+        await reader.cancel();
+        throw new Error(`Served bytes for ${fixture.path} exceed its approved size.`);
+      }
+      digest.update(value);
+    }
+  };
+};

@@ -1,17 +1,19 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { galleryMediaUrls as mapping, readGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
+import { galleryMediaUrls as mapping, openGalleryMediaReader, readGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const route = "src/pages/canvas/service-grammar/[direction].astro";
-const jpeg = (n) => Buffer.from([255, 216, 255, n]);
+import { validRaster } from "./gallery-raster.mjs";
+const jpegPixel = Buffer.from("/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAADAAIDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAABv/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AKIA4Zv/2Q==", "base64");
+const jpeg = (n) => Buffer.concat([jpegPixel.subarray(0, 2), Buffer.from([255, 254, 0, 3, n]), jpegPixel.subarray(2)]);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const hostedUrl = (n) => "/_emdash/api/media/file/" + String(n).padStart(26, "0") + ".jpg";
 const manifest = (bytes = jpeg(1), overrides = {}) => ({
@@ -41,13 +43,14 @@ async function workspace(t) {
 
 async function cli(t) {
   const ws = await workspace(t);
-  const files = ["AGENTS.md", "DESIGN.md", "scripts/gallery-sync.mjs", "scripts/gallery-media.mjs", "hosted", "src"];
+  const files = ["AGENTS.md", "DESIGN.md", "scripts/gallery-sync.mjs", "scripts/gallery-media.mjs", "scripts/gallery-raster.mjs", "hosted", "src"];
   await Promise.all(files.map((path) => cp(join(repo, path), join(ws.dir, path), { recursive: true })));
   // Use the real gallery sources while exercising just the routing, media and edit paths. Registry has its own tests.
   await writeFile(join(ws.dir, "src/data/catalog.json"), JSON.stringify({ version: "fixture", items: [] }));
   await ws.setManifest([]);
   const drafts = new Map();
   const libraries = new Map();
+  const objects = new Map();
   const calls = [];
   let nextFileId = 0;
   let nextMediaId = 0;
@@ -61,7 +64,9 @@ async function cli(t) {
     if (!libraries.has(siteId)) libraries.set(siteId, new Map());
     const media = libraries.get(siteId);
     if (name === "inspect_site") {
-      if (args.releases) return { releases: { activeReleaseId: null, publicUrl: null, activationPending: true, publisher: "unavailable" } };
+      if (args.releases) return { site: { id: siteId }, releases: {
+        activeReleaseId: "published", publicUrl: "http://127.0.0.1:" + server.address().port, activationPending: false,
+      } };
       const files = paths ? paths.flatMap((path) => draft.has(path) ? [draft.get(path)] : []) : [...draft.values()];
       const bytes = [...draft.values()].reduce((total, file) => total + Buffer.byteLength(file.content), 0);
       return { files, hasMore: false, sourceBudget: { bytes, limitBytes: 10 * 1024 * 1024, limitFiles: 1000 } };
@@ -70,13 +75,15 @@ async function cli(t) {
       if (request.action === "list") return { items: [...media.values()], nextCursor: null };
       assert.equal(request.action, "upload");
       assert.equal(request.approvedForPublicUse, true);
-      const digest = hash(Buffer.from(request.base64, "base64"));
+      const bytes = Buffer.from(request.base64, "base64");
+      const digest = hash(bytes);
       const existing = media.get(digest);
       if (existing) return { item: existing, deduplicated: true };
       const { contentType, alt, license, provenance } = request;
       const id = ++nextMediaId;
       const item = { id: String(id), url: hostedUrl(id), contentType, alt, license, provenance };
       media.set(digest, item);
+      objects.set(item.url, bytes);
       return { item, deduplicated: false };
     }
     if (name === "edit_site") {
@@ -101,6 +108,15 @@ async function cli(t) {
 
   const server = createServer(async (req, res) => {
     try {
+      if (req.method === "GET") {
+        const path = new URL(req.url, "http://localhost").pathname;
+        calls.push({ name: "media_get", args: {} });
+        assert.equal(req.headers.authorization, undefined);
+        assert.equal(req.headers.cookie, undefined);
+        const bytes = objects.get(path);
+        res.writeHead(bytes ? 200 : 404, { "Content-Type": "image/jpeg" }).end(bytes);
+        return;
+      }
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const { id, params } = JSON.parse(Buffer.concat(chunks).toString());
@@ -114,11 +130,12 @@ async function cli(t) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   t.after(() => new Promise((resolve) => server.close(resolve)));
 
+  const config = join(ws.dir, "config");
   async function run({ site = "test", flags = [], entry = "scripts/gallery-sync.mjs" } = {}) {
     const result = await new Promise((resolve, reject) => {
       const child = spawn(process.execPath, [
         entry, "sync", "--mcp", "http://127.0.0.1:" + server.address().port, "--site", site, ...flags,
-      ], { cwd: ws.dir, env: { ...process.env, SITEBOULDER_ACCESS_TOKEN: "test-token" }, stdio: ["ignore", "pipe", "pipe"] });
+      ], { cwd: ws.dir, env: { ...process.env, SITEBOULDER_ACCESS_TOKEN: "test-token", ASTRO_BLOCKS_CONFIG_DIR: config }, stdio: ["ignore", "pipe", "pipe"] });
       let output = "";
       child.stdout.on("data", (data) => { output += data; });
       child.stderr.on("data", (data) => { output += data; });
@@ -127,7 +144,7 @@ async function cli(t) {
     });
     return result;
   }
-  return { ...ws, run, calls, drafts, libraries, failEdit: () => { failNextEdit = true; } };
+  return { ...ws, run, calls, drafts, libraries, objects, config, failEdit: () => { failNextEdit = true; } };
 }
 
 const approval = { flags: ["--approve-media"] };
@@ -208,25 +225,65 @@ test("ordinary sync installs an empty resolver on a fresh draft and preserves an
   assert.equal(calls.filter(({ name }) => name === "edit_site").length, 0);
 });
 
-test("a valid-looking same-site hand edit is detected before media or draft writes", async (t) => {
-  const { prepare, run, drafts, calls } = await cli(t);
+test("an editor-authored map is preserved until explicit reconciliation prints the diff", async (t) => {
+  const { prepare, run, drafts, calls, config } = await cli(t);
   await prepare();
   expectSuccess(await run(approval));
-  const edited = drafts.get("test").get(mapping);
-  const original = JSON.parse(edited.content);
+  const draft = drafts.get("test");
+  const original = draft.get(mapping);
   const urls = { "/gallery/plate.jpg": hostedUrl(77) };
-  const rewritten = { ...original, urls };
-  const checksum = hash(JSON.stringify({ revision: rewritten.revision, urls }));
-  for (const altered of [rewritten, { ...rewritten, sha256: checksum }]) {
-    edited.content = JSON.stringify(altered, null, 2) + "\n";
-    if (altered !== rewritten) edited.revision++;
-    calls.length = 0;
-    const refused = await run(approval);
-    assert.notEqual(refused.code, 0);
-    assert.match(refused.output, /gallery-media-urls\.json.*merge it by hand/);
-    assert.deepEqual(JSON.parse(edited.content).urls, urls);
-    assert.ok(calls.every(({ name }) => name === "inspect_site"));
-  }
+  const generated = { revision: original.revision + 1, urls };
+  const content = JSON.stringify({ generatedBy: "astro-blocks/gallery-sync", ...generated, sha256: hash(JSON.stringify(generated)) }, null, 2) + "\n";
+  draft.set(mapping, { ...original, revision: generated.revision, content });
+  calls.length = 0;
+  const refused = await run(approval);
+  assert.notEqual(refused.code, 0);
+  assert.match(refused.output, /last local sync record.*--reconcile-media-map/);
+  assert.equal(draft.get(mapping).content, content);
+  assert.ok(calls.every(({ name, args }) => name === "inspect_site" && !args.releases));
+  const reconciled = await run({ flags: [...approval.flags, "--reconcile-media-map"] });
+  expectSuccess(reconciled);
+  assert.ok(reconciled.output.includes(hostedUrl(77) + " -> " + hostedUrl(1)));
+  assert.ok(reconciled.output.indexOf("Reconciling") < reconciled.output.indexOf("edit_site:"));
+  assert.deepEqual(JSON.parse(draft.get(mapping).content).urls, { "/gallery/plate.jpg": hostedUrl(1) });
+
+  const records = await readdir(config);
+  assert.equal(records.length, 1);
+  await rm(join(config, records[0]));
+  const missingRecord = await run(approval);
+  assert.notEqual(missingRecord.code, 0);
+  assert.match(missingRecord.output, /has no record/);
+  expectSuccess(await run({ flags: [...approval.flags, "--reconcile-media-map"] }));
+});
+
+test("stale storage bytes under a reused media URL do not reach a draft edit", async (t) => {
+  const { prepare, run, objects, drafts, calls } = await cli(t);
+  await prepare();
+  expectSuccess(await run(approval));
+  const saved = drafts.get("test").get(mapping);
+  objects.set(hostedUrl(1), jpeg(9));
+  calls.length = 0;
+  const result = await run(approval);
+  assert.notEqual(result.code, 0);
+  assert.match(result.output, /Served bytes.*do not match.*approved SHA-256/);
+  assert.equal(drafts.get("test").get(mapping), saved);
+  assert.ok(calls.some(({ name }) => name === "media_get"));
+  assert.ok(!calls.some(({ name }) => name === "edit_site"));
+});
+
+test("an empty sync refuses to deploy a route over a malformed preserved resolver", async (t) => {
+  const { run, drafts, calls } = await cli(t);
+  expectSuccess(await run());
+  const draft = drafts.get("test");
+  const existing = draft.get(mapping);
+  draft.set(mapping, { ...existing, content: '{"revision":1}', revision: existing.revision + 1 });
+  draft.delete(route);
+  calls.length = 0;
+  const result = await run();
+  assert.notEqual(result.code, 0);
+  assert.match(result.output, /gallery-media-urls\.json is malformed/);
+  assert.equal(draft.has(route), false);
+  assert.ok(calls.every(({ name, args }) => name === "inspect_site" && !args.releases));
 });
 
 test("missing approval and dry-run cannot warm CMS or record release observations", async (t) => {
@@ -240,6 +297,10 @@ test("missing approval and dry-run cannot warm CMS or record release observation
   assert.ok(calls.length > 0);
   assert.ok(calls.every(({ name, args }) => name === "inspect_site" && !args.releases));
   assert.equal(drafts.get("test").size, 0);
+  expectSuccess(await run(approval));
+  const dryExisting = await run({ flags: ["--dry-run"] });
+  expectSuccess(dryExisting);
+  assert.ok(dryExisting.output.includes("possible update (dry run) " + mapping));
 });
 
 test("preflight rejects an escaping symlink, an oversized file, and a high-bit WebP marker", async (t) => {
@@ -257,7 +318,7 @@ test("preflight rejects an escaping symlink, an oversized file, and a high-bit W
   const webp = Buffer.from([82, 73, 70, 70, 0, 0, 0, 0, 215, 69, 66, 80]);
   await asset("bad.webp", webp);
   await setManifest([manifest(webp, { path: "/gallery/bad.webp", contentType: "image/webp" })]);
-  await assert.rejects(readGalleryMedia(dir), /declared digest or MIME/);
+  await assert.rejects(readGalleryMedia(dir), /declared digest or valid raster format/);
 });
 
 test("a later invalid fixture stops the CLI before any upload or draft write", async (t) => {
@@ -275,11 +336,11 @@ test("a duplicate whose stored approval is absent or different cannot feed a map
   const { dir, prepare } = await workspace(t);
   await prepare();
   const fixtures = await readGalleryMedia(dir);
-  await assert.rejects(syncGalleryMedia(async () => ({ error: "media_duplicate_unapproved" }), "site", fixtures, true), /media_duplicate_unapproved/);
+  await assert.rejects(syncGalleryMedia(async () => ({ error: "media_duplicate_unapproved" }), "site", fixtures, true, async () => ""), /media_duplicate_unapproved/);
   await assert.rejects(syncGalleryMedia(async () => ({ deduplicated: true, item: {
     id: "1", url: hostedUrl(1), alt: "Different alt", contentType: fixtures[0].contentType,
     license: fixtures[0].license, provenance: fixtures[0].provenance,
-  } }), "site", fixtures, true), /different approval metadata/);
+  } }), "site", fixtures, true, async () => ""), /different approval metadata/);
 });
 
 test("CLI dispatch works through a symlink", async (t) => {
@@ -289,4 +350,50 @@ test("CLI dispatch works through a symlink", async (t) => {
   await symlink("../scripts/gallery-sync.mjs", link);
   expectSuccess(await run({ entry: link }));
   assert.ok(drafts.get("test").has(mapping));
+});
+
+test("real raster containers require bounded dimensions, declared chunk lengths and image data", () => {
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAEklEQVQImWM4Ux56pjyUAYUCAGdHCZH8HvDIAAAAAElFTkSuQmCC", "base64");
+  const webp = Buffer.from("UklGRjgAAABXRUJQVlA4ICwAAADQAQCdASoCAAMAAUAmJaACdLoB+AADsAD+21H/8WcjEdnm/+cSx1O7mMAAAA==", "base64");
+  const lossless = Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvAkAAEAdQpC4UuoCBiOh/AAA=", "base64");
+  const extended = Buffer.from("UklGRlwAAABXRUJQVlA4WAoAAAAQAAAAAgAAAQAAQUxQSAcAAAAAgICAgICAAFZQOCAuAAAA0AEAnQEqAwACAAFAJiWgAnS6AfgAA7AA/vUnX/7nA9nA9nA/jr/+bAgZofOgAA==", "base64");
+  for (const [bytes, type] of [[jpegPixel, "image/jpeg"], [png, "image/png"], [webp, "image/webp"], [lossless, "image/webp"], [extended, "image/webp"]]) {
+    assert.equal(validRaster(bytes, type), true);
+    assert.equal(validRaster(bytes.subarray(0, bytes.length - 1), type), false);
+  }
+  assert.equal(validRaster(Buffer.from("524946460400000057454250", "hex"), "image/webp"), false);
+  const pngTooWide = Buffer.from(png);
+  pngTooWide.writeUInt32BE(8001, 16);
+  assert.equal(validRaster(pngTooWide, "image/png"), false);
+});
+
+test("private byte verification redeems the existing grant on its exact draft origin and refuses redirects", async (t) => {
+  const { dir } = await workspace(t);
+  const previewFile = join(dir, "preview.txt");
+  const siteId = "12345678-1234-4123-8123-123456789abc";
+  const origin = "https://s123456781234-draft-stg.siteboulder.com";
+  await writeFile(previewFile, origin + "/?access=fake.signed");
+  const requested = [];
+  let redirect = false;
+  const get = async (url, init) => {
+    requested.push({ url, init });
+    if (url.searchParams.has("access")) {
+      assert.equal(init.headers, undefined);
+      return new Response(null, { status: 302, headers: { "Set-Cookie": "__Host-sbo-draft=fake.signed; Path=/; Secure" } });
+    }
+    assert.equal(url.origin, origin);
+    assert.deepEqual(init.headers, { Cookie: "__Host-sbo-draft=fake.signed" });
+    assert.equal(init.redirect, "manual");
+    return redirect ? new Response(null, { status: 302, headers: { Location: "https://foreign.example/" } }) : new Response(jpeg(1));
+  };
+  const unusedTool = () => assert.fail("Private URL verification must not call the MCP release inspector");
+  const options = { previewFile, mcpUrl: new URL("https://siteboulder.com/api/mcp") };
+  const read = await openGalleryMediaReader(unusedTool, siteId, options, get);
+  const fixture = { path: "/gallery/plate.jpg", contents: jpeg(1) };
+  assert.equal(await read(hostedUrl(1), fixture), hash(fixture.contents));
+  redirect = true;
+  await assert.rejects(read(hostedUrl(1), fixture), /HTTP 302/);
+  await writeFile(previewFile, "https://foreign.example/?access=fake.signed");
+  await assert.rejects(openGalleryMediaReader(unusedTool, siteId, options, get), /signed Site Boulder draft link/);
+  assert.equal(requested.length, 3);
 });

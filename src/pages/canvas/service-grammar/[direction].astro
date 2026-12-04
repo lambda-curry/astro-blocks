@@ -8,7 +8,13 @@ import Facts from "../../../components/blocks/Facts.astro";
 import FooterCta from "../../../components/blocks/FooterCta.astro";
 
 const photo = "/gallery/cedar-street-workshop.webp";
-const photoUrl = (galleryMedia.urls as Record<string, string>)[photo] ?? (galleryMedia.revision === 0 ? photo : undefined);
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? mapping as Record<string, unknown> : undefined;
+const hostedPhoto = urls?.[photo];
+const photoUrl = typeof hostedPhoto === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.webp$/i.test(hostedPhoto)
+  ? hostedPhoto
+  : urls && resolver?.revision === 0 ? photo : undefined;
 const image = photoUrl
   ? { src: photoUrl, alt: "A mechanic adjusts a green commuter bike on a stand in the workshop", width: 1040, height: 1300 }
   : { src: "/gallery/motif-chainring.svg", alt: "", width: 120, height: 120 };
