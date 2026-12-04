@@ -1,0 +1,26 @@
+/* Astro Blocks — media-inlay — MIT — https://github.com/lambda-curry/astro-blocks */
+.media-inlay {
+  container-type: inline-size;
+}
+.media-inlay__inline {
+  display: none;
+}
+@container (min-width: 39rem) {
+  .media-inlay__inline {
+    display: inline-block;
+    inline-size: var(--inlay-width, 1.6em);
+    block-size: var(--inlay-height, 0.72em);
+    margin-inline: 0.08em;
+    vertical-align: var(--inlay-rise, 0.03em);
+  }
+  .media-inlay__inline > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--inlay-focal, center);
+  }
+  .media-inlay__narrow {
+    display: none;
+  }
+}

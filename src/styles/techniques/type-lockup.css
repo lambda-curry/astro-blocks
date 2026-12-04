@@ -78,3 +78,19 @@
     text-decoration: underline;
   }
 }
+
+/* Hang a display quote's opening mark while keeping the words, subsequent lines and credit aligned.
+   Wrap only the opening mark in .lockup-hang-mark and set --lockup-hang-width for the chosen typeface.
+   Leave at least that much room at inline-start. Keep body quotes and closing punctuation in flow. */
+.lockup-hang .lockup-hang-mark {
+  display: inline-block;
+  inline-size: var(--lockup-hang-width, 0.35em);
+  margin-inline-start: calc(-1 * var(--lockup-hang-width, 0.35em));
+  white-space: nowrap;
+}
+
+@supports (text-box-trim: trim-start) {
+  .lockup-display.lockup-hang {
+    text-box-trim: trim-start;
+  }
+}

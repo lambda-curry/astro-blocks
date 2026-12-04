@@ -1,0 +1,27 @@
+/* Astro Blocks — reading-contour — MIT — https://github.com/lambda-curry/astro-blocks */
+.reading-contour {
+  container: reading-contour / inline-size;
+}
+.reading-contour__body {
+  display: flow-root;
+}
+.reading-contour__art {
+  display: block;
+  inline-size: min(100%, var(--contour-width, 18rem));
+  block-size: auto;
+  margin: 0 auto 1rem;
+}
+@container reading-contour (min-width: 40rem) {
+  @supports (float: inline-start) and (shape-outside: circle(50%)) {
+    .reading-contour__art {
+      float: inline-start;
+      inline-size: var(--contour-width, 45%);
+      margin: 0 0.9rem 0.5rem 0;
+      shape-outside: var(--contour-shape, circle(49%));
+      shape-margin: var(--contour-gap, 0.65rem);
+    }
+    .reading-contour__art:dir(rtl) {
+      margin: 0 0 0.5rem 0.9rem;
+    }
+  }
+}
