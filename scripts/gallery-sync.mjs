@@ -361,9 +361,9 @@ async function sync() {
 
   const recordPath = join(dirname(tokenFile), `media-map-${sha256(JSON.stringify([mcpUrl.href, siteId]))}.json`);
 
-  // Install every block, the type pairings the canvases load and the font items the type specimens link; the draft
+  // Install every block, the type pairings and styles the canvases load and the font items the type specimens link; the draft
   // keeps its own tokens. Font items are text stylesheets only: their WOFF2 binaries come from the platform's pack.
-  const installs = catalog.items.filter(({ name, usage }) => (usage && name !== "tokens") || /^(pairing|font)-/.test(name));
+  const installs = catalog.items.filter(({ name, usage }) => (usage && name !== "tokens") || /^(pairing|style|font)-/.test(name));
   // registry_add installs each item with its dependencies: at most four items and eight written files per call, and
   // files already identical on the draft don't count. So dependencies go first (fonts before the pairings that load
   // them), and a batch counts every file its items bring that no earlier batch wrote.
