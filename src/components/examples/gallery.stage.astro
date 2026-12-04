@@ -1,10 +1,32 @@
 ---
-// Preview stage: the gallery usage example, then a wall of the registry's own gallery art. Not part of the usage.
-// The plates are served from public/gallery/ (drawn for the registry, MIT), keyed by their /gallery/ path.
+// Preview stage: the gallery usage example, then a wall of museum prints. Not part of the usage.
+// The prints are CC0 Cleveland Museum of Art reproductions listed in gallery-media.json, each with the same alt and its
+// credit beside it. Each resolves through src/data/gallery-media-urls.json by its local path: the hosted media URL once
+// the sync has uploaded it, the local /gallery/ file before any sync (revision 0), and otherwise the wall falls back to
+// the registry's own plate drawings (public/gallery/plate-*.svg, MIT), so the hosted page never shows a broken image.
 import Example from "./gallery.astro";
 import Gallery from "../blocks/Gallery.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
 
-const wall = [
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const resolve = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const prints = [
+  { path: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank" as const, size: "l" as const },
+  { path: "/gallery/cma-1991-219.jpg", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-2006-120.jpg", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, caption: "A moth, three butterflies and two beetles", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "1646 · etching", credit: "Cleveland Museum of Art, 2006.120. CC0.", href: "https://clevelandart.org/art/2006.120", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-2025-111.jpg", alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · Multicolor woodblock print; ink and five colors on paper", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", target: "_blank" as const, size: "s" as const },
+  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank" as const, size: "m" as const },
+].map(({ path, ...print }) => ({ ...print, src: resolve(path) }));
+const printsReady = prints.every((print) => print.src !== undefined);
+const plates = [
   { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250, caption: "Hart's-tongue fern", maker: "Odile Marsh (b. 1981)", detail: "2025 · linocut, two colours", credit: "Gallery art, MIT", href: "/prints/fern", size: "l" as const },
   { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell" },
   { src: "/gallery/plate-seedheads.svg", alt: "Three round seed heads on thin stems, drawn in black ink", width: 1000, height: 1080, caption: "Seed heads", maker: "Ruth Calder (b. 1990)", detail: "2024 · drypoint", credit: "Gallery art, MIT", href: "/prints/seed-heads", size: "s" as const },
@@ -15,11 +37,24 @@ const wall = [
 ---
 
 <Example />
-<Gallery
-  title="Prints in the shop"
-  intro="Six editions from the press, each printed by hand on cotton paper. The label under each names the maker, the year and the method."
-  layout="wall"
-  tone="surface"
-  counter="Plate"
-  items={wall}
-/>
+{
+  printsReady ? (
+    <Gallery
+      title="This season's prints"
+      intro="Six plates from museum open-access collections, each printed on cotton rag. The label beside each names its museum and accession number."
+      layout="wall"
+      tone="surface"
+      counter="Plate"
+      items={prints.map(({ src, ...print }) => ({ ...print, src: src as string }))}
+    />
+  ) : (
+    <Gallery
+      title="Prints in the shop"
+      intro="Six editions from the press, each printed by hand on cotton paper. The label under each names the maker, the year and the method."
+      layout="wall"
+      tone="surface"
+      counter="Plate"
+      items={plates}
+    />
+  )
+}
