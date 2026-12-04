@@ -183,8 +183,20 @@ const hasStrip = hours.length > 0 || season || address || phone;
     letter-spacing: 0.03em;
     text-transform: uppercase;
   }
-  /* Narrow boards: the price stacks beside the name and its note, so names stay on one line. */
+  /* Narrow boards: the price stacks beside the name and its note, so names stay on one line, and the exclusion
+     plate moves up under the title so it is read before the prices. */
   @container (max-width: 43.99rem) {
+    .stage :global(.price-board .board) {
+      display: flex;
+      flex-direction: column;
+    }
+    .stage :global(.price-board .head) {
+      order: -2;
+    }
+    .stage :global(.price-board .notice) {
+      order: -1;
+      margin-block: 0.75rem 0.25rem;
+    }
     .stage :global(.price-board .row) {
       grid-template-areas: "name price" "note price";
       align-items: start;
