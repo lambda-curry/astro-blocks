@@ -7,16 +7,6 @@ const raw = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 vi
 const glazed = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%2345634f%22 stroke-width=%2210%22/%3E%3Cpath d=%22M290 660c60 40 260 40 320 0v60c-60 40-260 40-320 0z%22 fill=%22%23c98a3c%22 opacity=%22.85%22/%3E%3C/svg%3E";
 const studio = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 900%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221600%22 height=%22900%22 fill=%22%23efe9de%22/%3E%3Crect x=%22980%22 y=%22120%22 width=%22460%22 height=%22420%22 fill=%22%23cfdfe0%22/%3E%3Cpath d=%22M1210 120v420M980 330h460%22 stroke=%22%23efe9de%22 stroke-width=%2214%22/%3E%3Crect x=%22120%22 y=%22300%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Crect x=%22120%22 y=%22470%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Cpath d=%22M170 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M280 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M390 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%238a5a3c%22/%3E%3Cpath d=%22M500 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M610 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cellipse cx=%22200%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22320%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22440%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%233e5a6b%22/%3E%3Cellipse cx=%22560%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23c98a3c%22/%3E%3Cellipse cx=%22680%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Crect y=%22700%22 width=%221600%22 height=%22200%22 fill=%22%23c7b79c%22/%3E%3Ccircle cx=%221180%22 cy=%22700%22 r=%22120%22 fill=%22%236e5b48%22/%3E%3Cellipse cx=%221180%22 cy=%22600%22 rx=%2290%22 ry=%2222%22 fill=%22%23a08a6e%22/%3E%3C/svg%3E";
 const bowls = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221200%22 height=%221200%22 fill=%22%23cdd3c8%22/%3E%3Crect y=%22760%22 width=%221200%22 height=%22440%22 fill=%22%23b5bdb0%22/%3E%3Cpath d=%22M220 620h360c0 140-80 220-180 220s-180-80-180-220z%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22400%22 cy=%22620%22 rx=%22180%22 ry=%2234%22 fill=%22%23d9c9a8%22/%3E%3Cpath d=%22M640 680h340c0 120-76 190-170 190s-170-70-170-190z%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22810%22 cy=%22680%22 rx=%22170%22 ry=%2230%22 fill=%22%236d4630%22/%3E%3C/svg%3E";
-// The wall's plates: gallery art served from public/gallery/ (drawn for the registry, MIT). Swap in the owner's own works here;
-// the component needs nothing else changed.
-const wall = [
-  { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250, caption: "Hart's-tongue fern", maker: "Odile Marsh (b. 1981)", detail: "2025 · linocut, two colours", credit: "Gallery art, MIT", href: "/prints/fern", size: "l" as const },
-  { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell" },
-  { src: "/gallery/plate-seedheads.svg", alt: "Three round seed heads on thin stems, drawn in black ink", width: 1000, height: 1080, caption: "Seed heads", maker: "Ruth Calder (b. 1990)", detail: "2024 · drypoint", credit: "Gallery art, MIT", href: "/prints/seed-heads", size: "s" as const },
-  { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "s" as const },
-  { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear" },
-  { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: "/prints/moth" },
-];
 ---
 
 <Gallery
@@ -67,10 +57,16 @@ const wall = [
 />
 
 <Gallery
-  title="Prints in the shop"
-  intro="Six editions from the press, each printed by hand on cotton paper. The label under each names the maker, the year and the method."
+  title="On the studio wall"
+  intro="Pieces from this year's firings, hung with the maker and the clay beside each."
   layout="wall"
   tone="surface"
-  counter="Plate"
-  items={wall}
+  counter="Piece"
+  items={[
+    { src: vase, alt: "A tall blue-grey vase with a narrow neck", width: 900, height: 1300, caption: "Harbour vase", maker: "Odile Marsh", detail: "2026 · stoneware, celadon", credit: "Edition of 12", href: "/shop/harbour-vase", size: "l" },
+    { src: studio, alt: "Shelves of drying pots beside a window and a wheel", width: 1600, height: 900, caption: "Drying shelves", maker: "Lantern Street studio", detail: "October, before the bisque firing" },
+    { src: bowls, alt: "Two bowls on a grey table, one cream and one brown", width: 1200, height: 1200, caption: "Breakfast bowls", maker: "Odile Marsh", detail: "2026 · oat and iron glazes", href: "/shop/breakfast-bowls", size: "s" },
+    { src: kiln, alt: "The kiln open and glowing orange, three pots on the top shelf", width: 1600, height: 1000, caption: "Third firing", maker: "Lantern Street studio", detail: "Cone 6, opened at dawn" },
+    { src: glazed, alt: "A jar glazed sea green with an amber band", width: 900, height: 1100, caption: "Storage jar", maker: "Odile Marsh", detail: "2026 · celadon with an iron band", href: "/shop/storage-jar" },
+  ]}
 />

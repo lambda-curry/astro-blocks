@@ -1,0 +1,25 @@
+---
+// Preview stage: the gallery usage example, then a wall of the registry's own gallery art. Not part of the usage.
+// The plates are served from public/gallery/ (drawn for the registry, MIT), keyed by their /gallery/ path.
+import Example from "./gallery.astro";
+import Gallery from "../blocks/Gallery.astro";
+
+const wall = [
+  { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250, caption: "Hart's-tongue fern", maker: "Odile Marsh (b. 1981)", detail: "2025 · linocut, two colours", credit: "Gallery art, MIT", href: "/prints/fern", size: "l" as const },
+  { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell" },
+  { src: "/gallery/plate-seedheads.svg", alt: "Three round seed heads on thin stems, drawn in black ink", width: 1000, height: 1080, caption: "Seed heads", maker: "Ruth Calder (b. 1990)", detail: "2024 · drypoint", credit: "Gallery art, MIT", href: "/prints/seed-heads", size: "s" as const },
+  { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "s" as const },
+  { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear" },
+  { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: "/prints/moth" },
+];
+---
+
+<Example />
+<Gallery
+  title="Prints in the shop"
+  intro="Six editions from the press, each printed by hand on cotton paper. The label under each names the maker, the year and the method."
+  layout="wall"
+  tone="surface"
+  counter="Plate"
+  items={wall}
+/>

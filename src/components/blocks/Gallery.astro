@@ -13,9 +13,10 @@ interface Figure {
   caption?: string;
   /** Who made the image and its licence, such as "Photo: Ana Ruiz, CC BY 4.0". Set quieter after the caption. */
   credit?: string;
-  /** Links the caption; the whole figure becomes its target. */
+  /** Links the figure. With a caption, the caption is the link and the whole figure its target; without one, the image is
+      the link and its alt text names it, so give it a real alt. */
   href?: string;
-  target?: string;
+  target?: "_self" | "_blank";
   /** Wall label lines: the maker and their dates, or the material ("Wenceslaus Hollar (1607–1677)"), then date and medium ("1646 · etching"). */
   maker?: string;
   detail?: string;
@@ -131,14 +132,16 @@ const region =
       entries.map((entry) => {
         const figures = entry.figures.map((figure) => {
           const image = <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading="lazy" decoding="async" />;
+          const linked = Boolean(figure.href && figure.caption);
+          const media = figure.href && !figure.caption ? <a class="image-link" href={figure.href} {...opens(figure.target)}>{image}</a> : image;
           return (
             <figure
-              class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`, wall && `size-${figure.size ?? "m"}`]}
+              class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`, wall && `size-${figure.size ?? "m"}`, linked && "linked"]}
               data-mosaic-mid={!entry.pair ? entry.mosaicMid : undefined}
               data-mosaic-wide={!entry.pair ? entry.mosaicWide : undefined}
               style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}
             >
-              {wall ? <div class="mat">{image}</div> : image}
+              {wall ? <div class="mat">{media}</div> : media}
               {(counter || figure.caption || figure.credit || figure.maker || figure.detail) && (
                 <figcaption>
                   {counter && (typeof counter === "string" ? (
@@ -151,17 +154,7 @@ const region =
                       <span class="of"> / {pad(total)}</span>
                     </span>
                   ))}
-                  {figure.caption && (
-                    <span class="caption">
-                      {figure.href ? (
-                        <a href={figure.href} {...opens(figure.target)}>
-                          {figure.caption}
-                        </a>
-                      ) : (
-                        figure.caption
-                      )}
-                    </span>
-                  )}
+                  {figure.caption && <span class="caption">{linked ? <a href={figure.href} {...opens(figure.target)}>{figure.caption}</a> : figure.caption}</span>}
                   {figure.maker && <span class="maker">{figure.maker}</span>}
                   {figure.detail && <span class="detail">{figure.detail}</span>}
                   {figure.credit && <span class="credit">{figure.credit}</span>}
@@ -477,20 +470,25 @@ const region =
       min-block-size: 0;
     }
   }
-  /* A linked caption makes its whole figure the target. */
-  .figure:has(.caption a) {
+  /* A linked caption makes its whole figure the target; the overlay is anchored to the linked figure itself. */
+  .linked {
     position: relative;
+  }
+  .image-link {
+    display: block;
+    color: inherit;
   }
   .caption a {
     color: inherit;
     text-underline-offset: 0.18em;
   }
-  .caption a::after {
+  .linked .caption a::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .caption a:focus-visible {
+  .caption a:focus-visible,
+  .image-link:focus-visible {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 4px;
   }
