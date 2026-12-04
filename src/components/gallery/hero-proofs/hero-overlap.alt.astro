@@ -1,6 +1,8 @@
 ---
 // Alternate brand: a structural engineer, a longer headline, two facts, a sky-and-concrete photograph cropped differently.
 import HeroOverlap from "../../blocks/HeroOverlap.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
@@ -12,7 +14,7 @@ import HeroOverlap from "../../blocks/HeroOverlap.astro";
     { label: "Turnaround", value: "Calculations for building control in about ten working days" },
   ]}
   action={{ label: "Send your drawings", href: "mailto:office@vargastructures.example" }}
-  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1067 }}
+  image={{ src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067 }}
   caption="Illustrative photograph, not a Varga Structures project."
   style="--hero-overlap-photo-position: 70% 50%;"
 />

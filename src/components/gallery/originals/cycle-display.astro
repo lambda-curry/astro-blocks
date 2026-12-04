@@ -4,6 +4,8 @@
 // mechanism, moved to the top of the page.
 import FooterMinimal from "../../blocks/FooterMinimal.astro";
 import pack from "../../../data/originals/cycle.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const tel = `tel:+1${pack.phone.replace(/\D/g, "")}`;
 const words = pack.business.split(" ");
@@ -115,7 +117,7 @@ const photo = pack.images.find(({ id }) => id === "cassette")!;
     </section>
 
     <figure class="dp-photo">
-      <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
+      <img src={media(photo.src)} alt={photo.alt} width={photo.width} height={photo.height} />
       <figcaption>{photo.credit}</figcaption>
     </figure>
 

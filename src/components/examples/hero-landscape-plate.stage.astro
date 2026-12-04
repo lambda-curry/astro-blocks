@@ -1,13 +1,15 @@
 ---
 import HeroLandscapePlate from "../blocks/HeroLandscapePlate.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
 <HeroLandscapePlate
   title="Kittiwake House"
   lede="Nine rooms and a dining room on a cold North Atlantic headland. Fog most summer mornings, swimming only for the brave."
-  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 2000, height: 1324 }}
+  image={{ src: media("/gallery/kittiwake-misty-shore.jpg"), alt: "Mist over a calm grey sea, with dark rocks at the edge of the shore.", width: 2000, height: 1324 }}
   tasks={[
     { label: "Rooms", text: "Nine rooms, from $195", tail: " a night", href: "#rooms" },
     { label: "Dinner", text: "This week's menu", tail: ", five courses", href: "#menu" },

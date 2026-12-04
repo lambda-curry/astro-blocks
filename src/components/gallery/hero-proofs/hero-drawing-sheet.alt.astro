@@ -3,6 +3,8 @@
 // names, and an uncropped architecture photograph (not mirrored) labelled as a reference.
 import HeroDrawingSheet from "../../blocks/HeroDrawingSheet.astro";
 import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
@@ -14,8 +16,8 @@ import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
     { label: "How a commission runs", href: "#process" },
   ]}
   image={{
-    src: "/gallery/hero-plate.svg",
-    alt: "",
+    src: media("/gallery/architecture-06-concrete-stair.jpg"),
+    alt: "A concrete stair with a black steel balustrade, edged by tropical planting.",
     width: 1600,
     height: 1065,
     position: "50% 60%",

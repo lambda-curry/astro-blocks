@@ -1,6 +1,8 @@
 ---
 import MenuList from "../../blocks/MenuList.astro";
 import pack from "../../../data/originals/restaurant.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const table = pack.images.find(({ id }) => id === "window-table")!;
 const ingredients = pack.images.find(({ id }) => id === "ingredients")!;
@@ -22,12 +24,12 @@ const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
       <h1 aria-labelledby="dinner-word dinner-place brunch-word brunch-day">
         <span class="display-line">
           <span id="dinner-word">Dinner</span>
-          <img class="crop table" src={table.src} alt={table.alt} width={table.width} height={table.height} />
+          <img class="crop table" src={media(table.src)} alt={table.alt} width={table.width} height={table.height} />
           <span id="dinner-place">on King Street.</span>
         </span>
         <span class="display-line">
           <span id="brunch-word">Brunch</span>
-          <img class="crop ingredients" src={ingredients.src} alt={ingredients.alt} width={ingredients.width} height={ingredients.height} />
+          <img class="crop ingredients" src={media(ingredients.src)} alt={ingredients.alt} width={ingredients.width} height={ingredients.height} />
           <span id="brunch-day">on Sunday.</span>
         </span>
       </h1>

@@ -1,6 +1,8 @@
 ---
 import HeroRegister from "../blocks/HeroRegister.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <HeaderMinimal
@@ -31,19 +33,19 @@ import HeaderMinimal from "../blocks/HeaderMinimal.astro";
         title: "Alder Street ADU",
         text: "Backyard unit. Cedar cladding, one big north window over the desk.",
         values: ["Portland", "640 sq ft", "Completed 2024"],
-        image: { src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1183, illustrative: true },
+        image: { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, illustrative: true },
       },
       {
         title: "Kelso Community Library",
         text: "Branch library renovation and addition. We kept the 1962 brick shell and added a timber reading room.",
         values: ["Kelso, WA", "6,200 sq ft", "Completed 2023"],
-        image: { src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1068, illustrative: true },
+        image: { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, illustrative: true },
       },
       {
         title: "Ridge House",
         text: "House on a steep lot.",
         values: ["Hood River, OR", "2,100 sq ft", "In construction, finishing 2026"],
-        image: { src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1065, illustrative: true },
+        image: { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, illustrative: true },
       },
     ],
   }}

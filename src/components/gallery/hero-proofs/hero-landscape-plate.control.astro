@@ -2,6 +2,8 @@
 // Control for the blind comparison: today's nearest block (hero-immersive) with Kittiwake House's own content.
 import HeroImmersive from "../../blocks/HeroImmersive.astro";
 import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <HeaderMinimal brand="Kittiwake House" links={[{ label: "Rooms", href: "#rooms" }, { label: "Dining", href: "#menu" }, { label: "The headland", href: "#headland" }]} action={{ label: "Enquire", href: "/enquire" }} />
@@ -13,7 +15,7 @@ import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
     { label: "See the nine rooms", href: "#rooms" },
     { label: "This week's menu", href: "#menu" },
   ]}
-  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 2000, height: 1324 }}
+  image={{ src: media("/gallery/kittiwake-misty-shore.jpg"), alt: "Mist over a calm grey sea, with dark rocks at the edge of the shore.", width: 2000, height: 1324 }}
   caption="Photograph: illustrative stock, not Kittiwake House."
 >
   <p slot="meta">Nine rooms, from $195 a night · Dinner Thursday to Sunday</p>

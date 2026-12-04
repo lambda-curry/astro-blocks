@@ -1,6 +1,8 @@
 ---
 import HeroInlineMedia from "../blocks/HeroInlineMedia.astro";
 import MenuList from "../blocks/MenuList.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
@@ -15,8 +17,8 @@ import MenuList from "../blocks/MenuList.astro";
     {
       lead: "Dinner",
       image: {
-        src: "/gallery/hero-plate.svg",
-        alt: "",
+        src: media("/gallery/restaurant-06-window-table.jpg"),
+        alt: "A table set with wine glasses by a tall window in a restaurant with exposed brick walls.",
         width: 1067,
         height: 1600,
         position: "50% 59%",
@@ -26,8 +28,8 @@ import MenuList from "../blocks/MenuList.astro";
     {
       lead: "Brunch",
       image: {
-        src: "/gallery/hero-plate.svg",
-        alt: "",
+        src: media("/gallery/restaurant-07-ingredients.jpg"),
+        alt: "Garlic, potatoes, an onion, coriander and star anise on a wooden board.",
         width: 1600,
         height: 1067,
         position: "45% 58%",
