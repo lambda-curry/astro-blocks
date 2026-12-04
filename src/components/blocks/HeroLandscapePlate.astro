@@ -60,7 +60,7 @@ const size = title.length > 26 ? "long" : title.length > 17 ? "medium" : "short"
 const vars = `--_pos: ${position}; --_pos-wide: ${positionWide};${style ? ` ${style}` : ""}`;
 ---
 
-<section {...attrs} class:list={["hero-landscape-plate", `tone-${tone}`, `name-${size}`, { "has-header": hasHeader }, className]} style={vars}>
+<section {...attrs} class:list={["hero-landscape-plate", `tone-${tone}`, `name-${size}`, { "has-header": hasHeader, "has-caption": caption }, className]} style={vars}>
   <div class="stage">
     <div class="photo">
       <slot name="media">
@@ -76,6 +76,7 @@ const vars = `--_pos: ${position}; --_pos-wide: ${positionWide};${style ? ` ${st
       <Heading class="name">{title}</Heading>
       {lede && <p class="lede">{lede}</p>}
     </div>
+    {caption && <p class="caption">{caption}</p>}
   </div>
   <nav class="index" aria-label={tasksLabel}>
     {
@@ -93,7 +94,6 @@ const vars = `--_pos: ${position}; --_pos-wide: ${positionWide};${style ? ` ${st
       ))
     }
   </nav>
-  {caption && <p class="caption">{caption}</p>}
 </section>
 
 <style>
@@ -235,9 +235,6 @@ const vars = `--_pos: ${position}; --_pos-wide: ${positionWide};${style ? ` ${st
     font-weight: 400;
     line-height: 1.16;
   }
-  .tail {
-    display: none;
-  }
   .arrow {
     color: var(--color-muted, #555c62);
     font-size: 1.1rem;
@@ -251,11 +248,22 @@ const vars = `--_pos: ${position}; --_pos-wide: ${positionWide};${style ? ` ${st
   .index a:hover .arrow {
     translate: 0.15em 0;
   }
+  /* The disclosure is set on the plate itself, in its lower corner, so it is read with the photograph. */
   .caption {
-    inline-size: var(--_rail);
-    margin: 0.75rem auto 0;
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 0.75rem;
+    inset-inline-end: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    max-inline-size: min(26rem, 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin: 0;
+    padding: 0.2rem 0.55rem;
+    background: var(--_veil);
     color: var(--color-muted, #555c62);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .has-caption .lede {
+    margin-block-end: 2.25rem;
   }
   /* Wide: the plate fills the screen under the header, the lede stays narrow and the tasks run as one ruled row. */
   @container (min-width: 60rem) {

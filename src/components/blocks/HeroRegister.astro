@@ -31,10 +31,12 @@ interface Props extends HTMLAttributes<"section"> {
     entries: Entry[];
     illustrativeLabel?: string;
   };
+  /** Label over the name column in the register's header row. */
+  nameLabel?: string;
   headingLevel?: 1 | 2;
 }
 
-const { title, step, register, headingLevel = 1, class: className, ...attrs } = Astro.props;
+const { title, step, register, nameLabel = "Project", headingLevel = 1, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
 // Split the step's text around its figure so the figure can be set in the display face.
 const parts = step?.figure && step.text.includes(step.figure) ? step.text.split(step.figure) : null;
@@ -68,7 +70,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
       )
     }
   </div>
-  <div class="register">
+  <div class="register" style={`--_name-label: ${JSON.stringify(nameLabel)}`}>
     <IndexRegister {...register} headingLevel={(headingLevel + 1) as 2 | 3} />
   </div>
 </section>
@@ -176,6 +178,9 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   }
   .register :global(.index-register dd) {
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  .register :global(.index-register .colheads > span:nth-child(2))::after {
+    content: var(--_name-label);
   }
   /* Phones and tablets: a small swatch beside the name, facts under both, as in a printed index. */
   @container (max-width: 55.99rem) {
