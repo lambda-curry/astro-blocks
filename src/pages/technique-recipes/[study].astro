@@ -1,0 +1,192 @@
+---
+import Article from "../../components/blocks/Article.astro";
+import ContentsList from "../../components/blocks/ContentsList.astro";
+import OfferPath from "../../components/blocks/OfferPath.astro";
+import Canvas from "../../layouts/Canvas.astro";
+import galleryThemes from "../../data/gallery-themes.json";
+import SpecimenDisclosure from "../../components/ui/SpecimenDisclosure.astro";
+import "../../styles/techniques/type-lockup.css";
+import "../../styles/techniques/media-inlay.css";
+import "../../styles/techniques/reading-contour.css";
+import "../../styles/techniques/duration-strip.css";
+import "../../styles/gallery-recipes.css";
+
+const studies = {
+  "media-inlay": "Media inlay",
+  "reading-contour": "Reading contour",
+  "specimen-disclosure": "Specimen disclosure",
+  "duration-strip": "Duration strip",
+  "optical-edge": "Optical edge",
+} as const;
+type Study = keyof typeof studies;
+const slugs = Object.keys(studies) as Study[];
+const study = slugs.find((slug) => slug === Astro.params.study);
+if (!study) Astro.response.status = 404;
+const after = Astro.url.searchParams.get("mode") !== "before";
+const isArchitecture = study === "media-inlay";
+const brand = isArchitecture ? "Halden Roe Architects" : "Tidewater Oral History";
+const edition = isArchitecture ? "House studies" : "Tape notes";
+const selectedTheme = Astro.url.searchParams.get("theme");
+const theme = galleryThemes.find(({ id }) => id === selectedTheme)?.id ?? "default";
+const mode = after ? "after" : "before";
+const linkTo = (recipe: string, nextTheme = theme, nextMode = mode) => {
+  const params = new URLSearchParams({ theme: nextTheme, mode: nextMode });
+  return `/technique-recipes/${recipe}?${params}`;
+};
+const assets = {
+  light: "/gallery/technique-window-light.svg",
+  reel: "/gallery/technique-reel.svg",
+};
+const stress = Astro.url.searchParams.has("stress");
+const title = stress
+  ? "Good winter light, carefully held within a deep timber section."
+  : "Good light, held in section.";
+const lede = "A south-facing opening makes an ordinary window seat usable through winter. The section shows how deep timber and low sun work together.";
+const caption = "Study 03. A south-facing opening in section.";
+const entries = [
+  { title: "Before the first train", byline: "Mara Reed", context: "Opening", minutes: 5 },
+  { title: "The work of the river", byline: "Elias Ford", context: "Interview", minutes: 23 },
+  { title: "When the shift changed", byline: "Mara Reed", context: "Second account", minutes: 11 },
+  { title: "Names on the tape box", byline: "Archive staff", context: "Credits", minutes: 6 },
+];
+const total = entries.reduce((sum, entry) => sum + entry.minutes, 0);
+const articleIntro = "The object tells us how the interview was handled before we hear a word.";
+const start = "The first spool in the box has a strip of red cloth on its hub. That was the recording crew’s way of marking the end of a conversation. The next volunteer could pick it up and thread it without having to listen through the whole reel.";
+const middle = "The widening ring of tape made the label hard to read. The crew wrote the interviewee’s name around the empty centre and kept the date on the box. Both marks are still legible.";
+const end = "We catalogue the reel and the box together. One identifies the voice, the other identifies the day.";
+const quote = "We knew who was coming by the sound of the boards.";
+const openingDetail = "The tape begins with footsteps on a timber landing. At 00:14 a door closes. The voice enters at 00:21.";
+const isOpen = Astro.url.searchParams.has("open");
+---
+<Canvas title={study ? studies[study] : "Technique recipe unavailable"} theme={theme}>
+  <div class="lab-page" data-study={study} data-mode={mode}>
+    <header class="lab-header lab-rail">
+      <span>{brand}</span>
+      <span class="lab-label">{edition}</span>
+    </header>
+    {study && (
+      <nav class="lab-controls lab-rail" aria-label="Recipe comparison">
+        <div class="lab-modes">
+          <a href={linkTo(study, theme, "before")} aria-current={!after ? "page" : undefined}>Before</a>
+          <a href={linkTo(study, theme, "after")} aria-current={after ? "page" : undefined}>After</a>
+        </div>
+        <div class="lab-themes">
+          {galleryThemes.map(({ id, label }) => <a href={linkTo(study, id)} aria-current={theme === id ? "page" : undefined}>{label}</a>)}
+        </div>
+      </nav>
+    )}
+    <main class="lab-rail">
+      {study === "media-inlay" && (
+        <section class:list={["lab-feature", after && "media-inlay"]} aria-label="Window study">
+          <div class="lab-measure">
+            <div class="lab-opening">
+              <p class="lab-label">Study 03 · Winter light</p>
+              <h1>{after ? (
+                <>
+                  Good {stress ? "winter " : ""}light,
+                  {" "}<span class="media-inlay__inline"><img src={assets.light} width="360" height="150" alt="" /></span>{" "}
+                  {stress ? "carefully held within a deep timber section." : "held in section."}
+                </>
+              ) : title}</h1>
+              <p class="lab-dek">{lede}</p>
+            </div>
+            <figure class:list={["lab-inlay-figure", after && "media-inlay__narrow"]}>
+              <img src={assets.light} width="360" height="150" alt="" />
+            </figure>
+            <p class="lab-label lab-inlay-caption">{caption}</p>
+            <a class="lab-action" href="#next">Explore the study</a>
+          </div>
+        </section>
+      )}
+
+      {isArchitecture && <div class="lab-next" id="next">
+          <OfferPath
+            data-recipe-offer
+            title="A first look at your house"
+            intro="Start with a measured conversation about the place and what you want it to do."
+            offer={{ title: "Feasibility study", price: "$2,400", includes: ["Site visit", "Two sketched directions"], action: { label: "Read the study scope", href: "#scope" } }}
+            steps={[{ title: "Concept", text: "Develop one direction.", detail: "2–3 weeks" }]}
+          />
+        <p id="scope">A feasibility study includes a site visit and two sketched directions.</p>
+      </div>}
+
+      {study === "reading-contour" && (
+        <Article title="The red mark on the reel" dek={articleIntro} label="Preservation note" class="lab-article">
+          <div class:list={["lab-reading", after && "reading-contour"]}>
+            <div class="reading-contour__body">
+              <img class="reading-contour__art" src={assets.reel} width="420" height="420" alt="Circular tape reel with a red centre mark." />
+              <p>{start}</p><p>{middle}</p><p>{end}</p>
+            </div>
+          </div>
+        </Article>
+      )}
+
+      {study === "specimen-disclosure" && (
+        <section class="lab-feature">
+          <p class="lab-label">Recording 14 · Source note</p>
+          <h1 class="lab-title">Before the voice.</h1>
+          <div class="lab-object">
+            <figure class="lab-reel">
+              <img src={assets.reel} width="420" height="420" alt="Circular tape reel with a red centre mark." />
+              <figcaption class="lab-label">Quarter-inch tape · Reel 14</figcaption>
+            </figure>
+            <div>
+              <p class="lab-dek">The first seconds put the speaker on a particular landing on a particular morning.</p>
+              {after ? (
+                <SpecimenDisclosure label="Read the opening tape notes" open={isOpen}>
+                  <p class="lab-label">00:00–00:21 · Field log</p>
+                  <p>{openingDetail}</p>
+                </SpecimenDisclosure>
+              ) : (
+                <details class="lab-plain-disclosure" open={isOpen}>
+                  <summary>Read the opening tape notes</summary>
+                  <p class="lab-label">00:00–00:21 · Field log</p>
+                  <p>{openingDetail}</p>
+                </details>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {study === "duration-strip" && (
+        <section class="lab-feature lab-archive">
+          <p class="lab-label">Recording 14 · {total} minutes</p>
+          <h1 class="lab-title">A morning on the landing.</h1>
+          <p class="lab-dek">Four chapters in their listening order.</p>
+          <figure class:list={["lab-duration", after && "lab-duration--sized"]} aria-hidden="true">
+            <div class="duration-strip">
+              {entries.map(({ minutes }, i) => <span class="duration-strip__part" style={`--strip-duration: ${after ? minutes : 1}`}>{String(i + 1).padStart(2, "0")}</span>)}
+            </div>
+            {after && <figcaption class="lab-label">Start <span>{total}:00</span></figcaption>}
+          </figure>
+            <ContentsList
+              data-recipe-contents
+              title="Listening order"
+              entries={entries.map((entry) => ({ ...entry, length: `${entry.minutes} min` }))}
+            />
+        </section>
+      )}
+
+      {study === "optical-edge" && (
+        <section class="lab-feature lab-quote">
+          <p class="lab-label">Recording 14 · Interview excerpt</p>
+          <h1 class="lab-title">How the landing sounded.</h1>
+          <blockquote class="lockup">
+            <p class:list={["lockup-display", after && "lockup-hang"]}><span class="lockup-hang-mark">“</span>{quote}”</p>
+            <footer class="lockup-meta">Mara Reed · 16:42</footer>
+          </blockquote>
+          <p class="lab-dek">From an account of the early shift and the timber steps down to the landing.</p>
+        </section>
+      )}
+
+      {!study && <h1>Study unavailable</h1>}
+    </main>
+    <footer class="lab-footer lab-rail">
+      <p class="lab-label">Design study · Fictional copy and original illustrations</p>
+      <nav aria-label="Other technique studies">
+        {slugs.map((slug) => <a href={linkTo(slug)} aria-current={slug === study ? "page" : undefined}>{studies[slug]}</a>)}
+      </nav>
+    </footer>
+  </div>
+</Canvas>
