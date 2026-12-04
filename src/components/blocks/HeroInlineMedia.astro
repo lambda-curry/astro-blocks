@@ -69,8 +69,13 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const external = (href: string) => /^https?:\/\//.test(href);
-// The heading is named by its words only, so a picture's alt text never interrupts the sentence.
-const base = id ?? `inline-${lines.map((line) => line.lead).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32)}`;
+// The heading is named by its words only, so a picture's alt text never interrupts the sentence. A supplied id wins;
+// otherwise the words plus this hero's place among the inline-media heroes on the page keep every id unique.
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksHeroInlineMedia as number | undefined) ?? 0) + 1;
+locals.astroBlocksHeroInlineMedia = instance;
+const slug = lines.map((line) => line.lead).join("-").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 32);
+const base = id ?? `inline-${slug || "lines"}-${instance}`;
 const parts = lines.map((line, index) => ({ ...line, leadId: `${base}-${index}-a`, tailId: `${base}-${index}-b` }));
 const labelledBy = parts.flatMap((line) => [line.leadId, ...(line.tail ? [line.tailId] : [])]).join(" ");
 const shapes = ["pill", "leaf"] as const;
