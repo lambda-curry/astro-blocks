@@ -1,9 +1,9 @@
 // Sync the gallery into a Site Boulder draft through the same MCP tools a customer's AI uses.
 //
-//   node scripts/gallery-sync.mjs login --mcp https://siteboulder.com/api/mcp [--resume | --code-url <redirected url>]
+//   node scripts/gallery-sync.mjs login --mcp https://siteboulder.com/api/mcp [--media] [--resume | --code-url <redirected url>]
 //   node scripts/gallery-sync.mjs sites --mcp https://siteboulder.com/api/mcp [--query <name>]
 //   node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --create "Astro Blocks" [--preview [--capture <dir>]]
-//   node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --site <site id> [--preview [--capture <dir>]] [--dry-run]
+//   node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --site <site id> [--preview [--capture <dir>]] [--approve-media] [--dry-run]
 //
 // Blocks are installed with registry_add, pinned to this repository's version, so the draft
 // renders the exact registry files. Gallery files are written with revisioned edit_site batches.
@@ -15,7 +15,8 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { galleryMediaUrls, isGalleryMediaSource, planGalleryMedia, readGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [command, ...rest] = process.argv.slice(2);
@@ -27,7 +28,8 @@ const option = (name) => {
 const mcpUrl = new URL(option("--mcp") ?? "https://siteboulder.com/api/mcp");
 const tokenFile = join(homedir(), ".config", "astro-blocks", `${mcpUrl.host.replace(/[^a-z0-9.-]/gi, "_")}.json`);
 const pendingFile = `${tokenFile}.pending`;
-const scope = "openid offline_access site:read site:draft site:preview";
+const baseScope = "openid offline_access site:read site:draft site:preview";
+const scope = flag("--media") ? baseScope + " site:media" : baseScope;
 const receipt = { calls: 0, requestBytes: 0, responseBytes: 0, phases: {} };
 
 // Gallery files that run only on the draft, because they import its EmDash runtime. Each one lives under hosted/
@@ -56,6 +58,7 @@ async function manifest() {
     "src/data/site.json",
     "src/data/gallery-catalog.json",
     "src/data/gallery-themes.json",
+    galleryMediaUrls,
     "src/styles/theme.css",
     "src/styles/gallery-fonts.css",
     "src/styles/gallery-base.css",
@@ -148,7 +151,7 @@ async function register(server) {
     }),
   });
   if (!registration.ok) throw new Error(`Client registration failed: HTTP ${registration.status} ${await registration.text()}`);
-  const pending = { clientId: (await registration.json()).client_id, verifier: randomBytes(48).toString("base64url"), state: randomBytes(16).toString("hex"), redirect };
+  const pending = { clientId: (await registration.json()).client_id, verifier: randomBytes(48).toString("base64url"), state: randomBytes(16).toString("hex"), redirect, scope };
   await saveSecret(pendingFile, pending);
   return pending;
 }
@@ -159,7 +162,7 @@ function announce(server, pending) {
     response_type: "code",
     client_id: pending.clientId,
     redirect_uri: pending.redirect,
-    scope,
+    scope: pending.scope ?? scope,
     state: pending.state,
     resource: server.resource,
     code_challenge: createHash("sha256").update(pending.verifier).digest("base64url"),
@@ -189,7 +192,7 @@ async function accessToken() {
 }
 
 // Draft and preview access tokens can live only minutes, so every call refreshes when needed.
-async function tool(name, args) {
+export async function tool(name, args) {
   const id = ++receipt.calls;
   const body = JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } });
   receipt.requestBytes += Buffer.byteLength(body);
@@ -299,6 +302,9 @@ async function sites() {
 
 async function sync() {
   const dryRun = flag("--dry-run");
+  const approveMedia = flag("--approve-media");
+  const fixtures = await readGalleryMedia(root);
+  if (approveMedia && !option("--site")) throw new Error("--approve-media requires an explicit existing --site.");
   const catalog = JSON.parse(await readFile(join(root, "src/data/catalog.json"), "utf8"));
   let siteId = option("--site");
   if (!siteId && dryRun) throw new Error("--dry-run needs an existing --site; it never creates a draft.");
@@ -355,6 +361,8 @@ async function sync() {
   // caps the JSON-encoded source at 64,000 bytes over the budget; this gallery's escaping adds about 6%,
   // below the 8% that would make that cap bind first. Sizes come from the draft's real files and this
   // checkout.
+  const media = await phase("media-plan", () => planGalleryMedia(tool, siteId, fixtures, { dryRun, approveMedia }));
+  console.log(`gallery media: ${media.urls.size} approved, ${media.pending.length} ${dryRun ? "to verify (dry run skipped media calls)" : "to upload"}.`);
   const paths = await manifest();
   const plan = await phase("plan", async () => {
     const listing = await draftListing(siteId);
@@ -367,7 +375,7 @@ async function sync() {
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
     const contents = new Map();
     for (const path of paths) {
-      contents.set(path, await readFile(join(root, source(path)), "utf8"));
+      contents.set(path, path === galleryMediaUrls ? media.plannedSource : await readFile(join(root, source(path)), "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
@@ -383,8 +391,10 @@ async function sync() {
       const draft = current.get(path)?.content;
       return draft !== undefined && draft !== contents.get(path) && !starterCopies[path]?.has(sha256(draft)) && !released(source(path)).has(draft);
     });
+    const existingMedia = current.get(galleryMediaUrls)?.content;
+    if (existingMedia !== undefined && !isGalleryMediaSource(existingMedia)) customized.push(galleryMediaUrls);
     // The write phase must find these exact draft contents again before replacing them.
-    const guarded = new Map(hosted.filter((path) => current.has(path)).map((path) => [path, current.get(path).content]));
+    const guarded = new Map([...hosted, galleryMediaUrls].filter((path) => current.has(path)).map((path) => [path, current.get(path).content]));
     // Each registry_add call writes its items' new closure files, and one item's closure can't be split across
     // calls; edit_site writes gallery files one by one at most.
     const oversized = [
@@ -405,6 +415,11 @@ async function sync() {
     const retire = leaving.map((path) => ({ path, expectedRevision: current.get(path).revision, expectedFileId: current.get(path).fileId }));
     return { listing, contents, retire, guarded };
   });
+
+  if (!dryRun) {
+    const mediaSource = await phase("media", () => syncGalleryMedia(tool, siteId, media));
+    plan.contents.set(galleryMediaUrls, mediaSource);
+  }
 
   if (!dryRun)
     await phase("registry", async () => {
@@ -499,12 +514,14 @@ async function sync() {
   console.log(JSON.stringify({ siteId, ...receipt }, null, 2));
 }
 
-if (command === "login") await login();
-else if (command === "sites") await sites();
-else if (command === "sync") await sync();
-else {
-  console.log(
-    "Usage: node scripts/gallery-sync.mjs login --mcp <url> [--resume | --code-url <redirected url>]\n       node scripts/gallery-sync.mjs sites --mcp <url> [--query <name>]\n       node scripts/gallery-sync.mjs sync --mcp <url> [--site <id> | --create <name>] [--preview [--capture <dir>]] [--dry-run]",
-  );
-  process.exitCode = 1;
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (command === "login") await login();
+  else if (command === "sites") await sites();
+  else if (command === "sync") await sync();
+  else {
+    console.log(
+      "Usage: node scripts/gallery-sync.mjs login --mcp <url> [--media] [--resume | --code-url <redirected url>]\n       node scripts/gallery-sync.mjs sites --mcp <url> [--query <name>]\n       node scripts/gallery-sync.mjs sync --mcp <url> [--site <id> | --create <name>] [--preview [--capture <dir>]] [--approve-media] [--dry-run]",
+    );
+    process.exitCode = 1;
+  }
 }

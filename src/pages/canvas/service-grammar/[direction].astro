@@ -1,11 +1,14 @@
 ---
 import Canvas from "../../../layouts/Canvas.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
 import HeroSplit from "../../../components/blocks/HeroSplit.astro";
 import FeaturesEditorial from "../../../components/blocks/FeaturesEditorial.astro";
 import StepsNumbered from "../../../components/blocks/StepsNumbered.astro";
 import Facts from "../../../components/blocks/Facts.astro";
 import FooterCta from "../../../components/blocks/FooterCta.astro";
 
+const photo = "/gallery/cedar-street-workshop.webp";
+const photoUrl = (galleryMedia.urls as Record<string, string>)[photo] ?? photo;
 const direction = Astro.params.direction;
 if (direction !== "editorial" && direction !== "workshop") {
   return new Response("Not found", { status: 404 });
@@ -31,7 +34,7 @@ const phoneLink = "tel:+15035550138";
         mediaSide={workshop ? "start" : "end"}
         ratio={workshop ? "5 / 4" : "4 / 5"}
         image={{
-          src: "/gallery/cedar-street-workshop.webp",
+          src: photoUrl,
           alt: "A mechanic adjusts a green commuter bike on a stand in the workshop",
           width: 1040,
           height: 1300,

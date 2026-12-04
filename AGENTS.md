@@ -71,6 +71,12 @@ Release: set `version` in `package.json`, update every `#v…` ref (registry.jso
 
 The gallery is a private Site Boulder draft built only through the customer MCP tools: `registry_add` installs the blocks (pinned to this version), and revisioned `edit_site` batches write the gallery files listed in `scripts/gallery-sync.mjs`. Repeat runs write only what changed, remove retired gallery files that are still untouched copies, and leave the draft its own `Base.astro` and `tokens.css`.
 
+Raster fixtures live in `public/gallery/` and must be listed explicitly in `gallery-media.json`. Record the local `path` (such as `/gallery/plate-one.jpg`), `sha256` of the exact bytes, `contentType`, factual `alt` (empty for decorative images), `license`, source `provenance`, `credit` (empty if none), and `approvedUse` (`private-preview` or `public-gallery`). Use JPEG, PNG, or WebP up to 2 MiB. Carry the same alt and any required visible credit in the example. Resolve its source through `src/data/gallery-media-urls.json` using the local path as the key and fallback. Keep the lookup in gallery source so registry blocks stay portable.
+
+For a draft that uses rasters, obtain `site:media` consent on that exact site with `login --media`. Run `sync --site <id> --approve-media` only after the owner has approved the exact new photos for that site. Site Boulder requires an explicit public-use attestation for byte uploads even on a private draft. A published site's media URL can be reachable as soon as an upload succeeds. Private-only fixtures require an unpublished site. Preview and publication retain their own approvals.
+
+Sync checks the fixture bytes before editing source, reuses the site's approved media when the hash and metadata match, and leaves unrelated media alone. `--dry-run` validates local media and bounds the mapping's size without calling the media library. If media is starting, wait the indicated time and repeat. If the server reports an unapproved duplicate or different approval metadata, have the site owner resolve that asset in the existing library before retrying.
+
 ```sh
 node scripts/gallery-sync.mjs login --mcp https://siteboulder.com/api/mcp   # one browser approval; token saved to ~/.config/astro-blocks
 node scripts/gallery-sync.mjs sync --mcp https://siteboulder.com/api/mcp --site <draft id> --preview
