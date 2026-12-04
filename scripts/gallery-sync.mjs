@@ -16,7 +16,7 @@ import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { galleryMediaMapping, galleryMediaUrls, nextGalleryMediaSource, openGalleryMediaReader, printGalleryMediaDiff, readGalleryMedia, reserveGalleryMedia, serializeGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
+import { galleryMediaMapping, galleryMediaUrls, galleryPreviewFilePath, nextGalleryMediaSource, openGalleryMediaReader, printGalleryMediaDiff, readGalleryMedia, reserveGalleryMedia, serializeGalleryMedia, syncGalleryMedia, verifyGalleryMediaBytes } from "./gallery-media.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [command, ...rest] = process.argv.slice(2);
@@ -80,11 +80,12 @@ async function manifest() {
   const list = async (directory, pattern) =>
     (await readdir(join(root, directory)).catch(() => [])).filter((name) => pattern.test(name)).map((name) => `${directory}/${name}`);
   return [
+    // Put the resolver in the first edit batch so a stale media object stops all gallery edits.
+    galleryMediaUrls,
     "DESIGN.md",
     "src/data/site.json",
     "src/data/gallery-catalog.json",
     "src/data/gallery-themes.json",
-    galleryMediaUrls,
     "src/styles/theme.css",
     "src/styles/gallery-fonts.css",
     "src/styles/gallery-base.css",
@@ -331,10 +332,9 @@ async function sync() {
   const dryRun = flag("--dry-run");
   const approveMedia = flag("--approve-media");
   const reconcileMedia = flag("--reconcile-media-map");
-  const previewFile = option("--media-preview-file");
+  const previewFile = flag("--media-preview-file") ? await galleryPreviewFilePath(option("--media-preview-file")) : undefined;
   const fixtures = await readGalleryMedia(root);
   if (reconcileMedia && (!approveMedia || !fixtures.length)) throw new Error("--reconcile-media-map requires an approved, non-empty fixture manifest.");
-  if (flag("--media-preview-file") && (!previewFile || previewFile.startsWith("--"))) throw new Error("--media-preview-file requires a local file path.");
   if (approveMedia && !option("--site")) throw new Error("--approve-media requires an explicit existing --site.");
   if (fixtures.length && !dryRun && !approveMedia) {
     throw new Error("Media sync requires --approve-media after the owner approves the exact files for public use.");
@@ -424,7 +424,11 @@ async function sync() {
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
     const contents = new Map();
     for (const path of paths) {
-      contents.set(path, path === galleryMediaUrls ? plannedMedia : await readFile(join(root, source(path)), "utf8"));
+      const input = join(root, source(path));
+      if (previewFile && path !== galleryMediaUrls && await realpath(input) === previewFile) {
+        throw new Error("A managed gallery source resolves to the private preview link file. Remove the alias before syncing.");
+      }
+      contents.set(path, path === galleryMediaUrls ? plannedMedia : await readFile(input, "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
@@ -463,9 +467,11 @@ async function sync() {
     return { listing, contents, retire, guarded, unownedMedia };
   });
 
+  let recheckMedia;
   if (fixtures.length && !dryRun) {
     const readMedia = await openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl });
     const urls = await phase("media", () => syncGalleryMedia(tool, siteId, fixtures, approveMedia, readMedia));
+    recheckMedia = () => Promise.all(fixtures.map((fixture) => verifyGalleryMediaBytes(readMedia, urls.get(fixture.path), fixture)));
     const previous = plan.guarded.get(galleryMediaUrls);
     if (plan.unownedMedia) printGalleryMediaDiff(previous, urls);
     plan.contents.set(galleryMediaUrls, nextGalleryMediaSource(previous, urls));
@@ -492,12 +498,15 @@ async function sync() {
     if (planned && (existing?.content !== planned.content || existing.revision !== planned.revision || existing.fileId !== planned.fileId))
       throw new Error(`${path} changed on the draft after planning; rerun the sync. No gallery files were written.`);
     if (existing?.content === content) {
-      if (path === galleryMediaUrls && plan.unownedMedia && !dryRun) await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, existing));
+      if (path === galleryMediaUrls && plan.unownedMedia && recheckMedia) {
+        await recheckMedia();
+        await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, existing));
+      }
       continue;
     }
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
   }
-  console.log(`${paths.length} gallery files: ${writes.length} to write, ${paths.length - writes.length} unchanged${plan.retire.length ? `; ${plan.retire.length} retired to remove` : ""}.`);
+  console.log(`${paths.length} gallery files: ${writes.length} ${dryRun ? "possible writes" : "to write"}, ${paths.length - writes.length} unchanged${plan.retire.length ? `; ${plan.retire.length} retired to remove` : ""}.`);
   if (dryRun) {
     for (const { path, expectedRevision } of writes) {
       const action = path === galleryMediaUrls && expectedRevision && fixtures.length ? "possible update (dry run)" : expectedRevision ? "update" : "create";
@@ -511,9 +520,10 @@ async function sync() {
     let batch = [];
     const flush = async () => {
       if (!batch.length) return;
+      const write = batch.find(({ path }) => path === galleryMediaUrls);
+      if (write && recheckMedia) await recheckMedia();
       const saved = await tool("edit_site", { siteId, change: { type: "files", files: batch } });
       if (saved.isError) throw new Error(`edit_site: ${saved.error} ${saved.message ?? ""} ${JSON.stringify(saved.path ?? saved.current ?? "")}`);
-      const write = batch.find(({ path }) => path === galleryMediaUrls);
       if (write) {
         const file = saved.files.find(({ path }) => path === galleryMediaUrls);
         if (!file?.fileId || file.revision !== write.expectedRevision + 1 || (write.expectedFileId && file.fileId !== write.expectedFileId)) {

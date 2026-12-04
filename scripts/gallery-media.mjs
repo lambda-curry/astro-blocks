@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
-import { open, readFile, realpath } from "node:fs/promises";
-import { join } from "node:path";
+import { open, readFile, realpath, stat } from "node:fs/promises";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { validRaster } from "./gallery-raster.mjs";
 
 export const galleryMediaUrls = "src/data/gallery-media-urls.json";
@@ -104,14 +104,18 @@ export async function syncGalleryMedia(tool, siteId, fixtures, approveMedia, rea
     if (!matchesMedia(fixture, item) || typeof deduplicated !== "boolean") {
       throw new Error(`media_site returned different approval metadata or an invalid receipt for ${path}. No gallery files were written.`);
     }
-    if (await readMedia(item.url, fixture) !== fixture.sha256) {
-      throw new Error(`Served bytes for ${path} do not match its approved SHA-256. No gallery files were written.`);
-    }
+    await verifyGalleryMediaBytes(readMedia, item.url, fixture);
     urls.set(path, item.url);
     console.log(`gallery media: ${path} ${deduplicated ? "reused" : "uploaded"} as ${item.url}`);
   }
   if (new Set(urls.values()).size !== urls.size) throw new Error("Two gallery media paths resolved to the same hosted asset.");
   return urls;
+}
+
+export async function verifyGalleryMediaBytes(readMedia, url, fixture) {
+  if (await readMedia(url, fixture) !== fixture.sha256) {
+    throw new Error(`Served bytes for ${fixture.path} do not match its approved SHA-256. No gallery files were written.`);
+  }
 }
 
 export function reserveGalleryMedia(fixtures) {
@@ -124,30 +128,46 @@ export function serializeGalleryMedia(urls, revision) {
   return `${JSON.stringify({ generatedBy: generator, revision, urls: ordered }, null, 2)}\n`;
 }
 
-export function galleryMediaMapping(content) {
+function galleryMediaEntries(content) {
   try {
     const { urls } = JSON.parse(content);
-    if (!urls || typeof urls !== "object" || Array.isArray(urls)) return null;
-    const entries = Object.entries(urls);
-    if (entries.every(([key, url]) => localPath.test(key) && typeof url === "string" && mediaPath.test(url))) return new Map(entries);
+    if (urls && typeof urls === "object" && !Array.isArray(urls)) return Object.entries(urls);
   } catch {
     return null;
   }
   return null;
 }
 
+const validGalleryMediaEntry = ([key, url]) => localPath.test(key) && typeof url === "string" && mediaPath.test(url);
+
+export function galleryMediaMapping(content) {
+  const entries = galleryMediaEntries(content);
+  return entries?.every(validGalleryMediaEntry) ? new Map(entries) : null;
+}
+
 export function printGalleryMediaDiff(current, desired) {
-  const previous = galleryMediaMapping(current.content);
+  const previous = galleryMediaEntries(current.content);
   console.log("Reconciling the current draft media map:");
   if (!previous) console.log("  The existing resolver is malformed.");
-  const old = previous ?? new Map();
+  const old = new Map();
+  let malformed = false;
+  for (const entry of previous ?? []) {
+    const [path, url] = entry;
+    if (validGalleryMediaEntry(entry)) old.set(path, url);
+    else {
+      malformed = true;
+      console.log(`  Malformed entry ${JSON.stringify(path)}`);
+    }
+  }
   const paths = [...new Set([...old.keys(), ...desired.keys()])].sort();
   for (const path of paths) {
     if (old.get(path) !== desired.get(path)) {
       console.log(`  ${path}: ${old.get(path) ?? "(absent)"} -> ${desired.get(path) ?? "(removed)"}`);
     }
   }
-  if (previous && paths.every((path) => old.get(path) === desired.get(path))) console.log("  URLs match; recording the verified draft revision.");
+  if (previous && !malformed && paths.every((path) => old.get(path) === desired.get(path))) {
+    console.log("  URLs match; recording the verified draft revision.");
+  }
 }
 
 export function nextGalleryMediaSource(current, urls) {
@@ -157,12 +177,54 @@ export function nextGalleryMediaSource(current, urls) {
   return serializeGalleryMedia(urls, revision + 1);
 }
 
+const previewFileError = "Use a readable, regular private preview link file outside the Astro Blocks checkout.";
+
+export async function galleryPreviewFilePath(previewFile) {
+  if (!previewFile || URL.canParse(previewFile)) throw new Error(previewFileError);
+  try {
+    const root = await realpath(new URL("../", import.meta.url));
+    const inside = (file) => {
+      const fromRoot = relative(root, file);
+      return !isAbsolute(fromRoot) && fromRoot.split(sep)[0] !== "..";
+    };
+    const input = resolve(previewFile);
+    if (inside(input)) throw new Error(previewFileError);
+    const target = await realpath(input);
+    if (inside(target)) throw new Error(previewFileError);
+    const file = await stat(target);
+    if (!file.isFile() || file.nlink !== 1) throw new Error(previewFileError);
+    return target;
+  } catch {
+    // The supplied argument may itself be a credential. Do not attach the original filesystem error.
+    throw new Error(previewFileError);
+  }
+}
+
+async function readGalleryPreviewLink(previewFile) {
+  const path = await galleryPreviewFilePath(previewFile);
+  try {
+    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const info = await file.stat();
+      if (!info.isFile() || info.nlink !== 1 || info.size === 0 || info.size > 4096) throw new Error(previewFileError);
+      const buffer = Buffer.alloc(info.size);
+      const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
+      if (bytesRead !== buffer.length || (await file.stat()).size !== info.size) throw new Error(previewFileError);
+      return URL.parse(buffer.toString("utf8").trim());
+    } finally {
+      await file.close();
+    }
+  } catch {
+    throw new Error(previewFileError);
+  }
+}
+
 // Browser preview grants are distinct from MCP bearer tokens. Scope the existing signed link to this site's draft origin.
 export async function openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl }, get = fetch) {
   let origin;
   let cookie;
   if (previewFile) {
-    const preview = URL.parse((await readFile(previewFile, "utf8")).trim());
+    const preview = await readGalleryPreviewLink(previewFile);
     const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
     const key = uuid.test(siteId) ? "s" + siteId.replaceAll("-", "").slice(0, 12) : null;
     const allowed = key && [`https://${key}-draft.siteboulder.com`, `https://${key}-draft-stg.siteboulder.com`];

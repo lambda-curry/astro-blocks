@@ -1,4 +1,5 @@
 const maxSide = 8000;
+const maxJpegPadding = 64 * 1024;
 const pngSignature = Buffer.from("89504e470d0a1a0a", "hex");
 
 function pngDimensions(bytes) {
@@ -33,7 +34,7 @@ function jpegDimensions(bytes) {
     while (bytes[offset] === 0xff) offset++;
     const marker = bytes[offset++];
     if (scanning && (marker === 0 || (marker >= 0xd0 && marker <= 0xd7))) continue;
-    if (marker === 0xd9) return hasScan && offset === bytes.length ? dimensions : undefined;
+    if (marker === 0xd9) return hasScan && bytes.length - offset <= maxJpegPadding ? dimensions : undefined;
     if (!marker || marker === 0xd8 || offset + 2 > bytes.length) return;
     const length = bytes.readUInt16BE(offset);
     const end = offset + length;

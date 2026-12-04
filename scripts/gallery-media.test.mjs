@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, link, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -55,6 +55,7 @@ async function cli(t) {
   let nextFileId = 0;
   let nextMediaId = 0;
   let failNextEdit = false;
+  let onRegistryAdd;
 
   function dispatch(name, args) {
     const { siteId, change, request, paths } = args;
@@ -85,6 +86,10 @@ async function cli(t) {
       media.set(digest, item);
       objects.set(item.url, bytes);
       return { item, deduplicated: false };
+    }
+    if (name === "registry_add") {
+      onRegistryAdd?.();
+      return { status: "identical", files: [] };
     }
     if (name === "edit_site") {
       assert.equal(change.type, "files");
@@ -144,7 +149,11 @@ async function cli(t) {
     });
     return result;
   }
-  return { ...ws, run, calls, drafts, libraries, objects, config, failEdit: () => { failNextEdit = true; } };
+  return {
+    ...ws, run, calls, drafts, libraries, objects, config,
+    failEdit: () => { failNextEdit = true; },
+    onRegistry: (callback) => { onRegistryAdd = callback; },
+  };
 }
 
 const approval = { flags: ["--approve-media"] };
@@ -271,6 +280,77 @@ test("stale storage bytes under a reused media URL do not reach a draft edit", a
   assert.ok(!calls.some(({ name }) => name === "edit_site"));
 });
 
+test("media replaced during registry installation is rejected before any gallery edit", async (t) => {
+  const { dir, prepare, run, objects, drafts, calls, onRegistry } = await cli(t);
+  await prepare();
+  await writeFile(join(dir, "src/data/catalog.json"), JSON.stringify({
+    version: "fixture",
+    items: [{ name: "fixture", usage: "Test", files: [{ target: "src/components/blocks/Fixture.astro", bytes: 8 }] }],
+  }));
+  onRegistry(() => objects.set(hostedUrl(1), jpeg(9)));
+  const refused = await run(approval);
+  assert.notEqual(refused.code, 0);
+  assert.match(refused.output, /Served bytes.*do not match.*approved SHA-256/);
+  assert.deepEqual(calls.map(({ name }) => name).filter((name) => ["media_get", "registry_add", "edit_site"].includes(name)),
+    ["media_get", "registry_add", "media_get"]);
+  assert.equal(drafts.get("test").has(mapping), false);
+});
+
+test("reconciliation diffs valid entries alongside malformed entries and hides malformed values", async (t) => {
+  const { prepare, run, drafts } = await cli(t);
+  expectSuccess(await run());
+  const draft = drafts.get("test");
+  const existing = draft.get(mapping);
+  const malformed = "untrusted-value-sentinel";
+  draft.set(mapping, {
+    ...existing,
+    revision: existing.revision + 1,
+    content: JSON.stringify({ urls: { "/gallery/retired.jpg": hostedUrl(77), "/gallery/bad.jpg": malformed } }),
+  });
+  await prepare();
+  const result = await run({ flags: [...approval.flags, "--reconcile-media-map"] });
+  expectSuccess(result);
+  assert.ok(result.output.includes('/gallery/retired.jpg: ' + hostedUrl(77) + ' -> (removed)'));
+  assert.ok(result.output.includes('/gallery/plate.jpg: (absent) -> ' + hostedUrl(1)));
+  assert.ok(result.output.includes('Malformed entry "/gallery/bad.jpg"'));
+  assert.ok(!result.output.includes(malformed));
+});
+
+test("preview credentials cannot be passed as an argument, staged inside the checkout, or sent as gallery SVG source", async (t) => {
+  const { dir, run, calls } = await cli(t);
+  const secret = "https://s123456781234-draft-stg.siteboulder.com/?access=sentinel.no.echo";
+  const checkoutFile = join(dir, "preview.txt");
+  const managedFile = join(dir, "public/gallery/preview.svg");
+  await writeFile(checkoutFile, secret);
+  await writeFile(managedFile, secret);
+  const external = await mkdtemp(join(tmpdir(), "gallery-preview-secret-"));
+  t.after(() => rm(external, { recursive: true, force: true }));
+  const symlinkToCheckout = join(external, "aliased-preview.txt");
+  const missingExternal = join(external, "missing-preview.txt");
+  const linked = join(external, "linked-preview.txt");
+  await symlink(checkoutFile, symlinkToCheckout);
+  await link(checkoutFile, linked);
+  for (const value of [secret, checkoutFile, managedFile, symlinkToCheckout, linked, missingExternal, external]) {
+    const result = await run({ flags: ["--media-preview-file", value] });
+    assert.notEqual(result.code, 0);
+    assert.match(result.output, /regular private preview link file outside the Astro Blocks checkout/);
+    assert.ok(!result.output.includes(value));
+    assert.ok(!result.output.includes(secret));
+    assert.deepEqual(calls, []);
+  }
+
+  await rm(managedFile);
+  const externalFile = join(external, "preview.txt");
+  await writeFile(externalFile, secret, { mode: 0o600 });
+  await symlink(externalFile, join(dir, "public/gallery/alias.svg"));
+  const alias = await run({ flags: ["--media-preview-file", externalFile] });
+  assert.notEqual(alias.code, 0);
+  assert.match(alias.output, /managed gallery source resolves to the private preview link file/);
+  assert.ok(!alias.output.includes(externalFile));
+  assert.ok(!alias.output.includes(secret));
+  assert.ok(calls.length > 0 && calls.every(({ name, args }) => name === "inspect_site" && !args.releases));
+});
+
 test("an empty sync refuses to deploy a route over a malformed preserved resolver", async (t) => {
   const { run, drafts, calls } = await cli(t);
   expectSuccess(await run());
@@ -301,6 +381,7 @@ test("missing approval and dry-run cannot warm CMS or record release observation
   const dryExisting = await run({ flags: ["--dry-run"] });
   expectSuccess(dryExisting);
   assert.ok(dryExisting.output.includes("possible update (dry run) " + mapping));
+  assert.match(dryExisting.output, /gallery files: \d+ possible writes/);
 });
 
 test("preflight rejects an escaping symlink, an oversized file, and a high-bit WebP marker", async (t) => {
@@ -365,6 +446,8 @@ test("real raster containers require bounded dimensions, declared chunk lengths 
   const pngTooWide = Buffer.from(png);
   pngTooWide.writeUInt32BE(8001, 16);
   assert.equal(validRaster(pngTooWide, "image/png"), false);
+  assert.equal(validRaster(Buffer.concat([jpegPixel, Buffer.alloc(64 * 1024)]), "image/jpeg"), true);
+  assert.equal(validRaster(Buffer.concat([jpegPixel, Buffer.alloc(64 * 1024 + 1)]), "image/jpeg"), false);
 });
 
 test("private byte verification redeems the existing grant on its exact draft origin and refuses redirects", async (t) => {
