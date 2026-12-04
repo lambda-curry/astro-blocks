@@ -60,7 +60,15 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // The length label is a column heading drawn beside the contents label; JSON quoting makes it a CSS string.
-const vars = [lengthLabel && `--_length-label: ${JSON.stringify(lengthLabel)}`, style].filter(Boolean).join("; ");
+// The caller's style as text, written before the block's own; an object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+const vars = [styleText(style), lengthLabel && `--_length-label: ${JSON.stringify(lengthLabel)}`].filter(Boolean).join("; ");
 ---
 
 <section {...attrs} class:list={["hero-contents", { "has-length-label": lengthLabel }, className]} style={vars || undefined}>

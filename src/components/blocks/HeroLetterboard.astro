@@ -97,7 +97,8 @@ const hasStrip = hours.length > 0 || season || address || phone;
     --sec-board-notice: var(--hero-board-notice, var(--color-accent, #1f4f5f));
     --sec-board-on-notice: var(--hero-board-on-notice, var(--color-on-accent, #ffffff));
     --sec-board-face: var(--hero-board-face, var(--font-display, system-ui, sans-serif));
-    --sec-board-title-size: var(--hero-board-title-size, clamp(2.6rem, 1.4rem + 4.6vw, 5.5rem));
+    /* Unset unless you set it: narrow boards keep the board's own fitted title, wide ones take the sign size below. */
+    --sec-board-title-size: var(--hero-board-title-size);
     --sec-board-name-size: var(--hero-board-name-size, clamp(1.4rem, 0.9rem + 2.1vw, 2.75rem));
     --sec-board-figure-size: var(--hero-board-figure-size, clamp(2rem, 1.2rem + 2.6vw, 3.6rem));
     --sec-board-note-size: var(--hero-board-note-size, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)));
@@ -197,6 +198,12 @@ const hasStrip = hours.length > 0 || season || address || phone;
     }
     .stage :global(.price-board .price > .quiet:last-child:not(:first-child)) {
       flex-basis: auto;
+    }
+  }
+  /* The sign size, once the board's head is wide enough to run its title across the top (the same query as the board's). */
+  @container (min-width: 64rem) {
+    .stage :global(.price-board .title) {
+      --sec-board-title-size: var(--hero-board-title-size, clamp(2.6rem, 1.4rem + 4.6vw, 5.5rem));
     }
   }
   /* Wide: the exclusion plate and the actions share the board's foot line. */
