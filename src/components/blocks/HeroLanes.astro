@@ -1,7 +1,7 @@
 ---
 // Astro Blocks — hero-lanes — MIT — https://github.com/lambda-curry/astro-blocks
-// The first screen is a map of the business: a compact h1 row with the hours, then two to five
-// hard-edged colour lanes running edge to edge, one per job a visitor comes to do. Each lane holds
+// The first screen is a map of the business: a compact h1 row with the hours, then hard-edged colour
+// lanes running edge to edge in rows of up to four, one per job a visitor comes to do. Each lane holds
 // its real facts (prices, a range, a figure) and its own action. A wide lane closes the map as a
 // ruled band, such as the visit details. An optional key of swatches links to each lane.
 import type { HTMLAttributes } from "astro/types";
@@ -56,17 +56,20 @@ const { title, hours = [], lanes, legend = true, legendLabel = "Map of the page"
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const LaneHeading = `h${headingLevel + 1}` as "h2" | "h3";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
-const tall = lanes.filter((lane) => !lane.wide).slice(0, 4);
+const tall = lanes.filter((lane) => !lane.wide);
 const wide = lanes.find((lane) => lane.wide);
 const ordered = [...tall, ...(wide ? [wide] : [])];
 const defaults = [5, 4, 3, 3];
-const columns = tall.map((lane, i) => `minmax(0, ${lane.weight ?? defaults[i] ?? 3}fr)`).join(" ");
+// More than four lanes continue in rows of up to four, each laid out like the first; the wide lane closes the last.
+const rows: Lane[][] = [];
+for (let i = 0; i < Math.max(tall.length, 1); i += 4) rows.push(tall.slice(i, i + 4));
+const columns = (row: Lane[]) => row.map((lane, i) => `minmax(0, ${lane.weight ?? defaults[i] ?? 3}fr)`).join(" ");
 const keyed = ordered.filter((lane) => lane.id);
 const dark = (tone?: string) => tone === undefined || tone === "accent" || tone === "ink" || tone === "deep";
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
-<section {...attrs} class:list={["hero-lanes", `count-${tall.length}`, className]}>
+<section {...attrs} class:list={["hero-lanes", className]}>
   <div class="intro">
     <Heading class="title">{title}</Heading>
     {
@@ -95,18 +98,20 @@ const pad = (n: number) => String(n).padStart(2, "0");
       </nav>
     )
   }
-  <div class="map" style={`--_columns: ${columns}`}>
+  {
+    rows.map((row, r) => (
+  <div class={`map count-${row.length}`} style={`--_columns: ${columns(row)}`}>
     {
-      ordered.map((lane, index) => (
+      [...row, ...(wide && r === rows.length - 1 ? [wide] : [])].map((lane, index) => (
         <section
           id={lane.id}
-          class:list={["lane", `tone-${lane.tone ?? "accent"}`, { wide: lane.wide, dark: dark(lane.tone), first: index === 0 && !lane.wide, "last-tall": !lane.wide && index === tall.length - 1 }]}
+          class:list={["lane", `tone-${lane.tone ?? "accent"}`, { wide: lane.wide, dark: dark(lane.tone), first: index === 0 && !lane.wide, "last-tall": !lane.wide && index === row.length - 1 }]}
           aria-labelledby={lane.id ? `${lane.id}-title` : undefined}
         >
           <LaneHeading class="lane-title" id={lane.id ? `${lane.id}-title` : undefined}>
             {numbered && (
               <span class="num" aria-hidden="true">
-                {pad(index + 1)}
+                {pad(lane.wide ? tall.length + 1 : r * 4 + index + 1)}
               </span>
             )}
             <span>{lane.title}</span>
@@ -152,6 +157,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
       ))
     }
   </div>
+    ))
+  }
 </section>
 
 <style>
