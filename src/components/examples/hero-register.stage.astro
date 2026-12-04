@@ -1,0 +1,49 @@
+---
+import HeroRegister from "../blocks/HeroRegister.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal
+  brand="Halden Roe Architects"
+  links={[
+    { label: "Projects", href: "#index" },
+    { label: "How we work", href: "#first-step" },
+    { label: "Studio", href: "#studio" },
+  ]}
+/>
+
+<HeroRegister
+  title="Halden Roe Architects designs new houses and additions, accessory dwelling units and small civic buildings."
+  step={{
+    text: "$2,400 paid feasibility study, for most houses and ADUs.",
+    figure: "$2,400",
+    action: { label: "Ask for a feasibility study", href: "mailto:studio@haldenroe.example" },
+  }}
+  register={{
+    title: "Index of work",
+    kicker: "3 projects",
+    intro: "Swatches are illustrative material photographs, not Halden Roe buildings.",
+    columns: ["Place", "Size", "Status"],
+    illustrativeLabel: "Illustrative material",
+    entries: [
+      {
+        title: "Alder Street ADU",
+        text: "Backyard unit. Cedar cladding, one big north window over the desk.",
+        values: ["Portland", "640 sq ft", "Completed 2024"],
+        image: { src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1183, illustrative: true },
+      },
+      {
+        title: "Kelso Community Library",
+        text: "Branch library renovation and addition. We kept the 1962 brick shell and added a timber reading room.",
+        values: ["Kelso, WA", "6,200 sq ft", "Completed 2023"],
+        image: { src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1068, illustrative: true },
+      },
+      {
+        title: "Ridge House",
+        text: "House on a steep lot.",
+        values: ["Hood River, OR", "2,100 sq ft", "In construction, finishing 2026"],
+        image: { src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1065, illustrative: true },
+      },
+    ],
+  }}
+/>
