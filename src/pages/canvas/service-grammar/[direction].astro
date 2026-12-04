@@ -1,11 +1,23 @@
 ---
 import Canvas from "../../../layouts/Canvas.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
 import HeroSplit from "../../../components/blocks/HeroSplit.astro";
 import FeaturesEditorial from "../../../components/blocks/FeaturesEditorial.astro";
 import StepsNumbered from "../../../components/blocks/StepsNumbered.astro";
 import Facts from "../../../components/blocks/Facts.astro";
 import FooterCta from "../../../components/blocks/FooterCta.astro";
 
+const photo = "/gallery/cedar-street-workshop.webp";
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? mapping as Record<string, unknown> : undefined;
+const hostedPhoto = urls?.[photo];
+const photoUrl = typeof hostedPhoto === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.webp$/i.test(hostedPhoto)
+  ? hostedPhoto
+  : urls && resolver?.revision === 0 ? photo : undefined;
+const image = photoUrl
+  ? { src: photoUrl, alt: "A mechanic adjusts a green commuter bike on a stand in the workshop", width: 1040, height: 1300 }
+  : { src: "/gallery/motif-chainring.svg", alt: "", width: 120, height: 120 };
 const direction = Astro.params.direction;
 if (direction !== "editorial" && direction !== "workshop") {
   return new Response("Not found", { status: 404 });
@@ -30,12 +42,7 @@ const phoneLink = "tel:+15035550138";
         tone={workshop ? "accent" : "surface"}
         mediaSide={workshop ? "start" : "end"}
         ratio={workshop ? "5 / 4" : "4 / 5"}
-        image={{
-          src: "/gallery/cedar-street-workshop.webp",
-          alt: "A mechanic adjusts a green commuter bike on a stand in the workshop",
-          width: 1040,
-          height: 1300,
-        }}
+        image={image}
         actions={[
           { label: "Request a repair", href: "#book" },
           { label: "See services", href: "#services" },
