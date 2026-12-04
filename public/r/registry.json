@@ -2885,14 +2885,14 @@
       "name": "gallery",
       "type": "registry:item",
       "title": "Gallery",
-      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, a sideways rail, or a mosaic archive spread on a fixed rhythm. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair.",
+      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, a sideways rail, a mosaic archive spread on a fixed rhythm, or a wall of matted pictures on one picture rail with a museum label under each. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "content"
       ],
-      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet of 1, 2 or 4 columns (ratio crops every image; place a pair after an even number of single figures), \"rail\" scrolls sideways and is keyboard-scrollable once focused, \"mosaic\" is an archive spread: six columns on wide containers where the first and eighth of every nine figures are set large and every image is cropped to its cell, two columns at medium widths and one at phone widths; a pair takes a full row, so place it first or last. counter numbers figures as \"03 / 12\". tone fills a band (surface, inverse or accent). No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit?, href?, target? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet of 1, 2 or 4 columns (ratio crops every image; place a pair after an even number of single figures), \"rail\" scrolls sideways and is keyboard-scrollable once focused, \"mosaic\" is an archive spread: six columns on wide containers where the first and eighth of every nine figures are set large and every image is cropped to its cell, two columns at medium widths and one at phone widths; a pair takes a full row, so place it first or last. \"wall\" hangs each picture in a mat on one picture rail, sized by its size (\"s\", \"m\" default, \"l\") and its shape so every row fills the rail, with a museum label under it: number, the caption as its title, maker, detail (date and medium) and credit; one per row on phones, and tone=\"surface\" or \"inverse\" gives it its own wall on the wide rail. Tune it with --sec-wall-mat, --sec-wall-mat-pad, --sec-wall-label-rule and --sec-wall-title-style. counter numbers figures as \"03 / 12\", or as a label when given a word: counter=\"Plate\" gives \"Plate 3\". href links a figure's caption and makes the whole figure its target. tone fills a band (surface, inverse or accent). No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "gallery",
           "photos",
@@ -2910,12 +2910,16 @@
           "mosaic",
           "archive",
           "index",
-          "spread"
+          "spread",
+          "wall",
+          "prints",
+          "provenance",
+          "museum label"
         ],
-        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Sequence for a story read in order, grid for a contact sheet, mosaic for an archive or portfolio index with rhythm, rail for a browsable extra set.",
-        "avoidWhen": "Images that open records or pages; use collection. One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Mosaic crops every image to its cell, so skip it when the whole frame matters (artwork, plans). Don't use the rail for images visitors must not miss.",
+        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Sequence for a story read in order, grid for a contact sheet, mosaic for an archive or portfolio index with rhythm, rail for a browsable extra set, wall for prints, samples or works whose maker, date and credit belong beside each picture.",
+        "avoidWhen": "Images that open records or pages; use collection (a wall may link each work to its page). One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Mosaic crops every image to its cell, so skip it when the whole frame matters (artwork, plans). Don't use the rail for images visitors must not miss.",
         "placement": "section",
-        "summary": "captioned photos, project images or before/after (title?, intro?, items[{src,alt,width?,height?,caption?,credit?}|{pair}], layout?, counter?, tone?)"
+        "summary": "captioned photos, before/after or a wall of works (title?, intro?, items[{src,alt,caption?,credit?}|{pair}], layout?, counter?, tone?)"
       },
       "files": [
         {

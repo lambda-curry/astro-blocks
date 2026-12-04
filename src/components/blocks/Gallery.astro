@@ -13,6 +13,14 @@ interface Figure {
   caption?: string;
   /** Who made the image and its licence, such as "Photo: Ana Ruiz, CC BY 4.0". Set quieter after the caption. */
   credit?: string;
+  /** Links the caption; the whole figure becomes its target. */
+  href?: string;
+  target?: string;
+  /** Wall label lines: the maker and their dates, or the material ("Wenceslaus Hollar (1607–1677)"), then date and medium ("1646 · etching"). */
+  maker?: string;
+  detail?: string;
+  /** Wall only: how large the picture hangs. l takes about twice the area of s. Default m. */
+  size?: "s" | "m" | "l";
 }
 interface Pair {
   /** Two images read together: before and after, the object and the making of it. Side by side when there's room. */
@@ -27,12 +35,14 @@ interface Props extends HTMLAttributes<"section"> {
   items: (Figure | Pair)[];
   /** sequence: one column whose widths follow each image's orientation. grid: a contact sheet. rail: one row that scrolls sideways.
       mosaic: an archive spread on a fixed rhythm, the first and eighth of every nine set large, every image cropped to its cell;
-      a pair takes a full row and resets the rhythm cleanly on either side. */
-  layout?: "sequence" | "grid" | "rail" | "mosaic";
+      a pair takes a full row and resets the rhythm cleanly on either side.
+      wall: a small exhibition. Each picture hangs in a mat on one picture rail, sized by its size and shape, so every row fills
+      the rail, with a museum label under it: number, the caption as its title, maker, detail and credit. One per row on phones. */
+  layout?: "sequence" | "grid" | "rail" | "mosaic" | "wall";
   /** In a sequence, center every figure or alternate narrower ones between the start and end. */
   rhythm?: "center" | "alternate";
-  /** Number each figure ("03 / 12") before its caption, so visitors know how long the set is. */
-  counter?: boolean;
+  /** Number each figure ("03 / 12") before its caption, so visitors know how long the set is. A word numbers it as a label instead: "Plate" gives "Plate 3". */
+  counter?: boolean | string;
   /** Crop every grid image to one CSS aspect-ratio, such as "4 / 3". Without it images keep their own shape. */
   ratio?: string;
   /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
@@ -47,6 +57,8 @@ const total = items.reduce((sum, entry) => sum + (isPair(entry) ? 2 : 1), 0);
 const pad = (value: number) => String(value).padStart(String(total).length < 2 ? 2 : String(total).length, "0");
 // Orientation from the natural size: a wide image spans the column, a tall one sits narrower so the set keeps a rhythm.
 const shape = ({ width, height }: Figure) => (!width || !height ? "wide" : width / height > 1.15 ? "wide" : width / height < 0.87 ? "tall" : "square");
+const wall = layout === "wall";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // Number every figure in reading order, and alternate the narrower single figures.
 let position = 0;
 let narrow = 0;
@@ -117,28 +129,47 @@ const region =
   <div class="figures" {...region}>
     {
       entries.map((entry) => {
-        const figures = entry.figures.map((figure) => (
-          <figure
-            class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`]}
-            data-mosaic-mid={!entry.pair ? entry.mosaicMid : undefined}
-            data-mosaic-wide={!entry.pair ? entry.mosaicWide : undefined}
-            style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}
-          >
-            <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading="lazy" decoding="async" />
-            {(counter || figure.caption || figure.credit) && (
-              <figcaption>
-                {counter && (
-                  <span class="count">
-                    {pad(figure.index)}
-                    <span class="of"> / {pad(total)}</span>
-                  </span>
-                )}
-                {figure.caption && <span class="caption">{figure.caption}</span>}
-                {figure.credit && <span class="credit">{figure.credit}</span>}
-              </figcaption>
-            )}
-          </figure>
-        ));
+        const figures = entry.figures.map((figure) => {
+          const image = <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} loading="lazy" decoding="async" />;
+          return (
+            <figure
+              class:list={["figure", `shape-${figure.shape}`, entry.side && `side-${entry.side}`, wall && `size-${figure.size ?? "m"}`]}
+              data-mosaic-mid={!entry.pair ? entry.mosaicMid : undefined}
+              data-mosaic-wide={!entry.pair ? entry.mosaicWide : undefined}
+              style={figure.width && figure.height ? `--_aspect: ${figure.width} / ${figure.height}` : undefined}
+            >
+              {wall ? <div class="mat">{image}</div> : image}
+              {(counter || figure.caption || figure.credit || figure.maker || figure.detail) && (
+                <figcaption>
+                  {counter && (typeof counter === "string" ? (
+                    <span class="count">
+                      {counter} {figure.index}
+                    </span>
+                  ) : (
+                    <span class="count">
+                      {pad(figure.index)}
+                      <span class="of"> / {pad(total)}</span>
+                    </span>
+                  ))}
+                  {figure.caption && (
+                    <span class="caption">
+                      {figure.href ? (
+                        <a href={figure.href} {...opens(figure.target)}>
+                          {figure.caption}
+                        </a>
+                      ) : (
+                        figure.caption
+                      )}
+                    </span>
+                  )}
+                  {figure.maker && <span class="maker">{figure.maker}</span>}
+                  {figure.detail && <span class="detail">{figure.detail}</span>}
+                  {figure.credit && <span class="credit">{figure.credit}</span>}
+                </figcaption>
+              )}
+            </figure>
+          );
+        });
         return entry.pair ? (
           <figure class="pair" style={entry.figures[0].width && entry.figures[0].height ? `--_aspect: ${entry.figures[0].width} / ${entry.figures[0].height}` : undefined}>
             <div class="pair-figures">{figures}</div>
@@ -444,6 +475,169 @@ const region =
       aspect-ratio: auto;
       block-size: 100%;
       min-block-size: 0;
+    }
+  }
+  /* A linked caption makes its whole figure the target. */
+  .figure:has(.caption a) {
+    position: relative;
+  }
+  .caption a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+  .caption a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .caption a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+
+  /* Wall: pictures hung as a small exhibition. Each sits in a mat on the band, and a museum label under it gives the
+     number, the title, the maker, the date and the credit, so provenance stays beside the picture. */
+  .layout-wall {
+    --_wink: var(--color-text, #1b1f22);
+    --_wground: var(--color-bg, #ffffff);
+    --_mat: var(--sec-wall-mat, var(--color-surface, #f3f4f1));
+    --_mat-pad: var(--sec-wall-mat-pad, clamp(0.625rem, 1.6cqi, 1.5rem));
+  }
+  .layout-wall:is(.tone-surface, .tone-inverse, .tone-accent) {
+    --_wink: var(--_ink);
+    --_wground: var(--_band);
+    --_mat: var(--sec-wall-mat, var(--color-bg, #ffffff));
+    /* A wall is a room of its own: the full section gap above and below, and the wide rail. */
+    padding-block: var(--section-gap, clamp(3rem, 8vw, 7rem));
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-wide, 90rem)) / 2);
+  }
+  .layout-wall.tone-inverse {
+    --_mat: var(--sec-wall-mat, color-mix(in oklab, var(--_ink) 92%, var(--_band)));
+  }
+  .layout-wall .head {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    max-inline-size: none;
+    margin-block-end: clamp(2rem, 6cqi, 4.5rem);
+    text-align: center;
+  }
+  .layout-wall .title {
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+  }
+  .layout-wall .intro {
+    margin: 0;
+    max-inline-size: 50ch;
+    color: color-mix(in oklab, var(--_wink) 76%, var(--_wground));
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: var(--leading-body, 1.6);
+  }
+  .layout-wall .figures {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 2.5rem 1rem;
+  }
+  .layout-wall .figures > :is(.size-l, .pair) {
+    grid-column: 1 / -1;
+  }
+  .layout-wall .size-s {
+    --_h: 12rem;
+    --_grow: 0.7;
+  }
+  .layout-wall .size-m {
+    --_h: 17rem;
+  }
+  .layout-wall .size-l {
+    --_h: 24rem;
+    --_grow: 1.6;
+  }
+  .layout-wall .figure {
+    display: grid;
+  }
+  .layout-wall .mat {
+    padding: var(--_mat-pad);
+    background: var(--_mat);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, #000 10%, transparent),
+      0 12px 24px -16px color-mix(in oklab, #000 45%, transparent);
+    outline: var(--frame-border, none);
+  }
+  .layout-wall img {
+    aspect-ratio: var(--_aspect, auto);
+    object-fit: cover;
+    border-radius: 0;
+    outline: 0;
+  }
+  .layout-wall figcaption {
+    display: grid;
+    justify-items: start;
+    gap: 0.125rem;
+    margin-block-start: 0.875rem;
+    padding-inline-start: 0.625rem;
+    border-inline-start: 2px solid var(--sec-wall-label-rule, var(--color-accent, #1f4f5f));
+    color: color-mix(in oklab, var(--_wink) 72%, var(--_wground));
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+  .layout-wall .count {
+    color: color-mix(in oklab, var(--_wink) 70%, var(--_wground));
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: var(--label-tracking, 0.08em);
+    text-transform: var(--label-transform, uppercase);
+  }
+  .layout-wall .caption {
+    color: var(--_wink);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-style: var(--sec-wall-title-style, italic);
+    line-height: 1.25;
+  }
+  .layout-wall .maker {
+    color: var(--_wink);
+    font-weight: 600;
+  }
+  .layout-wall .credit {
+    margin-block-start: 0.25rem;
+    font-size: 0.75rem;
+  }
+  .layout-wall .pair-figures {
+    gap: 2.5rem 1rem;
+  }
+  /* Large phones and small tablets: smaller plates pair up; a large plate keeps its row. */
+  @container (min-inline-size: 30rem) {
+    .layout-wall .figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Wide: hung from one picture rail. Each plate starts from a target height by its size and grows in proportion to its
+     shape, so every row fills the rail; a spacer keeps the last row from stretching. Mats share a top line, and labels
+     stay in flow, so a long credit pushes the next row down instead of overlapping it. */
+  @container (min-inline-size: 48rem) {
+    .layout-wall .figures {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: clamp(3rem, 6cqi, 5rem) clamp(1.5rem, 3.5cqi, 3rem);
+      padding-block-start: 1.25rem;
+      background: linear-gradient(color-mix(in oklab, var(--_wink) 18%, transparent), color-mix(in oklab, var(--_wink) 18%, transparent)) top / 100% 1px no-repeat;
+    }
+    .layout-wall .figures::after {
+      content: "";
+      flex: 999 1 0;
+    }
+    .layout-wall .figures > .figure {
+      --_basis: calc(var(--_h) * var(--_aspect, 4 / 3) + 2 * var(--_mat-pad));
+      flex: calc(var(--_aspect, 4 / 3) * var(--_grow, 1)) 1 var(--_basis);
+      max-inline-size: calc(var(--_basis) * 1.45);
+    }
+    .layout-wall .figures > .pair {
+      flex: 1 1 100%;
+    }
+    .layout-wall figcaption {
+      max-inline-size: 34ch;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
