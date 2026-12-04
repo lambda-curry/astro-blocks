@@ -1,0 +1,258 @@
+---
+// Astro Blocks — footer-colophon — MIT — https://github.com/lambda-curry/astro-blocks
+// A footer that ends the page on the facts people scroll down for: where, when, how to reach
+// you. A sign-off line in the display face, then ruled columns — Visit, Hours, Contact — set
+// large enough to read at a glance, then the small print. Links stay few and real.
+import type { HTMLAttributes } from "astro/types";
+
+interface Link {
+  label: string;
+  href: string;
+  target?: "_self" | "_blank";
+}
+interface Column {
+  title: string;
+  /** Plain lines, set in order: an address, a note. */
+  lines?: string[];
+  /** Label/value rows, such as hours: { label: "Tue–Sat", value: "5–10 pm" }. */
+  rows?: { label: string; value: string }[];
+  /** Links set large: a phone number, an email, "Directions". */
+  links?: Link[];
+}
+interface Props extends HTMLAttributes<"footer"> {
+  name: string;
+  /** One closing sentence in the display face: an invitation or the owner's own line. */
+  signoff?: string;
+  /** Two to four columns. */
+  columns: Column[];
+  /** Small links in the bottom row: social, legal, careers. */
+  links?: Link[];
+  /** The site credit, such as Built with Site Boulder. */
+  credit?: Link;
+  year?: number;
+  tone?: "base" | "surface" | "inverse" | "accent";
+  navLabel?: string;
+}
+
+const { name, signoff, columns, links = [], credit, year = new Date().getFullYear(), tone = "inverse", navLabel = "Footer", class: className, ...attrs } = Astro.props;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+---
+
+<footer {...attrs} class:list={["footer-colophon", `tone-${tone}`, className]} style={`--_cols: ${Math.min(Math.max(columns.length, 1), 4)}`}>
+  <div class="inner">
+    {signoff && <p class="signoff">{signoff}</p>}
+    <div class="columns">
+      {
+        columns.map((column) => (
+          <section class="col" aria-label={column.title}>
+            <h2 class="col-title">{column.title}</h2>
+            {column.lines?.map((line) => (
+              <p class="line">{line}</p>
+            ))}
+            {column.rows && column.rows.length > 0 && (
+              <dl class="rows">
+                {column.rows.map((row) => (
+                  <div>
+                    <dt>{row.label}</dt>
+                    <dd>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {column.links?.map((link) => (
+              <p class="big">
+                <a href={link.href} {...opens(link.target)}>
+                  {link.label}
+                  {link.target === "_blank" && <span aria-hidden="true"> ↗</span>}
+                </a>
+              </p>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+    <div class="base">
+      <p class="name">
+        © {year} {name}
+      </p>
+      {
+        links.length > 0 && (
+          <nav aria-label={navLabel}>
+            <ul role="list">
+              {links.map((link) => (
+                <li>
+                  <a href={link.href} {...opens(link.target)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+      {
+        credit && (
+          <a class="credit" href={credit.href} {...opens(credit.target)}>
+            {credit.label}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-colophon {
+    --_band: var(--color-bg, #ffffff);
+    --_ink: var(--color-text, #1b1f22);
+    --_label-face: var(--font-label, var(--font-body, system-ui, sans-serif));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-base {
+    border-block-start: 2px solid var(--_ink);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    --color-focus: var(--_ink);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+    --color-focus: var(--_ink);
+  }
+  .inner {
+    --_rule: color-mix(in oklab, var(--_ink) 24%, transparent);
+    --_muted: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: clamp(3rem, 8cqi, 6.5rem) 1.5rem;
+  }
+  .signoff {
+    max-inline-size: 22ch;
+    margin: 0 0 clamp(2.5rem, 6cqi, 4.5rem);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--sec-colophon-signoff-size, var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .columns {
+    display: grid;
+    gap: 2rem;
+  }
+  .col {
+    padding-block-start: 0.875rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .col-title {
+    margin: 0 0 0.875rem;
+    font-family: var(--_label-face);
+    font-size: var(--label-size, 0.75rem);
+    font-weight: 600;
+    letter-spacing: var(--label-tracking, 0.08em);
+    text-transform: var(--label-transform, uppercase);
+    color: var(--_muted);
+  }
+  .line {
+    margin: 0;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.35;
+  }
+  .line + .line {
+    margin-block-start: 0.25rem;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    color: var(--_muted);
+  }
+  .rows {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+  }
+  .rows > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 0.25rem;
+    border-block-end: var(--rule-weight, 1px) dotted var(--_rule);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-variant-numeric: tabular-nums;
+  }
+  dd {
+    margin: 0;
+  }
+  .big {
+    margin: 0;
+  }
+  .big a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-variant-numeric: tabular-nums;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin-block-start: clamp(2.5rem, 6cqi, 4rem);
+    padding-block-start: 1rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--_muted);
+  }
+  .name {
+    margin: 0;
+  }
+  .base ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .base a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .credit {
+    margin-inline-start: auto;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  @container (min-width: 40rem) {
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+  @container (min-width: 64rem) {
+    .columns {
+      grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+      column-gap: clamp(2rem, 4cqi, 4rem);
+    }
+  }
+</style>

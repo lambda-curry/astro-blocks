@@ -1,0 +1,296 @@
+---
+// Astro Blocks — price-board — MIT — https://github.com/lambda-curry/astro-blocks
+// A short list of services or sizes where the price is the point, set like the board on the
+// shop wall: names in the label face, prices large in tabular figures, one sentence of terms
+// under each, the exclusions said plainly, and the next step at the foot.
+// surface="board": a dark letterboard with faint grooves. surface="card": a printed price card.
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Row {
+  name: string;
+  /** As the owner wrote it: "$85", "from $120 per wheel", "$15 plus tube". The leading figure is set large. */
+  price: string;
+  /** What's included or how long it takes. */
+  note?: string;
+}
+interface Action {
+  label: string;
+  href: string;
+  target?: "_self" | "_blank";
+}
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  /** A line under the title: turnaround, season, "Prices include labour". */
+  intro?: string;
+  rows: Row[];
+  /** What the business does not do, or a condition visitors must see: set as a marked line on the board. */
+  notice?: string;
+  actions?: Action[];
+  /** A short line beside the actions: "Or just walk in." */
+  aside?: string;
+  surface?: "board" | "card";
+  headingLevel?: 2 | 3;
+}
+
+const { title, intro, rows, notice, actions = [], aside, surface = "board", headingLevel = 2, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+// Split "from $120 per wheel" into a quiet lead, the figure, and a quiet tail, so the figure aligns at the right edge.
+const split = (price: string) => {
+  const match = price.match(/^(.*?)([$€£¥]\s?\d[\d,.]*|\d[\d,.]*\s?[$€£¥]|free|Free)(.*)$/);
+  return match ? { lead: match[1].trim(), figure: match[2], tail: match[3].trim() } : { lead: "", figure: price, tail: "" };
+};
+---
+
+<section {...attrs} class:list={["price-board", `surface-${surface}`, className]}>
+  <div class="board">
+    <div class="head">
+      <Heading class="title">{title}</Heading>
+      {intro && <p class="intro">{intro}</p>}
+    </div>
+    <ul class="rows" role="list">
+      {
+        rows.map((row) => {
+          const { lead, figure, tail } = split(row.price);
+          return (
+            <li class="row">
+              <span class="name">{row.name}</span>
+              {row.note && <span class="note">{row.note}</span>}
+              <span class="price">
+                {lead && <span class="quiet">{lead} </span>}
+                <span class="figure">{figure}</span>
+                {tail && <span class="quiet"> {tail}</span>}
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+    {
+      notice && (
+        <p class="notice">
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M4.5 15.5 15.5 4.5" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <span>{notice}</span>
+        </p>
+      )
+    }
+    {
+      (actions.length > 0 || aside) && (
+        <div class="foot">
+          {actions.map((action, i) => (
+            <Button href={action.href} variant={i === 0 ? "solid" : "outline"} {...opens(action.target)}>
+              {action.label}
+            </Button>
+          ))}
+          {aside && <p class="aside">{aside}</p>}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .price-board {
+    --_face: var(--sec-board-face, var(--font-label, var(--font-display, system-ui, sans-serif)));
+    --_transform: var(--sec-board-transform, uppercase);
+    --_tracking: var(--sec-board-tracking, 0.02em);
+    /* Read here, before the board recolors the accent, so the notice keeps the site's own accent pair. */
+    --_notice: var(--sec-board-notice, var(--color-accent, #1f4f5f));
+    --_on-notice: var(--sec-board-on-notice, var(--color-on-accent, #ffffff));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  .board {
+    --_ink: var(--color-text, #1b1f22);
+    --_ground: var(--color-bg, #ffffff);
+    position: relative;
+    padding: clamp(1.25rem, 4cqi, 3rem);
+    background: var(--_ground);
+    color: var(--_ink);
+  }
+  /* Board: the inverse band with faint horizontal grooves, as on a felt letterboard. */
+  .surface-board .board {
+    --_ink: var(--sec-board-ink, var(--color-inverse-text, #ffffff));
+    --_ground: var(--sec-board-ground, var(--color-inverse-bg, #141414));
+    --color-focus: var(--_ink);
+    --color-accent: var(--sec-board-accent, var(--_ink));
+    --color-on-accent: var(--sec-board-on-accent, var(--_ground));
+    --action-border-color: var(--_ink);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 5px, color-mix(in oklab, var(--_ink) 5%, transparent) 5px 6px),
+      var(--_ground);
+    border: max(6px, 1.2cqi) solid var(--sec-board-frame, color-mix(in oklab, var(--_ground) 70%, #000));
+    border-radius: var(--radius-sm, 0.375rem);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--_ink) 10%, transparent);
+  }
+  /* Card: a printed card with a double rule, on the page's surface. */
+  .surface-card .board {
+    --_ground: var(--sec-board-ground, var(--color-bg, #ffffff));
+    outline: var(--rule-weight, 1px) solid var(--_ink);
+    outline-offset: -0.5rem;
+    border: var(--rule-weight, 1px) solid var(--_ink);
+    box-shadow: var(--frame-shadow, none);
+  }
+  .head {
+    container-type: inline-size;
+    display: grid;
+    gap: 0.5rem;
+    padding-block-end: 1rem;
+    margin-block-end: 0.25rem;
+    border-block-end: 2px solid var(--_ink);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--_face);
+    /* Fitted to its own column, so a wide display face never breaks a word. */
+    font-size: min(var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)), 14cqi);
+    overflow-wrap: break-word;
+    font-weight: var(--sec-board-weight, 700);
+    line-height: var(--leading-display, 1.08);
+    letter-spacing: var(--_tracking);
+    text-transform: var(--_transform);
+  }
+  .intro,
+  .aside {
+    margin: 0;
+    max-inline-size: 60ch;
+    color: color-mix(in oklab, var(--_ink) 78%, var(--_ground));
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    display: grid;
+    /* The name keeps room for a word, so a long price wraps its terms under the figure instead of breaking the name. */
+    grid-template-columns: minmax(min(100%, 8em), 1fr) auto;
+    grid-template-areas: "name price" "note note";
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-block: 0.875rem;
+    border-block-end: var(--rule-weight, 1px) dashed color-mix(in oklab, var(--_ink) 28%, transparent);
+  }
+  .name {
+    grid-area: name;
+    font-family: var(--_face);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--sec-board-weight, 700);
+    letter-spacing: var(--_tracking);
+    line-height: 1.1;
+    text-transform: var(--_transform);
+  }
+  .note {
+    grid-area: note;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--_ink) 74%, var(--_ground));
+  }
+  .price {
+    grid-area: price;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    column-gap: 0.35em;
+    text-align: end;
+  }
+  /* A figure stays whole unless it outgrows its column, as a long price can with large text. */
+  .figure {
+    font-family: var(--_face);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--sec-board-weight, 700);
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1;
+  }
+  .quiet {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: color-mix(in oklab, var(--_ink) 74%, var(--_ground));
+  }
+  .notice {
+    display: flex;
+    align-items: start;
+    gap: 0.625rem;
+    margin: 1.25rem 0 0;
+    padding: 0.75rem 1rem;
+    background: var(--sec-board-notice, var(--color-accent, #c2410c));
+    color: var(--sec-board-on-notice, var(--color-on-accent, #ffffff));
+    font-family: var(--_face);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-weight: var(--sec-board-weight, 700);
+    letter-spacing: var(--_tracking);
+    line-height: 1.25;
+    text-transform: var(--_transform);
+  }
+  .surface-board .notice {
+    background: var(--_notice);
+    color: var(--_on-notice);
+  }
+  .notice svg {
+    flex: none;
+    margin-block-start: 0.05em;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-block-start: 1.5rem;
+  }
+  /* Phones: a trailing qualifier ("per wheel") drops under its figure so every figure keeps the right edge. */
+  @container (max-width: 34rem) {
+    .price > .quiet:last-child:not(:first-child) {
+      flex-basis: 100%;
+      text-align: end;
+    }
+  }
+  /* Very narrow, or large text: the price drops under the name instead of pushing past the edge. */
+  @container (max-width: 21rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "name" "price" "note";
+    }
+    .price {
+      justify-content: flex-start;
+      text-align: start;
+    }
+  }
+  /* Wide: the note sits between name and price, so a row reads as one line on the wall. */
+  @container (min-width: 44rem) {
+    .row {
+      grid-template-columns: minmax(10rem, 0.9fr) minmax(0, 1.3fr) auto;
+      grid-template-areas: "name note price";
+      padding-block: 1rem;
+    }
+    .note {
+      align-self: center;
+    }
+  }
+  /* Wide: the title runs across the top of the board like the shop's sign, terms beside it. */
+  @container (min-width: 64rem) {
+    .head {
+      grid-template-columns: minmax(0, auto) minmax(14rem, 30rem);
+      justify-content: space-between;
+      align-items: end;
+      column-gap: 3rem;
+      padding-block-end: 1.25rem;
+    }
+    .title {
+      font-size: min(var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)), 8.5cqi);
+    }
+    .intro {
+      justify-self: end;
+    }
+  }
+  @media (forced-colors: active) {
+    .surface-board .board {
+      background: Canvas;
+    }
+  }
+</style>

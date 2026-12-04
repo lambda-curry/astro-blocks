@@ -55,8 +55,8 @@
         "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.21",
-        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.21"
+        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.22",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.22"
       ],
       "files": [
         {
@@ -90,8 +90,8 @@
         "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-funnel-display#v0.1.21",
-        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.21"
+        "lambda-curry/astro-blocks/font-funnel-display#v0.1.22",
+        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.22"
       ],
       "files": [
         {
@@ -125,7 +125,7 @@
         "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.21"
+        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.22"
       ],
       "files": [
         {
@@ -1622,7 +1622,7 @@
         "primitive"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
       "meta": {
@@ -2180,7 +2180,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -2215,7 +2215,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -2251,7 +2251,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
@@ -2287,7 +2287,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second. Use the opening’s tone (base, surface, inverse or accent) to share its surface; pass divider={false} for a continuous band.",
       "meta": {
@@ -2312,6 +2312,40 @@
       ]
     },
     {
+      "name": "header-dock",
+      "type": "registry:item",
+      "title": "Dock header",
+      "description": "A header whose links are the visitor's real tasks, each with a line of scent such as \"Tonight from 5\" or \"Tune-up $85\": a ruled row beside the name on wide screens, a two-column thumb dock on phones, with an optional status line above.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "docs": "Import from src/components/blocks/HeaderDock.astro. tasks are 2–5 { label, href, hint?, target?, primary? }; mark at most one primary, filled with the accent. status is a few short facts (today's hours, a seasonal exception, an address) joined into one line, or use the status slot for links. tone matches the opening: base, surface, inverse or accent. Nothing hides in a menu and no client JavaScript runs. Art direction: --sec-dock-label-face, --sec-dock-label-transform, --sec-dock-label-tracking, --sec-dock-brand-size, --sec-dock-cell-min.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "tasks",
+          "booking",
+          "hours",
+          "status",
+          "mobile",
+          "no javascript"
+        ],
+        "useWhen": "Visitors arrive to do one of a few concrete things — book, see prices, call, find hours — and a fact beside each link saves them a click, especially on phones.",
+        "avoidWhen": "The site is a publication or portfolio with ordinary section links; use header-minimal or header-editorial. More than five destinations; use header-floating.",
+        "placement": "page-start",
+        "summary": "Task header with scent, phone thumb dock (brand, tasks[{label,href,hint?}], status?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderDock.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderDock.astro"
+        }
+      ]
+    },
+    {
       "name": "hero-split",
       "type": "registry:item",
       "title": "Split hero",
@@ -2321,7 +2355,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. In the site theme, use --frame-border and --frame-shadow to style the artwork’s edge.",
       "meta": {
@@ -2353,7 +2387,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow. align places the copy: start (low, the default), center (low and centered), top (high, for a subject in the lower half) or middle (centered on a 60% band, for a poster-like title). The strong scrim follows the placement, so white text keeps 4.5:1 over any image. caption sets one line about the picture (place, date, credit) on a small dark label in the far corner; in narrow containers it follows the copy. Set position and narrowPosition to keep the subject in frame.",
       "meta": {
@@ -2392,7 +2426,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. layout=\"poster\" centers the lockup, sets the title across the width and frames it with meta (a dateline above, such as issue, dates and venue) and facts (below). tone fills a band (surface, inverse or accent) and insets the content rail; on inverse and accent the emphasis becomes an underline. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). The poster title is set at 1.24 so stacked accents (Polish, Vietnamese, Yoruba) clear the line above; posterLeading=\"tight\" sets a poster whose title has no stacked diacritics at --leading-tight, where those accents would touch.",
       "meta": {
@@ -2432,7 +2466,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeroFrontDesk.astro. tasks are verb-phrase links in order of how often people need them, each with an optional effort line (\"Online, about 5 minutes\"). status states today in one line; statusKind open, closed or notice changes its mark. details sets two to four practical facts on a ruled strip; give a phone or map an href. actions hold one or two quieter routes (book, call) for visitors who aren't here for a listed task. tone fills a band. No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2477,7 +2511,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeroEditorial.astro. Pass one tall image (or the media slot) with caption and credit; ratio sets the frame (3 / 4 by default) and mediaSide which side it holds. notes become a colophon rail beside the body on wide screens and a ruled row under it on phones. kicker names the discipline or issue. Without media the title keeps the full spread. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2520,7 +2554,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/HeroProgram.astro. sessions are the soonest few, each with day, date (and datetime for <time>), title, time, place, an optional tag such as \"Sold out\" and href; a linked row is one target. dates states the season's span in display type. more links the full programme (schedule or a listings page). tone fills a band; inverse suits a night venue. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2653,6 +2687,44 @@
       ]
     },
     {
+      "name": "offer-path",
+      "type": "registry:item",
+      "title": "Offer path",
+      "description": "The first step as something you can buy or book — its price, what you get, the action — set as a ticket beside the whole route it starts, with what each later step involves and costs or takes.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "walkthrough"
+      ],
+      "docs": "Import from src/components/blocks/OfferPath.astro. offer is { kicker?, title, price, priceNote?, includes?, action, fine? }; price as stated (\"$2,400\", \"Free\"). steps continue the route from step 2, each { title, text?, detail? } where detail is a time, fee or who. boundary says what the business doesn't take on. On wide screens the ticket stays in view while the route scrolls. It fills its parent. Art direction: --sec-offer-ticket, --sec-offer-ticket-ink, --sec-offer-step-ink.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.22"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "process",
+          "how it works",
+          "first step",
+          "consultation",
+          "feasibility",
+          "pricing",
+          "steps",
+          "onboarding"
+        ],
+        "useWhen": "The visitor's real first step is a defined, priced or free offer — a paid study, a free check, an intro session — and seeing the whole route and its costs helps them commit.",
+        "avoidWhen": "Steps with no first offer; use steps-numbered. A dated history; use timeline.",
+        "placement": "section",
+        "summary": "First step as a priced ticket beside its route (title, offer{title,price,action}, steps)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/OfferPath.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/OfferPath.astro"
+        }
+      ]
+    },
+    {
       "name": "features-bento",
       "type": "registry:item",
       "title": "Bento features",
@@ -2694,7 +2766,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
@@ -2732,8 +2804,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21",
-        "lambda-curry/astro-blocks/pager#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22",
+        "lambda-curry/astro-blocks/pager#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). layout=\"links\" lists top tasks in the visitor's words, each item a title (a verb phrase such as \"Pay my bill\"), one line of text naming what it covers, and an href; keep it to four to eight.",
       "meta": {
@@ -2777,8 +2849,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.21",
-        "lambda-curry/astro-blocks/pager#v0.1.21"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.22",
+        "lambda-curry/astro-blocks/pager#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2813,14 +2885,14 @@
       "name": "gallery",
       "type": "registry:item",
       "title": "Gallery",
-      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, a sideways rail, or a mosaic archive spread on a fixed rhythm. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair.",
+      "description": "Captioned images in reading order: one column whose widths follow each image's orientation, a contact-sheet grid, a sideways rail, a mosaic archive spread on a fixed rhythm, or a wall of matted pictures on one picture rail with a museum label under each. Each image is a real figure with one factual caption and a credit; two images can sit together as a pair.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "content"
       ],
-      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet of 1, 2 or 4 columns (ratio crops every image; place a pair after an even number of single figures), \"rail\" scrolls sideways and is keyboard-scrollable once focused, \"mosaic\" is an archive spread: six columns on wide containers where the first and eighth of every nine figures are set large and every image is cropped to its cell, two columns at medium widths and one at phone widths; a pair takes a full row, so place it first or last. counter numbers figures as \"03 / 12\". tone fills a band (surface, inverse or accent). No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
+      "docs": "Import from src/components/blocks/Gallery.astro. Pass items as { src, alt, width?, height?, caption?, credit?, href?, target? }, or { pair: [figure, figure], caption? } for two images read together. Give width and height so the sequence sizes tall and square images narrower and nothing shifts while loading. layout=\"sequence\" (default) reads top to bottom, \"grid\" is a contact sheet of 1, 2 or 4 columns (ratio crops every image; place a pair after an even number of single figures), \"rail\" scrolls sideways and is keyboard-scrollable once focused, \"mosaic\" is an archive spread: six columns on wide containers where the first and eighth of every nine figures are set large and every image is cropped to its cell, two columns at medium widths and one at phone widths; a pair takes a full row, so place it first or last. \"wall\" hangs each picture in a mat on one picture rail, sized by its size (\"s\", \"m\" default, \"l\") and its shape so every row fills the rail, with a museum label under it: number, the caption as its title, maker, detail (date and medium) and credit; one per row on phones, and tone=\"surface\" or \"inverse\" gives it its own wall on the wide rail. Tune it with --sec-wall-mat, --sec-wall-mat-pad, --sec-wall-label-rule and --sec-wall-title-style. counter numbers figures as \"03 / 12\", or as a label when given a word: counter=\"Plate\" gives \"Plate 3\". href links a figure's caption and makes the whole figure its target. tone fills a band (surface, inverse or accent). No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "gallery",
           "photos",
@@ -2838,12 +2910,16 @@
           "mosaic",
           "archive",
           "index",
-          "spread"
+          "spread",
+          "wall",
+          "prints",
+          "provenance",
+          "museum label"
         ],
-        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Sequence for a story read in order, grid for a contact sheet, mosaic for an archive or portfolio index with rhythm, rail for a browsable extra set.",
-        "avoidWhen": "Images that open records or pages; use collection. One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Mosaic crops every image to its cell, so skip it when the whole frame matters (artwork, plans). Don't use the rail for images visitors must not miss.",
+        "useWhen": "The pictures are the evidence: a project or case study, finished work, a photo essay, a venue or exhibition, or before and after. Sequence for a story read in order, grid for a contact sheet, mosaic for an archive or portfolio index with rhythm, rail for a browsable extra set, wall for prints, samples or works whose maker, date and credit belong beside each picture.",
+        "avoidWhen": "Images that open records or pages; use collection (a wall may link each work to its page). One image beside text; use hero-split or alternating-rows. A product's specification images; use facts with its media slot. Mosaic crops every image to its cell, so skip it when the whole frame matters (artwork, plans). Don't use the rail for images visitors must not miss.",
         "placement": "section",
-        "summary": "captioned photos, project images or before/after (title?, intro?, items[{src,alt,width?,height?,caption?,credit?}|{pair}], layout?, counter?, tone?)"
+        "summary": "captioned photos, before/after or a wall of works (title?, intro?, items[{src,alt,caption?,credit?}|{pair}], layout?, counter?, tone?)"
       },
       "files": [
         {
@@ -3024,7 +3100,7 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/LocationsVisit.astro. locations hold { name, address: string[] (one line each), hours?: [{ days, time }], phone?, email?, directions? (a maps URL), href? (the location's own page), note? }. One location lays out as a wide card with its hours beside the address; two or more sit side by side when there's room. Call links dial the digits of phone. Labels (directionsLabel, callLabel, detailsLabel) are props for other languages. tone fills a band. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -3056,6 +3132,113 @@
           "path": "src/components/blocks/LocationsVisit.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/LocationsVisit.astro"
+        }
+      ]
+    },
+    {
+      "name": "contents-list",
+      "type": "registry:item",
+      "title": "Contents list",
+      "description": "A table of contents for things people read or listen to — interviews, episodes, guides — each a numbered title with its byline, a dotted leader to its length, and only where the owner supplied one, a verbatim quote in the margin.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/ContentsList.astro. entries are { title, href?, target?, byline?, context?, length?, quote?, text? }. Never paraphrase: leave quote empty when there is no real one. numerals arabic, roman or none. footnote links to where the rest lives (\"Listen in the archive\"), or use the foot slot. The whole entry is one link when href is set. On narrow screens the leader drops and the length sits under the title. Art direction: --sec-contents-meta-face, --sec-contents-quote-rule, --sec-contents-quote-ink, --sec-contents-quote-style.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "contents",
+          "episodes",
+          "interviews",
+          "podcast",
+          "guides",
+          "archive",
+          "publication",
+          "oral history"
+        ],
+        "useWhen": "A handful of works whose title, who and how long are what visitors scan: an archive's featured interviews, a podcast's episodes, a set of guides or chapters.",
+        "avoidWhen": "Dated news or posts; use collection list. Items that need pictures; use collection cards.",
+        "placement": "section",
+        "summary": "Contents: bylines, leaders, margin quotes (title, entries[{title,byline?,length?,quote?}])"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/ContentsList.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/ContentsList.astro"
+        }
+      ]
+    },
+    {
+      "name": "price-board",
+      "type": "registry:item",
+      "title": "Price board",
+      "description": "A few services or sizes where the price is the point, set like the board on the shop wall: names in the label face, prices large in tabular figures, one line of terms each, the exclusions said plainly, and the next step at the foot. A dark letterboard or a printed card.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/PriceBoard.astro. rows are { name, price, note? } with the price as the owner writes it (\"from $120 per wheel\"); its first figure is set large and the words around it stay quiet. notice is what the business doesn't do or a condition every visitor must see. actions: the first is solid, the rest outline; aside sits beside them (\"Or just walk in.\"). surface board (default) or card. It fills its parent. Art direction: --sec-board-face, --sec-board-transform, --sec-board-tracking, --sec-board-weight, --sec-board-ground, --sec-board-ink, --sec-board-frame, --sec-board-notice.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.22"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "prices",
+          "pricing",
+          "rates",
+          "services",
+          "repairs",
+          "sizes",
+          "price list",
+          "offer"
+        ],
+        "useWhen": "Three to seven priced services or sizes that visitors decide between quickly, often with an exclusion or condition they must not miss: a repair shop, a print shop, a salon's main services.",
+        "avoidWhen": "A full menu with many grouped items; use menu-list. Plans compared on the same rows; use compare. Prices that change daily or need a quote.",
+        "placement": "section",
+        "summary": "Shop-wall prices, exclusion marked (title, rows[{name,price,note?}], notice?, surface?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/PriceBoard.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/PriceBoard.astro"
+        }
+      ]
+    },
+    {
+      "name": "index-register",
+      "type": "registry:item",
+      "title": "Index register",
+      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/IndexRegister.astro. columns names two to four facts; each entry's values follow the same order (an empty value shows a dash). Optional per-entry image is a small swatch; set illustrative: true when it is not a picture of that exact thing and illustrativeLabel says so beside it. The whole row is one link when href is set. kicker sits beside the title (\"3 projects\"). It fills its parent. Art direction: --sec-register-num-size, --sec-register-num-face, --sec-register-num-weight, --sec-register-num-color, --sec-register-swatch.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "portfolio",
+          "projects",
+          "index",
+          "catalogue",
+          "register",
+          "schedule of works",
+          "directory"
+        ],
+        "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a list of properties or works — and those facts recur across every entry.",
+        "avoidWhen": "Items are sold on a picture; use collection cards or gallery. Facts differ entry to entry; use collection list. Visitors filter many items; use filter-collection.",
+        "placement": "section",
+        "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?}])"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/IndexRegister.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/IndexRegister.astro"
         }
       ]
     },
@@ -3099,7 +3282,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -3163,7 +3346,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.21"
+        "lambda-curry/astro-blocks/button#v0.1.22"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -3185,6 +3368,40 @@
           "path": "src/components/blocks/FooterCta.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/FooterCta.astro"
+        }
+      ]
+    },
+    {
+      "name": "footer-colophon",
+      "type": "registry:item",
+      "title": "Colophon footer",
+      "description": "A footer that ends on the facts people scroll down for — where, when, how to reach you — with a sign-off line in the display face, then ruled Visit, Hours and Contact columns set large enough to read at a glance, then the small print.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "footer"
+      ],
+      "docs": "Import from src/components/blocks/FooterColophon.astro. columns are 2–4 { title, lines?, rows?, links? }: lines for an address or a note, rows for hours as label/value pairs, links set large for a phone number, email or directions. signoff is one closing sentence. links and credit sit in the bottom row. tone defaults to inverse; base draws a strong top rule. Art direction: --sec-colophon-signoff-size.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "footer",
+          "visit",
+          "hours",
+          "contact",
+          "address",
+          "phone",
+          "colophon"
+        ],
+        "useWhen": "A place or service people visit, call or write to, where hours and contact are the last thing they look for: restaurants, shops, clinics, small organisations.",
+        "avoidWhen": "Many pages need a sitemap; use footer-columns. Only a credit and two links; use footer-minimal.",
+        "placement": "page-end",
+        "summary": "Footer ending on visit, hours, contact (name, columns[{title,lines?,rows?}], signoff?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/FooterColophon.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/FooterColophon.astro"
         }
       ]
     },

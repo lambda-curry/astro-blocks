@@ -37,7 +37,7 @@ const receipt = { calls: 0, requestBytes: 0, responseBytes: 0, phases: {} };
 const hosted = ["src/pages/[slug].astro"];
 const serviceGrammar = "src/pages/canvas/service-grammar/[direction].astro";
 const guardedRoutes = [...hosted, serviceGrammar];
-const source = (path) => (hosted.includes(path) ? `hosted/${path}` : path);
+export const source = (path) => (hosted.includes(path) ? `hosted/${path}` : path);
 // A hosted file replaces a draft route the starter created. The sync replaces it only when the draft copy is an
 // untouched Site Boulder starter copy (sha256 of every starter's version, v1-v15) or a committed gallery version;
 // anything else was customized on the draft and must be merged by hand.
@@ -76,7 +76,7 @@ async function saveMediaMapRecord(path, record) {
 }
 
 // Gallery-owned files. Blocks arrive through registry_add; the draft keeps its own Base and tokens.
-async function manifest() {
+export async function manifest() {
   const list = async (directory, pattern) =>
     (await readdir(join(root, directory)).catch(() => [])).filter((name) => pattern.test(name)).map((name) => `${directory}/${name}`);
   return [
@@ -85,6 +85,7 @@ async function manifest() {
     "DESIGN.md",
     "src/data/site.json",
     "src/data/gallery-catalog.json",
+    "src/data/gallery-props.json",
     "src/data/gallery-themes.json",
     "src/styles/theme.css",
     "src/styles/gallery-fonts.css",
@@ -260,7 +261,7 @@ async function phase(name, run) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const bytes = (text) => Buffer.byteLength(text);
 // The platform refuses a file, and a registry_add or edit_site call, over 128 KiB of source.
-const maxFileBytes = 128 * 1024;
+export const maxFileBytes = 128 * 1024;
 const maxBatchBytes = 120 * 1024;
 // registry_add takes at most four items and writes at most eight files per call.
 const maxAddItems = 4;

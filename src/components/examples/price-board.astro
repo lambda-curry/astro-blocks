@@ -1,0 +1,17 @@
+---
+import PriceBoard from "../blocks/PriceBoard.astro";
+---
+
+<PriceBoard
+  title="Repairs & prices"
+  intro="Most repairs are done the same week. Prices include labour."
+  rows={[
+    { name: "Puncture", price: "$12 plus tube", note: "usually while you wait" },
+    { name: "Service", price: "$75", note: "brakes, gears, wheel true, safety check" },
+    { name: "Full rebuild", price: "$190", note: "stripped, cleaned and rebuilt" },
+    { name: "Wheel build", price: "from $95 per wheel" },
+  ]}
+  notice="We don't repair carbon frames."
+  actions={[{ label: "Book a repair", href: "/book" }, { label: "Call the shop", href: "tel:+15550100" }]}
+  aside="Or just walk in."
+/>

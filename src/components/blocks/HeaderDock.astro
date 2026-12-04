@@ -1,0 +1,355 @@
+---
+// Astro Blocks — header-dock — MIT — https://github.com/lambda-curry/astro-blocks
+// A header whose navigation is the visitor's real tasks, each with a line of scent
+// ("Tonight from 5", "$15 plus tube"). Wide: a ruled row of cells beside the name.
+// Narrow: the same cells become a thumb dock under the name — nothing hides in a menu.
+import type { HTMLAttributes } from "astro/types";
+
+interface Task {
+  label: string;
+  href: string;
+  /** One short fact that tells the visitor what they'll find: "Tonight from 5", "Tue–Sat", "(843) 555-0136". */
+  hint?: string;
+  target?: "_self" | "_blank";
+  /** The single most important task. Filled with the accent; at most one. */
+  primary?: boolean;
+}
+interface Props extends HTMLAttributes<"header"> {
+  /** Site name; the home link's text, or its accessible name when the brand slot is used. */
+  brand: string;
+  homeHref?: string;
+  /** Two to five tasks. Four reads best: two rows of two on a phone. */
+  tasks: Task[];
+  /** Optional status line above the bar: today's hours, a seasonal exception, an address, a phone number. One fact per item, or the
+      status slot. The line wraps between facts (an item written with its own " · " counts as several), never inside a phone number. */
+  status?: string[];
+  /** Match the opening's surface. */
+  tone?: "base" | "surface" | "inverse" | "accent";
+  navLabel?: string;
+}
+
+const { brand, homeHref = "/", tasks, status = [], tone = "base", navLabel = "Primary", class: className, ...attrs } = Astro.props;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const here = trim(Astro.url.pathname);
+const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
+const composed = Astro.slots.has("brand");
+const hasStatus = status.length > 0 || Astro.slots.has("status");
+const facts = status.flatMap((item) => item.split(/\s+·\s+/)).filter(Boolean);
+// A run of seven or more digits with phone punctuation stays on one line; the fact around it can still wrap.
+const phone = /(\+?\(?\d[\d ().-]{5,}\d)/;
+const parts = (fact: string) => fact.split(phone).map((text, index) => ({ text, phone: index % 2 === 1 && text.replace(/\D/g, "").length >= 7 }));
+const count = Math.min(Math.max(tasks.length, 1), 5);
+---
+
+<header {...attrs} class:list={["header-dock", `tone-${tone}`, className]} style={`--_count: ${count}`}>
+  {
+    hasStatus && (
+      <div class="status">
+        <p class="status-row">
+          <slot name="status">
+            {facts.map((fact) => (
+              <span>{parts(fact).map(({ text, phone }) => (phone ? <span class="phone">{text.split(/(?<=-)/).map((piece, index) => (index ? [<wbr />, piece] : piece))}</span> : text))}</span>
+            ))}
+          </slot>
+        </p>
+      </div>
+    )
+  }
+  <div class="bar">
+    <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
+      <slot name="brand">{brand}</slot>
+    </a>
+    <nav aria-label={navLabel}>
+      <ul class:list={["dock", { odd: count % 2 === 1 }]}>
+        {
+          tasks.map(({ label, href, hint, target, primary }) => (
+            <li class:list={{ primary }}>
+              <a href={href} {...opens(target)} aria-current={current(href)}>
+                <span class="label">
+                  {label}
+                  {target === "_blank" && <span aria-hidden="true"> ↗</span>}
+                </span>
+                {hint && <span class="hint">{hint}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header-dock {
+    /* Art-direction hooks. Leave unset to follow the tokens. */
+    --_cell-min: var(--sec-dock-cell-min, 3.5rem);
+    --_label-face: var(--sec-dock-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
+    --_label-transform: var(--sec-dock-label-transform, var(--label-transform, none));
+    --_label-tracking: var(--sec-dock-label-tracking, var(--label-tracking, 0));
+    --_ink: var(--color-text, #1b1f22);
+    --_band: var(--color-bg, #ffffff);
+    --_rule: var(--color-rule, color-mix(in oklab, var(--_ink) 22%, transparent));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+  }
+  .header-dock:not(.tone-base):not(.tone-surface) {
+    --_rule: color-mix(in oklab, var(--_ink) 26%, transparent);
+    --color-focus: var(--_ink);
+  }
+
+  .status {
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  /* Facts run as one line, joined by a middle dot, and wrap between facts. Each dot hangs in the gap before its
+     fact; a dot that would start a line falls outside the row and is clipped, so every line starts with a fact.
+     The clip leaves 4px on the start side for a focus ring. */
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1em;
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin: 0 auto;
+    padding-block: 0.5rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.35;
+    color: color-mix(in oklab, var(--_ink) 82%, var(--_band));
+    clip-path: inset(-1em -1em -1em -4px);
+  }
+  .status-row:dir(rtl) {
+    clip-path: inset(-1em -4px -1em -1em);
+  }
+  .status-row > :global(span) {
+    position: relative;
+    max-inline-size: 100%;
+  }
+  .status-row > :global(span + span)::before {
+    content: "·";
+    position: absolute;
+    inset-inline-end: 100%;
+    inline-size: 1em;
+    text-align: center;
+    color: color-mix(in oklab, var(--_ink) 50%, var(--_band));
+  }
+  /* A link in the status line is a full 44px target, reserved in normal flow; the facts share one baseline. */
+  .status-row :global(a) {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  /* A phone number moves to the next line whole. Wider than the line, it wraps at a space or a hyphen, never inside a
+     digit group. */
+  .phone {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+  .phone,
+  .status-row :global(a[href^="tel:"]) {
+    overflow-wrap: normal;
+  }
+  .status-row > :global(span:first-child),
+  .status-row :global(strong) {
+    color: var(--_ink);
+    font-weight: 600;
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  .brand {
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    min-block-size: 44px;
+    padding-block: 0.875rem;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--sec-dock-brand-size, var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1;
+    text-decoration: none;
+  }
+  .brand > :global(svg) {
+    display: block;
+    max-block-size: 2.75rem;
+    inline-size: auto;
+  }
+
+  /* The dock: a ruled grid of task cells. Phones get two columns, each cell at least 3.5rem tall for a thumb.
+     An odd count of 3 or 5 runs three across when the words fit, so no task sits alone; on the narrowest
+     phones or with large text (the query is in em, so it follows text size) the last task takes the row. */
+  .dock {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 calc(-1 * var(--rule-weight, 1px)) 0.75rem;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+    border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .dock.odd > li:last-child {
+    grid-column: 1 / -1;
+  }
+  @container (min-width: 22em) {
+    .dock.odd {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .dock.odd > li,
+    .dock.odd > li:last-child {
+      grid-column: span 2;
+    }
+    /* Five tasks: three over two, the two sharing the row equally. */
+    .dock.odd > li:nth-child(4):nth-last-child(2),
+    .dock.odd > li:nth-child(5):last-child {
+      grid-column: span 3;
+    }
+    .dock.odd > li:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+  .dock > li {
+    display: flex;
+    border-inline-end: var(--rule-weight, 1px) solid var(--_rule);
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .dock a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    inline-size: 100%;
+    min-block-size: var(--_cell-min);
+    padding: 0.625rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .label {
+    font-family: var(--_label-face);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.15;
+    letter-spacing: var(--_label-tracking);
+    text-transform: var(--_label-transform);
+  }
+  .hint {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.3;
+    color: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+    font-variant-numeric: tabular-nums;
+  }
+  .dock a:hover {
+    background: color-mix(in oklab, var(--_ink) 7%, transparent);
+  }
+  .dock a[aria-current="page"] .label {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  .primary a {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .tone-accent .primary a {
+    background: var(--_ink);
+    color: var(--_band);
+  }
+  .primary a:hover {
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 86%, var(--_ink));
+  }
+  .tone-accent .primary a:hover {
+    background: color-mix(in oklab, var(--_ink) 86%, var(--_band));
+  }
+  .primary .hint {
+    color: inherit;
+    opacity: 0.86;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  .brand:focus-visible {
+    outline-offset: 2px;
+  }
+  /* The filled cell draws its ring in its own text colour, inset, so it shows on the fill. */
+  .primary a:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -6px;
+  }
+
+  /* Wide: the name and the cells share one row only when both fit at their natural widths. Otherwise the cells wrap
+     under the name before they could overlap it, and wrap among themselves before they could leave the bar, in either
+     direction. Each cell keeps its own rules, so a wrapped row still closes on both sides. */
+  @container (min-width: 52rem) {
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      column-gap: var(--space-6, 2rem);
+    }
+    .brand {
+      flex: none;
+      padding-block: 1.125rem;
+    }
+    nav {
+      display: flex;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      min-inline-size: 0;
+    }
+    .dock,
+    .dock.odd {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin: 0;
+      border-block-start: 0;
+      border-inline-start: 0;
+    }
+    .dock > li,
+    .dock.odd > li {
+      border-block-end: 0;
+      border-inline: var(--rule-weight, 1px) solid var(--_rule);
+    }
+    .dock > li + li {
+      margin-inline-start: calc(-1 * var(--rule-weight, 1px));
+    }
+    .dock a {
+      min-inline-size: 7.5rem;
+      max-inline-size: 13rem;
+      padding: 0.75rem 1rem;
+    }
+    .label {
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    }
+    .hint {
+      font-size: 0.8125rem;
+    }
+  }
+</style>

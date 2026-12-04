@@ -1,6 +1,7 @@
 // Validate registry.json against the repository, run `shadcn build`, and derive
 // src/data/catalog.json: the compact, typed index Site Boulder's registry reads, usage included.
-// src/data/gallery-catalog.json: the same index without usage, which the gallery reads.
+// src/data/gallery-catalog.json: the same index without usage or props, which the gallery reads;
+// src/data/gallery-props.json: each item's props, types and slots, which only its block page reads.
 // src/components/gallery/Block{Example,Sources,Usage}.astro: the gallery's explicit imports.
 // `--check` fails instead of writing when committed outputs are stale.
 import { execFileSync } from "node:child_process";
@@ -10,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, normalize, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { manifest as galleryManifest, maxFileBytes as gallerySyncMaxBytes, source as gallerySource } from "./gallery-sync.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const check = process.argv.includes("--check");
@@ -397,7 +399,13 @@ const withUsage = catalog.filter(({ usage }) => usage).map(({ name }) => name);
 // One item per line keeps diffs readable; `example` marks the items that have a gallery page. Only what the gallery
 // reads ships: no usage, summary, import, hashes or install line (pages derive it), so the file stays under
 // gallery-sync's 128 KiB per-file limit as the registry grows.
-const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, files, ...item }) => ({
+// The props table's fields go to their own file: the gallery sync refuses any file over 128 KiB, and they are the bulk.
+const propsFields = ["props", "types", "slots", "passthrough"];
+const galleryProps = `{\n${catalog
+  .filter((item) => propsFields.some((field) => item[field] !== undefined))
+  .map((item) => `${JSON.stringify(item.name)}:${JSON.stringify(Object.fromEntries(propsFields.map((field) => [field, item[field]])))}`)
+  .join(",\n")}\n}\n`;
+const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, props: _props, types: _types, slots: _slots, passthrough: _passthrough, files, ...item }) => ({
   ...item,
   files: files.map(({ target }) => ({ target })),
   ...(usage && { example: true }),
@@ -418,6 +426,7 @@ const exampleDestinations = [...new Set(demoSources.flatMap((source) =>
 const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"exampleDestinations":${JSON.stringify(exampleDestinations)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
 const generated = {
   "src/data/gallery-catalog.json": galleryCatalog,
+  "src/data/gallery-props.json": galleryProps,
   "src/components/gallery/BlockExample.astro": [
     "---",
     generatedNote,
@@ -480,6 +489,15 @@ const generated = {
   ].join("\n"),
 };
 if (packageName !== registry.name) fail(`package.json name ${packageName} must match registry.json name ${registry.name}`);
+// Every file the gallery sync ships must fit the platform's per-file limit, measured as it will be written.
+const shipped = (await galleryManifest()).map((path) => {
+  const file = gallerySource(path);
+  const content = generated[path] ?? (existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : "");
+  return { path, bytes: Buffer.byteLength(content) };
+});
+for (const { path, bytes } of shipped) if (bytes > gallerySyncMaxBytes) fail(`${path} is ${bytes} bytes; the gallery sync refuses files over ${gallerySyncMaxBytes} bytes`);
+const largest = shipped.reduce((top, file) => (file.bytes > top.bytes ? file : top), { path: "", bytes: 0 });
+const sizes = `largest synced gallery file ${largest.path} at ${largest.bytes} of ${gallerySyncMaxBytes} bytes`;
 if (errors.length) {
   console.error(`Registry check failed:\n- ${errors.join("\n- ")}`);
   process.exit(1);
@@ -502,9 +520,9 @@ if (check) {
     console.error(`Stale generated files; run npm run registry:\n- ${stale.join("\n- ")}`);
     process.exit(1);
   }
-  console.log(`Registry OK: ${catalog.length} items, generated files current.`);
+  console.log(`Registry OK: ${catalog.length} items, generated files current; ${sizes}.`);
 } else {
   writeFileSync(join(root, "src/data/catalog.json"), output);
   for (const [path, content] of Object.entries(generated)) writeFileSync(join(root, path), content);
-  console.log(`Wrote src/data/catalog.json (${catalog.length} items), ${Object.keys(generated).join(", ")} and public/r/.`);
+  console.log(`Wrote src/data/catalog.json (${catalog.length} items), ${Object.keys(generated).join(", ")} and public/r/; ${sizes}.`);
 }

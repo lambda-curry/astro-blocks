@@ -1,0 +1,434 @@
+---
+// Astro Blocks — index-register — MIT — https://github.com/lambda-curry/astro-blocks
+// A numbered register of things a visitor compares by their facts: projects by place, size and
+// status; prints by artist, date and edition. Set like a drawing schedule or a catalogue raisonné:
+// a large numeral, the name, one sentence, then aligned columns. Phones keep the numeral and name
+// and run the facts underneath as labelled pairs.
+import type { HTMLAttributes } from "astro/types";
+
+interface Entry {
+  title: string;
+  href?: string;
+  target?: "_self" | "_blank";
+  /** One sentence of substance: what it is, what was done. */
+  text?: string;
+  /** Values for the columns, in the same order as `columns`. Leave a value empty for an unknown fact. */
+  values?: string[];
+  /** A small swatch beside the entry. Mark `illustrative` when the image is not of this exact thing. */
+  image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean };
+  /** Overrides the running number, such as "A-07" or "Plate 12". Longer than four characters, it is set smaller. */
+  number?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  /** A short count or scope line beside the title: "3 projects", "Edition of 50". */
+  kicker?: string;
+  intro?: string;
+  /** Column labels for `values`: two to four, such as ["Place", "Size", "Status"]. */
+  columns?: string[];
+  entries: Entry[];
+  /** Words for an illustrative swatch's label. */
+  illustrativeLabel?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { title, kicker, intro, columns = [], entries, illustrativeLabel = "Illustrative", headingLevel = 2, class: className, style, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const Item = `h${headingLevel + 1}` as "h3" | "h4";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const pad = (n: number) => String(n).padStart(2, "0");
+const cols = Math.min(columns.length, 4);
+const hasImages = entries.some((entry) => entry.image);
+// A supplied id wins. Otherwise the title, in any script, plus this register's place among the registers on the page, so
+// every rendered register has its own heading id, even two with the same title and entries.
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksIndexRegister as number | undefined) ?? 0) + 1;
+locals.astroBlocksIndexRegister = instance;
+const slug = title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+const id = attrs.id ?? `register-${slug || "list"}-${instance}`;
+const long = (entry: Entry) => Boolean(entry.number && entry.number.length > 4);
+// The aligned table needs its tracks to fit: most registers fit from 56rem; three or more fact columns with swatches,
+// or a long custom number, wait until 72rem.
+const late = (cols >= 3 && hasImages) || entries.some(long);
+// The caller's style as text, written before the block's own; an object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+---
+
+<section {...attrs} id={id} class:list={["index-register", { "has-images": hasImages, late }, className]} style={[styleText(style), `--_cols: ${Math.max(cols, 1)}`].filter(Boolean).join("; ")} aria-labelledby={`${id}-title`}>
+  <div class="head">
+    <Heading id={`${id}-title`} class="title">{title}</Heading>
+    {kicker && <p class="kicker">{kicker}</p>}
+    {intro && <p class="intro">{intro}</p>}
+  </div>
+  <div class="table">
+  {
+    cols > 0 && (
+      <div class="colheads" aria-hidden="true">
+        <span>No.</span>
+        <span />
+        {columns.slice(0, cols).map((label) => <span>{label}</span>)}
+        {hasImages && <span />}
+      </div>
+    )
+  }
+  <ol class="rows" role="list">
+    {
+      entries.map((entry, index) => (
+        <li class:list={["row", { long: long(entry) }]}>
+          <span class:list={["num", { long: long(entry) }]} aria-hidden="true">{entry.number ?? pad(index + 1)}</span>
+          <div class="main">
+            <Item class="name">
+              {entry.href ? (
+                <a href={entry.href} {...opens(entry.target)}>
+                  {entry.title}
+                </a>
+              ) : (
+                entry.title
+              )}
+            </Item>
+            {entry.text && <p class="text">{entry.text}</p>}
+          </div>
+          {cols > 0 && (
+            <dl class="facts">
+              {columns.slice(0, cols).map((label, i) => (
+                <div class:list={["fact", { empty: !entry.values?.[i] }]}>
+                  <dt>{label}</dt>
+                  <dd>{entry.values?.[i] || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {hasImages && (
+            <div class="swatch">
+              {entry.image && (
+                <figure>
+                  <img src={entry.image.src} alt={entry.image.alt} width={entry.image.width} height={entry.image.height} loading="lazy" decoding="async" />
+                  {entry.image.illustrative && <figcaption>{illustrativeLabel}</figcaption>}
+                </figure>
+              )}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  </div>
+  <slot />
+</section>
+
+<style>
+  .index-register {
+    --_num-size: var(--sec-register-num-size, var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)));
+    --_num-face: var(--sec-register-num-face, var(--font-display, system-ui, sans-serif));
+    --_rule: var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+    --_strong: color-mix(in oklab, var(--color-text, #1b1f22) 78%, transparent);
+    --_label-face: var(--font-label, var(--font-body, system-ui, sans-serif));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    color: var(--color-text, #1b1f22);
+  }
+  /* Declared on the root, outside the container query: a query can't style its own container. */
+  .has-images {
+    --_swatch: var(--sec-register-swatch, 9.5rem);
+  }
+  .head {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding-block-end: var(--space-5, 1.5rem);
+    border-block-end: 2px solid var(--_strong);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .kicker,
+  .colheads,
+  dt,
+  .swatch figcaption {
+    font-family: var(--_label-face);
+    font-size: var(--label-size, 0.75rem);
+    letter-spacing: var(--label-tracking, 0.06em);
+    text-transform: var(--label-transform, uppercase);
+    color: var(--color-muted, #555c62);
+  }
+  .kicker {
+    margin: 0;
+    align-self: end;
+  }
+  .intro {
+    margin: 0;
+    max-inline-size: 52ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: var(--leading-body, 1.6);
+  }
+  .colheads {
+    display: none;
+  }
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "num main"
+      "num facts"
+      "num swatch";
+    gap: 0.75rem 1.25rem;
+    padding-block: var(--space-5, 1.5rem);
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .num {
+    grid-area: num;
+    min-inline-size: 2ch;
+    font-family: var(--_num-face);
+    font-size: var(--_num-size);
+    font-weight: var(--sec-register-num-weight, 300);
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 0.85;
+    color: var(--sec-register-num-color, var(--color-text, #1b1f22));
+  }
+  .num.long {
+    max-inline-size: min(9rem, 100%);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.1;
+  }
+  /* A long custom number sits above its entry on narrow columns instead of taking a side column. */
+  .row.long {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "num" "main" "facts" "swatch";
+  }
+  .main {
+    grid-area: main;
+  }
+  .name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.1;
+  }
+  .name a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  /* The whole row is the target; the name keeps the accessible link. */
+  .name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .row:has(a:hover) .name a {
+    text-decoration-color: currentColor;
+  }
+  .row:has(a:hover) {
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 4%, transparent);
+  }
+  .name a:focus-visible {
+    outline: none;
+  }
+  .name a:focus-visible::after {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  .text {
+    margin: 0.5rem 0 0;
+    max-inline-size: 46ch;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: var(--leading-body, 1.6);
+    color: var(--color-muted, #555c62);
+  }
+  .facts {
+    grid-area: facts;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+  }
+  .fact {
+    display: grid;
+    gap: 0.125rem;
+  }
+  dd {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .fact.empty dd {
+    color: var(--color-muted, #555c62);
+  }
+  .swatch {
+    grid-area: swatch;
+  }
+  .swatch:empty {
+    display: none;
+  }
+  figure {
+    position: relative;
+    margin: 0;
+    inline-size: min(100%, 14rem);
+  }
+  figure img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--color-surface, #f3f4f1);
+  }
+  .swatch figcaption {
+    margin-block-start: 0.375rem;
+    font-size: 0.6875rem;
+  }
+
+  /* Wide: one aligned table. The column heads and every row share the table's tracks through subgrid, so a fact sits
+     under its head and a long number widens the number column for every row. Without subgrid, or before the tracks fit,
+     the facts stay labelled pairs. */
+  @container (min-width: 56rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "title kicker" "intro intro";
+    }
+    .title {
+      grid-area: title;
+    }
+    .kicker {
+      grid-area: kicker;
+    }
+    .intro {
+      grid-area: intro;
+    }
+  }
+  @supports (grid-template-columns: subgrid) {
+    @container (min-width: 56rem) {
+      .index-register:not(.late) .table {
+        display: grid;
+        grid-template-columns:
+          minmax(4.5rem, max-content)
+          minmax(16rem, 2.4fr)
+          repeat(var(--_cols), minmax(6.5rem, 1fr))
+          var(--_swatch, 0);
+        column-gap: var(--space-5, 1.5rem);
+      }
+      .index-register:not(.late) .colheads,
+      .index-register:not(.late) .rows,
+      .index-register:not(.late) .row {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+      .index-register:not(.late) .colheads {
+        padding-block: 0.625rem;
+        border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+      }
+      .index-register:not(.late) .row {
+        column-gap: normal;
+        grid-template-areas: none;
+        align-items: start;
+        padding-block: var(--space-6, 2rem);
+      }
+      .index-register:not(.late) .num,
+      .index-register:not(.late) .main,
+      .index-register:not(.late) .swatch {
+        grid-area: auto;
+      }
+      .index-register:not(.late) .facts {
+        column-gap: normal;
+        grid-area: auto;
+        grid-column: 3 / span var(--_cols);
+        display: grid;
+        grid-template-columns: subgrid;
+        padding-block-start: 0.4rem;
+      }
+      .index-register:not(.late) .fact dt {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .index-register:not(.late) .swatch {
+        grid-column: -2;
+      }
+      .index-register:not(.late) figure {
+        inline-size: 100%;
+      }
+    }
+    @container (min-width: 72rem) {
+      .late .table {
+        display: grid;
+        grid-template-columns:
+          minmax(4.5rem, max-content)
+          minmax(16rem, 2.4fr)
+          repeat(var(--_cols), minmax(6.5rem, 1fr))
+          var(--_swatch, 0);
+        column-gap: var(--space-5, 1.5rem);
+      }
+      .late .colheads,
+      .late .rows,
+      .late .row {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+      .late .colheads {
+        padding-block: 0.625rem;
+        border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+      }
+      .late .row {
+        column-gap: normal;
+        grid-template-areas: none;
+        align-items: start;
+        padding-block: var(--space-6, 2rem);
+      }
+      .late .num,
+      .late .main,
+      .late .swatch {
+        grid-area: auto;
+      }
+      .late .facts {
+        column-gap: normal;
+        grid-area: auto;
+        grid-column: 3 / span var(--_cols);
+        display: grid;
+        grid-template-columns: subgrid;
+        padding-block-start: 0.4rem;
+      }
+      .late .fact dt {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .late .swatch {
+        grid-column: -2;
+      }
+      .late figure {
+        inline-size: 100%;
+      }
+    }
+  }
+</style>

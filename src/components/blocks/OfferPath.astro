@@ -1,0 +1,326 @@
+---
+// Astro Blocks — offer-path — MIT — https://github.com/lambda-curry/astro-blocks
+// The first step as a thing you can buy or book — its price, what you get, how long it takes —
+// set as a ticket beside the whole route it starts. Each later step says what happens and what
+// it costs or takes, so the visitor sees the commitment before the first click.
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Step {
+  title: string;
+  text?: string;
+  /** Time, cost or who: "2–3 weeks", "10–15% of construction", "Within 3 days". */
+  detail?: string;
+}
+interface Offer {
+  /** A short label over the title: "Start here", "Step 1". */
+  kicker?: string;
+  title: string;
+  /** As the owner states it: "$2,400", "Free". Set large. */
+  price: string;
+  /** Quiet words after the price: "for most houses and ADUs". */
+  priceNote?: string;
+  /** What's included, two to five short lines. */
+  includes?: string[];
+  action: { label: string; href: string; target?: "_self" | "_blank" };
+  /** A condition or reassurance under the action. */
+  fine?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  intro?: string;
+  offer: Offer;
+  /** The route after the first step. The offer counts as step 1. */
+  steps: Step[];
+  /** Set under the route: what the business does not take on. */
+  boundary?: string;
+  headingLevel?: 2 | 3;
+}
+
+const { title, intro, offer, steps, boundary, headingLevel = 2, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const Item = `h${headingLevel + 1}` as "h3" | "h4";
+const opens = (target?: "_self" | "_blank") => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const pad = (n: number) => String(n).padStart(2, "0");
+const offerId = `${attrs.id ?? "offer"}-${offer.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+---
+
+<section {...attrs} class:list={["offer-path", className]}>
+  <div class="head">
+    <Heading class="title">{title}</Heading>
+    {intro && <p class="intro">{intro}</p>}
+  </div>
+  <div class="layout">
+    <article class="ticket" aria-labelledby={offerId}>
+      <p class="kicker"><span class="dot" aria-hidden="true">01</span>{offer.kicker ?? "Start here"}</p>
+      <Item class="offer-title" id={offerId}>{offer.title}</Item>
+      <p class="price">
+        <span class="figure">{offer.price}</span>
+        {offer.priceNote && <span class="price-note">{offer.priceNote}</span>}
+      </p>
+      {
+        offer.includes && offer.includes.length > 0 && (
+          <ul class="includes" role="list">
+            {offer.includes.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        )
+      }
+      <div class="act">
+        <Button href={offer.action.href} size="lg" {...opens(offer.action.target)}>{offer.action.label}</Button>
+      </div>
+      {offer.fine && <p class="fine">{offer.fine}</p>}
+      {boundary && <p class="fine boundary">{boundary}</p>}
+    </article>
+    <ol class="route" role="list" start="2">
+      {
+        steps.map((step, index) => (
+          <li class="step">
+            <span class="n" aria-hidden="true">{pad(index + 2)}</span>
+            <div class="step-body">
+              <Item class="step-title">{step.title}</Item>
+              {step.text && <p class="step-text">{step.text}</p>}
+            </div>
+            {step.detail && <p class="detail">{step.detail}</p>}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .offer-path {
+    --_ticket: var(--sec-offer-ticket, var(--color-surface, #f3f4f1));
+    --_ticket-ink: var(--sec-offer-ticket-ink, var(--color-text, #1b1f22));
+    --_rule: var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
+    --_label-face: var(--font-label, var(--font-body, system-ui, sans-serif));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    color: var(--color-text, #1b1f22);
+  }
+  .head {
+    max-inline-size: 44rem;
+    margin-block-end: var(--space-7, 3rem);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .intro {
+    margin: 0.875rem 0 0;
+    max-inline-size: 54ch;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.5;
+    color: var(--color-muted, #555c62);
+  }
+  .layout {
+    display: grid;
+    gap: var(--space-7, 3rem);
+  }
+  /* The ticket: a card with a perforated stub edge between the offer and its action. */
+  .ticket {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: clamp(1.25rem, 4cqi, 2.25rem);
+    background: var(--_ticket);
+    color: var(--_ticket-ink);
+    border-radius: var(--radius-lg, 1rem);
+    border: var(--rule-weight, 1px) solid color-mix(in oklab, var(--_ticket-ink) 18%, transparent);
+  }
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-family: var(--_label-face);
+    font-size: var(--label-size, 0.75rem);
+    letter-spacing: var(--label-tracking, 0.08em);
+    text-transform: var(--label-transform, uppercase);
+  }
+  .dot {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .offer-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.1;
+  }
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding-block: 0.75rem;
+    border-block: var(--rule-weight, 1px) solid color-mix(in oklab, var(--_ticket-ink) 22%, transparent);
+  }
+  .figure {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    font-weight: var(--weight-display, 650);
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 0.95;
+  }
+  .price-note {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: color-mix(in oklab, var(--_ticket-ink) 74%, var(--_ticket));
+  }
+  .includes {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.45;
+  }
+  .includes li {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+  }
+  .includes li::before {
+    content: "";
+    inline-size: 0.6rem;
+    block-size: 0.35rem;
+    margin-block-start: 0.45em;
+    border-inline-start: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .act {
+    position: relative;
+    padding-block-start: 1.25rem;
+    margin-block-start: 0.25rem;
+    border-block-start: 2px dashed color-mix(in oklab, var(--_ticket-ink) 30%, transparent);
+  }
+  /* Punched notches where the stub would tear off. Decorative, on the card's own edge. */
+  .act::before,
+  .act::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.7rem;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 50%;
+    background: var(--color-bg, #ffffff);
+    border: var(--rule-weight, 1px) solid color-mix(in oklab, var(--_ticket-ink) 18%, transparent);
+  }
+  .act::before {
+    inset-inline-start: calc(-1 * clamp(1.25rem, 4cqi, 2.25rem) - 0.65rem);
+    clip-path: inset(0 0 0 50%);
+  }
+  .act::after {
+    inset-inline-end: calc(-1 * clamp(1.25rem, 4cqi, 2.25rem) - 0.65rem);
+    clip-path: inset(0 50% 0 0);
+  }
+  .fine {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+    color: color-mix(in oklab, var(--_ticket-ink) 74%, var(--_ticket));
+  }
+  .route {
+    position: relative;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-areas: "n body" "n detail";
+    gap: 0.375rem 1rem;
+    padding-block: 1.25rem 1.5rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .step:last-child {
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .n {
+    grid-area: n;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--sec-offer-step-ink, var(--color-accent, #1f4f5f));
+  }
+  .step-body {
+    grid-area: body;
+  }
+  .step-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.15;
+  }
+  .step-text {
+    margin: 0.375rem 0 0;
+    max-inline-size: 48ch;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: var(--leading-body, 1.6);
+    color: var(--color-muted, #555c62);
+  }
+  .detail {
+    grid-area: detail;
+    justify-self: start;
+    margin: 0.25rem 0 0;
+    padding: 0.25rem 0.625rem;
+    border: var(--rule-weight, 1px) solid var(--_rule);
+    border-radius: var(--radius-sm, 0.375rem);
+    font-family: var(--_label-face);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  .boundary {
+    padding-block-start: 0.75rem;
+    border-block-start: var(--rule-weight, 1px) solid color-mix(in oklab, var(--_ticket-ink) 18%, transparent);
+  }
+  /* Wide: the ticket stays in view on the left while the route reads down the right. */
+  @container (min-width: 58rem) {
+    .layout {
+      grid-template-columns: minmax(19rem, 0.85fr) minmax(0, 1.4fr);
+      gap: clamp(2.5rem, 6cqi, 6rem);
+      align-items: start;
+    }
+    .ticket {
+      position: sticky;
+      inset-block-start: var(--sticky-top, 6rem);
+    }
+    .step {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(9rem, auto);
+      grid-template-areas: "n body detail";
+      align-items: start;
+      padding-block: 1.75rem;
+    }
+    .detail {
+      justify-self: end;
+      text-align: end;
+      margin-block-start: 0.15rem;
+    }
+  }
+</style>
