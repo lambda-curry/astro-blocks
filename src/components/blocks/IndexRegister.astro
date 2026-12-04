@@ -39,15 +39,13 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 const pad = (n: number) => String(n).padStart(2, "0");
 const cols = Math.min(columns.length, 4);
 const hasImages = entries.some((entry) => entry.image);
-// A supplied id wins. Otherwise the title, in any script, plus a short hash of the entries, so two registers on one page
-// never share a heading id.
-const hash = (text: string) => {
-  let value = 2166136261;
-  for (const char of text) value = Math.imul(value ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
-  return value.toString(36).slice(0, 6);
-};
+// A supplied id wins. Otherwise the title, in any script, plus this register's place among the registers on the page, so
+// every rendered register has its own heading id, even two with the same title and entries.
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksIndexRegister as number | undefined) ?? 0) + 1;
+locals.astroBlocksIndexRegister = instance;
 const slug = title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-const id = attrs.id ?? `register-${slug || "list"}-${hash([title, ...entries.map((entry) => entry.title)].join("\n"))}`;
+const id = attrs.id ?? `register-${slug || "list"}-${instance}`;
 const long = (entry: Entry) => Boolean(entry.number && entry.number.length > 4);
 // The aligned table needs its tracks to fit: most registers fit from 56rem; three or more fact columns with swatches,
 // or a long custom number, wait until 72rem.
@@ -344,6 +342,7 @@ const styleText = (value: unknown) =>
         border-block-end: var(--rule-weight, 1px) solid var(--_rule);
       }
       .index-register:not(.late) .row {
+        column-gap: normal;
         grid-template-areas: none;
         align-items: start;
         padding-block: var(--space-6, 2rem);
@@ -354,6 +353,7 @@ const styleText = (value: unknown) =>
         grid-area: auto;
       }
       .index-register:not(.late) .facts {
+        column-gap: normal;
         grid-area: auto;
         grid-column: 3 / span var(--_cols);
         display: grid;
@@ -397,6 +397,7 @@ const styleText = (value: unknown) =>
         border-block-end: var(--rule-weight, 1px) solid var(--_rule);
       }
       .late .row {
+        column-gap: normal;
         grid-template-areas: none;
         align-items: start;
         padding-block: var(--space-6, 2rem);
@@ -407,6 +408,7 @@ const styleText = (value: unknown) =>
         grid-area: auto;
       }
       .late .facts {
+        column-gap: normal;
         grid-area: auto;
         grid-column: 3 / span var(--_cols);
         display: grid;
