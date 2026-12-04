@@ -3,6 +3,8 @@
 // real text; hours, the winter note and the address sit in a status strip above the header so they survive at 390.
 import FooterMinimal from "../../blocks/FooterMinimal.astro";
 import pack from "../../../data/originals/cycle.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const tel = `tel:+1${pack.phone.replace(/\D/g, "")}`;
 // "$15 plus tube" -> amount "$15", rest " plus tube"; "from $120 per wheel" -> lead "from ". Text content is unchanged.
@@ -87,7 +89,7 @@ const bookHost = new URL(pack.booking).host;
 
     <section class="cb-used" id="used" aria-labelledby="cb-used-title">
       <figure class="cb-used-photo">
-        <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
+        <img src={media(photo.src)} alt={photo.alt} width={photo.width} height={photo.height} />
         <figcaption>{photo.credit}</figcaption>
       </figure>
       <div class="cb-used-copy">

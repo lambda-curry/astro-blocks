@@ -4,6 +4,8 @@
 // routes under its lower edge. The original site's header lay over the photograph; EmDash CMS calls are removed.
 import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
 import pack from "../../../data/originals/kittiwake.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <div class="kw">
@@ -12,7 +14,7 @@ import pack from "../../../data/originals/kittiwake.json";
     <section class="cover" aria-labelledby="cover-title">
       <div class="cover-stage">
         <div class="photo cover-photo">
-          <img src={pack.cover.src} width={pack.cover.width} height={pack.cover.height} alt={pack.cover.alt} />
+          <img src={media(pack.cover.src)} width={pack.cover.width} height={pack.cover.height} alt={pack.cover.alt} />
         </div>
         <div class="wrap cover-words">
           <h1 id="cover-title">{pack.business}</h1>

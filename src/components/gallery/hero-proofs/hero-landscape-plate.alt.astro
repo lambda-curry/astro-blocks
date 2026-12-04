@@ -2,13 +2,15 @@
 // Alternate brand: a night-time sea-swimming club with a longer name, a square photograph, two tasks and the dark tone.
 import HeroLandscapePlate from "../../blocks/HeroLandscapePlate.astro";
 import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
 <HeroLandscapePlate
   title="The Full Moon Swimming Club"
   lede="Twelve swims a year, one on each full moon, from the slipway at Carrick Strand. Wetsuits welcome, lifeguards on the water, soup after."
-  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 2000, height: 2000 }}
+  image={{ src: media("/gallery/kittiwake-moonlit-sea.jpg"), alt: "Moonlight breaking through fog onto a dark, rough sea.", width: 2000, height: 2000 }}
   position="50% 30%"
   positionWide="50% 40%"
   tone="dark"

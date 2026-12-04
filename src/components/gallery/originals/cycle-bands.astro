@@ -3,6 +3,8 @@
 // bikes, winter storage, visit), each with its real facts and its own action. The header nav is the map key.
 import FooterMinimal from "../../blocks/FooterMinimal.astro";
 import pack from "../../../data/originals/cycle.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const tel = `tel:+1${pack.phone.replace(/\D/g, "")}`;
 const storage = pack.repairs.find(({ name }) => name === "Winter storage")!;
@@ -110,7 +112,7 @@ const key = [
       {
         photos.map((photo) => (
           <figure class="bd-photo">
-            <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
+            <img src={media(photo.src)} alt={photo.alt} width={photo.width} height={photo.height} />
             <figcaption>{photo.credit}</figcaption>
           </figure>
         ))

@@ -5,6 +5,8 @@
 // Fixed for the gallery: the headline now sits on paper ribbons (a generated copy behind it) so lines that cross the
 // photograph stay readable, and the tablet and phone placements no longer collide.
 import pack from "../../../data/originals/architecture.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const cut = (source: string, part: string) => {
   if (!source.includes(part)) throw new Error(`arch-overlap: "${part}" is not in "${source}"`);
@@ -38,7 +40,7 @@ const work = [
   <main id="main">
     <section class="ao-shell ao-stage" aria-labelledby="ao-title">
       <figure class="ao-photo">
-        <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />
+        <img src={media(photo.src)} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />
         <figcaption>{pack.imageNotice}</figcaption>
       </figure>
       <h1 id="ao-title" class="ao-title">

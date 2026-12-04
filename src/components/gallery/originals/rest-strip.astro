@@ -1,6 +1,8 @@
 ---
 import MenuList from "../../blocks/MenuList.astro";
 import pack from "../../../data/originals/restaurant.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const photo = pack.images.find(({ id }) => id === "dining-room")!;
 const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
@@ -33,7 +35,7 @@ const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
     </div>
 
     <figure class="strip">
-      <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />
+      <img src={media(photo.src)} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />
       <figcaption class="shell">{photo.credit}</figcaption>
     </figure>
 

@@ -1,6 +1,8 @@
 ---
 import HeroOverlap from "../blocks/HeroOverlap.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <HeaderMinimal
@@ -22,7 +24,7 @@ import HeaderMinimal from "../blocks/HeaderMinimal.astro";
     { label: "Studio", value: "2117 SE Division St, Portland, OR 97202, visits by appointment" },
   ]}
   action={{ label: "Ask for a feasibility study", href: "mailto:studio@haldenroe.example" }}
-  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 1600, height: 1183 }}
+  image={{ src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183 }}
   caption="Illustrative photograph, not a Halden Roe Architects building."
 />
 </main>

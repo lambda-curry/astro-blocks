@@ -3,6 +3,8 @@
 // plain facts, one statement and the first step sit under it, and the first row of work (three services, each tied
 // to its real project) starts above the fold. The fit is footer-wordmark's CSS technique, lifted to the page start.
 import pack from "../../../data/originals/architecture.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const cut = (source: string, part: string) => {
   if (!source.includes(part)) throw new Error(`arch-wordmark: "${part}" is not in "${source}"`);
@@ -58,7 +60,7 @@ const services = [
           services.map((service, index) => (
             <li>
               <figure>
-                <img src={service.image.src} alt={service.image.alt} width={service.image.width} height={service.image.height} loading={index ? "lazy" : "eager"} style={service.focus ? `object-position: ${service.focus}` : undefined} />
+                <img src={media(service.image.src)} alt={service.image.alt} width={service.image.width} height={service.image.height} loading={index ? "lazy" : "eager"} style={service.focus ? `object-position: ${service.focus}` : undefined} />
                 <figcaption>Illustrative photograph, not a Halden Roe building</figcaption>
               </figure>
               <h3>{cap(service.title)}</h3>
