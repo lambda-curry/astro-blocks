@@ -40,5 +40,7 @@ const packFonts = pack ? ((fonts as Record<string, string[]>)[pack] ?? []).map((
 <Canvas title={`${name} proof`} theme={pack ? null : theme}>
   {packFonts.map((href) => <link rel="stylesheet" href={href} />)}
   {packCss && <link rel="stylesheet" href={packCss} data-theme-pack={pack} />}
-  <Example />
+  <main>
+    <Example />
+  </main>
 </Canvas>
