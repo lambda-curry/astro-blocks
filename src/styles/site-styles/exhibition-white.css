@@ -42,7 +42,26 @@
   --radius-lg: 0;
   --width-text: 54ch;
   --section-gap: clamp(3rem, 8vw, 7.5rem);
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  color-scheme: light;
+  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --rule-weight: 1px;
+  --frame-border: none;
+  --frame-shadow: none;
+  --action-border-color: transparent;
+  --action-shadow: none;
+  --duration: 160ms;
+  font-synthesis-style: auto;
   color: var(--color-text, #1b1f22);
   background-color: var(--color-bg, #ffffff);
   font-family: var(--font-body, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="exhibition-white"],
+  [data-style="exhibition-white"] {
+    --duration: 0ms;
+  }
 }

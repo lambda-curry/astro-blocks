@@ -58,9 +58,22 @@
   --action-border-color: #211436;
   --action-shadow: 0.2rem 0.2rem 0 #211436;
   --duration: 0ms;
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  color-scheme: light;
+  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --frame-border: none;
   color: var(--color-text, #1b1f22);
   background-color: var(--color-bg, #ffffff);
   font-family: var(--font-body, system-ui, sans-serif);
   /* Koulen has no italic: keep italic text upright instead of a synthesized slant. */
   font-synthesis-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="poster-ink"],
+  [data-style="poster-ink"] {
+    --duration: 0ms;
+  }
 }

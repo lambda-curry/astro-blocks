@@ -47,7 +47,22 @@
   --section-gap: clamp(3.1rem, 8vw, 7.5rem);
   --width-text: 54ch;
   --frame-border: 1px solid #ac7188;
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --rule-weight: 1px;
+  --frame-shadow: none;
+  --action-border-color: transparent;
+  --action-shadow: none;
+  --duration: 160ms;
+  font-synthesis-style: auto;
   color: var(--color-text, #1b1f22);
   background-color: var(--color-bg, #ffffff);
   font-family: var(--font-body, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="night-score"],
+  [data-style="night-score"] {
+    --duration: 0ms;
+  }
 }

@@ -45,7 +45,22 @@
   --section-gap: clamp(2.5rem, 5.8vw, 5rem);
   --action-shadow: 0 0.22rem 0 #f0b43c;
   --duration: 0ms;
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  color-scheme: light;
+  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --frame-border: none;
+  --frame-shadow: none;
+  --action-border-color: transparent;
+  font-synthesis-style: auto;
   color: var(--color-text, #1b1f22);
   background-color: var(--color-bg, #ffffff);
   font-family: var(--font-body, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="public-counter"],
+  [data-style="public-counter"] {
+    --duration: 0ms;
+  }
 }
