@@ -1,0 +1,303 @@
+---
+// Astro Blocks — hero-menu-sheet — MIT — https://github.com/lambda-curry/astro-blocks
+// The menu is the opening. A compact identity row (the name as the page's h1, the address, a
+// few links and the booking action) sits over a printed sheet: service hours along its head, the
+// menu's title set large and italic, every dish and price on ruled lines, the kitchen's note at the
+// foot. More of the menu (brunch, drinks) goes in the default slot, on the same sheet.
+import type { HTMLAttributes } from "astro/types";
+
+interface Item {
+  name: string;
+  /** As written on the menu: "$26", "market price". */
+  price?: string;
+  /** One quiet line under the name. */
+  description?: string;
+}
+interface Link {
+  label: string;
+  href: string;
+  target?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** The business name: the page's h1. */
+  name: string;
+  /** The address or area under the name. */
+  place?: string;
+  links?: Link[];
+  /** The booking action, filled. An external link gets ↗. */
+  action?: Link;
+  /** Service hours, one item each, along the head of the sheet. */
+  hours?: string[];
+  /** The menu's title on the sheet: "Dinner menu". */
+  title: string;
+  /** A line under the title: "The menu changes seasonally." */
+  note?: string;
+  items: Item[];
+  /** The kitchen's practical note after the list: allergens, service charge. */
+  footnote?: string;
+  navLabel?: string;
+  headingLevel?: 1 | 2;
+}
+
+const {
+  name,
+  place,
+  links = [],
+  action,
+  hours = [],
+  title,
+  note,
+  items,
+  footnote,
+  navLabel = "Restaurant",
+  headingLevel = 1,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const Title = `h${headingLevel + 1}` as "h2" | "h3";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const external = (href: string) => /^https?:\/\//.test(href);
+const hasMore = Astro.slots.has("default");
+---
+
+<section {...attrs} class:list={["hero-menu-sheet", className]}>
+  <div class="service">
+    <div class="identity">
+      <Heading class="name">{name}</Heading>
+      {place && <p class="place">{place}</p>}
+    </div>
+    {
+      (links.length > 0 || action) && (
+        <nav aria-label={navLabel}>
+          {links.map((link) => (
+            <a href={link.href} {...opens(link.target)}>
+              {link.label}
+            </a>
+          ))}
+          {action && (
+            <a class="action" href={action.href} {...opens(action.target)}>
+              {action.label}
+              {external(action.href) && <span aria-hidden="true">↗</span>}
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </div>
+
+  <div class="paper">
+    <div class="sheet">
+      {
+        hours.length > 0 && (
+          <ul class="hours" aria-label="Hours" role="list">
+            {hours.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+        )
+      }
+      <div class="menu-head">
+        <Title class="title">{title}</Title>
+        {note && <p class="note">{note}</p>}
+      </div>
+      <dl class="items">
+        {
+          items.map((item) => (
+            <div class="item">
+              <dt>{item.name}</dt>
+              {item.price && <dd class="price">{item.price}</dd>}
+              {item.description && <dd class="description">{item.description}</dd>}
+            </div>
+          ))
+        }
+      </dl>
+      {footnote && <p class="footnote">{footnote}</p>}
+    </div>
+    {
+      hasMore && (
+        <div class="more">
+          <slot />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero-menu-sheet {
+    --_ink: var(--hero-menu-ink, var(--color-text, #1b1f22));
+    --_muted: var(--hero-menu-muted, var(--color-muted, #555c62));
+    --_paper: var(--hero-menu-paper, var(--color-bg, #ffffff));
+    --_rule: var(--hero-menu-rule, color-mix(in oklab, var(--_ink) 26%, var(--_paper)));
+    --_edge: clamp(1rem, 4cqi, 4rem);
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    padding: var(--_edge);
+    background: var(--hero-menu-ground, var(--color-surface, #f3f4f1));
+    color: var(--_ink);
+  }
+  .service,
+  .paper {
+    max-inline-size: var(--hero-menu-width, 75rem);
+    margin-inline: auto;
+  }
+  .service {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 2rem;
+    padding-block-end: clamp(0.75rem, 2cqi, 1.75rem);
+  }
+  .name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-menu-name-size, clamp(1.75rem, 3.2cqi, 2.9rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.18;
+  }
+  .place {
+    margin: 0.2rem 0 0;
+    font-size: 1rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 clamp(0.5rem, 3cqi, 1.25rem);
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65em;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    font-weight: 650;
+    text-underline-offset: 0.18em;
+  }
+  nav a:hover {
+    text-decoration-thickness: 2px;
+  }
+  nav .action {
+    padding-inline: 1rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--hero-menu-action, var(--_ink));
+    color: var(--hero-menu-on-action, var(--_paper));
+    text-decoration: none;
+  }
+  nav .action:hover {
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .paper {
+    box-sizing: border-box;
+    padding-inline: clamp(0.9rem, 4cqi, 4rem);
+    border: var(--hero-menu-frame, 4px double) var(--_rule);
+    background: var(--_paper);
+  }
+  .sheet,
+  .more {
+    max-inline-size: var(--hero-menu-measure, 47rem);
+    margin-inline: auto;
+  }
+  .hours {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.65rem 0;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+    list-style: none;
+    color: var(--_muted);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  .hours li::first-letter {
+    text-transform: uppercase;
+  }
+  .menu-head {
+    margin-block: clamp(1.5rem, 3cqi, 2.75rem) clamp(1rem, 2cqi, 1.75rem);
+    text-align: center;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-menu-title-size, clamp(2.6rem, 7cqi, 5.55rem));
+    font-style: var(--hero-menu-title-style, italic);
+    font-weight: var(--hero-menu-title-weight, 430);
+    line-height: 1.16;
+    letter-spacing: -0.042em;
+    word-spacing: 0.06em;
+    text-wrap: balance;
+  }
+  .note,
+  .footnote {
+    color: var(--_muted);
+  }
+  .note {
+    margin: 0.45rem 0 0;
+    font-size: 1rem;
+  }
+  .items {
+    margin: 0;
+    border-block: 3px double var(--_rule);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    padding-block: clamp(0.55rem, 1cqi, 0.7rem);
+    line-height: 1.32;
+  }
+  .item + .item {
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  dt {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-menu-item-size, clamp(1.05rem, 2.1cqi, 1.425rem));
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+  }
+  .price {
+    color: var(--_muted);
+    font-size: clamp(0.875rem, 1.8cqi, 1.15rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .description {
+    grid-column: 1;
+    color: var(--_muted);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .footnote {
+    margin: 0.85rem 0 0;
+    padding-block-end: clamp(1.5rem, 3cqi, 2.5rem);
+    font-size: 0.9rem;
+  }
+  .more {
+    padding-block-end: clamp(2rem, 5cqi, 4rem);
+  }
+  @container (min-width: 38rem) {
+    .hours {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.15rem clamp(0.75rem, 2.5cqi, 2.5rem);
+      padding-block: 0.95rem;
+    }
+    .item {
+      column-gap: 1.5rem;
+    }
+  }
+</style>

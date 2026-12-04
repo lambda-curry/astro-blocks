@@ -1,0 +1,60 @@
+---
+import HeroLanes from "../blocks/HeroLanes.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal
+  brand="Northgate Cycle Works"
+  action={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
+/>
+
+<HeroLanes
+  title="Repairs, used bikes and winter storage on Central Ave NE"
+  hours={["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"]}
+  lanes={[
+    {
+      id: "repairs",
+      title: "Repairs",
+      tone: "accent",
+      rows: [
+        { name: "Flat fix", value: "$15 plus tube", note: "usually while you wait" },
+        { name: "Basic tune-up", value: "$85", note: "brakes, gears, wheel true, safety check" },
+        { name: "Full overhaul", value: "$220", note: "everything stripped, cleaned and rebuilt" },
+        { name: "Wheel build", value: "from $120 per wheel" },
+      ],
+      small: "Most tune-ups are done in 2–3 days; in April and May it can be a week.",
+      notice: "We don't work on e-bike motors or batteries.",
+      action: { label: "Book a repair", href: "https://book.northgatecycle.example" },
+      aside: "Or just walk in",
+    },
+    {
+      id: "used",
+      title: "Used bikes",
+      tone: "ink",
+      figure: "$250–$700",
+      text: "We fix up and sell around 10–15 used bikes a month, $250–$700, each with a 60-day warranty.",
+      small: "The current list changes weekly.",
+      action: { label: "See the current list", href: "https://northgatecycle.example/used" },
+    },
+    {
+      id: "storage",
+      title: "Winter storage",
+      tone: "deep",
+      figure: "$60",
+      figureNote: "for November–March",
+      text: "Includes a spring tune-up.",
+      action: { label: "Call the shop", href: "tel:+16125550148" },
+    },
+    {
+      id: "visit",
+      title: "Visit",
+      tone: "paper",
+      wide: true,
+      figure: "3318 Central Ave NE",
+      figureNote: "Minneapolis, MN 55418",
+      lines: ["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"],
+      small: "From November to March we close at 6 pm on weekdays.",
+      action: { label: "Call (612) 555-0148", href: "tel:+16125550148" },
+    },
+  ]}
+/>

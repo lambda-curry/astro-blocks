@@ -1,0 +1,60 @@
+---
+import HeroDrawingSheet from "../blocks/HeroDrawingSheet.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+---
+
+<HeroDrawingSheet
+  title="Native and climate‑adapted planting, drawn by hand."
+  lede="A four-person landscape architecture studio in Hood River, Oregon. Every project is drawn by hand before it goes into CAD."
+  actions={[
+    { label: "Start an enquiry", href: "#enquire" },
+    { label: "See the three projects", href: "#work" },
+  ]}
+  image={{
+    src: "/gallery/hero-plate.svg",
+    alt: "",
+    width: 1800,
+    height: 1200,
+    mirror: true,
+  }}
+  callouts={[
+    { latin: "Deschampsia cespitosa", label: "tufted hairgrass", x: 4.5, y: 7.5, px: 13, py: 44, xs: 8, ys: 8, pxs: 13, pys: 32 },
+    { label: "Flowering stem", x: 39, y: 7.5, px: 28, py: 82.5, xs: 24, ys: 8, pxs: 28, pys: 60 },
+    { label: "Spikelets", x: 58, y: 7.5, px: 47, py: 68.8, xs: 38, ys: 8, pxs: 47, pys: 50 },
+  ]}
+  titleBlock={[
+    { label: "Studio", value: "Hood River, Oregon" },
+    { label: "Sheet", value: "00 · Cover" },
+    { label: "Scale", value: "NTS" },
+    { label: "Date", value: "Booking spring 2027" },
+  ]}
+  facts={[
+    { label: "Run by", value: "Noor Haddad, licensed landscape architect", wide: true },
+    { label: "Projects a year", value: "About six residential and two public" },
+    { label: "Design fees", value: "Residential, usually from $12,000" },
+    { label: "First step", value: "A two-hour site walk, $450 flat, credited to the design fee", wide: true },
+  ]}
+  note="Ref. photo · tufted hairgrass · not our project"
+>
+  <HeaderMinimal
+    slot="header"
+    brand="Tallgrass & Line"
+    links={[
+      { label: "Work", href: "#work" },
+      { label: "How we work", href: "#process" },
+      { label: "Studio", href: "#studio" },
+    ]}
+    action={{ label: "Enquire", href: "#enquire" }}
+  >
+    <span slot="brand" style="display: inline-flex; align-items: center; gap: 0.625rem;">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false" style="flex: none; fill: none; stroke-width: 1.6;">
+        <path d="M8 26V15M13 26V7M18 26V4M23 26V12" style="stroke: var(--color-accent, #1f4f5f);" />
+        <path d="M3 27h26" style="stroke: var(--color-link, #1f4f5f);" />
+      </svg>
+      <span style="display: grid; gap: 0.1rem;">
+        <span style="font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.1em; line-height: 1.15; text-transform: uppercase; white-space: nowrap;">Tallgrass &amp; Line</span>
+        <span style="font-family: var(--font-label, monospace); font-size: 0.625rem; letter-spacing: 0.1em; line-height: 1.2; text-transform: uppercase; color: var(--color-link, #1f4f5f);">Landscape architecture</span>
+      </span>
+    </span>
+  </HeaderMinimal>
+</HeroDrawingSheet>

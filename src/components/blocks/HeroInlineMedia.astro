@@ -1,0 +1,312 @@
+---
+// Astro Blocks — hero-inline-media — MIT — https://github.com/lambda-curry/astro-blocks
+// An oversized headline with small photographs set inside its lines, between the words, cropped to
+// a pill or a leaf and sized in ems so they scale with the type. The lines step across the page,
+// the heading's accessible name is the words alone, a caption says what the pictures are, and a
+// ruled line of address and hours closes the opening. Optional identity row above.
+import type { HTMLAttributes } from "astro/types";
+
+interface Inline {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  /** object-position for the crop, such as "50% 60%". */
+  position?: string;
+  shape?: "pill" | "leaf" | "round" | "square";
+}
+interface Line {
+  /** Words before the picture. */
+  lead: string;
+  image?: Inline;
+  /** Words after the picture; on narrow screens they drop to their own line. */
+  tail?: string;
+}
+interface Link {
+  label: string;
+  href: string;
+  target?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** One to three display lines; together they are the h1. */
+  lines: Line[];
+  /** Says what the pictures are, such as "Illustrative photographs". Required when they are not the business's own. */
+  caption?: string;
+  /** Name in the identity row. Leave out to drop the row and use your own header. */
+  brand?: string;
+  brandHref?: string;
+  links?: Link[];
+  /** Filled action in the identity row. An external link gets ↗. */
+  action?: Link;
+  /** Bold first item of the closing line: the address. */
+  place?: string;
+  /** Hours or other short facts after the address. */
+  facts?: string[];
+  factsLabel?: string;
+  /** Alternate lines to the far edge. */
+  stagger?: boolean;
+  navLabel?: string;
+  headingLevel?: 1 | 2;
+}
+
+const {
+  lines,
+  caption,
+  brand,
+  brandHref = "/",
+  links = [],
+  action,
+  place,
+  facts = [],
+  factsLabel = "Hours",
+  stagger = true,
+  navLabel = "Primary",
+  headingLevel = 1,
+  class: className,
+  id,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const external = (href: string) => /^https?:\/\//.test(href);
+// The heading is named by its words only, so a picture's alt text never interrupts the sentence.
+const base = id ?? `inline-${lines.map((line) => line.lead).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32)}`;
+const parts = lines.map((line, index) => ({ ...line, leadId: `${base}-${index}-a`, tailId: `${base}-${index}-b` }));
+const labelledBy = parts.flatMap((line) => [line.leadId, ...(line.tail ? [line.tailId] : [])]).join(" ");
+const shapes = ["pill", "leaf"] as const;
+---
+
+<section {...attrs} id={id} class:list={["hero-inline-media", { stagger }, className]}>
+  <div class="shell">
+    {
+      brand && (
+        <div class="bar">
+          <a class="brand" href={brandHref}>
+            {brand}
+          </a>
+          {(links.length > 0 || action) && (
+            <nav aria-label={navLabel}>
+              {links.map((link) => (
+                <a href={link.href} {...opens(link.target)}>
+                  {link.label}
+                </a>
+              ))}
+              {action && (
+                <a class="action" href={action.href} {...opens(action.target)}>
+                  {action.label}
+                  {external(action.href) && <span aria-hidden="true">↗</span>}
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+      )
+    }
+    <figure class="statement">
+      <Heading class="display" aria-labelledby={labelledBy}>
+        {
+          parts.map((line, index) => (
+            <span class="line">
+              <span id={line.leadId}>{line.lead}</span>
+              {line.image && (
+                <img
+                  class:list={["crop", `shape-${line.image.shape ?? shapes[index % 2]}`]}
+                  src={line.image.src}
+                  alt={line.image.alt}
+                  width={line.image.width}
+                  height={line.image.height}
+                  style={line.image.position ? `object-position: ${line.image.position}` : undefined}
+                />
+              )}
+              {!line.image && line.tail && " "}
+              {line.tail && (
+                <span class="tail" id={line.tailId}>
+                  {line.tail}
+                </span>
+              )}
+            </span>
+          ))
+        }
+      </Heading>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+    {
+      (place || facts.length > 0) && (
+        <div class="visit">
+          {place && <p class="place">{place}</p>}
+          {facts.length > 0 && (
+            <ul aria-label={factsLabel} role="list">
+              {facts.map((fact) => (
+                <li>{fact}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero-inline-media {
+    --_ink: var(--hero-inline-ink, var(--color-text, #1b1f22));
+    --_muted: var(--hero-inline-muted, var(--color-muted, #555c62));
+    --_rule: var(--hero-inline-rule, color-mix(in oklab, var(--_ink) 35%, transparent));
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    background: var(--hero-inline-ground, var(--color-surface, #f3f4f1));
+    color: var(--_ink);
+  }
+  .shell {
+    inline-size: min(100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), var(--hero-inline-width, 79rem));
+    margin-inline: auto;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-block: clamp(0.625rem, 2.7cqi, 2rem);
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.35rem, 2.8cqi, 2.25rem);
+    font-weight: 680;
+    letter-spacing: -0.033em;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.1rem;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    color: inherit;
+    font-weight: 675;
+    text-underline-offset: 0.18em;
+  }
+  nav .action {
+    padding-inline: 0.9rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--hero-inline-action, var(--_ink));
+    color: var(--hero-inline-on-action, var(--color-bg, #ffffff));
+    text-decoration: none;
+  }
+  nav .action:hover {
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .statement {
+    container-type: inline-size;
+    margin: 0;
+    padding-block: clamp(1.6rem, 6cqi, 6rem) clamp(1.1rem, 3cqi, 2.5rem);
+  }
+  .display {
+    margin: 0;
+    font-family: var(--hero-inline-face, var(--font-display, system-ui, sans-serif));
+    font-size: var(--hero-inline-size, clamp(2.1rem, 12cqi, 5.5rem));
+    font-weight: var(--hero-inline-weight, 535);
+    line-height: 1.08;
+    letter-spacing: var(--hero-inline-tracking, -0.033em);
+    word-spacing: 0.06em;
+  }
+  .line {
+    display: block;
+  }
+  .tail {
+    display: block;
+  }
+  .line + .line {
+    margin-block-start: 0.35em;
+  }
+  .stagger .line:nth-child(even) {
+    text-align: end;
+  }
+  .crop {
+    display: inline-block;
+    inline-size: 1.38em;
+    block-size: 0.68em;
+    margin-inline: 0.11em;
+    vertical-align: 0.01em;
+    object-fit: cover;
+    color: var(--_ink);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: inherit;
+    background: color-mix(in oklab, var(--_ink) 12%, transparent);
+  }
+  .shape-pill {
+    border-radius: 50%;
+  }
+  .shape-leaf {
+    inline-size: 1.57em;
+    border-radius: 35% 0 35% 0;
+  }
+  .shape-round {
+    inline-size: 0.68em;
+    border-radius: 50%;
+  }
+  .shape-square {
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+  figcaption {
+    margin-block-start: clamp(0.7rem, 2cqi, 1.6rem);
+    color: var(--_muted);
+    font-size: 0.9rem;
+  }
+  .visit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45rem 1.5rem;
+    padding-block: clamp(0.8rem, 2cqi, 1.5rem);
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+    font-size: clamp(0.95rem, 1.5cqi, 1.1rem);
+    line-height: 1.45;
+  }
+  .visit p,
+  .visit ul {
+    margin: 0;
+  }
+  .place {
+    font-weight: 700;
+  }
+  .visit ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem clamp(1rem, 2.75cqi, 2.5rem);
+    padding: 0;
+    list-style: none;
+  }
+  .visit li::first-letter {
+    text-transform: uppercase;
+  }
+  /* Wide: each line runs as one sentence, the picture between its words. */
+  @container (min-width: 44rem) {
+    .display {
+      font-size: var(--hero-inline-size, clamp(2.1rem, 8.65cqi, 7rem));
+      line-height: 1.06;
+    }
+    .tail {
+      display: inline;
+    }
+    .line + .line {
+      margin-block-start: 0.06em;
+    }
+  }
+</style>

@@ -1,0 +1,617 @@
+---
+// Astro Blocks — hero-lanes — MIT — https://github.com/lambda-curry/astro-blocks
+// The first screen is a map of the business: a compact h1 row with the hours, then two to five
+// hard-edged colour lanes running edge to edge, one per job a visitor comes to do. Each lane holds
+// its real facts (prices, a range, a figure) and its own action. A wide lane closes the map as a
+// ruled band, such as the visit details. An optional key of swatches links to each lane.
+import type { HTMLAttributes } from "astro/types";
+
+interface Row {
+  name: string;
+  value: string;
+  note?: string;
+}
+interface Lane {
+  title: string;
+  /** Anchor id, so the key, the header and other pages can link to the lane. */
+  id?: string;
+  /** accent, ink, deep (a cold dark), paper or surface. Each has its own --hero-lanes-* colour. */
+  tone?: "accent" | "ink" | "deep" | "paper" | "surface";
+  /** Set large: a price, a range, a street. */
+  figure?: string;
+  /** Under the figure, in small caps: "for November–March". */
+  figureNote?: string;
+  /** Priced rows: name, value and a note under each. */
+  rows?: Row[];
+  /** One plain sentence. */
+  text?: string;
+  /** Short lines in the label face, such as opening hours. */
+  lines?: string[];
+  /** Quieter small print. */
+  small?: string;
+  /** Something the business doesn't do, set on its own plate. */
+  notice?: string;
+  action?: { label: string; href: string; target?: string };
+  /** A short line beside the action: "Or just walk in". */
+  aside?: string;
+  /** Spans the full width under the other lanes, its parts laid out in one ruled row. At most one, last. */
+  wide?: boolean;
+  /** Relative width of a lane in the wide row; defaults run 5, 4, 3, 3, 3. */
+  weight?: number;
+}
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  /** Opening hours or a status, one item per line, beside the title. */
+  hours?: string[];
+  lanes: Lane[];
+  /** Show the key: one swatch link per lane with an id. */
+  legend?: boolean;
+  legendLabel?: string;
+  /** Number each lane 01, 02… in front of its title. */
+  numbered?: boolean;
+  headingLevel?: 1 | 2;
+}
+
+const { title, hours = [], lanes, legend = true, legendLabel = "Map of the page", numbered = true, headingLevel = 1, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const LaneHeading = `h${headingLevel + 1}` as "h2" | "h3";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const tall = lanes.filter((lane) => !lane.wide).slice(0, 4);
+const wide = lanes.find((lane) => lane.wide);
+const ordered = [...tall, ...(wide ? [wide] : [])];
+const defaults = [5, 4, 3, 3];
+const columns = tall.map((lane, i) => `minmax(0, ${lane.weight ?? defaults[i] ?? 3}fr)`).join(" ");
+const keyed = ordered.filter((lane) => lane.id);
+const dark = (tone?: string) => tone === undefined || tone === "accent" || tone === "ink" || tone === "deep";
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<section {...attrs} class:list={["hero-lanes", `count-${tall.length}`, className]}>
+  <div class="intro">
+    <Heading class="title">{title}</Heading>
+    {
+      hours.length > 0 && (
+        <p class="hours">
+          {hours.map((line) => (
+            <span>{line}</span>
+          ))}
+        </p>
+      )
+    }
+  </div>
+  {
+    legend && keyed.length > 1 && (
+      <nav class="key" aria-label={legendLabel}>
+        <ul>
+          {keyed.map((lane) => (
+            <li>
+              <a href={`#${lane.id}`} class={`tone-${lane.tone ?? "accent"}`}>
+                <span class="swatch" aria-hidden="true" />
+                {lane.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+  <div class="map" style={`--_columns: ${columns}`}>
+    {
+      ordered.map((lane, index) => (
+        <section
+          id={lane.id}
+          class:list={["lane", `tone-${lane.tone ?? "accent"}`, { wide: lane.wide, dark: dark(lane.tone), first: index === 0 && !lane.wide, "last-tall": !lane.wide && index === tall.length - 1 }]}
+          aria-labelledby={lane.id ? `${lane.id}-title` : undefined}
+        >
+          <LaneHeading class="lane-title" id={lane.id ? `${lane.id}-title` : undefined}>
+            {numbered && (
+              <span class="num" aria-hidden="true">
+                {pad(index + 1)}
+              </span>
+            )}
+            <span>{lane.title}</span>
+          </LaneHeading>
+          {lane.figure && (
+            <p class="figure">
+              {lane.figure}
+              {lane.figureNote && <span class="figure-note">{lane.figureNote}</span>}
+            </p>
+          )}
+          {lane.rows && lane.rows.length > 0 && (
+            <ul class="rows" role="list">
+              {lane.rows.map((row) => (
+                <li>
+                  <span class="row-name">{row.name}</span>
+                  <span class="row-value">{row.value}</span>
+                  {row.note && <span class="row-note">{row.note}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {lane.text && <p class="text">{lane.text}</p>}
+          {lane.lines && lane.lines.length > 0 && (
+            <ul class="lines" role="list">
+              {lane.lines.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          )}
+          {lane.small && <p class="small">{lane.small}</p>}
+          {lane.notice && <p class="notice">{lane.notice}</p>}
+          {(lane.action || lane.aside) && (
+            <div class="act">
+              {lane.action && (
+                <a class="button" href={lane.action.href} {...opens(lane.action.target)}>
+                  {lane.action.label}
+                </a>
+              )}
+              {lane.aside && <span class="small">{lane.aside}</span>}
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .hero-lanes {
+    --_accent: var(--hero-lanes-accent, var(--color-accent, #1f4f5f));
+    --_ink: var(--hero-lanes-ink, #151515);
+    --_deep: var(--hero-lanes-deep, #1d4a66);
+    --_paper: var(--hero-lanes-paper, #e4e2d8);
+    --_surface: var(--hero-lanes-surface, var(--color-surface, #f3f4f1));
+    --_on-dark: var(--hero-lanes-on-dark, #ffffff);
+    --_face: var(--hero-lanes-face, var(--font-display, system-ui, sans-serif));
+    --_label: var(--font-label, var(--font-body, system-ui, sans-serif));
+    --_transform: var(--hero-lanes-transform, uppercase);
+    --_pad: var(--hero-lanes-pad, clamp(1.25rem, 2.6vw, 2.5rem));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    color: var(--color-text, #1b1f22);
+  }
+  .intro,
+  .key,
+  .lane {
+    /* Content keeps the page rail while colour runs to the edge. */
+    --_edge: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100cqi - var(--hero-lanes-rail, 90rem)) / 2);
+  }
+
+  /* The title row */
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem 3rem;
+    padding: clamp(0.75rem, 2.2vw, 2rem) var(--_edge) clamp(1rem, 2vw, 1.6rem);
+  }
+  .title {
+    max-inline-size: 32ch;
+    margin: 0;
+    font-family: var(--_face);
+    font-size: var(--hero-lanes-title-size, clamp(2rem, 1.2rem + 2.6vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    line-height: var(--hero-lanes-leading, 1.04);
+    text-transform: var(--_transform);
+    text-wrap: balance;
+  }
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    font-family: var(--_label);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.35;
+    text-transform: var(--_transform);
+  }
+
+  /* The key */
+  .key {
+    padding: 0 var(--_edge) 0.5rem;
+  }
+  .key ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .key a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--_label);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: var(--_transform);
+  }
+  .key a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .swatch {
+    flex: none;
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
+    background: var(--_tone);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+  .tone-accent {
+    --_tone: var(--_accent);
+  }
+  .tone-ink {
+    --_tone: var(--_ink);
+  }
+  .tone-deep {
+    --_tone: var(--_deep);
+  }
+  .tone-paper {
+    --_tone: var(--_paper);
+  }
+  .tone-surface {
+    --_tone: var(--_surface);
+  }
+
+  /* The map: lanes stack on phones */
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lane {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding: var(--_pad) var(--_edge);
+    background: var(--_tone);
+    color: var(--color-text, #1b1f22);
+  }
+  /* Each lane pairs its colour with an ink: the theme's on-accent for the accent lane, white for the dark lanes. */
+  .lane.dark {
+    --_on: var(--_on-dark);
+    --color-focus: var(--_on);
+    color: var(--_on);
+  }
+  .lane.tone-accent {
+    --_on: var(--hero-lanes-on-accent, var(--color-on-accent, #ffffff));
+  }
+  /* Paper is a fixed light colour, so it keeps a fixed dark ink whatever the page's theme. Surface follows the theme. */
+  .lane.tone-paper {
+    --color-focus: var(--_ink);
+    color: var(--_ink);
+  }
+  .lane-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 0.25rem;
+    font-family: var(--_face);
+    font-size: var(--hero-lanes-lane-size, clamp(2rem, 1.3rem + 2.4vw, 3.5rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1;
+    text-transform: var(--_transform);
+  }
+  .num {
+    flex: none;
+    white-space: nowrap;
+    font-family: var(--_label);
+    font-size: 0.42em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+    align-self: flex-start;
+  }
+  .rows {
+    display: grid;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 2px solid color-mix(in oklab, currentColor 85%, transparent);
+  }
+  .rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1.5rem;
+    padding-block: 0.55rem;
+    border-block-end: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+  }
+  .row-name,
+  .row-value {
+    font-family: var(--_face);
+    font-size: clamp(1.35rem, 1.05rem + 0.9vw, 1.9rem);
+    font-weight: var(--weight-display, 650);
+    line-height: 1.1;
+    text-transform: var(--_transform);
+  }
+  .row-value {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .row-note {
+    grid-column: 1 / -1;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.35;
+  }
+  .figure {
+    margin: 0.25rem 0 0;
+    font-family: var(--_face);
+    font-size: var(--hero-lanes-figure-size, clamp(3rem, 1.8rem + 3vw, 5rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.06;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    text-transform: var(--_transform);
+  }
+  .figure-note {
+    display: block;
+    margin-block-start: 0.35rem;
+    font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem);
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+    text-transform: var(--_transform);
+  }
+  .text {
+    margin: 0;
+    max-inline-size: 40ch;
+    line-height: 1.45;
+  }
+  .lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--_label);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-transform: var(--_transform);
+  }
+  .small {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .notice {
+    margin: 0.25rem 0 0;
+    padding: 0.45rem 0.75rem;
+    background: var(--hero-lanes-notice, var(--_on));
+    color: var(--hero-lanes-on-notice, var(--_tone));
+    font-family: var(--_face);
+    font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.35rem);
+    font-weight: var(--weight-display, 650);
+    line-height: 1.15;
+    text-transform: var(--_transform);
+  }
+  .lane.tone-paper .notice {
+    background: var(--_ink);
+    color: var(--_paper);
+  }
+  .lane.tone-surface .notice {
+    background: var(--color-text, #1b1f22);
+    color: var(--_surface);
+  }
+  .act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-block-start: auto;
+    padding-block-start: 0.5rem;
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-block-size: 48px;
+    padding: 0.5rem 1.15rem;
+    border: 2px solid var(--_on);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--_on);
+    color: var(--_tone);
+    font-family: var(--_label);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    text-decoration: none;
+    text-transform: var(--_transform);
+    transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .button:hover {
+    background: transparent;
+    color: var(--_on);
+  }
+  /* On a light lane the button is the lane's ink, its label the lane's colour. */
+  .lane:not(.dark) .act {
+    --_button-ink: var(--_ink);
+  }
+  .lane.tone-surface .act {
+    --_button-ink: var(--color-text, #1b1f22);
+  }
+  .lane:not(.dark) .button {
+    border-color: var(--_button-ink);
+    background: var(--_button-ink);
+    color: var(--_tone);
+  }
+  .lane:not(.dark) .button:hover {
+    background: transparent;
+    color: var(--_button-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  /* Two columns from tablet: the first lane spans the row, the rest share the next. */
+  @container (min-width: 40rem) {
+    .map {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .lane {
+      grid-column: span 6;
+      padding-inline: var(--_pad);
+    }
+    .lane.first,
+    .lane.wide,
+    .count-1 .lane,
+    .count-3 .lane:nth-child(3),
+    .count-2 .lane {
+      grid-column: 1 / -1;
+      padding-inline: var(--_edge);
+    }
+    .count-2 .lane.first:not(.wide) {
+      grid-column: span 6;
+      padding-inline: var(--_edge) var(--_pad);
+    }
+    .count-2 .lane:nth-child(2):not(.wide) {
+      grid-column: span 6;
+      padding-inline: var(--_pad) var(--_edge);
+    }
+    .count-3 .lane:nth-child(2),
+    .count-4 .lane:nth-child(2),
+    .count-4 .lane:nth-child(4) {
+      padding-inline-start: var(--_edge);
+    }
+    .count-3 .lane:nth-child(2) {
+      grid-column: span 6;
+    }
+    .count-3 .lane:nth-child(3) {
+      grid-column: span 6;
+      padding-inline: var(--_pad) var(--_edge);
+    }
+    .count-4 .lane:nth-child(3) {
+      padding-inline-end: var(--_edge);
+    }
+    .count-4 .lane:nth-child(4) {
+      grid-column: 1 / -1;
+      padding-inline-end: var(--_edge);
+    }
+    .lane.wide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 1rem 2rem;
+    }
+    .wide .lane-title {
+      grid-column: 1 / -1;
+    }
+    .wide .act {
+      margin-block-start: 0;
+    }
+  }
+  /* Laptop: the first lane holds the left, the others stack on the right. */
+  @container (min-width: 60rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+    .hours {
+      display: grid;
+      text-align: end;
+    }
+    .map {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .lane,
+    .count-3 .lane:nth-child(2),
+    .count-3 .lane:nth-child(3),
+    .count-4 .lane:nth-child(2),
+    .count-4 .lane:nth-child(3),
+    .count-4 .lane:nth-child(4) {
+      grid-column: 2;
+      padding-inline: var(--_pad) var(--_edge);
+    }
+    .lane.first {
+      grid-column: 1;
+      grid-row: span var(--_rows, 3);
+      padding-inline: var(--_edge) var(--_pad);
+    }
+    .count-2 .lane.first:not(.wide) {
+      grid-row: auto;
+    }
+    .count-2 .lane:nth-child(2):not(.wide) {
+      grid-column: 2;
+    }
+    .count-3 .lane.first {
+      --_rows: 2;
+    }
+    .count-4 .lane.first {
+      --_rows: 3;
+    }
+    .lane.wide,
+    .count-1 .lane {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      padding-inline: var(--_edge);
+    }
+    .lane.wide {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: center;
+      padding-block: clamp(1rem, 1.8vw, 1.5rem);
+    }
+    .wide .lane-title {
+      grid-column: auto;
+      margin: 0;
+    }
+    .wide .figure {
+      margin: 0;
+      font-size: clamp(1.3rem, 1.05rem + 0.7vw, 1.7rem);
+      line-height: 1.1;
+    }
+    .wide .small {
+      grid-column: 2 / -1;
+    }
+    .wide .figure-note {
+      font-family: var(--font-body, system-ui, sans-serif);
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+  }
+  /* Wide: every lane in one row, edge to edge, the wide lane under them. */
+  @container (min-width: 80rem) {
+    .map {
+      grid-template-columns: var(--_columns);
+    }
+    .lane,
+    .lane.first,
+    .count-2 .lane.first:not(.wide),
+    .count-2 .lane:nth-child(2):not(.wide),
+    .count-3 .lane:nth-child(2),
+    .count-3 .lane:nth-child(3),
+    .count-4 .lane:nth-child(2),
+    .count-4 .lane:nth-child(3),
+    .count-4 .lane:nth-child(4) {
+      grid-column: auto;
+      grid-row: auto;
+      padding-inline: var(--_pad);
+    }
+    .lane.first {
+      padding-inline-start: var(--_edge);
+    }
+    .lane.last-tall {
+      padding-inline-end: var(--_edge);
+    }
+    .lane.wide,
+    .count-1 .lane {
+      grid-column: 1 / -1;
+      padding-inline: var(--_edge);
+    }
+    .lane.wide {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) auto;
+    }
+    .wide .small {
+      grid-column: auto;
+    }
+  }
+</style>

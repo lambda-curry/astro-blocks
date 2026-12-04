@@ -1,0 +1,312 @@
+---
+// Astro Blocks — hero-landscape-plate — MIT — https://github.com/lambda-curry/astro-blocks
+// One quiet landscape photograph is the first screen. The name is set across its sky, a short
+// paragraph sits low in the mist at its foot, and a ruled row of two to four real tasks closes the
+// plate along its lower edge. A header in the header slot lies over the photograph's sky.
+import type { HTMLAttributes } from "astro/types";
+
+interface Task {
+  /** A short kicker: "Rooms", "Dinner". */
+  label: string;
+  /** The line itself, in the display face: "Nine rooms, from $195". */
+  text: string;
+  /** Words that only show on wide screens: " a night", ", with your dates". */
+  tail?: string;
+  href: string;
+  target?: string;
+  /** down: a section on this page; across: another page; out: another site. */
+  arrow?: "down" | "across" | "out";
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** The name across the sky, and the page's h1. */
+  title: string;
+  lede?: string;
+  tasks: Task[];
+  /** The photograph. Use the media slot for a <picture> or art-directed crops instead. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** object-position on phones and on wide screens: keep the sky behind the name and calm ground behind the lede. */
+  position?: string;
+  positionWide?: string;
+  /** A short note under the tasks, such as "Photograph: illustrative, not our coast." */
+  caption?: string;
+  /** light: a pale mist veil and dark type. dark: a night veil and light type. */
+  tone?: "light" | "dark";
+  /** Accessible name of the task row. */
+  tasksLabel?: string;
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  lede,
+  tasks,
+  image,
+  position = "72% 0",
+  positionWide = "50% 6%",
+  caption,
+  tone = "light",
+  tasksLabel = "Start here",
+  headingLevel = 1,
+  class: className,
+  style,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const arrows = { down: "↓", across: "→", out: "↗" };
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const hasHeader = Astro.slots.has("header");
+// Long names step down a size so they stay in the sky.
+const size = title.length > 26 ? "long" : title.length > 17 ? "medium" : "short";
+const vars = `--_pos: ${position}; --_pos-wide: ${positionWide};${style ? ` ${style}` : ""}`;
+---
+
+<section {...attrs} class:list={["hero-landscape-plate", `tone-${tone}`, `name-${size}`, { "has-header": hasHeader }, className]} style={vars}>
+  <div class="stage">
+    <div class="photo">
+      <slot name="media">
+        {image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} fetchpriority="high" />}
+      </slot>
+    </div>
+    {hasHeader && (
+      <div class="over">
+        <slot name="header" />
+      </div>
+    )}
+    <div class="words">
+      <Heading class="name">{title}</Heading>
+      {lede && <p class="lede">{lede}</p>}
+    </div>
+  </div>
+  <nav class="index" aria-label={tasksLabel}>
+    {
+      tasks.map((task) => (
+        <a href={task.href} {...opens(task.target)}>
+          <span class="label">{task.label}</span>
+          <span class="line">
+            {task.text}
+            {task.tail && <span class="tail">{task.tail}</span>}
+          </span>
+          <span class="arrow" aria-hidden="true">
+            {arrows[task.arrow ?? "down"]}
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+  {caption && <p class="caption">{caption}</p>}
+</section>
+
+<style>
+  .hero-landscape-plate {
+    --_veil: var(--hero-plate-veil, var(--color-bg, #ffffff));
+    --_rail: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    --_rule: var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    background: var(--_veil);
+    color: var(--color-text, #1b1f22);
+  }
+  /* Night: the veil is the inverse ground and the type turns light; the header in the slot follows. */
+  .tone-dark {
+    --_veil: var(--hero-plate-veil, var(--color-inverse-bg, #1b1f22));
+    --color-text: var(--color-inverse-text, #ffffff);
+    --color-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 76%, var(--color-inverse-bg, #1b1f22));
+    --color-rule: color-mix(in oklab, var(--color-inverse-text, #ffffff) 26%, transparent);
+    --color-focus: var(--color-inverse-text, #ffffff);
+    --color-link: var(--color-inverse-text, #ffffff);
+    --color-bg: var(--color-inverse-bg, #1b1f22);
+    color-scheme: dark;
+  }
+  .stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-block-size: var(--hero-plate-height, clamp(28rem, 72svh, 42rem));
+    overflow: hidden;
+  }
+  /* The mist: the photograph clears in the middle and dissolves into the page at its top and foot. */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, color-mix(in oklab, var(--_veil) 96%, transparent) 0%, color-mix(in oklab, var(--_veil) 82%, transparent) 17%, transparent 44%),
+      linear-gradient(to bottom, color-mix(in oklab, var(--_veil) 92%, transparent) 0%, color-mix(in oklab, var(--_veil) 60%, transparent) 24%, transparent 55%);
+  }
+  .photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: color-mix(in oklab, var(--_veil) 88%, var(--color-text, #1b1f22));
+  }
+  .photo :global(img),
+  .photo :global(picture) {
+    display: block;
+    inline-size: 100%;
+    block-size: 106%;
+    object-fit: cover;
+    object-position: var(--_pos);
+    filter: var(--hero-plate-filter, saturate(0.5) contrast(1.03));
+  }
+  .over {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+  }
+  /* A header placed over the sky drops its own ground. */
+  .over > :global(*) {
+    background: transparent;
+    border-color: transparent;
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--_rail);
+    margin-inline: auto;
+    padding-block: var(--hero-plate-top, 2.5rem) 1.25rem;
+  }
+  .has-header .words {
+    padding-block-start: var(--hero-plate-top, 7.5rem);
+  }
+  .name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-plate-name-size, clamp(4.25rem, 14.2cqi, 12.75rem));
+    font-weight: var(--weight-display, 650);
+    line-height: var(--hero-plate-leading, 1.04);
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+  .name-medium .name {
+    font-size: var(--hero-plate-name-size, clamp(3.25rem, 10.5cqi, 9.5rem));
+  }
+  .name-long .name {
+    font-size: var(--hero-plate-name-size, clamp(2.6rem, 7.5cqi, 7rem));
+    line-height: 1;
+  }
+  .lede {
+    max-inline-size: 30ch;
+    margin: auto 0 0;
+    padding-block-start: 1rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.3rem, 1.12rem + 0.75vw, 1.8rem);
+    font-weight: 400;
+    letter-spacing: -0.006em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .index {
+    display: grid;
+    inline-size: var(--_rail);
+    margin-inline: auto;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .index a {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding-block: 0.9rem 0.95rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .index a + a {
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .index a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  .label {
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .line {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.3rem, 1.15rem + 0.7vw, 1.7rem);
+    font-weight: 400;
+    line-height: 1.16;
+  }
+  .tail {
+    display: none;
+  }
+  .arrow {
+    color: var(--color-muted, #555c62);
+    font-size: 1.1rem;
+    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .index a:hover .line {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .index a:hover .arrow {
+    translate: 0.15em 0;
+  }
+  .caption {
+    inline-size: var(--_rail);
+    margin: 0.75rem auto 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  /* Wide: the plate fills the screen under the header, the lede stays narrow and the tasks run as one ruled row. */
+  @container (min-width: 60rem) {
+    .stage {
+      min-block-size: var(--hero-plate-height, clamp(34rem, calc(100svh - 7.5rem), 58rem));
+    }
+    .stage::before {
+      background:
+        linear-gradient(to top right, color-mix(in oklab, var(--_veil) 62%, transparent) 0%, transparent 36%),
+        linear-gradient(to bottom, color-mix(in oklab, var(--_veil) 92%, transparent) 0%, color-mix(in oklab, var(--_veil) 60%, transparent) 24%, transparent 58%);
+    }
+    .photo :global(img),
+    .photo :global(picture) {
+      block-size: 100%;
+      object-position: var(--_pos-wide);
+    }
+    .words {
+      padding-block: var(--hero-plate-top, 2.5rem) 2.75rem;
+    }
+    .has-header .words {
+      padding-block-start: var(--hero-plate-top, 5.75rem);
+    }
+    .lede {
+      max-inline-size: 26ch;
+    }
+    .tail {
+      display: inline;
+    }
+    .index {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .index a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "label arrow" "line line";
+      row-gap: 0.35rem;
+      padding: 1.15rem 2rem 1.35rem 0;
+    }
+    .index a + a {
+      padding-inline-start: 2rem;
+      border-block-start: 0;
+      border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
+    }
+    .label {
+      grid-area: label;
+    }
+    .line {
+      grid-area: line;
+    }
+    .arrow {
+      grid-area: arrow;
+    }
+  }
+</style>

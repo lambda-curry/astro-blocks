@@ -1,0 +1,349 @@
+---
+// Astro Blocks — hero-overlap — MIT — https://github.com/lambda-curry/astro-blocks
+// One quiet photograph of a material carries the screen. The headline starts on the paper and steps
+// onto the photograph on paper ribbons, so every line stays readable wherever it lands; a facts panel
+// (the first step, fees, where) crosses the photograph's edge and drops below its foot. Phones get
+// their own order: a shorter photograph, the headline pulled over its foot, the first step and its
+// action, then the other facts and the lede.
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Fact {
+  label: string;
+  value: string;
+  /** A price or number inside `value`, set in the display face. */
+  figure?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  lede?: string;
+  /** The panel's facts. The first leads: on phones the action follows it directly. */
+  facts?: Fact[];
+  action?: { label: string; href: string; target?: string };
+  /** One photograph of a material, surface or place. Use the media slot for a picture element or artwork. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** Says what the photograph is, such as "Illustrative photograph, not our building." Set in the photo's corner. */
+  caption?: string;
+  headingLevel?: 1 | 2;
+}
+
+const { title, lede, facts = [], action, image, caption, headingLevel = 1, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const [lead, ...more] = facts;
+const split = (fact: Fact) => (fact.figure && fact.value.includes(fact.figure) ? fact.value.split(fact.figure) : null);
+const hasMedia = Boolean(image) || Astro.slots.has("media");
+const groups = [
+  { name: "lead", items: lead ? [lead] : [] },
+  { name: "more", items: more },
+];
+---
+
+<section {...attrs} class:list={["hero-overlap", { "has-media": hasMedia }, className]}>
+  <div class="stage">
+    {
+      hasMedia && (
+        <figure class="photo">
+          <slot name="media">
+            {image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} fetchpriority="high" />}
+          </slot>
+          {caption && <figcaption>{caption}</figcaption>}
+        </figure>
+      )
+    }
+    <Heading class="title">
+      <span class="layer ribbons" aria-hidden="true" data-text={title}></span>
+      <span class="layer"><span class="line">{title}</span></span>
+    </Heading>
+    {lede && <p class="lede">{lede}</p>}
+    {
+      (facts.length > 0 || action) && (
+        <div class="panel">
+          {groups.map(({ name, items }) => (
+            <>
+              {items.length > 0 && (
+                <dl class:list={["facts", name]}>
+                  {items.map((fact) => {
+                    const parts = split(fact);
+                    return (
+                      <div class="fact">
+                        <dt>{fact.label}</dt>
+                        <dd>
+                          {parts ? (
+                            <>
+                              {parts[0]}
+                              <strong>{fact.figure}</strong>
+                              {parts.slice(1).join(fact.figure!)}
+                            </>
+                          ) : (
+                            fact.value
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              )}
+              {name === "lead" && action && (
+                <div class="act">
+                  <Button href={action.href} {...opens(action.target)}>
+                    {action.label}
+                  </Button>
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .hero-overlap {
+    --_rail: min(var(--hero-overlap-rail, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    --_paper: var(--hero-overlap-ribbon, var(--color-bg, #ffffff));
+    --_hair: color-mix(in oklab, var(--color-text, #1b1f22) 24%, transparent);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    color: var(--color-text, #1b1f22);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: var(--_rail);
+    margin-inline: auto;
+  }
+  .photo {
+    position: relative;
+    margin: 0;
+  }
+  .photo :global(img),
+  .photo :global(picture),
+  .photo :global(svg) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: var(--hero-overlap-phone-ratio, 4 / 3);
+    object-fit: cover;
+    object-position: var(--hero-overlap-photo-position, 30% 50%);
+  }
+  .photo figcaption {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    max-inline-size: min(17rem, 70%);
+    padding: 0.35rem 0.6rem;
+    background: var(--_paper);
+    color: var(--color-muted, #555c62);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-overlap-title-size, clamp(2.6rem, 1.2rem + 5.8vw, 7.4rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  /* Each line sits on its own strip of paper, so the words stay readable where they cross the photograph.
+     The strips are a copy of the headline set behind it, so one line's strip never covers the line above. */
+  .title {
+    display: grid;
+  }
+  .layer {
+    grid-area: 1 / 1;
+  }
+  .line,
+  .ribbons::before {
+    padding-inline-end: 0.14em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* Generated from data-text, so the headline's text exists once in the document. */
+  .ribbons::before {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    color: transparent;
+    background: var(--_paper);
+  }
+  .has-media .title {
+    margin-block-start: -1.15em;
+    padding-inline-end: 0.5rem;
+  }
+  .lede {
+    margin: 1.25rem 0 0;
+    max-inline-size: 36ch;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.4;
+  }
+  .panel {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 1rem;
+    margin-block-start: 1.5rem;
+    padding: 1.1rem 1.1rem 1.25rem;
+    background: var(--hero-overlap-panel-ground, var(--color-bg, #ffffff));
+    border: var(--rule-weight, 1px) solid var(--hero-overlap-panel-rule, var(--color-text, #1b1f22));
+  }
+  .facts {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block-start: 0.6rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_hair);
+  }
+  .facts > .fact:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .more {
+    padding-block-start: 0.6rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_hair);
+  }
+  dt {
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+    text-transform: uppercase;
+  }
+  dd {
+    margin: 0;
+    line-height: 1.45;
+  }
+  dd strong {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 1.35em;
+    font-weight: var(--weight-display, 650);
+  }
+
+  /* Phones: the first step and its action come straight after the headline; the other facts and the
+     lede follow. The photograph is shorter, so the action reaches the first screen. */
+  @container (max-width: 47.99rem) {
+    .stage {
+      grid-template-areas: "photo" "title" "panel" "lede";
+    }
+    .photo {
+      grid-area: photo;
+    }
+    .title {
+      grid-area: title;
+    }
+    .panel {
+      grid-area: panel;
+      margin-block-start: 1.25rem;
+    }
+    .lede {
+      grid-area: lede;
+      margin-block: 1.5rem 0;
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+  }
+  @container (max-width: 22rem) {
+    .fact {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.125rem;
+    }
+  }
+
+  /* Tablet: one 12-column grid. The photograph holds the right half of both rows, the headline runs
+     across it on its ribbons, the lede sits under the headline and the panel crosses the photograph's
+     foot. */
+  @container (min-width: 48rem) {
+    .stage {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto auto auto;
+      column-gap: 1.25rem;
+      padding-block-end: 1rem;
+    }
+    .photo {
+      grid-column: 6 / -1;
+      grid-row: 1 / 3;
+      display: flex;
+    }
+    .photo :global(img),
+    .photo :global(picture),
+    .photo :global(svg) {
+      flex: 1;
+      aspect-ratio: auto;
+      block-size: 100%;
+      min-block-size: clamp(20rem, 46cqi, 30rem);
+    }
+    .has-media .title,
+    .title {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      align-self: start;
+      margin: clamp(2rem, 6cqi, 4.5rem) 0 0;
+      padding: 0;
+    }
+    .lede {
+      grid-column: 1 / 5;
+      grid-row: 2;
+      align-self: start;
+      margin: 1.5rem 0 0;
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+    .panel {
+      grid-column: 5 / -1;
+      grid-row: 3;
+      margin: -3rem 0 0;
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+  }
+  /* Desktop: the original spread. The headline keeps a short measure, the lede drops to the foot of the
+     left column, and the panel straddles the photograph's left edge and drops below its foot. */
+  @container (min-width: 64rem) {
+    .stage {
+      grid-template-rows: auto 1fr;
+      min-block-size: var(--hero-overlap-min-height, clamp(34rem, 78vh, 46rem));
+      padding-block-end: 3rem;
+    }
+    .photo :global(img),
+    .photo :global(picture),
+    .photo :global(svg) {
+      min-block-size: 100%;
+    }
+    .has-media .title,
+    .title {
+      grid-column: 1 / 11;
+      max-inline-size: var(--hero-overlap-title-measure, 15ch);
+    }
+    .lede {
+      grid-column: 1 / 5;
+      grid-row: 2;
+      align-self: end;
+      margin: 2rem 0 0;
+    }
+    .panel {
+      grid-column: 5 / 11;
+      grid-row: 2;
+      align-self: end;
+      margin: 2rem 0 -3rem;
+    }
+    .fact {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+  /* From tablet the panel reads facts first, then the action, as on a printed sheet. */
+  @container (min-width: 48rem) {
+    .more {
+      order: 1;
+    }
+    .act {
+      order: 2;
+    }
+  }
+</style>

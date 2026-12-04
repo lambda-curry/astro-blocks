@@ -1,0 +1,26 @@
+---
+import HeroLetterboard from "../blocks/HeroLetterboard.astro";
+---
+
+<HeroLetterboard
+  title="Repairs & prices"
+  intro="Most tune-ups are done in 2–3 days; in April and May it can be a week."
+  rows={[
+    { name: "Flat fix", price: "$15 plus tube", note: "usually while you wait" },
+    { name: "Basic tune-up", price: "$85", note: "brakes, gears, wheel true, safety check" },
+    { name: "Full overhaul", price: "$220", note: "everything stripped, cleaned and rebuilt" },
+    { name: "Wheel build", price: "from $120 per wheel" },
+    { name: "Winter storage", price: "$60 for November–March", note: "includes a spring tune-up" },
+  ]}
+  notice="We don't work on e-bike motors or batteries."
+  actions={[
+    { label: "Book a repair online", href: "https://book.northgatecycle.example" },
+    { label: "Call (612) 555-0148", href: "tel:+16125550148" },
+  ]}
+  aside="Or just walk in."
+  hours={["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"]}
+  season="From November to March we close at 6 pm on weekdays."
+  address="3318 Central Ave NE, Minneapolis, MN 55418"
+  phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
+>
+</HeroLetterboard>

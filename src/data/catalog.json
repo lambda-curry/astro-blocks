@@ -3598,6 +3598,1270 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-program#v0.1.22"
     },
     {
+      "name": "hero-letterboard",
+      "title": "Letterboard hero",
+      "description": "The shop's price board is the opening: a dark status strip with today's hours, the seasonal exception, address and phone, then a letterboard carrying the page's h1, every service and price as real text, the exclusion on its own plate and the next step.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "prices",
+        "price list",
+        "repairs",
+        "services",
+        "shop",
+        "letterboard",
+        "hours",
+        "status",
+        "first screen"
+      ],
+      "useWhen": "Visitors come to check what it costs and whether you're open: a repair shop, barber, cobbler, key cutter or print counter with three to seven fixed prices and an exclusion people must not miss.",
+      "avoidWhen": "Prices are on request or change weekly, or the business has to tell a story before anyone compares (use hero-split or hero-editorial). A long menu with groups belongs in menu-list or hero-menu-sheet.",
+      "summary": "Shop price board as the opening, under a status strip (title, rows, notice, hours, actions)",
+      "placement": "page-start",
+      "dependencies": [
+        "price-board"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroLetterboard.astro",
+          "bytes": 7587,
+          "sha256": "71cf5d8dec203d21d7b2101ff713a3093c0961520a6b6b3f38cfe0720b521f91"
+        }
+      ],
+      "import": "../components/blocks/HeroLetterboard.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The board's title and the page's h1: \"Repairs & prices\"."
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false,
+          "description": "Turnaround or terms beside the title."
+        },
+        {
+          "name": "rows",
+          "type": "Row[]",
+          "required": true
+        },
+        {
+          "name": "notice",
+          "type": "string",
+          "required": false,
+          "description": "What the business does not do, set on its own plate."
+        },
+        {
+          "name": "actions",
+          "type": "Action[]",
+          "required": false,
+          "default": "[]",
+          "description": "The first is solid, the rest outline."
+        },
+        {
+          "name": "aside",
+          "type": "string",
+          "required": false,
+          "description": "A short line beside the actions: \"Or just walk in.\""
+        },
+        {
+          "name": "hours",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Opening hours, one item each, led by `hoursLabel`."
+        },
+        {
+          "name": "hoursLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Hours\""
+        },
+        {
+          "name": "season",
+          "type": "string",
+          "required": false,
+          "description": "A seasonal exception or today's note, set quieter."
+        },
+        {
+          "name": "address",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "phone",
+          "type": "{ label: string; href: string }",
+          "required": false
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Row": "{ name: string; price: string; note?: string }",
+        "Action": "{ label: string; href: string; target?: \"_self\" | \"_blank\" }"
+      },
+      "slots": [
+        "header"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroLetterboard from \"../components/blocks/HeroLetterboard.astro\";\n---\n\n<HeroLetterboard\n  title=\"Repairs & prices\"\n  intro=\"Most tune-ups are done in 2–3 days; in April and May it can be a week.\"\n  rows={[\n    { name: \"Flat fix\", price: \"$15 plus tube\", note: \"usually while you wait\" },\n    { name: \"Basic tune-up\", price: \"$85\", note: \"brakes, gears, wheel true, safety check\" },\n    { name: \"Full overhaul\", price: \"$220\", note: \"everything stripped, cleaned and rebuilt\" },\n    { name: \"Wheel build\", price: \"from $120 per wheel\" },\n    { name: \"Winter storage\", price: \"$60 for November–March\", note: \"includes a spring tune-up\" },\n  ]}\n  notice=\"We don't work on e-bike motors or batteries.\"\n  actions={[\n    { label: \"Book a repair online\", href: \"https://book.northgatecycle.example\" },\n    { label: \"Call (612) 555-0148\", href: \"tel:+16125550148\" },\n  ]}\n  aside=\"Or just walk in.\"\n  hours={[\"Tue–Fri 10 am–7 pm\", \"Sat 9 am–5 pm\", \"closed Sun–Mon\"]}\n  season=\"From November to March we close at 6 pm on weekdays.\"\n  address=\"3318 Central Ave NE, Minneapolis, MN 55418\"\n  phone={{ label: \"(612) 555-0148\", href: \"tel:+16125550148\" }}\n>\n</HeroLetterboard>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-letterboard#v0.1.22"
+    },
+    {
+      "name": "hero-menu-sheet",
+      "title": "Menu sheet hero",
+      "description": "The menu is the opening: a compact identity row with the name as the page's h1, the address and the booking action, over a printed sheet with service hours along its head, the menu's title large and italic, every dish and price on ruled lines and the kitchen's note at the foot.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "menu",
+        "restaurant",
+        "cafe",
+        "bakery",
+        "bar",
+        "prices",
+        "hours",
+        "first screen",
+        "printed"
+      ],
+      "useWhen": "The current menu is why people visit: a restaurant, café, bakery or bar whose dishes and prices are short enough (about four to twelve lines) to be the first screen, with hours and booking one glance away.",
+      "avoidWhen": "The menu changes daily or runs to many grouped pages (use menu-list below a quieter opening). A shop selling a few services at fixed prices reads better as hero-letterboard.",
+      "summary": "Printed menu sheet as the opening, carrying the h1 (name, title, items, hours, action)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroMenuSheet.astro",
+          "bytes": 8170,
+          "sha256": "2c47dfbb8a517d43435348316e7b352c71558f8d10a090b5a12e0deacbfe6b1c"
+        }
+      ],
+      "import": "../components/blocks/HeroMenuSheet.astro",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The business name: the page's h1."
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "required": false,
+          "description": "The address or area under the name."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "The booking action, filled. An external link gets ↗."
+        },
+        {
+          "name": "hours",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Service hours, one item each, along the head of the sheet."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The menu's title on the sheet: \"Dinner menu\"."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: \"The menu changes seasonally.\""
+        },
+        {
+          "name": "items",
+          "type": "Item[]",
+          "required": true
+        },
+        {
+          "name": "footnote",
+          "type": "string",
+          "required": false,
+          "description": "The kitchen's practical note after the list: allergens, service charge."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Restaurant\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Item": "{ name: string; price?: string; description?: string }",
+        "Link": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [
+        "default"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroMenuSheet from \"../components/blocks/HeroMenuSheet.astro\";\n---\n\n<HeroMenuSheet\n  name=\"Saltgrass Kitchen\"\n  place=\"418 King St, Charleston, SC 29403\"\n  links={[\n    { label: \"Brunch\", href: \"#brunch\" },\n    { label: \"Private dining\", href: \"#private-dining\" },\n  ]}\n  action={{ label: \"Reserve\", href: \"https://reserve.saltgrasskitchen.example\" }}\n  hours={[\"dinner Tue–Sat 5–10 pm\", \"Sunday brunch 10 am–2 pm\", \"closed Monday\"]}\n  title=\"Dinner menu\"\n  note=\"The menu changes seasonally.\"\n  items={[\n    { name: \"Shrimp and grits, tasso gravy\", price: \"$26\" },\n    { name: \"Fried green tomatoes, pimento cheese\", price: \"$13\" },\n    { name: \"Wood-grilled catch of the day, butter beans\", price: \"market price\" },\n    { name: \"Half chicken, hot honey, collards\", price: \"$24\" },\n    { name: \"She-crab soup\", price: \"$11\" },\n    { name: \"Okra and tomato stew (vegan)\", price: \"$18\" },\n    { name: \"Buttermilk pie\", price: \"$9\" },\n  ]}\n  footnote=\"Gluten-free options marked on the menu in the restaurant; we can't guarantee no cross-contact with shellfish.\"\n>\n</HeroMenuSheet>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-menu-sheet#v0.1.22"
+    },
+    {
+      "name": "hero-register",
+      "title": "Register hero",
+      "description": "The register of work is the opening: a one-line statement carries the page's h1, the first step sits beside it with its price and action, and the numbered index of real work follows straight under it with large numerals, aligned facts and small illustrative swatches.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "portfolio",
+        "index",
+        "projects",
+        "work",
+        "register",
+        "catalogue",
+        "architecture",
+        "studio",
+        "first screen"
+      ],
+      "useWhen": "The work itself is the reason to visit and there are a handful of named, factual entries: an architecture or design practice's projects, a press's editions, a gallery's current works. The first step has a real price or terms.",
+      "avoidWhen": "The entries are only photographs, or there are dozens (use collection or filter-collection). Stock photos must never stand in for the named work: use small swatches marked illustrative, or none.",
+      "summary": "Project register as the opening, under the h1 statement (title, step, register)",
+      "placement": "page-start",
+      "dependencies": [
+        "index-register",
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroRegister.astro",
+          "bytes": 7320,
+          "sha256": "4be3f8367f4aa5137a87a9fc5c53e07bb1fc6c6a0a689177c0aa255a5fc4b8da"
+        }
+      ],
+      "import": "../components/blocks/HeroRegister.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "One sentence of what the practice does: the page's h1."
+        },
+        {
+          "name": "step",
+          "type": "{ label?: string; text: string; figure?: string; action?: { label: string; href: string; target?: \"_self\" | \"_blank\" } }",
+          "required": false,
+          "description": "The first step beside the statement. `figure` is set large inside `text` where it appears."
+        },
+        {
+          "name": "register",
+          "type": "{ title: string; kicker?: string; intro?: string; columns?: string[]; entries: Entry[]; illustrativeLabel?: string; }",
+          "required": true,
+          "description": "The register: title, count, a line such as the swatch notice, columns and entries, as index-register takes them."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Entry": "{ title: string; href?: string; target?: \"_self\" | \"_blank\"; text?: string; values?: string[]; image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean }; number?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport HeroRegister from \"../components/blocks/HeroRegister.astro\";\n---\n\n<HeroRegister\n  title=\"Halden Roe Architects designs new houses and additions, accessory dwelling units and small civic buildings.\"\n  step={{\n    text: \"$2,400 paid feasibility study, for most houses and ADUs.\",\n    figure: \"$2,400\",\n    action: { label: \"Ask for a feasibility study\", href: \"mailto:studio@haldenroe.example\" },\n  }}\n  register={{\n    title: \"Index of work\",\n    kicker: \"3 projects\",\n    intro: \"Swatches are illustrative material photographs, not Halden Roe buildings.\",\n    columns: [\"Place\", \"Size\", \"Status\"],\n    illustrativeLabel: \"Illustrative material\",\n    entries: [\n      {\n        title: \"Alder Street ADU\",\n        text: \"Backyard unit. Cedar cladding, one big north window over the desk.\",\n        values: [\"Portland\", \"640 sq ft\", \"Completed 2024\"],\n        image: { src: \"/gallery/hero-plate.svg\", alt: \"\", width: 1600, height: 1183, illustrative: true },\n      },\n      {\n        title: \"Kelso Community Library\",\n        text: \"Branch library renovation and addition. We kept the 1962 brick shell and added a timber reading room.\",\n        values: [\"Kelso, WA\", \"6,200 sq ft\", \"Completed 2023\"],\n        image: { src: \"/gallery/hero-plate.svg\", alt: \"\", width: 1600, height: 1068, illustrative: true },\n      },\n      {\n        title: \"Ridge House\",\n        text: \"House on a steep lot.\",\n        values: [\"Hood River, OR\", \"2,100 sq ft\", \"In construction, finishing 2026\"],\n        image: { src: \"/gallery/hero-plate.svg\", alt: \"\", width: 1600, height: 1065, illustrative: true },\n      },\n    ],\n  }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-register#v0.1.22"
+    },
+    {
+      "name": "hero-contents",
+      "title": "Contents hero",
+      "description": "A publication's contents page is the opening: a narrow rail with the place, the page's h1, a short paragraph and the way into the archive, beside numbered entries with their lengths across a leader and, only where the owner supplied one, a verbatim quote in the margin.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "contents",
+        "archive",
+        "oral history",
+        "podcast",
+        "episodes",
+        "interviews",
+        "guides",
+        "publication",
+        "no photos"
+      ],
+      "useWhen": "The works are the reason to visit and their titles, who and how long carry the page: an oral-history archive, a podcast, a set of walking guides or chapters, a small press's current issue. Strong when there are no photographs, or none allowed.",
+      "avoidWhen": "Dated events lead (use hero-program); the items need pictures (use collection); more than about seven featured entries (link the rest from footnote instead).",
+      "summary": "Contents page as the opening: h1 column beside numbered titles (title, entries, actions)",
+      "placement": "page-start",
+      "dependencies": [
+        "contents-list"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroContents.astro",
+          "bytes": 8856,
+          "sha256": "3ca69350897b413349ee56232d5ed9f3960b8283c819c6900e04c3f20cbc2797"
+        }
+      ],
+      "import": "../components/blocks/HeroContents.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's h1: what the collection is."
+        },
+        {
+          "name": "kicker",
+          "type": "string",
+          "required": false,
+          "description": "A place or series line above the title: \"Port Annick, Maine\"."
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "entries",
+          "type": "Entry[]",
+          "required": true
+        },
+        {
+          "name": "contentsTitle",
+          "type": "string",
+          "required": false,
+          "default": "\"Contents\"",
+          "description": "The contents column's own heading, set as a small label."
+        },
+        {
+          "name": "lengthLabel",
+          "type": "string",
+          "required": false,
+          "description": "The label over the lengths column on wide screens: \"Running time\", \"Pages\"."
+        },
+        {
+          "name": "footnote",
+          "type": "{ label: string; href: string; text?: string; target?: \"_self\" | \"_blank\" }",
+          "required": false,
+          "description": "Where the rest lives, under the entries: \"All 41 recorded interviews are in the archive\"."
+        },
+        {
+          "name": "actions",
+          "type": "Action[]",
+          "required": false,
+          "default": "[]",
+          "description": "Optional actions in the rail, under the paragraph."
+        },
+        {
+          "name": "numerals",
+          "type": "\"arabic\" | \"roman\" | \"none\"",
+          "required": false,
+          "default": "\"arabic\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Entry": "{ title: string; href?: string; target?: \"_self\" | \"_blank\"; byline?: string; context?: string; length?: string; quote?: string; text?: string }",
+        "Action": "{ label: string; href: string; target?: \"_self\" | \"_blank\" }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport HeroContents from \"../components/blocks/HeroContents.astro\";\n---\n\n<HeroContents\n  kicker=\"Port Annick, Maine\"\n  title=\"Stories from the docks, canneries and ferries\"\n  lede=\"We are an all-volunteer group recording stories from people who worked the docks, canneries and ferries around Port Annick, Maine. 41 recorded interviews so far; three to start with are listed here.\"\n  lengthLabel=\"Running time\"\n  entries={[\n    { title: \"Night shift at the sardine cannery\", href: \"https://archive.tidewateroralhistory.example\", byline: \"Ruth Ellery\", context: \"1958–1971\", length: \"38 minutes\", quote: \"You could smell the cannery from the church steps.\" },\n    { title: \"Last ferry crossing of the Annick Belle\", href: \"https://archive.tidewateroralhistory.example\", byline: \"Tom Carreau, ferry deckhand\", context: \"1966\", length: \"22 minutes\", quote: \"When the Belle stopped running, the island got farther away.\" },\n    { title: \"Mending nets with my grandmother\", href: \"https://archive.tidewateroralhistory.example\", byline: \"Ana Sousa\", context: \"1950s\", length: \"27 minutes\" },\n  ]}\n  footnote={{ label: \"All 41 recorded interviews are in the archive\", href: \"https://archive.tidewateroralhistory.example\", target: \"_blank\", text: \"Full recordings are hosted there; each title above opens it.\" }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-contents#v0.1.22"
+    },
+    {
+      "name": "hero-fitted-name",
+      "title": "Fitted name hero",
+      "description": "The business name is the opening: set edge to edge as fitted lines that dominate the first screen, a line of what and where, a ruled dock of the visitor's real tasks directly under it, and an optional exclusion on its own band.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "wordmark",
+        "name",
+        "display type",
+        "fitted",
+        "tasks",
+        "dock",
+        "shop",
+        "restaurant",
+        "studio",
+        "first screen"
+      ],
+      "useWhen": "The name is short and the brand is its type: a shop, restaurant or studio whose name should own the first screen, with two to five real tasks (book, call, prices, find us) that must stay visible directly under it.",
+      "avoidWhen": "The name runs past about twenty characters, or a photograph or the price list is what visitors came for (use hero-letterboard, hero-menu-sheet or hero-immersive). Don't also use footer-wordmark: one giant name per page. Never let it grow into a full-screen cover that pushes the tasks below the fold.",
+      "summary": "Name fitted edge to edge as the h1, real tasks ruled under it (name, tasks, notice)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroFittedName.astro",
+          "bytes": 16518,
+          "sha256": "eeeba3a3d64e1c15a17897bc0f5f1373c99195c9997763e86f7212f0919b9c06"
+        }
+      ],
+      "import": "../components/blocks/HeroFittedName.astro",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The business name: the h1's text for assistive technology."
+        },
+        {
+          "name": "lines",
+          "type": "string[]",
+          "required": false,
+          "description": "How the name breaks into fitted lines. Defaults to the name on one line."
+        },
+        {
+          "name": "fit",
+          "type": "\"each\" | \"lockup\"",
+          "required": false,
+          "default": "\"each\"",
+          "description": "each: every line fitted to the width on its own. lockup: the widest line fitted, the others set at its size."
+        },
+        {
+          "name": "subline",
+          "type": "string",
+          "required": false,
+          "description": "A smaller line set under the name inside the h1's lockup, such as \"Architects\"."
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false,
+          "description": "What the business is, in a sentence."
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "required": false,
+          "description": "Set quieter after the lede: the address or area."
+        },
+        {
+          "name": "tasks",
+          "type": "Task[]",
+          "required": false,
+          "default": "[]",
+          "description": "Two to five real tasks."
+        },
+        {
+          "name": "tasksLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"What you can do\""
+        },
+        {
+          "name": "dock",
+          "type": "\"ruled\" | \"boxed\"",
+          "required": false,
+          "default": "\"ruled\"",
+          "description": "ruled: heavy rules above and below, hairlines between. boxed: every cell framed."
+        },
+        {
+          "name": "arrows",
+          "type": "\"forward\" | \"direction\"",
+          "required": false,
+          "default": "\"forward\"",
+          "description": "forward: every task ends in →. direction: ↗ for other sites, ↓ for this page."
+        },
+        {
+          "name": "notice",
+          "type": "string",
+          "required": false,
+          "description": "What the business doesn't do, on a full-width band under the opening."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Task": "{ label: string; href: string; detail?: string; target?: string; primary?: boolean }"
+      },
+      "slots": [
+        "top",
+        "default"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroFittedName from \"../components/blocks/HeroFittedName.astro\";\n---\n\n<HeroFittedName\n  name=\"Northgate Cycle Works\"\n  lines={[\"Northgate\", \"Cycle Works\"]}\n  lede=\"A neighborhood bike repair shop that also sells used bikes.\"\n  place=\"3318 Central Ave NE, Minneapolis, MN 55418\"\n  tasks={[\n    { label: \"Book a repair\", detail: \"Online, or just walk in\", href: \"https://book.northgatecycle.example\" },\n    { label: \"Call the shop\", detail: \"(612) 555-0148\", href: \"tel:+16125550148\" },\n    { label: \"Repair prices\", detail: \"Flat fix $15 plus tube · Basic tune-up $85\", href: \"#prices\" },\n    { label: \"Used bikes\", detail: \"$250–$700, 60-day warranty\", href: \"https://northgatecycle.example/used\" },\n    { label: \"Find the shop\", detail: \"3318 Central Ave NE\", href: \"#visit\" },\n  ]}\n  notice=\"We don't work on e-bike motors or batteries.\"\n>\n  <Fragment slot=\"top\">\n    <p><span style=\"white-space: nowrap\">Tue–Fri 10 am–7 pm ·</span> <span style=\"white-space: nowrap\">Sat 9 am–5 pm ·</span> <span style=\"white-space: nowrap\">closed Sun–Mon</span></p>\n    <p>From November to March we close at 6 pm on weekdays.</p>\n  </Fragment>\n</HeroFittedName>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-fitted-name#v0.1.22"
+    },
+    {
+      "name": "hero-quote",
+      "title": "Quote poster hero",
+      "description": "A typographic poster: one real quote, attributed exactly, is the largest thing on a full-bleed field, its last phrase optionally set a little apart; the page's h1, a line about who you are and one or two next steps sit in a ruled row at the poster's foot.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "quote",
+        "testimonial",
+        "poster",
+        "typographic",
+        "oral history",
+        "archive",
+        "no photos",
+        "statement"
+      ],
+      "useWhen": "The owner has one real, attributable sentence that says more than any picture: an interviewee, a founder, a student, a reader. Photo-free sites, archives, schools and small cultural organisations.",
+      "avoidWhen": "There is no real quote with permission to use it; never write one. Several short reviews belong in a section further down. Practical first visits (hours, prices) should lead with hero-front-desk or hero-letterboard.",
+      "summary": "One verbatim quote as the poster, h1 in its foot row (quote, title, details)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroQuote.astro",
+          "bytes": 8482,
+          "sha256": "75218026d14fd0b44cc9d3a0169191c01093730328119f5762bdde5f5fa09d82"
+        }
+      ],
+      "import": "../components/blocks/HeroQuote.astro",
+      "props": [
+        {
+          "name": "quote",
+          "type": "{ text: string; by: string; role?: string }",
+          "required": true,
+          "description": "The quote, verbatim, with who said it. Never paraphrase or invent one."
+        },
+        {
+          "name": "drift",
+          "type": "string",
+          "required": false,
+          "description": "The quote's closing phrase, exactly as it ends the text, set a little apart: \"farther away.\""
+        },
+        {
+          "name": "source",
+          "type": "{ lead?: string; label: string; href?: string; target?: string; meta?: string }",
+          "required": false,
+          "description": "Where the quote comes from: a lead-in, a linked title in quotation marks and quiet facts."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's h1, set in the foot row."
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "details",
+          "type": "Detail[]",
+          "required": false,
+          "default": "[]",
+          "description": "One or two next steps beside the title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Detail": "{ label?: string; title: string; href: string; target?: string; when?: string; note?: string }"
+      },
+      "slots": [
+        "header"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroQuote from \"../components/blocks/HeroQuote.astro\";\n---\n\n<HeroQuote\n  quote={{ text: \"When the Belle stopped running, the island got farther away.\", by: \"Tom Carreau\", role: \"ferry deckhand\" }}\n  drift=\"farther away.\"\n  source={{ lead: \"His interview:\", label: \"Last ferry crossing of the Annick Belle\", href: \"https://archive.tidewateroralhistory.example\", meta: \"1966 · 22 minutes\" }}\n  title=\"Tidewater Oral History Project\"\n  lede=\"We are an all-volunteer group recording stories from people who worked the docks, canneries and ferries around Port Annick, Maine.\"\n  details={[\n    { label: \"Next listening evening\", when: \"Thu Feb 12, 6:30 pm\", title: \"Cannery Voices\", href: \"#evenings\", note: \"Port Annick Public Library, 12 Water St · Free\" },\n    { title: \"Listen in the archive\", href: \"https://archive.tidewateroralhistory.example\", target: \"_blank\", note: \"41 recorded interviews so far\" },\n  ]}\n>\n</HeroQuote>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-quote#v0.1.22"
+    },
+    {
+      "name": "hero-inline-media",
+      "title": "Inline media hero",
+      "description": "An oversized headline with small photographs set inside its lines, between the words, cropped to a pill or a leaf and sized in ems; the lines step across the page, a caption says what the pictures are, and a ruled line of address and hours closes the opening.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "headline",
+        "inline images",
+        "type and image",
+        "restaurant",
+        "cafe",
+        "editorial",
+        "statement",
+        "first screen"
+      ],
+      "useWhen": "A short sentence says what and when (\"Dinner on King Street. Brunch on Sunday.\") and two small pictures can sit inside it as punctuation: a restaurant, café, venue or maker with good close crops.",
+      "avoidWhen": "The pictures are the point (use hero-split or hero-immersive), the sentence runs past about eight words a line, or the crops would show faces or text too small to read. Never caption stock as the business's own.",
+      "summary": "Display headline with photo crops between the words (lines, caption, place, facts)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroInlineMedia.astro",
+          "bytes": 9173,
+          "sha256": "3a75fe777a98c6a872bcf9bb34d7fdd169b46bf9c6e956b0f70de1ee9a784b99"
+        }
+      ],
+      "import": "../components/blocks/HeroInlineMedia.astro",
+      "props": [
+        {
+          "name": "lines",
+          "type": "Line[]",
+          "required": true,
+          "description": "One to three display lines; together they are the h1."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "Says what the pictures are, such as \"Illustrative photographs\". Required when they are not the business's own."
+        },
+        {
+          "name": "brand",
+          "type": "string",
+          "required": false,
+          "description": "Name in the identity row. Leave out to drop the row and use your own header."
+        },
+        {
+          "name": "brandHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "Filled action in the identity row. An external link gets ↗."
+        },
+        {
+          "name": "place",
+          "type": "string",
+          "required": false,
+          "description": "Bold first item of the closing line: the address."
+        },
+        {
+          "name": "facts",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Hours or other short facts after the address."
+        },
+        {
+          "name": "factsLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Hours\""
+        },
+        {
+          "name": "stagger",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Alternate lines to the far edge."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Primary\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Inline": "{ src: string; alt: string; width?: number; height?: number; position?: string; shape?: \"pill\" | \"leaf\" | \"round\" | \"square\" }",
+        "Line": "{ lead: string; image?: Inline; tail?: string }",
+        "Link": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport HeroInlineMedia from \"../components/blocks/HeroInlineMedia.astro\";\n---\n\n<HeroInlineMedia\n  brand=\"Saltgrass Kitchen\"\n  links={[\n    { label: \"Menu\", href: \"#menu\" },\n    { label: \"Hours\", href: \"#hours\" },\n  ]}\n  action={{ label: \"Reserve\", href: \"https://reserve.saltgrasskitchen.example\" }}\n  lines={[\n    {\n      lead: \"Dinner\",\n      image: {\n        src: \"/gallery/hero-plate.svg\",\n        alt: \"\",\n        width: 1067,\n        height: 1600,\n        position: \"50% 59%\",\n      },\n      tail: \"on King Street.\",\n    },\n    {\n      lead: \"Brunch\",\n      image: {\n        src: \"/gallery/hero-plate.svg\",\n        alt: \"\",\n        width: 1600,\n        height: 1067,\n        position: \"45% 58%\",\n      },\n      tail: \"on Sunday.\",\n    },\n  ]}\n  caption=\"Illustrative photographs\"\n  place=\"418 King St, Charleston, SC 29403\"\n  facts={[\"dinner Tue–Sat 5–10 pm\", \"Sunday brunch 10 am–2 pm\", \"closed Monday\"]}\n  style=\"--hero-inline-ground: #f6dfa1; --hero-inline-ink: #4b202c; --hero-inline-muted: #705044; --hero-inline-rule: #ad8a66; --hero-inline-on-action: #fff6df; --color-focus: #4b202c;\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-inline-media#v0.1.22"
+    },
+    {
+      "name": "hero-lanes",
+      "title": "Lanes hero",
+      "description": "The first screen as a map of the business: a compact h1 row with the hours, then two to four hard-edged colour lanes running edge to edge, one per job a visitor comes to do, each with its real facts and its own action, closed by a wide ruled lane such as the visit details.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "services",
+        "tasks",
+        "lanes",
+        "panels",
+        "color blocks",
+        "prices",
+        "shop",
+        "map",
+        "first screen"
+      ],
+      "useWhen": "A local business with two to four distinct jobs visitors come for, each with a concrete fact (a price list, a range, a seasonal price) and its own next step: a repair shop that also sells and stores, a launderette, a garden centre, a community workshop.",
+      "avoidWhen": "One service or one story to tell (use hero-letterboard, hero-split or hero-editorial). Lanes without a real fact each become decorative colour blocks; use hero-front-desk for plain task links. More than four jobs is a directory.",
+      "summary": "Colour lanes, one per visitor job, each with a fact and an action (title, lanes)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroLanes.astro",
+          "bytes": 18045,
+          "sha256": "bf9f4d7f29561998b50f4676373599c98d47f17f9b1b145177a671b05c04d356"
+        }
+      ],
+      "import": "../components/blocks/HeroLanes.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "hours",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Opening hours or a status, one item per line, beside the title."
+        },
+        {
+          "name": "lanes",
+          "type": "Lane[]",
+          "required": true
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show the key: one swatch link per lane with an id."
+        },
+        {
+          "name": "legendLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Map of the page\""
+        },
+        {
+          "name": "numbered",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Number each lane 01, 02… in front of its title."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Row": "{ name: string; value: string; note?: string }",
+        "Lane": "{ title: string; id?: string; tone?: \"accent\" | \"ink\" | \"deep\" | \"paper\" | \"surface\"; figure?: string; figureNote?: string; rows?: Row[]; text?: string; lines?: string[]; small?: string; notice?: string; action?: { label: string; href: string; target?: string }; aside?: string; wide?: boolean; weight?: number }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport HeroLanes from \"../components/blocks/HeroLanes.astro\";\n---\n\n<HeroLanes\n  title=\"Repairs, used bikes and winter storage on Central Ave NE\"\n  hours={[\"Tue–Fri 10 am–7 pm\", \"Sat 9 am–5 pm\", \"closed Sun–Mon\"]}\n  lanes={[\n    {\n      id: \"repairs\",\n      title: \"Repairs\",\n      tone: \"accent\",\n      rows: [\n        { name: \"Flat fix\", value: \"$15 plus tube\", note: \"usually while you wait\" },\n        { name: \"Basic tune-up\", value: \"$85\", note: \"brakes, gears, wheel true, safety check\" },\n        { name: \"Full overhaul\", value: \"$220\", note: \"everything stripped, cleaned and rebuilt\" },\n        { name: \"Wheel build\", value: \"from $120 per wheel\" },\n      ],\n      small: \"Most tune-ups are done in 2–3 days; in April and May it can be a week.\",\n      notice: \"We don't work on e-bike motors or batteries.\",\n      action: { label: \"Book a repair\", href: \"https://book.northgatecycle.example\" },\n      aside: \"Or just walk in\",\n    },\n    {\n      id: \"used\",\n      title: \"Used bikes\",\n      tone: \"ink\",\n      figure: \"$250–$700\",\n      text: \"We fix up and sell around 10–15 used bikes a month, $250–$700, each with a 60-day warranty.\",\n      small: \"The current list changes weekly.\",\n      action: { label: \"See the current list\", href: \"https://northgatecycle.example/used\" },\n    },\n    {\n      id: \"storage\",\n      title: \"Winter storage\",\n      tone: \"deep\",\n      figure: \"$60\",\n      figureNote: \"for November–March\",\n      text: \"Includes a spring tune-up.\",\n      action: { label: \"Call the shop\", href: \"tel:+16125550148\" },\n    },\n    {\n      id: \"visit\",\n      title: \"Visit\",\n      tone: \"paper\",\n      wide: true,\n      figure: \"3318 Central Ave NE\",\n      figureNote: \"Minneapolis, MN 55418\",\n      lines: [\"Tue–Fri 10 am–7 pm\", \"Sat 9 am–5 pm\", \"closed Sun–Mon\"],\n      small: \"From November to March we close at 6 pm on weekdays.\",\n      action: { label: \"Call (612) 555-0148\", href: \"tel:+16125550148\" },\n    },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-lanes#v0.1.22"
+    },
+    {
+      "name": "hero-overlap",
+      "title": "Overlap hero",
+      "description": "One quiet photograph of a material carries the screen; the headline starts on the paper and steps onto the photograph on paper ribbons, and a facts panel crosses the photograph's edge and drops below its foot. Phones get their own order: a shorter photograph, the headline over its foot, then the first step and its action.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "photo",
+        "overlap",
+        "layered",
+        "editorial",
+        "studio",
+        "architecture",
+        "materials",
+        "facts",
+        "first screen"
+      ],
+      "useWhen": "A studio, maker or practice with one calm photograph of a material or place and three short facts that decide the first conversation: the first step and its price, fees, where you are.",
+      "avoidWhen": "A busy photograph or one with faces or text where the headline lands, or no photograph at all (use hero-typographic). A headline past about ten words loses the step from paper onto the picture.",
+      "summary": "Headline steps onto one photo on paper ribbons, facts panel across it (title, facts, image)",
+      "placement": "page-start",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroOverlap.astro",
+          "bytes": 10687,
+          "sha256": "fe3dc4ba64a2f10822b484aabbc98b262b11f7dbd68524f702b9910d8c7fc63c"
+        }
+      ],
+      "import": "../components/blocks/HeroOverlap.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "facts",
+          "type": "Fact[]",
+          "required": false,
+          "default": "[]",
+          "description": "The panel's facts. The first leads: on phones the action follows it directly."
+        },
+        {
+          "name": "action",
+          "type": "{ label: string; href: string; target?: string }",
+          "required": false
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number }",
+          "required": false,
+          "description": "One photograph of a material, surface or place. Use the media slot for a picture element or artwork."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "Says what the photograph is, such as \"Illustrative photograph, not our building.\" Set in the photo's corner."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Fact": "{ label: string; value: string; figure?: string }"
+      },
+      "slots": [
+        "media"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroOverlap from \"../components/blocks/HeroOverlap.astro\";\n---\n\n<HeroOverlap\n  title=\"Houses, additions, ADUs and small civic buildings.\"\n  lede=\"Mara Halden and Theo Roe, plus two staff, in Portland, Oregon. Licensed in Oregon and Washington.\"\n  facts={[\n    { label: \"First step\", value: \"Paid feasibility study, $2,400 for most houses and ADUs\", figure: \"$2,400\" },\n    { label: \"Fees\", value: \"Usually 10–15% of construction cost\" },\n    { label: \"Studio\", value: \"2117 SE Division St, Portland, OR 97202, visits by appointment\" },\n  ]}\n  action={{ label: \"Ask for a feasibility study\", href: \"mailto:studio@haldenroe.example\" }}\n  image={{ src: \"/gallery/hero-plate.svg\", alt: \"\", width: 1600, height: 1183 }}\n  caption=\"Illustrative photograph, not a Halden Roe Architects building.\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-overlap#v0.1.22"
+    },
+    {
+      "name": "hero-landscape-plate",
+      "title": "Landscape plate hero",
+      "description": "One quiet landscape photograph is the first screen: the name set across its sky, a short paragraph low in the mist at its foot, and a ruled row of two to four real tasks closing the plate, with the header lying over the sky.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "photograph",
+        "landscape",
+        "inn",
+        "hotel",
+        "hospitality",
+        "coast",
+        "outdoors",
+        "editorial",
+        "tasks"
+      ],
+      "useWhen": "A place whose setting is the point and who has a quiet, wide photograph with open sky: an inn, a guesthouse, a sea-swimming club, a farm stay. The two to four things visitors come to do should be known.",
+      "avoidWhen": "The photograph is busy where the name sits, is a stock picture presented as the owner's place, or shows people. Openings that lead with prices or a menu (use hero-letterboard or hero-menu-sheet).",
+      "summary": "Landscape plate, name across the sky, tasks ruled below (title, image, tasks)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroLandscapePlate.astro",
+          "bytes": 10221,
+          "sha256": "4e20fbfce6187f2e5823ba8bb908114cbe72f2025ec3fa2a1a47206a392229a6"
+        }
+      ],
+      "import": "../components/blocks/HeroLandscapePlate.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The name across the sky, and the page's h1."
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "tasks",
+          "type": "Task[]",
+          "required": true
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number }",
+          "required": false,
+          "description": "The photograph. Use the media slot for a <picture> or art-directed crops instead."
+        },
+        {
+          "name": "position",
+          "type": "string",
+          "required": false,
+          "default": "\"72% 0\"",
+          "description": "object-position on phones and on wide screens: keep the sky behind the name and calm ground behind the lede."
+        },
+        {
+          "name": "positionWide",
+          "type": "string",
+          "required": false,
+          "default": "\"50% 6%\""
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "A short note under the tasks, such as \"Photograph: illustrative, not our coast.\""
+        },
+        {
+          "name": "tone",
+          "type": "\"light\" | \"dark\"",
+          "required": false,
+          "default": "\"light\"",
+          "description": "light: a pale mist veil and dark type. dark: a night veil and light type."
+        },
+        {
+          "name": "tasksLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Start here\"",
+          "description": "Accessible name of the task row."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Task": "{ label: string; text: string; tail?: string; href: string; target?: string; arrow?: \"down\" | \"across\" | \"out\" }"
+      },
+      "slots": [
+        "media",
+        "header"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroLandscapePlate from \"../components/blocks/HeroLandscapePlate.astro\";\n---\n\n<HeroLandscapePlate\n  title=\"Kittiwake House\"\n  lede=\"Nine rooms and a dining room on a cold North Atlantic headland. Fog most summer mornings, swimming only for the brave.\"\n  image={{ src: \"/gallery/hero-plate.svg\", alt: \"\", width: 2000, height: 1324 }}\n  tasks={[\n    { label: \"Rooms\", text: \"Nine rooms, from $195\", tail: \" a night\", href: \"#rooms\" },\n    { label: \"Dinner\", text: \"This week's menu\", tail: \", five courses\", href: \"#menu\" },\n    { label: \"Enquire\", text: \"Email or phone\", tail: \", with your dates\", href: \"/enquire\", arrow: \"across\" },\n  ]}\n  caption=\"Photograph: illustrative stock, not Kittiwake House.\"\n>\n</HeroLandscapePlate>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-landscape-plate#v0.1.22"
+    },
+    {
+      "name": "hero-poster-bill",
+      "title": "Poster bill hero",
+      "description": "A gig poster that opens on this week's bill: a hard two-ink photograph behind the top line, the venue's name printed across it with an offset print shadow, a roundel sticker for the house rule, and the dated bill of nights with door-price stickers starting on the poster itself.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "poster",
+        "gig",
+        "listings",
+        "this week",
+        "bar",
+        "club",
+        "venue",
+        "music",
+        "nights",
+        "events",
+        "programme",
+        "duotone"
+      ],
+      "useWhen": "A bar, club, small venue or record shop whose reason to visit is what's on this week: three to six dated nights with a title, a line each and a door price, and a name short enough to print large.",
+      "avoidWhen": "A season or festival with many sessions (use hero-program and schedule), a business without dated nights, or a quiet brand where a loud printed poster would be off-key. The photograph must not read as the venue's own room or equipment unless it is; caption stock as illustrative.",
+      "summary": "Gig poster over a duotone photo with this week's dated bill (name, sessions, image, seal)",
+      "placement": "page-start",
+      "dependencies": [
+        "seal"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroPosterBill.astro",
+          "bytes": 20146,
+          "sha256": "4785ede1087598a3cf3cbbb65ec38a8bcce67853229b3871e858c1052a85fbdc"
+        }
+      ],
+      "import": "../components/blocks/HeroPosterBill.astro",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The venue's name, printed across the poster as the page's h1."
+        },
+        {
+          "name": "strapline",
+          "type": "string",
+          "required": false,
+          "description": "A line under the name: address, hours and the house rule, in the label face."
+        },
+        {
+          "name": "tag",
+          "type": "string",
+          "required": false,
+          "default": "\"This week\"",
+          "description": "The bill's tag: \"This week\"."
+        },
+        {
+          "name": "sessions",
+          "type": "Session[]",
+          "required": true
+        },
+        {
+          "name": "more",
+          "type": "Link",
+          "required": false,
+          "description": "A route under the bill: \"Hours and how to find us\"."
+        },
+        {
+          "name": "seal",
+          "type": "{ text: string; kicker?: string; center?: string; label?: string; decorative?: boolean }",
+          "required": false,
+          "description": "The roundel sticker. Its text runs round the ring (3 to 44 characters)."
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number }",
+          "required": false,
+          "description": "The photograph behind the top of the poster. Leave it out for a printed ground."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "A small credit or honesty line for the photograph: \"Stock photograph, not our turntable\"."
+        },
+        {
+          "name": "strap",
+          "type": "string",
+          "required": false,
+          "description": "The built-in top line: a strap where the name would be (wide screens) and the section links. Use the header slot instead for your own header."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Primary\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Session": "{ day: string; date: string; datetime?: string; time?: string; kicker?: string; title: string; text?: string; door?: string; doorNote?: string; href?: string }",
+        "Link": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [
+        "media",
+        "header"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroPosterBill from \"../components/blocks/HeroPosterBill.astro\";\n---\n\n<HeroPosterBill\n  name=\"Half Speed\"\n  strap=\"Listening bar & records\"\n  links={[\n    { label: \"Sessions\", href: \"#sessions\" },\n    { label: \"Sound\", href: \"#sound\" },\n    { label: \"Bins\", href: \"#bins\" },\n    { label: \"Drinks\", href: \"#drinks\" },\n    { label: \"Visit\", href: \"#visit\" },\n  ]}\n  strapline=\"411 Cutter Street, Lakeport. Bar Wed to Sun, 6 pm to 1 am. Walk-ins only.\"\n  seal={{ text: \"Walk-ins only · No reservations\", kicker: \"Max\", center: \"40\", decorative: true }}\n  image={{\n    src: \"/gallery/hero-plate.svg\",\n    alt: \"\",\n    width: 1800,\n    height: 1200,\n  }}\n  tag=\"This week\"\n  sessions={[\n    { day: \"Thu\", date: \"Dec 3\", datetime: \"2026-12-03T20:00\", time: \"8 pm\", kicker: \"Full Album Thursday\", title: \"Spiritual Jazz\", text: \"One record, both sides, start to finish, lights low.\", door: \"Free\" },\n    { day: \"Fri\", date: \"Dec 4\", datetime: \"2026-12-04T21:00\", time: \"9 pm–1 am\", kicker: \"Selector\", title: \"Ama Osei\", text: \"Afro-funk and highlife 45s.\", door: \"$10\", doorNote: \"at the door\" },\n    { day: \"Sat\", date: \"Dec 5\", datetime: \"2026-12-05T21:00\", time: \"9 pm–1 am\", title: \"Dub Night\", text: \"On the house system.\", door: \"$10\", doorNote: \"at the door\" },\n    { day: \"Sun\", date: \"Dec 6\", datetime: \"2026-12-06T18:00\", time: \"6 pm\", title: \"Quiet Sunday\", text: \"Ambient and new age, phones away.\", door: \"Free\" },\n    { day: \"Wed\", date: \"Dec 9\", datetime: \"2026-12-09T19:00\", time: \"7 pm\", title: \"Bring a Record\", text: \"Bring one, we'll play a side.\", door: \"Free\" },\n  ]}\n  more={{ label: \"Hours and how to find us\", href: \"#visit\" }}\n  id=\"sessions\"\n  style=\"--hero-bill-photo-position: 60% 50%; --hero-bill-photo-transform: translate(-7.2%, 11.5%) scale(1.3); --hero-bill-photo-position-wide: 50% 0; --hero-bill-photo-transform-wide: translate(0, -4.6%) scale(1.2);\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-poster-bill#v0.1.22"
+    },
+    {
+      "name": "hero-drawing-sheet",
+      "title": "Drawing sheet hero",
+      "description": "The opening as the cover sheet of a drawing set: a reference photograph on a drafting grid with numbered callouts pinned to what it shows, a title panel in its corner with the page's h1, lede and first step, and a title block and a ruled row of facts along the foot, between rail lines with registration ticks.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "drawing",
+        "plan",
+        "annotated",
+        "callouts",
+        "landscape architecture",
+        "architecture",
+        "studio",
+        "fabrication",
+        "title block",
+        "grid",
+        "technical"
+      ],
+      "useWhen": "A practice that draws before it builds (landscape and garden design, architecture, joinery, metalwork, engineering) and has one reference photograph worth annotating, a clear first step and a handful of hard facts: who runs it, fees, booking, first step.",
+      "avoidWhen": "No picture worth pointing at, or callouts that would be decoration. Don't caption a stock or reference photo as the practice's own project: keep the note. Many projects to show at once belong in a register or collection, not the cover.",
+      "summary": "Drawing-set cover: annotated photo, sheet panel, title block (title, image, callouts)",
+      "placement": "page-start",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroDrawingSheet.astro",
+          "bytes": 16801,
+          "sha256": "eae6ce14afcecc9cab72315a0029096a8069d349316b00a819494f2dbeaf11ff"
+        }
+      ],
+      "import": "../components/blocks/HeroDrawingSheet.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "Action[]",
+          "required": false,
+          "default": "[]",
+          "description": "The first is the solid first step; the second a quiet text link."
+        },
+        {
+          "name": "titleBlock",
+          "type": "Cell[]",
+          "required": false,
+          "default": "[]",
+          "description": "The title block in the panel's foot: two to four short cells such as Studio, Sheet, Scale, Date."
+        },
+        {
+          "name": "facts",
+          "type": "Cell[]",
+          "required": false,
+          "default": "[]",
+          "description": "A ruled row of facts under the sheet: who runs it, fees, the first step."
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number; mirror?: boolean; position?: string }",
+          "required": true,
+          "description": "The reference photograph. Callouts are placed on it as shown, so keep the crop the same when you move them."
+        },
+        {
+          "name": "callouts",
+          "type": "Callout[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "calloutsLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"What the photograph shows\"",
+          "description": "Names the callout list for assistive technology."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "The honesty label on the photograph: \"Ref. photo · tufted hairgrass · not our project\"."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Callout": "{ label: string; latin?: string; x: number; y: number; px: number; py: number; xs?: number; ys?: number; pxs?: number; pys?: number }",
+        "Cell": "{ label: string; value: string; wide?: boolean }",
+        "Action": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [
+        "header"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroDrawingSheet from \"../components/blocks/HeroDrawingSheet.astro\";\n---\n\n<HeroDrawingSheet\n  title=\"Native and climate‑adapted planting, drawn by hand.\"\n  lede=\"A four-person landscape architecture studio in Hood River, Oregon. Every project is drawn by hand before it goes into CAD.\"\n  actions={[\n    { label: \"Start an enquiry\", href: \"#enquire\" },\n    { label: \"See the three projects\", href: \"#work\" },\n  ]}\n  image={{\n    src: \"/gallery/hero-plate.svg\",\n    alt: \"\",\n    width: 1800,\n    height: 1200,\n    mirror: true,\n  }}\n  callouts={[\n    { latin: \"Deschampsia cespitosa\", label: \"tufted hairgrass\", x: 4.5, y: 7.5, px: 13, py: 44, xs: 8, ys: 8, pxs: 13, pys: 32 },\n    { label: \"Flowering stem\", x: 39, y: 7.5, px: 28, py: 82.5, xs: 24, ys: 8, pxs: 28, pys: 60 },\n    { label: \"Spikelets\", x: 58, y: 7.5, px: 47, py: 68.8, xs: 38, ys: 8, pxs: 47, pys: 50 },\n  ]}\n  titleBlock={[\n    { label: \"Studio\", value: \"Hood River, Oregon\" },\n    { label: \"Sheet\", value: \"00 · Cover\" },\n    { label: \"Scale\", value: \"NTS\" },\n    { label: \"Date\", value: \"Booking spring 2027\" },\n  ]}\n  facts={[\n    { label: \"Run by\", value: \"Noor Haddad, licensed landscape architect\", wide: true },\n    { label: \"Projects a year\", value: \"About six residential and two public\" },\n    { label: \"Design fees\", value: \"Residential, usually from $12,000\" },\n    { label: \"First step\", value: \"A two-hour site walk, $450 flat, credited to the design fee\", wide: true },\n  ]}\n  note=\"Ref. photo · tufted hairgrass · not our project\"\n>\n</HeroDrawingSheet>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-drawing-sheet#v0.1.22"
+    },
+    {
       "name": "steps-numbered",
       "title": "Numbered steps",
       "description": "An ordered list of two to five steps, in a row, per line for longer copy, or connected along a track.",

@@ -1,0 +1,202 @@
+---
+// Astro Blocks — hero-register — MIT — https://github.com/lambda-curry/astro-blocks
+// The register of work is the opening. A one-line statement carries the page's h1, the first step
+// sits beside it with its price and action, and the numbered index of real work follows straight
+// under it: large numerals, names, aligned facts and small illustrative swatches.
+// Composes index-register and sets it as the first screen's main content.
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+import IndexRegister from "./IndexRegister.astro";
+
+interface Entry {
+  title: string;
+  href?: string;
+  target?: "_self" | "_blank";
+  text?: string;
+  values?: string[];
+  image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean };
+  number?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** One sentence of what the practice does: the page's h1. */
+  title: string;
+  /** The first step beside the statement. `figure` is set large inside `text` where it appears. */
+  step?: { label?: string; text: string; figure?: string; action?: { label: string; href: string; target?: "_self" | "_blank" } };
+  /** The register: title, count, a line such as the swatch notice, columns and entries, as index-register takes them. */
+  register: {
+    title: string;
+    kicker?: string;
+    intro?: string;
+    columns?: string[];
+    entries: Entry[];
+    illustrativeLabel?: string;
+  };
+  headingLevel?: 1 | 2;
+}
+
+const { title, step, register, headingLevel = 1, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+// Split the step's text around its figure so the figure can be set in the display face.
+const parts = step?.figure && step.text.includes(step.figure) ? step.text.split(step.figure) : null;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+---
+
+<section {...attrs} class:list={["hero-register", className]}>
+  <div class="identity">
+    <Heading class="title">{title}</Heading>
+    {
+      step && (
+        <div class="step">
+          <p class="step-label">{step.label ?? "The first step"}</p>
+          <p class="step-text">
+            {parts ? (
+              <>
+                {parts[0]}
+                <strong>{step.figure}</strong>
+                {parts.slice(1).join(step.figure)}
+              </>
+            ) : (
+              step.text
+            )}
+          </p>
+          {step.action && (
+            <Button href={step.action.href} {...opens(step.action.target)}>
+              {step.action.label}
+            </Button>
+          )}
+        </div>
+      )
+    }
+  </div>
+  <div class="register">
+    <IndexRegister {...register} headingLevel={(headingLevel + 1) as 2 | 3} />
+  </div>
+</section>
+
+<style>
+  .hero-register {
+    --_rail: min(var(--hero-register-rail, 84rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    --_ink: var(--color-text, #1b1f22);
+    /* Passed to index-register: quiet numerals. */
+    --sec-register-num-color: var(--hero-register-num-color, var(--color-muted, #555c62));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    color: var(--_ink);
+  }
+  .identity,
+  .register {
+    inline-size: var(--_rail);
+    margin-inline: auto;
+  }
+  /* The statement and the first step: one row tall on wide screens. */
+  .identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+    padding-block: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .title {
+    margin: 0;
+    max-inline-size: var(--hero-register-measure, 46ch);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-register-title-size, clamp(1.5rem, 1.05rem + 1.7vw, 2.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .step {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    justify-items: start;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--hero-register-step-rule, var(--color-accent, #1f4f5f));
+  }
+  .step p {
+    margin: 0;
+  }
+  .step-label {
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .step-text {
+    max-inline-size: 30ch;
+    line-height: 1.4;
+  }
+  .step-text strong {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 1.6em;
+    font-weight: var(--weight-display, 650);
+    line-height: 1;
+  }
+  /* The register under it, at the scale of an opening: a hard rule over a quiet label row and
+     big names, so the index reads as the page's main content rather than a later section. */
+  .register :global(.index-register .head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.6rem;
+    border-block-start: 3px solid var(--_ink);
+    border-block-end: var(--rule-weight, 1px) solid color-mix(in oklab, var(--_ink) 22%, transparent);
+  }
+  .register :global(.index-register .title) {
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .register :global(.index-register .kicker) {
+    align-self: baseline;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    letter-spacing: 0.08em;
+  }
+  .register :global(.index-register .intro) {
+    flex: 1 1 18rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .register :global(.index-register .name) {
+    font-size: var(--hero-register-name-size, clamp(1.9rem, 1.2rem + 2.4vw, 3.4rem));
+    line-height: 1.04;
+  }
+  .register :global(.index-register .row) {
+    padding-block: clamp(1.1rem, 2vw, 1.5rem);
+    border-block-end-color: color-mix(in oklab, var(--_ink) 78%, transparent);
+  }
+  .register :global(.index-register .text) {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .register :global(.index-register dd) {
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  /* Phones and tablets: a small swatch beside the name, facts under both, as in a printed index. */
+  @container (max-width: 55.99rem) {
+    .register :global(.index-register.has-images .row) {
+      /* The swatch never takes more than a quarter of the row, so 200% text still fits a phone. */
+      grid-template-columns: auto minmax(0, 1fr) min(var(--hero-register-swatch, 6.5rem), 25cqi);
+      grid-template-areas:
+        "num main swatch"
+        "num facts facts";
+    }
+    .register :global(.index-register .swatch figure) {
+      inline-size: 100%;
+    }
+  }
+  @container (min-width: 60rem) {
+    .identity {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+      align-items: end;
+    }
+    .register :global(.index-register .intro) {
+      text-align: end;
+    }
+  }
+</style>
