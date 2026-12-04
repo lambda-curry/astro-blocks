@@ -341,14 +341,14 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     box-shadow: 0 0 0.45em 0.25em var(--color-bg, #ffffff);
   }
   /* The name keeps the photograph between its letters: its ground follows the letter shapes, a solid ring under and
-     round every glyph and a soft burn outside it, under the offset print. */
+     round every glyph in front of the offset print, so the print shows only beyond the ring and never under a glyph,
+     then a soft burn outside it. */
   .hero-poster-bill.has-media .name .ink {
     background: none;
     box-shadow: none;
   }
   .hero-poster-bill.has-media .name {
     text-shadow:
-      0.035em 0.035em 0 var(--_print),
       0 0 0 var(--color-bg, #ffffff),
       0.025em 0 0 var(--color-bg, #ffffff),
       0.024em 0.006em 0 var(--color-bg, #ffffff),
@@ -374,6 +374,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
       0.018em -0.018em 0 var(--color-bg, #ffffff),
       0.022em -0.013em 0 var(--color-bg, #ffffff),
       0.024em -0.006em 0 var(--color-bg, #ffffff),
+      0.06em 0.06em 0 var(--_print),
       0 0 0.25em var(--color-bg, #ffffff);
   }
   /* The type under the name sits above it, so nothing of the name's ground can lie over a line below. */
@@ -457,7 +458,9 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     text-transform: uppercase;
     text-wrap: initial;
     color: var(--color-text, #1b1f22);
+    /* The ground's own copy of each glyph sits in front of the offset print, so the print never lies under the type. */
     text-shadow:
+      0 0 0 var(--color-bg, #ffffff),
       0.035em 0.035em 0 var(--_print),
       0 0 0.3em rgb(19 13 11 / 0.5);
   }
@@ -610,7 +613,9 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     letter-spacing: -0.035em;
     text-transform: uppercase;
     text-wrap: balance;
-    text-shadow: 0.045em 0.045em 0 var(--_print);
+    text-shadow:
+      0 0 0 var(--color-bg, #ffffff),
+      0.045em 0.045em 0 var(--_print);
   }
   .gig-title a {
     position: relative;
@@ -681,6 +686,12 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     text-transform: uppercase;
     text-underline-offset: 0.2em;
   }
+  /* A route under the bill can still lie over the photograph: it carries the ground too. */
+  .hero-poster-bill.has-media .more {
+    padding-inline: 0.35em;
+    background: var(--color-bg, #ffffff);
+    box-shadow: 0 0 0.45em 0.25em var(--color-bg, #ffffff);
+  }
   .hero-poster-bill :focus-visible {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 3px;
@@ -714,11 +725,6 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
         rgb(19 13 11 / 0.97) 72%,
         var(--color-bg, #ffffff) 100%
       );
-    }
-    .strapline {
-      text-shadow:
-        0 1px 2px rgb(19 13 11 / 0.9),
-        0 0 0.6em rgb(19 13 11 / 0.85);
     }
     .week {
       margin-block-start: 0.5rem;
