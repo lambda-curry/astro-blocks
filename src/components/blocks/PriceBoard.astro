@@ -17,7 +17,7 @@ interface Row {
 interface Action {
   label: string;
   href: string;
-  target?: string;
+  target?: "_self" | "_blank";
 }
 interface Props extends HTMLAttributes<"section"> {
   title: string;
@@ -98,6 +98,9 @@ const split = (price: string) => {
     --_face: var(--sec-board-face, var(--font-label, var(--font-display, system-ui, sans-serif)));
     --_transform: var(--sec-board-transform, uppercase);
     --_tracking: var(--sec-board-tracking, 0.02em);
+    /* Read here, before the board recolors the accent, so the notice keeps the site's own accent pair. */
+    --_notice: var(--sec-board-notice, var(--color-accent, #1f4f5f));
+    --_on-notice: var(--sec-board-on-notice, var(--color-on-accent, #ffffff));
     overflow-wrap: anywhere;
     container-type: inline-size;
   }
@@ -198,8 +201,8 @@ const split = (price: string) => {
     column-gap: 0.35em;
     text-align: end;
   }
+  /* A figure stays whole unless it outgrows its column, as a long price can with large text. */
   .figure {
-    white-space: nowrap;
     font-family: var(--_face);
     font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
     font-weight: var(--sec-board-weight, 700);
@@ -226,8 +229,8 @@ const split = (price: string) => {
     text-transform: var(--_transform);
   }
   .surface-board .notice {
-    background: var(--sec-board-notice, #c2410c);
-    color: var(--sec-board-on-notice, #ffffff);
+    background: var(--_notice);
+    color: var(--_on-notice);
   }
   .notice svg {
     flex: none;

@@ -8,7 +8,7 @@ import type { HTMLAttributes } from "astro/types";
 interface Entry {
   title: string;
   href?: string;
-  target?: string;
+  target?: "_self" | "_blank";
   /** Who: narrator, author, host. */
   byline?: string;
   /** Context set quieter after the byline: a role, a year, a topic. */
@@ -26,7 +26,7 @@ interface Props extends HTMLAttributes<"section"> {
   intro?: string;
   entries: Entry[];
   /** A closing line after the list, such as a link to the full archive. Accepts the foot slot too. */
-  footnote?: { label: string; href: string; text?: string; target?: string };
+  footnote?: { label: string; href: string; text?: string; target?: "_self" | "_blank" };
   /** Number style: arabic (1, 2) or roman (I, II). */
   numerals?: "arabic" | "roman" | "none";
   headingLevel?: 2 | 3;
@@ -170,9 +170,6 @@ const hasQuotes = entries.some((entry) => entry.quote);
   .leader {
     display: none;
   }
-  .length {
-    flex-basis: 100%;
-  }
   .name {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -213,12 +210,13 @@ const hasQuotes = entries.some((entry) => entry.quote);
     border-block-end: 2px dotted color-mix(in oklab, var(--color-text, #1b1f22) 40%, transparent);
     transform: translateY(-0.3em);
   }
+  /* Under the title on narrow columns; a long length wraps instead of pushing past the edge. */
   .length {
-    flex: none;
+    flex: 0 1 100%;
+    min-inline-size: 0;
     font-family: var(--_label-face);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
   .by {
     margin: 0.5rem 0 0;
@@ -283,8 +281,11 @@ const hasQuotes = entries.some((entry) => entry.quote);
     .leader {
       display: block;
     }
+    /* Beside the leader at its natural width, up to 45% of the line; longer, it wraps there. */
     .length {
-      flex-basis: auto;
+      flex: 0 0 auto;
+      max-inline-size: 45%;
+      text-align: end;
     }
   }
   /* Wide: the quote moves to its own margin column beside the entry it belongs to. */

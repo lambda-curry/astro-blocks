@@ -8,7 +8,7 @@ import type { HTMLAttributes } from "astro/types";
 interface Link {
   label: string;
   href: string;
-  target?: string;
+  target?: "_self" | "_blank";
 }
 interface Column {
   title: string;
@@ -195,7 +195,9 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   .big a {
     display: inline-flex;
     align-items: center;
+    box-sizing: border-box;
     min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
@@ -228,7 +230,9 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   .base a {
     display: inline-flex;
     align-items: center;
+    box-sizing: border-box;
     min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     text-underline-offset: 0.2em;
   }

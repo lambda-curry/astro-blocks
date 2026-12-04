@@ -3842,8 +3842,8 @@
       "files": [
         {
           "target": "src/components/blocks/OfferPath.astro",
-          "bytes": 10799,
-          "sha256": "86f8be28654bdc9be0efe83a0cda3a2ad3c53ab4932ee1494ce8e13194507915"
+          "bytes": 10823,
+          "sha256": "a22cb6a36978dc07a0c06b416a4b1626ceabfb54be7e02504ae840279b2fc0f2"
         }
       ],
       "import": "../components/blocks/OfferPath.astro",
@@ -3887,7 +3887,7 @@
       ],
       "types": {
         "Step": "{ title: string; text?: string; detail?: string }",
-        "Offer": "{ kicker?: string; title: string; price: string; priceNote?: string; includes?: string[]; action: { label: string; href: string; target?: string }; fine?: string }"
+        "Offer": "{ kicker?: string; title: string; price: string; priceNote?: string; includes?: string[]; action: { label: string; href: string; target?: \"_self\" | \"_blank\" }; fine?: string }"
       },
       "slots": [],
       "clientScript": false,
@@ -5029,8 +5029,8 @@
       "files": [
         {
           "target": "src/components/blocks/ContentsList.astro",
-          "bytes": 9754,
-          "sha256": "1003022808c9289d3c77b73547621916018498be4afcd446afa538d75f4f1ef3"
+          "bytes": 9986,
+          "sha256": "028956857749e1235275740cd4481df8054f840050fc276635118002d2ca6b45"
         }
       ],
       "import": "../components/blocks/ContentsList.astro",
@@ -5053,7 +5053,7 @@
         },
         {
           "name": "footnote",
-          "type": "{ label: string; href: string; text?: string; target?: string }",
+          "type": "{ label: string; href: string; text?: string; target?: \"_self\" | \"_blank\" }",
           "required": false,
           "description": "A closing line after the list, such as a link to the full archive. Accepts the foot slot too."
         },
@@ -5075,7 +5075,7 @@
         "section"
       ],
       "types": {
-        "Entry": "{ title: string; href?: string; target?: string; byline?: string; context?: string; length?: string; quote?: string; text?: string }"
+        "Entry": "{ title: string; href?: string; target?: \"_self\" | \"_blank\"; byline?: string; context?: string; length?: string; quote?: string; text?: string }"
       },
       "slots": [
         "foot"
@@ -5110,8 +5110,8 @@
       "files": [
         {
           "target": "src/components/blocks/PriceBoard.astro",
-          "bytes": 10118,
-          "sha256": "ea89877436eed0fea1cfdc52981cd6c446664eb51c6ceb2ebace53d49d25947b"
+          "bytes": 10422,
+          "sha256": "c5b686294b269eb70c24670408668b7aa331373d1e04d73952ea097dcbf7a37d"
         }
       ],
       "import": "../components/blocks/PriceBoard.astro",
@@ -5168,7 +5168,7 @@
       ],
       "types": {
         "Row": "{ name: string; price: string; note?: string }",
-        "Action": "{ label: string; href: string; target?: string }"
+        "Action": "{ label: string; href: string; target?: \"_self\" | \"_blank\" }"
       },
       "slots": [],
       "clientScript": false,
@@ -5630,8 +5630,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterColophon.astro",
-          "bytes": 7537,
-          "sha256": "5772a4ef356880a17f8d20a80a99109c9a436d1f2975e9846bdb7bb5368c1357"
+          "bytes": 7659,
+          "sha256": "f6e2f22daaaa3a8456dd1eef3878db5b4d6b203ef4967d1bf90e2ee3611258c9"
         }
       ],
       "import": "../components/blocks/FooterColophon.astro",
@@ -5689,7 +5689,7 @@
         "footer"
       ],
       "types": {
-        "Link": "{ label: string; href: string; target?: string }",
+        "Link": "{ label: string; href: string; target?: \"_self\" | \"_blank\" }",
         "Column": "{ title: string; lines?: string[]; rows?: { label: string; value: string }[]; links?: Link[] }"
       },
       "slots": [],
