@@ -1,0 +1,44 @@
+---
+// Alternate brand: a launderette with two jobs and the visit band, a longer title and a different palette.
+import HeroLanes from "../../blocks/HeroLanes.astro";
+---
+
+<HeroLanes
+  title="Service washes, self-service machines and duvet cleaning, seven days a week on Gorgie Road"
+  hours={["Every day 7 am–9 pm"]}
+  style="--hero-lanes-accent: #0e5c4f; --hero-lanes-ink: #23202b; --hero-lanes-paper: #efe9dc;"
+  lanes={[
+    {
+      id: "service",
+      title: "Service wash",
+      tone: "accent",
+      rows: [
+        { name: "Wash, dry and fold", value: "£2.40 per kilo", note: "ready the next afternoon" },
+        { name: "Duvet, single or double", value: "£16" },
+        { name: "Duvet, king", value: "£19", note: "feather duvets take two days" },
+      ],
+      notice: "We don't dry-clean suits or silk.",
+      action: { label: "Book a collection", href: "#collect" },
+      aside: "Or drop it at the counter",
+    },
+    {
+      id: "machines",
+      title: "Self-service",
+      tone: "ink",
+      figure: "£5",
+      figureNote: "a 9 kg wash",
+      text: "Eight washers and six dryers. Cards and phones at every machine; the change machine takes notes.",
+      action: { label: "See machine sizes", href: "#machines" },
+    },
+    {
+      id: "find",
+      title: "Find us",
+      tone: "paper",
+      wide: true,
+      figure: "212 Gorgie Road",
+      figureNote: "Edinburgh EH11",
+      lines: ["Every day 7 am–9 pm", "Last wash 8 pm"],
+      action: { label: "Call 0131 555 0177", href: "tel:+441315550177" },
+    },
+  ]}
+/>

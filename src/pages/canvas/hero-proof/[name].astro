@@ -1,0 +1,44 @@
+---
+// Hero proofs: one hero block with its original brand (its usage example) or an alternate brand, under a gallery
+// style (?theme=default|paper|ink|grove), where the original brand is the installable usage example, or the original
+// design's own brand pack (?theme=pack), where it is the example's stage: the original composition with its page context.
+// brand=alt|alt2 loads src/components/gallery/hero-proofs/<name>.<brand>.astro; brand=control is today's nearest block
+// with the same content. /canvas/hero-proof/hero-letterboard?brand=alt&theme=ink
+import Canvas from "../../../layouts/Canvas.astro";
+import fonts from "../../../data/originals/fonts.json";
+
+const name = Astro.params.name ?? "";
+const requested = Astro.url.searchParams.get("brand") ?? "";
+const brand = /^(alt\d*|control)$/.test(requested) ? requested : "original";
+const theme = Astro.url.searchParams.get("theme");
+const examples = import.meta.glob<{ default: any }>("../../../components/examples/hero-*.astro", { eager: true });
+const alts = import.meta.glob<{ default: any }>("../../../components/gallery/hero-proofs/*.astro", { eager: true });
+const packThemes = import.meta.glob<string>("../../../styles/originals/*.css", { query: "?url", import: "default", eager: true });
+const Example =
+  brand === "original" ? ((theme === "pack" && examples[`../../../components/examples/${name}.stage.astro`]) || examples[`../../../components/examples/${name}.astro`])?.default : alts[`../../../components/gallery/hero-proofs/${name}.${brand}.astro`]?.default;
+if (!Example) return new Response("Not found", { status: 404 });
+// The brand pack each block's original was designed with.
+const packOf: Record<string, string> = {
+  "hero-letterboard": "cycle",
+  "hero-fitted-name": "cycle",
+  "hero-lanes": "cycle",
+  "hero-menu-sheet": "restaurant",
+  "hero-inline-media": "restaurant",
+  "hero-register": "architecture",
+  "hero-overlap": "architecture",
+  "hero-contents": "oralhistory",
+  "hero-quote": "oralhistory",
+  "hero-poster-bill": "halfspeed",
+  "hero-landscape-plate": "kittiwake",
+  "hero-drawing-sheet": "tallgrass",
+};
+const pack = theme === "pack" && (brand === "original" || brand === "control") ? packOf[name] : undefined;
+const packCss = pack ? packThemes[`../../../styles/originals/${pack}.css`] : undefined;
+const packFonts = pack ? ((fonts as Record<string, string[]>)[pack] ?? []).map((slug) => `/fonts/${slug}.css`) : [];
+---
+
+<Canvas title={`${name} proof`} theme={pack ? null : theme}>
+  {packFonts.map((href) => <link rel="stylesheet" href={href} />)}
+  {packCss && <link rel="stylesheet" href={packCss} data-theme-pack={pack} />}
+  <Example />
+</Canvas>

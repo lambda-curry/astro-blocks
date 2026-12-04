@@ -1,0 +1,417 @@
+---
+// arch-overlap — one large subject (an illustrative timber-cladding photograph) with the headline crossing its edge
+// and a facts panel laid over its lower corner. The three layers are one grid with overlapping areas, so at 390 they
+// restack in reading order: photo, headline over the photo's foot, facts, then work.
+// Fixed for the gallery: the headline now sits on paper ribbons (a generated copy behind it) so lines that cross the
+// photograph stay readable, and the tablet and phone placements no longer collide.
+import pack from "../../../data/originals/architecture.json";
+
+const cut = (source: string, part: string) => {
+  if (!source.includes(part)) throw new Error(`arch-overlap: "${part}" is not in "${source}"`);
+  return part;
+};
+const cap = (text: string) => text[0].toUpperCase() + text.slice(1);
+const photo = pack.images.find((image) => image.id === "timber-cladding")!;
+const [alder, kelso, ridge] = pack.projects;
+const mail = `mailto:${pack.email}`;
+const work = [
+  { project: alder, size: cut(alder.summary, "640 sq ft"), place: cut(alder.summary, "Portland"), status: cut(alder.summary, "completed 2024"), line: cut(alder.summary, "Cedar cladding, one big north window over the desk.") },
+  { project: kelso, size: cut(kelso.summary, "6,200 sq ft"), place: cut(kelso.summary, "Kelso, WA"), status: cut(kelso.summary, "completed 2023"), line: cut(kelso.summary, "We kept the 1962 brick shell and added a timber reading room.") },
+  { project: ridge, size: cut(ridge.summary, "2,100 sq ft"), place: cut(ridge.summary, "Hood River, OR"), status: cut(ridge.summary, "in construction, finishing 2026"), line: cap(cut(ridge.summary, "new 2,100 sq ft house on a steep lot")) + "." },
+];
+---
+
+<div class="ao">
+  <header class="ao-head">
+    <div class="ao-shell ao-head-row">
+      <a class="ao-brand" href="#main">{pack.business}</a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#process">How we work</a></li>
+          <li><a href={mail}>Email</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="ao-shell ao-stage" aria-labelledby="ao-title">
+      <figure class="ao-photo">
+        <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />
+        <figcaption>{pack.imageNotice}</figcaption>
+      </figure>
+      <h1 id="ao-title" class="ao-title">
+        <span class="ao-ribbons" aria-hidden="true" data-text="Houses, additions, ADUs and small civic buildings."></span>
+        <span class="ao-layer"><span class="ao-line">Houses, additions, ADUs and small civic buildings.</span></span>
+      </h1>
+      <p class="ao-lede">
+        {pack.people[0]} and {pack.people[1]}, {pack.people[2]}, in {pack.place}. {pack.licensed}
+      </p>
+      <div class="ao-panel">
+        <dl>
+          <div>
+            <dt>First step</dt>
+            <dd>Paid feasibility study, <strong>{cut(pack.firstStep, "$2,400")}</strong> {cut(pack.firstStep, "for most houses and ADUs")}</dd>
+          </div>
+          <div>
+            <dt>Fees</dt>
+            <dd>{cap(cut(pack.fees, "usually 10–15% of construction cost"))}</dd>
+          </div>
+          <div>
+            <dt>Studio</dt>
+            <dd>{pack.address}, {pack.addressNote}</dd>
+          </div>
+        </dl>
+        <a class="ao-button" href={mail}>Ask for a feasibility study</a>
+      </div>
+    </section>
+
+    <section id="projects" class="ao-shell ao-work" aria-labelledby="ao-work-title">
+      <h2 id="ao-work-title">Three projects</h2>
+      <ol>
+        {
+          work.map((item, index) => (
+            <li>
+              <span class="ao-no">{index + 1}</span>
+              <h3>{item.project.name}</h3>
+              <p class="ao-line">{item.line}</p>
+              <p class="ao-meta">
+                {item.place} · {item.size} · {cap(item.status)}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="process" class="ao-shell ao-process" aria-labelledby="ao-process-title">
+      <h2 id="ao-process-title">How we work</h2>
+      <ol>
+        {pack.process.map((step) => <li>{cap(step)}</li>)}
+      </ol>
+      <p>{pack.notDone}</p>
+    </section>
+  </main>
+</div>
+
+<style>
+  .ao {
+    --ao-wood: #cdbfae;
+    --ao-hair: color-mix(in oklab, var(--color-text) 24%, transparent);
+    background: var(--color-bg);
+  }
+  .ao-shell {
+    inline-size: min(90rem, 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .ao-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding-block: 0.4rem;
+  }
+  .ao-brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+  .ao-head ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ao-head nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+  .ao-head nav a:hover {
+    text-decoration: underline;
+  }
+
+  /* The stage: phone order is photo, headline (pulled up over the photo's pale foot), lede, panel. */
+  .ao-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ao-photo {
+    position: relative;
+    margin: 0;
+  }
+  .ao-photo img {
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+  .ao-photo figcaption {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    max-inline-size: 17rem;
+    padding: 0.35rem 0.6rem;
+    background: var(--color-bg);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .ao-title {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    margin: -1.15em 0 0;
+    padding-inline-end: 0.5rem;
+    font-size: clamp(2.6rem, 1.2rem + 5.8vw, 7.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .ao-ribbons,
+  .ao-layer {
+    grid-area: 1 / 1;
+  }
+  .ao-line,
+  .ao-ribbons::before {
+    padding-inline-end: 0.14em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .ao-ribbons::before {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    color: transparent;
+    background: var(--color-bg);
+  }
+  .ao-lede {
+    margin: 1.25rem 0 0;
+    max-inline-size: 36ch;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+  .ao-panel {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 1rem;
+    margin-block-start: 1.5rem;
+    padding: 1.1rem 1.1rem 1.25rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-text);
+  }
+  .ao-panel dl {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .ao-panel dl div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--ao-hair);
+  }
+  .ao-panel dl div:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .ao-panel dt {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+    text-transform: uppercase;
+  }
+  .ao-panel dd {
+    margin: 0;
+    line-height: 1.45;
+  }
+  .ao-panel strong {
+    font-family: var(--font-display);
+    font-size: 1.35em;
+    font-weight: 400;
+  }
+  .ao-button {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-action);
+    text-decoration: none;
+  }
+  .ao-button:hover {
+    background: color-mix(in oklab, var(--color-accent) 82%, black);
+  }
+
+  /* From 48rem: one 12-column grid. The photo fills columns 6-12 over both rows; the headline runs from paper onto
+     the wood; the panel straddles the photo's left edge and drops below its foot. */
+  @media (min-width: 48rem) {
+    .ao-stage {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      column-gap: 1.25rem;
+      min-block-size: clamp(34rem, 78vh, 46rem);
+      padding-block-end: 3rem;
+    }
+    .ao-photo {
+      grid-column: 6 / -1;
+      grid-row: 1 / 3;
+      display: flex;
+    }
+    .ao-photo img {
+      flex: 1;
+      aspect-ratio: auto;
+      block-size: 100%;
+      min-block-size: 100%;
+    }
+    .ao-title {
+      grid-column: 1 / -2;
+      grid-row: 1;
+      margin: clamp(2rem, 6vh, 4.5rem) 0 0;
+      padding: 0;
+    }
+    .ao-lede {
+      grid-column: 1 / 5;
+      grid-row: 2;
+      align-self: end;
+      margin: 2rem 0 0;
+      font-size: var(--step-0);
+    }
+    .ao-panel {
+      grid-column: 5 / 11;
+      grid-row: 2;
+      align-self: end;
+      margin: 2rem 0 -3rem;
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+  }
+  /* Tablet: the headline crosses the photograph on its ribbons, the lede sits under it and the panel crosses the
+     photograph's foot in its own row, so nothing lands on anything else. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .ao-stage {
+      grid-template-rows: auto auto auto;
+      min-block-size: 0;
+      padding-block-end: 1rem;
+    }
+    .ao-photo img {
+      min-block-size: 22rem;
+    }
+    .ao-title {
+      grid-column: 1 / -1;
+    }
+    .ao-lede {
+      grid-column: 1 / 5;
+      grid-row: 2;
+      align-self: start;
+      margin-block-start: 1.5rem;
+    }
+    .ao-panel {
+      grid-column: 5 / -1;
+      grid-row: 3;
+      align-self: start;
+      margin: -3rem 0 0;
+    }
+  }
+  @media (min-width: 64rem) {
+    .ao-title {
+      grid-column: 1 / 11;
+      max-inline-size: 15ch;
+    }
+    .ao-panel dl div {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+
+  .ao-work {
+    padding-block: clamp(3rem, 7vw, 6rem) 0;
+    margin-block-start: 1rem;
+  }
+  .ao-work h2,
+  .ao-process h2 {
+    margin: 0 0 1.25rem;
+    font-size: var(--step-4);
+  }
+  .ao-work ol {
+    display: grid;
+    gap: 0 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ao-work li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-block: 1.1rem 1.5rem;
+    border-block-start: 1px solid var(--color-text);
+  }
+  .ao-no {
+    grid-row: 1 / 4;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--color-muted);
+  }
+  .ao-work h3 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+  .ao-line {
+    margin: 0.4rem 0 0;
+    max-inline-size: 38ch;
+  }
+  .ao-meta {
+    margin: 0.5rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  @media (min-width: 64rem) {
+    .ao-work ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ao-process {
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+  .ao-process ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .ao-process li {
+    counter-increment: step;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+  .ao-process li::before {
+    content: counter(step) " ";
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+  }
+  .ao-process p {
+    margin: 1.25rem 0 0;
+    color: var(--color-muted);
+  }
+</style>

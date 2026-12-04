@@ -1,0 +1,429 @@
+---
+// arch-wordmark — the studio's name, fitted edge to edge at the top of the page, is the opening. A ruled line of
+// plain facts, one statement and the first step sit under it, and the first row of work (three services, each tied
+// to its real project) starts above the fold. The fit is footer-wordmark's CSS technique, lifted to the page start.
+import pack from "../../../data/originals/architecture.json";
+
+const cut = (source: string, part: string) => {
+  if (!source.includes(part)) throw new Error(`arch-wordmark: "${part}" is not in "${source}"`);
+  return part;
+};
+const cap = (text: string) => text[0].toUpperCase() + text.slice(1);
+const photo = (id: string) => pack.images.find((image) => image.id === id)!;
+const [alder, kelso, ridge] = pack.projects;
+const name = cut(pack.business, "Halden Roe");
+const word = cut(pack.business, "Architects");
+const mail = `mailto:${pack.email}`;
+const services = [
+  { title: pack.services[0], image: photo("house-in-trees"), project: ridge, status: cut(ridge.summary, "in construction, finishing 2026"), place: cut(ridge.summary, "Hood River, OR") },
+  { title: pack.services[1], image: photo("black-cottage"), focus: "50% 85%", project: alder, status: cut(alder.summary, "completed 2024"), place: cut(alder.summary, "Portland") },
+  { title: pack.services[2], image: photo("concrete-wall"), project: kelso, status: cut(kelso.summary, "completed 2023"), place: cut(kelso.summary, "Kelso, WA") },
+];
+---
+
+<div class="aw">
+  <header class="aw-top">
+    <div class="aw-shell aw-top-row">
+      <p class="aw-place">{pack.place}</p>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#process">How we work</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="aw-shell aw-mast">
+      <div class="aw-fit">
+        <h1 class="aw-fit-box"><span class="aw-fit-text">{name}</span><span class="aw-word">{word}</span></h1>
+        <span class="aw-measure" aria-hidden="true">{name}</span>
+      </div>
+    </div>
+
+    <div class="aw-shell aw-lede">
+      <p class="aw-statement">We do {pack.services[0]}, {pack.services[1]}, and {pack.services[2]}.</p>
+      <div class="aw-first">
+        <p><span class="aw-figure">{cut(pack.firstStep, "$2,400")}</span> Every project starts with a paid feasibility study, {cut(pack.firstStep, "for most houses and ADUs")}.</p>
+        <a class="aw-button" href={mail}>Ask for a feasibility study</a>
+      </div>
+    </div>
+
+    <section id="work" class="aw-shell aw-work" aria-labelledby="aw-work-title">
+      <h2 id="aw-work-title" class="aw-label">What we design</h2>
+      <ol class="aw-row">
+        {
+          services.map((service, index) => (
+            <li>
+              <figure>
+                <img src={service.image.src} alt={service.image.alt} width={service.image.width} height={service.image.height} loading={index ? "lazy" : "eager"} style={service.focus ? `object-position: ${service.focus}` : undefined} />
+                <figcaption>Illustrative photograph, not a Halden Roe building</figcaption>
+              </figure>
+              <h3>{cap(service.title)}</h3>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section id="process" class="aw-process" aria-labelledby="aw-process-title">
+      <div class="aw-shell aw-process-grid">
+        <h2 id="aw-process-title">How we work</h2>
+        <ol>
+          {pack.process.map((step) => <li>{cap(step)}</li>)}
+        </ol>
+        <dl>
+          <div>
+            <dt>Fees</dt>
+            <dd>{pack.fees}.</dd>
+          </div>
+          <div>
+            <dt>Licence</dt>
+            <dd>{pack.licensed}</dd>
+          </div>
+          <div>
+            <dt>Not for us</dt>
+            <dd>{pack.notDone}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="contact" class="aw-shell aw-contact" aria-labelledby="aw-contact-title">
+      <h2 id="aw-contact-title">{pack.people[0]}, {pack.people[1]}, {pack.people[2]}</h2>
+      <address>
+        <span>{pack.address} ({pack.addressNote})</span>
+        <a href={mail}>{pack.email}</a>
+        <a href={`tel:${pack.phone.replace(/[^\d]/g, "")}`}>{pack.phone}</a>
+      </address>
+    </section>
+  </main>
+</div>
+
+<style>
+  @property --_aw-length {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+  .aw {
+    --color-bg: #1c2420;
+    --color-text: #f1eee8;
+    --color-muted: #b9b6ad;
+    --color-accent: #d9cdb4;
+    --color-on-accent: #1c2420;
+    --color-link: #f1eee8;
+    --color-focus: #f1eee8;
+    --aw-hair: color-mix(in oklab, #f1eee8 26%, transparent);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .aw-shell {
+    inline-size: min(90rem, 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .aw a {
+    color: inherit;
+  }
+
+  .aw-top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding-block: 0.5rem;
+  }
+  .aw-place {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+  }
+  .aw-top ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .aw-top a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+  .aw-top a:hover {
+    text-decoration: underline;
+  }
+
+  /* Fit to width without JavaScript, as footer-wordmark does: the hidden copy takes its natural width at a starting
+     size, and the ratio of the full width to that width scales the visible copy to span the column exactly. */
+  .aw-mast {
+    padding-block: clamp(0.5rem, 2vw, 1.5rem) 0;
+    border-block-end: 1px solid var(--aw-hair);
+  }
+  .aw-fit {
+    --_aw-length: initial;
+    --_aw-support: var(--_aw-length, 9999px);
+    display: flex;
+    align-items: start;
+    container-type: inline-size;
+    overflow-x: clip;
+    font-family: var(--font-display);
+    /* Starting size, safely under the width for "Halden Roe" in Instrument Serif or its fallbacks. */
+    font-size: 14cqi;
+    line-height: 0.9;
+  }
+  .aw-measure {
+    visibility: hidden;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .aw-fit-box {
+    flex-grow: 1;
+    container-type: inline-size;
+    margin: 0;
+    font-size: 1em;
+    font-weight: 400;
+    line-height: inherit;
+    letter-spacing: 0;
+    --_aw-length: 100cqi;
+    --_aw-available: var(--_aw-length);
+  }
+  .aw-fit-text {
+    --_aw-length: 100cqi;
+    --_aw-ratio: tan(atan2(var(--_aw-available), var(--_aw-available) - var(--_aw-length)));
+    display: block;
+    inline-size: var(--_aw-available);
+    font-size: clamp(1em, 1em * var(--_aw-ratio) * 0.995, 10000px - var(--_aw-support));
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    /* Optical: pull the H's side bearing onto the column edge. */
+    margin-inline-start: -0.035em;
+    padding-block-start: 0.04em;
+  }
+  .aw-word {
+    display: block;
+    margin-block: 0.4rem clamp(0.75rem, 2vw, 1.5rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 2.6vw, 3.6rem);
+    font-style: italic;
+    line-height: 1.1;
+    letter-spacing: 0;
+    color: var(--color-accent);
+  }
+
+  .aw-lede {
+    display: grid;
+    gap: 1.5rem 4rem;
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+  }
+  .aw-statement {
+    margin: 0;
+    max-inline-size: 40ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 1rem + 1.4vw, 2.35rem);
+    line-height: 1.15;
+    text-wrap: pretty;
+  }
+  .aw-first {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .aw-first p {
+    margin: 0;
+    max-inline-size: 34ch;
+    color: var(--color-muted);
+  }
+  .aw-figure {
+    display: block;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .aw-button {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent) !important;
+    font-weight: var(--weight-action);
+    text-decoration: none;
+  }
+  .aw-button:hover {
+    background: #f1eee8;
+  }
+  @media (min-width: 60rem) {
+    .aw-lede {
+      grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+    }
+  }
+
+  .aw-work {
+    padding-block: clamp(0.5rem, 1.5vw, 1rem) clamp(3rem, 7vw, 6rem);
+  }
+  .aw-label {
+    margin: 0 0 1rem;
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .aw-row {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .aw-row figure {
+    position: relative;
+    margin: 0;
+  }
+  .aw-row img {
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .aw-row figcaption {
+    margin-block-start: 0.4rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+  }
+  .aw-row h3 {
+    margin: 1rem 0 0.4rem;
+    font-size: var(--step-3);
+    line-height: 1.08;
+  }
+  .aw-project {
+    display: grid;
+    margin: 0;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--aw-hair);
+  }
+  .aw-ours {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .aw-project strong {
+    font-weight: 600;
+  }
+  .aw-project span {
+    color: var(--color-muted);
+  }
+  @media (min-width: 48rem) {
+    .aw-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .aw-row img {
+      aspect-ratio: 4 / 5;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .aw-row h3 {
+      font-size: var(--step-2);
+    }
+  }
+
+  .aw-process {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+    background: #f1eee8;
+    color: #1c2420;
+    --color-muted: #514e47;
+    --color-focus: #1c2420;
+  }
+  .aw-process-grid {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+  .aw-process h2 {
+    margin: 0;
+    font-size: var(--step-4);
+  }
+  .aw-process ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .aw-process li {
+    counter-increment: step;
+    display: flex;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-block-start: 1px solid #1c2420;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .aw-process li::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    color: var(--color-muted);
+    padding-block-start: 0.35em;
+  }
+  .aw-process dl {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  .aw-process dt {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .aw-process dd {
+    margin: 0.2rem 0 0;
+  }
+  @media (min-width: 64rem) {
+    .aw-process-grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+
+  .aw-contact {
+    display: grid;
+    gap: 0.75rem 3rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .aw-contact h2 {
+    margin: 0;
+    font-size: var(--step-2);
+  }
+  .aw-contact address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    font-style: normal;
+  }
+  .aw-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  @media (min-width: 64rem) {
+    .aw-contact {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+    .aw-contact address {
+      justify-content: end;
+    }
+  }
+</style>

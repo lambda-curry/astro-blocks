@@ -1,0 +1,19 @@
+---
+// Control for the blind comparison: today's nearest block (hero-immersive) with Kittiwake House's own content.
+import HeroImmersive from "../../blocks/HeroImmersive.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal brand="Kittiwake House" links={[{ label: "Rooms", href: "#rooms" }, { label: "Dining", href: "#menu" }, { label: "The headland", href: "#headland" }]} action={{ label: "Enquire", href: "/enquire" }} />
+<HeroImmersive
+  title="Kittiwake House"
+  lede="Nine rooms and a dining room on a cold North Atlantic headland. Fog most summer mornings, swimming only for the brave."
+  actions={[
+    { label: "See the nine rooms", href: "#rooms" },
+    { label: "This week's menu", href: "#menu" },
+  ]}
+  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 2000, height: 1324 }}
+  caption="Photograph: illustrative stock, not Kittiwake House."
+>
+  <p slot="meta">Nine rooms, from $195 a night · Dinner Thursday to Sunday</p>
+</HeroImmersive>
