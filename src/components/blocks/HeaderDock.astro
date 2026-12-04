@@ -10,7 +10,7 @@ interface Task {
   href: string;
   /** One short fact that tells the visitor what they'll find: "Tonight from 5", "Tue–Sat", "(843) 555-0136". */
   hint?: string;
-  target?: string;
+  target?: "_self" | "_blank";
   /** The single most important task. Filled with the accent; at most one. */
   primary?: boolean;
 }
@@ -144,7 +144,12 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     text-align: center;
     color: color-mix(in oklab, var(--_ink) 50%, var(--_band));
   }
+  /* A link in the status line keeps a 44px target without making the line taller. */
   .status-row :global(a) {
+    display: inline-block;
+    min-inline-size: 44px;
+    padding-block: max(0px, (44px - 1.35em) / 2);
+    margin-block: min(0px, (1.35em - 44px) / 2);
     color: inherit;
     text-underline-offset: 0.2em;
   }
@@ -165,6 +170,8 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     margin-inline: auto;
   }
   .brand {
+    box-sizing: border-box;
+    min-inline-size: 44px;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -212,6 +219,9 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     .dock.odd > li:nth-child(4):nth-last-child(2),
     .dock.odd > li:nth-child(5):last-child {
       grid-column: span 3;
+    }
+    .dock.odd > li:only-child {
+      grid-column: 1 / -1;
     }
   }
   .dock > li {
@@ -284,23 +294,31 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     outline-offset: -6px;
   }
 
-  /* Wide: name on the left, the cells as one ruled row on the right, each as wide as its words. */
+  /* Wide: the name and the cells share one row only when both fit at their natural widths. Otherwise the cells wrap
+     under the name before they could overlap it, and wrap among themselves before they could leave the bar, in either
+     direction. Each cell keeps its own rules, so a wrapped row still closes on both sides. */
   @container (min-width: 52rem) {
     .bar {
-      grid-template-columns: auto minmax(0, 1fr);
+      display: flex;
+      flex-wrap: wrap;
       align-items: stretch;
       column-gap: var(--space-6, 2rem);
     }
     .brand {
+      flex: none;
       padding-block: 1.125rem;
     }
     nav {
       display: flex;
-      justify-content: end;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      min-inline-size: 0;
     }
     .dock,
     .dock.odd {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       margin: 0;
       border-block-start: 0;
       border-inline-start: 0;
@@ -308,11 +326,10 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     .dock > li,
     .dock.odd > li {
       border-block-end: 0;
-      border-inline-end: 0;
-      border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
+      border-inline: var(--rule-weight, 1px) solid var(--_rule);
     }
-    .dock > li:last-child {
-      border-inline-end: var(--rule-weight, 1px) solid var(--_rule);
+    .dock > li + li {
+      margin-inline-start: calc(-1 * var(--rule-weight, 1px));
     }
     .dock a {
       min-inline-size: 7.5rem;
