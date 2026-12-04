@@ -1,0 +1,67 @@
+/* Astro Blocks — style-exhibition-white — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Style: Exhibition White. A bright gallery wall: pale ground, plum ink, square edges, quiet object labels and long pauses.
+   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,
+   so every block follows and none is edited. Fonts install with this item as font-outfit, font-source-sans-3 and font-ibm-plex-mono. Link them in <head>:
+     <link rel="stylesheet" href="/fonts/outfit.css" />
+     <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+     <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+   Import this file once, after tokens.css and after any pairing: @import "./site-styles/exhibition-white.css";
+   Then set data-style="exhibition-white" on <html> for the whole site, or on one wrapper for a single page or band.
+   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.
+   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */
+:root[data-style="exhibition-white"],
+[data-style="exhibition-white"] {
+  --color-bg: #fbfaf7;
+  --color-surface: #eae9e3;
+  --color-text: #221f20;
+  --color-muted: #5c575a;
+  --color-accent: #512741;
+  --color-on-accent: #ffffff;
+  --color-border: #80777b;
+  --color-link: #512741;
+  --color-focus: #512741;
+  --color-inverse-bg: #262026;
+  --color-inverse-text: #f9f4f8;
+  --color-rule: #847a7f;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --label-size: 0.8rem;
+  --label-tracking: 0.045em;
+  --label-transform: none;
+  --step-2: clamp(1.7rem, 1.2rem + 1.9vw, 3.1rem);
+  --step-4: clamp(2.6rem, 1.1rem + 5vw, 6rem);
+  --step-5: clamp(3rem, 1.2rem + 6.4vw, 7rem);
+  --leading-display: 1;
+  --leading-tight: 0.98;
+  --leading-body: 1.56;
+  --weight-display: 400;
+  --weight-action: 650;
+  --tracking-display: -0.04em;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --width-text: 54ch;
+  --section-gap: clamp(3rem, 8vw, 7.5rem);
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  color-scheme: light;
+  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --rule-weight: 1px;
+  --frame-border: none;
+  --frame-shadow: none;
+  --action-border-color: transparent;
+  --action-shadow: none;
+  --duration: 160ms;
+  font-synthesis-style: auto;
+  color: var(--color-text, #1b1f22);
+  background-color: var(--color-bg, #ffffff);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="exhibition-white"],
+  [data-style="exhibition-white"] {
+    --duration: 0ms;
+  }
+}

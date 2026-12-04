@@ -55,8 +55,8 @@
         "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.22",
-        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.22"
+        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.23",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.23"
       ],
       "files": [
         {
@@ -90,8 +90,8 @@
         "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-funnel-display#v0.1.22",
-        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.22"
+        "lambda-curry/astro-blocks/font-funnel-display#v0.1.23",
+        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.23"
       ],
       "files": [
         {
@@ -125,13 +125,190 @@
         "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.22"
+        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.23"
       ],
       "files": [
         {
           "path": "src/styles/pairings/warm.css",
           "type": "registry:file",
           "target": "~/src/styles/pairings/warm.css"
+        }
+      ]
+    },
+    {
+      "name": "style-drafting-table",
+      "type": "registry:item",
+      "title": "Style: Drafting Table",
+      "description": "Measured plans and spec sheets: ice-blue ground, ink-blue rules, square edges, Archivo throughout and IBM Plex Mono labels. Installs font-archivo and font-ibm-plex-mono, plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/drafting-table.css\"; and set data-style=\"drafting-table\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "technical",
+          "light",
+          "square",
+          "mono-labels"
+        ],
+        "useWhen": "Technical studios, workshops, repair and fabrication, architecture and engineering practices whose content has real dimensions, specs, places or status rows.",
+        "avoidWhen": "Warm hospitality, wellness or literary brands; a brand that already has colors and fonts; pages with no factual material for the labels and rules to organise.",
+        "summary": "technical style: ice-blue, ink rules, square (data-style=\"drafting-table\": Archivo)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-archivo#v0.1.23",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.23"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/drafting-table.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/drafting-table.css"
+        }
+      ]
+    },
+    {
+      "name": "style-exhibition-white",
+      "type": "registry:item",
+      "title": "Style: Exhibition White",
+      "description": "A bright gallery wall: near-white ground, plum ink, square edges, a light Outfit display over Source Sans 3 with small IBM Plex Mono object labels. Installs three font items plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\"; and set data-style=\"exhibition-white\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "gallery",
+          "light",
+          "image-led",
+          "quiet"
+        ],
+        "useWhen": "Galleries, studios, makers and product collections where strong photographs or objects carry the page and text stays short.",
+        "avoidWhen": "Pages with no real images, where the quiet palette and long pauses read as empty; dense service tasks; a brand that already has colors and fonts.",
+        "summary": "image-led style: gallery white, plum ink (data-style=\"exhibition-white\": Outfit)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-outfit#v0.1.23",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.23",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.23"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/exhibition-white.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/exhibition-white.css"
+        }
+      ]
+    },
+    {
+      "name": "style-night-score",
+      "type": "registry:item",
+      "title": "Style: Night Score",
+      "description": "A listening room: aubergine dark, warm text, a peach accent, EB Garamond display over Source Sans 3 with IBM Plex Mono timings. Installs three font items plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/night-score.css\"; and set data-style=\"night-score\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "dark",
+          "serif",
+          "culture",
+          "program"
+        ],
+        "useWhen": "Archives, oral history, music, radio, theatre and program-led cultural sites where quotes, running times and schedules carry the page.",
+        "avoidWhen": "Photo-led architecture or product pages that need daylight; dense forms and service tasks; a brand that already has colors and fonts.",
+        "summary": "program style: aubergine dark, serif display (data-style=\"night-score\": EB Garamond)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-eb-garamond#v0.1.23",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.23",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.23"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/night-score.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/night-score.css"
+        }
+      ]
+    },
+    {
+      "name": "style-poster-ink",
+      "type": "registry:item",
+      "title": "Style: Poster Ink",
+      "description": "A two-ink notice board: pale lilac ground, deep violet ink, Koulen condensed capitals over Public Sans, square edges and hard offset shadows on media and actions. Installs font-koulen and font-public-sans, Barlow Condensed figures so dates read clearly, plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Barlow Condensed supplies only the digits, through the style's own @font-face, so its stylesheet needs no link. Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/poster-ink.css\"; and set data-style=\"poster-ink\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "poster",
+          "events",
+          "condensed",
+          "hard-shadow"
+        ],
+        "useWhen": "Events, venues, festivals, gigs and hospitality programs with short real titles, dates and prices that deserve poster energy.",
+        "avoidWhen": "Long headings or quotes set in capitals, reading-heavy pages, quiet professional services; text in scripts beyond Latin; a brand that already has colors and fonts.",
+        "summary": "event style: lilac poster, condensed caps (data-style=\"poster-ink\": Koulen)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-koulen#v0.1.23",
+        "lambda-curry/astro-blocks/font-public-sans#v0.1.23",
+        "lambda-curry/astro-blocks/font-barlow-condensed#v0.1.23"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/poster-ink.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/poster-ink.css"
+        }
+      ]
+    },
+    {
+      "name": "style-public-counter",
+      "type": "registry:item",
+      "title": "Style: Public Counter",
+      "description": "A service desk: pale mint, dark green ink, Atkinson Hyperlegible Next throughout at a larger body size, roomy targets and an amber edge under live actions. Installs font-atkinson-hyperlegible-next plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/public-counter.css\"; and set data-style=\"public-counter\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "service",
+          "legible",
+          "light",
+          "plain-language"
+        ],
+        "useWhen": "Clinics, councils, repair counters, schools and visit-oriented services where people come to do one task: book, check hours, find the door, fill a form.",
+        "avoidWhen": "Expressive editorial, luxury or gallery brands that need voice over clarity; a brand that already has colors and fonts.",
+        "summary": "service style: mint, one legible face (data-style=\"public-counter\": Atkinson)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-atkinson-hyperlegible-next#v0.1.23"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/public-counter.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/public-counter.css"
         }
       ]
     },
@@ -1622,7 +1799,7 @@
         "primitive"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
       "meta": {
@@ -2180,7 +2357,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
@@ -2215,7 +2392,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
       "meta": {
@@ -2251,7 +2428,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
@@ -2287,7 +2464,7 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second. Use the opening’s tone (base, surface, inverse or accent) to share its surface; pass divider={false} for a continuous band.",
       "meta": {
@@ -2355,7 +2532,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. In the site theme, use --frame-border and --frame-shadow to style the artwork’s edge.",
       "meta": {
@@ -2387,7 +2564,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow. align places the copy: start (low, the default), center (low and centered), top (high, for a subject in the lower half) or middle (centered on a 60% band, for a poster-like title). The strong scrim follows the placement, so white text keeps 4.5:1 over any image. caption sets one line about the picture (place, date, credit) on a small dark label in the far corner; in narrow containers it follows the copy. Set position and narrowPosition to keep the subject in frame.",
       "meta": {
@@ -2426,7 +2603,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. layout=\"poster\" centers the lockup, sets the title across the width and frames it with meta (a dateline above, such as issue, dates and venue) and facts (below). tone fills a band (surface, inverse or accent) and insets the content rail; on inverse and accent the emphasis becomes an underline. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). The poster title is set at 1.24 so stacked accents (Polish, Vietnamese, Yoruba) clear the line above; posterLeading=\"tight\" sets a poster whose title has no stacked diacritics at --leading-tight, where those accents would touch.",
       "meta": {
@@ -2466,7 +2643,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeroFrontDesk.astro. tasks are verb-phrase links in order of how often people need them, each with an optional effort line (\"Online, about 5 minutes\"). status states today in one line; statusKind open, closed or notice changes its mark. details sets two to four practical facts on a ruled strip; give a phone or map an href. actions hold one or two quieter routes (book, call) for visitors who aren't here for a listed task. tone fills a band. No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2511,7 +2688,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeroEditorial.astro. Pass one tall image (or the media slot) with caption and credit; ratio sets the frame (3 / 4 by default) and mediaSide which side it holds. notes become a colophon rail beside the body on wide screens and a ruled row under it on phones. kicker names the discipline or issue. Without media the title keeps the full spread. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2554,7 +2731,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/HeroProgram.astro. sessions are the soonest few, each with day, date (and datetime for <time>), title, time, place, an optional tag such as \"Sold out\" and href; a linked row is one target. dates states the season's span in display type. more links the full programme (schedule or a listings page). tone fills a band; inverse suits a night venue. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2697,7 +2874,7 @@
       ],
       "docs": "Import from src/components/blocks/OfferPath.astro. offer is { kicker?, title, price, priceNote?, includes?, action, fine? }; price as stated (\"$2,400\", \"Free\"). steps continue the route from step 2, each { title, text?, detail? } where detail is a time, fee or who. boundary says what the business doesn't take on. On wide screens the ticket stays in view while the route scrolls. It fills its parent. Art direction: --sec-offer-ticket, --sec-offer-ticket-ink, --sec-offer-step-ink.",
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "meta": {
         "version": "0.1.0",
@@ -2766,7 +2943,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
@@ -2804,8 +2981,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22",
-        "lambda-curry/astro-blocks/pager#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23",
+        "lambda-curry/astro-blocks/pager#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). layout=\"links\" lists top tasks in the visitor's words, each item a title (a verb phrase such as \"Pay my bill\"), one line of text naming what it covers, and an href; keep it to four to eight.",
       "meta": {
@@ -2849,8 +3026,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.22",
-        "lambda-curry/astro-blocks/pager#v0.1.22"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.23",
+        "lambda-curry/astro-blocks/pager#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -3100,7 +3277,7 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/LocationsVisit.astro. locations hold { name, address: string[] (one line each), hours?: [{ days, time }], phone?, email?, directions? (a maps URL), href? (the location's own page), note? }. One location lays out as a wide card with its hours beside the address; two or more sit side by side when there's room. Call links dial the digits of phone. Labels (directionsLabel, callLabel, detailsLabel) are props for other languages. tone fills a band. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -3181,7 +3358,7 @@
       ],
       "docs": "Import from src/components/blocks/PriceBoard.astro. rows are { name, price, note? } with the price as the owner writes it (\"from $120 per wheel\"); its first figure is set large and the words around it stay quiet. notice is what the business doesn't do or a condition every visitor must see. actions: the first is solid, the rest outline; aside sits beside them (\"Or just walk in.\"). surface board (default) or card. It fills its parent. Art direction: --sec-board-face, --sec-board-transform, --sec-board-tracking, --sec-board-weight, --sec-board-ground, --sec-board-ink, --sec-board-frame, --sec-board-notice.",
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "meta": {
         "version": "0.1.0",
@@ -3282,7 +3459,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -3346,7 +3523,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.22"
+        "lambda-curry/astro-blocks/button#v0.1.23"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {

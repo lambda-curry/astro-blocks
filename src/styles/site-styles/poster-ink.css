@@ -1,0 +1,79 @@
+/* Astro Blocks — style-poster-ink — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Style: Poster Ink. A two-ink notice board: pale lilac, deep violet, one condensed display face, hard offset shadows.
+   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,
+   so every block follows and none is edited. Fonts install with this item as font-koulen, font-public-sans and font-barlow-condensed (digits only, below). Link two in <head>:
+     <link rel="stylesheet" href="/fonts/koulen.css" />
+     <link rel="stylesheet" href="/fonts/public-sans.css" />
+   Import this file once, after tokens.css and after any pairing: @import "./site-styles/poster-ink.css";
+   Then set data-style="poster-ink" on <html> for the whole site, or on one wrapper for a single page or band.
+   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.
+   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */
+/* Koulen's figure 1 is a bare stroke, so "11 June" reads as "II June". Its digits come from the pinned
+   Barlow Condensed 600 face (installed by font-barlow-condensed, at that item's own URL), and every letter stays Koulen.
+   A standalone Astro site hydrates that file with the rest of the pack, like any font-* item (docs/type-pairings.md). */
+@font-face {
+  font-family: "Poster Ink Figures";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/_astro/sbo-fonts/215a93c696f442034a46fbb382958f753fda60e30490683aeea6b235fcbb2b66.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+:root[data-style="poster-ink"],
+[data-style="poster-ink"] {
+  --color-bg: #f3ecff;
+  --color-surface: #e0d4fb;
+  --color-text: #211436;
+  --color-muted: #4a3563;
+  --color-accent: #4321a4;
+  --color-on-accent: #ffffff;
+  --color-border: #725795;
+  --color-link: #4321a4;
+  --color-focus: #4321a4;
+  --color-inverse-bg: #302064;
+  --color-inverse-text: #f9f0ff;
+  /* Mixed with currentColor so rules stay visible on the inverse band. */
+  --color-rule: color-mix(in oklab, currentColor 60%, #4321a4);
+  --font-display: "Poster Ink Figures", "Koulen", Impact, "Arial Narrow", sans-serif;
+  --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --label-size: 0.78rem;
+  --label-tracking: 0.08em;
+  --label-transform: uppercase;
+  --step-2: clamp(1.8rem, 1.25rem + 2.2vw, 3.2rem);
+  --step-4: clamp(2.45rem, 1.35rem + 4.05vw, 5.2rem);
+  --step-5: clamp(2.9rem, 1.5rem + 5.4vw, 6.4rem);
+  --leading-display: 1.035;
+  --leading-tight: 1;
+  --leading-body: 1.58;
+  --weight-display: 400;
+  --weight-action: 725;
+  --tracking-display: 0.012em;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --rule-weight: 2px;
+  --width-text: 55ch;
+  --section-gap: clamp(2.75rem, 7vw, 6rem);
+  --frame-shadow: 0.42rem 0.42rem 0 #4321a4;
+  --action-border-color: #211436;
+  --action-shadow: 0.2rem 0.2rem 0 #211436;
+  --duration: 0ms;
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  color-scheme: light;
+  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --frame-border: none;
+  color: var(--color-text, #1b1f22);
+  background-color: var(--color-bg, #ffffff);
+  font-family: var(--font-body, system-ui, sans-serif);
+  /* Koulen has no italic: keep italic text upright instead of a synthesized slant. */
+  font-synthesis-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="poster-ink"],
+  [data-style="poster-ink"] {
+    --duration: 0ms;
+  }
+}
