@@ -17,7 +17,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - Composed pages are optional gallery inspiration, never registry items. Add one only when its art direction is exceptional; the blocks come first. The Lake weekend decision guide was retired from the gallery and stays at tag `v0.1.4`.
 - `src/components/examples/<item>.astro`: one usage example per item. The gallery renders it live and shows it as the usage code, so docs cannot drift from the preview.
 - `src/pages/`, `src/components/gallery/`, `src/styles/gallery-*.css`, `src/data/`: the gallery site, synced to a Site Boulder draft. `hosted/` holds gallery files that import the draft's EmDash runtime, such as its `[slug].astro` (Starter v14's CMS route plus the example-link fallback); the sync writes each without the `hosted/` prefix, and the local site never builds them.
-- Generated, never hand-edited: `public/fonts/*.css`, `src/data/font-pack.json` and the `font-*` entries in `registry.json` (`scripts/build-fonts.mjs`), `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), and `src/data/gallery-catalog.json` (the same without usage, which the gallery reads; its block pages show each example's own source).
+- Generated, never hand-edited: `public/fonts/*.css`, `src/data/font-pack.json` and the `font-*` entries in `registry.json` (`scripts/build-fonts.mjs`), `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), `src/data/gallery-catalog.json` (the same without usage or props, which the gallery reads; its block pages show each example's own source), and `src/data/gallery-props.json` (each item's props, types and slots, which only its block page reads).
 
 ## Conventions the build enforces
 
@@ -27,7 +27,8 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - an item imports a file that neither it nor its dependencies install;
 - a token is read without a fallback, or with a fallback different from `tokens.css`;
 - a file lacks its one-line attribution banner, or an item lacks an example, `useWhen`, `avoidWhen` or tags;
-- a dependency is not pinned as `lambda-curry/astro-blocks/<item>#v<package version>`.
+- a dependency is not pinned as `lambda-curry/astro-blocks/<item>#v<package version>`;
+- a file the gallery sync ships (`manifest()` in `scripts/gallery-sync.mjs`) is over 128 KiB, which the platform refuses. The check prints the largest one and its size.
 
 Design rules the build cannot check:
 

@@ -7,6 +7,7 @@ import Frame from "../../components/gallery/Frame.astro";
 import PropsTable from "../../components/gallery/PropsTable.astro";
 import ThemePicker from "../../components/gallery/ThemePicker.astro";
 import catalog from "../../data/gallery-catalog.json";
+import galleryProps from "../../data/gallery-props.json";
 import themes from "../../data/gallery-themes.json";
 
 type CatalogItem = {
@@ -19,11 +20,14 @@ type CatalogItem = {
   placement?: string;
   dependencies: string[];
   files: { target: string }[];
+  example?: boolean;
+};
+// Props, types and slots live in their own generated file, so the catalog every page reads stays small.
+type ItemProps = {
   props?: { name: string; type: string; required: boolean; default?: string; description?: string }[];
   types?: Record<string, string>;
   slots?: string[];
   passthrough?: string[];
-  example?: boolean;
 };
 
 const items = catalog.items as CatalogItem[];
@@ -31,6 +35,7 @@ const blocks = items.filter(({ example }) => example);
 const index = blocks.findIndex(({ name }) => name === Astro.params.name);
 if (index === -1) return new Response("Not found", { status: 404 });
 const item = blocks[index];
+const api = (galleryProps as Record<string, ItemProps>)[item.name];
 const requested = Astro.url.searchParams.get("theme");
 // The gallery opens on its lead theme; a canvas without a theme is exactly what installs (Stock).
 const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
@@ -101,10 +106,10 @@ const next = blocks[(index + 1) % blocks.length];
     </section>
 
     {
-      item.props && (
+      api?.props && (
         <section class="api" aria-labelledby="props-title">
           <h2 id="props-title">Props</h2>
-          <PropsTable props={item.props} types={item.types} slots={item.slots} passthrough={item.passthrough} />
+          <PropsTable props={api.props} types={api.types} slots={api.slots} passthrough={api.passthrough} />
         </section>
       )
     }
