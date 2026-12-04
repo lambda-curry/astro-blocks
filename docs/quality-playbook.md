@@ -14,19 +14,23 @@ Run these with the dev server up (`npm run dev`):
 
 ```sh
 npm run check                                   # registry invariants: files, examples, banners, exact token fallbacks
-npm run shots -- --themes default,paper,ink --out qa/<run> --sheet --interact --stress [names...]
+npm run shots -- --themes default,paper,ink,grove --widths 390,768,1024,1440 --out qa/<run> --sheet --interact --stress [names...]
 npm run shots -- --themes default,paper,ink,grove --contrast --out qa/<run>-contrast button
 npm run shots -- --themes default --css ":root{--radius-sm:0px;--radius-lg:0px}" --out qa/<run>-0px --sheet [names...]
 ```
 
-- `qa/<run>/sheet-<name>.png` holds one contact sheet per block. Each theme gets a row with the 390px and 1440px renders, the open menu, and the long-copy renders.
+- `qa/<run>/sheet-<name>.png` holds one contact sheet per block. Each theme gets a row with a render at each `--widths` step (390 and 1440 when omitted), the open menu, and the long-copy renders.
 - The command prints problems and exits 1 when it finds any:
   - an HTTP error;
   - horizontal overflow, with normal or long copy;
+  - an image that doesn't decode;
+  - display text whose stacked lines touch, or whose ink is cut off by a clipping box or a side of the page, with normal or long copy;
   - a control under 44px;
   - a missing focus indicator;
   - a menu that won't open or won't close on Escape;
   - a token pair below its WCAG contrast minimum (`--contrast`).
+- The image and display-text checks judge only what the capture shows: the whole scrollable page, or the first screen with `--viewport`, after transforms and inside every box that clips it. An image hidden behind a clipping box or placed off the page isn't waited for. Display text is any text in an `h1`–`h3`, and any text at 28px or more. Text a scroll container can reach, or that `text-overflow: ellipsis` or `line-clamp` truncates on purpose, isn't a cut, and a box under 2px (a visually hidden label) is skipped. The long-copy pass breaks every image on purpose, so it checks only text.
+- `node scripts/shots-probe.mjs` proves those two checks against `scripts/shots-probe.html`, a page of named cases that must fire or must stay silent in both capture modes. Run it after changing either check, and add a case for any false finding or miss you fix.
 - `--css` injects a site's own tokens. The example above writes a square theme as `0px`, which behaves differently from a unitless `0`.
 - `qa/` is gitignored. Record what matters in the audit row, and name the run folder.
 
