@@ -13,7 +13,7 @@ A style is one opt-in stylesheet that gives a whole site a direction: color, typ
 **Use one.** Install it through the registry:
 
 ```sh
-npx shadcn@latest add lambda-curry/astro-blocks/style-night-score#v0.1.22
+npx shadcn@latest add lambda-curry/astro-blocks/style-night-score#v0.1.23
 ```
 
 That copies the style file and each of its `font-*` items' small font stylesheets into the site (`public/fonts/<family>.css`). Those stylesheets point at pinned WOFF2 files under `/_astro/sbo-fonts/`, which the registry does not copy: Site Boulder serves them, and a standalone Astro site hydrates them from the pack like any font item (see [type-pairings.md](type-pairings.md)). Then link the font stylesheets in `<head>`, import the style after your tokens, and name it on `<html>`:
