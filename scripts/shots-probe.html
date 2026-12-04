@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- Cases for scripts/shots-probe.mjs. Each template is one page (?case=<id>). data-expect names the one problem the
-     display-text and image checks must report on it (touch, clip or image), or silent; "full:image viewport:silent"
-     gives a full-page and a viewport capture different answers. -->
+     display-text and image checks must report on it (touch, clip or image), silent, or unjudged for geometry they must
+     list as not judged rather than guess; "full:image viewport:silent" gives a full-page and a viewport capture
+     different answers. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -41,6 +42,68 @@
     </div>
   </template>
 
+  <template id="scalex-heading-cut" data-expect="clip">
+    <div style="overflow: hidden; width: 300px">
+      <h2 style="margin: 0; font-size: 28px; width: max-content; transform: scaleX(2); transform-origin: 0 0">Stretched title</h2>
+    </div>
+  </template>
+  <template id="scalex-nested-cut" data-expect="clip">
+    <div style="width: 260px; transform: scale(1.3); transform-origin: 0 0">
+      <div style="overflow: hidden; width: 220px">
+        <h2 style="margin: 0; font-size: 28px; width: max-content; transform: scaleX(2); transform-origin: 0 0">Stretched title</h2>
+      </div>
+    </div>
+  </template>
+  <template id="scalex-half-fits" data-expect="silent">
+    <div style="overflow: hidden; width: 200px">
+      <h2 style="margin: 0; font-size: 28px; width: max-content; transform: scaleX(0.5); transform-origin: 0 0">Narrowed title fits</h2>
+    </div>
+  </template>
+  <template id="scalex-self-clip-cut" data-expect="clip">
+    <h2 style="margin: 0; font-size: 28px; width: 150px; overflow: hidden; white-space: nowrap; transform: scaleX(2); transform-origin: 0 0">Stretched and cut</h2>
+  </template>
+  <template id="scalex-half-self-clip-fits" data-expect="silent">
+    <h2 style="margin: 0; font-size: 28px; width: max-content; overflow: hidden; transform: scaleX(0.5); transform-origin: 0 0">Narrowed title fits</h2>
+  </template>
+  <template id="translatez-heading-fits" data-expect="silent">
+    <div style="overflow: hidden; width: 300px; transform: translateZ(0)">
+      <h2 style="margin: 0; font-size: 28px; line-height: 1.3">Layer hack</h2>
+    </div>
+  </template>
+  <template id="rotated-heading" data-expect="unjudged">
+    <h2 style="margin: 0; font-size: 28px; transform: rotate(-4deg)">Rotated title</h2>
+  </template>
+  <template id="skewed-clip-ancestor" data-expect="unjudged">
+    <div style="overflow: hidden; width: 300px; transform: skewX(-8deg)">
+      <h2 style="margin: 0; font-size: 28px">Skewed box</h2>
+    </div>
+  </template>
+  <template id="rotate3d-heading" data-expect="unjudged">
+    <div style="perspective: 400px">
+      <h2 style="margin: 0; font-size: 28px; transform: rotateY(20deg)">Turned title</h2>
+    </div>
+  </template>
+  <template id="zoomed-heading" data-expect="unjudged">
+    <div style="zoom: 1.5"><h2 style="margin: 0; font-size: 28px">Zoomed title</h2></div>
+  </template>
+  <template id="clip-path-heading" data-expect="unjudged">
+    <h2 style="margin: 0; font-size: 28px; clip-path: inset(0 0 40% 0)">Masked title</h2>
+  </template>
+  <template id="vertical-heading" data-expect="unjudged">
+    <h2 style="margin: 0; font-size: 28px; writing-mode: vertical-rl; height: 240px">Vertical</h2>
+  </template>
+  <template id="svg-text" data-expect="unjudged">
+    <svg width="300" height="60" aria-label="SVG title"><text x="0" y="44" font-size="36">SVG title</text></svg>
+  </template>
+  <template id="iframe-content" data-expect="unjudged">
+    <iframe title="Embedded" width="300" height="80" style="border: 0" srcdoc="<h2 style='margin:0;font-size:28px'>Inside a frame</h2>"></iframe>
+  </template>
+
+  <!-- Graphemes: a combining accent (here a decomposed O + U+0300) is part of its letter's ink. -->
+  <template id="combining-accent-touch" data-expect="touch">
+    <h2 style="margin: 0; font-size: 56px; line-height: 1.02; width: max-content">ọọọ<br>O&#x300;O&#x300;O&#x300;</h2>
+  </template>
+
   <!-- Which text counts as display text, and which edges cut it. -->
   <template id="h2-span-25px-cut" data-expect="clip">
     <div style="overflow: hidden; height: 18px">
@@ -64,6 +127,9 @@
   <template id="sr-only" data-expect="silent">
     <h2 style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0">Screen reader heading</h2>
   </template>
+  <template id="sr-only-clip-path" data-expect="silent">
+    <h2 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">Footnotes</h2>
+  </template>
   <template id="heading-in-scroller" data-expect="silent">
     <div style="overflow-x: auto; width: 340px">
       <div style="display: flex; gap: 24px; width: max-content">
@@ -77,6 +143,24 @@
   </template>
   <template id="heading-line-clamp" data-expect="silent">
     <h2 style="margin: 0; width: 220px; font-size: 28px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden">A heading far too long for two lines in this narrow column</h2>
+  </template>
+  <template id="h2-contents-span-cut" data-expect="clip">
+    <div style="overflow: clip; height: 12px">
+      <h2 style="margin: 0; font-size: 32px"><span style="display: contents">Contents span</span></h2>
+    </div>
+  </template>
+  <template id="auto-without-range-in-clip" data-expect="clip">
+    <div style="overflow: clip; height: 20px">
+      <div style="overflow: auto">
+        <h2 style="margin: 0; font-size: 28px; line-height: 1.2">Cut by the outer box</h2>
+      </div>
+    </div>
+  </template>
+  <template id="clip-box-below-viewport" data-expect="full:clip viewport:silent">
+    <div class="tall"></div>
+    <div style="overflow: hidden; height: 40px">
+      <h2 style="margin: -1300px 0 0; font-size: 28px">Pulled up out of its box</h2>
+    </div>
   </template>
   <template id="heading-escapes-static-clip" data-expect="silent">
     <div style="position: relative; height: 120px">
@@ -100,6 +184,34 @@
       <div style="overflow: hidden; height: 0">
         <img src="/missing-escapes.png" alt="Escapes" width="120" height="80" style="position: absolute; top: 0; left: 0">
       </div>
+    </div>
+  </template>
+  <template id="image-positioned-clip" data-expect="silent">
+    <div style="position: relative; overflow: hidden; height: 0">
+      <img src="/missing-positioned.png" alt="Held" width="120" height="80" style="position: absolute; top: 0; left: 0">
+    </div>
+  </template>
+  <template id="image-fixed-in-transformed-clip" data-expect="silent">
+    <div style="overflow: hidden; height: 0; transform: translateX(0)">
+      <img src="/missing-fixed-held.png" alt="Held" width="120" height="80" style="position: fixed; top: 0; left: 0">
+    </div>
+  </template>
+  <template id="image-abs-escapes-query-container" data-expect="image">
+    <div style="position: relative; height: 120px">
+      <div style="container-type: inline-size; overflow: hidden; height: 0">
+        <img src="/missing-query-abs.png" alt="Escapes" width="120" height="80" style="position: absolute; top: 0; left: 0">
+      </div>
+    </div>
+  </template>
+  <template id="image-fixed-escapes-query-container" data-expect="image">
+    <div style="container-type: inline-size; overflow: hidden; height: 0">
+      <img src="/missing-query-fixed.png" alt="Escapes" width="120" height="80" style="position: fixed; top: 0; left: 0">
+    </div>
+  </template>
+  <template id="image-in-rotated-clip" data-expect="unjudged">
+    <div style="overflow: hidden; height: 40px; transform: rotate(3deg)">
+      <div style="height: 200px"></div>
+      <img src="/missing-rotated.png" alt="Hidden" width="120" height="80" style="display: block">
     </div>
   </template>
   <template id="image-behind-clip" data-expect="silent">
