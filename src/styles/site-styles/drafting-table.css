@@ -1,0 +1,57 @@
+/* Astro Blocks — style-drafting-table — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Style: Drafting Table. Measured plans and spec sheets: ice-blue ground, square edges, ruled frames, mono labels.
+   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,
+   so every block follows and none is edited. Fonts install with this item as font-archivo and font-ibm-plex-mono. Link them in <head>:
+     <link rel="stylesheet" href="/fonts/archivo.css" />
+     <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+   Import this file once, after tokens.css and after any pairing: @import "./site-styles/drafting-table.css";
+   Then set data-style="drafting-table" on <html> for the whole site, or on one wrapper for a single page or band.
+   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.
+   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */
+:root[data-style="drafting-table"],
+[data-style="drafting-table"] {
+  --color-bg: #eff5fa;
+  --color-surface: #dbe8f3;
+  --color-text: #122a41;
+  --color-muted: #3c5671;
+  --color-accent: #164eb1;
+  --color-on-accent: #ffffff;
+  --color-border: #617895;
+  --color-link: #164eb1;
+  --color-focus: #164eb1;
+  --color-inverse-bg: #172b47;
+  --color-inverse-text: #f4f9ff;
+  --color-rule: #7a91ad;
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --label-size: 0.78rem;
+  --label-tracking: 0.09em;
+  --label-transform: uppercase;
+  --step-2: clamp(1.7rem, 1rem + 2vw, 3rem);
+  --step-4: clamp(2.4rem, 1.27rem + 4vw, 5rem);
+  --step-5: clamp(2.8rem, 1.4rem + 5.2vw, 6rem);
+  --leading-display: 1.04;
+  --leading-tight: 1;
+  --leading-body: 1.55;
+  --weight-display: 570;
+  --weight-action: 600;
+  --tracking-display: -0.035em;
+  --radius-sm: 0;
+  --radius-lg: 0;
+  --section-gap: clamp(2.5rem, 6vw, 5.75rem);
+  --width-text: 55ch;
+  --frame-border: 1px solid #7a91ad;
+  --action-border-color: #164eb1;
+  --duration: 100ms;
+  color: var(--color-text, #1b1f22);
+  background-color: var(--color-bg, #ffffff);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="drafting-table"],
+  [data-style="drafting-table"] {
+    --duration: 0ms;
+  }
+}

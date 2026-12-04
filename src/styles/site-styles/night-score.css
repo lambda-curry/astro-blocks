@@ -1,0 +1,53 @@
+/* Astro Blocks — style-night-score — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Style: Night Score. A listening room: aubergine dark, warm text, a peach accent, serif display and mono timings.
+   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,
+   so every block follows and none is edited. Fonts install with this item as font-eb-garamond, font-source-sans-3 and font-ibm-plex-mono. Link them in <head>:
+     <link rel="stylesheet" href="/fonts/eb-garamond.css" />
+     <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+     <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+   Import this file once, after tokens.css and after any pairing: @import "./site-styles/night-score.css";
+   Then set data-style="night-score" on <html> for the whole site, or on one wrapper for a single page or band.
+   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.
+   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */
+:root[data-style="night-score"],
+[data-style="night-score"] {
+  color-scheme: dark;
+  --color-bg: #241426;
+  --color-surface: #39223a;
+  --color-text: #fff0e5;
+  --color-muted: #e7d0dd;
+  --color-accent: #ffbcae;
+  --color-on-accent: #2b1425;
+  --color-border: #9d7e93;
+  --color-link: #ffbcae;
+  --color-focus: #ffd291;
+  --color-inverse-bg: #402539;
+  --color-inverse-text: #fff0e5;
+  --color-rule: #ac7188;
+  --font-display: "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "IBM Plex Mono", ui-monospace, monospace;
+  --label-size: 0.8125rem;
+  --label-tracking: 0.08em;
+  --label-transform: uppercase;
+  --step--1: clamp(0.9375rem, 0.9rem + 0.18vw, 1.02rem);
+  --step-1: clamp(1.3rem, 1.16rem + 0.6vw, 1.65rem);
+  --step-2: clamp(1.8rem, 1.12rem + 2vw, 3.05rem);
+  --step-4: clamp(2.65rem, 1.5rem + 4.5vw, 5.75rem);
+  --step-5: clamp(3rem, 1.6rem + 5.8vw, 6.75rem);
+  /* EB Garamond's long ascenders and descenders touch below about 1.05. */
+  --leading-display: 1.06;
+  --leading-tight: 1.04;
+  --leading-body: 1.63;
+  --weight-display: 500;
+  --weight-action: 675;
+  --tracking-display: -0.03em;
+  --radius-sm: 0.125rem;
+  --radius-lg: 0;
+  --section-gap: clamp(3.1rem, 8vw, 7.5rem);
+  --width-text: 54ch;
+  --frame-border: 1px solid #ac7188;
+  color: var(--color-text, #1b1f22);
+  background-color: var(--color-bg, #ffffff);
+  font-family: var(--font-body, system-ui, sans-serif);
+}

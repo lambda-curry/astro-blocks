@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "style-night-score",
+  "title": "Style: Night Score",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "A listening room: aubergine dark, warm text, a peach accent, EB Garamond display over Source Sans 3 with IBM Plex Mono timings. Installs three font items plus a 2 KB token stylesheet.",
+  "registryDependencies": [
+    "lambda-curry/astro-blocks/font-eb-garamond#v0.1.22",
+    "lambda-curry/astro-blocks/font-source-sans-3#v0.1.22",
+    "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.22"
+  ],
+  "files": [
+    {
+      "path": "src/styles/site-styles/night-score.css",
+      "content": "/* Astro Blocks — style-night-score — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Style: Night Score. A listening room: aubergine dark, warm text, a peach accent, serif display and mono timings.\n   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,\n   so every block follows and none is edited. Fonts install with this item as font-eb-garamond, font-source-sans-3 and font-ibm-plex-mono. Link them in <head>:\n     <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" />\n   Import this file once, after tokens.css and after any pairing: @import \"./site-styles/night-score.css\";\n   Then set data-style=\"night-score\" on <html> for the whole site, or on one wrapper for a single page or band.\n   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.\n   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */\n:root[data-style=\"night-score\"],\n[data-style=\"night-score\"] {\n  color-scheme: dark;\n  --color-bg: #241426;\n  --color-surface: #39223a;\n  --color-text: #fff0e5;\n  --color-muted: #e7d0dd;\n  --color-accent: #ffbcae;\n  --color-on-accent: #2b1425;\n  --color-border: #9d7e93;\n  --color-link: #ffbcae;\n  --color-focus: #ffd291;\n  --color-inverse-bg: #402539;\n  --color-inverse-text: #fff0e5;\n  --color-rule: #ac7188;\n  --font-display: \"EB Garamond\", \"Iowan Old Style\", Georgia, serif;\n  --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif;\n  --font-label: \"IBM Plex Mono\", ui-monospace, monospace;\n  --label-size: 0.8125rem;\n  --label-tracking: 0.08em;\n  --label-transform: uppercase;\n  --step--1: clamp(0.9375rem, 0.9rem + 0.18vw, 1.02rem);\n  --step-1: clamp(1.3rem, 1.16rem + 0.6vw, 1.65rem);\n  --step-2: clamp(1.8rem, 1.12rem + 2vw, 3.05rem);\n  --step-4: clamp(2.65rem, 1.5rem + 4.5vw, 5.75rem);\n  --step-5: clamp(3rem, 1.6rem + 5.8vw, 6.75rem);\n  /* EB Garamond's long ascenders and descenders touch below about 1.05. */\n  --leading-display: 1.06;\n  --leading-tight: 1.04;\n  --leading-body: 1.63;\n  --weight-display: 500;\n  --weight-action: 675;\n  --tracking-display: -0.03em;\n  --radius-sm: 0.125rem;\n  --radius-lg: 0;\n  --section-gap: clamp(3.1rem, 8vw, 7.5rem);\n  --width-text: 54ch;\n  --frame-border: 1px solid #ac7188;\n  color: var(--color-text, #1b1f22);\n  background-color: var(--color-bg, #ffffff);\n  font-family: var(--font-body, system-ui, sans-serif);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/site-styles/night-score.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "style",
+      "dark",
+      "serif",
+      "culture",
+      "program"
+    ],
+    "useWhen": "Archives, oral history, music, radio, theatre and program-led cultural sites where quotes, running times and schedules carry the page.",
+    "avoidWhen": "Photo-led architecture or product pages that need daylight; dense forms and service tasks; a brand that already has colors and fonts.",
+    "summary": "program style: aubergine dark, serif display (data-style=\"night-score\": EB Garamond)"
+  },
+  "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/night-score.css\"; and set data-style=\"night-score\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+  "categories": [
+    "foundation"
+  ],
+  "type": "registry:item"
+}

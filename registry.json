@@ -136,6 +136,183 @@
       ]
     },
     {
+      "name": "style-drafting-table",
+      "type": "registry:item",
+      "title": "Style: Drafting Table",
+      "description": "Measured plans and spec sheets: ice-blue ground, ink-blue rules, square edges, Archivo throughout and IBM Plex Mono labels. Installs font-archivo and font-ibm-plex-mono, plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/drafting-table.css\"; and set data-style=\"drafting-table\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "technical",
+          "light",
+          "square",
+          "mono-labels"
+        ],
+        "useWhen": "Technical studios, workshops, repair and fabrication, architecture and engineering practices whose content has real dimensions, specs, places or status rows.",
+        "avoidWhen": "Warm hospitality, wellness or literary brands; a brand that already has colors and fonts; pages with no factual material for the labels and rules to organise.",
+        "summary": "technical style: ice-blue, ink rules, square (data-style=\"drafting-table\": Archivo)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-archivo#v0.1.22",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.22"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/drafting-table.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/drafting-table.css"
+        }
+      ]
+    },
+    {
+      "name": "style-exhibition-white",
+      "type": "registry:item",
+      "title": "Style: Exhibition White",
+      "description": "A bright gallery wall: near-white ground, plum ink, square edges, a light Outfit display over Source Sans 3 with small IBM Plex Mono object labels. Installs three font items plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\"; and set data-style=\"exhibition-white\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "gallery",
+          "light",
+          "image-led",
+          "quiet"
+        ],
+        "useWhen": "Galleries, studios, makers and product collections where strong photographs or objects carry the page and text stays short.",
+        "avoidWhen": "Pages with no real images, where the quiet palette and long pauses read as empty; dense service tasks; a brand that already has colors and fonts.",
+        "summary": "image-led style: gallery white, plum ink (data-style=\"exhibition-white\": Outfit)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-outfit#v0.1.22",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.22",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.22"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/exhibition-white.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/exhibition-white.css"
+        }
+      ]
+    },
+    {
+      "name": "style-night-score",
+      "type": "registry:item",
+      "title": "Style: Night Score",
+      "description": "A listening room: aubergine dark, warm text, a peach accent, EB Garamond display over Source Sans 3 with IBM Plex Mono timings. Installs three font items plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/night-score.css\"; and set data-style=\"night-score\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "dark",
+          "serif",
+          "culture",
+          "program"
+        ],
+        "useWhen": "Archives, oral history, music, radio, theatre and program-led cultural sites where quotes, running times and schedules carry the page.",
+        "avoidWhen": "Photo-led architecture or product pages that need daylight; dense forms and service tasks; a brand that already has colors and fonts.",
+        "summary": "program style: aubergine dark, serif display (data-style=\"night-score\": EB Garamond)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-eb-garamond#v0.1.22",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.22",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.22"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/night-score.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/night-score.css"
+        }
+      ]
+    },
+    {
+      "name": "style-poster-ink",
+      "type": "registry:item",
+      "title": "Style: Poster Ink",
+      "description": "A two-ink notice board: pale lilac ground, deep violet ink, Koulen condensed capitals over Public Sans, square edges and hard offset shadows on media and actions. Installs font-koulen and font-public-sans, Barlow Condensed figures so dates read clearly, plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Barlow Condensed supplies only the digits, through the style's own @font-face, so its stylesheet needs no link. Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/poster-ink.css\"; and set data-style=\"poster-ink\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "poster",
+          "events",
+          "condensed",
+          "hard-shadow"
+        ],
+        "useWhen": "Events, venues, festivals, gigs and hospitality programs with short real titles, dates and prices that deserve poster energy.",
+        "avoidWhen": "Long headings or quotes set in capitals, reading-heavy pages, quiet professional services; text in scripts beyond Latin; a brand that already has colors and fonts.",
+        "summary": "event style: lilac poster, condensed caps (data-style=\"poster-ink\": Koulen)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-koulen#v0.1.22",
+        "lambda-curry/astro-blocks/font-public-sans#v0.1.22",
+        "lambda-curry/astro-blocks/font-barlow-condensed#v0.1.22"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/poster-ink.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/poster-ink.css"
+        }
+      ]
+    },
+    {
+      "name": "style-public-counter",
+      "type": "registry:item",
+      "title": "Style: Public Counter",
+      "description": "A service desk: pale mint, dark green ink, Atkinson Hyperlegible Next throughout at a larger body size, roomy targets and an amber edge under live actions. Installs font-atkinson-hyperlegible-next plus a 2 KB token stylesheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/public-counter.css\"; and set data-style=\"public-counter\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "service",
+          "legible",
+          "light",
+          "plain-language"
+        ],
+        "useWhen": "Clinics, councils, repair counters, schools and visit-oriented services where people come to do one task: book, check hours, find the door, fill a form.",
+        "avoidWhen": "Expressive editorial, luxury or gallery brands that need voice over clarity; a brand that already has colors and fonts.",
+        "summary": "service style: mint, one legible face (data-style=\"public-counter\": Atkinson)"
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-atkinson-hyperlegible-next#v0.1.22"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/public-counter.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/public-counter.css"
+        }
+      ]
+    },
+    {
       "name": "font-barlow-condensed",
       "type": "registry:item",
       "title": "Font: Barlow Condensed",
