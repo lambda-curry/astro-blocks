@@ -78,19 +78,28 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 const words = name.trim().split(/\s+/);
 // The name is sized from its own length so a longer name stays one printed line on wide screens and one word per
 // line on phones, at the size the poster was drawn for: "HALF SPEED" fills 19cqi wide and 29.5cqi a word on a phone.
+// On phones the longest word is fitted at about 0.6em a letter, so a wide display face keeps whole words, and a long
+// word may go below the 2.5rem floor rather than past the edge.
 const letters = Math.max(name.trim().length, 10);
 const longest = Math.max(...words.map((word) => word.length), 5);
 const first = words[0]?.length ?? 5;
 const sizes = [
   `--_name-wide: min(19cqi, ${(190 / letters).toFixed(2)}cqi)`,
-  `--_name-phone: min(29.5cqi, ${(190 / longest).toFixed(2)}cqi${seal ? `, calc((96cqi - 7rem) * ${(2 / Math.max(first, 1)).toFixed(3)})` : ""})`,
+  `--_name-fit: ${(160 / longest).toFixed(2)}cqi`,
+  `--_name-phone: min(29.5cqi, ${(160 / longest).toFixed(2)}cqi${seal ? `, calc((96cqi - var(--_seal-cap) - 0.5rem) * ${(2 / Math.max(first, 1)).toFixed(3)})` : ""})`,
 ].join("; ");
 const hasTop = Astro.slots.has("header") || strap || links.length > 0;
 const hasMedia = Boolean(image) || Astro.slots.has("media");
-const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0-9-]+/g, "")}`;
+// A supplied id wins. Otherwise the name plus this poster's place among the posters on the page, so two posters with
+// the same name still label their own heading, bill and seal.
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksHeroPosterBill as number | undefined) ?? 0) + 1;
+locals.astroBlocksHeroPosterBill = instance;
+const slug = name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${instance}`;
 ---
 
-<section {...attrs} class:list={["hero-poster-bill", { "has-media": hasMedia, "has-top": hasTop }, className]} aria-labelledby={`${idBase}-name`}>
+<section {...attrs} class:list={["hero-poster-bill", { "has-media": hasMedia, "has-top": hasTop, "has-seal": seal }, className]} aria-labelledby={`${idBase}-name`}>
   {
     hasMedia && (
       <>
@@ -130,12 +139,22 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
     <div class="masthead" style={sizes}>
       <Heading class="name" id={`${idBase}-name`}>
         {
-          words.map((word, i) => (
-            <span>
-              {word}
-              {i < words.length - 1 ? " " : ""}
-            </span>
-          ))
+          words.map((word, i) =>
+            i === 0 && seal ? (
+              <span class="first">
+                <span class="spacer" aria-hidden="true" />
+                <span class="word">
+                  {word}
+                  {i < words.length - 1 ? " " : ""}
+                </span>
+              </span>
+            ) : (
+              <span>
+                {word}
+                {i < words.length - 1 ? " " : ""}
+              </span>
+            )
+          )
         }
       </Heading>
       {
@@ -155,8 +174,8 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
         <Tag class="week-tag" id={`${idBase}-tag`}>{tag}</Tag>
         {
           seal && (
-            <div class="stamp stamp-wide" aria-hidden="true">
-              <Seal id={`${idBase}-seal-wide`} text={seal.text} kicker={seal.kicker} center={seal.center} decorative />
+            <div class="stamp stamp-wide">
+              <Seal id={`${idBase}-seal-wide`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
             </div>
           )
         }
@@ -289,9 +308,41 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
   }
 
   /* ---------- Top line: a strap where the name would be, the links set like the bill ---------- */
+  /* The contrast floor: the top line, the name, the strapline and the caption each carry the poster's own ground,
+     tied to where they render, so they read over any photograph and any crop. --hero-bill-floor sets the strength under
+     the small type, --hero-bill-name-floor under the name. */
   .top {
     position: relative;
     z-index: 2;
+  }
+  .hero-poster-bill.has-media .top {
+    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-floor, 72%), transparent);
+  }
+  .name,
+  .strapline,
+  .caption {
+    position: relative;
+  }
+  .hero-poster-bill.has-media .name::after,
+  .hero-poster-bill.has-media .strapline::before,
+  .hero-poster-bill.has-media .caption::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -0.4rem -0.6rem;
+    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-floor, 72%), transparent);
+    filter: blur(0.3rem);
+    pointer-events: none;
+  }
+  /* The bill is printed on the ground from its first rule down, wherever the photograph still runs behind it. */
+  .hero-poster-bill.has-media .bill {
+    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-floor, 72%), transparent);
+  }
+  .hero-poster-bill.has-media .name::after {
+    inset: -0.2em -0.3em;
+    border-radius: 0.4em;
+    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-name-floor, 66%), transparent);
+    filter: blur(0.22em);
   }
   .topline {
     display: grid;
@@ -356,9 +407,11 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
   }
   .name {
     margin: 0;
-    overflow-wrap: normal;
+    /* A word longer than the poster is wide breaks rather than running off the edge. */
+    overflow-wrap: break-word;
+    hyphens: manual;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: max(2.5rem, var(--_name-phone));
+    font-size: max(min(2.5rem, var(--_name-fit)), var(--_name-phone));
     font-weight: var(--hero-bill-name-weight, 800);
     line-height: 0.95;
     letter-spacing: -0.045em;
@@ -372,16 +425,39 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
   .name span {
     display: block;
   }
+  /* On a phone the first word shares its line with the seal's corner when it fits beside it; when it doesn't, the
+     whole word drops to its own line under the seal, and only breaks if it is wider than the poster. */
+  .name .first {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    align-items: flex-start;
+  }
+  .name .spacer {
+    flex: none;
+    inline-size: calc(var(--_seal) - 0.35rem);
+    block-size: calc(var(--_seal) + 0.5rem);
+  }
+  .name .word {
+    min-inline-size: 0;
+    margin-inline-end: auto;
+  }
   /* The roundel is a sticker: beside the first word on a phone, pinned on the bill's top rule on wider screens. */
   .stamp {
     display: grid;
     border-radius: 50%;
     background: var(--color-bg, #ffffff);
   }
+  /* The phone seal sits in the first line's corner: never wider than 30% of the poster, about one line of the name
+     tall, and never smaller than 4.5rem; when it is taller than the line, the next word starts below it. */
+  .masthead {
+    --_seal-cap: min(6.5rem, 30cqi);
+    --_seal: min(var(--_seal-cap), max(4.5rem, 0.95 * max(min(2.5rem, var(--_name-fit)), var(--_name-phone)) - 0.5rem));
+  }
   .stamp-phone {
-    --seal-size: 6rem;
+    --seal-size: calc(var(--_seal) - 0.5rem);
     position: absolute;
-    inset: 0.5rem -0.6rem auto auto;
+    inset-block-start: 0.5rem;
+    inset-inline-end: -0.6rem;
     padding: 0.25rem;
   }
   .stamp-wide {
@@ -498,9 +574,16 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
     text-shadow: 0.045em 0.045em 0 var(--_print);
   }
   .gig-title a {
+    position: relative;
     color: inherit;
     text-decoration-thickness: 0.06em;
     text-underline-offset: 0.12em;
+  }
+  /* A one-line title keeps a 44px target; longer titles are already taller. */
+  .gig-title a::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2) 0;
   }
   .gig-title a:hover {
     color: var(--color-accent, #1f4f5f);
@@ -709,13 +792,17 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
       padding: 0.8rem 1rem;
     }
   }
-  /* The name's own column: one printed line once the poster is wide enough. */
-  @container (min-width: 34rem) {
+  /* The name's own column: one printed line once the poster is wide enough, from where the seal moves to the bill. */
+  @container (min-width: 37rem) {
     .name {
       font-size: var(--_name-wide);
     }
-    .name span {
+    .name span,
+    .name .first {
       display: inline;
+    }
+    .name .spacer {
+      display: none;
     }
   }
   @media (forced-colors: active) {
