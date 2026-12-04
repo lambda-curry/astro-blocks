@@ -281,6 +281,7 @@ const inspect = async ({ whole, media }) => {
       continue;
     }
     const glyphs = [];
+    let previous = "";
     for (const { node, box } of parts) {
       const style = getComputedStyle(node.parentElement);
       const { sx, sy } = drawn(box);
@@ -299,9 +300,26 @@ const inspect = async ({ whole, media }) => {
       // Where nothing around the text leaves room in the capture (a clip box below a viewport capture), it isn't shown.
       if (!shows([...hides, ...cuts].reduce(intersect, everywhere))) continue;
       const size = parseFloat(style.fontSize);
+      // Measure what is painted: the canvas gets the text's font-variant-caps, font-stretch and language, and each
+      // grapheme goes through the computed text-transform first (uppercase "M", not the source "m").
+      const lang = node.parentElement.closest("[lang]")?.lang || undefined;
+      const stretches = { "50%": "ultra-condensed", "62.5%": "extra-condensed", "75%": "condensed", "87.5%": "semi-condensed", "112.5%": "semi-expanded", "125%": "expanded", "150%": "extra-expanded", "200%": "ultra-expanded" };
       const measure = (text, px) => {
         pen.font = `${style.fontStyle} ${style.fontWeight} ${px}px ${style.fontFamily}`;
+        pen.fontVariantCaps = style.fontVariantCaps;
+        pen.fontStretch = stretches[style.fontStretch] ?? "normal";
+        if ("lang" in pen) pen.lang = lang ?? "inherit";
         return pen.measureText(text);
+      };
+      const transforms = style.textTransform.split(" ");
+      const painted = (segment, index) => {
+        let text = segment;
+        if (transforms.includes("uppercase")) text = text.toLocaleUpperCase(lang);
+        else if (transforms.includes("lowercase")) text = text.toLocaleLowerCase(lang);
+        // capitalize: the first letter of each word, a word starting after anything that isn't a letter or digit.
+        else if (transforms.includes("capitalize") && !/[\p{L}\p{N}]/u.test(index ? node.textContent[index - 1] : previous)) text = text.toLocaleUpperCase(lang);
+        if (transforms.includes("full-width")) text = [...text].map((c) => (c === " " ? "\u3000" : c > " " && c <= "~" ? String.fromCodePoint(c.codePointAt(0) + 0xfee0) : c)).join("");
+        return text;
       };
       // Layout places the baseline the font's ascent below the top of the text's box, at the scale it is drawn.
       const ascent = measure("H", size).fontBoundingBoxAscent * sy;
@@ -313,11 +331,12 @@ const inspect = async ({ whole, media }) => {
         const glyph = range.getBoundingClientRect();
         if (!glyph.width || hides.some((area) => !shows(intersect(glyph, area)))) continue;
         // Ink is measured at the size drawn on each axis, so canvas hinting matches the screen.
-        const across = measure(segment, size * sx);
-        const down = sx === sy ? across : measure(segment, size * sy);
+        const shown = painted(segment, index);
+        const across = measure(shown, size * sx);
+        const down = sx === sy ? across : measure(shown, size * sy);
         const baseline = glyph.top + ascent;
         glyphs.push({
-          character: segment,
+          character: shown,
           left: glyph.left,
           right: glyph.right,
           baseline: Math.round(baseline),
@@ -325,6 +344,7 @@ const inspect = async ({ whole, media }) => {
           ink: { left: glyph.left - across.actualBoundingBoxLeft, right: glyph.left + across.actualBoundingBoxRight, top: baseline - down.actualBoundingBoxAscent, bottom: baseline + down.actualBoundingBoxDescent },
         });
       }
+      previous = node.textContent.slice(-1);
     }
     // Lines are grouped by baseline and compared by ink, each glyph at its own size, so a small line over a large one
     // (a date over a time) is measured as drawn.

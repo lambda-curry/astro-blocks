@@ -104,6 +104,18 @@
     <h2 style="margin: 0; font-size: 56px; line-height: 1.02; width: max-content">ọọọ<br>O&#x300;O&#x300;O&#x300;</h2>
   </template>
 
+  <!-- Text is measured as painted: text-transform turns the source "mown" into capitals that stand taller. -->
+  <template id="uppercase-cut-top" data-expect="clip">
+    <div style="overflow: hidden; height: 80px">
+      <h2 style="margin: 0; font-size: 60px; line-height: 1; text-transform: uppercase; transform: translateY(-12px)">mown</h2>
+    </div>
+  </template>
+  <template id="uppercase-fits" data-expect="silent">
+    <div style="overflow: hidden; height: 80px">
+      <h2 style="margin: 0; font-size: 60px; line-height: 1; text-transform: uppercase">mown</h2>
+    </div>
+  </template>
+
   <!-- Which text counts as display text, and which edges cut it. -->
   <template id="h2-span-25px-cut" data-expect="clip">
     <div style="overflow: hidden; height: 18px">

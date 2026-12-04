@@ -4,7 +4,7 @@
 // with the status its findings call for.
 // Usage: node scripts/shots-probe.mjs [--checker scripts/screenshots.mjs] [--self-test]
 //   --self-test       run the probe against simulated checkers that must fail it (findings only, a crash, missing
-//                     records) and one that must pass, to prove the probe can tell them apart.
+//                     records, killed by a signal) and one that must pass, to prove the probe can tell them apart.
 //   --legacy-checker  compare a checker that predates --trace: answers are read without completion records, so its
 //                     silence is unverified and marked so. Never use it to accept a checker.
 // Exits 1 when any answer is wrong.
@@ -45,7 +45,9 @@ const probe = async (checker) => {
         process.execPath,
         [checker, "--base", base, "--paths", paths, "--widths", "390", "--trace", "--out", join(out, mode), ...(mode === "viewport" ? ["--viewport"] : [])],
         { maxBuffer: 1 << 24, env: { ...process.env, PROBE_CASES: JSON.stringify(cases) } },
-        (error, stdout, stderr) => resolve({ code: error ? (error.code ?? 1) : 0, output: `${stdout}\n${stderr}` }),
+        // Only a normal exit counts: a checker killed by a signal, or one that never exited cleanly, fails the probe.
+        (error, stdout, stderr) =>
+          resolve({ code: !error ? 0 : error.signal ? `killed by ${error.signal}` : typeof error.code === "number" ? error.code : `abnormal exit (${error.code})`, output: `${stdout}\n${stderr}` }),
       ),
     );
     const found = new Map(cases.map(({ id }) => [id, { findings: [], inspected: false }]));
@@ -87,14 +89,16 @@ if (args.includes("--self-test")) {
       const answer = answers[entry[mode]];
       if (answer && (behavior !== "findings-only" || entry[mode] !== "unjudged")) console.log(label + ": " + answer);
       if (answer && entry[mode] !== "unjudged") problems += 1;
-      if (behavior === "exact" || behavior === "crash") console.log(label + ": inspected 1 display texts, 0 images, 0 not judged");
+      if (behavior === "exact" || behavior === "crash" || behavior === "killed") console.log(label + ": inspected 1 display texts, 0 images, 0 not judged");
     });
+    if (behavior === "killed") process.kill(process.pid, "SIGTERM");
     process.exit(behavior === "findings-only" ? 2 : problems ? 1 : 0);
   `;
   const scenarios = [
     { behavior: "findings-only", note: "reports only the expected positives, records nothing, exits 2", mustPass: false },
     { behavior: "no-records", note: "reports every expected finding and exits 1, but records no inspection", mustPass: false },
     { behavior: "crash", note: "records half the cases, then exits 1 without the rest", mustPass: false },
+    { behavior: "killed", note: "reports and records every case, then is killed by SIGTERM before exiting", mustPass: false },
     { behavior: "exact", note: "reports every expected finding, records every case, exits 1", mustPass: true },
   ];
   let wrong = 0;
