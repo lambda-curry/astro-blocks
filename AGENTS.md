@@ -48,7 +48,7 @@ npm run fonts        # regenerate font stylesheets, font-pack.json and font-* it
 npm run registry     # validate, shadcn build, derive catalog
 npm run check        # generated files current + astro check
 npm run validate     # shadcn registry validate
-npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/1440 renders, contact sheets, focus/target/menu/overflow checks into qa/ (dev server running)
+npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/1440 renders, contact sheets, focus/target/menu/overflow, touching or clipped display text and undecoded images into qa/ (dev server running; --widths 390,768,1024,1440 for the tablet steps)
 ```
 
 Release: set `version` in `package.json`, update every `#v…` ref (registry.json dependencies and the README's commands) and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
