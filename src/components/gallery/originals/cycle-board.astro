@@ -1,0 +1,575 @@
+---
+// cycle-board: the repair price board IS the opening. A dark enamel shop board carries every service and price as
+// real text; hours, the winter note and the address sit in a status strip above the header so they survive at 390.
+import FooterMinimal from "../../blocks/FooterMinimal.astro";
+import pack from "../../../data/originals/cycle.json";
+
+const tel = `tel:+1${pack.phone.replace(/\D/g, "")}`;
+// "$15 plus tube" -> amount "$15", rest " plus tube"; "from $120 per wheel" -> lead "from ". Text content is unchanged.
+const priceParts = (price: string) => {
+  const match = price.match(/^(from )?(\$[\d,]+)(.*)$/);
+  return match ? { lead: match[1] ?? "", amount: match[2], rest: match[3] } : { lead: "", amount: price, rest: "" };
+};
+const hoursRows = pack.hours.map((line) => {
+  const closed = line.match(/^closed (.+)$/);
+  if (closed) return { days: closed[1], time: "closed" };
+  const [, days, time] = line.match(/^(\S+) (.+)$/) ?? [, line, ""];
+  return { days, time };
+});
+const used = pack.usedBikes;
+const usedRange = used.summary.match(/\$\d+(?:,\d{3})*–\$\d+(?:,\d{3})*/)?.[0] ?? "";
+const usedSentence = used.summary[0].toUpperCase() + used.summary.slice(1) + ".";
+const photo = pack.images.find(({ id }) => id === "shop-bicycle")!;
+const bookHost = new URL(pack.booking).host;
+---
+
+<div class="cb">
+  <header class="cb-header">
+    <div class="cb-status">
+      <p class="cb-hours">
+        <span class="cb-k">Hours</span>
+        {pack.hours.map((line) => <span class="cb-hour">{line}</span>)}
+      </p>
+      <p class="cb-season">{pack.winterHours}</p>
+      <p class="cb-where">
+        <span>{pack.address}</span>
+        <a href={tel}>{pack.phone}</a>
+      </p>
+    </div>
+    <div class="cb-bar">
+      <a class="cb-brand" href="#main">{pack.business}</a>
+      <nav class="cb-nav" aria-label="Main">
+        <ul>
+          <li><a href="#prices">Prices</a></li>
+          <li><a href="#used">Used bikes</a></li>
+          <li><a href="#visit">Visit</a></li>
+          <li class="cb-nav-book"><a href={pack.booking}>Book a repair</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cb-stage" id="prices" aria-labelledby="cb-title">
+      <div class="cb-board">
+        <div class="cb-board-head">
+          <h1 id="cb-title">Repairs &amp; prices</h1>
+          <p class="cb-turn">{pack.turnaround}</p>
+        </div>
+        <ul class="cb-rows">
+          {
+            pack.repairs.map((repair) => {
+              const price = priceParts(repair.price);
+              return (
+                <li class="cb-row">
+                  <span class="cb-name">{repair.name}</span>
+                  {repair.note ? <span class="cb-note">{repair.note}</span> : <span class="cb-note" aria-hidden="true" />}
+                  <span class="cb-price">
+                    {price.lead && <span class="cb-price-small">{price.lead}</span>}
+                    <span class="cb-amount">{price.amount}</span>
+                    {price.rest && <span class="cb-price-small">{price.rest}</span>}
+                  </span>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <div class="cb-board-foot">
+          <p class="cb-plate"><span class="cb-plate-mark" aria-hidden="true"></span>{pack.notDone}.</p>
+          <div class="cb-actions">
+            <a class="cb-act cb-act-primary" href={pack.booking}>Book a repair online</a>
+            <a class="cb-act" href={tel}>Call {pack.phone}</a>
+            <p class="cb-walk">{pack.walkIns[0].toUpperCase() + pack.walkIns.slice(1)}.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cb-used" id="used" aria-labelledby="cb-used-title">
+      <figure class="cb-used-photo">
+        <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
+        <figcaption>{photo.credit}</figcaption>
+      </figure>
+      <div class="cb-used-copy">
+        <h2 id="cb-used-title">Used bikes</h2>
+        <p class="cb-used-range">{usedRange}</p>
+        <p class="cb-used-text">{usedSentence}</p>
+        <p class="cb-used-text">{used.note}.</p>
+        <a class="cb-act cb-act-ink" href={used.listUrl}>See the current used-bike list</a>
+      </div>
+    </section>
+
+    <section class="cb-visit" id="visit" aria-labelledby="cb-visit-title">
+      <h2 id="cb-visit-title">Visit the shop</h2>
+      <dl class="cb-week">
+        {
+          hoursRows.map(({ days, time }) => (
+            <div class:list={["cb-day", { "is-closed": time === "closed" }]}>
+              <dt>{days}</dt>
+              <dd>{time}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="cb-visit-notes">
+        <p><strong>Winter hours.</strong> {pack.winterHours}</p>
+        <p><strong>Where.</strong> {pack.address}</p>
+        <p><strong>How.</strong> Book repairs online at <a href={pack.booking}>{bookHost}</a> {pack.walkIns}.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<FooterMinimal name={pack.business} note={`${pack.address} · ${pack.phone}`} links={[{ label: "Book a repair", href: pack.booking }, { label: "Used bikes", href: used.listUrl }]} />
+
+<style>
+  .cb {
+    --cb-board: #161916;
+    --cb-chalk: #f2efe6;
+    --cb-chalk-muted: #bdb9ad;
+    --cb-orange: #ff8a4c;
+    --cb-rail: min(84rem, 100% - 2 * var(--space-gutter));
+    --color-rule: color-mix(in oklab, var(--color-text) 22%, transparent);
+  }
+
+  /* Status strip and header */
+  .cb-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding: 0.55rem max(var(--space-gutter), (100% - 84rem) / 2);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .cb-status p {
+    margin: 0;
+  }
+  .cb-hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .cb-k {
+    font-family: var(--font-label);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cb-orange);
+  }
+  .cb-season {
+    color: #d9d6cc;
+  }
+  .cb-where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+  }
+  .cb-status a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block: -0.6rem;
+    color: inherit;
+    font-weight: 650;
+    --color-focus: var(--cb-orange);
+  }
+  .cb-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    inline-size: var(--cb-rail);
+    margin-inline: auto;
+    padding-block: 0.5rem;
+  }
+  .cb-brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .cb-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cb-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-family: var(--font-label);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .cb-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .cb-nav-book a {
+    padding-inline: 1.1rem;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-sm);
+  }
+
+  /* The board */
+  .cb-stage {
+    inline-size: var(--cb-rail);
+    margin-inline: auto;
+    padding-block: clamp(0.75rem, 2vw, 1.5rem) 0;
+  }
+  .cb-board {
+    --color-focus: var(--cb-chalk);
+    position: relative;
+    padding: clamp(1.25rem, 3.2vw, 2.75rem) clamp(1.1rem, 3.6vw, 3.25rem) clamp(1.25rem, 2.6vw, 2.25rem);
+    border-radius: 0.375rem;
+    background-color: var(--cb-board);
+    /* Letter-board grooves: a quiet horizontal rule every 9px. */
+    background-image: repeating-linear-gradient(to bottom, transparent 0 8px, rgb(255 255 255 / 0.04) 8px 9px);
+    box-shadow:
+      inset 0 0 0 0.5rem var(--cb-board),
+      inset 0 0 0 calc(0.5rem + 1px) rgb(242 239 230 / 0.28);
+    color: var(--cb-chalk);
+  }
+  .cb-board-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: end;
+    gap: 1rem 3rem;
+    padding-block-end: clamp(0.9rem, 2vw, 1.4rem);
+    border-block-end: 3px solid var(--cb-chalk);
+  }
+  .cb-board h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 1.4rem + 4.6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .cb-title-name {
+    display: block;
+    margin-block-end: 0.55rem;
+    color: var(--cb-orange);
+    font-family: var(--font-label);
+    font-size: clamp(1rem, 0.85rem + 0.5vw, 1.3rem);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.2;
+  }
+  .cb-turn {
+    margin: 0;
+    color: var(--cb-chalk-muted);
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .cb-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cb-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 5fr);
+    align-items: baseline;
+    gap: 0.25rem 2rem;
+    padding-block: clamp(0.55rem, 1.1vw, 0.85rem);
+    border-block-end: 1px solid rgb(242 239 230 / 0.2);
+  }
+  .cb-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.05rem + 1.9vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .cb-note {
+    color: var(--cb-chalk-muted);
+    font-size: var(--step-0);
+    line-height: 1.35;
+  }
+  .cb-price {
+    justify-self: end;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .cb-amount {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem);
+    font-weight: 700;
+    line-height: 0.95;
+  }
+  .cb-price-small {
+    color: var(--cb-chalk-muted);
+    font-family: var(--font-label);
+    font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .cb-board-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding-block-start: clamp(1rem, 2vw, 1.5rem);
+  }
+  .cb-plate {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border-radius: 0.25rem;
+    background: var(--color-accent);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 0.95rem + 0.8vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+    justify-self: start;
+  }
+  .cb-plate-mark {
+    flex: none;
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    border: 0.14em solid currentColor;
+    border-radius: 50%;
+    background: linear-gradient(45deg, transparent calc(50% - 0.07em), currentColor 0 calc(50% + 0.07em), transparent 0);
+  }
+  .cb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+    gap: 0.75rem 1rem;
+  }
+  .cb-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 48px;
+    padding: 0.5rem 1.2rem;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font-family: var(--font-label);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .cb-act:hover {
+    background: rgb(242 239 230 / 0.1);
+  }
+  .cb-act-primary {
+    border-color: var(--cb-chalk);
+    background: var(--cb-chalk);
+    color: var(--cb-board);
+  }
+  .cb-act-primary:hover {
+    background: #fff;
+  }
+  .cb-walk {
+    margin: 0;
+    color: var(--cb-chalk-muted);
+  }
+
+  /* Used bikes */
+  .cb-used {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    inline-size: var(--cb-rail);
+    margin: clamp(3rem, 7vw, 6rem) auto 0;
+  }
+  .cb-used-photo {
+    margin: 0;
+  }
+  .cb-used-photo img {
+    inline-size: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0.375rem;
+  }
+  .cb-used-photo figcaption {
+    margin-block-start: 0.6rem;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  .cb-used h2,
+  .cb-visit h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.4rem);
+    text-transform: uppercase;
+  }
+  .cb-used-range {
+    margin: 0.4rem 0 0.75rem;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 2rem + 4vw, 6rem);
+    font-weight: 700;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  .cb-used-text {
+    max-inline-size: 38ch;
+    margin: 0 0 1rem;
+  }
+  .cb-act-ink {
+    margin-block-start: 0.5rem;
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  .cb-act-ink:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Visit */
+  .cb-visit {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 5fr);
+    gap: 1.5rem clamp(2rem, 4vw, 4rem);
+    inline-size: var(--cb-rail);
+    margin: clamp(3rem, 7vw, 6rem) auto clamp(3rem, 7vw, 6rem);
+    padding-block-start: 1.25rem;
+    border-block-start: 3px solid var(--color-text);
+  }
+  .cb-week {
+    margin: 0;
+  }
+  .cb-day {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-block-end: 1px solid var(--color-rule);
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .cb-day dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .cb-day.is-closed {
+    color: var(--color-muted);
+  }
+  .cb-visit-notes p {
+    margin: 0 0 0.9rem;
+  }
+
+  @media (max-width: 1279px) {
+    .cb-board-foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cb-actions {
+      justify-content: start;
+    }
+  }
+  @media (max-width: 1023px) {
+    .cb-board-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cb-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .cb-note {
+      grid-column: 1;
+      grid-row: 2;
+      font-size: var(--step--1);
+    }
+    .cb-price {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      align-self: center;
+    }
+    .cb-visit {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .cb-visit h2 {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 767px) {
+    .cb-status {
+      gap: 0.2rem;
+      font-size: 0.875rem;
+    }
+    .cb-hours {
+      gap: 0 0.9rem;
+    }
+    .cb-bar {
+      padding-block: 0.25rem 0.5rem;
+    }
+    .cb-nav {
+      inline-size: 100%;
+    }
+    .cb-nav ul {
+      display: grid;
+      grid-template-columns: auto auto auto minmax(0, 1fr);
+      gap: 0 1rem;
+    }
+    .cb-nav a {
+      font-size: 1.05rem;
+    }
+    .cb-nav-book {
+      justify-self: end;
+    }
+    .cb-row {
+      gap: 0.2rem 1rem;
+    }
+    .cb-price {
+      display: flex;
+      flex-direction: column;
+      align-items: end;
+      line-height: 1.1;
+    }
+    .cb-price-small {
+      font-size: 0.95rem;
+    }
+    .cb-nav-book a {
+      padding-inline: 0.75rem;
+    }
+    .cb-board-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cb-board-foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cb-actions {
+      justify-content: start;
+    }
+    .cb-act {
+      flex: 1 1 auto;
+    }
+    .cb-used,
+    .cb-visit {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

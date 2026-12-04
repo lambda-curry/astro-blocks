@@ -1,0 +1,584 @@
+---
+// cycle-display: the shop's name set edge to edge as two fitted lines, a row of the real tasks directly under it,
+// and the e-bike exclusion on its own band where nobody can miss it. Fit-to-width is footer-wordmark's CSS-only
+// mechanism, moved to the top of the page.
+import FooterMinimal from "../../blocks/FooterMinimal.astro";
+import pack from "../../../data/originals/cycle.json";
+
+const tel = `tel:+1${pack.phone.replace(/\D/g, "")}`;
+const words = pack.business.split(" ");
+const lines = [words[0], words.slice(1).join(" ")];
+// A starting size safely under the width (Barlow Condensed caps average well under 0.6em); the CSS fit then
+// measures each line as set and scales it to the full width.
+const startSize = (line: string) => (90 / Math.max(line.length * 0.6, 2)).toFixed(3);
+const priceParts = (price: string) => {
+  const match = price.match(/^(from )?(\$[\d,]+)(.*)$/);
+  return match ? { lead: match[1] ?? "", amount: match[2], rest: match[3] } : { lead: "", amount: price, rest: "" };
+};
+const used = pack.usedBikes;
+const usedRange = used.summary.match(/\$\d+(?:,\d{3})*–\$\d+(?:,\d{3})*/)?.[0] ?? "";
+const warranty = used.summary.match(/\d+-day warranty/)?.[0] ?? "";
+const usedSentence = used.summary[0].toUpperCase() + used.summary.slice(1) + ".";
+const [flat, tune] = pack.repairs;
+const street = pack.address.split(", ")[0];
+const tasks = [
+  { label: "Book a repair", detail: `Online, ${pack.walkIns}`, href: pack.booking },
+  { label: "Call the shop", detail: pack.phone, href: tel },
+  { label: "Repair prices", detail: `${flat.name} ${flat.price} · ${tune.name} ${tune.price}`, href: "#prices" },
+  { label: "Used bikes", detail: `${usedRange}, ${warranty}`, href: used.listUrl },
+  { label: "Find the shop", detail: street, href: "#visit" },
+];
+const photo = pack.images.find(({ id }) => id === "cassette")!;
+---
+
+<div class="dp">
+  <header class="dp-top">
+    <p class="dp-hours">
+      {pack.hours.map((line) => <span>{line}</span>)}
+    </p>
+    <p class="dp-season">{pack.winterHours}</p>
+    <nav class="dp-nav" aria-label="Main">
+      <ul>
+        <li><a href="#prices">Prices</a></li>
+        <li><a href="#used">Used bikes</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="dp-opening">
+      <h1 class="dp-name">
+        <span class="dp-lockup" aria-hidden="true">
+          {
+            lines.map((line) => (
+              <span class="dp-line" style={`--_size: ${startSize(line)}cqi`}>
+                <span class="fit">
+                  <span class="fit-text">{line.toUpperCase()}</span>
+                </span>
+                <span class="measure">{line.toUpperCase()}</span>
+              </span>
+            ))
+          }
+        </span>
+        <span class="dp-sr">{pack.business}</span>
+      </h1>
+      <p class="dp-kind">A {pack.kind}. <span class="dp-kind-where">{pack.address}</span></p>
+      <nav class="dp-tasks" aria-label="What you can do">
+        <ul>
+          {
+            tasks.map(({ label, detail, href }) => (
+              <li>
+                <a href={href}>
+                  <span class="dp-task-label">
+                    {label}
+                    <span class="dp-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </span>
+                  <span class="dp-task-detail">{detail}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+    <p class="dp-not">
+      <svg class="dp-not-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="3"></circle><path d="M5.5 18.5 18.5 5.5" stroke="currentColor" stroke-width="3"></path></svg>
+      <span>{pack.notDone}.</span>
+    </p>
+
+    <section class="dp-prices" id="prices" aria-labelledby="dp-prices-title">
+      <div class="dp-prices-head">
+        <h2 id="dp-prices-title">Repair prices</h2>
+        <p>{pack.turnaround}</p>
+      </div>
+      <ul class="dp-price-row">
+        {
+          pack.repairs.map((repair) => {
+            const price = priceParts(repair.price);
+            return (
+              <li>
+                <span class="dp-amount">
+                  {price.lead && <span class="dp-small">{price.lead}</span>}
+                  {price.amount}
+                </span>
+                {price.rest && <span class="dp-small dp-rest">{price.rest.trim()}</span>}
+                <span class="dp-repair">{repair.name}</span>
+                {repair.note && <span class="dp-note">{repair.note}</span>}
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <figure class="dp-photo">
+      <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
+      <figcaption>{photo.credit}</figcaption>
+    </figure>
+
+    <div class="dp-pair">
+      <section id="used" aria-labelledby="dp-used-title">
+        <h2 id="dp-used-title">Used bikes</h2>
+        <p class="dp-big">{usedRange}</p>
+        <p>{usedSentence}</p>
+        <p>{used.note}.</p>
+        <a class="dp-btn" href={used.listUrl}>See the current list</a>
+      </section>
+      <section id="visit" aria-labelledby="dp-visit-title">
+        <h2 id="dp-visit-title">Visit</h2>
+        <p class="dp-big dp-big-text">{street}</p>
+        <p>{pack.address.split(", ").slice(1).join(", ")}</p>
+        <ul class="dp-week">
+          {pack.hours.map((line) => <li>{line}</li>)}
+        </ul>
+        <p>{pack.winterHours}</p>
+        <a class="dp-btn" href={tel}>Call {pack.phone}</a>
+      </section>
+    </div>
+  </main>
+</div>
+<FooterMinimal name={pack.business} note={`${pack.address} · ${pack.phone}`} links={[{ label: "Book a repair", href: pack.booking }, { label: "Used bikes", href: used.listUrl }]} />
+
+<style>
+  @property --_fit-length {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+  .dp {
+    --dp-edge: max(var(--space-gutter), (100% - 90rem) / 2);
+    --dp-ink: #151515;
+    --color-rule: color-mix(in oklab, var(--color-text) 22%, transparent);
+  }
+
+  /* Utility header: hours first, then the winter note and the section links */
+  .dp-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding: 0.35rem var(--dp-edge);
+    border-block-end: 1px solid var(--color-rule);
+    font-size: var(--step--1);
+  }
+  .dp-top p {
+    margin: 0;
+  }
+  .dp-hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    font-weight: 650;
+  }
+  .dp-season {
+    color: var(--color-muted);
+  }
+  .dp-nav ul {
+    display: flex;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dp-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-family: var(--font-label);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .dp-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  /* The name, fitted edge to edge */
+  .dp-opening {
+    padding: clamp(0.75rem, 2vw, 1.75rem) var(--dp-edge) 0;
+  }
+  .dp-name {
+    margin: 0;
+  }
+  .dp-sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dp-lockup {
+    display: block;
+    container-type: inline-size;
+  }
+  .dp-line {
+    --_fit-length: initial;
+    --_fit-support: var(--_fit-length, 9999px);
+    display: flex;
+    container-type: inline-size;
+    overflow-x: clip;
+    font-family: var(--font-display);
+    font-size: var(--_size);
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .dp-line + .dp-line {
+    margin-block-start: 0.02em;
+  }
+  /* The hidden measuring copy is set at 0.2em and the fit multiplies back by 0.2, so the copy stays small
+     inside the h1 and never reads as a second, overlapping heading line. */
+  .measure {
+    visibility: hidden;
+    font-size: 0.2em;
+    /* An em letter-spacing inherits as the line's pixels: set it again at this size or the copy measures narrow. */
+    letter-spacing: -0.005em;
+  }
+  .fit {
+    flex-grow: 1;
+    container-type: inline-size;
+    --_fit-length: 100cqi;
+    --_fit-available: var(--_fit-length);
+  }
+  .fit-text {
+    --_fit-length: 100cqi;
+    --_fit-ratio: tan(atan2(var(--_fit-available), var(--_fit-available) - var(--_fit-length)));
+    display: block;
+    inline-size: var(--_fit-available);
+    font-size: clamp(1em, 1em * var(--_fit-ratio) * 0.2, 10000px - var(--_fit-support));
+    letter-spacing: -0.005em;
+  }
+  .dp-line:last-child .fit-text {
+    color: var(--color-accent);
+  }
+  .dp-kind {
+    margin: clamp(0.75rem, 1.6vw, 1.25rem) 0 0;
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+  .dp-kind-where {
+    color: var(--color-muted);
+  }
+
+  /* The tasks, directly under the name */
+  .dp-tasks {
+    margin-block-start: clamp(1rem, 2.4vw, 2rem);
+  }
+  .dp-tasks ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block: 3px solid var(--color-text);
+  }
+  .dp-tasks li + li {
+    border-inline-start: 1px solid var(--color-rule);
+  }
+  .dp-tasks a {
+    display: grid;
+    gap: 0.3rem;
+    block-size: 100%;
+    padding: 1rem 1.1rem 1.1rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .dp-tasks li:first-child a {
+    padding-inline-start: 0;
+  }
+  .dp-tasks a:hover {
+    background: var(--color-surface);
+  }
+  .dp-tasks a:focus-visible {
+    outline-offset: -3px;
+  }
+  .dp-task-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.05rem + 0.9vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .dp-arrow {
+    color: var(--color-accent);
+    transition: transform var(--duration) var(--ease);
+  }
+  .dp-tasks a:hover .dp-arrow {
+    transform: translateX(0.2em);
+  }
+  .dp-task-detail {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The exclusion band */
+  .dp-not {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: clamp(1rem, 2vw, 1.5rem) 0 0;
+    padding: 0.85rem var(--dp-edge);
+    background: var(--dp-ink);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1rem + 1.2vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .dp-not-mark {
+    flex: none;
+    inline-size: 1.05em;
+    block-size: 1.05em;
+    color: #ff7a3d;
+  }
+
+  /* Prices as a row of figures */
+  .dp-prices {
+    padding: clamp(3rem, 7vw, 6rem) var(--dp-edge) 0;
+  }
+  .dp-prices-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.5rem 3rem;
+    margin-block-end: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .dp-prices h2,
+  .dp-pair h2 {
+    margin: 0;
+    font-size: clamp(2.2rem, 1.3rem + 3.2vw, 4.5rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .dp-prices-head p {
+    max-inline-size: 36ch;
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .dp-price-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2rem clamp(1rem, 2vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dp-price-row li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 3px solid var(--color-text);
+  }
+  .dp-amount {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 1.8rem + 3.6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-small {
+    font-family: var(--font-label);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .dp-amount .dp-small {
+    margin-inline-end: 0.3rem;
+  }
+  .dp-rest {
+    color: var(--color-muted);
+  }
+  .dp-repair {
+    margin-block-start: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.1rem + 0.7vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .dp-note {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .dp-photo {
+    margin: clamp(3rem, 7vw, 6rem) var(--dp-edge) 0;
+  }
+  .dp-photo img {
+    inline-size: 100%;
+    aspect-ratio: 21 / 8;
+    object-fit: cover;
+  }
+  .dp-photo figcaption {
+    margin-block-start: 0.5rem;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  .dp-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3rem clamp(2rem, 6vw, 6rem);
+    padding: clamp(3rem, 7vw, 6rem) var(--dp-edge);
+  }
+  .dp-pair section {
+    padding-block-start: 1rem;
+    border-block-start: 3px solid var(--color-text);
+  }
+  .dp-pair p {
+    max-inline-size: 40ch;
+    margin: 0 0 0.9rem;
+  }
+  .dp-big {
+    margin-block: 0.75rem 1rem !important;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 2rem + 3.6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-big-text {
+    font-size: clamp(2.4rem, 1.6rem + 2.4vw, 4rem);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .dp-week {
+    margin: 0 0 0.9rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-label);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-transform: uppercase;
+  }
+  .dp-btn {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 48px;
+    padding: 0.5rem 1.2rem;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: var(--font-label);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .dp-btn:hover {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  @media (max-width: 1279px) {
+    .dp-tasks ul {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .dp-tasks li {
+      grid-column: span 2;
+    }
+    .dp-tasks li:nth-child(n + 4) {
+      grid-column: span 3;
+      border-block-start: 1px solid var(--color-rule);
+    }
+    .dp-tasks li + li:nth-child(4) {
+      border-inline-start: 0;
+    }
+    .dp-tasks li:nth-child(4) a {
+      padding-inline-start: 0;
+    }
+  }
+  @media (max-width: 1023px) {
+    .dp-price-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767px) {
+    .dp-top {
+      gap: 0.15rem 1rem;
+      padding-block: 0.5rem 0;
+    }
+    .dp-hours {
+      gap: 0 1rem;
+    }
+    .dp-tasks ul {
+      grid-template-columns: minmax(0, 1fr);
+      border-block-end-width: 1px;
+    }
+    .dp-tasks li,
+    .dp-tasks li:nth-child(n + 4) {
+      grid-column: auto;
+      border-inline-start: 0;
+    }
+    .dp-tasks li + li {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--color-rule);
+    }
+    .dp-tasks a,
+    .dp-tasks li:first-child a,
+    .dp-tasks li:nth-child(4) a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      padding: 0.7rem 0;
+    }
+    .dp-task-label {
+      font-size: 1.4rem;
+    }
+    .dp-task-detail {
+      grid-column: 1 / -1;
+    }
+    .dp-price-row,
+    .dp-pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dp-price-row li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      column-gap: 1rem;
+    }
+    .dp-amount {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: center;
+      font-size: 2.8rem;
+      text-align: end;
+    }
+    .dp-repair {
+      grid-column: 1;
+      grid-row: 1;
+      margin: 0;
+    }
+    .dp-rest,
+    .dp-note {
+      grid-column: 1;
+    }
+    .dp-photo img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>

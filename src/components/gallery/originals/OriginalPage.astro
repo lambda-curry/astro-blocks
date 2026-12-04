@@ -1,0 +1,77 @@
+---
+// The page frame for one original expert opening: the gallery's tokens and base, then the pack's fonts and theme,
+// exactly as the design was built. A quiet provenance note follows the design, below its first screens.
+import "../../../styles/tokens.css";
+import "../../../styles/gallery-base.css";
+import fonts from "../../../data/originals/fonts.json";
+
+interface Props {
+  id: string;
+  pack: string;
+  title: string;
+  block?: string;
+  extraFonts?: string[];
+}
+
+const { id, pack, title, block, extraFonts = [] } = Astro.props;
+const themes = import.meta.glob<string>("../../../styles/originals/*.css", { query: "?url", import: "default", eager: true });
+const links = [...new Set([...((fonts as Record<string, string[]>)[pack] ?? []), ...extraFonts])].map((slug) => `/fonts/${slug}.css`);
+---
+
+<!doctype html>
+<html lang="en" data-pack={pack} data-candidate={id}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/gallery/favicon.svg" type="image/svg+xml" />
+    <title>{title} · Original expert opening · Astro Blocks</title>
+  </head>
+  <body class="original-page">
+    {/* After the bundled styles, so the pack theme wins over tokens.css. */}
+    {links.map((href) => <link rel="stylesheet" href={href} />)}
+    <link rel="stylesheet" href={themes[`../../../styles/originals/${pack}.css`]} data-theme-pack={pack} />
+    <slot />
+    <aside class="provenance" aria-label="About this page">
+      <p>
+        <strong>Original expert design</strong>, reproduced from its source for reference. Fictional business; photographs are
+        illustrative CC0 stock, not the business.
+        {block && <>The installable block is <a href={`/blocks/${block}`}>{block}</a>.</>}
+        <a href="/originals">All originals</a>
+      </p>
+    </aside>
+  </body>
+</html>
+
+<style is:global>
+  .original-page {
+    overflow-wrap: anywhere;
+  }
+  .original-page .lab-shell {
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .original-page .lab-stack {
+    padding-block: var(--space-6) var(--section-gap);
+  }
+  .original-page .lab-stack > * + * {
+    margin-block-start: var(--section-gap);
+  }
+  .original-page .provenance {
+    padding: 1rem var(--space-gutter, 1.25rem) 1.5rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+    font: 0.875rem/1.5 system-ui, sans-serif;
+    color: var(--color-muted);
+  }
+  .original-page .provenance p {
+    max-inline-size: 72rem;
+    margin: 0 auto;
+  }
+  .original-page .provenance a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-inline-start: 0.5rem;
+    color: inherit;
+  }
+</style>

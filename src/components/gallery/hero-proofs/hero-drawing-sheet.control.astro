@@ -1,0 +1,18 @@
+---
+// Control for the blind comparison: today's nearest block (hero-split) with Tallgrass & Line's own content.
+import HeroSplit from "../../blocks/HeroSplit.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal brand="Tallgrass & Line" links={[{ label: "Work", href: "#work" }, { label: "How we work", href: "#how" }, { label: "Studio", href: "#studio" }]} action={{ label: "Enquire", href: "#enquire" }} />
+<HeroSplit
+  title="Native and climate‑adapted planting, drawn by hand."
+  lede="A four-person landscape architecture studio in Hood River, Oregon. Every project is drawn by hand before it goes into CAD."
+  actions={[
+    { label: "Start an enquiry", href: "#enquire" },
+    { label: "See the three projects", href: "#work" },
+  ]}
+  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 1800, height: 1200 }}
+>
+  <p slot="meta">Booking spring 2027 · Residential design fees usually from $12,000 · Ref. photo, not our project</p>
+</HeroSplit>

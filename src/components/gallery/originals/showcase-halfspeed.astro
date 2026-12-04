@@ -1,0 +1,498 @@
+---
+// Half Speed (SBO-52 showcase, R2): the opening as the expert session built it, header over the poster.
+// Reproduced from the site's own Poster.astro and header; only the CMS image component and data imports changed.
+import Seal from "../../ui/Seal.astro";
+import pack from "../../../data/originals/halfspeed.json";
+
+const siteTitle = pack.business;
+const sessions = pack.sessions;
+const photo = pack.images[0];
+const words = siteTitle.trim().split(/\s+/);
+---
+
+<div class="hs-frame">
+  <header class="hs-header">
+    <div class="hs-row">
+      <p class="hs-strap">{pack.kind}</p>
+      <nav aria-label="Primary">
+        <ul>
+          {pack.nav.map(({ label, href }) => (
+            <li><a href={href}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+<section class="poster" aria-labelledby="name">
+  <figure class="duo poster-photo">
+    <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="eager" />
+  </figure>
+  <div class="poster-shade"></div>
+
+  <div class="wrap-wide poster-in">
+    <div class="masthead">
+      <h1 class="name" id="name">{words.map((word, i) => <span>{word}{i < words.length - 1 ? " " : ""}</span>)}</h1>
+      <div class="stamp stamp-phone">
+        <Seal id="roundel-phone" text="Walk-ins only · No reservations" kicker="Max" center="40" decorative style="--seal-rotate: -10deg; --seal-ink: var(--color-accent);" />
+      </div>
+    </div>
+    <div class="window" aria-hidden="true"></div>
+    <p class="strapline label">411 Cutter Street, Lakeport. Bar Wed to Sun, 6 pm to 1 am. Walk-ins only.</p>
+
+    <section class="week" id="sessions" aria-labelledby="week-title">
+      <div class="week-head">
+        <h2 class="week-tag" id="week-title">This week</h2>
+        <div class="stamp stamp-wide">
+          <Seal id="roundel-wide" text="Walk-ins only · No reservations" kicker="Max" center="40" decorative style="--seal-rotate: -10deg; --seal-ink: var(--color-accent);" />
+        </div>
+      </div>
+      <ol class="bill">
+        {sessions.map((s) => (
+          <li class="gig">
+            <p class="gig-when">
+              <time datetime={s.datetime}>
+                <span class="gig-day">{s.day}</span>
+                <span class="gig-meta label">{s.date}</span>
+                <span class="gig-meta label">{s.time}</span>
+              </time>
+            </p>
+            <div class="gig-what">
+              {s.kicker && <p class="gig-kicker label">{s.kicker}</p>}
+              <h3 class="gig-title">{s.title}</h3>
+              <p class="gig-text">{s.text}</p>
+            </div>
+            <p class:list={["gig-door", { "is-free": !s.doorNote }]}>
+              <b>{s.door}</b>
+              {s.doorNote && <small>{s.doorNote}</small>}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <a class="jump label" href="#visit">Hours and how to find us</a>
+    </section>
+  </div>
+</section>
+  </main>
+</div>
+
+<style>
+  .hs-frame {
+    position: relative;
+  }
+  /* Site globals the poster leans on: the wide rail, mono labels and the two-ink duotone. */
+  :where(.hs-frame) :global(.wrap-wide) {
+    width: min(var(--width-wide), 100% - var(--space-gutter) * 2);
+    margin-inline: auto;
+  }
+  :where(.hs-frame) :global(.label) {
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  :where(.hs-frame) :global(.duo) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0;
+    background: var(--color-accent);
+  }
+  :where(.hs-frame) :global(.duo img) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.2);
+    mix-blend-mode: multiply;
+  }
+  :where(.hs-frame) :global(.duo::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #4a0c14;
+    mix-blend-mode: lighten;
+    pointer-events: none;
+  }
+  :where(.hs-frame) :global(h1),
+  :where(.hs-frame) :global(h2),
+  :where(.hs-frame) :global(h3) {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    margin: 0 0 0.5em;
+  }
+  :where(.hs-frame) :global(p) {
+    max-inline-size: var(--width-text);
+  }
+  /* The header, as on the site's homepage: over the poster, a strap where the name would be. */
+  .hs-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+    container-type: inline-size;
+    color: var(--color-text);
+  }
+  .hs-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0 1.5rem;
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-block: 0.5rem;
+    border-block-end: 4px solid var(--color-text);
+  }
+  .hs-strap {
+    display: none;
+    margin: 0;
+    font-family: var(--font-label);
+    font-size: var(--label-size);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .hs-header nav {
+    margin-inline: -0.375rem;
+  }
+  .hs-header ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hs-header li {
+    display: flex;
+    align-items: center;
+  }
+  .hs-header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.375rem;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .hs-header nav a:hover {
+    color: var(--color-accent);
+  }
+  @container (min-width: 44rem) {
+    .hs-row {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .hs-strap {
+      display: block;
+    }
+    .hs-header nav {
+      margin-inline: 0 -0.7rem;
+    }
+    .hs-header nav a {
+      padding-inline: 0.7rem;
+      font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.4rem);
+      letter-spacing: -0.02em;
+    }
+    .hs-header li + li::before {
+      content: "/";
+      content: "/" / "";
+      color: var(--color-accent);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+  }
+
+  .poster {
+    position: relative;
+    isolation: isolate;
+    padding-block-end: var(--section-gap);
+    overflow-x: clip;
+  }
+  /* The photograph runs behind the header, the name and the top of the bill. It is printed hard and left
+     clear; the only darkening is a strip for the nav and a burn-down where the address line and bill sit. */
+  .poster-photo,
+  .poster-shade {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 35rem;
+  }
+  .poster-photo {
+    z-index: -2;
+  }
+  /* Framed close on the stylus: on a phone it sits in the clear window under the name. */
+  .poster-photo :global(img) {
+    filter: grayscale(1) contrast(1.5) brightness(1.25);
+    object-position: 60% 50%;
+    transform: translate(-7.2%, 11.5%) scale(1.3);
+  }
+  .poster-shade {
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      rgb(19 13 11 / 0.6) 0%,
+      rgb(19 13 11 / 0) 11%,
+      rgb(19 13 11 / 0) 61%,
+      rgb(19 13 11 / 0.72) 67%,
+      rgb(19 13 11 / 0.93) 80%,
+      var(--color-bg) 100%
+    );
+  }
+  /* A clear window of photograph between the name and the address line, phones only. */
+  .window {
+    block-size: 5rem;
+  }
+  @media (min-width: 37rem) {
+    .poster-photo,
+    .poster-shade {
+      block-size: clamp(30rem, 52vw, 46rem);
+    }
+    /* On wider screens the stylus sits in the open ground right of the address line. */
+    .poster-photo :global(img) {
+      object-position: 50% 0;
+      transform: translate(0, -4.6%) scale(1.2);
+    }
+    .poster-shade {
+      background:
+        linear-gradient(
+          to bottom,
+          rgb(19 13 11 / 0.6) 0%,
+          rgb(19 13 11 / 0) 11%,
+          rgb(19 13 11 / 0) 62%,
+          rgb(19 13 11 / 0.88) 74%,
+          var(--color-bg) 100%
+        ),
+        radial-gradient(ellipse 55% 20% at 12% 56%, rgb(19 13 11 / 0.75), transparent 100%);
+    }
+    .window {
+      display: none;
+    }
+  }
+  .poster-in {
+    padding-block-start: calc(4rem + clamp(1rem, 2.5vw, 2.5rem));
+  }
+
+  /* ---------- The name ---------- */
+  .masthead {
+    position: relative;
+    container-type: inline-size;
+  }
+  .name {
+    margin: 0;
+    overflow-wrap: normal;
+    font-size: clamp(4rem, 29.5cqi, 11rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    text-shadow:
+      0.035em 0.035em 0 #b3202c,
+      0 0 0.3em rgb(19 13 11 / 0.5);
+  }
+  .name span {
+    display: block;
+  }
+  /* The roundel is a sticker: beside HALF on a phone, pinned on the bill's top rule on wider screens. */
+  .stamp {
+    display: grid;
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+  .stamp-phone {
+    --seal-size: 6rem;
+    position: absolute;
+    inset: 0.5rem -0.6rem auto auto;
+    padding: 0.25rem;
+  }
+  .stamp-wide {
+    display: none;
+  }
+  .strapline {
+    margin: 0.5rem 0 0;
+    max-inline-size: 56ch;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  @media (min-width: 37rem) {
+    .stamp-phone {
+      display: none;
+    }
+    .stamp-wide {
+      --seal-size: clamp(7.5rem, 12vw, 10.5rem);
+      position: absolute;
+      inset: auto 0 -0.9rem auto;
+      z-index: 1;
+      display: grid;
+      padding: 0.3rem;
+    }
+    .strapline {
+      margin-block-start: 0.9rem;
+      max-inline-size: min(56ch, 48%);
+    }
+  }
+  @container (min-width: 34rem) {
+    .name {
+      font-size: 19cqi;
+      white-space: nowrap;
+    }
+    .name span {
+      display: inline;
+    }
+  }
+
+  /* ---------- This week: the gig bill ---------- */
+  .week {
+    margin-block-start: clamp(1.25rem, 3.5vw, 3.25rem);
+  }
+  .week-head {
+    position: relative;
+  }
+  .week-tag {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    margin: 0 0 -0.45rem 0.5rem;
+    padding: 0.12em 0.45em 0.18em;
+    background: var(--color-accent);
+    color: #130d0b;
+    box-shadow: 4px 4px 0 #b3202c;
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    rotate: -2.5deg;
+  }
+  .bill {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 4px solid var(--color-text);
+  }
+  .gig {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "when door" "what what";
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding-block: 1.1rem 1.5rem;
+    border-block-start: 4px solid var(--color-text);
+  }
+  .gig:first-child {
+    padding-block-start: 1.6rem;
+  }
+  .gig-when {
+    grid-area: when;
+    margin: 0;
+  }
+  .gig-when time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.75rem;
+  }
+  .gig-day {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .gig-meta {
+    white-space: nowrap;
+  }
+  .gig-what {
+    grid-area: what;
+    min-inline-size: 0;
+  }
+  .gig-kicker {
+    margin: 0 0 0.35rem;
+    color: var(--color-accent);
+  }
+  .gig-title {
+    margin: 0;
+    font-size: clamp(2.3rem, 1.2rem + 5vw, 5.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    text-shadow: 0.045em 0.045em 0 #b3202c;
+  }
+  .gig-text {
+    margin: 0.7rem 0 0;
+    color: var(--color-text);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+  .gig-door {
+    grid-area: door;
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0.5rem 0.8rem 0.55rem;
+    background: var(--color-accent);
+    color: #130d0b;
+    box-shadow: 4px 4px 0 #b3202c;
+    text-align: center;
+    rotate: -4deg;
+  }
+  .gig:nth-child(even) .gig-door {
+    rotate: 3deg;
+  }
+  .gig-door b {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .gig-door small {
+    font-family: var(--font-label);
+    font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.9375rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .gig-door.is-free {
+    background: var(--color-bg);
+    color: var(--color-accent);
+    box-shadow: inset 0 0 0 3px var(--color-accent);
+  }
+  .jump {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: var(--space-4);
+    font-weight: 600;
+  }
+  @media (min-width: 52rem) {
+    .gig {
+      grid-template-columns: 12rem minmax(0, 1fr) auto;
+      grid-template-areas: "when what door";
+      gap: var(--space-6);
+      padding-block: 1.6rem 1.9rem;
+    }
+    .gig:first-child {
+      padding-block-start: 2.1rem;
+    }
+    .gig-when time {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+    }
+    .gig-door {
+      min-inline-size: 7rem;
+      padding: 0.8rem 1rem;
+    }
+  }
+</style>

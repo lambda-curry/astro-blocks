@@ -1,0 +1,41 @@
+---
+// Alternate brand: an architectural metalwork shop with a longer title, three title-block cells, three facts, no Latin
+// names, and an uncropped architecture photograph (not mirrored) labelled as a reference.
+import HeroDrawingSheet from "../../blocks/HeroDrawingSheet.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<HeroDrawingSheet
+  title="Stairs, balustrades and gates, drawn to the millimetre and made in our own workshop."
+  lede="Kestrel Metalwork is a fabrication shop of seven in Dundee. We survey, draw, weld and fit every piece ourselves, in mild steel, stainless and bronze."
+  actions={[
+    { label: "Send us your drawings", href: "#quote" },
+    { label: "How a commission runs", href: "#process" },
+  ]}
+  image={{
+    src: "/gallery/hero-plate.svg",
+    alt: "",
+    width: 1600,
+    height: 1065,
+    position: "50% 60%",
+  }}
+  callouts={[
+    { label: "Sloped top rail", x: 4.5, y: 7.5, px: 25, py: 34, xs: 8, ys: 8, pxs: 25, pys: 41 },
+    { label: "Flat-bar balusters at 100 mm", x: 27, y: 7.5, px: 45, py: 46, xs: 24, ys: 8, pxs: 45, pys: 50 },
+    { label: "Cast concrete upstand", x: 52, y: 7.5, px: 40, py: 68, xs: 40, ys: 8, pxs: 40, pys: 66 },
+  ]}
+  calloutsLabel="What the reference photograph shows"
+  titleBlock={[
+    { label: "Workshop", value: "Dundee, Scotland" },
+    { label: "Drawing", value: "A-000 · General arrangement" },
+    { label: "Lead time", value: "8 to 10 weeks from sign-off" },
+  ]}
+  facts={[
+    { label: "Materials", value: "Mild steel, 316 stainless, cast bronze", wide: true },
+    { label: "Minimum job", value: "£2,500 including survey" },
+    { label: "Certified", value: "Fabricated to EN 1090, execution class 2" },
+  ]}
+  note="Ref. photo · not our work"
+>
+  <HeaderMinimal slot="header" brand="Kestrel Metalwork" links={[{ label: "Commissions", href: "#work" }, { label: "Process", href: "#process" }]} action={{ label: "Get a quote", href: "#quote" }} />
+</HeroDrawingSheet>

@@ -1,0 +1,46 @@
+---
+// Alternate brand: a restaurant masthead. Two centred serif lines set as one lockup on deep green, the
+// second italic; a boxed dock of five tasks with Reserve filled; address above and hours below. Compact:
+// the name is capped by the viewport height so the dock stays in the first screen.
+import HeroFittedName from "../../blocks/HeroFittedName.astro";
+---
+
+<link rel="stylesheet" href="/fonts/fraunces.css" />
+<HeroFittedName
+  name="Saltgrass Kitchen"
+  lines={["Saltgrass", "Kitchen"]}
+  fit="lockup"
+  dock="boxed"
+  arrows="direction"
+  tasks={[
+    { label: "Reserve", href: "https://reserve.saltgrasskitchen.example", primary: true },
+    { label: "Menu", href: "#menu" },
+    { label: "Brunch", href: "#brunch" },
+    { label: "Private dining", href: "#private-dining" },
+    { label: "Hours", href: "#hours" },
+  ]}
+  tasksLabel="Restaurant"
+  style="--hero-name-ground: #1d332a; --hero-name-ground-solid: #1d332a; --hero-name-ink: #f4e9bb; --hero-name-muted: #d3d5b4; --hero-name-rule: #80927c; --hero-name-accent: #f4e9bb; --hero-name-focus: #f4e9bb; --hero-name-face: 'Fraunces', Georgia, serif; --hero-name-weight: 650; --hero-name-follow-style: italic; --hero-name-follow-weight: 440; --hero-name-transform: none; --hero-name-tracking: -0.039em; --hero-name-leading: 1.04; --hero-name-align: center; --hero-name-max: 15svh; --hero-name-task-face: var(--font-body); --hero-name-task-transform: none; --hero-name-task-weight: 650; --hero-name-task-size: clamp(1rem, 0.8rem + 0.8vw, 1.4rem); --hero-name-arrow: currentColor; --hero-name-rail: 79rem; --hero-name-pad-end: clamp(1rem, 3vw, 2.5rem);"
+>
+  <Fragment slot="top">
+    <p>418 King St, Charleston, SC 29403</p>
+    <a href="tel:+18435550136">(843) 555-0136</a>
+  </Fragment>
+  <ul class="hours" id="hours" aria-label="Hours" role="list">
+    <li>Dinner Tue–Sat 5–10 pm</li>
+    <li>Sunday brunch 10 am–2 pm</li>
+    <li>Closed Monday</li>
+  </ul>
+  <p>Walk-ins welcome at the bar.</p>
+</HeroFittedName>
+
+<style>
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem clamp(1.2rem, 3vw, 2.8rem);
+    padding: 0;
+    list-style: none;
+    font-weight: 600;
+  }
+</style>
