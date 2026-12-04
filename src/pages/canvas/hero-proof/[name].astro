@@ -14,8 +14,10 @@ const theme = Astro.url.searchParams.get("theme");
 const examples = import.meta.glob<{ default: any }>("../../../components/examples/hero-*.astro", { eager: true });
 const alts = import.meta.glob<{ default: any }>("../../../components/gallery/hero-proofs/*.astro", { eager: true });
 const packThemes = import.meta.glob<string>("../../../styles/originals/*.css", { query: "?url", import: "default", eager: true });
-const Example =
-  brand === "original" ? ((theme === "pack" && examples[`../../../components/examples/${name}.stage.astro`]) || examples[`../../../components/examples/${name}.astro`])?.default : alts[`../../../components/gallery/hero-proofs/${name}.${brand}.astro`]?.default;
+const stage = brand === "original" && theme === "pack" ? examples[`../../../components/examples/${name}.stage.astro`] : undefined;
+const Example = brand === "original" ? (stage ?? examples[`../../../components/examples/${name}.astro`])?.default : alts[`../../../components/gallery/hero-proofs/${name}.${brand}.astro`]?.default;
+// Stages and proofs lay out their own header and <main> as siblings; a bare usage example gets its <main> here.
+const bare = brand === "original" && !stage;
 if (!Example) return new Response("Not found", { status: 404 });
 // The brand pack each block's original was designed with.
 const packOf: Record<string, string> = {
@@ -40,7 +42,13 @@ const packFonts = pack ? ((fonts as Record<string, string[]>)[pack] ?? []).map((
 <Canvas title={`${name} proof`} theme={pack ? null : theme}>
   {packFonts.map((href) => <link rel="stylesheet" href={href} />)}
   {packCss && <link rel="stylesheet" href={packCss} data-theme-pack={pack} />}
-  <main>
-    <Example />
-  </main>
+  {
+    bare ? (
+      <main>
+        <Example />
+      </main>
+    ) : (
+      <Example />
+    )
+  }
 </Canvas>

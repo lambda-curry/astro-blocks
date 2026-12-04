@@ -10,8 +10,11 @@ const item = catalog.items.find((entry) => entry.name === name);
 if (!item?.example) return new Response("Not found", { status: 404 });
 // Sections and inline pieces sit inside a page's content column; headers and footers span the page.
 const shell = item.placement === "section" || item.placement === "inline";
-// A hero opens the page's main content; headers and footers stay outside it.
-const opening = item.placement === "page-start" && item.category === "hero";
+// A hero opens the page's main content. A hero's stage (shown when it exists) lays out its own header and <main> as
+// siblings, so only a bare hero example is wrapped here.
+const stages = import.meta.glob("../../components/examples/*.stage.astro");
+const staged = Boolean(stages[`../../components/examples/${name}.stage.astro`]);
+const opening = item.placement === "page-start" && item.category === "hero" && !staged;
 ---
 
 <Canvas title={item.title} theme={Astro.url.searchParams.get("theme")}>
