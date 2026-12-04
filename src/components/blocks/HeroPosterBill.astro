@@ -76,22 +76,24 @@ const Tag = `h${headingLevel + 1}` as "h2" | "h3";
 const Title = `h${headingLevel + 2}` as "h3" | "h4";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const words = name.trim().split(/\s+/);
-// The name is sized from its own length so a longer name stays one printed line on wide screens and one word per
-// line on phones, at the size the poster was drawn for: "HALF SPEED" fills 19cqi wide and 29.5cqi a word on a phone.
-// On phones the longest word is fitted at about 0.6em a letter, so a wide display face keeps whole words, and a long
-// word may go below the 2.5rem floor rather than past the edge.
+// The name is sized from its own length and the display face's average letter width (--hero-bill-letter, in em), so a
+// longer name stays one printed line on wide screens and whole words, one per line, on phones: "HALF SPEED" in the
+// pack's condensed face (0.5em a letter) fills 19cqi wide and 29.5cqi a word on a phone. A wider face prints smaller
+// rather than breaking words, and the first word only sits beside the phone seal when it fits there.
 const letters = Math.max(name.trim().length, 10);
 const longest = Math.max(...words.map((word) => word.length), 5);
 const first = words[0]?.length ?? 5;
+const k = "var(--hero-bill-letter, 0.74)";
 const sizes = [
-  `--_name-wide: min(19cqi, ${(190 / letters).toFixed(2)}cqi)`,
-  `--_name-fit: ${(160 / longest).toFixed(2)}cqi`,
-  `--_name-phone: min(29.5cqi, ${(160 / longest).toFixed(2)}cqi${seal ? `, calc((96cqi - var(--_seal-cap) - 0.5rem) * ${(2 / Math.max(first, 1)).toFixed(3)})` : ""})`,
+  `--_name-wide: min(19cqi, calc(96cqi / (${letters} * ${k})))`,
+  `--_name-fit: calc(96cqi / (${longest} * ${k}))`,
+  `--_name-phone: min(29.5cqi, var(--_name-fit)${seal ? `, calc((96cqi - var(--_seal-cap) - 0.5rem) / (${Math.max(first, 1)} * ${k}))` : ""})`,
 ].join("; ");
 const hasTop = Astro.slots.has("header") || strap || links.length > 0;
 const hasMedia = Boolean(image) || Astro.slots.has("media");
 // A supplied id wins. Otherwise the name plus this poster's place among the posters on the page, so two posters with
-// the same name still label their own heading, bill and seal.
+// the same name still label their own heading, bill and seal. Generated ids are render-local: correct within one
+// response, but the order can change between builds, so pass id when you need a stable anchor.
 const locals = Astro.locals as Record<string, unknown>;
 const instance = ((locals.astroBlocksHeroPosterBill as number | undefined) ?? 0) + 1;
 locals.astroBlocksHeroPosterBill = instance;
@@ -144,13 +146,13 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
               <span class="first">
                 <span class="spacer" aria-hidden="true" />
                 <span class="word">
-                  {word}
+                  <span class="ink">{word}</span>
                   {i < words.length - 1 ? " " : ""}
                 </span>
               </span>
             ) : (
               <span>
-                {word}
+                <span class="ink">{word}</span>
                 {i < words.length - 1 ? " " : ""}
               </span>
             )
@@ -165,20 +167,32 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
         )
       }
     </div>
+    {
+      seal && (
+        <div class="stamp stamp-wide">
+          <Seal id={`${idBase}-seal-wide`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
+        </div>
+      )
+    }
     {hasMedia && <div class="window" aria-hidden="true" />}
-    {strapline && <p class="strapline">{strapline}</p>}
-    {caption && <p class="caption">{caption}</p>}
+    {
+      strapline && (
+        <p class="strapline">
+          <span class="ink">{strapline}</span>
+        </p>
+      )
+    }
+    {
+      caption && (
+        <p class="caption">
+          <span class="ink">{caption}</span>
+        </p>
+      )
+    }
 
     <div class="week">
       <div class="week-head">
         <Tag class="week-tag" id={`${idBase}-tag`}>{tag}</Tag>
-        {
-          seal && (
-            <div class="stamp stamp-wide">
-              <Seal id={`${idBase}-seal-wide`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
-            </div>
-          )
-        }
       </div>
       <ol class="bill" role="list" aria-labelledby={`${idBase}-tag`}>
         {
@@ -242,7 +256,8 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     --seal-rotate: -10deg;
     position: relative;
     isolation: isolate;
-    container-type: inline-size;
+    /* One named container decides every layout switch, so the phone and wide seals never both show. */
+    container: poster / inline-size;
     overflow-x: clip;
     overflow-wrap: anywhere;
     padding-block-end: var(--section-gap, clamp(3rem, 8vw, 7rem));
@@ -308,41 +323,65 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
   }
 
   /* ---------- Top line: a strap where the name would be, the links set like the bill ---------- */
-  /* The contrast floor: the top line, the name, the strapline and the caption each carry the poster's own ground,
-     tied to where they render, so they read over any photograph and any crop. --hero-bill-floor sets the strength under
-     the small type, --hero-bill-name-floor under the name. */
+  /* Over a photograph, every line of type sits on the poster's own ground: solid under the glyphs, feathered only at
+     the outer edge, so the text keeps the palette's own contrast over any image, crop or custom palette. The top line
+     and the bill are printed on solid ground. */
   .top {
     position: relative;
     z-index: 2;
   }
-  .hero-poster-bill.has-media .top {
-    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-floor, 72%), transparent);
-  }
-  .name,
-  .strapline,
-  .caption {
-    position: relative;
-  }
-  .hero-poster-bill.has-media .name::after,
-  .hero-poster-bill.has-media .strapline::before,
-  .hero-poster-bill.has-media .caption::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -0.4rem -0.6rem;
-    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-floor, 72%), transparent);
-    filter: blur(0.3rem);
-    pointer-events: none;
-  }
-  /* The bill is printed on the ground from its first rule down, wherever the photograph still runs behind it. */
+  .hero-poster-bill.has-media .top,
   .hero-poster-bill.has-media .bill {
-    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-floor, 72%), transparent);
+    background: var(--color-bg, #ffffff);
   }
-  .hero-poster-bill.has-media .name::after {
-    inset: -0.2em -0.3em;
-    border-radius: 0.4em;
-    background: color-mix(in oklab, var(--color-bg, #ffffff) var(--hero-bill-name-floor, 66%), transparent);
-    filter: blur(0.22em);
+  .hero-poster-bill.has-media .ink {
+    background: var(--color-bg, #ffffff);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    box-shadow: 0 0 0.45em 0.25em var(--color-bg, #ffffff);
+  }
+  /* The name keeps the photograph between its letters: its ground follows the letter shapes, a solid ring under and
+     round every glyph and a soft burn outside it, under the offset print. */
+  .hero-poster-bill.has-media .name .ink {
+    background: none;
+    box-shadow: none;
+  }
+  .hero-poster-bill.has-media .name {
+    text-shadow:
+      0.035em 0.035em 0 var(--_print),
+      0 0 0 var(--color-bg, #ffffff),
+      0.025em 0 0 var(--color-bg, #ffffff),
+      0.024em 0.006em 0 var(--color-bg, #ffffff),
+      0.022em 0.012em 0 var(--color-bg, #ffffff),
+      0.018em 0.018em 0 var(--color-bg, #ffffff),
+      0.013em 0.022em 0 var(--color-bg, #ffffff),
+      0.006em 0.024em 0 var(--color-bg, #ffffff),
+      0 0.025em 0 var(--color-bg, #ffffff),
+      -0.006em 0.024em 0 var(--color-bg, #ffffff),
+      -0.012em 0.022em 0 var(--color-bg, #ffffff),
+      -0.018em 0.018em 0 var(--color-bg, #ffffff),
+      -0.022em 0.012em 0 var(--color-bg, #ffffff),
+      -0.024em 0.006em 0 var(--color-bg, #ffffff),
+      -0.025em 0 0 var(--color-bg, #ffffff),
+      -0.024em -0.006em 0 var(--color-bg, #ffffff),
+      -0.022em -0.012em 0 var(--color-bg, #ffffff),
+      -0.018em -0.018em 0 var(--color-bg, #ffffff),
+      -0.013em -0.022em 0 var(--color-bg, #ffffff),
+      -0.006em -0.024em 0 var(--color-bg, #ffffff),
+      0 -0.025em 0 var(--color-bg, #ffffff),
+      0.006em -0.024em 0 var(--color-bg, #ffffff),
+      0.013em -0.022em 0 var(--color-bg, #ffffff),
+      0.018em -0.018em 0 var(--color-bg, #ffffff),
+      0.022em -0.013em 0 var(--color-bg, #ffffff),
+      0.024em -0.006em 0 var(--color-bg, #ffffff),
+      0 0 0.25em var(--color-bg, #ffffff);
+  }
+  /* The type under the name sits above it, so nothing of the name's ground can lie over a line below. */
+  .strapline,
+  .caption,
+  .week {
+    position: relative;
+    z-index: 1;
   }
   .topline {
     display: grid;
@@ -411,7 +450,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     overflow-wrap: break-word;
     hyphens: manual;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: max(min(2.5rem, var(--_name-fit)), var(--_name-phone));
+    font-size: max(1.25rem, min(2.5rem, var(--_name-fit)), var(--_name-phone));
     font-weight: var(--hero-bill-name-weight, 800);
     line-height: 0.95;
     letter-spacing: -0.045em;
@@ -451,7 +490,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
      tall, and never smaller than 4.5rem; when it is taller than the line, the next word starts below it. */
   .masthead {
     --_seal-cap: min(6.5rem, 30cqi);
-    --_seal: min(var(--_seal-cap), max(4.5rem, 0.95 * max(min(2.5rem, var(--_name-fit)), var(--_name-phone)) - 0.5rem));
+    --_seal: min(var(--_seal-cap), max(4.5rem, 0.95 * max(1.25rem, min(2.5rem, var(--_name-fit)), var(--_name-phone)) - 0.5rem));
   }
   .stamp-phone {
     --seal-size: calc(var(--_seal) - 0.5rem);
@@ -659,7 +698,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
 
   /* Phones: the bill tightens so the first three nights sit in the first screen; the poster keeps its window,
      printed titles and tags. */
-  @container (max-width: 36.99rem) {
+  @container poster (max-width: 36.99rem) {
     .window {
       block-size: 0.75rem;
     }
@@ -711,7 +750,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
       font-size: 1.3rem;
     }
   }
-  @container (min-width: 37rem) {
+  @container poster (min-width: 37rem) {
     .photo,
     .shade {
       block-size: var(--hero-bill-photo-height-wide, clamp(30rem, 52cqi, 46rem));
@@ -732,13 +771,21 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     .stamp-phone {
       display: none;
     }
+    /* The wide seal floats at the line's end under the name, so the strapline, the caption and the bill's tag wrap
+       beside it; the bill clears it and starts on its foot, the seal sitting on the bill's top rule. It follows the
+       poster's width, not the text size, so 200% text gives the type more room, not a bigger sticker. */
     .stamp-wide {
-      --seal-size: clamp(7.5rem, 12cqi, 10.5rem);
-      position: absolute;
-      inset: auto 0 -0.9rem auto;
+      --seal-size: clamp(min(7.5rem, 12cqi), 12cqi, 10.5rem);
+      position: relative;
       z-index: 1;
       display: grid;
+      float: inline-end;
+      margin-block: 0.9rem -0.9rem;
+      margin-inline-start: 1.5rem;
       padding: 0.3rem;
+    }
+    .bill {
+      clear: inline-end;
     }
     .strapline {
       margin-block-start: 0.9rem;
@@ -748,7 +795,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
       max-inline-size: min(56ch, 48%);
     }
   }
-  @container (min-width: 44rem) {
+  @container poster (min-width: 44rem) {
     .topline {
       grid-template-columns: minmax(0, 1fr) auto;
     }
@@ -772,7 +819,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
       font-weight: 800;
     }
   }
-  @container (min-width: 52rem) {
+  @container poster (min-width: 52rem) {
     .gig {
       grid-template-columns: 12rem minmax(0, 1fr) auto;
       grid-template-areas: "when what door";
@@ -793,7 +840,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     }
   }
   /* The name's own column: one printed line once the poster is wide enough, from where the seal moves to the bill. */
-  @container (min-width: 37rem) {
+  @container poster (min-width: 37rem) {
     .name {
       font-size: var(--_name-wide);
     }
