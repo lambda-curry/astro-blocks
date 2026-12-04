@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
 import { open, readFile, realpath, stat } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { validRaster } from "./gallery-raster.mjs";
 
 export const galleryMediaUrls = "src/data/gallery-media-urls.json";
@@ -179,37 +179,54 @@ export function nextGalleryMediaSource(current, urls) {
 
 const previewFileError = "Use a readable, regular private preview link file outside the Astro Blocks checkout.";
 
-export async function galleryPreviewFilePath(previewFile) {
+const sameFile = (left, right) => left.dev === right.dev && left.ino === right.ino;
+
+async function assertSeparatePreviewFile(preview, managedSources) {
+  for (const source of managedSources) {
+    const info = await stat(source, { bigint: true });
+    if (sameFile(preview, info)) {
+      throw new Error("A managed gallery source resolves to the private preview link file. Remove the alias before syncing.");
+    }
+  }
+}
+
+export async function galleryPreviewFilePath(previewFile, managedSources = []) {
   if (!previewFile || URL.canParse(previewFile)) throw new Error(previewFileError);
+  let path;
+  let preview;
   try {
-    const root = await realpath(new URL("../", import.meta.url));
-    const inside = (file) => {
-      const fromRoot = relative(root, file);
-      return !isAbsolute(fromRoot) && fromRoot.split(sep)[0] !== "..";
-    };
+    const root = await stat(new URL("../", import.meta.url), { bigint: true });
     const input = resolve(previewFile);
-    if (inside(input)) throw new Error(previewFileError);
-    const target = await realpath(input);
-    if (inside(target)) throw new Error(previewFileError);
-    const file = await stat(target);
-    if (!file.isFile() || file.nlink !== 1) throw new Error(previewFileError);
-    return target;
+    path = await realpath(input);
+    // Walk both spellings so a path through the checkout and its filesystem aliases both fail.
+    const visited = new Set();
+    for (const start of [dirname(input), dirname(path)]) {
+      for (let dir = start; !visited.has(dir); dir = dirname(dir)) {
+        visited.add(dir);
+        if (sameFile(root, await stat(dir, { bigint: true }))) throw new Error(previewFileError);
+      }
+    }
+    preview = await stat(path, { bigint: true });
+    if (!preview.isFile() || preview.nlink !== 1n) throw new Error(previewFileError);
   } catch {
     // The supplied argument may itself be a credential. Do not attach the original filesystem error.
     throw new Error(previewFileError);
   }
+  await assertSeparatePreviewFile(preview, managedSources);
+  return path;
 }
 
-async function readGalleryPreviewLink(previewFile) {
+async function readGalleryPreviewLink(previewFile, managedSources) {
   const path = await galleryPreviewFilePath(previewFile);
   try {
     const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
-      const info = await file.stat();
-      if (!info.isFile() || info.nlink !== 1 || info.size === 0 || info.size > 4096) throw new Error(previewFileError);
-      const buffer = Buffer.alloc(info.size);
+      const info = await file.stat({ bigint: true });
+      if (!info.isFile() || info.nlink !== 1n || info.size === 0n || info.size > 4096n) throw new Error(previewFileError);
+      await assertSeparatePreviewFile(info, managedSources);
+      const buffer = Buffer.alloc(Number(info.size));
       const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
-      if (bytesRead !== buffer.length || (await file.stat()).size !== info.size) throw new Error(previewFileError);
+      if (bytesRead !== buffer.length || (await file.stat({ bigint: true })).size !== info.size) throw new Error(previewFileError);
       return URL.parse(buffer.toString("utf8").trim());
     } finally {
       await file.close();
@@ -220,11 +237,11 @@ async function readGalleryPreviewLink(previewFile) {
 }
 
 // Browser preview grants are distinct from MCP bearer tokens. Scope the existing signed link to this site's draft origin.
-export async function openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl }, get = fetch) {
+export async function openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl, managedSources = [] }, get = fetch) {
   let origin;
   let cookie;
   if (previewFile) {
-    const preview = await readGalleryPreviewLink(previewFile);
+    const preview = await readGalleryPreviewLink(previewFile, managedSources);
     const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
     const key = uuid.test(siteId) ? "s" + siteId.replaceAll("-", "").slice(0, 12) : null;
     const allowed = key && [`https://${key}-draft.siteboulder.com`, `https://${key}-draft-stg.siteboulder.com`];

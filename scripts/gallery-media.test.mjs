@@ -296,6 +296,32 @@ test("media replaced during registry installation is rejected before any gallery
   assert.equal(drafts.get("test").has(mapping), false);
 });
 
+test("registry swaps abort approved syncs with an unchanged owned resolver, with or without other edits", async (t) => {
+  const { dir, prepare, run, objects, drafts, calls, onRegistry } = await cli(t);
+  await writeFile(join(dir, "src/data/catalog.json"), JSON.stringify({
+    version: "fixture",
+    items: [{ name: "fixture", usage: "Test", files: [{ target: "src/components/blocks/Fixture.astro", bytes: 8 }] }],
+  }));
+  await prepare();
+  expectSuccess(await run(approval));
+  const draft = drafts.get("test");
+  const saved = draft.get(mapping);
+  const design = draft.get("DESIGN.md");
+  onRegistry(() => objects.set(hostedUrl(1), jpeg(9)));
+  for (const changeSource of [false, true]) {
+    if (changeSource) await writeFile(join(dir, "DESIGN.md"), design.content + "\nA new gallery note.\n");
+    objects.set(hostedUrl(1), jpeg(1));
+    calls.length = 0;
+    const refused = await run(approval);
+    assert.notEqual(refused.code, 0);
+    assert.match(refused.output, /Served bytes.*do not match.*approved SHA-256/);
+    assert.deepEqual(calls.map(({ name }) => name).filter((name) => ["media_get", "registry_add", "edit_site", "check_site"].includes(name)),
+      ["media_get", "registry_add", "media_get"]);
+    assert.equal(draft.get(mapping), saved);
+    assert.equal(draft.get("DESIGN.md"), design);
+  }
+});
+
 test("reconciliation diffs valid entries alongside malformed entries and hides malformed values", async (t) => {
   const { prepare, run, drafts } = await cli(t);
   expectSuccess(await run());
@@ -348,7 +374,7 @@ test("preview credentials cannot be passed as an argument, staged inside the che
   assert.match(alias.output, /managed gallery source resolves to the private preview link file/);
   assert.ok(!alias.output.includes(externalFile));
   assert.ok(!alias.output.includes(secret));
-  assert.ok(calls.length > 0 && calls.every(({ name, args }) => name === "inspect_site" && !args.releases));
+  assert.deepEqual(calls, []);
 });
 
 test("an empty sync refuses to deploy a route over a malformed preserved resolver", async (t) => {
@@ -474,6 +500,10 @@ test("private byte verification redeems the existing grant on its exact draft or
   const read = await openGalleryMediaReader(unusedTool, siteId, options, get);
   const fixture = { path: "/gallery/plate.jpg", contents: jpeg(1) };
   assert.equal(await read(hostedUrl(1), fixture), hash(fixture.contents));
+  const sourceAlias = join(dir, "source.svg");
+  await symlink(previewFile, sourceAlias);
+  await assert.rejects(openGalleryMediaReader(unusedTool, siteId, { ...options, managedSources: [sourceAlias] }, get),
+    /regular private preview link file outside the Astro Blocks checkout/);
   redirect = true;
   await assert.rejects(read(hostedUrl(1), fixture), /HTTP 302/);
   await writeFile(previewFile, "https://foreign.example/?access=fake.signed");

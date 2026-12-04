@@ -399,6 +399,9 @@ async function sync() {
   // checkout.
   if (fixtures.length && dryRun) console.log(`gallery media: ${fixtures.length} locally verified; dry run skips media calls.`);
   const paths = await manifest();
+  const sourceInputs = new Map(paths.filter((path) => path !== galleryMediaUrls).map((path) => [path, join(root, source(path))]));
+  const managedSources = [...sourceInputs.values()];
+  if (previewFile) await galleryPreviewFilePath(previewFile, managedSources);
   const plan = await phase("plan", async () => {
     const listing = await draftListing(siteId);
     const managed = [...new Set([...installs.flatMap(({ files }) => files.map(({ target }) => target)), ...paths])];
@@ -424,11 +427,7 @@ async function sync() {
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
     const contents = new Map();
     for (const path of paths) {
-      const input = join(root, source(path));
-      if (previewFile && path !== galleryMediaUrls && await realpath(input) === previewFile) {
-        throw new Error("A managed gallery source resolves to the private preview link file. Remove the alias before syncing.");
-      }
-      contents.set(path, path === galleryMediaUrls ? plannedMedia : await readFile(input, "utf8"));
+      contents.set(path, path === galleryMediaUrls ? plannedMedia : await readFile(sourceInputs.get(path), "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
@@ -469,7 +468,7 @@ async function sync() {
 
   let recheckMedia;
   if (fixtures.length && !dryRun) {
-    const readMedia = await openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl });
+    const readMedia = await openGalleryMediaReader(tool, siteId, { previewFile, mcpUrl, managedSources });
     const urls = await phase("media", () => syncGalleryMedia(tool, siteId, fixtures, approveMedia, readMedia));
     recheckMedia = () => Promise.all(fixtures.map((fixture) => verifyGalleryMediaBytes(readMedia, urls.get(fixture.path), fixture)));
     const previous = plan.guarded.get(galleryMediaUrls);
@@ -490,6 +489,7 @@ async function sync() {
 
   const current = await phase("read", () => readFiles(siteId, paths.filter((path) => plan.listing.files.has(path))));
   const writes = [];
+  let adoptedMedia;
   for (const path of paths) {
     if (path === galleryMediaUrls && !fixtures.length && plan.listing.files.has(path)) continue;
     const content = plan.contents.get(path);
@@ -498,10 +498,7 @@ async function sync() {
     if (planned && (existing?.content !== planned.content || existing.revision !== planned.revision || existing.fileId !== planned.fileId))
       throw new Error(`${path} changed on the draft after planning; rerun the sync. No gallery files were written.`);
     if (existing?.content === content) {
-      if (path === galleryMediaUrls && plan.unownedMedia && recheckMedia) {
-        await recheckMedia();
-        await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, existing));
-      }
+      if (path === galleryMediaUrls && plan.unownedMedia) adoptedMedia = existing;
       continue;
     }
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
@@ -517,11 +514,12 @@ async function sync() {
     return;
   }
   await phase("write", async () => {
+    // Even without a resolver edit, registry work can change the bytes at a mapped URL.
+    await recheckMedia?.();
     let batch = [];
     const flush = async () => {
       if (!batch.length) return;
       const write = batch.find(({ path }) => path === galleryMediaUrls);
-      if (write && recheckMedia) await recheckMedia();
       const saved = await tool("edit_site", { siteId, change: { type: "files", files: batch } });
       if (saved.isError) throw new Error(`edit_site: ${saved.error} ${saved.message ?? ""} ${JSON.stringify(saved.path ?? saved.current ?? "")}`);
       if (write) {
@@ -539,6 +537,7 @@ async function sync() {
       batch.push(file);
     }
     await flush();
+    if (adoptedMedia) await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, adoptedMedia));
     // Retired files go last, once the files that replace them are saved.
     if (plan.retire.length) {
       const deleted = await tool("edit_site", { siteId, change: { type: "delete", files: plan.retire } });
