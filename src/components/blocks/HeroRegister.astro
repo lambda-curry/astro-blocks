@@ -90,6 +90,10 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     inline-size: var(--_rail);
     margin-inline: auto;
   }
+  /* The swatch hook reaches the wide table too; unset, the table keeps index-register's own swatch width. */
+  .register {
+    --sec-register-swatch: var(--hero-register-swatch);
+  }
   /* The statement and the first step: one row tall on wide screens. */
   .identity {
     display: grid;
