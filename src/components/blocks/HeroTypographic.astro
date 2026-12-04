@@ -23,6 +23,10 @@ interface Props extends HTMLAttributes<"section"> {
   /** statement: a headline set large in the column. poster: a centered lockup whose title commands the full width, framed by the
       meta line above and the facts below, for a name, a date or a single sentence. */
   layout?: "statement" | "poster";
+  /** Poster title leading. open (the default) leaves room for stacked accents, so a Polish, Vietnamese or Yoruba title's
+      lines don't touch. tight sets the title at --leading-tight for a Latin-only poster: accents on capitals (Ż, Ć, Ì)
+      and dots below (ọ, ẹ) can touch the line above. */
+  posterLeading?: "open" | "tight";
   /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
   tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 1 | 2;
@@ -37,6 +41,7 @@ const {
   meta = [],
   align = "start",
   layout = "statement",
+  posterLeading = "open",
   tone = "base",
   headingLevel = 1,
   class: className,
@@ -47,7 +52,7 @@ const at = emphasis ? title.indexOf(emphasis) : -1;
 const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(at + emphasis.length)] : [title, ""];
 ---
 
-<section {...attrs} class:list={["hero-typographic", `align-${layout === "poster" ? "center" : align}`, `layout-${layout}`, `tone-${tone}`, className]}>
+<section {...attrs} class:list={["hero-typographic", `align-${layout === "poster" ? "center" : align}`, `layout-${layout}`, layout === "poster" && posterLeading === "tight" && "poster-tight", `tone-${tone}`, className]}>
   <div class="inner">
     {
       meta.length > 0 && (
@@ -221,6 +226,12 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
   .layout-poster .title {
     max-inline-size: 13ch;
     font-size: clamp(2.75rem, 0.5rem + 11cqi, 11.5rem);
+    /* Room for an accent above a capital under a descender or a dot below: Polish, Vietnamese and Yoruba titles measured
+       clear at 1.24 in the gallery's four themes at 390 and 1440, where 1.2 still let a Yoruba title touch in the serif. */
+    line-height: 1.24;
+  }
+  .layout-poster.poster-tight .title {
+    line-height: var(--leading-tight, 1);
   }
   .layout-poster .lede {
     max-inline-size: 38ch;
