@@ -580,6 +580,19 @@ const idBase = attrs.id ?? `bill-${words.join("-").toLowerCase().replace(/[^a-z0
     .window {
       block-size: 0.75rem;
     }
+    /* The burn-down rises behind the address line, so on phones it sits on solid dark ground; the photograph
+       stays clear behind the name. */
+    .shade {
+      background: linear-gradient(
+        to bottom,
+        rgb(19 13 11 / 0.6) 0%,
+        rgb(19 13 11 / 0) 11%,
+        rgb(19 13 11 / 0) 38%,
+        rgb(19 13 11 / 0.94) 49%,
+        rgb(19 13 11 / 0.97) 72%,
+        var(--color-bg, #ffffff) 100%
+      );
+    }
     .strapline {
       text-shadow:
         0 1px 2px rgb(19 13 11 / 0.9),
