@@ -2832,6 +2832,88 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-minimal#v0.1.21"
     },
     {
+      "name": "header-dock",
+      "title": "Dock header",
+      "description": "A header whose links are the visitor's real tasks, each with a line of scent such as \"Tonight from 5\" or \"Tune-up $85\": a ruled row beside the name on wide screens, a two-column thumb dock on phones, with an optional status line above.",
+      "category": "header",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "tasks",
+        "booking",
+        "hours",
+        "status",
+        "mobile",
+        "no javascript"
+      ],
+      "useWhen": "Visitors arrive to do one of a few concrete things — book, see prices, call, find hours — and a fact beside each link saves them a click, especially on phones.",
+      "avoidWhen": "The site is a publication or portfolio with ordinary section links; use header-minimal or header-editorial. More than five destinations; use header-floating.",
+      "summary": "Task header with scent, phone thumb dock (brand, tasks[{label,href,hint?}], status?)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeaderDock.astro",
+          "bytes": 9888,
+          "sha256": "2b0615084eea658b0a2a43ad6d87d55a895d8e46ba2105a81d0c9df6e88d32ac"
+        }
+      ],
+      "import": "../components/blocks/HeaderDock.astro",
+      "props": [
+        {
+          "name": "brand",
+          "type": "string",
+          "required": true,
+          "description": "Site name; the home link's text, or its accessible name when the brand slot is used."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "tasks",
+          "type": "Task[]",
+          "required": true,
+          "description": "Two to five tasks. Four reads best: two rows of two on a phone."
+        },
+        {
+          "name": "status",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Optional status line above the bar: today's hours, a seasonal exception, an address. Plain text items, or the status slot."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Match the opening's surface."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Primary\""
+        }
+      ],
+      "passthrough": [
+        "header"
+      ],
+      "types": {
+        "Task": "{ label: string; href: string; hint?: string; target?: string; primary?: boolean }"
+      },
+      "slots": [
+        "status",
+        "brand"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeaderDock from \"../components/blocks/HeaderDock.astro\";\n---\n\n<HeaderDock\n  brand=\"Quarry Bread\"\n  status={[\"Wed–Sun 7 am–2 pm\", \"14 Mill Lane\", \"Pre-orders close Thursday\"]}\n  tasks={[\n    { label: \"Order for Saturday\", hint: \"Closes Thursday 6 pm\", href: \"/order\", primary: true },\n    { label: \"This week's bakes\", hint: \"Rye, seeded, focaccia\", href: \"/bakes\" },\n    { label: \"Wholesale\", hint: \"Cafés within 5 miles\", href: \"/wholesale\" },\n    { label: \"Find us\", hint: \"14 Mill Lane\", href: \"/visit\" },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-dock#v0.1.21"
+    },
+    {
       "name": "hero-split",
       "title": "Split hero",
       "description": "Headline, lede and actions beside one framed image or artwork, stacking copy-first on narrow screens.",
@@ -3733,6 +3815,84 @@
       "clientScript": false,
       "usage": "---\nimport AlternatingRows from \"../components/blocks/AlternatingRows.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst atelier = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1500' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e3d8'/%3E%3Cstop offset='1' stop-color='%23cfc6b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='glass' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bcd3d6'/%3E%3Cstop offset='1' stop-color='%23eef3ee'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff8e8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23fff8e8' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='floor' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239c8f7b'/%3E%3Cstop offset='1' stop-color='%236f6453'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1500' fill='url(%23wall)'/%3E%3Cpath d='M300 1080 V520 A300 300 0 0 1 900 520 V1080Z' fill='url(%23glass)'/%3E%3Cpath d='M600 220 V1080 M300 760 H900' stroke='%23cfc6b6' stroke-width='16'/%3E%3Cpath d='M300 1080 L120 1500 H1080 L900 1080Z' fill='url(%23beam)'/%3E%3Crect y='1080' width='1200' height='420' fill='url(%23floor)' opacity='.55'/%3E%3Crect x='160' y='1150' width='520' height='34' fill='%233d352c'/%3E%3Crect x='200' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Crect x='620' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Ccircle cx='860' cy='1110' r='96' fill='%235d7356'/%3E%3Crect x='845' y='1150' width='30' height='190' fill='%234a5c45'/%3E%3Crect x='800' y='1330' width='120' height='90' fill='%238a6f55'/%3E%3C/svg%3E\";\nconst fields = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4d3'/%3E%3Cstop offset='1' stop-color='%23f5f0e1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='900' cy='230' r='90' fill='%23e8b24a'/%3E%3Cpath d='M0 420 C300 360 600 400 900 380 S1150 360 1200 370 V900 H0Z' fill='%237d9a5b'/%3E%3Cpath d='M0 520 C320 470 640 520 1200 470 V900 H0Z' fill='%235f7f45'/%3E%3Cpath d='M0 640 C360 590 760 650 1200 600 V900 H0Z' fill='%233f5f33'/%3E%3Cg stroke='%232e4826' stroke-width='10' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M100 900 L420 640'/%3E%3Cpath d='M300 900 L520 640'/%3E%3Cpath d='M520 900 L620 640'/%3E%3Cpath d='M740 900 L720 640'/%3E%3Cpath d='M960 900 L820 640'/%3E%3Cpath d='M1160 900 L920 640'/%3E%3C/g%3E%3Crect x='180' y='330' width='120' height='80' fill='%23a5452f'/%3E%3Cpath d='M170 335 L240 285 L310 335Z' fill='%236f2a1d'/%3E%3C/svg%3E\";\n---\n\n<AlternatingRows\n  numbered\n  title=\"How a Fernhill project runs\"\n  intro=\"Three phases, each with a clear handover, so you always know what comes next.\"\n  rows={[\n    {\n      title: \"Survey and brief\",\n      text: \"We spend a morning and an evening in the space before drawing anything, recording where the light falls and how you use each room.\",\n      figure: \"2 visits\",\n      figureLabel: \"before the first sketch\",\n    },\n    {\n      title: \"Design\",\n      text: \"Drawings and a light study for every main room, revised with you until the plan feels obvious.\",\n      image: { src: atelier, alt: \"A sunlit room with an arched window and a long table\", width: 1200, height: 1500 },\n      link: { label: \"See a finished study\", href: \"/work/light-study\" },\n    },\n    {\n      title: \"Build\",\n      text: \"We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day.\",\n      image: { src: fields, alt: \"A small farmhouse in rolling green fields\", width: 1200, height: 900 },\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/alternating-rows#v0.1.21"
+    },
+    {
+      "name": "offer-path",
+      "title": "Offer path",
+      "description": "The first step as something you can buy or book — its price, what you get, the action — set as a ticket beside the whole route it starts, with what each later step involves and costs or takes.",
+      "category": "walkthrough",
+      "version": "0.1.0",
+      "tags": [
+        "process",
+        "how it works",
+        "first step",
+        "consultation",
+        "feasibility",
+        "pricing",
+        "steps",
+        "onboarding"
+      ],
+      "useWhen": "The visitor's real first step is a defined, priced or free offer — a paid study, a free check, an intro session — and seeing the whole route and its costs helps them commit.",
+      "avoidWhen": "Steps with no first offer; use steps-numbered. A dated history; use timeline.",
+      "summary": "First step as a priced ticket beside its route (title, offer{title,price,action}, steps)",
+      "placement": "section",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/OfferPath.astro",
+          "bytes": 10799,
+          "sha256": "86f8be28654bdc9be0efe83a0cda3a2ad3c53ab4932ee1494ce8e13194507915"
+        }
+      ],
+      "import": "../components/blocks/OfferPath.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "offer",
+          "type": "Offer",
+          "required": true
+        },
+        {
+          "name": "steps",
+          "type": "Step[]",
+          "required": true,
+          "description": "The route after the first step. The offer counts as step 1."
+        },
+        {
+          "name": "boundary",
+          "type": "string",
+          "required": false,
+          "description": "Set under the route: what the business does not take on."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Step": "{ title: string; text?: string; detail?: string }",
+        "Offer": "{ kicker?: string; title: string; price: string; priceNote?: string; includes?: string[]; action: { label: string; href: string; target?: string }; fine?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport OfferPath from \"../components/blocks/OfferPath.astro\";\n---\n\n<OfferPath\n  title=\"How a project starts\"\n  intro=\"Every garden begins with a paid site visit, so you know what your plot allows before you commit to a design.\"\n  offer={{\n    kicker: \"Start here\",\n    title: \"Site visit and sketch\",\n    price: \"$350\",\n    priceNote: \"for gardens up to a quarter acre\",\n    includes: [\"Two hours on site with you\", \"Soil, light and drainage notes\", \"A first sketch within a week\"],\n    action: { label: \"Book a site visit\", href: \"/book\" },\n    fine: \"Credited against the design fee if you go ahead.\",\n  }}\n  steps={[\n    { title: \"Design\", text: \"A planting plan and layout, revised with you until it fits.\", detail: \"2–3 weeks\" },\n    { title: \"Build\", text: \"Our crew or yours, with weekly visits.\", detail: \"Quoted after design\" },\n    { title: \"First season\", text: \"One return visit to adjust planting.\", detail: \"Included\" },\n  ]}\n  boundary=\"We don't do commercial landscaping or tree surgery.\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/offer-path#v0.1.21"
     },
     {
       "name": "features-bento",
@@ -4842,6 +5002,260 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/locations-visit#v0.1.21"
     },
     {
+      "name": "contents-list",
+      "title": "Contents list",
+      "description": "A table of contents for things people read or listen to — interviews, episodes, guides — each a numbered title with its byline, a dotted leader to its length, and only where the owner supplied one, a verbatim quote in the margin.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "contents",
+        "episodes",
+        "interviews",
+        "podcast",
+        "guides",
+        "archive",
+        "publication",
+        "oral history"
+      ],
+      "useWhen": "A handful of works whose title, who and how long are what visitors scan: an archive's featured interviews, a podcast's episodes, a set of guides or chapters.",
+      "avoidWhen": "Dated news or posts; use collection list. Items that need pictures; use collection cards.",
+      "summary": "Contents: bylines, leaders, margin quotes (title, entries[{title,byline?,length?,quote?}])",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/ContentsList.astro",
+          "bytes": 9754,
+          "sha256": "1003022808c9289d3c77b73547621916018498be4afcd446afa538d75f4f1ef3"
+        }
+      ],
+      "import": "../components/blocks/ContentsList.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: what the list is and where the rest lives."
+        },
+        {
+          "name": "entries",
+          "type": "Entry[]",
+          "required": true
+        },
+        {
+          "name": "footnote",
+          "type": "{ label: string; href: string; text?: string; target?: string }",
+          "required": false,
+          "description": "A closing line after the list, such as a link to the full archive. Accepts the foot slot too."
+        },
+        {
+          "name": "numerals",
+          "type": "\"arabic\" | \"roman\" | \"none\"",
+          "required": false,
+          "default": "\"arabic\"",
+          "description": "Number style: arabic (1, 2) or roman (I, II)."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Entry": "{ title: string; href?: string; target?: string; byline?: string; context?: string; length?: string; quote?: string; text?: string }"
+      },
+      "slots": [
+        "foot"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport ContentsList from \"../components/blocks/ContentsList.astro\";\n---\n\n<ContentsList\n  title=\"Contents\"\n  intro=\"Three of 28 recorded conversations. Full recordings live in the archive.\"\n  numerals=\"roman\"\n  entries={[\n    { title: \"Opening the mill each morning\", href: \"/archive/mill\", byline: \"June Arbery\", context: \"spinner, 1961–1980\", length: \"34 minutes\", quote: \"The noise was the first thing and the last thing.\" },\n    { title: \"Winter on the canal boats\", href: \"/archive/canal\", byline: \"Ted Okoro\", context: \"1950s\", length: \"19 minutes\" },\n    { title: \"Learning the loom from my aunt\", href: \"/archive/loom\", byline: \"Rosa Lind\", context: \"1970s\", length: \"26 minutes\" },\n  ]}\n  footnote={{ text: \"We link out because the archive can't be embedded.\", label: \"Listen in the archive\", href: \"/archive\" }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/contents-list#v0.1.21"
+    },
+    {
+      "name": "price-board",
+      "title": "Price board",
+      "description": "A few services or sizes where the price is the point, set like the board on the shop wall: names in the label face, prices large in tabular figures, one line of terms each, the exclusions said plainly, and the next step at the foot. A dark letterboard or a printed card.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "prices",
+        "pricing",
+        "rates",
+        "services",
+        "repairs",
+        "sizes",
+        "price list",
+        "offer"
+      ],
+      "useWhen": "Three to seven priced services or sizes that visitors decide between quickly, often with an exclusion or condition they must not miss: a repair shop, a print shop, a salon's main services.",
+      "avoidWhen": "A full menu with many grouped items; use menu-list. Plans compared on the same rows; use compare. Prices that change daily or need a quote.",
+      "summary": "Shop-wall prices, exclusion marked (title, rows[{name,price,note?}], notice?, surface?)",
+      "placement": "section",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/PriceBoard.astro",
+          "bytes": 9976,
+          "sha256": "5fba66464fbb099fdaf66f32f5897bbe28744c1bc5880b03aa34e57ae66af201"
+        }
+      ],
+      "import": "../components/blocks/PriceBoard.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false,
+          "description": "A line under the title: turnaround, season, \"Prices include labour\"."
+        },
+        {
+          "name": "rows",
+          "type": "Row[]",
+          "required": true
+        },
+        {
+          "name": "notice",
+          "type": "string",
+          "required": false,
+          "description": "What the business does not do, or a condition visitors must see: set as a marked line on the board."
+        },
+        {
+          "name": "actions",
+          "type": "Action[]",
+          "required": false,
+          "default": "[]"
+        },
+        {
+          "name": "aside",
+          "type": "string",
+          "required": false,
+          "description": "A short line beside the actions: \"Or just walk in.\""
+        },
+        {
+          "name": "surface",
+          "type": "\"board\" | \"card\"",
+          "required": false,
+          "default": "\"board\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Row": "{ name: string; price: string; note?: string }",
+        "Action": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport PriceBoard from \"../components/blocks/PriceBoard.astro\";\n---\n\n<PriceBoard\n  title=\"Repairs & prices\"\n  intro=\"Most repairs are done the same week. Prices include labour.\"\n  rows={[\n    { name: \"Puncture\", price: \"$12 plus tube\", note: \"usually while you wait\" },\n    { name: \"Service\", price: \"$75\", note: \"brakes, gears, wheel true, safety check\" },\n    { name: \"Full rebuild\", price: \"$190\", note: \"stripped, cleaned and rebuilt\" },\n    { name: \"Wheel build\", price: \"from $95 per wheel\" },\n  ]}\n  notice=\"We don't repair carbon frames.\"\n  actions={[{ label: \"Book a repair\", href: \"/book\" }, { label: \"Call the shop\", href: \"tel:+15550100\" }]}\n  aside=\"Or just walk in.\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/price-board#v0.1.21"
+    },
+    {
+      "name": "index-register",
+      "title": "Index register",
+      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "portfolio",
+        "projects",
+        "index",
+        "catalogue",
+        "register",
+        "schedule of works",
+        "directory"
+      ],
+      "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a list of properties or works — and those facts recur across every entry.",
+      "avoidWhen": "Items are sold on a picture; use collection cards or gallery. Facts differ entry to entry; use collection list. Visitors filter many items; use filter-collection.",
+      "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?}])",
+      "placement": "section",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/IndexRegister.astro",
+          "bytes": 10236,
+          "sha256": "eb4f6e9dba706fad1b9814cb580f955fc25f6e1cc02bbaa83fd511a8ba855d82"
+        }
+      ],
+      "import": "../components/blocks/IndexRegister.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kicker",
+          "type": "string",
+          "required": false,
+          "description": "A short count or scope line beside the title: \"3 projects\", \"Edition of 50\"."
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Column labels for `values`: two to four, such as [\"Place\", \"Size\", \"Status\"]."
+        },
+        {
+          "name": "entries",
+          "type": "Entry[]",
+          "required": true
+        },
+        {
+          "name": "illustrativeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Illustrative\"",
+          "description": "Words for an illustrative swatch's label."
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Entry": "{ title: string; href?: string; target?: string; text?: string; values?: string[]; image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean }; number?: string }"
+      },
+      "slots": [
+        "default"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport IndexRegister from \"../components/blocks/IndexRegister.astro\";\n---\n\n<IndexRegister\n  title=\"Index of work\"\n  kicker=\"4 projects · 2022–2026\"\n  columns={[\"Place\", \"Size\", \"Status\"]}\n  entries={[\n    { title: \"Weir Cottage\", text: \"A stone cottage reroofed and opened to the river with one long window.\", values: [\"Ashford\", \"1,100 sq ft\", \"Completed 2022\"], href: \"/work/weir-cottage\" },\n    { title: \"Linden Street Library\", text: \"A branch library extended into its yard with a timber reading room.\", values: [\"Linden St\", \"5,400 sq ft\", \"Completed 2024\"], href: \"/work/linden-library\" },\n    { title: \"Two Gables\", text: \"A pair of narrow houses on one infill lot.\", values: [\"Northside\", \"2 × 1,450 sq ft\", \"In construction · 2026\"] },\n    { title: \"Market Hall canopy\", text: \"A competition entry for a covered market.\", values: [\"Old Town\", \"\", \"Unbuilt\"] },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/index-register#v0.1.21"
+    },
+    {
       "name": "footer-minimal",
       "title": "Minimal footer",
       "description": "One quiet line: copyright, a short note such as an address or hours, a few links and an optional credit.",
@@ -5188,6 +5602,96 @@
       "clientScript": false,
       "usage": "---\nimport FooterCta from \"../components/blocks/FooterCta.astro\";\n---\n\n<FooterCta\n  title=\"Book your first assessment\"\n  text=\"Same-week appointments, and one clinician from the first session to the last.\"\n  actions={[\n    { label: \"Book online\", href: \"/book\" },\n    { label: \"Call 555-0142\", href: \"tel:+15555550142\" },\n  ]}\n  name=\"Tidewater Physio\"\n  links={[\n    { label: \"Clinicians\", href: \"/team\" },\n    { label: \"Prices\", href: \"/prices\" },\n    { label: \"Find us\", href: \"/visit\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-cta#v0.1.21"
+    },
+    {
+      "name": "footer-colophon",
+      "title": "Colophon footer",
+      "description": "A footer that ends on the facts people scroll down for — where, when, how to reach you — with a sign-off line in the display face, then ruled Visit, Hours and Contact columns set large enough to read at a glance, then the small print.",
+      "category": "footer",
+      "version": "0.1.0",
+      "tags": [
+        "footer",
+        "visit",
+        "hours",
+        "contact",
+        "address",
+        "phone",
+        "colophon"
+      ],
+      "useWhen": "A place or service people visit, call or write to, where hours and contact are the last thing they look for: restaurants, shops, clinics, small organisations.",
+      "avoidWhen": "Many pages need a sitemap; use footer-columns. Only a credit and two links; use footer-minimal.",
+      "summary": "Footer ending on visit, hours, contact (name, columns[{title,lines?,rows?}], signoff?)",
+      "placement": "page-end",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/FooterColophon.astro",
+          "bytes": 7537,
+          "sha256": "5772a4ef356880a17f8d20a80a99109c9a436d1f2975e9846bdb7bb5368c1357"
+        }
+      ],
+      "import": "../components/blocks/FooterColophon.astro",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "signoff",
+          "type": "string",
+          "required": false,
+          "description": "One closing sentence in the display face: an invitation or the owner's own line."
+        },
+        {
+          "name": "columns",
+          "type": "Column[]",
+          "required": true,
+          "description": "Two to four columns."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "Small links in the bottom row: social, legal, careers."
+        },
+        {
+          "name": "credit",
+          "type": "Link",
+          "required": false,
+          "description": "The site credit, such as Built with Site Boulder."
+        },
+        {
+          "name": "year",
+          "type": "number",
+          "required": false,
+          "default": "new Date().getFullYear()"
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"inverse\""
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Footer\""
+        }
+      ],
+      "passthrough": [
+        "footer"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string }",
+        "Column": "{ title: string; lines?: string[]; rows?: { label: string; value: string }[]; links?: Link[] }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport FooterColophon from \"../components/blocks/FooterColophon.astro\";\n---\n\n<FooterColophon\n  name=\"Quarry Bread\"\n  signoff=\"Bread until it's gone, usually by noon.\"\n  columns={[\n    { title: \"Visit\", lines: [\"14 Mill Lane\", \"Ground floor, side door on Saturdays\"], links: [{ label: \"Directions\", href: \"/visit\" }] },\n    { title: \"Hours\", rows: [{ label: \"Wed–Fri\", value: \"7 am–2 pm\" }, { label: \"Sat–Sun\", value: \"8 am–1 pm\" }, { label: \"Mon–Tue\", value: \"Closed\" }] },\n    { title: \"Order\", links: [{ label: \"Order for Saturday\", href: \"/order\" }, { label: \"hello@quarrybread.example\", href: \"mailto:hello@quarrybread.example\" }] },\n  ]}\n  links={[{ label: \"Wholesale\", href: \"/wholesale\" }, { label: \"Instagram\", href: \"https://www.instagram.com/example_quarry_bread/\" }]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-colophon#v0.1.21"
     },
     {
       "name": "detail-dialog",

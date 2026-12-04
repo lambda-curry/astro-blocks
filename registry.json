@@ -2312,6 +2312,40 @@
       ]
     },
     {
+      "name": "header-dock",
+      "type": "registry:item",
+      "title": "Dock header",
+      "description": "A header whose links are the visitor's real tasks, each with a line of scent such as \"Tonight from 5\" or \"Tune-up $85\": a ruled row beside the name on wide screens, a two-column thumb dock on phones, with an optional status line above.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "docs": "Import from src/components/blocks/HeaderDock.astro. tasks are 2–5 { label, href, hint?, target?, primary? }; mark at most one primary, filled with the accent. status is a few short facts (today's hours, a seasonal exception, an address) joined into one line, or use the status slot for links. tone matches the opening: base, surface, inverse or accent. Nothing hides in a menu and no client JavaScript runs. Art direction: --sec-dock-label-face, --sec-dock-label-transform, --sec-dock-label-tracking, --sec-dock-brand-size, --sec-dock-cell-min.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "tasks",
+          "booking",
+          "hours",
+          "status",
+          "mobile",
+          "no javascript"
+        ],
+        "useWhen": "Visitors arrive to do one of a few concrete things — book, see prices, call, find hours — and a fact beside each link saves them a click, especially on phones.",
+        "avoidWhen": "The site is a publication or portfolio with ordinary section links; use header-minimal or header-editorial. More than five destinations; use header-floating.",
+        "placement": "page-start",
+        "summary": "Task header with scent, phone thumb dock (brand, tasks[{label,href,hint?}], status?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderDock.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderDock.astro"
+        }
+      ]
+    },
+    {
       "name": "hero-split",
       "type": "registry:item",
       "title": "Split hero",
@@ -2649,6 +2683,44 @@
           "path": "src/components/blocks/AlternatingRows.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/AlternatingRows.astro"
+        }
+      ]
+    },
+    {
+      "name": "offer-path",
+      "type": "registry:item",
+      "title": "Offer path",
+      "description": "The first step as something you can buy or book — its price, what you get, the action — set as a ticket beside the whole route it starts, with what each later step involves and costs or takes.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "walkthrough"
+      ],
+      "docs": "Import from src/components/blocks/OfferPath.astro. offer is { kicker?, title, price, priceNote?, includes?, action, fine? }; price as stated (\"$2,400\", \"Free\"). steps continue the route from step 2, each { title, text?, detail? } where detail is a time, fee or who. boundary says what the business doesn't take on. On wide screens the ticket stays in view while the route scrolls. It fills its parent. Art direction: --sec-offer-ticket, --sec-offer-ticket-ink, --sec-offer-step-ink.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.21"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "process",
+          "how it works",
+          "first step",
+          "consultation",
+          "feasibility",
+          "pricing",
+          "steps",
+          "onboarding"
+        ],
+        "useWhen": "The visitor's real first step is a defined, priced or free offer — a paid study, a free check, an intro session — and seeing the whole route and its costs helps them commit.",
+        "avoidWhen": "Steps with no first offer; use steps-numbered. A dated history; use timeline.",
+        "placement": "section",
+        "summary": "First step as a priced ticket beside its route (title, offer{title,price,action}, steps)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/OfferPath.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/OfferPath.astro"
         }
       ]
     },
@@ -3060,6 +3132,113 @@
       ]
     },
     {
+      "name": "contents-list",
+      "type": "registry:item",
+      "title": "Contents list",
+      "description": "A table of contents for things people read or listen to — interviews, episodes, guides — each a numbered title with its byline, a dotted leader to its length, and only where the owner supplied one, a verbatim quote in the margin.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/ContentsList.astro. entries are { title, href?, target?, byline?, context?, length?, quote?, text? }. Never paraphrase: leave quote empty when there is no real one. numerals arabic, roman or none. footnote links to where the rest lives (\"Listen in the archive\"), or use the foot slot. The whole entry is one link when href is set. On narrow screens the leader drops and the length sits under the title. Art direction: --sec-contents-meta-face, --sec-contents-quote-rule, --sec-contents-quote-ink, --sec-contents-quote-style.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "contents",
+          "episodes",
+          "interviews",
+          "podcast",
+          "guides",
+          "archive",
+          "publication",
+          "oral history"
+        ],
+        "useWhen": "A handful of works whose title, who and how long are what visitors scan: an archive's featured interviews, a podcast's episodes, a set of guides or chapters.",
+        "avoidWhen": "Dated news or posts; use collection list. Items that need pictures; use collection cards.",
+        "placement": "section",
+        "summary": "Contents: bylines, leaders, margin quotes (title, entries[{title,byline?,length?,quote?}])"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/ContentsList.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/ContentsList.astro"
+        }
+      ]
+    },
+    {
+      "name": "price-board",
+      "type": "registry:item",
+      "title": "Price board",
+      "description": "A few services or sizes where the price is the point, set like the board on the shop wall: names in the label face, prices large in tabular figures, one line of terms each, the exclusions said plainly, and the next step at the foot. A dark letterboard or a printed card.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/PriceBoard.astro. rows are { name, price, note? } with the price as the owner writes it (\"from $120 per wheel\"); its first figure is set large and the words around it stay quiet. notice is what the business doesn't do or a condition every visitor must see. actions: the first is solid, the rest outline; aside sits beside them (\"Or just walk in.\"). surface board (default) or card. It fills its parent. Art direction: --sec-board-face, --sec-board-transform, --sec-board-tracking, --sec-board-weight, --sec-board-ground, --sec-board-ink, --sec-board-frame, --sec-board-notice.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.21"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "prices",
+          "pricing",
+          "rates",
+          "services",
+          "repairs",
+          "sizes",
+          "price list",
+          "offer"
+        ],
+        "useWhen": "Three to seven priced services or sizes that visitors decide between quickly, often with an exclusion or condition they must not miss: a repair shop, a print shop, a salon's main services.",
+        "avoidWhen": "A full menu with many grouped items; use menu-list. Plans compared on the same rows; use compare. Prices that change daily or need a quote.",
+        "placement": "section",
+        "summary": "Shop-wall prices, exclusion marked (title, rows[{name,price,note?}], notice?, surface?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/PriceBoard.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/PriceBoard.astro"
+        }
+      ]
+    },
+    {
+      "name": "index-register",
+      "type": "registry:item",
+      "title": "Index register",
+      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/IndexRegister.astro. columns names two to four facts; each entry's values follow the same order (an empty value shows a dash). Optional per-entry image is a small swatch; set illustrative: true when it is not a picture of that exact thing and illustrativeLabel says so beside it. The whole row is one link when href is set. kicker sits beside the title (\"3 projects\"). It fills its parent. Art direction: --sec-register-num-size, --sec-register-num-face, --sec-register-num-weight, --sec-register-num-color, --sec-register-swatch.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "portfolio",
+          "projects",
+          "index",
+          "catalogue",
+          "register",
+          "schedule of works",
+          "directory"
+        ],
+        "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a list of properties or works — and those facts recur across every entry.",
+        "avoidWhen": "Items are sold on a picture; use collection cards or gallery. Facts differ entry to entry; use collection list. Visitors filter many items; use filter-collection.",
+        "placement": "section",
+        "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?}])"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/IndexRegister.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/IndexRegister.astro"
+        }
+      ]
+    },
+    {
       "name": "footer-minimal",
       "type": "registry:item",
       "title": "Minimal footer",
@@ -3185,6 +3364,40 @@
           "path": "src/components/blocks/FooterCta.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/FooterCta.astro"
+        }
+      ]
+    },
+    {
+      "name": "footer-colophon",
+      "type": "registry:item",
+      "title": "Colophon footer",
+      "description": "A footer that ends on the facts people scroll down for — where, when, how to reach you — with a sign-off line in the display face, then ruled Visit, Hours and Contact columns set large enough to read at a glance, then the small print.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "footer"
+      ],
+      "docs": "Import from src/components/blocks/FooterColophon.astro. columns are 2–4 { title, lines?, rows?, links? }: lines for an address or a note, rows for hours as label/value pairs, links set large for a phone number, email or directions. signoff is one closing sentence. links and credit sit in the bottom row. tone defaults to inverse; base draws a strong top rule. Art direction: --sec-colophon-signoff-size.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "footer",
+          "visit",
+          "hours",
+          "contact",
+          "address",
+          "phone",
+          "colophon"
+        ],
+        "useWhen": "A place or service people visit, call or write to, where hours and contact are the last thing they look for: restaurants, shops, clinics, small organisations.",
+        "avoidWhen": "Many pages need a sitemap; use footer-columns. Only a credit and two links; use footer-minimal.",
+        "placement": "page-end",
+        "summary": "Footer ending on visit, hours, contact (name, columns[{title,lines?,rows?}], signoff?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/FooterColophon.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/FooterColophon.astro"
         }
       ]
     },
