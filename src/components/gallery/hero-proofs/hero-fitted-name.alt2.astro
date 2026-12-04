@@ -1,0 +1,59 @@
+---
+// Alternate brand: an architecture practice. One fitted line with the discipline set under it in italic,
+// on the theme's inverse ground, then one statement and the first step instead of a task dock. No photographs.
+import HeroFittedName from "../../blocks/HeroFittedName.astro";
+---
+
+<main>
+<HeroFittedName
+  name="Halden Roe Architects"
+  lines={["Halden Roe"]}
+  subline="Architects"
+  lede="We do new houses and additions, accessory dwelling units, and small civic buildings like libraries and community halls."
+  style="--hero-name-ground: var(--color-inverse-bg, #1b1f22); --hero-name-ground-solid: var(--color-inverse-bg, #1b1f22); --hero-name-ink: var(--color-inverse-text, #ffffff); --hero-name-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 72%, var(--color-inverse-bg, #1b1f22)); --hero-name-accent: color-mix(in oklab, var(--color-inverse-text, #ffffff) 82%, var(--color-inverse-bg, #1b1f22)); --hero-name-focus: var(--color-inverse-text, #ffffff); --hero-name-transform: none; --hero-name-tracking: -0.02em; --hero-name-leading: 0.9; --hero-name-pad-end: clamp(1.5rem, 4vw, 3rem);"
+>
+  <Fragment slot="top">
+    <p>Portland, Oregon</p>
+    <a href="mailto:studio@haldenroe.example">studio@haldenroe.example</a>
+  </Fragment>
+  <div class="first">
+    <p><span class="figure">$2,400</span> Every project starts with a paid feasibility study, for most houses and ADUs.</p>
+    <a class="ask" href="mailto:studio@haldenroe.example">Ask for a feasibility study</a>
+  </div>
+</HeroFittedName>
+</main>
+
+<style>
+  .first {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    inline-size: 100%;
+  }
+  .first p {
+    max-inline-size: 36ch;
+  }
+  .figure {
+    display: block;
+    color: var(--color-inverse-text, #ffffff);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    line-height: 1.1;
+  }
+  .ask {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    background: var(--color-inverse-text, #ffffff);
+    color: var(--color-inverse-bg, #1b1f22);
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+  .ask:focus-visible {
+    outline: 3px solid var(--color-inverse-text, #ffffff);
+    outline-offset: 3px;
+  }
+</style>

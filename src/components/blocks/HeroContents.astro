@@ -1,0 +1,272 @@
+---
+// Astro Blocks — hero-contents — MIT — https://github.com/lambda-curry/astro-blocks
+// A publication's contents page is the opening. A narrow rail holds the place, the page's h1, a short
+// paragraph and the way into the archive; beside it the featured works run as numbered entries with
+// their lengths across a leader and, only where the owner supplied one, a verbatim quote in the margin.
+// Composes contents-list for the entries and sets it at the scale of a first screen.
+import type { HTMLAttributes } from "astro/types";
+import ContentsList from "./ContentsList.astro";
+
+interface Entry {
+  title: string;
+  href?: string;
+  target?: "_self" | "_blank";
+  byline?: string;
+  context?: string;
+  length?: string;
+  /** Verbatim only. Leave empty when there is no real quote. */
+  quote?: string;
+  text?: string;
+}
+interface Action {
+  label: string;
+  href: string;
+  target?: "_self" | "_blank";
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** The page's h1: what the collection is. */
+  title: string;
+  /** A place or series line above the title: "Port Annick, Maine". */
+  kicker?: string;
+  lede?: string;
+  entries: Entry[];
+  /** The contents column's own heading, set as a small label. */
+  contentsTitle?: string;
+  /** The label over the lengths column on wide screens: "Running time", "Pages". */
+  lengthLabel?: string;
+  /** Where the rest lives, under the entries: "All 41 recorded interviews are in the archive". */
+  footnote?: { label: string; href: string; text?: string; target?: "_self" | "_blank" };
+  /** Optional actions in the rail, under the paragraph. */
+  actions?: Action[];
+  numerals?: "arabic" | "roman" | "none";
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  kicker,
+  lede,
+  entries,
+  contentsTitle = "Contents",
+  lengthLabel,
+  footnote,
+  actions = [],
+  numerals = "arabic",
+  headingLevel = 1,
+  class: className,
+  style,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+// The length label is a column heading drawn beside the contents label; JSON quoting makes it a CSS string.
+// The caller's style as text, written before the block's own; an object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+const vars = [styleText(style), lengthLabel && `--_length-label: ${JSON.stringify(lengthLabel)}`].filter(Boolean).join("; ");
+---
+
+<section {...attrs} class:list={["hero-contents", { "has-length-label": lengthLabel }, className]} style={vars || undefined}>
+  <div class="front">
+  <div class="rail">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <Heading class="title">{title}</Heading>
+    {lede && <p class="lede">{lede}</p>}
+    {
+      actions.length > 0 && (
+        <p class="actions">
+          {actions.map((action) => (
+            <a href={action.href} {...opens(action.target)}>
+              {action.label}
+              {action.target === "_blank" && <span aria-hidden="true"> ↗</span>}
+            </a>
+          ))}
+        </p>
+      )
+    }
+  </div>
+  <div class="contents">
+    <ContentsList title={contentsTitle} entries={entries} footnote={footnote} numerals={numerals} headingLevel={(headingLevel + 1) as 2 | 3} />
+  </div>
+  </div>
+</section>
+
+<style>
+  .hero-contents {
+    --_hair: color-mix(in oklab, var(--color-text, #1b1f22) 28%, transparent);
+    --sec-contents-quote-rule: var(--_hair);
+    --sec-contents-quote-ink: var(--hero-contents-quote-ink, var(--color-accent, #1f4f5f));
+    inline-size: min(var(--hero-contents-rail, 84rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+    container: hero-contents / inline-size;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+  }
+  .front {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+  .kicker {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted, #555c62);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--hero-contents-title-size, clamp(2rem, 1.2rem + 2.6vw, 3.4rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.08;
+    font-variation-settings: "opsz" 60;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 1rem 0 0;
+    max-inline-size: 36ch;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: var(--leading-body, 1.6);
+    color: var(--color-muted, #555c62);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0.75rem 0 0;
+  }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    font-weight: 600;
+  }
+  .actions a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  /* The contents set like a printed contents page: a small label row over a single rule, close entries. */
+  .contents :global(.contents-list .head) {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.4rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-text, #1b1f22);
+  }
+  .contents :global(.contents-list .title) {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .contents :global(.contents-list .entry) {
+    padding-block: 1.1rem 1.3rem;
+    border-block-end-color: var(--_hair);
+  }
+  .contents :global(.contents-list .n) {
+    padding-block-start: 0;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.5;
+    color: var(--color-accent, #1f4f5f);
+  }
+  .contents :global(.contents-list .name) {
+    font-size: var(--hero-contents-entry-size, clamp(1.45rem, 1rem + 1.6vw, 2.5rem));
+    font-weight: 600;
+    letter-spacing: normal;
+    line-height: 1.12;
+    font-variation-settings: "opsz" 48;
+    text-wrap: balance;
+  }
+  .contents :global(.contents-list .name a) {
+    text-decoration-line: none;
+  }
+  .contents :global(.contents-list .entry:has(.name a:hover) .name a) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+  .contents :global(.contents-list .length) {
+    color: var(--color-accent, #1f4f5f);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .contents :global(.contents-list .leader) {
+    border-block-end: 2px dotted var(--_hair);
+    transform: translateY(-0.35em);
+  }
+  .contents :global(.contents-list .by) {
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  .contents :global(.contents-list .context) {
+    margin-inline-start: 0.35em;
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.8125rem;
+  }
+  .contents :global(.contents-list .quote) {
+    padding-inline-start: 1.5rem;
+    border-inline-start-width: var(--rule-weight, 1px);
+  }
+  .contents :global(.contents-list .quote p) {
+    max-inline-size: 26ch;
+    font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+    line-height: 1.22;
+    text-indent: -0.42em;
+  }
+  .contents :global(.contents-list .quote footer) {
+    margin-block-start: 0.4rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+  .contents :global(.contents-list .foot) {
+    padding-block-start: 0.75rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .has-length-label .contents :global(.contents-list .head::after) {
+    content: var(--_length-label);
+    align-self: end;
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  /* Wide: the rail stays beside the contents and the quotes take their own margin column. */
+  @container hero-contents (min-width: 64rem) {
+    .front {
+      grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 2.2fr);
+      align-items: start;
+    }
+    .rail {
+      position: sticky;
+      inset-block-start: 1.5rem;
+      padding-block-start: 1.9rem;
+    }
+    .contents :global(.contents-list .entry) {
+      grid-template-columns: 3rem minmax(0, 1fr);
+      column-gap: 0.75rem;
+    }
+    .contents :global(.contents-list.has-quotes .entry) {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(13rem, 0.55fr);
+      grid-template-areas: "n body quote";
+      column-gap: 0.75rem;
+    }
+    .contents :global(.contents-list .quote) {
+      margin-inline-start: 0.75rem;
+    }
+    .contents :global(.contents-list .quote) {
+      align-self: start;
+      padding-block-start: 0;
+    }
+  }
+</style>

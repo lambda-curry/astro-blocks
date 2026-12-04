@@ -1,0 +1,22 @@
+---
+// Control for the blind comparison: today's nearest block (hero-program) with Half Speed's own content.
+import HeroProgram from "../../blocks/HeroProgram.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal brand="Half Speed" links={[{ label: "Sessions", href: "#sessions" }, { label: "Sound", href: "#sound" }, { label: "Bins", href: "#bins" }, { label: "Drinks", href: "#drinks" }, { label: "Visit", href: "#visit" }]} />
+<main>
+<HeroProgram
+  kicker="Listening bar & records"
+  title="Half Speed"
+  dates="This week"
+  lede="411 Cutter Street, Lakeport. Bar Wed to Sun, 6 pm to 1 am. Walk-ins only."
+  sessions={[
+    { day: "Thu", date: "3", datetime: "2026-12-03", title: "Full Album Thursday: Spiritual Jazz", time: "8 pm", tag: "Free" },
+    { day: "Fri", date: "4", datetime: "2026-12-04", title: "Selector: Sela Brassmoth", time: "9 pm–1 am", tag: "$10" },
+    { day: "Sat", date: "5", datetime: "2026-12-05", title: "Dub Night", time: "9 pm–1 am", tag: "$10" },
+  ]}
+  more={{ label: "Hours and how to find us", href: "#visit" }}
+  tone="inverse"
+/>
+</main>

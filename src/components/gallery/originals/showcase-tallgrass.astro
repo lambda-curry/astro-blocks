@@ -1,0 +1,625 @@
+---
+// Tallgrass & Line (SBO-52 showcase, R2): the cover sheet as the expert session built it, with its header and the
+// facts sheet under it. Reproduced from the site's own index.astro, SiteHeader.astro and theme; only the CMS image
+// component, the CMS settings read and the data imports changed.
+import Button from "../../ui/Button.astro";
+import pack from "../../../data/originals/tallgrass.json";
+
+const site = { short: pack.short, descriptor: pack.descriptor };
+const links = pack.nav;
+const action = pack.action;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const isCurrent = (_href: string) => undefined;
+const brand = pack.business;
+const logo = undefined as { src: string; alt?: string } | undefined;
+const cover = { url: pack.images[0].src, alt: pack.images[0].alt };
+const pins = pack.callouts.map((c) => ({ latin: c.latin ?? "", common: c.label, x: c.x, y: c.y, px: c.px, py: c.py, xs: c.xs, ys: c.ys, pxs: c.pxs, pys: c.pys }));
+---
+
+<div class="tg-frame">
+  <header class="site-header">
+  <div class="sheet hrow">
+    <a class="brand" href="/" aria-label={brand}>
+      {
+        logo ? (
+          <img src={logo.src} alt={logo.alt ?? brand} />
+        ) : (
+          <>
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <path class="blades" d="M8 26V15M13 26V7M18 26V4M23 26V12" />
+              <path class="line" d="M3 27h26" />
+            </svg>
+            <span class="brand-text">
+              <span class="brand-name">{site.short}</span>
+              <span class="mono brand-desc">{site.descriptor}</span>
+            </span>
+          </>
+        )
+      }
+    </a>
+    {
+      links.length > 0 && (
+        <nav aria-label="Primary">
+          <ul>
+            {(links as { label: string; href: string; target?: string }[]).map(({ label, href, target }) => (
+              <li>
+                <a href={href} {...opens(target)} aria-current={isCurrent(href)}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    {
+      action && (
+        <div class="header-action">
+          <Button size="sm" href={action.href} {...opens((action as { target?: string }).target)}>
+            {action.label}
+          </Button>
+        </div>
+      )
+    }
+  </div>
+</header>
+  <main id="main">
+  <section class="band opening">
+    <div class="sheet cover">
+      <figure class="cover-photo">
+        <div class="cover-media">
+          <img src={cover.url} width={1800} height={1200} alt={cover.alt} />
+          <div class="cover-grid" aria-hidden="true"></div>
+          <svg class="leaders wide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {pins.map((p) => (
+              <g>
+                <line class="halo" x1={p.x} y1={p.y} x2={p.px} y2={p.py} />
+                <line class="lead" x1={p.x} y1={p.y} x2={p.px} y2={p.py} />
+              </g>
+            ))}
+          </svg>
+          <svg class="leaders narrow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {pins.map((p) => (
+              <g>
+                <line class="halo" x1={p.xs} y1={p.ys} x2={p.pxs} y2={p.pys} />
+                <line class="lead" x1={p.xs} y1={p.ys} x2={p.pxs} y2={p.pys} />
+              </g>
+            ))}
+          </svg>
+          {pins.map((p) => <span class="pin" style={`--px:${p.px}%;--py:${p.py}%;--pxs:${p.pxs}%;--pys:${p.pys}%`} aria-hidden="true"></span>)}
+          {pins.map((p, i) => <span class="callout bubble" style={`--xs:${p.xs}%;--ys:${p.ys}%`} aria-hidden="true">{i + 1}</span>)}
+        </div>
+        <ol class="tags" aria-label="What the photograph shows">
+          {
+            pins.map((p, i) => (
+              <li style={`--x:${p.x}%;--y:${p.y}%`}>
+                <span class="callout" aria-hidden="true">{i + 1}</span>
+                <span class="tag-text">
+                  {p.latin && <i class="latin" lang="la">{p.latin}</i>}
+                  <span class="tag-common">{p.common}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </figure>
+      <div class="tb">
+        <div class="tb-main">
+          <h1>Native and climate‑adapted planting, drawn by hand.</h1>
+          <p class="tb-lede">A four-person landscape architecture studio in Hood River, Oregon. Every project is drawn by hand before it goes into CAD.</p>
+          <div class="actions">
+            <Button href="#enquire" size="lg">Start an enquiry</Button>
+            <Button href="#work" variant="quiet">See the three projects</Button>
+          </div>
+        </div>
+        <dl class="tb-cells">
+          <div>
+            <dt class="mono">Studio</dt>
+            <dd>Hood River, Oregon</dd>
+          </div>
+          <div>
+            <dt class="mono">Sheet</dt>
+            <dd>00 · Cover</dd>
+          </div>
+          <div>
+            <dt class="mono">Scale</dt>
+            <dd>NTS</dd>
+          </div>
+          <div>
+            <dt class="mono">Date</dt>
+            <dd>Booking spring 2027</dd>
+          </div>
+        </dl>
+      </div>
+      <p class="mono photo-note">Ref. photo · tufted hairgrass · not our project</p>
+    </div>
+    <div class="sheet facts-sheet">
+      <dl class="facts">
+        <div class="wide">
+          <dt class="mono">Run by</dt>
+          <dd>Noor Haddad, licensed landscape architect</dd>
+        </div>
+        <div>
+          <dt class="mono">Projects a year</dt>
+          <dd>About six residential and two public</dd>
+        </div>
+        <div>
+          <dt class="mono">Design fees</dt>
+          <dd>Residential, usually from $12,000</dd>
+        </div>
+        <div class="wide">
+          <dt class="mono">First step</dt>
+          <dd>A two-hour site walk, $450 flat, credited to the design fee</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+  </main>
+</div>
+
+<style>
+
+  /* Site globals the sheet leans on (global.css and theme.css), kept at single-class weight. */
+  :where(.tg-frame) {
+    --color-field: #14452f;
+    --color-blue: #1b4f9c;
+    --color-rule: #c8d5e6;
+    --color-rule-strong: #86a0c6;
+    --font-latin: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sheet-pad: clamp(1rem, 2.6vw, 2.5rem);
+    font-stretch: 104%;
+  }
+  :where(.tg-frame) :global(h1) {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 300;
+    text-wrap: balance;
+  }
+  :where(.tg-frame) :global(p) {
+    text-wrap: pretty;
+  }
+  :where(.tg-frame) :global(.ab-button) {
+    font-family: var(--font-body);
+    font-stretch: 112%;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+  :where(.tg-frame) :global(.ab-button.lg) {
+    padding: 1em 1.7em;
+    font-size: 0.8125rem;
+  }
+  :where(.tg-frame) :global(.ab-button.quiet) {
+    text-underline-offset: 0.45em;
+  }
+  :where(.tg-frame) :global(.band) {
+    border-block-start: 1px solid var(--color-rule);
+  }
+  :where(.tg-frame) :global(.sheet) {
+    position: relative;
+    box-sizing: border-box;
+    width: min(var(--width-content), 100% - var(--space-gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--sheet-pad);
+    border-inline: 1px solid var(--color-rule);
+  }
+  :where(.tg-frame) :global(.band > .sheet::before),
+  :where(.tg-frame) :global(.band > .sheet::after) {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -6px;
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(var(--color-blue) 0 0) center / 100% 1px no-repeat,
+      linear-gradient(var(--color-blue) 0 0) center / 1px 100% no-repeat;
+    pointer-events: none;
+  }
+  :where(.tg-frame) :global(.band > .sheet::before) { left: -6px; }
+  :where(.tg-frame) :global(.band > .sheet::after) { right: -6px; }
+  :where(.tg-frame) :global(.band > .sheet + .sheet) { border-block-start: 1px solid var(--color-rule); }
+  :where(.tg-frame) :global(.mono) {
+    font-family: var(--font-label);
+    font-stretch: normal;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    line-height: 1.45;
+    text-transform: uppercase;
+    color: var(--color-blue);
+  }
+  :where(.tg-frame) :global(.latin) {
+    font-family: var(--font-latin);
+    font-stretch: normal;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.3em;
+    line-height: 1.15;
+    letter-spacing: 0;
+    color: var(--color-accent);
+  }
+  :where(.tg-frame) :global(.callout) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: 1.5px solid var(--color-blue);
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-blue);
+    font: 500 0.8125rem/1 var(--font-label);
+  }
+
+  .site-header {
+    border-block-end: 1px solid var(--color-rule);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .hrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 1rem;
+    padding-block: 0.625rem 0;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    justify-self: start;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .brand img {
+    display: block;
+    max-block-size: 2.5rem;
+    inline-size: auto;
+  }
+  .mark {
+    flex: none;
+    inline-size: 2rem;
+    block-size: 2rem;
+    fill: none;
+    stroke-width: 1.6;
+  }
+  .blades { stroke: var(--color-accent); }
+  .line { stroke: var(--color-blue); }
+  .brand-text {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .brand-name {
+    font-stretch: 112%;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .brand-desc {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+  }
+  .site-header nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-block-start: 0.5rem;
+    margin-inline: calc(var(--sheet-pad) * -1);
+    padding-inline: calc(var(--sheet-pad) - 0.625rem);
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .site-header ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.625rem;
+    color: var(--color-muted);
+    font-stretch: 112%;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .site-header nav a:hover,
+  .site-header nav a[aria-current="page"] {
+    color: var(--color-text);
+  }
+  .site-header nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-blue);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  @media (min-width: 46rem) {
+    .hrow {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 0 1.5rem;
+      padding-block: 0.875rem;
+    }
+    .site-header nav {
+      grid-column: auto;
+      grid-row: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .brand-name {
+      font-size: 0.9375rem;
+      letter-spacing: 0.14em;
+    }
+  }
+
+
+  /* Cover sheet: one photograph across the rail, the drafting layer over it, a title block in the corner. */
+  .cover {
+    display: grid;
+    padding-inline: 0;
+  }
+  .cover-photo {
+    position: relative;
+    margin: 0;
+  }
+  .cover-media {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+  .cover-media :global(picture) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .cover-media :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    filter: saturate(0.82);
+    transform: scaleX(-1);
+  }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 0 40px),
+      repeating-linear-gradient(rgba(255, 255, 255, 0.16) 0 1px, transparent 0 40px);
+  }
+  .leaders {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+  .leaders line {
+    vector-effect: non-scaling-stroke;
+  }
+  .leaders .halo {
+    stroke: rgba(6, 28, 18, 0.45);
+    stroke-width: 3.5px;
+  }
+  .leaders .lead {
+    stroke: #ffffff;
+    stroke-width: 1.25px;
+  }
+  .leaders.wide {
+    display: none;
+  }
+  .pin {
+    position: absolute;
+    left: var(--pxs);
+    top: var(--pys);
+    box-sizing: border-box;
+    inline-size: 10px;
+    block-size: 10px;
+    border: 1.5px solid #ffffff;
+    border-radius: 50%;
+    background: var(--color-blue);
+    translate: -50% -50%;
+  }
+  .bubble {
+    position: absolute;
+    left: var(--xs);
+    top: var(--ys);
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    font-size: 0.75rem;
+    translate: -50% -50%;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin: 0;
+    padding: 0.65rem var(--sheet-pad) 0;
+    list-style: none;
+  }
+  .tags li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tags .callout {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    font-size: 0.6875rem;
+  }
+  .tag-text {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+    line-height: 1.2;
+  }
+  .tb-main {
+    padding: 1rem var(--sheet-pad) 1.5rem;
+  }
+  .tb h1 {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.35rem + 1.2vw, 2.4rem);
+    line-height: 1.08;
+  }
+  .tb-lede {
+    margin: 0.8rem 0 0;
+    max-inline-size: 46ch;
+    line-height: 1.45;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-block-start: 1.1rem;
+  }
+  .tb-cells,
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    background: var(--color-rule);
+  }
+  .tb-cells {
+    border-block-start: 1px solid var(--color-rule-strong);
+  }
+  .tb-cells > div,
+  .facts > div {
+    padding: 0.7rem var(--sheet-pad) 0.8rem;
+    background: var(--color-bg);
+  }
+  .tb-cells dt,
+  .facts dt {
+    margin-block-end: 0.25rem;
+  }
+  .tb-cells dd,
+  .facts dd {
+    margin: 0;
+    line-height: 1.3;
+  }
+  /* Reference labels: quiet, small and muted, but always on a solid ground so they stay legible. */
+  .photo-note {
+    margin: 0;
+    padding: 0.55rem var(--sheet-pad);
+    border-block-start: 1px solid var(--color-rule);
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 400;
+  }
+  .facts-sheet {
+    padding-inline: 0;
+  }
+  .facts .wide {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 46rem) {
+    .facts {
+      grid-template-columns: 1.25fr 1.15fr 1fr 1.5fr;
+    }
+    .facts .wide {
+      grid-column: auto;
+    }
+    .facts > div {
+      padding-block: 1rem 1.1rem;
+    }
+    .tb-cells {
+      grid-template-columns: 1.2fr 1fr 0.7fr 1.4fr;
+    }
+  }
+  @media (min-width: 64rem) {
+    .cover {
+      display: block;
+    }
+    .cover-media {
+      aspect-ratio: 33 / 16;
+    }
+    .leaders.wide {
+      display: block;
+    }
+    .leaders.narrow,
+    .bubble {
+      display: none;
+    }
+    .pin {
+      left: var(--px);
+      top: var(--py);
+    }
+    .tags {
+      position: absolute;
+      inset: 0;
+      display: block;
+      padding: 0;
+    }
+    .tags li {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      gap: 0.375rem;
+      translate: -0.875rem -50%;
+    }
+    .tags .callout {
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      font-size: 0.8125rem;
+    }
+    .tag-text {
+      padding: 0.15rem 0.55rem 0.25rem;
+      border: 1px solid var(--color-rule-strong);
+      background: var(--color-bg);
+      white-space: nowrap;
+    }
+    .tb {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      inline-size: min(36rem, 50%);
+      border-block-start: 1px solid var(--color-rule-strong);
+      border-inline-start: 1px solid var(--color-rule-strong);
+      background: var(--color-bg);
+    }
+    .tb-main {
+      padding: 1.5rem 1.75rem 1.4rem;
+    }
+    .tb-cells > div {
+      padding: 0.6rem 0.75rem 0.7rem 1rem;
+    }
+    .tb-cells > div:first-child {
+      padding-inline-start: 1.75rem;
+    }
+    .cover > .photo-note {
+      position: absolute;
+      inset-block-end: 0.75rem;
+      inset-inline-start: 0.75rem;
+      max-inline-size: none;
+      padding: 0.3rem 0.55rem;
+      border: 1px solid var(--color-rule);
+      background: var(--color-bg);
+      white-space: nowrap;
+    }
+  }
+
+</style>

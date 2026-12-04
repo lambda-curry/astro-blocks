@@ -1,0 +1,26 @@
+---
+// Alternate brand: a folk club with a longer three-word name, no photograph (the printed ground), three nights,
+// no roundel and a ticket price per night.
+import HeroPosterBill from "../../blocks/HeroPosterBill.astro";
+---
+
+<main>
+<HeroPosterBill
+  name="Corrib Folk Club"
+  strap="Upstairs at the Weir Tavern"
+  links={[
+    { label: "Nights", href: "#nights" },
+    { label: "Floor spots", href: "#floor" },
+    { label: "Find us", href: "#find" },
+  ]}
+  strapline="Upstairs at the Weir Tavern, Quay Street. Doors 8 pm, music 8.30. Tickets on the door only, cash or card."
+  tag="Next three nights"
+  sessions={[
+    { day: "Tue", date: "Jan 12", datetime: "2027-01-12T20:30", time: "8.30 pm", kicker: "Guest night", title: "Nóra Breathnach & the Long Field Band", text: "Sean-nós songs, two fiddles and a harmonium, unamplified for the first set.", door: "€15", doorNote: "on the door" },
+    { day: "Thu", date: "Jan 14", datetime: "2027-01-14T20:30", time: "8.30 pm", kicker: "Singers' session", title: "Round the Room", text: "Everyone gets a song. Bring one, learn one.", door: "Free" },
+    { day: "Sat", date: "Jan 16", datetime: "2027-01-16T20:00", time: "8 pm–late", title: "Ceilí", text: "Caller from 9; no partner needed.", door: "€10", doorNote: "on the door" },
+  ]}
+  more={{ label: "Floor spots and the full list", href: "#nights" }}
+  style="--hero-bill-band: #20343a; --hero-bill-accent: #e9c46a; --hero-bill-print: #2a6f6f;"
+/>
+</main>

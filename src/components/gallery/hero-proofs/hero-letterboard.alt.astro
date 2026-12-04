@@ -1,0 +1,25 @@
+---
+// Alternate brand: a cobbler with fewer, wordier services, a longer title and no seasonal note.
+import HeroLetterboard from "../../blocks/HeroLetterboard.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<main>
+<HeroLetterboard
+  title="Heels, soles and stitching"
+  intro="Quotes are free at the counter. Most jobs are ready in four working days."
+  rows={[
+    { name: "Heel tips", price: "$18 a pair", note: "while you wait, most styles" },
+    { name: "Full resole, leather", price: "from $95", note: "Goodyear-welted and Blake-stitched shoes" },
+    { name: "Zip replacement on boots", price: "$45 per boot", note: "brass or nylon, matched to the original" },
+  ]}
+  notice="We don't repair trainers with foam soles."
+  actions={[{ label: "Get directions", href: "#visit" }]}
+  hours={["Mon–Sat 8 am–6 pm", "closed Sundays"]}
+  hoursLabel="Open"
+  address="14 Hollis Arcade, Leith"
+  phone={{ label: "0131 555 0192", href: "tel:+441315550192" }}
+>
+  <HeaderMinimal slot="header" brand="Arcade Shoe Repair" links={[{ label: "Prices", href: "#prices" }, { label: "Visit", href: "#visit" }]} />
+</HeroLetterboard>
+</main>

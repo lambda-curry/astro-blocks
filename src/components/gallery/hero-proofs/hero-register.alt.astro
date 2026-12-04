@@ -1,0 +1,28 @@
+---
+// Alternate brand: a print studio's edition register, four entries, no photographs, four columns.
+import HeroRegister from "../../blocks/HeroRegister.astro";
+---
+
+<main>
+<HeroRegister
+  nameLabel="Edition"
+  title="Saltmarsh Press prints letterpress editions of poems, maps and broadsides on a 1958 proofing press."
+  step={{
+    label: "Commissions",
+    text: "Wedding and event sets from £340 for fifty, proofed with you at the press.",
+    figure: "£340",
+    action: { label: "Book a proofing visit", href: "#visit" },
+  }}
+  register={{
+    title: "Editions in print",
+    kicker: "4 editions",
+    columns: ["Size", "Paper", "Edition", "Price"],
+    entries: [
+      { title: "Tide Tables for the Estuary", text: "A year of tides set in wood type, two colours.", values: ["A2", "Somerset 300g", "Edition of 60", "£85"] },
+      { title: "Seven Small Poems", text: "A folded pamphlet of new work by local writers.", values: ["A6 folded", "Mohawk Superfine", "Edition of 200", "£12"] },
+      { title: "The Saltmarsh Map", text: "The parish drawn as walking routes, with the old ferry crossing.", values: ["A1", "Fabriano Artistico", "Edition of 40", "£140"] },
+      { title: "Broadside: Low Water", text: "", values: ["A3", "Somerset 300g", "Edition of 80", ""] },
+    ],
+  }}
+/>
+</main>

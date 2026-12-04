@@ -1,0 +1,256 @@
+---
+// showcase-kittiwake: the opening of the SBO-52 Kittiwake House showcase (R2), reproduced from its source.
+// The photograph is the opening: the name sits in its pale sky, the sentence in the mist at its foot, the three
+// routes under its lower edge. The original site's header lay over the photograph; EmDash CMS calls are removed.
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import pack from "../../../data/originals/kittiwake.json";
+---
+
+<div class="kw">
+  <HeaderMinimal brand={pack.business} links={pack.nav} action={pack.action} class="over-photo" divider={false} />
+  <main id="main">
+    <section class="cover" aria-labelledby="cover-title">
+      <div class="cover-stage">
+        <div class="photo cover-photo">
+          <img src={pack.cover.src} width={pack.cover.width} height={pack.cover.height} alt={pack.cover.alt} />
+        </div>
+        <div class="wrap cover-words">
+          <h1 id="cover-title">{pack.business}</h1>
+          <p class="lede">{pack.lede}</p>
+        </div>
+      </div>
+      <nav class="wrap cover-index" aria-label="Start here">
+        {
+          pack.tasks.map((task) => (
+            <a href={task.href}>
+              <span class="label">{task.label}</span>
+              <span class="index-line">
+                {task.text}
+                <span class="tail">{task.tail}</span>
+              </span>
+              <span class="arrow" aria-hidden="true">
+                {task.arrow === "down" ? "↓" : "→"}
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+    </section>
+    <section class="wrap rooms" id="rooms" aria-labelledby="rooms-title">
+      <header class="section-head">
+        <h2 id="rooms-title">The nine rooms</h2>
+        <p>{pack.roomsNote}</p>
+      </header>
+    </section>
+    <p class="wrap kw-note" id="menu">{pack.imageNotice}</p>
+  </main>
+</div>
+
+<style>
+  .kw {
+    position: relative;
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+  }
+  .kw :global(.over-photo) {
+    --color-muted: var(--color-text);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 5;
+    background: transparent;
+  }
+  .wrap {
+    width: min(var(--width-content), 100% - var(--space-gutter) * 2);
+    margin-inline: auto;
+  }
+  .label {
+    margin: 0;
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .lede {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.006em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .cover-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: stretch;
+    min-block-size: clamp(28rem, 72svh, 42rem);
+    overflow: hidden;
+  }
+  .cover-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgb(232 238 241 / 0.96) 0%, rgb(232 238 241 / 0.82) 17%, rgb(232 238 241 / 0) 44%),
+      linear-gradient(to bottom, rgb(232 238 241 / 0.92) 0%, rgb(232 238 241 / 0.6) 24%, rgb(232 238 241 / 0) 55%);
+  }
+  .cover-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    background: #dfe6ea;
+  }
+  .cover-photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 106%;
+    object-fit: cover;
+    object-position: 72% 0;
+    filter: saturate(0.5) contrast(1.03);
+  }
+  .cover-words {
+    display: flex;
+    flex-direction: column;
+    padding-block: 7.5rem 1.25rem;
+  }
+  .tail {
+    display: none;
+  }
+  .cover h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(4.25rem, 14.2vw, 12.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.028em;
+  }
+  .cover .lede {
+    max-inline-size: 30ch;
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+    font-size: clamp(1.3rem, 1.12rem + 0.75vw, 1.8rem);
+  }
+  .cover-index {
+    display: grid;
+    border-block-end: 1px solid var(--color-rule);
+  }
+  .cover-index a {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    min-block-size: 44px;
+    padding-block: 0.9rem 0.95rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cover-index a + a {
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .index-line {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.15rem + 0.7vw, 1.7rem);
+    font-weight: 400;
+    line-height: 1.16;
+  }
+  .arrow {
+    color: var(--color-muted);
+    font-size: 1.1rem;
+    transition: translate var(--duration) var(--ease);
+  }
+  .cover-index a:hover .index-line {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .cover-index a:hover .arrow {
+    translate: 0.15em 0;
+  }
+  .rooms {
+    padding-block: var(--section-gap) 0;
+  }
+  .section-head {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 1.4rem + 3.2vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.016em;
+  }
+  .section-head p {
+    margin: 0;
+    max-inline-size: 36ch;
+    color: var(--color-muted);
+  }
+  .kw-note {
+    margin-block: 2rem var(--section-gap);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  @media (min-width: 56rem) {
+    .section-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: 2.5rem;
+    }
+    .section-head p {
+      justify-self: end;
+    }
+  }
+  @media (min-width: 60rem) {
+    .cover-stage {
+      min-block-size: clamp(34rem, calc(100svh - 7.5rem), 58rem);
+    }
+    .cover-stage::before {
+      background:
+        linear-gradient(to top right, rgb(232 238 241 / 0.62) 0%, rgb(232 238 241 / 0) 36%),
+        linear-gradient(to bottom, rgb(232 238 241 / 0.92) 0%, rgb(232 238 241 / 0.6) 24%, rgb(232 238 241 / 0) 58%);
+    }
+    .cover-photo img {
+      block-size: 100%;
+      object-position: 50% 6%;
+    }
+    .cover-words {
+      padding-block: 5.75rem 2.75rem;
+    }
+    .cover .lede {
+      max-inline-size: 26ch;
+    }
+    .tail {
+      display: inline;
+    }
+    .cover-index {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cover-index a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "label arrow" "line line";
+      row-gap: 0.35rem;
+      padding: 1.15rem 2rem 1.35rem 0;
+    }
+    .cover-index a + a {
+      padding-inline-start: 2rem;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-rule);
+    }
+    .cover-index .label {
+      grid-area: label;
+    }
+    .index-line {
+      grid-area: line;
+    }
+    .arrow {
+      grid-area: arrow;
+    }
+  }
+</style>

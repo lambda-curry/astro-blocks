@@ -1,0 +1,585 @@
+---
+// arch-index — no hero: the project index is the opening. A compact identity line carries the h1 and the paid
+// feasibility study; the three projects follow as numbered index rows with their real facts. Photos appear only as
+// small material swatches, each captioned illustrative, so they can't be read as the projects.
+import pack from "../../../data/originals/architecture.json";
+
+// Every fact shown is cut from the pack's own strings; the build fails if a cut no longer matches its source.
+const cut = (source: string, part: string) => {
+  if (!source.includes(part)) throw new Error(`arch-index: "${part}" is not in "${source}"`);
+  return part;
+};
+const cap = (text: string) => text[0].toUpperCase() + text.slice(1);
+const photo = (id: string) => pack.images.find((image) => image.id === id)!;
+const [alder, kelso, ridge] = pack.projects;
+const rows = [
+  {
+    project: alder,
+    type: cut(alder.summary, "backyard unit"),
+    place: cut(alder.summary, "Portland"),
+    size: cut(alder.summary, "640 sq ft"),
+    status: cut(alder.summary, "completed 2024"),
+    note: cut(alder.summary, "Cedar cladding, one big north window over the desk."),
+    swatch: { image: photo("timber-cladding"), shows: "timber boards" },
+  },
+  {
+    project: kelso,
+    type: cut(kelso.summary, "branch library renovation and addition"),
+    place: cut(kelso.summary, "Kelso, WA"),
+    size: cut(kelso.summary, "6,200 sq ft"),
+    status: cut(kelso.summary, "completed 2023"),
+    note: cut(kelso.summary, "We kept the 1962 brick shell and added a timber reading room."),
+    swatch: { image: photo("timber-dining-room"), shows: "timber interior" },
+  },
+  {
+    project: ridge,
+    type: cut(ridge.summary, "house on a steep lot"),
+    place: cut(ridge.summary, "Hood River, OR"),
+    size: cut(ridge.summary, "2,100 sq ft"),
+    status: cut(ridge.summary, "in construction, finishing 2026"),
+    note: null,
+    swatch: { image: photo("concrete-stair"), shows: "concrete stair" },
+    current: true,
+  },
+];
+const civic = cut(pack.services[2], "small civic buildings");
+const price = cut(pack.firstStep, "$2,400");
+const priceFor = cut(pack.firstStep, "for most houses and ADUs");
+const mail = `mailto:${pack.email}`;
+---
+
+<div class="ai">
+  <a class="skip" href="#index">Skip to the project index</a>
+  <header class="ai-head">
+    <div class="ai-shell ai-head-row">
+      <a class="ai-brand" href="#main">Halden Roe <span>Architects</span></a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#index">Projects</a></li>
+          <li><a href="#first-step">How we work</a></li>
+          <li><a href="#studio">Studio</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="ai-shell ai-id" aria-labelledby="ai-title">
+      <h1 id="ai-title">{pack.business} designs {pack.services[0]}, {pack.services[1]} and {civic}.</h1>
+      <div class="ai-first">
+        <p class="ai-first-label">The first step</p>
+        <p class="ai-first-copy"><strong>{price}</strong> paid feasibility study, {priceFor}.</p>
+        <a class="ai-button" href={mail}>Ask for a feasibility study</a>
+      </div>
+    </section>
+
+    <section id="index" class="ai-index" aria-labelledby="ai-index-title">
+      <div class="ai-shell">
+        <div class="ai-index-head">
+          <h2 id="ai-index-title">Index of work <span>{rows.length} projects</span></h2>
+          <p class="ai-notice">Swatches are illustrative material photographs, not Halden Roe buildings.</p>
+        </div>
+        <div class="ai-cols" aria-hidden="true">
+          <span>No.</span><span>Project</span><span>Place</span><span>Size</span><span>Status</span><span></span>
+        </div>
+        <ol class="ai-rows">
+          {
+            rows.map((row, index) => (
+              <li class:list={["ai-row", { "is-current": row.current }]}>
+                <span class="ai-no">{String(index + 1).padStart(2, "0")}</span>
+                <div class="ai-name">
+                  <h3>{row.project.name}</h3>
+                  <p class="ai-type">{cap(row.type)}</p>
+                  {row.note && <p class="ai-note">{row.note}</p>}
+                </div>
+                <dl class="ai-facts">
+                  <div>
+                    <dt>Place</dt>
+                    <dd>{row.place}</dd>
+                  </div>
+                  <div>
+                    <dt>Size</dt>
+                    <dd>{row.size}</dd>
+                  </div>
+                  <div class="ai-status">
+                    <dt>Status</dt>
+                    <dd>{cap(row.status)}</dd>
+                  </div>
+                </dl>
+                <figure class="ai-swatch">
+                  <img src={row.swatch.image.src} alt={row.swatch.image.alt} width={row.swatch.image.width} height={row.swatch.image.height} loading={index ? "lazy" : "eager"} />
+                  <figcaption>Illustrative: {row.swatch.shows}</figcaption>
+                </figure>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section id="first-step" class="ai-step" aria-labelledby="ai-step-title">
+      <div class="ai-shell ai-step-grid">
+        <div class="ai-step-lead">
+          <h2 id="ai-step-title">Every project starts with a paid feasibility study.</h2>
+          <p class="ai-step-price"><span>{price}</span> {priceFor}</p>
+          <a class="ai-button is-light" href={mail}>Email the studio</a>
+        </div>
+        <ol class="ai-process">
+          {
+            pack.process.map((step, index) => (
+              <li>
+                <span>{index + 1}</span>
+                {cap(step)}
+              </li>
+            ))
+          }
+        </ol>
+        <dl class="ai-terms">
+          <div>
+            <dt>Fees</dt>
+            <dd>{pack.fees}.</dd>
+          </div>
+          <div>
+            <dt>Licence</dt>
+            <dd>{pack.licensed}</dd>
+          </div>
+          <div>
+            <dt>Not for us</dt>
+            <dd>{pack.notDone}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="studio" class="ai-shell ai-studio" aria-labelledby="ai-studio-title">
+      <h2 id="ai-studio-title">The studio</h2>
+      <p>{pack.people[0]} and {pack.people[1]}, {pack.people[2]}.</p>
+      <address>
+        {pack.address} <span>({pack.addressNote})</span><br />
+        <a href={mail}>{pack.email}</a> · <a href={`tel:${pack.phone.replace(/[^\d]/g, "")}`}>{pack.phone}</a>
+      </address>
+    </section>
+  </main>
+</div>
+
+<style>
+  .ai {
+    --ai-ink: var(--color-text);
+    --ai-rule: color-mix(in oklab, var(--color-text) 78%, transparent);
+    --ai-hair: color-mix(in oklab, var(--color-text) 22%, transparent);
+    background: var(--color-bg);
+    color: var(--ai-ink);
+  }
+  .ai-shell {
+    inline-size: min(84rem, 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .skip {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-start: -4rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .skip:focus-visible {
+    inset-block-start: 1rem;
+  }
+
+  /* Header: one quiet row, no action of its own (the first step sits beside the h1). */
+  .ai-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding-block: 0.5rem;
+    border-block-end: 1px solid var(--ai-hair);
+  }
+  .ai-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    text-decoration: none;
+    line-height: 1;
+  }
+  .ai-brand span {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+  .ai-head ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-head nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-size: var(--step--1);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+  .ai-head nav a:hover {
+    text-decoration: underline;
+  }
+
+  /* Identity line: compact h1 left, the first step right, one row tall. */
+  .ai-id {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+    padding-block: clamp(1.5rem, 3.2vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .ai-id h1 {
+    margin: 0;
+    max-inline-size: 46ch;
+    font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.6rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .ai-first {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 2px solid var(--color-accent);
+  }
+  .ai-first p {
+    margin: 0;
+  }
+  .ai-first-label {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ai-first-copy {
+    max-inline-size: 30ch;
+    line-height: 1.4;
+  }
+  .ai-first-copy strong {
+    font-family: var(--font-display);
+    font-size: 1.6em;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .ai-button {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-action);
+    text-decoration: none;
+  }
+  .ai-button:hover {
+    background: color-mix(in oklab, var(--color-accent) 85%, black);
+  }
+  .ai-button.is-light {
+    background: var(--color-bg);
+    color: var(--color-accent);
+  }
+  @media (min-width: 60rem) {
+    .ai-id {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
+      align-items: end;
+    }
+  }
+
+  /* The index: hard top rule, column heads, numbered rows. */
+  .ai-index-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 0.6rem;
+    border-block-start: 3px solid var(--ai-ink);
+  }
+  .ai-index-head h2 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .ai-index-head h2 span {
+    margin-inline-start: 0.75em;
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+  .ai-notice {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  .ai-cols {
+    display: none;
+  }
+  .ai-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ai-row {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) 6.5rem;
+    grid-template-areas:
+      "no name swatch"
+      "no facts facts";
+    gap: 0.75rem 1rem;
+    padding-block: 1.25rem;
+    border-block-start: 1px solid var(--ai-rule);
+  }
+  .ai-no {
+    grid-area: no;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ai-name {
+    grid-area: name;
+    min-inline-size: 0;
+  }
+  .ai-name h3 {
+    margin: 0;
+    font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.4rem);
+    line-height: 1.04;
+  }
+  .ai-type {
+    margin: 0.35rem 0 0;
+    font-size: var(--step-0);
+  }
+  .ai-note {
+    margin: 0.35rem 0 0;
+    max-inline-size: 44ch;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .ai-facts {
+    grid-area: facts;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, auto));
+    justify-content: start;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+  }
+  .ai-facts dt {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ai-facts dd {
+    margin: 0;
+    font-size: var(--step-0);
+    line-height: 1.35;
+  }
+  .is-current .ai-status dd::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.55em;
+    block-size: 0.55em;
+    margin-inline-end: 0.4em;
+    border: 2px solid var(--color-accent);
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--color-accent) 50%, transparent 50%);
+    vertical-align: 0.05em;
+  }
+  .ai-swatch {
+    grid-area: swatch;
+    margin: 0;
+  }
+  .ai-swatch img {
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    filter: saturate(0.85);
+  }
+  .ai-swatch figcaption {
+    margin-block-start: 0.3rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  @media (max-width: 29.99rem) {
+    .ai-facts {
+      grid-template-columns: repeat(2, minmax(0, auto));
+    }
+    .ai-status {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 48rem) {
+    .ai-row {
+      grid-template-columns: 3.5rem minmax(0, 1fr) 9rem;
+    }
+    .ai-no {
+      font-size: var(--step-4);
+    }
+  }
+  @media (min-width: 64rem) {
+    .ai-cols {
+      display: grid;
+      padding-block: 0.4rem;
+      color: var(--color-muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-block-start: 1px solid var(--ai-hair);
+    }
+    .ai-cols,
+    .ai-row {
+      grid-template-columns: 6.25rem minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.2fr) 10.5rem;
+      column-gap: 1.5rem;
+    }
+    .ai-row {
+      grid-template-areas: "no name facts facts facts swatch";
+      align-items: start;
+      padding-block: 1.1rem 1.25rem;
+    }
+    .ai-facts {
+      grid-column: 3 / 6;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
+      column-gap: 1.5rem;
+      padding-block-start: 0.6rem;
+    }
+    .ai-facts dt {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ai-no {
+      font-size: var(--step-4);
+      padding-block-start: 0.15rem;
+    }
+    .ai-swatch img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+
+  /* The first step band. */
+  .ai-step {
+    margin-block-start: clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    --color-focus: var(--color-on-accent);
+  }
+  .ai-step-grid {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+  .ai-step-lead {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .ai-step h2 {
+    margin: 0;
+    max-inline-size: 18ch;
+    font-size: var(--step-4);
+    line-height: 1.06;
+  }
+  .ai-step-price {
+    margin: 0;
+    font-size: var(--step-1);
+  }
+  .ai-step-price span {
+    font-family: var(--font-display);
+    font-size: 2em;
+    line-height: 1;
+  }
+  .ai-process {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+  .ai-process li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 45%, transparent);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .ai-process span {
+    min-inline-size: 1.5rem;
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    opacity: 0.85;
+  }
+  .ai-terms {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  .ai-terms dt {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .ai-terms dd {
+    margin: 0.2rem 0 0;
+  }
+  @media (min-width: 64rem) {
+    .ai-step-grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    }
+  }
+
+  .ai-studio {
+    display: grid;
+    gap: 0.5rem 3rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .ai-studio h2 {
+    margin: 0;
+    font-size: var(--step-3);
+  }
+  .ai-studio p,
+  .ai-studio address {
+    margin: 0;
+    font-style: normal;
+  }
+  .ai-studio address span {
+    color: var(--color-muted);
+  }
+  .ai-studio a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  @media (min-width: 64rem) {
+    .ai-studio {
+      grid-template-columns: 1fr 1.2fr 1.4fr;
+      align-items: baseline;
+    }
+  }
+</style>

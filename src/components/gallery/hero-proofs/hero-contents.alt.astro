@@ -1,0 +1,25 @@
+---
+// Alternate brand: a walking-guide publisher. Roman numerals, five entries with reading times and one-line
+// descriptions, no quotes, a short title and actions in the rail.
+import HeroContents from "../../blocks/HeroContents.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal brand="Fell & Fold" links={[{ label: "Guides", href: "#contents" }, { label: "Maps", href: "/maps" }, { label: "About", href: "/about" }]} />
+<main>
+<HeroContents
+  kicker="Walking guides · Volume 3"
+  title="The Upper Dale, walked"
+  lede="Five circular walks from the bus stops of the upper dale, each tested twice in winter. Printed maps are sold at the post office in Thwaite."
+  lengthLabel="Distance"
+  numerals="roman"
+  actions={[{ label: "Download the PDF", href: "/upper-dale.pdf" }, { label: "Bus times", href: "/buses" }]}
+  entries={[
+    { title: "Thwaite to the waterfalls and back over the moor", href: "/walks/thwaite", byline: "Start at Thwaite village hall", length: "8.4 km", text: "Two stiles and one ford; the moor path is boggy after rain." },
+    { title: "The lead mines", href: "/walks/mines", byline: "Start at the Keld turning", length: "11 km", text: "Old hushes and smelt mill ruins; keep to the track." },
+    { title: "Kisdon by the corpse road", href: "/walks/kisdon", byline: "Start at Muker bridge", length: "6.2 km" },
+    { title: "Swinner Gill", href: "/walks/swinner", byline: "Start at Ramps Holme", length: "9.8 km" },
+    { title: "Riverside to Gunnerside for tea", href: "/walks/gunnerside", byline: "Start at Satron", length: "5.5 km", text: "Flat, and the café opens at ten." },
+  ]}
+/>
+</main>

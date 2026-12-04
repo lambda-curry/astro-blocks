@@ -1,0 +1,260 @@
+---
+import MenuList from "../../blocks/MenuList.astro";
+import pack from "../../../data/originals/restaurant.json";
+
+const [first, second] = pack.business.split(" ");
+const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
+const tasks = [
+  { label: "Reserve", href: pack.reservations, external: true },
+  { label: "Menu", href: "#menu" },
+  { label: "Brunch", href: "#brunch" },
+  { label: "Private dining", href: "#private-dining" },
+  { label: "Hours", href: "#hours" },
+];
+---
+
+<main>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="location">
+        <p>{pack.address}</p>
+        <a href={phone}>{pack.phone}</a>
+      </div>
+
+      <h1><span>{first}</span> <em>{second}</em></h1>
+
+      <nav aria-label="Restaurant">
+        <ul role="list">
+          {tasks.map(({ label, href, external }) => (
+            <li>
+              <a href={href} class:list={{ reserve: external }}>
+                {label} <span aria-hidden="true">{external ? "↗" : "↓"}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="hours" id="hours" role="group" aria-label="Hours">
+        <ul role="list">
+          {pack.hours.map((hours) => <li>{hours}</li>)}
+        </ul>
+        <p>{pack.walkIns}.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="menu">
+    <div class="menu-inner">
+      <MenuList
+        id="menu"
+        leader="rule"
+        groups={[{ title: "Dinner menu", note: "The menu changes seasonally.", items: pack.menu.dinner }]}
+        note={pack.allergens}
+      />
+      <div class="side">
+        <MenuList
+          id="brunch"
+          leader="rule"
+          groups={[{ title: "Sunday brunch", note: "Brunch adds:", items: pack.menu.brunchAdds }]}
+        />
+        <section id="private-dining" aria-labelledby="private-heading">
+          <h2 id="private-heading">Private dining</h2>
+          <p>{pack.privateDining}.</p>
+          <a href={`mailto:${pack.eventsEmail}`}>{pack.eventsEmail}</a>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<style>
+  .masthead {
+    --field: #1d332a;
+    --ink: #f4e9bb;
+    --soft: #d3d5b4;
+    --rule: #80927c;
+    --color-focus: var(--ink);
+    background: var(--field);
+    color: var(--ink);
+  }
+  .masthead-inner,
+  .menu-inner {
+    inline-size: min(100% - 2 * var(--space-gutter), 79rem);
+    margin-inline: auto;
+  }
+  .masthead-inner {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 0.55rem clamp(1rem, 3vw, 3rem);
+  }
+  .masthead a {
+    color: inherit;
+  }
+  .location {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--soft);
+    border-block-end: 1px solid var(--rule);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .location p {
+    margin-block: 0;
+  }
+  .location a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  h1 {
+    display: grid;
+    justify-items: center;
+    margin: 0;
+    padding-block: clamp(1.75rem, 4vh, 3rem);
+    /* Compact: the name never takes the whole screen, so the menu starts in the first view. */
+    font-size: min(24cqi, 16.2rem, 15svh);
+    line-height: 1.04;
+    letter-spacing: -0.039em;
+    font-weight: 650;
+    text-align: center;
+  }
+  h1 span,
+  h1 em {
+    max-inline-size: 100%;
+  }
+  h1 em {
+    font-weight: 440;
+  }
+  nav ul,
+  .hours ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr) minmax(0, 1fr);
+    border-block: 1px solid var(--rule);
+    border-inline-start: 1px solid var(--rule);
+  }
+  nav li {
+    border-inline-end: 1px solid var(--rule);
+  }
+  nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    min-block-size: clamp(3.4rem, 6vw, 5rem);
+    block-size: 100%;
+    padding: 0.55rem clamp(0.65rem, 2.2vw, 2rem);
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  nav .reserve {
+    background: var(--ink);
+    color: var(--field);
+    --color-focus: var(--field);
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  nav a:focus-visible {
+    outline-offset: -5px;
+  }
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 2rem;
+    padding-block-start: clamp(1rem, 2.5vw, 1.75rem);
+    color: var(--soft);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .hours ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem clamp(1.2rem, 3vw, 2.8rem);
+  }
+  .hours p {
+    margin: 0;
+  }
+  .hours li::first-letter,
+  .hours p::first-letter {
+    text-transform: uppercase;
+  }
+  .menu {
+    --color-text: #1d332a;
+    --color-muted: #485647;
+    --color-link: #1d332a;
+    --color-focus: #1d332a;
+    --color-rule: #82927b;
+    --section-gap: 0rem;
+    --step-2: clamp(1.75rem, 4vw, 3rem);
+    background: #e7e9cf;
+    color: var(--color-text);
+    padding-block: clamp(2.5rem, 7vw, 6rem);
+  }
+  .menu-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
+  }
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 2.5rem;
+  }
+  .side :global(.name)::first-letter {
+    text-transform: uppercase;
+  }
+  .side h2 {
+    margin: 0;
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .side p {
+    margin: 0.65rem 0 0;
+  }
+  .side a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  @media (max-width: 42rem) {
+    .location {
+      padding-block-start: 0.5rem;
+    }
+    nav ul {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    nav li {
+      grid-column: span 2;
+    }
+    nav li:nth-child(n + 4) {
+      grid-column: span 3;
+      border-block-start: 1px solid var(--rule);
+    }
+    .hours ul {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .menu-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 26rem) {
+    .location {
+      font-size: 0.9375rem;
+    }
+  }
+</style>

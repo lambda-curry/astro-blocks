@@ -1,0 +1,254 @@
+---
+// Astro Blocks — hero-quote — MIT — https://github.com/lambda-curry/astro-blocks
+// A typographic poster: one real quote, attributed exactly, is the largest thing on a full-bleed field.
+// Its last phrase can drift a little apart, the only graphic device. The page's h1, a line about who
+// you are and one or two next steps sit in a ruled row at the poster's foot.
+import type { HTMLAttributes } from "astro/types";
+
+interface Detail {
+  /** A small label over the line: "Next listening evening". */
+  label?: string;
+  /** The link text. */
+  title: string;
+  href: string;
+  target?: string;
+  /** A date or time set before the title in the label face. */
+  when?: string;
+  /** A quieter line under it: place, price, count. */
+  note?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** The quote, verbatim, with who said it. Never paraphrase or invent one. */
+  quote: { text: string; by: string; role?: string };
+  /** The quote's closing phrase, exactly as it ends the text, set a little apart: "farther away." */
+  drift?: string;
+  /** Where the quote comes from: a lead-in, a linked title in quotation marks and quiet facts. */
+  source?: { lead?: string; label: string; href?: string; target?: string; meta?: string };
+  /** The page's h1, set in the foot row. */
+  title: string;
+  lede?: string;
+  /** One or two next steps beside the title. */
+  details?: Detail[];
+  headingLevel?: 1 | 2;
+}
+
+const { quote, drift, source, title, lede, details = [], headingLevel = 1, class: className, ...attrs } = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const tail = drift && quote.text.endsWith(drift) ? drift : "";
+const head = quote.text.slice(0, quote.text.length - tail.length);
+// The quote steps down a size as it gets longer, so a long one still reads as a poster, not a paragraph.
+const length = quote.text.length > 120 ? "long" : quote.text.length > 72 ? "medium" : "short";
+const hasHeader = Astro.slots.has("header");
+---
+
+<section {...attrs} class:list={["hero-quote", `quote-${length}`, className]}>
+  {hasHeader && (
+    <div class="top">
+      <slot name="header" />
+    </div>
+  )}
+  <figure class="figure">
+    <blockquote class="quote">
+      <p>
+        <span class="mark" aria-hidden="true">“</span>{head}{tail && <span class="drift">{tail}</span>}<span aria-hidden="true">”</span>
+      </p>
+    </blockquote>
+    <figcaption class="cite">
+      <p class="who">{quote.by}{quote.role && <>, {quote.role}</>}</p>
+      {
+        source && (
+          <p>
+            {source.lead && <>{source.lead} </>}
+            {source.href ? (
+              <a href={source.href} {...opens(source.target)}>
+                “{source.label}”
+              </a>
+            ) : (
+              <>“{source.label}”</>
+            )}
+            {source.meta && <> · {source.meta}</>}
+          </p>
+        )
+      }
+    </figcaption>
+  </figure>
+  <div class="foot">
+    <div class="id">
+      <Heading class="title">{title}</Heading>
+      {lede && <p>{lede}</p>}
+    </div>
+    {
+      details.map((detail) => (
+        <p class="detail">
+          {detail.label && <span class="detail-label">{detail.label}</span>}
+          <a href={detail.href} {...opens(detail.target)}>
+            {detail.when && <span class="when">{detail.when}</span>} {detail.title}
+            {detail.target === "_blank" && <span aria-hidden="true">↗</span>}
+          </a>
+          {detail.note && <span class="note">{detail.note}</span>}
+        </p>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .hero-quote {
+    --_field: var(--hero-quote-field, var(--color-accent, #1f4f5f));
+    --_ink: var(--hero-quote-ink, color-mix(in oklab, var(--color-on-accent, #ffffff) 92%, var(--color-bg, #ffffff)));
+    --_rail: min(var(--hero-quote-rail, 88rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    /* Everything on the field, including a header in the slot, reads in the field's ink. */
+    --color-text: var(--_ink);
+    --color-muted: color-mix(in oklab, var(--_ink) 78%, var(--_field));
+    --color-focus: var(--_ink);
+    --color-link: var(--_ink);
+    --color-rule: color-mix(in oklab, var(--_ink) 40%, transparent);
+    container: hero-quote / inline-size;
+    overflow-wrap: anywhere;
+    background: var(--_field);
+    color: var(--_ink);
+  }
+  .hero-quote a {
+    color: inherit;
+  }
+  .hero-quote a:focus-visible {
+    outline: 3px solid var(--_ink);
+    outline-offset: 2px;
+  }
+  .top > :global(*) {
+    background: transparent;
+    border-color: transparent;
+  }
+  .figure,
+  .foot {
+    inline-size: var(--_rail);
+    margin-inline: auto;
+  }
+  .figure {
+    margin-block: clamp(1.5rem, 4cqi, 3.5rem) 0;
+  }
+  .quote {
+    margin: 0;
+  }
+  .quote p {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    /* Wide and short screens: capped by the viewport's height so the foot row and its first step stay in the first screen. */
+    font-size: var(--hero-quote-size, min(clamp(2.6rem, 0.9rem + 8.5cqi, 10.5rem), max(17svh, 2.6rem)));
+    font-weight: var(--hero-quote-weight, 600);
+    font-variation-settings: "opsz" 60;
+    /* Tall enough that a descender on one line never meets an ascender on the next. */
+    line-height: var(--hero-quote-leading, 1.13);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .quote-medium .quote p {
+    font-size: var(--hero-quote-size, min(clamp(2.2rem, 0.9rem + 5.6cqi, 7rem), max(12svh, 2.2rem)));
+    line-height: var(--hero-quote-leading, 1.08);
+  }
+  .quote-long .quote p {
+    font-size: var(--hero-quote-size, clamp(1.9rem, 0.9rem + 3.8cqi, 4.75rem));
+    line-height: var(--hero-quote-leading, 1.12);
+    letter-spacing: -0.015em;
+  }
+  .drift {
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    word-spacing: 0.25em;
+  }
+  .cite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-block-start: clamp(1.25rem, 2.5cqi, 2rem);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-muted, #555c62);
+  }
+  .cite p {
+    margin: 0;
+  }
+  .cite a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block: -0.6rem;
+    text-underline-offset: 0.2em;
+  }
+  .who {
+    color: var(--_ink);
+    font-weight: 600;
+  }
+  .who::before {
+    content: "— ";
+  }
+  .foot {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-block-start: clamp(1.75rem, 3.5cqi, 3rem);
+    padding-block: 1.25rem clamp(1.5rem, 2.5cqi, 2rem);
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.15;
+  }
+  .id p {
+    margin: 0.4rem 0 0;
+    max-inline-size: 40ch;
+    color: var(--color-muted, #555c62);
+  }
+  .detail {
+    display: grid;
+    align-content: start;
+    gap: 0.15rem;
+    margin: 0;
+  }
+  .detail-label {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted, #555c62);
+  }
+  .detail a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    min-block-size: 44px;
+    padding-block-start: 0.35rem;
+    box-sizing: border-box;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: 600;
+  }
+  .when {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+  .note {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  /* The opening mark hangs into the margin, but never further than the margin is wide. */
+  @container hero-quote (min-width: 48rem) {
+    .mark {
+      margin-inline-start: calc(-1 * min(0.42em, var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) - 0.5rem));
+    }
+  }
+  @container hero-quote (min-width: 64rem) {
+    .foot {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .foot:has(.detail + .detail) {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    }
+  }
+</style>

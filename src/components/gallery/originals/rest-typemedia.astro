@@ -1,0 +1,274 @@
+---
+import MenuList from "../../blocks/MenuList.astro";
+import pack from "../../../data/originals/restaurant.json";
+
+const table = pack.images.find(({ id }) => id === "window-table")!;
+const ingredients = pack.images.find(({ id }) => id === "ingredients")!;
+const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
+---
+
+<div class="type-page">
+  <header class="header shell">
+    <p class="brand">{pack.business}</p>
+    <nav aria-label="Restaurant">
+      <a href="#menu">Menu</a>
+      <a href="#hours">Hours</a>
+      <a class="reserve" href={pack.reservations}>Reserve <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <figure class="statement shell">
+      <h1 aria-labelledby="dinner-word dinner-place brunch-word brunch-day">
+        <span class="display-line">
+          <span id="dinner-word">Dinner</span>
+          <img class="crop table" src={table.src} alt={table.alt} width={table.width} height={table.height} />
+          <span id="dinner-place">on King Street.</span>
+        </span>
+        <span class="display-line">
+          <span id="brunch-word">Brunch</span>
+          <img class="crop ingredients" src={ingredients.src} alt={ingredients.alt} width={ingredients.width} height={ingredients.height} />
+          <span id="brunch-day">on Sunday.</span>
+        </span>
+      </h1>
+      <figcaption>Illustrative photographs</figcaption>
+    </figure>
+
+    <div class="visit shell" id="hours">
+      <p>{pack.address}</p>
+      <ul aria-label="Hours" role="list">
+        {pack.hours.map((hours) => <li>{hours}</li>)}
+      </ul>
+    </div>
+
+    <div class="menu-band">
+      <div class="shell menu">
+        <MenuList
+          id="menu"
+          leader="rule"
+          groups={[{ title: "Dinner menu", note: "The menu changes seasonally.", items: pack.menu.dinner }]}
+          note={pack.allergens}
+        />
+        <MenuList
+          id="brunch"
+          leader="rule"
+          groups={[{ title: "Sunday brunch", note: "Brunch adds:", items: pack.menu.brunchAdds }]}
+        />
+      </div>
+    </div>
+
+    <section class="shell private" aria-labelledby="private-heading">
+      <div>
+        <h2 id="private-heading">Private dining</h2>
+        <p>{pack.privateDining}.</p>
+      </div>
+      <a href={`mailto:${pack.eventsEmail}`}>{pack.eventsEmail}</a>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <div class="footer-visit">
+      <p>{pack.walkIns}.</p>
+      <a href={phone}>{pack.phone}</a>
+    </div>
+    <ul class="credits" aria-label="Photo credits" role="list">
+      <li>{table.credit}</li>
+      <li>{ingredients.credit}</li>
+    </ul>
+  </footer>
+</div>
+
+<style>
+  .type-page {
+    --ink: #4b202c;
+    --tinted: #f6dfa1;
+    --cream: #fff6df;
+    --rule: #ad8a66;
+    --color-text: var(--ink);
+    --color-link: var(--ink);
+    --color-muted: #705044;
+    --color-focus: var(--ink);
+    background: var(--tinted);
+    color: var(--ink);
+  }
+  .shell {
+    inline-size: min(100% - 2 * var(--space-gutter), 79rem);
+    margin-inline: auto;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-block: clamp(0.625rem, 2.7vw, 2rem);
+    border-block-end: 1px solid var(--rule);
+  }
+  .brand {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.8vw, 2.25rem);
+    font-weight: 680;
+    letter-spacing: -0.033em;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    font-weight: 675;
+  }
+  .reserve {
+    gap: 0.5em;
+    padding-inline: 0.9rem;
+    background: var(--ink);
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .reserve:hover {
+    text-decoration: underline;
+  }
+  .statement {
+    container-type: inline-size;
+    margin-block: 0;
+    padding-block: clamp(1.6rem, 6vw, 6rem) clamp(1.1rem, 3vw, 2.5rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.1rem, 8.65cqi, 7rem);
+    font-weight: 535;
+    line-height: 1.06;
+    letter-spacing: -0.033em;
+    word-spacing: 0.06em;
+    text-wrap: wrap;
+  }
+  .display-line {
+    display: block;
+  }
+  .display-line + .display-line {
+    margin-block-start: 0.06em;
+    text-align: end;
+  }
+  .crop {
+    display: inline-block;
+    inline-size: 1.38em;
+    block-size: 0.68em;
+    margin-inline: 0.11em;
+    vertical-align: 0.01em;
+    object-fit: cover;
+    border-radius: 50%;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: inherit;
+  }
+  .table {
+    object-position: 50% 59%;
+  }
+  .ingredients {
+    inline-size: 1.57em;
+    border-radius: 35% 0 35% 0;
+    object-position: 45% 58%;
+  }
+  figcaption {
+    margin-block-start: clamp(0.7rem, 2vw, 1.6rem);
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+  .visit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.45rem 1.5rem;
+    padding-block: clamp(0.8rem, 2vw, 1.5rem);
+    border-block-start: 1px solid var(--rule);
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    line-height: 1.45;
+  }
+  .visit p,
+  .visit ul {
+    margin: 0;
+  }
+  .visit p {
+    font-weight: 700;
+  }
+  .visit ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem clamp(1rem, 2.75vw, 2.5rem);
+    padding: 0;
+    list-style: none;
+  }
+  .visit li::first-letter,
+  .footer-visit p::first-letter {
+    text-transform: uppercase;
+  }
+  .menu-band {
+    border-block: 1px solid var(--rule);
+    background: var(--cream);
+  }
+  .menu {
+    --section-gap: 0rem;
+    --step-2: clamp(1.75rem, 4.5vw, 3.7rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 2.5rem clamp(2rem, 8vw, 8rem);
+    padding-block: clamp(1.5rem, 5vw, 4.5rem) clamp(2.5rem, 6vw, 5.5rem);
+  }
+  #brunch :global(.name)::first-letter {
+    text-transform: uppercase;
+  }
+  .private,
+  .footer-visit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+  }
+  .private {
+    padding-block: clamp(1.75rem, 5vw, 4rem);
+  }
+  .private h2,
+  .private p,
+  .footer p {
+    margin: 0;
+  }
+  .private p {
+    margin-block-start: 0.5rem;
+  }
+  .footer {
+    border-block-start: 1px solid var(--rule);
+    padding-block: 0.5rem 1.5rem;
+  }
+  .footer-visit {
+    align-items: center;
+  }
+  .credits {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  @media (max-width: 44rem) {
+    h1 {
+      font-size: clamp(2.1rem, 12cqi, 5.5rem);
+      line-height: 1.08;
+    }
+    .display-line > span:last-child {
+      display: block;
+    }
+    .display-line + .display-line {
+      margin-block-start: 0.35em;
+    }
+    .menu {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

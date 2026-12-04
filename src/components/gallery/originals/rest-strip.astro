@@ -1,0 +1,252 @@
+---
+import MenuList from "../../blocks/MenuList.astro";
+import pack from "../../../data/originals/restaurant.json";
+
+const photo = pack.images.find(({ id }) => id === "dining-room")!;
+const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
+---
+
+<div class="strip-page">
+  <main>
+    <header class="header shell">
+      <h1>{pack.business}</h1>
+      <nav aria-label="Restaurant">
+        <a href="#menu">Menu</a>
+        <a class="reserve" href={pack.reservations}>Reserve <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <div class="visit-band">
+      <div class="shell tiles">
+        <section class="hours" aria-labelledby="hours-heading">
+          <h2 id="hours-heading">Hours</h2>
+          <ul role="list">
+            {pack.hours.map((hours) => <li>{hours}</li>)}
+          </ul>
+        </section>
+        <section class="location" aria-labelledby="location-heading">
+          <h2 id="location-heading">Find us</h2>
+          <address>{pack.address}</address>
+          <p>{pack.walkIns}.</p>
+        </section>
+      </div>
+    </div>
+
+    <figure class="strip">
+      <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />
+      <figcaption class="shell">{photo.credit}</figcaption>
+    </figure>
+
+    <div class="shell food">
+      <MenuList
+        id="menu"
+        groups={[{ title: "Dinner menu", note: "The menu changes seasonally.", items: pack.menu.dinner }]}
+        leader="none"
+        note={pack.allergens}
+      />
+      <div class="food-aside">
+        <MenuList
+          id="brunch"
+          groups={[{ title: "Sunday brunch", note: "Brunch adds:", items: pack.menu.brunchAdds }]}
+          leader="none"
+        />
+        <section class="private" aria-labelledby="private-heading">
+          <h2 id="private-heading">Private dining</h2>
+          <p>{pack.privateDining}.</p>
+          <a href={`mailto:${pack.eventsEmail}`}>{pack.eventsEmail}</a>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <p>{pack.people[0]}</p>
+      <a href={phone}>{pack.phone}</a>
+    </div>
+  </footer>
+</div>
+
+<style>
+  .strip-page {
+    --blue: #233d55;
+    --haze: #dfe9ec;
+    --light: #f5f5ee;
+    --rule: #a8bac0;
+    --color-text: var(--blue);
+    --color-muted: #47606d;
+    --color-link: var(--blue);
+    --color-focus: var(--blue);
+    background: var(--light);
+    color: var(--blue);
+  }
+  .shell {
+    inline-size: min(100% - 2 * var(--space-gutter), 75rem);
+    margin-inline: auto;
+  }
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 2rem;
+    padding-block: clamp(0.75rem, 2.5vw, 2rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 4.2vw, 3.85rem);
+    font-weight: 600;
+    letter-spacing: -0.038em;
+    line-height: 1.2;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem clamp(0.55rem, 2.5vw, 2rem);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    font-weight: 700;
+  }
+  .reserve {
+    gap: 0.6em;
+    background: var(--blue);
+    color: var(--light);
+    padding-inline: clamp(0.65rem, 2vw, 1.5rem);
+    text-decoration: none;
+  }
+  .reserve:hover {
+    text-decoration: underline;
+  }
+  .visit-band {
+    background: var(--haze);
+    border-block: 1px solid var(--rule);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .tiles section {
+    min-inline-size: 0;
+    padding-block: clamp(0.85rem, 2.5vw, 2rem);
+  }
+  .hours {
+    padding-inline-end: clamp(0.6rem, 3vw, 3rem);
+  }
+  .location {
+    border-inline-start: 1px solid var(--rule);
+    padding-inline-start: clamp(0.75rem, 3vw, 3rem);
+  }
+  .tiles h2 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 750;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .tiles ul,
+  .tiles address,
+  .tiles p {
+    margin: 0;
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    line-height: 1.38;
+  }
+  .tiles ul {
+    padding: 0;
+    list-style: none;
+  }
+  .tiles li + li,
+  .tiles p {
+    margin-block-start: 0.25rem;
+  }
+  .tiles address {
+    font-style: normal;
+    font-weight: 675;
+  }
+  .tiles li::first-letter,
+  .tiles p::first-letter {
+    text-transform: uppercase;
+  }
+  .strip {
+    margin: 0;
+  }
+  .strip img {
+    inline-size: 100%;
+    block-size: clamp(8.5rem, 17vw, 15rem);
+    object-fit: cover;
+    object-position: center 60%;
+  }
+  figcaption {
+    padding-block: 0.4rem;
+    border-block-end: 1px solid var(--rule);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .food {
+    --section-gap: 0rem;
+    --step-2: clamp(1.85rem, 4.3vw, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 2.5rem clamp(2.25rem, 6vw, 7rem);
+    padding-block: clamp(1.7rem, 4vw, 3.5rem) clamp(2.5rem, 7vw, 5.5rem);
+  }
+  .food-aside {
+    display: grid;
+    align-content: start;
+    gap: 2.5rem;
+  }
+  .food-aside :global(.name)::first-letter {
+    text-transform: uppercase;
+  }
+  .private h2,
+  .private p {
+    margin: 0;
+  }
+  .private p {
+    margin-block-start: 0.5rem;
+  }
+  .private a {
+    font-size: 0.95rem;
+  }
+  .footer {
+    background: var(--blue);
+    color: var(--light);
+    --color-focus: var(--light);
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 1rem;
+    padding-block: 0.7rem;
+  }
+  .footer p {
+    margin: 0;
+  }
+  .footer a {
+    color: inherit;
+  }
+  @media (max-width: 43rem) {
+    .food {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 32rem) {
+    .tiles {
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    }
+    .tiles li {
+      font-size: 0.95rem;
+      text-wrap: pretty;
+    }
+    .strip img {
+      object-position: center 57%;
+    }
+  }
+</style>

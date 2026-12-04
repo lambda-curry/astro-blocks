@@ -1,0 +1,69 @@
+---
+import HeroInlineMedia from "../blocks/HeroInlineMedia.astro";
+import MenuList from "../blocks/MenuList.astro";
+---
+
+<main>
+<HeroInlineMedia
+  brand="Saltgrass Kitchen"
+  links={[
+    { label: "Menu", href: "#menu" },
+    { label: "Hours", href: "#hours" },
+  ]}
+  action={{ label: "Reserve", href: "https://reserve.saltgrasskitchen.example" }}
+  lines={[
+    {
+      lead: "Dinner",
+      image: {
+        src: "/gallery/hero-plate.svg",
+        alt: "",
+        width: 1067,
+        height: 1600,
+        position: "50% 59%",
+      },
+      tail: "on King Street.",
+    },
+    {
+      lead: "Brunch",
+      image: {
+        src: "/gallery/hero-plate.svg",
+        alt: "",
+        width: 1600,
+        height: 1067,
+        position: "45% 58%",
+      },
+      tail: "on Sunday.",
+    },
+  ]}
+  caption="Illustrative photographs"
+  place="418 King St, Charleston, SC 29403"
+  facts={["dinner Tue–Sat 5–10 pm", "Sunday brunch 10 am–2 pm", "closed Monday"]}
+  style="--hero-inline-ground: #f6dfa1; --hero-inline-ink: #4b202c; --hero-inline-muted: #705044; --hero-inline-rule: #ad8a66; --hero-inline-on-action: #fff6df; --color-focus: #4b202c;"
+/>
+<section id="menu" style="padding-block: clamp(1.5rem, 3vw, 2.75rem); background: #fdf3dc; color: #4b202c; --color-text: #4b202c; --color-muted: #705044; --color-rule: #ad8a66;">
+  <div style="inline-size: min(100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), 79rem); margin-inline: auto;">
+    <MenuList
+      groups={[
+        {
+          title: "Dinner menu",
+          note: "The menu changes seasonally.",
+          items: [
+            { name: "Shrimp and grits, tasso gravy", price: "$26" },
+            { name: "Fried green tomatoes, pimento cheese", price: "$13" },
+            { name: "Wood-grilled catch of the day, butter beans", price: "market price" },
+            { name: "Half chicken, hot honey, collards", price: "$24" },
+          ],
+        },
+        {
+          title: "Sunday brunch",
+          note: "Brunch adds:",
+          items: [
+            { name: "Biscuits and gravy", price: "$14" },
+            { name: "Crab cake Benedict", price: "$21" },
+          ],
+        },
+      ]}
+    />
+  </div>
+</section>
+</main>

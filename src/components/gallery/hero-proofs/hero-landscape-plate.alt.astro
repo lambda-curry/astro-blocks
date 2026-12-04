@@ -1,0 +1,24 @@
+---
+// Alternate brand: a night-time sea-swimming club with a longer name, a square photograph, two tasks and the dark tone.
+import HeroLandscapePlate from "../../blocks/HeroLandscapePlate.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+---
+
+<main>
+<HeroLandscapePlate
+  title="The Full Moon Swimming Club"
+  lede="Twelve swims a year, one on each full moon, from the slipway at Carrick Strand. Wetsuits welcome, lifeguards on the water, soup after."
+  image={{ src: "/gallery/hero-plate.svg", alt: "", width: 2000, height: 2000 }}
+  position="50% 30%"
+  positionWide="50% 40%"
+  tone="dark"
+  tasks={[
+    { label: "Next swim", text: "Saturday 14 March, 9\u00a0pm", tail: ", at the slipway", href: "#next" },
+    { label: "Join", text: "£24 a year", tail: ", first swim free", href: "/join", arrow: "across" },
+  ]}
+  tasksLabel="The next swim"
+  caption="Photograph: illustrative stock, not Carrick Strand."
+>
+  <HeaderMinimal slot="header" brand="Full Moon Swimming Club" links={[{ label: "Swims", href: "#next" }, { label: "Safety", href: "/safety" }]} divider={false} />
+</HeroLandscapePlate>
+</main>

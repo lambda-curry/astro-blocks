@@ -1,0 +1,15 @@
+---
+// One original expert opening, full page, built from its own source with its brand pack.
+import OriginalPage from "../../components/gallery/originals/OriginalPage.astro";
+import originals from "../../data/originals/originals.json";
+
+const modules = import.meta.glob<{ default: any }>("../../components/gallery/originals/*.astro", { eager: true });
+const id = Astro.params.id ?? "";
+const meta = originals.find((entry) => entry.id === id);
+const Original = modules[`../../components/gallery/originals/${id}.astro`]?.default;
+if (!meta || !Original) return new Response("Not found", { status: 404 });
+---
+
+<OriginalPage id={meta.id} pack={meta.pack as any} title={meta.title} block={meta.block ?? undefined} extraFonts={(meta as { fonts?: string[] }).fonts}>
+  <Original />
+</OriginalPage>

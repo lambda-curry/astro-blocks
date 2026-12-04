@@ -1,0 +1,870 @@
+---
+// Astro Blocks — hero-poster-bill — MIT — https://github.com/lambda-curry/astro-blocks
+// A gig poster that opens on this week's bill. One hard duotone photograph runs behind the top line,
+// the venue's name is printed across it like a record sleeve with an offset print shadow, a roundel
+// sticker carries the house rule, and the dated bill (day, date, time, title, door price) starts on
+// the poster itself, so what's on is the first thing anyone reads.
+import type { HTMLAttributes } from "astro/types";
+import Seal from "../ui/Seal.astro";
+
+interface Session {
+  /** Short day name, set large: "Thu". */
+  day: string;
+  /** "Dec 3" */
+  date: string;
+  /** Machine-readable start for <time>: "2026-12-03T20:00". */
+  datetime?: string;
+  /** "8 pm", "9 pm–1 am" */
+  time?: string;
+  /** A small line over the title: the series or the role, "Full Album Thursday", "Selector". */
+  kicker?: string;
+  title: string;
+  /** One line about the night, in the owner's words. */
+  text?: string;
+  /** The door price as a sticker: "Free", "$10". */
+  door?: string;
+  /** A small line under the door price: "at the door". Without one the sticker is an outline. */
+  doorNote?: string;
+  href?: string;
+}
+interface Link {
+  label: string;
+  href: string;
+  target?: string;
+}
+interface Props extends HTMLAttributes<"section"> {
+  /** The venue's name, printed across the poster as the page's h1. */
+  name: string;
+  /** A line under the name: address, hours and the house rule, in the label face. */
+  strapline?: string;
+  /** The bill's tag: "This week". */
+  tag?: string;
+  sessions: Session[];
+  /** A route under the bill: "Hours and how to find us". */
+  more?: Link;
+  /** The roundel sticker. Its text runs round the ring (3 to 44 characters). */
+  seal?: { text: string; kicker?: string; center?: string; label?: string; decorative?: boolean };
+  /** The photograph behind the top of the poster. Leave it out for a printed ground. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** A small credit or honesty line for the photograph: "Stock photograph, not our turntable". */
+  caption?: string;
+  /** The built-in top line: a strap where the name would be (wide screens) and the section links. Use the header slot instead for your own header. */
+  strap?: string;
+  links?: Link[];
+  navLabel?: string;
+  headingLevel?: 1 | 2;
+}
+
+const {
+  name,
+  strapline,
+  tag = "This week",
+  sessions,
+  more,
+  seal,
+  image,
+  caption,
+  strap,
+  links = [],
+  navLabel = "Primary",
+  headingLevel = 1,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const Tag = `h${headingLevel + 1}` as "h2" | "h3";
+const Title = `h${headingLevel + 2}` as "h3" | "h4";
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const words = name.trim().split(/\s+/);
+// The name is sized from its own length and the display face's average letter width (--hero-bill-letter, in em), so a
+// longer name stays one printed line on wide screens and whole words, one per line, on phones: "HALF SPEED" in the
+// pack's condensed face (0.5em a letter) fills 19cqi wide and 29.5cqi a word on a phone. A wider face prints smaller
+// rather than breaking words, and the first word only sits beside the phone seal when it fits there.
+const letters = Math.max(name.trim().length, 10);
+const longest = Math.max(...words.map((word) => word.length), 5);
+const first = words[0]?.length ?? 5;
+const k = "var(--hero-bill-letter, 0.74)";
+const sizes = [
+  `--_name-wide: min(19cqi, calc(96cqi / (${letters} * ${k})))`,
+  `--_name-fit: calc(96cqi / (${longest} * ${k}))`,
+  `--_name-phone: min(29.5cqi, var(--_name-fit)${seal ? `, calc((96cqi - var(--_seal-cap) - 0.5rem) / (${Math.max(first, 1)} * ${k}))` : ""})`,
+].join("; ");
+const hasTop = Astro.slots.has("header") || strap || links.length > 0;
+const hasMedia = Boolean(image) || Astro.slots.has("media");
+// A supplied id wins. Otherwise the name plus this poster's place among the posters on the page, so two posters with
+// the same name still label their own heading, bill and seal. Generated ids are render-local: correct within one
+// response, but the order can change between builds, so pass id when you need a stable anchor.
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksHeroPosterBill as number | undefined) ?? 0) + 1;
+locals.astroBlocksHeroPosterBill = instance;
+const slug = name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${instance}`;
+---
+
+<section {...attrs} class:list={["hero-poster-bill", { "has-media": hasMedia, "has-top": hasTop, "has-seal": seal }, className]} aria-labelledby={`${idBase}-name`}>
+  {
+    hasMedia && (
+      <>
+        <figure class="photo">
+          <slot name="media">{image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="eager" decoding="async" />}</slot>
+        </figure>
+        <div class="shade" aria-hidden="true" />
+      </>
+    )
+  }
+  {
+    hasTop && (
+      <div class="top">
+        <slot name="header">
+          <div class="topline">
+            {strap && <p class="strap">{strap}</p>}
+            {links.length > 0 && (
+              <nav aria-label={navLabel}>
+                <ul role="list">
+                  {links.map((link) => (
+                    <li>
+                      <a href={link.href} {...opens(link.target)}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </div>
+        </slot>
+      </div>
+    )
+  }
+
+  <div class="rail">
+    <div class="masthead" style={sizes}>
+      <Heading class="name" id={`${idBase}-name`}>
+        {
+          words.map((word, i) =>
+            i === 0 && seal ? (
+              <span class="first">
+                <span class="spacer" aria-hidden="true" />
+                <span class="word">
+                  <span class="ink">{word}</span>
+                  {i < words.length - 1 ? " " : ""}
+                </span>
+              </span>
+            ) : (
+              <span>
+                <span class="ink">{word}</span>
+                {i < words.length - 1 ? " " : ""}
+              </span>
+            )
+          )
+        }
+      </Heading>
+      {
+        seal && (
+          <div class="stamp stamp-phone">
+            <Seal id={`${idBase}-seal-phone`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
+          </div>
+        )
+      }
+    </div>
+    {
+      seal && (
+        <div class="stamp stamp-wide">
+          <Seal id={`${idBase}-seal-wide`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
+        </div>
+      )
+    }
+    {hasMedia && <div class="window" aria-hidden="true" />}
+    {
+      strapline && (
+        <p class="strapline">
+          <span class="ink">{strapline}</span>
+        </p>
+      )
+    }
+    {
+      caption && (
+        <p class="caption">
+          <span class="ink">{caption}</span>
+        </p>
+      )
+    }
+
+    <div class="week">
+      <div class="week-head">
+        <Tag class="week-tag" id={`${idBase}-tag`}>{tag}</Tag>
+      </div>
+      <ol class="bill" role="list" aria-labelledby={`${idBase}-tag`}>
+        {
+          sessions.map((s) => (
+            <li class="gig">
+              <p class="gig-when">
+                <time datetime={s.datetime}>
+                  <span class="gig-day">{s.day}</span>
+                  <span class="gig-meta">{s.date}</span>
+                  {s.time && <span class="gig-meta">{s.time}</span>}
+                </time>
+              </p>
+              <div class="gig-what">
+                {s.kicker && <p class="gig-kicker">{s.kicker}</p>}
+                <Title class="gig-title">
+                  {s.href ? (
+                    <a href={s.href}>
+                      {s.title}
+                    </a>
+                  ) : (
+                    s.title
+                  )}
+                </Title>
+                {s.text && <p class="gig-text">{s.text}</p>}
+              </div>
+              {s.door && (
+                <p class:list={["gig-door", { "is-plain": !s.doorNote }]}>
+                  <b>{s.door}</b>
+                  {s.doorNote && <small>{s.doorNote}</small>}
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+      {
+        more && (
+          <a class="more" href={more.href} {...opens(more.target)}>
+            {more.label}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-poster-bill {
+    /* The poster is a night print: its own ground, ink and lamp amber, whatever the page's theme. */
+    --color-bg: var(--hero-bill-ground, #130d0b);
+    --color-text: var(--hero-bill-ink, #f4e6cf);
+    --color-accent: var(--hero-bill-accent, #f5a524);
+    --color-on-accent: var(--hero-bill-ground, #130d0b);
+    --color-link: var(--hero-bill-accent, #f5a524);
+    --color-focus: var(--hero-bill-accent, #f5a524);
+    --color-muted: color-mix(in oklab, var(--hero-bill-ink, #f4e6cf) 78%, var(--hero-bill-ground, #130d0b));
+    --_print: var(--hero-bill-print, #b3202c);
+    --_label: var(--font-label, var(--font-body, system-ui, sans-serif));
+    --_photo-h: var(--hero-bill-photo-height, 35rem);
+    --seal-ink: var(--hero-bill-accent, #f5a524);
+    --seal-rotate: -10deg;
+    position: relative;
+    isolation: isolate;
+    /* One named container decides every layout switch, so the phone and wide seals never both show. */
+    container: poster / inline-size;
+    overflow-x: clip;
+    overflow-wrap: anywhere;
+    padding-block-end: var(--section-gap, clamp(3rem, 8vw, 7rem));
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .rail,
+  .topline {
+    inline-size: min(var(--hero-bill-rail, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+
+  /* ---------- The photograph: printed hard in two inks, clear in the middle, burnt down under the bill ---------- */
+  .photo,
+  .shade {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--_photo-h);
+  }
+  .photo {
+    z-index: -2;
+    overflow: hidden;
+    margin: 0;
+    background: var(--hero-bill-duo-light, var(--hero-bill-accent, #f5a524));
+  }
+  .photo :global(img) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+    object-position: var(--hero-bill-photo-position, 50% 50%);
+    transform: var(--hero-bill-photo-transform, none);
+    filter: grayscale(1) contrast(var(--hero-bill-photo-contrast, 1.5)) brightness(var(--hero-bill-photo-brightness, 1.25));
+    mix-blend-mode: multiply;
+  }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--hero-bill-duo-dark, #4a0c14);
+    mix-blend-mode: lighten;
+    pointer-events: none;
+  }
+  .shade {
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      rgb(19 13 11 / 0.6) 0%,
+      rgb(19 13 11 / 0) 11%,
+      rgb(19 13 11 / 0) 61%,
+      rgb(19 13 11 / 0.72) 67%,
+      rgb(19 13 11 / 0.93) 80%,
+      var(--color-bg, #ffffff) 100%
+    );
+  }
+  /* A clear window of photograph between the name and the strapline, phones only. */
+  .window {
+    block-size: 5rem;
+  }
+
+  /* ---------- Top line: a strap where the name would be, the links set like the bill ---------- */
+  /* Over a photograph, every line of type sits on the poster's own ground: solid under the glyphs, feathered only at
+     the outer edge, so the text keeps the palette's own contrast over any image, crop or custom palette. The top line
+     and the bill are printed on solid ground. */
+  .top {
+    position: relative;
+    z-index: 2;
+  }
+  .hero-poster-bill.has-media .top,
+  .hero-poster-bill.has-media .bill {
+    background: var(--color-bg, #ffffff);
+  }
+  .hero-poster-bill.has-media .ink {
+    background: var(--color-bg, #ffffff);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    box-shadow: 0 0 0.45em 0.25em var(--color-bg, #ffffff);
+  }
+  /* The name keeps the photograph between its letters: its ground follows the letter shapes, a solid ring under and
+     round every glyph in front of the offset print, so the print shows only beyond the ring and never under a glyph,
+     then a soft burn outside it. */
+  .hero-poster-bill.has-media .name .ink {
+    background: none;
+    box-shadow: none;
+  }
+  .hero-poster-bill.has-media .name {
+    text-shadow:
+      0 0 0 var(--color-bg, #ffffff),
+      0.025em 0 0 var(--color-bg, #ffffff),
+      0.024em 0.006em 0 var(--color-bg, #ffffff),
+      0.022em 0.012em 0 var(--color-bg, #ffffff),
+      0.018em 0.018em 0 var(--color-bg, #ffffff),
+      0.013em 0.022em 0 var(--color-bg, #ffffff),
+      0.006em 0.024em 0 var(--color-bg, #ffffff),
+      0 0.025em 0 var(--color-bg, #ffffff),
+      -0.006em 0.024em 0 var(--color-bg, #ffffff),
+      -0.012em 0.022em 0 var(--color-bg, #ffffff),
+      -0.018em 0.018em 0 var(--color-bg, #ffffff),
+      -0.022em 0.012em 0 var(--color-bg, #ffffff),
+      -0.024em 0.006em 0 var(--color-bg, #ffffff),
+      -0.025em 0 0 var(--color-bg, #ffffff),
+      -0.024em -0.006em 0 var(--color-bg, #ffffff),
+      -0.022em -0.012em 0 var(--color-bg, #ffffff),
+      -0.018em -0.018em 0 var(--color-bg, #ffffff),
+      -0.013em -0.022em 0 var(--color-bg, #ffffff),
+      -0.006em -0.024em 0 var(--color-bg, #ffffff),
+      0 -0.025em 0 var(--color-bg, #ffffff),
+      0.006em -0.024em 0 var(--color-bg, #ffffff),
+      0.013em -0.022em 0 var(--color-bg, #ffffff),
+      0.018em -0.018em 0 var(--color-bg, #ffffff),
+      0.022em -0.013em 0 var(--color-bg, #ffffff),
+      0.024em -0.006em 0 var(--color-bg, #ffffff),
+      0.06em 0.06em 0 var(--_print),
+      0 0 0.25em var(--color-bg, #ffffff);
+  }
+  /* The type under the name sits above it, so nothing of the name's ground can lie over a line below. */
+  .strapline,
+  .caption,
+  .week {
+    position: relative;
+    z-index: 1;
+  }
+  .topline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 0 1.5rem;
+    padding-block: 0.5rem;
+    border-block-end: 4px solid var(--color-text, #1b1f22);
+  }
+  /* The strap is the business line; on phones it sits on its own line above the links. */
+  .strap {
+    margin: 0;
+    font-family: var(--_label);
+    font-size: var(--label-size, 0.875rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .topline nav {
+    margin-inline: -0.375rem;
+  }
+  .topline ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .topline li {
+    display: flex;
+    align-items: center;
+  }
+  .topline nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.375rem;
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .topline nav a:hover {
+    color: var(--color-accent, #1f4f5f);
+  }
+
+  /* ---------- The name ---------- */
+  .rail {
+    position: relative;
+  }
+  .masthead {
+    position: relative;
+    container-type: inline-size;
+    margin-block-start: clamp(1rem, 2.5vw, 2.5rem);
+  }
+  .hero-poster-bill:not(.has-top) .masthead {
+    margin-block-start: clamp(2rem, 5vw, 4rem);
+  }
+  .name {
+    margin: 0;
+    /* A word longer than the poster is wide breaks rather than running off the edge. */
+    overflow-wrap: break-word;
+    hyphens: manual;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: max(1.25rem, min(2.5rem, var(--_name-fit)), var(--_name-phone));
+    font-weight: var(--hero-bill-name-weight, 800);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    text-wrap: initial;
+    color: var(--color-text, #1b1f22);
+    /* The ground's own copy of each glyph sits in front of the offset print, so the print never lies under the type. */
+    text-shadow:
+      0 0 0 var(--color-bg, #ffffff),
+      0.035em 0.035em 0 var(--_print),
+      0 0 0.3em rgb(19 13 11 / 0.5);
+  }
+  .name span {
+    display: block;
+  }
+  /* On a phone the first word shares its line with the seal's corner when it fits beside it; when it doesn't, the
+     whole word drops to its own line under the seal, and only breaks if it is wider than the poster. */
+  .name .first {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    align-items: flex-start;
+  }
+  .name .spacer {
+    flex: none;
+    inline-size: calc(var(--_seal) - 0.35rem);
+    block-size: calc(var(--_seal) + 0.5rem);
+  }
+  .name .word {
+    min-inline-size: 0;
+    margin-inline-end: auto;
+  }
+  /* The roundel is a sticker: beside the first word on a phone, pinned on the bill's top rule on wider screens. */
+  .stamp {
+    display: grid;
+    border-radius: 50%;
+    background: var(--color-bg, #ffffff);
+  }
+  /* The phone seal sits in the first line's corner: never wider than 30% of the poster, about one line of the name
+     tall, and never smaller than 4.5rem; when it is taller than the line, the next word starts below it. */
+  .masthead {
+    --_seal-cap: min(6.5rem, 30cqi);
+    --_seal: min(var(--_seal-cap), max(4.5rem, 0.95 * max(1.25rem, min(2.5rem, var(--_name-fit)), var(--_name-phone)) - 0.5rem));
+  }
+  .stamp-phone {
+    --seal-size: calc(var(--_seal) - 0.5rem);
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: -0.6rem;
+    padding: 0.25rem;
+  }
+  .stamp-wide {
+    display: none;
+  }
+  .strapline,
+  .caption {
+    text-wrap: pretty;
+    margin: 0.5rem 0 0;
+    max-inline-size: 56ch;
+    font-family: var(--_label);
+    font-size: var(--label-size, 0.875rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .caption {
+    margin-block-start: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-muted, #555c62);
+  }
+
+  /* ---------- This week: the gig bill ---------- */
+  .week {
+    margin-block-start: clamp(1.25rem, 3.5vw, 3.25rem);
+  }
+  .week-head {
+    position: relative;
+  }
+  .week-tag {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    margin: 0 0 -0.45rem 0.5rem;
+    padding: 0.12em 0.45em 0.18em;
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    box-shadow: 4px 4px 0 var(--_print);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    rotate: -2.5deg;
+  }
+  .bill {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 4px solid var(--color-text, #1b1f22);
+  }
+  .gig {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "when door" "what what";
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding-block: 1.1rem 1.5rem;
+    border-block-start: 4px solid var(--color-text, #1b1f22);
+  }
+  .gig:first-child {
+    padding-block-start: 1.6rem;
+  }
+  .gig p {
+    margin: 0;
+  }
+  .gig-when {
+    grid-area: when;
+  }
+  .gig-when time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.75rem;
+  }
+  .gig-day {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--color-accent, #1f4f5f);
+  }
+  .gig-meta,
+  .gig-kicker {
+    font-family: var(--_label);
+    font-size: var(--label-size, 0.875rem);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .gig-what {
+    grid-area: what;
+    min-inline-size: 0;
+  }
+  .gig-kicker {
+    margin-block-end: 0.35rem !important;
+    white-space: normal;
+    color: var(--color-accent, #1f4f5f);
+  }
+  .gig-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2.3rem, 1.2rem + 5vw, 5.75rem);
+    font-weight: 800;
+    line-height: var(--hero-bill-title-leading, 1.1);
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    text-shadow:
+      0 0 0 var(--color-bg, #ffffff),
+      0.045em 0.045em 0 var(--_print);
+  }
+  .gig-title a {
+    position: relative;
+    color: inherit;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+  }
+  /* A one-line title keeps a 44px target; longer titles are already taller. */
+  .gig-title a::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2) 0;
+  }
+  .gig-title a:hover {
+    color: var(--color-accent, #1f4f5f);
+  }
+  .gig-text {
+    margin-block-start: 0.7rem !important;
+    text-wrap: pretty;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.3;
+  }
+  .gig-door {
+    grid-area: door;
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding: 0.5rem 0.8rem 0.55rem;
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    box-shadow: 4px 4px 0 var(--_print);
+    text-align: center;
+    rotate: -4deg;
+  }
+  .gig:nth-child(even) .gig-door {
+    rotate: 3deg;
+  }
+  .gig-door b {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .gig-door small {
+    font-family: var(--_label);
+    font-size: clamp(0.75rem, 0.7rem + 0.2vw, 0.9375rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .gig-door.is-plain {
+    background: var(--color-bg, #ffffff);
+    color: var(--color-accent, #1f4f5f);
+    box-shadow: inset 0 0 0 3px var(--color-accent, #1f4f5f);
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: var(--space-4, 1rem);
+    color: var(--color-link, #1f4f5f);
+    font-family: var(--_label);
+    font-size: var(--label-size, 0.875rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-underline-offset: 0.2em;
+  }
+  /* A route under the bill can still lie over the photograph: it carries the ground too. */
+  .hero-poster-bill.has-media .more {
+    padding-inline: 0.35em;
+    background: var(--color-bg, #ffffff);
+    box-shadow: 0 0 0.45em 0.25em var(--color-bg, #ffffff);
+  }
+  .hero-poster-bill :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+
+  /* Without a photograph the poster is printed on its own ground: an oxblood band behind the name. */
+  .hero-poster-bill:not(.has-media)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    block-size: calc(var(--_photo-h) * 0.7);
+    background: linear-gradient(to bottom, var(--hero-bill-band, #7a1420), var(--color-bg, #ffffff));
+  }
+
+  /* Phones: the bill tightens so the first three nights sit in the first screen; the poster keeps its window,
+     printed titles and tags. */
+  @container poster (max-width: 36.99rem) {
+    .window {
+      block-size: 0.75rem;
+    }
+    /* The burn-down rises behind the address line, so on phones it sits on solid dark ground; the photograph
+       stays clear behind the name. */
+    .shade {
+      background: linear-gradient(
+        to bottom,
+        rgb(19 13 11 / 0.6) 0%,
+        rgb(19 13 11 / 0) 11%,
+        rgb(19 13 11 / 0) 38%,
+        rgb(19 13 11 / 0.94) 49%,
+        rgb(19 13 11 / 0.97) 72%,
+        var(--color-bg, #ffffff) 100%
+      );
+    }
+    .week {
+      margin-block-start: 0.5rem;
+    }
+    .gig {
+      gap: 0.3rem 0.75rem;
+      padding-block: 0.6rem 0.75rem;
+    }
+    .gig:first-child {
+      padding-block-start: 0.9rem;
+    }
+    .gig-day {
+      font-size: 1.6rem;
+    }
+    .gig-kicker {
+      margin-block-end: 0.15rem;
+    }
+    .gig-title {
+      font-size: clamp(1.7rem, 8.4cqi, 2.3rem);
+    }
+    .gig-text {
+      margin-block-start: 0.3rem;
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+    .gig-door {
+      padding: 0.3rem 0.6rem 0.35rem;
+    }
+    .gig-door b {
+      font-size: 1.3rem;
+    }
+  }
+  @container poster (min-width: 37rem) {
+    .photo,
+    .shade {
+      block-size: var(--hero-bill-photo-height-wide, clamp(30rem, 52cqi, 46rem));
+    }
+    /* On wider screens the subject sits in the open ground right of the strapline. */
+    .photo :global(img) {
+      object-position: var(--hero-bill-photo-position-wide, var(--hero-bill-photo-position, 50% 50%));
+      transform: var(--hero-bill-photo-transform-wide, var(--hero-bill-photo-transform, none));
+    }
+    .shade {
+      background:
+        linear-gradient(to bottom, rgb(19 13 11 / 0.6) 0%, rgb(19 13 11 / 0) 11%, rgb(19 13 11 / 0) 62%, rgb(19 13 11 / 0.88) 74%, var(--color-bg, #ffffff) 100%),
+        radial-gradient(ellipse 55% 20% at 12% 56%, rgb(19 13 11 / 0.75), transparent 100%);
+    }
+    .window {
+      display: none;
+    }
+    .stamp-phone {
+      display: none;
+    }
+    /* The wide seal floats at the line's end under the name, so the strapline, the caption and the bill's tag wrap
+       beside it; the bill clears it and starts on its foot, the seal sitting on the bill's top rule. It follows the
+       poster's width, not the text size, so 200% text gives the type more room, not a bigger sticker. */
+    .stamp-wide {
+      --seal-size: clamp(min(7.5rem, 12cqi), 12cqi, 10.5rem);
+      position: relative;
+      z-index: 1;
+      display: grid;
+      float: inline-end;
+      margin-block: 0.9rem -0.9rem;
+      margin-inline-start: 1.5rem;
+      padding: 0.3rem;
+    }
+    .bill {
+      clear: inline-end;
+    }
+    .strapline {
+      margin-block-start: 0.9rem;
+      max-inline-size: min(56ch, 48%);
+    }
+    .caption {
+      max-inline-size: min(56ch, 48%);
+    }
+  }
+  @container poster (min-width: 44rem) {
+    .topline {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .topline nav {
+      margin-inline: 0 -0.7rem;
+    }
+    .topline nav a {
+      padding-inline: 0.7rem;
+      font-size: clamp(1.1rem, 0.9rem + 0.6vw, 1.4rem);
+      letter-spacing: -0.02em;
+    }
+    .topline li + li::before {
+      content: "/";
+      content: "/" / "";
+      color: var(--color-accent, #1f4f5f);
+      font-family: var(--font-display, system-ui, sans-serif);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+  }
+  @container poster (min-width: 52rem) {
+    .gig {
+      grid-template-columns: 12rem minmax(0, 1fr) auto;
+      grid-template-areas: "when what door";
+      gap: var(--space-6, 2rem);
+      padding-block: 1.6rem 1.9rem;
+    }
+    .gig:first-child {
+      padding-block-start: 2.1rem;
+    }
+    .gig-when time {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+    }
+    .gig-door {
+      min-inline-size: 7rem;
+      padding: 0.8rem 1rem;
+    }
+  }
+  /* The name's own column: one printed line once the poster is wide enough, from where the seal moves to the bill. */
+  @container poster (min-width: 37rem) {
+    .name {
+      /* One printed line while it fits; a name too long for that keeps its phone size and wraps, never below 1.25rem. */
+      font-size: max(1.25rem, var(--_name-wide), min(2.5rem, var(--_name-fit)));
+    }
+    .name span,
+    .name .first {
+      display: inline;
+    }
+    .name .spacer {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .photo :global(img) {
+      filter: none;
+      mix-blend-mode: normal;
+    }
+    .photo::after {
+      display: none;
+    }
+  }
+</style>

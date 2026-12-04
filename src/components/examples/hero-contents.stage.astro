@@ -1,0 +1,28 @@
+---
+import HeroContents from "../blocks/HeroContents.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+---
+
+<HeaderMinimal
+  brand="Tidewater Oral History Project"
+  links={[
+    { label: "Stories", href: "#contents" },
+    { label: "Listening evenings", href: "#evenings" },
+    { label: "Volunteer", href: "#help" },
+    { label: "Archive", href: "https://archive.tidewateroralhistory.example", target: "_blank" },
+  ]}
+/>
+<main>
+<HeroContents
+  kicker="Port Annick, Maine"
+  title="Stories from the docks, canneries and ferries"
+  lede="We are an all-volunteer group recording stories from people who worked the docks, canneries and ferries around Port Annick, Maine. 41 recorded interviews so far; three to start with are listed here."
+  lengthLabel="Running time"
+  entries={[
+    { title: "Night shift at the sardine cannery", href: "https://archive.tidewateroralhistory.example", byline: "Ruth Ellery", context: "1958–1971", length: "38 minutes", quote: "You could smell the cannery from the church steps." },
+    { title: "Last ferry crossing of the Annick Belle", href: "https://archive.tidewateroralhistory.example", byline: "Tom Carreau, ferry deckhand", context: "1966", length: "22 minutes", quote: "When the Belle stopped running, the island got farther away." },
+    { title: "Mending nets with my grandmother", href: "https://archive.tidewateroralhistory.example", byline: "Ana Sousa", context: "1950s", length: "27 minutes" },
+  ]}
+  footnote={{ label: "All 41 recorded interviews are in the archive", href: "https://archive.tidewateroralhistory.example", target: "_blank", text: "Full recordings are hosted there; each title above opens it." }}
+/>
+</main>

@@ -1,0 +1,405 @@
+---
+// oh-quote — a typographic poster: one real quote, set as the largest thing on the page and attributed exactly,
+// on a full-bleed harbour-blue field. The project's own h1 and the next evening sit at the poster's foot; the
+// stories and evenings follow on paper. The last phrase drifts apart a little, the only graphic device.
+import pack from "../../../data/originals/oralhistory.json";
+
+const cut = (source: string, part: string) => {
+  if (!source.includes(part)) throw new Error(`oh-quote: "${part}" is not in "${source}"`);
+  return part;
+};
+const mail = `mailto:${pack.email}`;
+const tom = pack.quotes.find((quote) => quote.by === "Tom Carreau")!;
+const ruth = pack.quotes.find((quote) => quote.by === "Ruth Ellery")!;
+const belle = pack.featured.find((story) => story.narrator === tom.by)!;
+// The quote set in two parts: the drift applies only to its last phrase, the text stays one sentence.
+const tail = cut(tom.text, "farther away.");
+const head = tom.text.slice(0, tom.text.length - tail.length);
+const [next] = pack.events;
+---
+
+<div class="oq">
+  <div class="oq-poster">
+    <header class="oq-shell oq-head">
+      <a class="oq-brand" href="#main">{pack.business}</a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#stories">Stories</a></li>
+          <li><a href="#evenings">Evenings</a></li>
+          <li><a href="#help">Volunteer</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <figure class="oq-shell oq-figure">
+        <blockquote class="oq-quote">
+          <p><span class="oq-mark" aria-hidden="true">“</span>{head}<span class="oq-tail">{tail}</span><span aria-hidden="true">”</span></p>
+        </blockquote>
+        <figcaption class="oq-cite">
+          <p class="oq-who">{tom.by}, {belle.role}</p>
+          <p>
+            His interview: <a href={pack.archiveUrl} rel="noopener">“{belle.title}”</a> · {belle.when} · {belle.length}
+          </p>
+        </figcaption>
+      </figure>
+
+      <div class="oq-shell oq-foot">
+        <div class="oq-id">
+          <h1>{pack.business}</h1>
+          <p>We are {pack.about}.</p>
+        </div>
+        <p class="oq-next">
+          <span class="oq-next-label">Next listening evening</span>
+          <a href="#evenings"><span class="oq-next-when">{next.when}</span> {next.title}</a>
+          <span class="oq-next-where">{pack.eventsVenue} · {pack.eventsPrice[0].toUpperCase() + pack.eventsPrice.slice(1)}</span>
+        </p>
+        <p class="oq-archive">
+          <a href={pack.archiveUrl} rel="noopener">Listen in the archive <span aria-hidden="true">↗</span></a>
+          <span>{pack.interviewCount} so far</span>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <section id="stories" class="oq-shell oq-stories" aria-labelledby="oq-stories-title">
+    <div class="oq-stories-head">
+      <h2 id="oq-stories-title">Three stories to start with</h2>
+      <blockquote class="oq-second">
+        <p>“{ruth.text}”</p>
+        <footer>— {ruth.by}</footer>
+      </blockquote>
+    </div>
+    <ol>
+      {
+        pack.featured.map((story) => (
+          <li>
+            <p class="oq-len">{story.length}</p>
+            <h3>
+              <a href={pack.archiveUrl} rel="noopener">
+                {story.title}
+              </a>
+            </h3>
+            <p class="oq-by">
+              {story.narrator}
+              {story.role && <>, {story.role}</>} · {story.when}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="evenings" class="oq-shell oq-evenings" aria-labelledby="oq-evenings-title">
+    <h2 id="oq-evenings-title">Listening evenings</h2>
+    <ul>
+      {
+        pack.events.map((event) => (
+          <li>
+            <span class="oq-when">{event.when}</span>
+            <span class="oq-what">{event.title}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="oq-venue">All at {pack.eventsVenue}. {pack.eventsPrice[0].toUpperCase() + pack.eventsPrice.slice(1)}.</p>
+  </section>
+
+  <section id="help" class="oq-shell oq-help" aria-labelledby="oq-help-title">
+    <h2 id="oq-help-title">Record with us</h2>
+    <p>
+      <a href={`${mail}?subject=Volunteering`}>Volunteer to record an interview</a> ({cut(pack.asks[0], "training is one Saturday morning")}), or{" "}
+      <a href={`${mail}?subject=Someone%20to%20record`}>suggest someone we should record</a>. Both by email: {pack.email}.
+    </p>
+  </section>
+</div>
+
+<style>
+  .oq {
+    background: var(--color-bg);
+  }
+  .oq-shell {
+    inline-size: min(88rem, 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .oq a {
+    color: inherit;
+  }
+  .oq-poster {
+    --color-text: #f3f0e8;
+    --color-muted: #c9d5dc;
+    --color-focus: #f3f0e8;
+    background: #1f4a63;
+    color: var(--color-text);
+  }
+  .oq-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding-block: 0.5rem;
+  }
+  .oq-brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .oq-head ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .oq-head nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    text-decoration: none;
+  }
+  .oq-head nav a:hover {
+    text-decoration: underline;
+  }
+
+  .oq-figure {
+    margin-block: clamp(1.5rem, 4vw, 3.5rem) 0;
+  }
+  .oq-quote {
+    margin: 0;
+  }
+  .oq-quote p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 0.9rem + 8.5vw, 10.5rem);
+    font-weight: 600;
+    font-variation-settings: "opsz" 60;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  @media (min-width: 48rem) {
+    .oq-mark {
+      /* Hang the mark into the gutter, never past the viewport edge. */
+      margin-inline-start: max(-0.42em, 0.25rem - var(--space-gutter));
+    }
+  }
+  .oq-tail {
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    word-spacing: 0.25em;
+  }
+  .oq-cite {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-block-start: clamp(1.25rem, 2.5vw, 2rem);
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .oq-cite p {
+    margin: 0;
+  }
+  .oq-who {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+  .oq-who::before {
+    content: "— ";
+  }
+  .oq-cite a {
+    text-underline-offset: 0.2em;
+  }
+
+  .oq-foot {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-block-start: clamp(1.75rem, 3.5vw, 3rem);
+    padding-block: 1.25rem clamp(1.5rem, 2.5vw, 2rem);
+    border-block-start: 1px solid color-mix(in oklab, #f3f0e8 40%, transparent);
+  }
+  .oq-id h1 {
+    margin: 0;
+    font-size: var(--step-2);
+    line-height: 1.15;
+  }
+  .oq-id p {
+    margin: 0.4rem 0 0;
+    max-inline-size: 40ch;
+    color: var(--color-muted);
+  }
+  .oq-next,
+  .oq-archive {
+    display: grid;
+    align-content: start;
+    gap: 0.15rem;
+    margin: 0;
+  }
+  .oq-next-label {
+    font-family: var(--font-label);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .oq-next a,
+  .oq-archive a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+    min-block-size: 44px;
+    padding-block-start: 0.35rem;
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .oq-next-when {
+    font-family: var(--font-label);
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+  .oq-next-where,
+  .oq-archive span {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  @media (min-width: 64rem) {
+    .oq-foot {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.7fr);
+    }
+  }
+
+  .oq-stories {
+    padding-block: clamp(2rem, 3.5vw, 3rem) 0;
+  }
+  .oq-stories-head {
+    display: grid;
+    gap: 1rem 3rem;
+    align-items: end;
+    margin-block-end: 1.5rem;
+  }
+  .oq-stories h2,
+  .oq-evenings h2,
+  .oq-help h2 {
+    margin: 0;
+    font-size: var(--step-4);
+    line-height: 1.08;
+  }
+  .oq-second {
+    margin: 0;
+  }
+  .oq-second p {
+    margin: 0;
+    font-size: var(--step-2);
+    font-style: italic;
+    line-height: 1.25;
+    color: var(--color-accent);
+  }
+  .oq-second footer {
+    margin-block-start: 0.25rem;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+  @media (min-width: 64rem) {
+    .oq-stories-head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .oq-stories ol {
+    display: grid;
+    gap: 0 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .oq-stories li {
+    padding-block: 1rem 1.5rem;
+    border-block-start: 3px solid var(--color-text);
+  }
+  .oq-len {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    color: var(--color-accent);
+  }
+  .oq-stories h3 {
+    margin: 0;
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+  .oq-stories h3 a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+  .oq-by {
+    margin: 0.5rem 0 0;
+    color: var(--color-muted);
+  }
+  @media (min-width: 48rem) {
+    .oq-stories ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .oq-evenings {
+    padding-block: clamp(3rem, 6vw, 5rem) 0;
+  }
+  .oq-evenings ul {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .oq-evenings li {
+    display: grid;
+    gap: 0.2rem 2rem;
+    padding-block: 0.9rem;
+    border-block-start: 1px solid var(--color-border);
+  }
+  .oq-when {
+    font-family: var(--font-label);
+    color: var(--color-accent);
+  }
+  .oq-what {
+    font-size: var(--step-2);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  @media (min-width: 48rem) {
+    .oq-evenings li {
+      grid-template-columns: 16rem 1fr;
+      align-items: baseline;
+    }
+  }
+  .oq-venue {
+    margin: 0;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--color-border);
+    color: var(--color-muted);
+  }
+  .oq-help {
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+  .oq-help p {
+    margin: 1rem 0 0;
+    max-inline-size: 60ch;
+    font-size: var(--step-1);
+    line-height: 1.75;
+  }
+  .oq-help a {
+    color: var(--color-link);
+    font-weight: 600;
+    padding-block: 0.6rem;
+  }
+</style>

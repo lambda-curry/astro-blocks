@@ -1,0 +1,254 @@
+---
+import MenuList from "../../blocks/MenuList.astro";
+import pack from "../../../data/originals/restaurant.json";
+
+const phone = `tel:+1${pack.phone.replace(/\D/g, "")}`;
+---
+
+<div class="menu-page">
+  <main>
+    <header class="service">
+      <div class="identity">
+        <h1>{pack.business}</h1>
+        <p>{pack.address}</p>
+      </div>
+      <nav aria-label="Restaurant">
+        <a href="#brunch">Brunch</a>
+        <a href="#private-dining">Private dining</a>
+        <a class="reserve" href={pack.reservations}>Reserve <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <div class="paper">
+      <section class="dinner" aria-labelledby="dinner-heading">
+        <ul class="hours" aria-label="Hours" role="list">
+          {pack.hours.map((hours) => <li>{hours}</li>)}
+        </ul>
+        <div class="menu-heading">
+          <h2 id="dinner-heading">Dinner menu</h2>
+          <p>The menu changes seasonally.</p>
+        </div>
+        <dl class="courses">
+          {pack.menu.dinner.map(({ name, price }) => (
+            <div class="course">
+              <dt>{name}</dt>
+              <dd>{price}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="allergens">{pack.allergens}</p>
+      </section>
+
+      <MenuList
+        id="brunch"
+        class="brunch"
+        leader="none"
+        groups={[{
+          title: "Sunday brunch",
+          note: "Brunch adds:",
+          items: pack.menu.brunchAdds,
+        }]}
+      />
+    </div>
+  </main>
+
+  <footer class="service-end">
+    <section aria-labelledby="visit-heading">
+      <h2 id="visit-heading">Visit</h2>
+      <p>{pack.walkIns}.</p>
+      <a href={phone}>{pack.phone}</a>
+    </section>
+    <section id="private-dining" aria-labelledby="dining-heading">
+      <h2 id="dining-heading">Private dining</h2>
+      <p>{pack.privateDining}.</p>
+      <a href={`mailto:${pack.eventsEmail}`}>{pack.eventsEmail}</a>
+    </section>
+  </footer>
+</div>
+
+<style>
+  .menu-page {
+    --ink: #49241d;
+    --paper: #fff9ec;
+    --color-text: var(--ink);
+    --color-muted: #735342;
+    --color-link: var(--ink);
+    --color-focus: #8c3b1f;
+    --paper-rule: #cbad96;
+    --gutter: clamp(1rem, 4vw, 4rem);
+    --measure: 47rem;
+    background: #efdfcb;
+    color: var(--ink);
+    padding: var(--gutter);
+  }
+  .service,
+  .paper,
+  .service-end {
+    max-inline-size: 75rem;
+    margin-inline: auto;
+  }
+  .service {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 2rem;
+    padding-block-end: clamp(0.75rem, 2vw, 1.75rem);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.2vw, 2.9rem);
+    line-height: 1.18;
+    font-weight: 620;
+  }
+  .identity p {
+    margin: 0.2rem 0 0;
+    font-size: 1rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    font-weight: 650;
+  }
+  .reserve {
+    gap: 0.65em;
+    padding-inline: 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .paper {
+    background: var(--paper);
+    border: 4px double var(--paper-rule);
+    padding-inline: clamp(0.9rem, 4vw, 4rem);
+  }
+  .dinner,
+  .brunch {
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+  }
+  .hours {
+    margin: 0;
+    padding: 0.95rem 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.15rem clamp(0.75rem, 2.5vw, 2.5rem);
+    border-block-end: 1px solid var(--paper-rule);
+    list-style: none;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+  .hours li::first-letter,
+  .service-end section:first-child p::first-letter {
+    text-transform: uppercase;
+  }
+  .menu-heading {
+    margin-block: clamp(1.5rem, 3vw, 2.75rem) clamp(1rem, 2vw, 1.75rem);
+    text-align: center;
+  }
+  .menu-heading h2 {
+    margin: 0;
+    font-size: clamp(2.6rem, 7vw, 5.55rem);
+    font-style: italic;
+    font-weight: 430;
+    line-height: 1.16;
+    letter-spacing: -0.042em;
+    word-spacing: 0.06em;
+  }
+  .menu-heading p,
+  .allergens {
+    color: var(--color-muted);
+  }
+  .menu-heading p {
+    margin: 0.45rem 0 0;
+    font-size: 1rem;
+  }
+  .courses {
+    margin: 0;
+    border-block: 3px double var(--paper-rule);
+  }
+  .course {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-block: clamp(0.55rem, 1vw, 0.7rem);
+    line-height: 1.32;
+  }
+  .course + .course {
+    border-block-start: 1px solid var(--paper-rule);
+  }
+  dt {
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 2.1vw, 1.425rem);
+    font-weight: 500;
+  }
+  dd {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: clamp(0.875rem, 1.8vw, 1.15rem);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  .allergens {
+    margin-block: 0.85rem 0;
+    font-size: 0.9rem;
+  }
+  .brunch {
+    --section-gap: clamp(4rem, 9vw, 8rem);
+    --weight-display: 490;
+    --color-rule: var(--paper-rule);
+  }
+  .brunch :global(.name) {
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 2.1vw, 1.425rem);
+    font-weight: 500;
+  }
+  .brunch :global(.name)::first-letter {
+    text-transform: uppercase;
+  }
+  .service-end {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1.5rem 2rem;
+    padding: clamp(1.5rem, 4vw, 3.25rem) clamp(0rem, 4vw, 4rem) 0;
+  }
+  .service-end h2,
+  .service-end p {
+    margin: 0;
+  }
+  .service-end p {
+    margin-block-start: 0.55rem;
+  }
+  @media (max-width: 38rem) {
+    .service {
+      row-gap: 0.35rem;
+    }
+    nav {
+      column-gap: clamp(0.5rem, 3vw, 1rem);
+    }
+    .hours {
+      display: grid;
+      justify-content: start;
+      padding-block: 0.65rem;
+    }
+    .course {
+      column-gap: 0.6rem;
+    }
+  }
+</style>
