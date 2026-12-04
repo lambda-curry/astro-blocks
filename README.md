@@ -27,12 +27,12 @@ import HeroSplit from "../components/blocks/HeroSplit.astro";
 
 | Category | Items |
 | --- | --- |
-| Headers | `header-floating`, `header-editorial`, `header-transparent`, `header-minimal` |
+| Headers | `header-floating`, `header-editorial`, `header-transparent`, `header-minimal`, `header-dock` |
 | Heroes | `hero-split`, `hero-immersive`, `hero-typographic`, `hero-editorial`, `hero-front-desk`, `hero-program` |
-| Walkthroughs | `steps-numbered`, `timeline`, `alternating-rows` |
+| Walkthroughs | `steps-numbered`, `timeline`, `alternating-rows`, `offer-path` |
 | Features | `features-bento`, `features-editorial` |
-| Content | `collection`, `gallery`, `article`, `facts`, `schedule`, `compare`, `menu-list`, `locations-visit`, `detail-dialog`, `filter-collection`, `compare-tray` |
-| Footers | `footer-minimal`, `footer-columns`, `footer-wordmark`, `footer-cta` |
+| Content | `collection`, `gallery`, `article`, `facts`, `schedule`, `compare`, `menu-list`, `price-board`, `index-register`, `contents-list`, `locations-visit`, `detail-dialog`, `filter-collection`, `compare-tray` |
+| Footers | `footer-minimal`, `footer-columns`, `footer-wordmark`, `footer-cta`, `footer-colophon` |
 | Forms | `field`, `choice-group`, `form-status` |
 | Foundation | `button`, `breadcrumbs`, `pager`, `tokens` |
 
