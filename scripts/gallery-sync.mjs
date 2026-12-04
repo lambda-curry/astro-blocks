@@ -11,12 +11,12 @@
 // files this script owns. Tokens live in ~/.config/astro-blocks, never in the repository.
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { galleryMediaUrls, isGalleryMediaSource, planGalleryMedia, readGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
+import { fileURLToPath } from "node:url";
+import { galleryMediaUrls, isGalleryMediaSource, nextGalleryMediaSource, readGalleryMedia, reserveGalleryMedia, serializeGalleryMedia, syncGalleryMedia } from "./gallery-media.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const [command, ...rest] = process.argv.slice(2);
@@ -35,6 +35,8 @@ const receipt = { calls: 0, requestBytes: 0, responseBytes: 0, phases: {} };
 // Gallery files that run only on the draft, because they import its EmDash runtime. Each one lives under hosted/
 // here, outside the local site, and is written to the draft at the same path without that prefix.
 const hosted = ["src/pages/[slug].astro"];
+const serviceGrammar = "src/pages/canvas/service-grammar/[direction].astro";
+const guardedRoutes = [...hosted, serviceGrammar];
 const source = (path) => (hosted.includes(path) ? `hosted/${path}` : path);
 // A hosted file replaces a draft route the starter created. The sync replaces it only when the draft copy is an
 // untouched Site Boulder starter copy (sha256 of every starter's version, v1-v15) or a committed gallery version;
@@ -75,6 +77,7 @@ async function manifest() {
     "src/pages/[...example].astro",
     "src/pages/blocks/[name].astro",
     "src/pages/canvas/[name].astro",
+    serviceGrammar,
     ...hosted,
     ...(await list("public/gallery", /\.svg$/)),
   ];
@@ -305,6 +308,9 @@ async function sync() {
   const approveMedia = flag("--approve-media");
   const fixtures = await readGalleryMedia(root);
   if (approveMedia && !option("--site")) throw new Error("--approve-media requires an explicit existing --site.");
+  if (fixtures.length && !dryRun && !approveMedia) {
+    throw new Error("Media sync requires --approve-media after the owner approves the exact files for public use.");
+  }
   const catalog = JSON.parse(await readFile(join(root, "src/data/catalog.json"), "utf8"));
   let siteId = option("--site");
   if (!siteId && dryRun) throw new Error("--dry-run needs an existing --site; it never creates a draft.");
@@ -361,8 +367,7 @@ async function sync() {
   // caps the JSON-encoded source at 64,000 bytes over the budget; this gallery's escaping adds about 6%,
   // below the 8% that would make that cap bind first. Sizes come from the draft's real files and this
   // checkout.
-  const media = await phase("media-plan", () => planGalleryMedia(tool, siteId, fixtures, { dryRun, approveMedia }));
-  console.log(`gallery media: ${media.urls.size} approved, ${media.pending.length} ${dryRun ? "to verify (dry run skipped media calls)" : "to upload"}.`);
+  if (fixtures.length && dryRun) console.log(`gallery media: ${fixtures.length} locally verified; dry run skips media calls.`);
   const paths = await manifest();
   const plan = await phase("plan", async () => {
     const listing = await draftListing(siteId);
@@ -370,12 +375,16 @@ async function sync() {
     const present = managed.filter((path) => listing.files.has(path));
     const leaving = retired.filter((path) => listing.files.has(path) && !managed.includes(path));
     const current = await readFiles(siteId, [...present, ...leaving]);
+    const currentMedia = current.get(galleryMediaUrls);
+    const plannedMedia = fixtures.length
+      ? serializeGalleryMedia(reserveGalleryMedia(fixtures), (currentMedia?.revision ?? 0) + 1)
+      : currentMedia?.content ?? nextGalleryMediaSource(undefined, new Map());
     const next = new Map();
     for (const { files } of installs) for (const { target, bytes: size } of files) next.set(target, size);
     // The write phase sends exactly these contents, so a file edited mid-sync can't slip past the checks.
     const contents = new Map();
     for (const path of paths) {
-      contents.set(path, path === galleryMediaUrls ? media.plannedSource : await readFile(join(root, source(path)), "utf8"));
+      contents.set(path, path === galleryMediaUrls ? plannedMedia : await readFile(join(root, source(path)), "utf8"));
       next.set(path, bytes(contents.get(path)));
     }
     const removed = [...present, ...leaving].reduce((sum, path) => sum + bytes(current.get(path).content), 0);
@@ -387,14 +396,13 @@ async function sync() {
       `plan: read ${present.length} managed files${leaving.length ? ` and ${leaving.length} retired` : ""} (${current.reread} needed a second read); source ${listing.budget.bytes} of ${listing.budget.limitBytes} bytes now, ${projected} after this sync; ${files} of ${listing.budget.limitFiles} files${leaving.length ? ` (${peak} before the retired go)` : ""}.`,
     );
     const edited = leaving.filter((path) => !released(path).has(current.get(path).content));
-    const customized = hosted.filter((path) => {
+    const customized = guardedRoutes.filter((path) => {
       const draft = current.get(path)?.content;
       return draft !== undefined && draft !== contents.get(path) && !starterCopies[path]?.has(sha256(draft)) && !released(source(path)).has(draft);
     });
-    const existingMedia = current.get(galleryMediaUrls)?.content;
-    if (existingMedia !== undefined && !isGalleryMediaSource(existingMedia)) customized.push(galleryMediaUrls);
-    // The write phase must find these exact draft contents again before replacing them.
-    const guarded = new Map([...hosted, galleryMediaUrls].filter((path) => current.has(path)).map((path) => [path, current.get(path).content]));
+    const editedMapping = fixtures.length && currentMedia && !isGalleryMediaSource(currentMedia);
+    // Guard both the version and the bytes from planning through the revisioned write.
+    const guarded = new Map([...guardedRoutes, galleryMediaUrls].filter((path) => current.has(path)).map((path) => [path, current.get(path)]));
     // Each registry_add call writes its items' new closure files, and one item's closure can't be split across
     // calls; edit_site writes gallery files one by one at most.
     const oversized = [
@@ -408,6 +416,7 @@ async function sync() {
       peak > listing.budget.limitFiles && `it needs ${peak} files${leaving.length ? " before the retired ones go" : ""} and the draft allows ${listing.budget.limitFiles}`,
       oversized.length && `the platform refuses a file over ${maxFileBytes} bytes and a registry_add call over ${maxAddWrites} files or ${maxFileBytes} bytes, so ${oversized.join(", ")} would fail after earlier writes landed`,
       edited.length && `${edited.join(", ")} changed on the draft after a release synced it, so the sync won't remove it; merge or delete it by hand`,
+      editedMapping && `${galleryMediaUrls} differs from the generated contents for its draft revision; merge it by hand`,
       customized.length && `${customized.join(", ")} on the draft is neither a starter copy nor a committed gallery version, so the sync won't replace it; merge it by hand`,
     ].filter(Boolean);
     if (problems.length) throw new Error(`This sync can't land: ${problems.join("; ")}. No registry or gallery files were written.`);
@@ -416,9 +425,9 @@ async function sync() {
     return { listing, contents, retire, guarded };
   });
 
-  if (!dryRun) {
-    const mediaSource = await phase("media", () => syncGalleryMedia(tool, siteId, media));
-    plan.contents.set(galleryMediaUrls, mediaSource);
+  if (fixtures.length && !dryRun) {
+    const urls = await phase("media", () => syncGalleryMedia(tool, siteId, fixtures, approveMedia));
+    plan.contents.set(galleryMediaUrls, nextGalleryMediaSource(plan.guarded.get(galleryMediaUrls), urls));
   }
 
   if (!dryRun)
@@ -435,10 +444,12 @@ async function sync() {
   const current = await phase("read", () => readFiles(siteId, paths.filter((path) => plan.listing.files.has(path))));
   const writes = [];
   for (const path of paths) {
+    if (path === galleryMediaUrls && !fixtures.length && plan.listing.files.has(path)) continue;
     const content = plan.contents.get(path);
     const existing = current.get(path);
     if (existing?.content === content) continue;
-    if (plan.guarded.has(path) && existing?.content !== plan.guarded.get(path))
+    const planned = plan.guarded.get(path);
+    if (planned && (existing?.content !== planned.content || existing.revision !== planned.revision || existing.fileId !== planned.fileId))
       throw new Error(`${path} changed on the draft after planning; rerun the sync. No gallery files were written.`);
     writes.push(existing ? { path, content, expectedRevision: existing.revision, expectedFileId: existing.fileId } : { path, content, expectedRevision: 0 });
   }
@@ -514,7 +525,7 @@ async function sync() {
   console.log(JSON.stringify({ siteId, ...receipt }, null, 2));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === await realpath(process.argv[1]).catch(() => undefined)) {
   if (command === "login") await login();
   else if (command === "sites") await sites();
   else if (command === "sync") await sync();
