@@ -30,11 +30,11 @@ interface Props extends HTMLAttributes<"section"> {
   /** A short line beside the actions: "Or just walk in." */
   aside?: string;
   surface?: "board" | "card";
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
 }
 
 const { title, intro, rows, notice, actions = [], aside, surface = "board", headingLevel = 2, class: className, ...attrs } = Astro.props;
-const Heading = `h${headingLevel}` as "h2" | "h3";
+const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // Split "from $120 per wheel" into a quiet lead, the figure, and a quiet tail, so the figure aligns at the right edge.
 const split = (price: string) => {
@@ -180,7 +180,7 @@ const split = (price: string) => {
   .name {
     grid-area: name;
     font-family: var(--_face);
-    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-size: var(--sec-board-name-size, var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)));
     font-weight: var(--sec-board-weight, 700);
     letter-spacing: var(--_tracking);
     line-height: 1.1;
@@ -188,7 +188,7 @@ const split = (price: string) => {
   }
   .note {
     grid-area: note;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-size: var(--sec-board-note-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
     line-height: 1.4;
     color: color-mix(in oklab, var(--_ink) 74%, var(--_ground));
   }
@@ -204,7 +204,7 @@ const split = (price: string) => {
   /* A figure stays whole unless it outgrows its column, as a long price can with large text. */
   .figure {
     font-family: var(--_face);
-    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-size: var(--sec-board-figure-size, var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)));
     font-weight: var(--sec-board-weight, 700);
     font-variant-numeric: tabular-nums lining-nums;
     line-height: 1;
@@ -282,7 +282,7 @@ const split = (price: string) => {
       padding-block-end: 1.25rem;
     }
     .title {
-      font-size: min(var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)), 8.5cqi);
+      font-size: var(--sec-board-title-size, min(var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)), 8.5cqi));
     }
     .intro {
       justify-self: end;
