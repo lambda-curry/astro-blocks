@@ -49,7 +49,7 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
         <p class="status-row">
           <slot name="status">
             {facts.map((fact) => (
-              <span>{parts(fact).map(({ text, phone }) => (phone ? <span class="phone">{text}</span> : text))}</span>
+              <span>{parts(fact).map(({ text, phone }) => (phone ? <span class="phone">{text.split(/(?<=-)/).map((piece, index) => (index ? [<wbr />, piece] : piece))}</span> : text))}</span>
             ))}
           </slot>
         </p>
@@ -120,6 +120,7 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
   .status-row {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     column-gap: 1em;
     inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin: 0 auto;
@@ -144,18 +145,26 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     text-align: center;
     color: color-mix(in oklab, var(--_ink) 50%, var(--_band));
   }
-  /* A link in the status line keeps a 44px target without making the line taller. */
+  /* A link in the status line is a full 44px target, reserved in normal flow; the facts share one baseline. */
   .status-row :global(a) {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
     min-inline-size: 44px;
-    padding-block: max(0px, (44px - 1.35em) / 2);
-    margin-block: min(0px, (1.35em - 44px) / 2);
+    max-inline-size: 100%;
     color: inherit;
     text-underline-offset: 0.2em;
   }
+  /* A phone number moves to the next line whole. Wider than the line, it wraps at a space or a hyphen, never inside a
+     digit group. */
+  .phone {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
   .phone,
   .status-row :global(a[href^="tel:"]) {
-    white-space: nowrap;
+    overflow-wrap: normal;
   }
   .status-row > :global(span:first-child),
   .status-row :global(strong) {
