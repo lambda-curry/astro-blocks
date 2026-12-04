@@ -147,7 +147,7 @@ const split = (price: string) => {
     font-size: min(var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)), 14cqi);
     overflow-wrap: break-word;
     font-weight: var(--sec-board-weight, 700);
-    line-height: 1.05;
+    line-height: var(--leading-display, 1.08);
     letter-spacing: var(--_tracking);
     text-transform: var(--_transform);
   }
@@ -166,7 +166,8 @@ const split = (price: string) => {
   }
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* The name keeps room for a word, so a long price wraps its terms under the figure instead of breaking the name. */
+    grid-template-columns: minmax(min(100%, 8em), 1fr) auto;
     grid-template-areas: "name price" "note note";
     align-items: baseline;
     gap: 0.25rem 1rem;
@@ -199,8 +200,6 @@ const split = (price: string) => {
   }
   .figure {
     white-space: nowrap;
-  }
-  .figure {
     font-family: var(--_face);
     font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
     font-weight: var(--sec-board-weight, 700);

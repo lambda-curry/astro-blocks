@@ -2854,8 +2854,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeaderDock.astro",
-          "bytes": 9888,
-          "sha256": "2b0615084eea658b0a2a43ad6d87d55a895d8e46ba2105a81d0c9df6e88d32ac"
+          "bytes": 11270,
+          "sha256": "b7ff7c4fc5452ba794747422db45349183fe643f12fe9ba69415790bf1df01dc"
         }
       ],
       "import": "../components/blocks/HeaderDock.astro",
@@ -2883,7 +2883,7 @@
           "type": "string[]",
           "required": false,
           "default": "[]",
-          "description": "Optional status line above the bar: today's hours, a seasonal exception, an address. Plain text items, or the status slot."
+          "description": "Optional status line above the bar: today's hours, a seasonal exception, an address, a phone number. One fact per item, or the\nstatus slot. The line wraps between facts (an item written with its own \" · \" counts as several), never inside a phone number."
         },
         {
           "name": "tone",
@@ -5106,8 +5106,8 @@
       "files": [
         {
           "target": "src/components/blocks/PriceBoard.astro",
-          "bytes": 9976,
-          "sha256": "5fba66464fbb099fdaf66f32f5897bbe28744c1bc5880b03aa34e57ae66af201"
+          "bytes": 10118,
+          "sha256": "ea89877436eed0fea1cfdc52981cd6c446664eb51c6ceb2ebace53d49d25947b"
         }
       ],
       "import": "../components/blocks/PriceBoard.astro",
@@ -5690,7 +5690,7 @@
       },
       "slots": [],
       "clientScript": false,
-      "usage": "---\nimport FooterColophon from \"../components/blocks/FooterColophon.astro\";\n---\n\n<FooterColophon\n  name=\"Quarry Bread\"\n  signoff=\"Bread until it's gone, usually by noon.\"\n  columns={[\n    { title: \"Visit\", lines: [\"14 Mill Lane\", \"Ground floor, side door on Saturdays\"], links: [{ label: \"Directions\", href: \"/visit\" }] },\n    { title: \"Hours\", rows: [{ label: \"Wed–Fri\", value: \"7 am–2 pm\" }, { label: \"Sat–Sun\", value: \"8 am–1 pm\" }, { label: \"Mon–Tue\", value: \"Closed\" }] },\n    { title: \"Order\", links: [{ label: \"Order for Saturday\", href: \"/order\" }, { label: \"hello@quarrybread.example\", href: \"mailto:hello@quarrybread.example\" }] },\n  ]}\n  links={[{ label: \"Wholesale\", href: \"/wholesale\" }, { label: \"Instagram\", href: \"https://www.instagram.com/example_quarry_bread/\" }]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
+      "usage": "---\nimport FooterColophon from \"../components/blocks/FooterColophon.astro\";\n---\n\n<FooterColophon\n  name=\"Quarry Bread\"\n  signoff=\"Bread until it's gone, usually by noon.\"\n  columns={[\n    { title: \"Visit\", lines: [\"14 Mill Lane\", \"Ground floor, side door on Saturdays\"], links: [{ label: \"Directions\", href: \"/visit\" }] },\n    { title: \"Hours\", rows: [{ label: \"Wed–Fri\", value: \"7 am–2 pm\" }, { label: \"Sat–Sun\", value: \"8 am–1 pm\" }, { label: \"Mon–Tue\", value: \"Closed\" }] },\n    { title: \"Order\", links: [{ label: \"Order for Saturday\", href: \"/order\" }, { label: \"hello@quarrybread.example\", href: \"mailto:hello@quarrybread.example\" }] },\n  ]}\n  links={[{ label: \"Wholesale\", href: \"/wholesale\" }, { label: \"Newsletter\", href: \"/newsletter\" }]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-colophon#v0.1.21"
     },
     {

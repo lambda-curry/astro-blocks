@@ -20,7 +20,8 @@ interface Props extends HTMLAttributes<"header"> {
   homeHref?: string;
   /** Two to five tasks. Four reads best: two rows of two on a phone. */
   tasks: Task[];
-  /** Optional status line above the bar: today's hours, a seasonal exception, an address. Plain text items, or the status slot. */
+  /** Optional status line above the bar: today's hours, a seasonal exception, an address, a phone number. One fact per item, or the
+      status slot. The line wraps between facts (an item written with its own " · " counts as several), never inside a phone number. */
   status?: string[];
   /** Match the opening's surface. */
   tone?: "base" | "surface" | "inverse" | "accent";
@@ -34,6 +35,10 @@ const here = trim(Astro.url.pathname);
 const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 const composed = Astro.slots.has("brand");
 const hasStatus = status.length > 0 || Astro.slots.has("status");
+const facts = status.flatMap((item) => item.split(/\s+·\s+/)).filter(Boolean);
+// A run of seven or more digits with phone punctuation stays on one line; the fact around it can still wrap.
+const phone = /(\+?\(?\d[\d ().-]{5,}\d)/;
+const parts = (fact: string) => fact.split(phone).map((text, index) => ({ text, phone: index % 2 === 1 && text.replace(/\D/g, "").length >= 7 }));
 const count = Math.min(Math.max(tasks.length, 1), 5);
 ---
 
@@ -42,7 +47,11 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     hasStatus && (
       <div class="status">
         <p class="status-row">
-          <slot name="status">{status.map((item) => <span>{item}</span>)}</slot>
+          <slot name="status">
+            {facts.map((fact) => (
+              <span>{parts(fact).map(({ text, phone }) => (phone ? <span class="phone">{text}</span> : text))}</span>
+            ))}
+          </slot>
         </p>
       </div>
     )
@@ -105,29 +114,43 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
   .status {
     border-block-end: var(--rule-weight, 1px) solid var(--_rule);
   }
+  /* Facts run as one line, joined by a middle dot, and wrap between facts. Each dot hangs in the gap before its
+     fact; a dot that would start a line falls outside the row and is clipped, so every line starts with a fact.
+     The clip leaves 4px on the start side for a focus ring. */
   .status-row {
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1em;
     inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin: 0 auto;
     padding-block: 0.5rem;
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     line-height: 1.35;
     color: color-mix(in oklab, var(--_ink) 82%, var(--_band));
+    clip-path: inset(-1em -1em -1em -4px);
   }
-  /* Items run as one line of facts, joined by a middle dot. A fact never breaks inside itself
-     (a phone number, an hour range); the line wraps between facts. */
+  .status-row:dir(rtl) {
+    clip-path: inset(-1em -4px -1em -1em);
+  }
   .status-row > :global(span) {
-    display: inline-block;
+    position: relative;
     max-inline-size: 100%;
   }
   .status-row > :global(span + span)::before {
     content: "·";
-    margin-inline: 0.5em;
+    position: absolute;
+    inset-inline-end: 100%;
+    inline-size: 1em;
+    text-align: center;
     color: color-mix(in oklab, var(--_ink) 50%, var(--_band));
   }
   .status-row :global(a) {
     color: inherit;
     text-underline-offset: 0.2em;
+  }
+  .phone,
+  .status-row :global(a[href^="tel:"]) {
+    white-space: nowrap;
   }
   .status-row > :global(span:first-child),
   .status-row :global(strong) {
@@ -162,8 +185,9 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     inline-size: auto;
   }
 
-  /* The dock: a ruled grid of task cells. Phones get two columns (three for an odd count of 3 or 5,
-     so no task sits alone), each cell at least 3.5rem tall for a thumb. */
+  /* The dock: a ruled grid of task cells. Phones get two columns, each cell at least 3.5rem tall for a thumb.
+     An odd count of 3 or 5 runs three across when the words fit, so no task sits alone; on the narrowest
+     phones or with large text (the query is in em, so it follows text size) the last task takes the row. */
   .dock {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -173,16 +197,22 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     border-block-start: var(--rule-weight, 1px) solid var(--_rule);
     border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
   }
-  .dock.odd {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .dock.odd > li:last-child {
+    grid-column: 1 / -1;
   }
-  .dock.odd > li {
-    grid-column: span 2;
-  }
-  /* Five tasks: three over two, the two sharing the row equally. */
-  .dock.odd > li:nth-child(4):nth-last-child(2),
-  .dock.odd > li:nth-child(5):last-child {
-    grid-column: span 3;
+  @container (min-width: 22em) {
+    .dock.odd {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .dock.odd > li,
+    .dock.odd > li:last-child {
+      grid-column: span 2;
+    }
+    /* Five tasks: three over two, the two sharing the row equally. */
+    .dock.odd > li:nth-child(4):nth-last-child(2),
+    .dock.odd > li:nth-child(5):last-child {
+      grid-column: span 3;
+    }
   }
   .dock > li {
     display: flex;
