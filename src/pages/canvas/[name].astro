@@ -10,12 +10,18 @@ const item = catalog.items.find((entry) => entry.name === name);
 if (!item?.example) return new Response("Not found", { status: 404 });
 // Sections and inline pieces sit inside a page's content column; headers and footers span the page.
 const shell = item.placement === "section" || item.placement === "inline";
+// A hero opens the page's main content; headers and footers stay outside it.
+const opening = item.placement === "page-start" && item.category === "hero";
 ---
 
 <Canvas title={item.title} theme={Astro.url.searchParams.get("theme")}>
   {
     shell ? (
       <main class="canvas-shell">
+        <BlockExample name={name} />
+      </main>
+    ) : opening ? (
+      <main>
         <BlockExample name={name} />
       </main>
     ) : (
