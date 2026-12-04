@@ -2,6 +2,8 @@
 // Alternate brand: a ferry café with three shorter lines, one round picture and one line with no picture,
 // on the theme's own surface. No identity row: the page's header sits above it.
 import HeroInlineMedia from "../../blocks/HeroInlineMedia.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
@@ -10,8 +12,8 @@ import HeroInlineMedia from "../../blocks/HeroInlineMedia.astro";
     {
       lead: "Coffee",
       image: {
-        src: "/gallery/hero-plate.svg",
-        alt: "",
+        src: media("/gallery/restaurant-08-vegetables.jpg"),
+        alt: "Leeks, garlic and onions piled on a market stall.",
         width: 1600,
         height: 1071,
         shape: "round",
@@ -22,8 +24,8 @@ import HeroInlineMedia from "../../blocks/HeroInlineMedia.astro";
     {
       lead: "Open",
       image: {
-        src: "/gallery/hero-plate.svg",
-        alt: "",
+        src: media("/gallery/restaurant-02-tomato-salad.jpg"),
+        alt: "A bowl of mixed leaf salad with tomato wedges and grains on a wooden table.",
         width: 1600,
         height: 1200,
         shape: "square",

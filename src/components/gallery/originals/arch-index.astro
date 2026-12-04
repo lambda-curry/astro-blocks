@@ -3,6 +3,8 @@
 // feasibility study; the three projects follow as numbered index rows with their real facts. Photos appear only as
 // small material swatches, each captioned illustrative, so they can't be read as the projects.
 import pack from "../../../data/originals/architecture.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 // Every fact shown is cut from the pack's own strings; the build fails if a cut no longer matches its source.
 const cut = (source: string, part: string) => {
@@ -107,7 +109,7 @@ const mail = `mailto:${pack.email}`;
                   </div>
                 </dl>
                 <figure class="ai-swatch">
-                  <img src={row.swatch.image.src} alt={row.swatch.image.alt} width={row.swatch.image.width} height={row.swatch.image.height} loading={index ? "lazy" : "eager"} />
+                  <img src={media(row.swatch.image.src)} alt={row.swatch.image.alt} width={row.swatch.image.width} height={row.swatch.image.height} loading={index ? "lazy" : "eager"} />
                   <figcaption>Illustrative: {row.swatch.shows}</figcaption>
                 </figure>
               </li>

@@ -4,6 +4,8 @@
 // component, the CMS settings read and the data imports changed.
 import Button from "../../ui/Button.astro";
 import pack from "../../../data/originals/tallgrass.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const site = { short: pack.short, descriptor: pack.descriptor };
 const links = pack.nav;
@@ -12,7 +14,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 const isCurrent = (_href: string) => undefined;
 const brand = pack.business;
 const logo = undefined as { src: string; alt?: string } | undefined;
-const cover = { url: pack.images[0].src, alt: pack.images[0].alt };
+const cover = { url: media(pack.images[0].src), alt: pack.images[0].alt };
 const pins = pack.callouts.map((c) => ({ latin: c.latin ?? "", common: c.label, x: c.x, y: c.y, px: c.px, py: c.py, xs: c.xs, ys: c.ys, pxs: c.pxs, pys: c.pys }));
 ---
 
@@ -22,7 +24,7 @@ const pins = pack.callouts.map((c) => ({ latin: c.latin ?? "", common: c.label, 
     <a class="brand" href="/" aria-label={brand}>
       {
         logo ? (
-          <img src={logo.src} alt={logo.alt ?? brand} />
+          <img src={media(logo.src)} alt={logo.alt ?? brand} />
         ) : (
           <>
             <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">

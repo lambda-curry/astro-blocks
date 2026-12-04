@@ -3,6 +3,8 @@
 // Reproduced from the site's own Poster.astro and header; only the CMS image component and data imports changed.
 import Seal from "../../ui/Seal.astro";
 import pack from "../../../data/originals/halfspeed.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const siteTitle = pack.business;
 const sessions = pack.sessions;
@@ -26,7 +28,7 @@ const words = siteTitle.trim().split(/\s+/);
   <main id="main">
 <section class="poster" aria-labelledby="name">
   <figure class="duo poster-photo">
-    <img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="eager" />
+    <img src={media(photo.src)} width={photo.width} height={photo.height} alt={photo.alt} loading="eager" />
   </figure>
   <div class="poster-shade"></div>
 

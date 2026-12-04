@@ -1,6 +1,8 @@
 ---
 import HeroDrawingSheet from "../blocks/HeroDrawingSheet.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 ---
 
 <main>
@@ -12,8 +14,8 @@ import HeaderMinimal from "../blocks/HeaderMinimal.astro";
     { label: "See the three projects", href: "#work" },
   ]}
   image={{
-    src: "/gallery/hero-plate.svg",
-    alt: "",
+    src: media("/gallery/tallgrass-tufted-hairgrass.jpg"),
+    alt: "Tufted hairgrass (Deschampsia cespitosa): an open, airy seed head on a fine stem, in soft light against blurred green and brown ground.",
     width: 1800,
     height: 1200,
     mirror: true,
