@@ -9,14 +9,14 @@ import type { HTMLAttributes } from "astro/types";
 interface Entry {
   title: string;
   href?: string;
-  target?: string;
+  target?: "_self" | "_blank";
   /** One sentence of substance: what it is, what was done. */
   text?: string;
   /** Values for the columns, in the same order as `columns`. Leave a value empty for an unknown fact. */
   values?: string[];
   /** A small swatch beside the entry. Mark `illustrative` when the image is not of this exact thing. */
   image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean };
-  /** Overrides the running number, such as "A-07" or "Plate 12". */
+  /** Overrides the running number, such as "A-07" or "Plate 12". Longer than four characters, it is set smaller. */
   number?: string;
 }
 interface Props extends HTMLAttributes<"section"> {
@@ -39,15 +39,36 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 const pad = (n: number) => String(n).padStart(2, "0");
 const cols = Math.min(columns.length, 4);
 const hasImages = entries.some((entry) => entry.image);
-const id = attrs.id ?? `register-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+// A supplied id wins. Otherwise the title, in any script, plus a short hash of the entries, so two registers on one page
+// never share a heading id.
+const hash = (text: string) => {
+  let value = 2166136261;
+  for (const char of text) value = Math.imul(value ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
+  return value.toString(36).slice(0, 6);
+};
+const slug = title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+const id = attrs.id ?? `register-${slug || "list"}-${hash([title, ...entries.map((entry) => entry.title)].join("\n"))}`;
+const long = (entry: Entry) => Boolean(entry.number && entry.number.length > 4);
+// The aligned table needs its tracks to fit: most registers fit from 56rem; three or more fact columns with swatches,
+// or a long custom number, wait until 72rem.
+const late = (cols >= 3 && hasImages) || entries.some(long);
+// The caller's style as text, written before the block's own; an object's camelCase keys become CSS names.
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 ---
 
-<section {...attrs} id={id} class:list={["index-register", { "has-images": hasImages }, className]} style={[style, `--_cols: ${cols}`].filter(Boolean).join(";")} aria-labelledby={`${id}-title`}>
+<section {...attrs} id={id} class:list={["index-register", { "has-images": hasImages, late }, className]} style={[styleText(style), `--_cols: ${Math.max(cols, 1)}`].filter(Boolean).join("; ")} aria-labelledby={`${id}-title`}>
   <div class="head">
     <Heading id={`${id}-title`} class="title">{title}</Heading>
     {kicker && <p class="kicker">{kicker}</p>}
     {intro && <p class="intro">{intro}</p>}
   </div>
+  <div class="table">
   {
     cols > 0 && (
       <div class="colheads" aria-hidden="true">
@@ -61,8 +82,8 @@ const id = attrs.id ?? `register-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-
   <ol class="rows" role="list">
     {
       entries.map((entry, index) => (
-        <li class="row">
-          <span class="num" aria-hidden="true">{entry.number ?? pad(index + 1)}</span>
+        <li class:list={["row", { long: long(entry) }]}>
+          <span class:list={["num", { long: long(entry) }]} aria-hidden="true">{entry.number ?? pad(index + 1)}</span>
           <div class="main">
             <Item class="name">
               {entry.href ? (
@@ -99,6 +120,7 @@ const id = attrs.id ?? `register-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-
       ))
     }
   </ol>
+  </div>
   <slot />
 </section>
 
@@ -181,6 +203,16 @@ const id = attrs.id ?? `register-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-
     font-variant-numeric: tabular-nums lining-nums;
     line-height: 0.85;
     color: var(--sec-register-num-color, var(--color-text, #1b1f22));
+  }
+  .num.long {
+    max-inline-size: min(9rem, 100%);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.1;
+  }
+  /* A long custom number sits above its entry on narrow columns instead of taking a side column. */
+  .row.long {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "num" "main" "facts" "swatch";
   }
   .main {
     grid-area: main;
@@ -271,7 +303,9 @@ const id = attrs.id ?? `register-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-
     font-size: 0.6875rem;
   }
 
-  /* Wide: one aligned table. The numeral and name lead; facts sit in columns the heads label once. */
+  /* Wide: one aligned table. The column heads and every row share the table's tracks through subgrid, so a fact sits
+     under its head and a long number widens the number column for every row. Without subgrid, or before the tracks fit,
+     the facts stay labelled pairs. */
   @container (min-width: 56rem) {
     .head {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -286,50 +320,113 @@ const id = attrs.id ?? `register-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-
     .intro {
       grid-area: intro;
     }
-    .colheads,
-    .row {
-      display: grid;
-      grid-template-columns:
-        minmax(4.5rem, auto)
-        minmax(16rem, 2.4fr)
-        repeat(var(--_cols), minmax(6.5rem, 1fr))
-        var(--_swatch, 0);
-      column-gap: var(--space-5, 1.5rem);
+  }
+  @supports (grid-template-columns: subgrid) {
+    @container (min-width: 56rem) {
+      .index-register:not(.late) .table {
+        display: grid;
+        grid-template-columns:
+          minmax(4.5rem, max-content)
+          minmax(16rem, 2.4fr)
+          repeat(var(--_cols), minmax(6.5rem, 1fr))
+          var(--_swatch, 0);
+        column-gap: var(--space-5, 1.5rem);
+      }
+      .index-register:not(.late) .colheads,
+      .index-register:not(.late) .rows,
+      .index-register:not(.late) .row {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+      .index-register:not(.late) .colheads {
+        padding-block: 0.625rem;
+        border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+      }
+      .index-register:not(.late) .row {
+        grid-template-areas: none;
+        align-items: start;
+        padding-block: var(--space-6, 2rem);
+      }
+      .index-register:not(.late) .num,
+      .index-register:not(.late) .main,
+      .index-register:not(.late) .swatch {
+        grid-area: auto;
+      }
+      .index-register:not(.late) .facts {
+        grid-area: auto;
+        grid-column: 3 / span var(--_cols);
+        display: grid;
+        grid-template-columns: subgrid;
+        padding-block-start: 0.4rem;
+      }
+      .index-register:not(.late) .fact dt {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .index-register:not(.late) .swatch {
+        grid-column: -2;
+      }
+      .index-register:not(.late) figure {
+        inline-size: 100%;
+      }
     }
-    .colheads {
-      padding-block: 0.625rem;
-      border-block-end: var(--rule-weight, 1px) solid var(--_rule);
-    }
-    .row {
-      grid-template-areas: none;
-      align-items: start;
-      padding-block: var(--space-6, 2rem);
-    }
-    .num,
-    .main,
-    .swatch {
-      grid-area: auto;
-    }
-    .facts {
-      grid-area: auto;
-      grid-column: 3 / span var(--_cols);
-      display: grid;
-      grid-template-columns: subgrid;
-      padding-block-start: 0.4rem;
-    }
-    .fact dt {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    .swatch {
-      grid-column: -2;
-    }
-    figure {
-      inline-size: 100%;
+    @container (min-width: 72rem) {
+      .late .table {
+        display: grid;
+        grid-template-columns:
+          minmax(4.5rem, max-content)
+          minmax(16rem, 2.4fr)
+          repeat(var(--_cols), minmax(6.5rem, 1fr))
+          var(--_swatch, 0);
+        column-gap: var(--space-5, 1.5rem);
+      }
+      .late .colheads,
+      .late .rows,
+      .late .row {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+      }
+      .late .colheads {
+        padding-block: 0.625rem;
+        border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+      }
+      .late .row {
+        grid-template-areas: none;
+        align-items: start;
+        padding-block: var(--space-6, 2rem);
+      }
+      .late .num,
+      .late .main,
+      .late .swatch {
+        grid-area: auto;
+      }
+      .late .facts {
+        grid-area: auto;
+        grid-column: 3 / span var(--_cols);
+        display: grid;
+        grid-template-columns: subgrid;
+        padding-block-start: 0.4rem;
+      }
+      .late .fact dt {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .late .swatch {
+        grid-column: -2;
+      }
+      .late figure {
+        inline-size: 100%;
+      }
     }
   }
 </style>
