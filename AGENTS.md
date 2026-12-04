@@ -48,7 +48,7 @@ npm run fonts        # regenerate font stylesheets, font-pack.json and font-* it
 npm run registry     # validate, shadcn build, derive catalog
 npm run check        # generated files current + astro check
 npm run validate     # shadcn registry validate
-npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/1440 renders, contact sheets, focus/target/menu/overflow checks into qa/ (dev server running)
+npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/1440 renders, contact sheets, focus/target/menu/overflow, touching or clipped display text and undecoded images into qa/ (dev server running; --widths 390,768,1024,1440 for the tablet steps)
 ```
 
 Release: set `version` in `package.json`, update every `#v…` ref (registry.json dependencies and the README's commands) and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
@@ -62,7 +62,7 @@ Release: set `version` in `package.json`, update every `#v…` ref (registry.jso
   4. Would it survive a legitimate refactor?
 - Add a rule to `scripts/build-registry.mjs` only when breaking it breaks installs or consumers. Taste stays with the [quality playbook](docs/quality-playbook.md).
 - **CI** (`check.yml`) runs `npm run check`, `npm run validate` and `astro build`.
-- **On demand**, run `npm run shots` (see Commands) before changing a block's defaults or tokens.
+- **On demand**, run `npm run shots` (see Commands) before changing a block's defaults or tokens, and `node scripts/shots-probe.mjs` plus `--self-test` after changing its image or display-text checks.
 - Every site that installs a block faces Site Boulder's hosted `check_site`, which runs `astro check` with Cloudflare's Workers types. Their `Element.append` shadows the DOM's, so move nodes with `appendChild` in client scripts.
 - Retire a check only after its replacement fails on the same defect, and say which check now owns it.
 - TypeScript stays on 6.x: `astro check` (`@astrojs/check` 0.9.x) needs TypeScript's JavaScript API and doesn't support TypeScript 7. Revisit when it does.

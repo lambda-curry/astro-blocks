@@ -1,9 +1,16 @@
 // Render gallery canvases for visual review, plus the few checks a screenshot can't show.
 // Usage: node scripts/screenshots.mjs [--base http://localhost:4321] [--themes default,paper,ink] [--out qa]
-//          [--sheet] [--interact] [--stress] [--contrast] [--viewport] [names...]
-//   --sheet     one contact sheet per item (themes × 390/1440) to look at
-//   --interact  at 390px: open and close popover menus; at both widths: keyboard focus is visible, targets are 44px
-//   --stress    long real-world copy, a pasted URL and images that fail to load, then overflow and touching heading lines are checked and captured
+//          [--widths 390,1440] [--sheet] [--interact] [--stress] [--contrast] [--viewport] [names...]
+//   --widths    viewport widths to render; 390,768,1024,1440 covers the tablet steps, 320 is 1280px at 400% zoom
+//   --sheet     one contact sheet per item (themes × widths) to look at
+//   --interact  at 390px: open and close popover menus; at every width: keyboard focus is visible, targets are 44px
+//   --stress    long real-world copy, a pasted URL and images that fail to load, then overflow, touching and clipped display text are checked and captured
+//   Every capture first waits for the images it shows to decode (scrolling a full page so lazy images load), and
+//   fails an image that never decodes. Display text (text in an h1–h3, and any text set at 28px or more) fails when
+//   its stacked lines touch or when a glyph's ink is cut off by a clipping box or a page side. Both judge only what the
+//   capture shows in the top document, and list what they can't model as "not judged" (see inspect below);
+//   scripts/shots-probe.mjs proves them against a page of cases that must fire, stay silent or go unjudged.
+//   --trace     print a line per inspected page (the probe uses it as a completion record)
 //   --contrast  WCAG contrast of the token pairs blocks use, per theme
 //   --css       extra CSS injected before capture, e.g. a site's tokens: --css ":root{--radius-sm:0px;--radius-lg:0px}"
 //   --paths     check pages of any site instead of gallery canvases, e.g. an installed project: --base http://localhost:4400 --paths /,/square,/bare
@@ -30,14 +37,20 @@ const out = option("--out", "qa");
 const fullPage = !flag("--viewport");
 const css = option("--css", "");
 const paths = option("--paths", "");
+const widthList = option("--widths", "390,1440");
 const names = args.filter((arg) => !arg.startsWith("--"));
 const registry = JSON.parse(await readFile(new URL("../registry.json", import.meta.url), "utf8"));
 const targets = paths ? paths.split(",") : names.length ? names : registry.items.filter(({ categories }) => !categories?.includes("foundation")).map(({ name }) => name);
 const slug = (name) => name.replace(/^\//, "").replace(/[^\w-]+/g, "-") || "index";
-const widths = [
-  { width: 390, height: 844 },
-  { width: 1440, height: 900 },
-];
+const widths = widthList.split(",").map((entry) => {
+  // An empty entry (a trailing comma), a typo or an absurd number is a mistake, not a viewport.
+  const width = Number(entry.trim());
+  if (!/^\d+$/.test(entry.trim()) || !Number.isSafeInteger(width) || width < 1 || width > 10000) {
+    console.error(`--widths takes whole pixel widths from 1 to 10000, such as 390,1440; got "${entry}"`);
+    process.exit(2);
+  }
+  return { width, height: width < 600 ? 844 : width < 1000 ? 1024 : 900 };
+});
 const url = (name, theme) => (paths ? `${base}${name}` : `${base}/canvas/${name}${theme === "default" ? "" : `?theme=${theme}`}`);
 const open = async (page, name, theme) => {
   const response = await page.goto(url(name, theme), { waitUntil: "networkidle" });
@@ -48,6 +61,7 @@ const open = async (page, name, theme) => {
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
 const problems = [];
+const notes = [];
 const shots = new Map();
 const overflowOf = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const clippedDayLinks = () =>
@@ -75,42 +89,284 @@ const stress = () => {
   for (const image of document.querySelectorAll("img")) image.src = "/missing-image.png";
 };
 
-// Stacked lines of a heading must not touch: a descender on one line against an ascender on the next.
-// A canvas measures each glyph's ink in the element's own font, size-adjust included, so this holds for
-// any font a theme or pairing sets; the on-screen positions come from the laid-out text.
-const touchingLines = async () => {
+// Two checks need the page itself. Both judge only what the capture shows (the whole scrollable page, or the first screen
+// with --viewport) in the top document, in one space: viewport pixels at the top of the page.
+// - An image that never decodes. Each image the capture shows, inside every box that clips it, is judged by its own
+//   decode(); a full-page capture scrolls through the page first so lazy images start loading.
+// - Display text (text in an h1–h3, and text at 28px or more, such as a wordmark or a quote placard) whose stacked lines
+//   touch (a descender on one line against an accent or ascender on the next), or whose ink is cut off by a clipping box
+//   or by a side of the page that can't be scrolled to. A canvas measures each grapheme's ink in its own font, size-adjust
+//   and combining accents included, at the scale it is drawn on each axis.
+// Geometry these checks don't model is reported as not judged, never guessed: a rotate, skew, flip, 3D transform or zoom
+// on the element or any ancestor, clip-path or mask, vertical writing, SVG text, and iframe content.
+const inspect = async ({ whole, media }) => {
+  const root = document.documentElement;
+  if (whole && media)
+    for (let y = 0; y < root.scrollHeight; y += innerHeight) {
+      scrollTo({ top: y, behavior: "instant" });
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+  scrollTo({ top: 0, left: 0, behavior: "instant" });
   await document.fonts.ready;
-  const pen = document.createElement("canvas").getContext("2d");
-  const found = [];
-  for (const heading of document.querySelectorAll("h1, h2, h3")) {
-    const glyphs = [];
-    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const style = getComputedStyle(node.parentElement);
-      pen.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      for (let index = 0; index < node.textContent.length; index += 1) {
-        const character = node.textContent[index];
-        if (!character.trim()) continue;
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + 1);
-        const box = range.getBoundingClientRect();
-        const ink = pen.measureText(character);
-        if (box.width) glyphs.push({ character, left: box.left, right: box.right, top: Math.round(box.top), up: ink.actualBoundingBoxAscent, down: ink.actualBoundingBoxDescent });
+  const rootStyle = getComputedStyle(root);
+  // The body's overflow belongs to the viewport unless the root sets its own.
+  const bodyIsViewport = rootStyle.overflowX === "visible" && rootStyle.overflowY === "visible";
+  const viewportStyle = bodyIsViewport && document.body ? getComputedStyle(document.body) : rootStyle;
+  // How far right a visitor can scroll; nothing can be scrolled to left of 0.
+  const scrollsX = !/hidden|clip/.test(viewportStyle.overflowX) && root.scrollWidth > root.clientWidth;
+  const reach = scrollsX ? root.scrollWidth : root.clientWidth;
+  const capture = { left: 0, top: 0, right: whole ? reach : root.clientWidth, bottom: whole ? root.scrollHeight : innerHeight };
+  const everywhere = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity };
+  const intersect = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+  const shows = (area) => area.right - area.left > 1 && area.bottom - area.top > 1;
+  const span = (box, axis) => (axis === "x" ? { left: box.left, right: box.right, top: -Infinity, bottom: Infinity } : { left: -Infinity, right: Infinity, top: box.top, bottom: box.bottom });
+  const boxOf = (element) => {
+    while (element && getComputedStyle(element).display === "contents") element = element.parentElement;
+    return element;
+  };
+  const notJudged = [];
+
+  // The scale an element is drawn at on each axis, composed through itself and every ancestor, or the reason it can't be
+  // judged: only positive, axis-aligned scale and translation (including a flat translateZ(0)) are modeled.
+  const replaced = /^(IMG|VIDEO|CANVAS|IFRAME|EMBED|OBJECT|INPUT|svg)$/;
+  const near = (value, target = 0) => Math.abs(value - target) < 1e-6;
+  const drawn = (element) => {
+    let [sx, sy] = [1, 1];
+    for (let box = element; box; box = box.parentElement) {
+      const style = getComputedStyle(box);
+      if (style.display === "contents") continue;
+      if (style.clipPath !== "none" || style.maskImage !== "none") return { reason: "clip-path or mask" };
+      if (!near(parseFloat(style.zoom || "1"), 1)) return { reason: "zoom" };
+      // Transforms don't apply to inline boxes.
+      if (style.display === "inline" && !replaced.test(box.tagName)) continue;
+      if (style.rotate !== "none") return { reason: "rotate" };
+      if (style.translate !== "none" && !near(parseFloat(style.translate.split(" ")[2] ?? "0"))) return { reason: "3D transform" };
+      if (style.scale !== "none") {
+        const [x, y = x, z = 1] = style.scale.split(" ").map(Number);
+        if (!near(z, 1)) return { reason: "3D transform" };
+        if (x <= 0 || y <= 0) return { reason: "flip" };
+        [sx, sy] = [sx * x, sy * y];
+      }
+      if (style.transform !== "none") {
+        const m = new DOMMatrixReadOnly(style.transform);
+        const flat = m.is2D || ([m.m13, m.m14, m.m23, m.m24, m.m31, m.m32, m.m34, m.m43].every((value) => near(value)) && near(m.m33, 1) && near(m.m44, 1));
+        if (!flat) return { reason: "3D transform" };
+        if (!near(m.b) || !near(m.c)) return { reason: "rotate or skew" };
+        if (m.a <= 0 || m.d <= 0) return { reason: "flip" };
+        [sx, sy] = [sx * m.a, sy * m.d];
       }
     }
-    const tops = [...new Set(glyphs.map(({ top }) => top))].sort((a, b) => a - b);
+    return { sx, sy };
+  };
+
+  // The boxes that clip an element, innermost first, as padding boxes in viewport pixels. They follow its containing
+  // blocks: an absolutely positioned element escapes static boxes, and a fixed one escapes every box but one that holds
+  // fixed descendants (a transform, perspective, filter, layout or paint containment, preserve-3d, or will-change of
+  // those). A query container (container-type) holds neither. With self, the element's own overflow counts too, as it
+  // does for its text.
+  const holdsFixed = (style) =>
+    style.transform !== "none" || style.translate !== "none" || style.rotate !== "none" || style.scale !== "none" || style.perspective !== "none" ||
+    style.filter !== "none" || style.backdropFilter !== "none" || style.transformStyle === "preserve-3d" || /layout|paint|strict|content/.test(style.contain) ||
+    /transform|translate|rotate|scale|perspective|filter/.test(style.willChange);
+  const clipsOf = (element, self) => {
+    const found = [];
+    let position = getComputedStyle(element).position;
+    for (let box = self ? element : element.parentElement; box && box !== root; box = box.parentElement) {
+      const style = getComputedStyle(box);
+      // A box-less element neither clips nor contains.
+      if (style.display === "contents") continue;
+      if (box !== element) {
+        const holds = position === "fixed" ? holdsFixed(style) : position === "absolute" ? style.position !== "static" || holdsFixed(style) : true;
+        if (!holds) continue;
+        position = style.position;
+      }
+      // Overflow doesn't apply to inline boxes.
+      if ((box === document.body && bodyIsViewport) || style.display === "inline") continue;
+      const paint = /paint|strict|content/.test(style.contain);
+      const [x, y] = [paint || style.overflowX !== "visible", paint || style.overflowY !== "visible"];
+      if (!x && !y) continue;
+      const { sx = 1, sy = 1 } = drawn(box);
+      const rect = box.getBoundingClientRect();
+      // The padding box, from the exact border box: borders, and a scrollbar gutter, which layout reports only in whole
+      // pixels (an overlay scrollbar takes none).
+      const [left, right, top, bottom] = ["Left", "Right", "Top", "Bottom"].map((side) => parseFloat(style[`border${side}Width`]) || 0);
+      const gutter = (size) => (size > 2 ? size : 0);
+      const [gutterX, gutterY] = [gutter(box.offsetWidth - box.clientWidth - left - right), gutter(box.offsetHeight - box.clientHeight - top - bottom)];
+      found.push({
+        x,
+        y,
+        // A scroll container whose content overflows it on an axis lets a visitor reach that content; one with nothing to
+        // scroll clips like any other box.
+        scrollX: /auto|scroll/.test(style.overflowX) && box.scrollWidth > box.clientWidth,
+        scrollY: /auto|scroll/.test(style.overflowY) && box.scrollHeight > box.clientHeight,
+        ellipsis: style.textOverflow === "ellipsis",
+        clamp: (style.webkitLineClamp || "none") !== "none",
+        width: rect.width,
+        height: rect.height,
+        left: rect.left + left * sx,
+        top: rect.top + top * sy,
+        right: rect.right - (right + gutterX) * sx,
+        bottom: rect.bottom - (bottom + gutterY) * sy,
+      });
+    }
+    return found;
+  };
+
+  for (const frame of document.querySelectorAll("iframe"))
+    if (frame.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && shows(intersect(frame.getBoundingClientRect(), capture)))
+      notJudged.push(`iframe content ${(frame.getAttribute("src") || frame.getAttribute("title") || "(srcdoc)").slice(0, 80)}`);
+
+  const undecoded = [];
+  let judgedImages = 0;
+  if (media) {
+    const images = [];
+    for (const image of document.images) {
+      if (!image.checkVisibility({ visibilityProperty: true, opacityProperty: true, contentVisibilityAuto: true })) continue;
+      let shown = intersect(image.getBoundingClientRect(), capture);
+      if (!shows(shown)) continue;
+      const shape = drawn(image);
+      const source = (image.currentSrc || image.getAttribute("src") || "(no src)").slice(0, 120);
+      if (shape.reason) {
+        notJudged.push(`image ${source} (${shape.reason})`);
+        continue;
+      }
+      for (const box of clipsOf(image, false)) for (const axis of ["x", "y"]) if (box[axis]) shown = intersect(shown, span(box, axis));
+      if (shows(shown)) images.push(image);
+    }
+    // A decode interrupted by a source change rejects once; a broken image rejects again.
+    const settle = (image) => Promise.race([image.decode().then(() => null, (error) => error.message || error.name), new Promise((resolve) => setTimeout(resolve, 10000, "no decode within 10s"))]);
+    judgedImages = images.length;
+    const results = await Promise.all(images.map(async (image) => (await settle(image)) && settle(image)));
+    images.forEach((image, index) => {
+      if (results[index]) undecoded.push(`${(image.currentSrc || image.getAttribute("src") || "(no src)").slice(0, 120)} (${results[index]})`);
+    });
+  }
+
+  const pen = document.createElement("canvas").getContext("2d");
+  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  const touching = [];
+  const clipped = [];
+  // Report per heading, or per the nearest display-size block, so one placard is one finding.
+  const owners = new Map();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!node.textContent.trim() || !parent || parent.closest("script, style, noscript, template, title")) continue;
+    const style = getComputedStyle(parent);
+    const heading = parent.closest("h1, h2, h3");
+    if (!heading && parseFloat(style.fontSize) < 28) continue;
+    // Drawn text has laid-out boxes of its own, is visible, and sits in a box that isn't transparent; a box-less
+    // (display: contents) wrapper passes its text to the nearest box.
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    if (![...range.getClientRects()].some(({ width, height }) => width > 0 && height > 0) || style.visibility !== "visible") continue;
+    const box = boxOf(parent);
+    if (!box?.checkVisibility({ opacityProperty: true, contentVisibilityAuto: true })) continue;
+    const owner = heading ?? parent.closest("p, blockquote, li, dd, dt, figcaption, a, span, div") ?? parent;
+    owners.set(owner, [...(owners.get(owner) ?? []), node]);
+  }
+  // Text below a viewport capture isn't in it, nor is text a visitor scrolls sideways to reach; text off a side that
+  // can't be scrolled to is, as a cut.
+  const band = { left: -Infinity, right: !whole && scrollsX ? root.clientWidth : Infinity, top: capture.top, bottom: capture.bottom };
+  for (const [owner, nodes] of owners) {
+    const name = `"${(owner.innerText ?? owner.textContent).trim().replace(/\s+/g, " ").slice(0, 32)}"`;
+    // A clipping box under 2px is a visually hidden label: its text is not drawn, whatever else clips it.
+    const parts = nodes.map((node) => ({ node, box: boxOf(node.parentElement) })).filter(({ box }) => !clipsOf(box, true).some(({ width, height }) => width < 2 || height < 2));
+    if (!parts.length) continue;
+    const reason = parts
+      .map(({ node, box }) => (node.parentElement.closest("svg") ? "SVG text" : getComputedStyle(node.parentElement).writingMode !== "horizontal-tb" ? "vertical writing" : drawn(box).reason))
+      .find(Boolean);
+    if (reason) {
+      notJudged.push(`display text ${name} (${reason})`);
+      continue;
+    }
+    const glyphs = [];
+    let previous = "";
+    for (const { node, box } of parts) {
+      const style = getComputedStyle(node.parentElement);
+      const { sx, sy } = drawn(box);
+      const boxes = clipsOf(box, true);
+      // A box that truncates on purpose (text-overflow: ellipsis sideways, line-clamp downwards) or that a visitor can
+      // scroll hides what lies past it, so that text isn't judged. Any other clipping box, and a page side that can't be
+      // scrolled to, cuts.
+      const hides = [band];
+      const cuts = [{ axis: "x", left: 0, right: reach, top: -Infinity, bottom: Infinity }];
+      for (const clip of boxes)
+        for (const axis of ["x", "y"]) {
+          if (!clip[axis]) continue;
+          if (clip[axis === "x" ? "scrollX" : "scrollY"] || (axis === "x" ? clip.ellipsis : clip.clamp)) hides.push(span(clip, axis));
+          else cuts.push({ axis, ...span(clip, axis) });
+        }
+      // Where nothing around the text leaves room in the capture (a clip box below a viewport capture), it isn't shown.
+      if (!shows([...hides, ...cuts].reduce(intersect, everywhere))) continue;
+      const size = parseFloat(style.fontSize);
+      // Measure what is painted: the canvas gets the text's font-variant-caps, font-stretch and language, and each
+      // grapheme goes through the computed text-transform first (uppercase "M", not the source "m").
+      const lang = node.parentElement.closest("[lang]")?.lang || undefined;
+      const stretches = { "50%": "ultra-condensed", "62.5%": "extra-condensed", "75%": "condensed", "87.5%": "semi-condensed", "112.5%": "semi-expanded", "125%": "expanded", "150%": "extra-expanded", "200%": "ultra-expanded" };
+      const measure = (text, px) => {
+        pen.font = `${style.fontStyle} ${style.fontWeight} ${px}px ${style.fontFamily}`;
+        pen.fontVariantCaps = style.fontVariantCaps;
+        pen.fontStretch = stretches[style.fontStretch] ?? "normal";
+        if ("lang" in pen) pen.lang = lang ?? "inherit";
+        return pen.measureText(text);
+      };
+      const transforms = style.textTransform.split(" ");
+      const painted = (segment, index) => {
+        let text = segment;
+        if (transforms.includes("uppercase")) text = text.toLocaleUpperCase(lang);
+        else if (transforms.includes("lowercase")) text = text.toLocaleLowerCase(lang);
+        // capitalize: the first letter of each word, a word starting after anything that isn't a letter or digit.
+        else if (transforms.includes("capitalize") && !/[\p{L}\p{N}]/u.test(index ? node.textContent[index - 1] : previous)) text = text.toLocaleUpperCase(lang);
+        if (transforms.includes("full-width")) text = [...text].map((c) => (c === " " ? "\u3000" : c > " " && c <= "~" ? String.fromCodePoint(c.codePointAt(0) + 0xfee0) : c)).join("");
+        return text;
+      };
+      // Layout places the baseline the font's ascent below the top of the text's box, at the scale it is drawn.
+      const ascent = measure("H", size).fontBoundingBoxAscent * sy;
+      for (const { segment, index } of graphemes.segment(node.textContent)) {
+        if (!segment.trim()) continue;
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + segment.length);
+        const glyph = range.getBoundingClientRect();
+        if (!glyph.width || hides.some((area) => !shows(intersect(glyph, area)))) continue;
+        // Ink is measured at the size drawn on each axis, so canvas hinting matches the screen.
+        const shown = painted(segment, index);
+        const across = measure(shown, size * sx);
+        const down = sx === sy ? across : measure(shown, size * sy);
+        const baseline = glyph.top + ascent;
+        glyphs.push({
+          character: shown,
+          left: glyph.left,
+          right: glyph.right,
+          baseline: Math.round(baseline),
+          cuts,
+          ink: { left: glyph.left - across.actualBoundingBoxLeft, right: glyph.left + across.actualBoundingBoxRight, top: baseline - down.actualBoundingBoxAscent, bottom: baseline + down.actualBoundingBoxDescent },
+        });
+      }
+      previous = node.textContent.slice(-1);
+    }
+    // Lines are grouped by baseline and compared by ink, each glyph at its own size, so a small line over a large one
+    // (a date over a time) is measured as drawn.
+    const lines = [...new Set(glyphs.map(({ baseline }) => baseline))].sort((a, b) => a - b);
     let worst = { overlap: 0.5 };
-    for (let line = 0; line < tops.length - 1; line += 1)
-      for (const above of glyphs.filter(({ top }) => top === tops[line]))
-        for (const below of glyphs.filter(({ top }) => top === tops[line + 1])) {
+    for (let line = 0; line < lines.length - 1; line += 1)
+      for (const above of glyphs.filter(({ baseline }) => baseline === lines[line]))
+        for (const below of glyphs.filter(({ baseline }) => baseline === lines[line + 1])) {
           if (below.right <= above.left || below.left >= above.right) continue;
-          const overlap = above.down + below.up - (tops[line + 1] - tops[line]);
+          const overlap = above.ink.bottom - below.ink.top;
           if (overlap > worst.overlap) worst = { overlap, pair: `${above.character}/${below.character}` };
         }
-    if (worst.pair) found.push(`"${heading.textContent.trim().slice(0, 32)}" ${worst.pair} by ${worst.overlap.toFixed(1)}px`);
+    if (worst.pair) touching.push(`${name} ${worst.pair} by ${worst.overlap.toFixed(1)}px`);
+    let cut = { by: 0.5 };
+    for (const glyph of glyphs)
+      for (const edge of glyph.cuts)
+        for (const [side, by] of edge.axis === "x" ? [["left", edge.left - glyph.ink.left], ["right", glyph.ink.right - edge.right]] : [["top", edge.top - glyph.ink.top], ["bottom", glyph.ink.bottom - edge.bottom]])
+          if (by > cut.by) cut = { by, character: glyph.character, side };
+    if (cut.character) clipped.push(`${name} "${cut.character}" by ${cut.by.toFixed(1)}px at the ${cut.side}`);
   }
-  return found;
+  const unjudgedText = notJudged.filter((note) => note.startsWith("display text")).length;
+  return { undecoded, touching, clipped, notJudged, judged: `${owners.size - unjudgedText} display texts, ${judgedImages} images` };
 };
 
 for (const viewport of widths) {
@@ -123,7 +379,12 @@ for (const viewport of widths) {
       const overflow = await overflowOf(page);
       if (overflow > 0) problems.push(`${label}: ${overflow}px horizontal overflow`);
       for (const day of await page.evaluate(clippedDayLinks)) problems.push(`${label}: clipped day link "${day}"`);
-      for (const touch of await page.evaluate(touchingLines)) problems.push(`${label}: heading lines touch: ${touch}`);
+      const { undecoded, touching, clipped, notJudged, judged } = await page.evaluate(inspect, { whole: fullPage, media: true });
+      for (const image of undecoded) problems.push(`${label}: image did not decode: ${image}`);
+      for (const note of notJudged) notes.push(`${label}: not judged: ${note}`);
+      if (flag("--trace")) console.log(`${label}: inspected ${judged}, ${notJudged.length} not judged`);
+      for (const touch of touching) problems.push(`${label}: display text lines touch: ${touch}`);
+      for (const cut of clipped) problems.push(`${label}: display text clipped: ${cut}`);
       const path = `${out}/${slug(name)}-${theme}-${viewport.width}.png`;
       await page.screenshot({ path, fullPage });
       shots.set(`${name}|${theme}|${viewport.width}`, path);
@@ -175,7 +436,10 @@ for (const viewport of widths) {
         const stressed = await overflowOf(page);
         if (stressed > 0) problems.push(`${label}: ${stressed}px horizontal overflow with long copy`);
         for (const day of await page.evaluate(clippedDayLinks)) problems.push(`${label}: clipped day link with long copy "${day}"`);
-        for (const touch of await page.evaluate(touchingLines)) problems.push(`${label}: heading lines touch: ${touch}`);
+        // The stress pass breaks every image on purpose, so only the text is checked here.
+        const { touching, clipped } = await page.evaluate(inspect, { whole: fullPage, media: false });
+        for (const touch of touching) problems.push(`${label}: display text lines touch with long copy: ${touch}`);
+        for (const cut of clipped) problems.push(`${label}: display text clipped with long copy: ${cut}`);
         const stressPath = `${out}/${slug(name)}-${theme}-${viewport.width}-stress.png`;
         await page.screenshot({ path: stressPath, fullPage });
         shots.set(`${name}|${theme}|${viewport.width}-stress`, stressPath);
@@ -230,13 +494,13 @@ if (flag("--sheet")) {
   for (const name of targets) {
     const cells = [];
     for (const theme of themes)
-      for (const key of ["390", "1440", "menu", "390-stress", "1440-stress"]) {
+      for (const key of [...widths.map(({ width }) => `${width}`), "menu", ...widths.map(({ width }) => `${width}-stress`)]) {
         const path = shots.get(`${name}|${theme}|${key}`);
         if (path) cells.push({ theme, key, data: (await readFile(path)).toString("base64") });
       }
     const rows = themes.map((theme) => {
       const row = cells.filter((cell) => cell.theme === theme);
-      return `<section><h2>${theme}</h2><div>${row.map(({ key, data }) => `<figure><img src="data:image/png;base64,${data}" style="width:${key.startsWith("1440") ? 640 : 195}px"><figcaption>${key}</figcaption></figure>`).join("")}</div></section>`;
+      return `<section><h2>${theme}</h2><div>${row.map(({ key, data }) => `<figure><img src="data:image/png;base64,${data}" style="width:${Math.round((parseInt(key, 10) || 390) / 2.25)}px"><figcaption>${key}</figcaption></figure>`).join("")}</div></section>`;
     });
     await page.setContent(
       `<style>body{margin:16px;font:14px system-ui;background:#e9e9e6}h1{margin:0 0 8px}h2{margin:16px 0 6px;font-size:13px}div{display:flex;gap:12px;align-items:flex-start}figure{margin:0}img{display:block;border:1px solid #aaa;background:#fff}figcaption{font-size:11px;color:#555}</style><h1>${name}</h1>${rows.join("")}`,
@@ -249,6 +513,8 @@ if (flag("--sheet")) {
 
 await browser.close();
 console.log(`captured ${shots.size} screenshots in ${out}/${flag("--sheet") ? ` and ${targets.length} contact sheets` : ""}`);
+// Geometry the image and display-text checks don't model is listed, never guessed; it doesn't fail the run.
+if (notes.length) console.log(`${notes.join("\n")}\nnot judged: ${notes.length}`);
 if (problems.length) {
   console.log(problems.join("\n"));
   process.exitCode = 1;
