@@ -10,7 +10,13 @@ A style is one opt-in stylesheet that gives a whole site a direction: color, typ
 | `style-poster-ink` | Notice board: pale lilac, deep violet, condensed capitals, hard offset shadows | Koulen (Barlow Condensed figures), Public Sans | Events, venues and hospitality with short real titles and dates |
 | `style-public-counter` | Service desk: pale mint, dark green ink, one legible face, amber edge under actions | Atkinson Hyperlegible Next | Clinics, councils, repair counters and other one-task services |
 
-**Use one.** Install it, link its font stylesheets in `<head>`, import it after your tokens, and name it on `<html>`:
+**Use one.** Install it through the registry:
+
+```sh
+npx shadcn@latest add lambda-curry/astro-blocks/style-night-score#v0.1.22
+```
+
+That copies the style file and each of its `font-*` items' small font stylesheets into the site (`public/fonts/<family>.css`). Those stylesheets point at pinned WOFF2 files under `/_astro/sbo-fonts/`, which the registry does not copy: Site Boulder serves them, and a standalone Astro site hydrates them from the pack like any font item (see [type-pairings.md](type-pairings.md)). Then link the font stylesheets in `<head>`, import the style after your tokens, and name it on `<html>`:
 
 ```astro
 <html lang="en" data-style="night-score">
@@ -30,6 +36,8 @@ A style is one opt-in stylesheet that gives a whole site a direction: color, typ
 `data-style` can also go on one wrapper element, so a single page or band takes the style while the rest of the site keeps its theme. The wrapper gets the style's background, text color and body face.
 
 **Cascade.** The selector is `:root[data-style="<slug>"], [data-style="<slug>"]`. On `<html>` it outranks a plain `:root`, so `tokens.css`, a pairing or a `theme.css` `:root` block wins nothing by loading later. Import the style after them anyway, so the file reads in the order it applies. To change a value, edit the copied file: it belongs to the site. Install one style, and no pairing beside it; a style already sets the type roles.
+
+**Nesting.** Each style file sets every property any style changes: its own value, or the `tokens.css` value where it has no opinion (`initial` for the optional label and rule roles), plus `color-scheme` and `font-synthesis-style`. So a style on a wrapper inside another style, or inside a site theme, starts from its own values and inherits nothing from the outer one. `npm run check` fails if one style file sets a property another doesn't. A site that keeps one style can add or drop settings freely; the check applies to this registry.
 
 **What a style leaves alone.** Block structure, slots, props, content and any art direction. A style cannot add a graph, a mount or a diagonal print field; those come from a [technique](../src/pages/techniques.astro) placed on the surface whose content calls for it (for example `line-work` on one Drafting Table surface). Motion follows `--duration`, and every style keeps `prefers-reduced-motion` at zero.
 
