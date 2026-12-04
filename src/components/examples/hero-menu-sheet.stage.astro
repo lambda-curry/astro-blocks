@@ -1,0 +1,43 @@
+---
+import HeroMenuSheet from "../blocks/HeroMenuSheet.astro";
+import MenuList from "../blocks/MenuList.astro";
+---
+
+<HeroMenuSheet
+  name="Saltgrass Kitchen"
+  place="418 King St, Charleston, SC 29403"
+  links={[
+    { label: "Brunch", href: "#brunch" },
+    { label: "Private dining", href: "#private-dining" },
+  ]}
+  action={{ label: "Reserve", href: "https://reserve.saltgrasskitchen.example" }}
+  hours={["dinner Tue–Sat 5–10 pm", "Sunday brunch 10 am–2 pm", "closed Monday"]}
+  title="Dinner menu"
+  note="The menu changes seasonally."
+  items={[
+    { name: "Shrimp and grits, tasso gravy", price: "$26" },
+    { name: "Fried green tomatoes, pimento cheese", price: "$13" },
+    { name: "Wood-grilled catch of the day, butter beans", price: "market price" },
+    { name: "Half chicken, hot honey, collards", price: "$24" },
+    { name: "She-crab soup", price: "$11" },
+    { name: "Okra and tomato stew (vegan)", price: "$18" },
+    { name: "Buttermilk pie", price: "$9" },
+  ]}
+  style="--hero-menu-ink: #49241d; --hero-menu-muted: #735342; --hero-menu-paper: #fff9ec; --hero-menu-rule: #cbad96; --hero-menu-ground: #efdfcb; --color-focus: #8c3b1f;"
+  footnote="Gluten-free options marked on the menu in the restaurant; we can't guarantee no cross-contact with shellfish."
+>
+  <MenuList
+    id="brunch"
+    leader="none"
+    groups={[
+      {
+        title: "Sunday brunch",
+        note: "Brunch adds:",
+        items: [
+          { name: "Biscuits and gravy", price: "$14" },
+          { name: "Crab cake Benedict", price: "$21" },
+        ],
+      },
+    ]}
+  />
+</HeroMenuSheet>

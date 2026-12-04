@@ -1,0 +1,23 @@
+---
+import HeroFittedName from "../blocks/HeroFittedName.astro";
+---
+
+<HeroFittedName
+  name="Northgate Cycle Works"
+  lines={["Northgate", "Cycle Works"]}
+  lede="A neighborhood bike repair shop that also sells used bikes."
+  place="3318 Central Ave NE, Minneapolis, MN 55418"
+  tasks={[
+    { label: "Book a repair", detail: "Online, or just walk in", href: "https://book.northgatecycle.example" },
+    { label: "Call the shop", detail: "(612) 555-0148", href: "tel:+16125550148" },
+    { label: "Repair prices", detail: "Flat fix $15 plus tube · Basic tune-up $85", href: "#prices" },
+    { label: "Used bikes", detail: "$250–$700, 60-day warranty", href: "https://northgatecycle.example/used" },
+    { label: "Find the shop", detail: "3318 Central Ave NE", href: "#visit" },
+  ]}
+  notice="We don't work on e-bike motors or batteries."
+>
+  <Fragment slot="top">
+    <p><span style="white-space: nowrap">Tue–Fri 10 am–7 pm ·</span> <span style="white-space: nowrap">Sat 9 am–5 pm ·</span> <span style="white-space: nowrap">closed Sun–Mon</span></p>
+    <p>From November to March we close at 6 pm on weekdays.</p>
+  </Fragment>
+</HeroFittedName>

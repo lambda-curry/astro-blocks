@@ -2766,6 +2766,473 @@
       ]
     },
     {
+      "name": "hero-letterboard",
+      "type": "registry:item",
+      "title": "Letterboard hero",
+      "description": "The shop's price board is the opening: a dark status strip with today's hours, the seasonal exception, address and phone, then a letterboard carrying the page's h1, every service and price as real text, the exclusion on its own plate and the next step.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/price-board#v0.1.23"
+      ],
+      "docs": "Import from src/components/blocks/HeroLetterboard.astro. title is the board's title and the page's h1 (headingLevel 2 when the page already has one). rows, notice, actions and aside pass to price-board: prices as the owner writes them, the exclusion every visitor must see, the first action solid. hours, season, address and phone fill the status strip; leave them out and the strip goes. Put your header in the header slot to set it between the strip and the board on the board's rail. Art direction: --hero-board-ground, --hero-board-ink, --hero-board-frame, --hero-board-notice, --hero-board-on-notice, --hero-board-face, --hero-board-title-size, --hero-board-name-size, --hero-board-figure-size, --hero-board-note-size, --hero-board-rail, --hero-board-strip-ground, --hero-board-strip-ink, --hero-board-strip-key.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "prices",
+          "price list",
+          "repairs",
+          "services",
+          "shop",
+          "letterboard",
+          "hours",
+          "status",
+          "first screen"
+        ],
+        "useWhen": "Visitors come to check what it costs and whether you're open: a repair shop, barber, cobbler, key cutter or print counter with three to seven fixed prices and an exclusion people must not miss.",
+        "avoidWhen": "Prices are on request or change weekly, or the business has to tell a story before anyone compares (use hero-split or hero-editorial). A long menu with groups belongs in menu-list or hero-menu-sheet.",
+        "placement": "page-start",
+        "summary": "Shop price board as the opening, under a status strip (title, rows, notice, hours, actions)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroLetterboard.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroLetterboard.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-menu-sheet",
+      "type": "registry:item",
+      "title": "Menu sheet hero",
+      "description": "The menu is the opening: a compact identity row with the name as the page's h1, the address and the booking action, over a printed sheet with service hours along its head, the menu's title large and italic, every dish and price on ruled lines and the kitchen's note at the foot.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroMenuSheet.astro. name is the h1; place sits under it. links and action make the identity row's navigation (the action is filled; an external link gets ↗). hours run along the head of the sheet. title (\"Dinner menu\"), note and items [{ name, price?, description? }] are the sheet; prices as the menu writes them (\"market price\"). footnote holds allergens or a service charge. Put more of the menu (menu-list for brunch or drinks) in the default slot: it sits on the same sheet. Colours come from your theme: the ground is --color-surface and the paper --color-bg. Art direction: --hero-menu-ground, --hero-menu-paper, --hero-menu-ink, --hero-menu-muted, --hero-menu-rule, --hero-menu-frame, --hero-menu-width, --hero-menu-measure, --hero-menu-name-size, --hero-menu-title-size, --hero-menu-title-style, --hero-menu-title-weight, --hero-menu-item-size, --hero-menu-action, --hero-menu-on-action.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "menu",
+          "restaurant",
+          "cafe",
+          "bakery",
+          "bar",
+          "prices",
+          "hours",
+          "first screen",
+          "printed"
+        ],
+        "useWhen": "The current menu is why people visit: a restaurant, café, bakery or bar whose dishes and prices are short enough (about four to twelve lines) to be the first screen, with hours and booking one glance away.",
+        "avoidWhen": "The menu changes daily or runs to many grouped pages (use menu-list below a quieter opening). A shop selling a few services at fixed prices reads better as hero-letterboard.",
+        "placement": "page-start",
+        "summary": "Printed menu sheet as the opening, carrying the h1 (name, title, items, hours, action)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroMenuSheet.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroMenuSheet.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-register",
+      "type": "registry:item",
+      "title": "Register hero",
+      "description": "The register of work is the opening: a one-line statement carries the page's h1, the first step sits beside it with its price and action, and the numbered index of real work follows straight under it with large numerals, aligned facts and small illustrative swatches.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/index-register#v0.1.23",
+        "lambda-curry/astro-blocks/button#v0.1.23"
+      ],
+      "docs": "Import from src/components/blocks/HeroRegister.astro. title is one sentence of what you do and the page's h1. step is { label?, text, figure?, action? }: the figure (\"$2,400\") is set large where it appears in text. register takes index-register's props (title, kicker, intro, columns, entries, illustrativeLabel) and renders it one heading level down, at the scale of an opening: a hard rule over a quiet label row, big names, quiet numerals, and on phones a small swatch beside each name. Mark swatches illustrative when they are not the work itself, and say so in register.intro. Art direction: --hero-register-rail, --hero-register-title-size, --hero-register-measure, --hero-register-step-rule, --hero-register-name-size, --hero-register-num-color, --hero-register-swatch, plus index-register's --sec-register-* properties.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "portfolio",
+          "index",
+          "projects",
+          "work",
+          "register",
+          "catalogue",
+          "architecture",
+          "studio",
+          "first screen"
+        ],
+        "useWhen": "The work itself is the reason to visit and there are a handful of named, factual entries: an architecture or design practice's projects, a press's editions, a gallery's current works. The first step has a real price or terms.",
+        "avoidWhen": "The entries are only photographs, or there are dozens (use collection or filter-collection). Stock photos must never stand in for the named work: use small swatches marked illustrative, or none.",
+        "placement": "page-start",
+        "summary": "Project register as the opening, under the h1 statement (title, step, register)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroRegister.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroRegister.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-contents",
+      "type": "registry:item",
+      "title": "Contents hero",
+      "description": "A publication's contents page is the opening: a narrow rail with the place, the page's h1, a short paragraph and the way into the archive, beside numbered entries with their lengths across a leader and, only where the owner supplied one, a verbatim quote in the margin.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/contents-list#v0.1.23"
+      ],
+      "docs": "Import from src/components/blocks/HeroContents.astro. title is the page's h1; kicker a place or series line; lede who you are and how many works exist. entries pass to contents-list ({ title, href?, target?, byline?, context?, length?, quote?, text? }): never invent or paraphrase a quote, leave it empty instead. lengthLabel heads the lengths column on wide screens (\"Running time\", \"Distance\"); contentsTitle is the small label over the entries; footnote says where the rest lives. actions add links in the rail. Wide: the rail stays beside the contents (sticky) and quotes take a margin column; narrow: rail first, then the contents, lengths under each title. Art direction: --hero-contents-rail, --hero-contents-title-size, --hero-contents-entry-size, --hero-contents-quote-ink.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "contents",
+          "archive",
+          "oral history",
+          "podcast",
+          "episodes",
+          "interviews",
+          "guides",
+          "publication",
+          "no photos"
+        ],
+        "useWhen": "The works are the reason to visit and their titles, who and how long carry the page: an oral-history archive, a podcast, a set of walking guides or chapters, a small press's current issue. Strong when there are no photographs, or none allowed.",
+        "avoidWhen": "Dated events lead (use hero-program); the items need pictures (use collection); more than about seven featured entries (link the rest from footnote instead).",
+        "placement": "page-start",
+        "summary": "Contents page as the opening: h1 column beside numbered titles (title, entries, actions)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroContents.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroContents.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-fitted-name",
+      "type": "registry:item",
+      "title": "Fitted name hero",
+      "description": "The business name is the opening: set edge to edge as fitted lines that dominate the first screen, a line of what and where, a ruled dock of the visitor's real tasks directly under it, and an optional exclusion on its own band.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroFittedName.astro. name is the h1's accessible name; lines says how it breaks (\"Northgate\", \"Cycle Works\"). fit each fits every line to the width on its own; fit lockup fits the widest line and sets the others at its size, for a centred or two-weight lockup. subline sets a smaller line under the name inside the h1. tasks are two to five real jobs, each { label, href, detail?, primary? }; dock ruled (heavy rules) or boxed (every cell framed); arrows forward (→) or direction (↗ other sites, ↓ this page). notice puts what you don't do on a full-width band. The top slot holds a small row above the name (address, phone); the default slot follows the dock (hours, a first step). It uses CSS only: the name is measured as set in your own face. Cap the size with --hero-name-max (such as 15svh) to keep the dock in the first screen. Art direction: --hero-name-face, --hero-name-weight, --hero-name-transform, --hero-name-tracking, --hero-name-leading, --hero-name-align, --hero-name-max, --hero-name-follow-style, --hero-name-follow-weight, --hero-name-subline-style, --hero-name-ground, --hero-name-ground-solid, --hero-name-ink, --hero-name-muted, --hero-name-rule, --hero-name-accent, --hero-name-arrow, --hero-name-focus, --hero-name-rail, --hero-name-pad-end, --hero-name-lede-measure, --hero-name-dock-edge, --hero-name-task-face, --hero-name-task-size, --hero-name-task-weight, --hero-name-task-transform, --hero-name-notice-ground, --hero-name-notice-ink, --hero-name-notice-mark.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "wordmark",
+          "name",
+          "display type",
+          "fitted",
+          "tasks",
+          "dock",
+          "shop",
+          "restaurant",
+          "studio",
+          "first screen"
+        ],
+        "useWhen": "The name is short and the brand is its type: a shop, restaurant or studio whose name should own the first screen, with two to five real tasks (book, call, prices, find us) that must stay visible directly under it.",
+        "avoidWhen": "The name runs past about twenty characters, or a photograph or the price list is what visitors came for (use hero-letterboard, hero-menu-sheet or hero-immersive). Don't also use footer-wordmark: one giant name per page. Never let it grow into a full-screen cover that pushes the tasks below the fold.",
+        "placement": "page-start",
+        "summary": "Name fitted edge to edge as the h1, real tasks ruled under it (name, tasks, notice)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroFittedName.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroFittedName.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-quote",
+      "type": "registry:item",
+      "title": "Quote poster hero",
+      "description": "A typographic poster: one real quote, attributed exactly, is the largest thing on a full-bleed field, its last phrase optionally set a little apart; the page's h1, a line about who you are and one or two next steps sit in a ruled row at the poster's foot.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroQuote.astro. quote is { text, by, role? }, verbatim: never paraphrase or invent one. drift names the closing phrase exactly as it ends the text (\"farther away.\") and sets it italic and spaced; leave it out for a plain quote. source links where the quote comes from. title is the page's h1, set in the foot row with lede; details are one or two next steps ({ label?, when?, title, href, note? }). Longer quotes step down a size on their own. Put your header in the header slot to set it on the field. Art direction: --hero-quote-field (default the accent), --hero-quote-ink, --hero-quote-size, --hero-quote-weight, --hero-quote-leading, --hero-quote-rail.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "quote",
+          "testimonial",
+          "poster",
+          "typographic",
+          "oral history",
+          "archive",
+          "no photos",
+          "statement"
+        ],
+        "useWhen": "The owner has one real, attributable sentence that says more than any picture: an interviewee, a founder, a student, a reader. Photo-free sites, archives, schools and small cultural organisations.",
+        "avoidWhen": "There is no real quote with permission to use it; never write one. Several short reviews belong in a section further down. Practical first visits (hours, prices) should lead with hero-front-desk or hero-letterboard.",
+        "placement": "page-start",
+        "summary": "One verbatim quote as the poster, h1 in its foot row (quote, title, details)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroQuote.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroQuote.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-inline-media",
+      "type": "registry:item",
+      "title": "Inline media hero",
+      "description": "An oversized headline with small photographs set inside its lines, between the words, cropped to a pill or a leaf and sized in ems; the lines step across the page, a caption says what the pictures are, and a ruled line of address and hours closes the opening.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroInlineMedia.astro. lines are one to three { lead, image?, tail? }: the words before the picture, the picture { src, alt, width?, height?, position?, shape? } and the words after it. The h1 is named by its words only (aria-labelledby), so alt text never interrupts the sentence. shape pill, leaf, round or square; by default they alternate pill and leaf. On narrow screens each tail drops to its own line. caption is required when the pictures aren't the business's own (\"Illustrative photographs\"). brand, links and action add an identity row above; leave brand out to use your own header. place (bold) and facts close the opening on a rule. stagger sets every other line to the far edge. Art direction: --hero-inline-ground, --hero-inline-ink, --hero-inline-muted, --hero-inline-rule, --hero-inline-face, --hero-inline-size, --hero-inline-weight, --hero-inline-tracking, --hero-inline-width, --hero-inline-action, --hero-inline-on-action.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "headline",
+          "inline images",
+          "type and image",
+          "restaurant",
+          "cafe",
+          "editorial",
+          "statement",
+          "first screen"
+        ],
+        "useWhen": "A short sentence says what and when (\"Dinner on King Street. Brunch on Sunday.\") and two small pictures can sit inside it as punctuation: a restaurant, café, venue or maker with good close crops.",
+        "avoidWhen": "The pictures are the point (use hero-split or hero-immersive), the sentence runs past about eight words a line, or the crops would show faces or text too small to read. Never caption stock as the business's own.",
+        "placement": "page-start",
+        "summary": "Display headline with photo crops between the words (lines, caption, place, facts)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroInlineMedia.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroInlineMedia.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-lanes",
+      "type": "registry:item",
+      "title": "Lanes hero",
+      "description": "The first screen as a map of the business: a compact h1 row with the hours, then two to four hard-edged colour lanes running edge to edge, one per job a visitor comes to do, each with its real facts and its own action, closed by a wide ruled lane such as the visit details.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroLanes.astro. title is the page's h1; hours sit beside it. lanes are { title, id?, tone?, figure?, figureNote?, rows?[{name,value,note?}], text?, lines?, small?, notice?, action?{label,href}, aside?, wide?, weight? }: two to four tall lanes, then at most one wide lane (wide: true) that runs under them as a ruled row. tone is accent (pairs with --color-on-accent), ink, deep, paper or surface; give each lane an id so the key (legend, on by default) and your header can link to it. weight sets a tall lane's share of the wide row (defaults 5, 4, 3, 3). Lanes stack on phones, pair on tablets and hold the first lane beside the others on laptops. Art direction: --hero-lanes-accent, --hero-lanes-on-accent, --hero-lanes-ink, --hero-lanes-deep, --hero-lanes-paper, --hero-lanes-surface, --hero-lanes-on-dark, --hero-lanes-face, --hero-lanes-transform, --hero-lanes-title-size, --hero-lanes-lane-size, --hero-lanes-figure-size, --hero-lanes-pad, --hero-lanes-rail, --hero-lanes-notice, --hero-lanes-on-notice.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "services",
+          "tasks",
+          "lanes",
+          "panels",
+          "color blocks",
+          "prices",
+          "shop",
+          "map",
+          "first screen"
+        ],
+        "useWhen": "A local business with two to four distinct jobs visitors come for, each with a concrete fact (a price list, a range, a seasonal price) and its own next step: a repair shop that also sells and stores, a launderette, a garden centre, a community workshop.",
+        "avoidWhen": "One service or one story to tell (use hero-letterboard, hero-split or hero-editorial). Lanes without a real fact each become decorative colour blocks; use hero-front-desk for plain task links. More than four jobs is a directory.",
+        "placement": "page-start",
+        "summary": "Colour lanes, one per visitor job, each with a fact and an action (title, lanes)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroLanes.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroLanes.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-overlap",
+      "type": "registry:item",
+      "title": "Overlap hero",
+      "description": "One quiet photograph of a material carries the screen; the headline starts on the paper and steps onto the photograph on paper ribbons, and a facts panel crosses the photograph's edge and drops below its foot. Phones get their own order: a shorter photograph, the headline over its foot, then the first step and its action.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.23"
+      ],
+      "docs": "Import from src/components/blocks/HeroOverlap.astro. title is the page's h1, best at four to eight words. facts are { label, value, figure? }; the first leads, and on phones the action follows it directly. image is one photograph of a material, surface or place (or use the media slot); caption says what it is, such as \"Illustrative photograph, not our building\". The ribbons are a generated copy of the headline behind it in the page colour, so every line stays readable where it crosses the photograph; set --hero-overlap-ribbon to transparent to drop them. Art direction: --hero-overlap-ribbon, --hero-overlap-title-size, --hero-overlap-title-measure, --hero-overlap-photo-position, --hero-overlap-phone-ratio, --hero-overlap-min-height, --hero-overlap-panel-ground, --hero-overlap-panel-rule, --hero-overlap-rail.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "photo",
+          "overlap",
+          "layered",
+          "editorial",
+          "studio",
+          "architecture",
+          "materials",
+          "facts",
+          "first screen"
+        ],
+        "useWhen": "A studio, maker or practice with one calm photograph of a material or place and three short facts that decide the first conversation: the first step and its price, fees, where you are.",
+        "avoidWhen": "A busy photograph or one with faces or text where the headline lands, or no photograph at all (use hero-typographic). A headline past about ten words loses the step from paper onto the picture.",
+        "placement": "page-start",
+        "summary": "Headline steps onto one photo on paper ribbons, facts panel across it (title, facts, image)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroOverlap.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroOverlap.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-landscape-plate",
+      "type": "registry:item",
+      "title": "Landscape plate hero",
+      "description": "One quiet landscape photograph is the first screen: the name set across its sky, a short paragraph low in the mist at its foot, and a ruled row of two to four real tasks closing the plate, with the header lying over the sky.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroLandscapePlate.astro. title is the name and the page's h1; long names step down a size. image is a calm landscape with open sky (or use the media slot); position and positionWide keep sky behind the name on phones and wide screens. tasks are 2–4 { label, text, tail?, href, arrow? }: tail shows only on wide screens; arrow down for this page, across for another page, out for another site. caption says the photograph is illustrative when it is not the owner's place. tone light (mist) or dark (night). Put your header in the header slot to lay it over the sky. Art direction: --hero-plate-veil, --hero-plate-filter, --hero-plate-height, --hero-plate-top, --hero-plate-name-size.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "photograph",
+          "landscape",
+          "inn",
+          "hotel",
+          "hospitality",
+          "coast",
+          "outdoors",
+          "editorial",
+          "tasks"
+        ],
+        "useWhen": "A place whose setting is the point and who has a quiet, wide photograph with open sky: an inn, a guesthouse, a sea-swimming club, a farm stay. The two to four things visitors come to do should be known.",
+        "avoidWhen": "The photograph is busy where the name sits, is a stock picture presented as the owner's place, or shows people. Openings that lead with prices or a menu (use hero-letterboard or hero-menu-sheet).",
+        "placement": "page-start",
+        "summary": "Landscape plate, name across the sky, tasks ruled below (title, image, tasks)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroLandscapePlate.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroLandscapePlate.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-poster-bill",
+      "type": "registry:item",
+      "title": "Poster bill hero",
+      "description": "A gig poster that opens on this week's bill: a hard two-ink photograph behind the top line, the venue's name printed across it with an offset print shadow, a roundel sticker for the house rule, and the dated bill of nights with door-price stickers starting on the poster itself.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/seal#v0.1.23"
+      ],
+      "docs": "Import from src/components/blocks/HeroPosterBill.astro. name is the page's h1, printed one line wide and one word per line on phones; it is sized from its own length. sessions are the next few nights, each { day, date, datetime?, time?, kicker?, title, text?, door?, doorNote?, href? }: a door with a doorNote is a filled sticker, one without is an outline (\"Free\"). strapline is the address and house rule in the label face; seal is the roundel (seal item rules: 3 to 44 characters round the ring; pass decorative when the strapline says the same). image is the photograph behind the top (printed in two inks with CSS only); leave it out for a printed band, or use the media slot. caption is a short honesty line for the photograph. strap and links draw the built-in top line (strap shows on wide screens where the name would be); put your own header in the header slot instead. The poster keeps its own night palette whatever the theme; it takes the theme's fonts. Art direction: --hero-bill-ground, --hero-bill-ink, --hero-bill-accent, --hero-bill-print (offset shadow), --hero-bill-band (ground without a photo), --hero-bill-duo-light, --hero-bill-duo-dark, --hero-bill-photo-contrast, --hero-bill-photo-brightness, --hero-bill-photo-position, --hero-bill-photo-transform, --hero-bill-photo-position-wide, --hero-bill-photo-transform-wide, --hero-bill-photo-height, --hero-bill-photo-height-wide, --hero-bill-name-weight, --hero-bill-rail.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "poster",
+          "gig",
+          "listings",
+          "this week",
+          "bar",
+          "club",
+          "venue",
+          "music",
+          "nights",
+          "events",
+          "programme",
+          "duotone"
+        ],
+        "useWhen": "A bar, club, small venue or record shop whose reason to visit is what's on this week: three to six dated nights with a title, a line each and a door price, and a name short enough to print large.",
+        "avoidWhen": "A season or festival with many sessions (use hero-program and schedule), a business without dated nights, or a quiet brand where a loud printed poster would be off-key. The photograph must not read as the venue's own room or equipment unless it is; caption stock as illustrative.",
+        "placement": "page-start",
+        "summary": "Gig poster over a duotone photo with this week's dated bill (name, sessions, image, seal)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroPosterBill.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroPosterBill.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-drawing-sheet",
+      "type": "registry:item",
+      "title": "Drawing sheet hero",
+      "description": "The opening as the cover sheet of a drawing set: a reference photograph on a drafting grid with numbered callouts pinned to what it shows, a title panel in its corner with the page's h1, lede and first step, and a title block and a ruled row of facts along the foot, between rail lines with registration ticks.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.23"
+      ],
+      "docs": "Import from src/components/blocks/HeroDrawingSheet.astro. title is the page's h1; actions are the solid first step and a quiet second link. image is the reference photograph (mirror flips it; position sets object-position); callouts are numbered in order, each { label, latin?, x, y, px, py } as percentages of the wide plate (33:16) for the tag and the pinned spot, with xs, ys, pxs, pys for the phone plate (3:2); keep the crop when you move them. titleBlock is two to four short cells (studio, sheet, scale, date); facts is a ruled row under the sheet, and wide spans both columns on phones. Cells share the row by how much they say. note is the honesty label kept on the photograph. Wide containers (76rem) put the title panel in the plate's corner with boxed tags; middle widths keep the long plate with numbered callouts and set the panel under it; phones stack a 3:2 plate, the named list, then the panel. Put your header in the header slot to share the sheet's rail. Art direction: --hero-sheet-line (annotation ink, the link color by default), --hero-sheet-rule, --hero-sheet-rule-strong, --hero-sheet-latin-face, --hero-sheet-stretch, --hero-sheet-title-size, --hero-sheet-title-weight, --hero-sheet-action-case, --hero-sheet-grid, --hero-sheet-saturate, --hero-sheet-ratio, --hero-sheet-ratio-wide, --hero-sheet-panel, --hero-sheet-pad, --hero-sheet-rail.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "opening",
+          "drawing",
+          "plan",
+          "annotated",
+          "callouts",
+          "landscape architecture",
+          "architecture",
+          "studio",
+          "fabrication",
+          "title block",
+          "grid",
+          "technical"
+        ],
+        "useWhen": "A practice that draws before it builds (landscape and garden design, architecture, joinery, metalwork, engineering) and has one reference photograph worth annotating, a clear first step and a handful of hard facts: who runs it, fees, booking, first step.",
+        "avoidWhen": "No picture worth pointing at, or callouts that would be decoration. Don't caption a stock or reference photo as the practice's own project: keep the note. Many projects to show at once belong in a register or collection, not the cover.",
+        "placement": "page-start",
+        "summary": "Drawing-set cover: annotated photo, sheet panel, title block (title, image, callouts)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroDrawingSheet.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroDrawingSheet.astro"
+        }
+      ]
+    },
+    {
       "name": "steps-numbered",
       "type": "registry:item",
       "title": "Numbered steps",
