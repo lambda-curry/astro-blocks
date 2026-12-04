@@ -81,8 +81,16 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       </div>
     )}
     <div class="words">
-      <Heading class="name">{title}</Heading>
-      {lede && <p class="lede">{lede}</p>}
+      <Heading class="name">
+        <span class="ink">{title}</span>
+      </Heading>
+      {
+        lede && (
+          <p class="lede">
+            <span class="ink">{lede}</span>
+          </p>
+        )
+      }
     </div>
     {caption && <p class="caption">{caption}</p>}
   </div>
@@ -164,20 +172,20 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     inset: 0 0 auto;
     z-index: 2;
   }
-  /* A header placed over the sky drops its own ground and reads on the mist floor, feathered below its foot. */
+  /* A header placed over the sky drops its own ground and reads on the solid mist, feathered below its foot. */
   .over > :global(*) {
     background: transparent;
     border-color: transparent;
   }
   .over {
-    background: color-mix(in oklab, var(--_veil) var(--hero-plate-floor, 80%), transparent);
+    background: var(--_veil);
   }
   .over::after {
     content: "";
     position: absolute;
     inset: 100% 0 auto;
     block-size: 2rem;
-    background: linear-gradient(to bottom, color-mix(in oklab, var(--_veil) var(--hero-plate-floor, 80%), transparent), transparent);
+    background: linear-gradient(to bottom, var(--_veil), transparent);
     pointer-events: none;
   }
   .words {
@@ -190,26 +198,59 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
   .has-header .words {
     padding-block-start: var(--hero-plate-top, 7.5rem);
   }
-  /* Each line of type carries its own mist, tied to its box, so it holds contrast over any photograph and any crop:
-     the plate's gradients set the mood, these pads guarantee the reading. --hero-plate-floor sets their strength. */
-  .name,
+  /* Each line of the name and the lede sits on the paired ground: solid under the glyphs, feathered only at the outer
+     edge, so it keeps the palette's own contrast over any photograph, crop or custom palette. The plate's gradients
+     set the mood. */
+  .ink {
+    background: var(--_veil);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    box-shadow: 0 0 0.6em 0.3em var(--_veil);
+  }
+  /* The name keeps the plate between its letters: its ground follows the letter shapes, a solid ring under and round
+     every glyph and a soft mist outside it. */
+  .name .ink {
+    background: none;
+    box-shadow: none;
+    text-shadow:
+      0 0 0 var(--_veil),
+      0.025em 0 0 var(--_veil),
+      0.024em 0.006em 0 var(--_veil),
+      0.022em 0.012em 0 var(--_veil),
+      0.018em 0.018em 0 var(--_veil),
+      0.013em 0.022em 0 var(--_veil),
+      0.006em 0.024em 0 var(--_veil),
+      0 0.025em 0 var(--_veil),
+      -0.006em 0.024em 0 var(--_veil),
+      -0.012em 0.022em 0 var(--_veil),
+      -0.018em 0.018em 0 var(--_veil),
+      -0.022em 0.012em 0 var(--_veil),
+      -0.024em 0.006em 0 var(--_veil),
+      -0.025em 0 0 var(--_veil),
+      -0.024em -0.006em 0 var(--_veil),
+      -0.022em -0.012em 0 var(--_veil),
+      -0.018em -0.018em 0 var(--_veil),
+      -0.013em -0.022em 0 var(--_veil),
+      -0.006em -0.024em 0 var(--_veil),
+      0 -0.025em 0 var(--_veil),
+      0.006em -0.024em 0 var(--_veil),
+      0.013em -0.022em 0 var(--_veil),
+      0.018em -0.018em 0 var(--_veil),
+      0.022em -0.013em 0 var(--_veil),
+      0.024em -0.006em 0 var(--_veil),
+      0 0 0.3em var(--_veil);
+  }
+  /* The lede reads on one solid card of the veil, feathered at its edge, rather than a strip per line. */
   .lede {
-    position: relative;
     align-self: flex-start;
+    padding-inline: 0.75rem;
+    background: var(--_veil);
+    border-radius: 0.5rem;
+    box-shadow: 0 0 1.25rem 0.75rem var(--_veil);
   }
-  .name::before,
-  .lede::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -1.25rem -2rem;
-    background: color-mix(in oklab, var(--_veil) var(--hero-plate-floor, 80%), transparent);
-    border-radius: 2.5rem;
-    filter: blur(1rem);
-    pointer-events: none;
-  }
-  .lede::before {
-    inset: -0.25rem -2rem -1.25rem;
+  .lede .ink {
+    background: none;
+    box-shadow: none;
   }
   .name {
     margin: 0;
@@ -229,7 +270,7 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
   }
   .lede {
     max-inline-size: 30ch;
-    margin: auto 0 0;
+    margin: auto 0 0 -0.75rem;
     padding-block-start: 1rem;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: clamp(1.3rem, 1.12rem + 0.75vw, 1.8rem);
