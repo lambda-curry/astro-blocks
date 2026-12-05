@@ -22,6 +22,7 @@ jobs:
       - run: npm run check
       - run: npm run validate
       - run: node --test scripts/gallery-media.test.mjs scripts/component-slots.test.mjs
+      - run: npx astro check --root fixtures/emdash-locals
       # Every font face in src/data/font-pack.json still matches the bytes Fontsource serves, and the font
       # stylesheets and registry items are what scripts/build-fonts.mjs produces from its spec.
       - run: node scripts/build-fonts.mjs --check
