@@ -27,7 +27,7 @@ import HeroSplit from "../components/blocks/HeroSplit.astro";
 
 | Category | Items |
 | --- | --- |
-| Headers | `header-floating`, `header-editorial`, `header-transparent`, `header-minimal`, `header-dock` |
+| Headers | `header-floating`, `header-editorial`, `header-studio`, `header-photo-rail`, `header-transparent`, `header-minimal`, `header-dock` |
 | Heroes | `hero-split`, `hero-immersive`, `hero-typographic`, `hero-editorial`, `hero-front-desk`, `hero-program`, `hero-letterboard`, `hero-menu-sheet`, `hero-register`, `hero-contents`, `hero-fitted-name`, `hero-quote`, `hero-inline-media`, `hero-lanes`, `hero-overlap`, `hero-landscape-plate`, `hero-poster-bill`, `hero-drawing-sheet` |
 | Walkthroughs | `steps-numbered`, `timeline`, `alternating-rows`, `offer-path` |
 | Features | `features-bento`, `features-editorial` |
@@ -42,6 +42,8 @@ List, search or inspect them from the CLI:
 npx shadcn@latest list lambda-curry/astro-blocks#v0.1.24
 npx shadcn@latest view lambda-curry/astro-blocks/timeline#v0.1.24
 ```
+
+See [header compositions](docs/header-compositions.md) for three full-page before/after comparisons and how the headers meet their openings.
 
 Each item in [`registry.json`](registry.json) says when to use it and, as importantly, when not to. A numbered list is for a real sequence, a bento grid is for related items of different weight, and a giant footer wordmark is for a short name on an otherwise quiet site.
 

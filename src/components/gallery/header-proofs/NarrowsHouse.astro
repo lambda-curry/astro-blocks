@@ -1,0 +1,295 @@
+---
+import HeaderPhotoRail from "../../blocks/HeaderPhotoRail.astro";
+import HeaderTransparent from "../../blocks/HeaderTransparent.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import FooterMinimal from "../../blocks/FooterMinimal.astro";
+import media from "../../../data/gallery-media-urls.json";
+
+interface Props {
+  header: "before" | "after" | "starter";
+  homeHref: string;
+  rebuilt?: boolean;
+}
+
+const { header, homeHref } = Astro.props;
+const brand = "Narrows House";
+const links = [
+  { label: "The house", href: "#house" },
+  { label: "The shore", href: "#shore" },
+  { label: "Getting here", href: "#arrival" },
+];
+const action = { label: "Plan a stay", href: "#arrival" };
+const urls = media.urls as Record<string, string>;
+const sea = "/gallery/kittiwake-moonlit-sea.jpg";
+const shore = "/gallery/kittiwake-misty-shore.jpg";
+---
+
+<div class:list={["opening", { starter: header === "starter" }]}>
+  <img
+    class="opening-photo"
+    src={urls[sea] ?? sea}
+    alt="Moonlight breaking through fog onto a dark, rough sea."
+    fetchpriority="high"
+  />
+  {
+    header === "after"
+      ? (
+        <HeaderPhotoRail {brand} {homeHref} {links} {action}>
+          <span slot="brand" class="logotype">{brand}</span>
+        </HeaderPhotoRail>
+      )
+      : header === "before"
+        ? <HeaderTransparent {brand} {homeHref} {links} {action} menuLabel="Explore" solidOnScroll={false} />
+        : <HeaderMinimal {brand} {homeHref} {links} {action} />
+  }
+  <main id="main" tabindex="-1">
+    <section class="lead">
+      <div class="lead-copy">
+        <h1>The far side of quiet</h1>
+        <p>A house on the narrows, with the shore a short walk from the door.</p>
+        <a href="#house">Explore the house <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <div class="below">
+      <p class="hero-credit wrap">Photo: Conrad Ziebland conradz, CC0. Illustrative stock photograph, not the business shown.</p>
+      <section class="house wrap" id="house">
+        <h2>At home by the water</h2>
+        <p>Come down for breakfast, read by the window, or take the path along the shore. The house is imagined as a place for long mornings and days planned around the tide.</p>
+      </section>
+      <section class="shore" id="shore">
+        <div class="wrap shore-layout">
+          <figure>
+            <img src={urls[shore] ?? shore} alt="Mist over a calm grey sea, with dark rocks at the edge of the shore." loading="lazy" />
+            <figcaption>Photo: Gustavo Barral gusbahi, CC0. Illustrative stock photograph, not the business shown.</figcaption>
+          </figure>
+          <div>
+            <h2>Walk the narrows</h2>
+            <p>The sheltered shore is quiet early in the day. On the exposed side, the rocks stay wet well after the tide has gone out.</p>
+          </div>
+        </div>
+      </section>
+      <section class="arrival wrap" id="arrival">
+        <h2>Plan your arrival</h2>
+        <p>For a coastal stay, check the tide and local weather before setting out. Narrows House is a sample property, so stays aren’t bookable here.</p>
+        <a href="#shore">Read about the shore <span aria-hidden="true">↑</span></a>
+      </section>
+    </div>
+  </main>
+</div>
+<FooterMinimal name={brand} links={[{ label: "Getting here", href: "#arrival" }]} year={2026} />
+
+<style is:global>
+  body[data-proof="narrows-house"] {
+    --color-bg: #e8eeec;
+    --color-surface: #d7e2df;
+    --color-text: #182d30;
+    --color-muted: #465e60;
+    --color-accent: #b9e0dc;
+    --color-on-accent: #122a2e;
+    --color-focus: #285e60;
+    --color-inverse-bg: #163135;
+    --color-inverse-text: #e8f2ee;
+    --color-rule: #8b9f9e;
+    --font-display: "EB Garamond", Georgia, serif;
+    --font-body: "Source Sans 3", system-ui, sans-serif;
+    --weight-display: 500;
+    --tracking-display: -0.04em;
+    --leading-display: 1.1;
+    --leading-tight: 1.13;
+    --width-content: 76rem;
+    --space-gutter: clamp(1.25rem, 4.25vw, 4rem);
+    --radius-sm: 0.25rem;
+  }
+</style>
+
+<style>
+  .opening {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  /* Header height never has to be estimated. One photo spans the header and opening-copy tracks. */
+  .opening-photo,
+  .opening::before {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .opening-photo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    z-index: -2;
+    object-fit: cover;
+    object-position: 53% 42%;
+    background: #132629;
+  }
+  .opening::before {
+    z-index: -1;
+    content: "";
+    min-block-size: clamp(35rem, 76svh, 46rem);
+    background: linear-gradient(to bottom, rgb(7 19 23 / 0.32), transparent 35%);
+    pointer-events: none;
+  }
+  .starter .opening-photo,
+  .starter::before {
+    grid-row-start: 2;
+  }
+  .opening > :global(header) {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+  main {
+    display: grid;
+    grid-area: 2 / 1 / 4 / 2;
+    grid-template-rows: subgrid;
+    min-inline-size: 0;
+  }
+  .lead {
+    display: grid;
+    align-content: end;
+    padding-block-start: clamp(5rem, 13svh, 8rem);
+    color: #eff9f6;
+  }
+  .lead-copy {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.8rem;
+    padding-block: 1.25rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-inline: var(--space-gutter);
+    text-align: center;
+  }
+  .lead-copy::before {
+    position: absolute;
+    z-index: -1;
+    inset: -6rem 0 0;
+    content: "";
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(5 17 20 / 0.7) 6rem,
+      rgb(5 17 20 / 0.86)
+    );
+  }
+  h1 {
+    max-inline-size: 20ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(3.6rem, 8.4vw, 8rem);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .lead-copy p {
+    max-inline-size: 44ch;
+    margin: 0;
+    font-size: clamp(1.125rem, 0.8rem + 1vw, 1.5rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .lead-copy a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    margin-block-start: 0.75rem;
+    padding-inline: 0.8rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .lead-copy a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .below {
+    background: var(--color-bg);
+  }
+  .logotype {
+    max-inline-size: 14ch;
+    margin-block: 0.06em;
+    line-height: 1.06;
+  }
+  .wrap {
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.35rem, 5.4vw, 5.6rem);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.06;
+  }
+  .house, .arrival, .shore {
+    padding-block: clamp(2rem, 5.5vw, 5.5rem);
+  }
+  .house p, .shore p, .arrival p {
+    max-inline-size: 44ch;
+    margin-block: 0.75rem 0;
+    font-size: clamp(1.125rem, 0.8rem + 0.9vw, 1.45rem);
+    line-height: 1.5;
+  }
+  .house {
+    display: grid;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .hero-credit, figcaption {
+    margin-block: 0.65rem 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+  .shore {
+    background: var(--color-surface);
+  }
+  .shore-layout {
+    display: grid;
+    align-items: center;
+    gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
+  }
+  figure { margin: 0; }
+  figure img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .arrival a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    margin-block-start: 0.75rem;
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+  .arrival a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  @media (max-width: 40rem) {
+    .opening-photo {
+      object-position: 53% 36%;
+    }
+    .logotype {
+      max-inline-size: 8.5ch;
+    }
+  }
+  @media (min-width: 48rem) {
+    .house {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .shore-layout {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+  }
+</style>

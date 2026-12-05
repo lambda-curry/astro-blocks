@@ -18,15 +18,25 @@ interface Props extends HTMLAttributes<"header"> {
   tagline?: string;
   /** A short line at the top left, such as an issue, date or place. */
   meta?: string;
-  /** Sections. They stay visible and wrap onto more lines on narrow screens. */
+  /** Sections. They wrap below the wordmark when centered and open in a directory in the edition layout. */
   links?: Link[];
   /** One action at the top right, such as Subscribe. */
   action?: Link;
+  /** Edition sets the name and tagline on opposite ends of a folio, with a native section directory. */
+  layout?: "centered" | "edition";
+  /** Unique id for an edition directory when the page contains multiple editorial headers. */
+  menuId?: string;
+  menuLabel?: string;
+  closeLabel?: string;
   /** Names the section navigation for screen readers, such as "Sections". */
   navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, tagline, meta, links = [], action, navLabel = "Sections", class: className, ...attrs } = Astro.props;
+const {
+  brand, homeHref = "/", logo, tagline, meta, links = [], action, navLabel = "Sections",
+  layout = "centered", menuId = "edition-sections", menuLabel = navLabel, closeLabel = "Close",
+  class: className, ...attrs
+} = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -34,42 +44,79 @@ const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
-<header {...attrs} class:list={["header-editorial", className]}>
-  <div class="shell">
-    {
-      (meta || action) && (
-        <div class="topline">
-          {meta && <p class="meta">{meta}</p>}
-          {action && (
-            <Button class="action" size="sm" variant="quiet" href={action.href} {...opens(action.target)}>
-              {action.label}
-            </Button>
-          )}
-        </div>
-      )
-    }
-    <div class="masthead">
-      <a class="wordmark" href={homeHref}>
-        {logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}
-      </a>
-      {tagline && <p class="tagline">{tagline}</p>}
+<header {...attrs} class:list={["header-editorial", { edition: layout === "edition" }, className]}>
+  {layout === "edition" ? (
+    <div class="shell">
+      <div class="folio">
+        {links.length > 0 && (
+          <nav class="directory" aria-label={navLabel}>
+            <button class="directory-trigger" type="button" popovertarget={menuId}>
+              <span>{menuLabel}</span><span class="directory-mark" aria-hidden="true">+</span>
+            </button>
+            <div class="directory-sheet" id={menuId} popover>
+              <div class="directory-head">
+                <span aria-hidden="true">{menuLabel}</span>
+                <button type="button" popovertarget={menuId} popovertargetaction="hide" autofocus>{closeLabel}</button>
+              </div>
+              <ul>
+                {links.map(({ label, href, target }) => (
+                  <li>
+                    <a href={href} {...opens(target)} aria-current={isCurrent(href)}>
+                      <span>{label}</span><span aria-hidden="true">{target === "_blank" ? "↗" : "→"}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+        )}
+        {meta && <p class="edition-meta">{meta}</p>}
+        {action && <a class="edition-action" href={action.href} {...opens(action.target)}>{action.label}</a>}
+      </div>
+      <div class="edition-name">
+        <a class="wordmark" href={homeHref}>
+          {logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}
+        </a>
+        {tagline && <p class="tagline">{tagline}</p>}
+      </div>
     </div>
-    {
-      links.length > 0 && (
-        <nav aria-label={navLabel}>
-          <ul>
-            {links.map(({ label, href, target }) => (
-              <li>
-                <a href={href} {...opens(target)} aria-current={isCurrent(href)}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
-  </div>
+  ) : (
+    <div class="shell">
+      {
+        (meta || action) && (
+          <div class="topline">
+            {meta && <p class="meta">{meta}</p>}
+            {action && (
+              <Button class="action" size="sm" variant="quiet" href={action.href} {...opens(action.target)}>
+                {action.label}
+              </Button>
+            )}
+          </div>
+        )
+      }
+      <div class="masthead">
+        <a class="wordmark" href={homeHref}>
+          {logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}
+        </a>
+        {tagline && <p class="tagline">{tagline}</p>}
+      </div>
+      {
+        links.length > 0 && (
+          <nav aria-label={navLabel}>
+            <ul>
+              {links.map(({ label, href, target }) => (
+                <li>
+                  <a href={href} {...opens(target)} aria-current={isCurrent(href)}>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+  )}
 </header>
 
 <style>
@@ -168,5 +215,161 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   :focus-visible {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
+  }
+
+  .edition .folio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    min-block-size: 44px;
+    border-block: 1px solid var(--color-rule, color-mix(in oklab, currentColor 32%, transparent));
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.35;
+  }
+  .directory {
+    grid-column: 1;
+    border: 0;
+  }
+  .directory-trigger,
+  .directory-head button,
+  .edition-action {
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    color: inherit;
+  }
+  .directory-trigger,
+  .directory-head button {
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .directory-trigger {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .directory-mark {
+    font-size: 1.4em;
+    line-height: 1;
+  }
+  .directory-head {
+    display: none;
+  }
+  .edition-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    padding-block: 0.35rem;
+    color: var(--color-muted, #555c62);
+  }
+  .edition-action {
+    display: inline-flex;
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    justify-self: end;
+    padding-inline: 0.375rem;
+    text-align: end;
+    text-underline-offset: 0.25em;
+    font-weight: var(--weight-action, 600);
+  }
+  .edition-name {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem clamp(1rem, 4cqi, 4rem);
+    align-items: baseline;
+    padding-block: clamp(0.4rem, 1.8cqi, 1.5rem) clamp(0.75rem, 2.2cqi, 2.25rem);
+    border-block-end: 3px solid currentColor;
+  }
+  .edition-name .wordmark {
+    display: block;
+    max-inline-size: 100%;
+    font-size: var(--header-edition-size, clamp(2.75rem, 15cqi, 11rem));
+    line-height: max(1.1, var(--leading-display, 1.08));
+    text-wrap: balance;
+  }
+  .edition-name .wordmark img {
+    max-inline-size: 100%;
+    max-block-size: 0.95em;
+    block-size: auto;
+  }
+  .edition-name .tagline {
+    text-wrap: pretty;
+  }
+  @container (min-width: 46rem) {
+    .edition .folio {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .edition-meta {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: center;
+    }
+    .edition-action {
+      grid-column: 3;
+    }
+    .edition-name:has(.tagline) {
+      grid-template-columns: minmax(0, 1fr) minmax(8rem, 17%);
+    }
+    .edition-name .tagline {
+      border-inline-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 32%, transparent));
+      padding-inline-start: 0.9rem;
+    }
+  }
+  @supports selector(:popover-open) {
+    .directory-trigger {
+      display: inline-flex;
+    }
+    .directory-sheet:popover-open {
+      position: absolute;
+      inset: 3rem 0 auto;
+      box-sizing: border-box;
+      inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+      max-block-size: 73dvb;
+      overflow: auto;
+      margin: 0 auto;
+      padding: clamp(0.75rem, 2.3vw, 2rem);
+      border: 1px solid currentColor;
+      color: var(--color-text, #1b1f22);
+      background: var(--color-bg, #ffffff);
+      box-shadow: 0 18px 36px rgb(0 0 0 / 0.18);
+    }
+    .directory-sheet .directory-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      border-block-end: 2px solid currentColor;
+      font-weight: var(--weight-action, 600);
+    }
+    .directory-sheet ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: 0 1.5rem;
+      padding: 0;
+    }
+    .directory-sheet li a {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.625rem;
+      padding-block: 0.375rem;
+      border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 22%, transparent));
+      font-family: var(--font-display, system-ui, sans-serif);
+      font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+      font-weight: var(--weight-display, 650);
+      line-height: max(1.15, var(--leading-display, 1.08));
+      letter-spacing: var(--tracking-display, -0.022em);
+      text-transform: none;
+    }
+    .directory-sheet :focus-visible {
+      outline-offset: -2px;
+    }
   }
 </style>

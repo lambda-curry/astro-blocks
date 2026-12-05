@@ -1,0 +1,223 @@
+---
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import HeaderStudio from "../../blocks/HeaderStudio.astro";
+import HeroOverlap from "../../blocks/HeroOverlap.astro";
+import FooterMinimal from "../../blocks/FooterMinimal.astro";
+import media from "../../../data/gallery-media-urls.json";
+
+interface Props {
+  header: "before" | "after" | "starter";
+  homeHref: string;
+  rebuilt?: boolean;
+}
+
+const { header, homeHref, rebuilt } = Astro.props;
+const brand = "Section Office";
+const discipline = "Architecture & interiors";
+const links = [
+  { label: "Material studies", href: "#studies" },
+  { label: "Approach", href: "#approach" },
+  { label: "Studio", href: "#studio" },
+];
+const action = { label: "Inquiries", href: "#inquiries" };
+const urls = media.urls as Record<string, string>;
+const stair = "/gallery/architecture-06-concrete-stair.jpg";
+const timber = "/gallery/architecture-07-timber-cladding.jpg";
+const concrete = "/gallery/architecture-08-concrete-wall.jpg";
+const lede = "Architecture and interiors for the rooms and buildings that are already there. Each project begins with a look at how the light comes in.";
+const stairImage = { src: urls[stair] ?? stair, alt: "A concrete stair with a black steel balustrade, edged by tropical planting." };
+const credit = "Reference photograph by Tanaphong Toochinda daen_2chinda, CC0.";
+---
+
+{
+  header === "after"
+    ? <HeaderStudio {brand} {homeHref} {discipline} {links} {action} />
+    : <HeaderMinimal {brand} {homeHref} {links} {action} />
+}
+<main id="main" tabindex="-1">
+  {rebuilt ? (
+    <HeroOverlap
+      class="rebuilt-hero"
+      title="Start with the light."
+      {lede}
+      image={stairImage}
+      caption={credit}
+      action={{ label: "See the material studies", href: "#studies" }}
+    />
+  ) : (
+    <section class="opening wrap" aria-labelledby="opening-title">
+      <div class="opening-copy">
+        <h1 id="opening-title">Start with<br class="wide-break" /> the light.</h1>
+        <p class="lede">{lede}</p>
+        <a class="work-link" href="#studies">See the material studies <span aria-hidden="true">↘</span></a>
+      </div>
+      <figure class="opening-image">
+        <img {...stairImage} fetchpriority="high" />
+        <figcaption>{credit}</figcaption>
+      </figure>
+    </section>
+  )}
+  <section class="studies wrap" id="studies">
+    <h2>Material studies</h2>
+    <div class="plates">
+      <figure>
+        <img src={urls[timber] ?? timber} alt="The inside corner of a wall clad in pale horizontal timber boards." loading="lazy" />
+        <figcaption><strong>Horizontal timber at a corner</strong><span>Reference photograph by W.carter, CC0.</span></figcaption>
+      </figure>
+      <figure>
+        <img src={urls[concrete] ?? concrete} alt="A board-formed concrete wall with tie holes, angled against a clear blue sky." loading="lazy" />
+        <figcaption><strong>Board marks in cast concrete</strong><span>Reference photograph by Lance Anderson lanceanderson, CC0.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+  <div class="information wrap">
+    <section id="approach">
+      <h2>Approach</h2>
+      <p>Before drawing a new room, map the light in the old one. Keep the parts that carry it well and design the changes around them.</p>
+    </section>
+    <section id="studio">
+      <h2>Studio</h2>
+      <p>Section Office is an example studio for small residential briefs. The photographs on this page are reference studies.</p>
+    </section>
+    <section id="inquiries">
+      <h2>Inquiries</h2>
+      <p>A first project brief can be three lines. Tell us where it is, what you would like to change, and how you use the space today.</p>
+    </section>
+  </div>
+</main>
+<FooterMinimal name={brand} note={discipline} links={[{ label: "Inquiries", href: "#inquiries" }]} year={2026} />
+
+<style is:global>
+  body[data-proof="section-office"] {
+    --color-bg: #f2f3ef;
+    --color-surface: #e0e2db;
+    --color-text: #21231e;
+    --color-muted: #4d5148;
+    --color-accent: #263b20;
+    --color-on-accent: #f4f9ed;
+    --color-inverse-bg: #232720;
+    --color-inverse-text: #f4f7ee;
+    --color-rule: #929789;
+    --font-display: "Archivo", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --weight-display: 630;
+    --tracking-display: -0.065em;
+    --leading-display: 1.1;
+    --width-content: 90rem;
+    --space-gutter: clamp(1.25rem, 4vw, 4rem);
+    --radius-sm: 0px;
+  }
+</style>
+
+<style>
+  .wrap {
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .rebuilt-hero {
+    padding-block: clamp(1.25rem, 3.3vw, 3rem);
+  }
+  .opening {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(1.25rem, 3.3vw, 3rem) clamp(2rem, 4.5vw, 4rem);
+  }
+  .opening h1, h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .opening h1 {
+    max-inline-size: 13ch;
+    margin-block-start: clamp(0.5rem, 3vw, 3rem);
+    font-size: clamp(2.95rem, 7.3vw, 7.75rem);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(1.85rem, 3.6vw, 3.75rem);
+  }
+  .lede, .information p {
+    max-inline-size: 39ch;
+    font-size: clamp(1rem, 0.9rem + 0.65vw, 1.35rem);
+    line-height: 1.55;
+  }
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    min-block-size: 44px;
+    padding: 0.5rem 0.75rem;
+    color: #21231e;
+    background: #d7ea9f;
+    font-weight: 620;
+    text-underline-offset: 0.2em;
+  }
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  figure {
+    margin: 0;
+  }
+  img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: var(--color-surface);
+  }
+  .opening-image img {
+    aspect-ratio: 8 / 5;
+    object-position: 45% 56%;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.25rem;
+    margin-block-start: 0.55rem;
+    color: var(--color-muted);
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  figcaption strong {
+    color: var(--color-text);
+  }
+  .studies, .information {
+    padding-block: clamp(2rem, 5vw, 5rem);
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .plates, .information {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .plates {
+    margin-block-start: 1.25rem;
+  }
+  .wide-break { display: none; }
+  @media (min-width: 50rem) {
+    .wide-break { display: initial; }
+    .opening {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(1.5rem, 4vw, 4rem);
+    }
+    .opening-image {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .opening-copy {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .plates {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+    .information {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
