@@ -5,6 +5,10 @@
 .actions-page {
   margin: 0;
   min-block-size: 100svh;
+}
+/* .actions-swatch renders one direction live inside another page, such as the /actions index. */
+.actions-page,
+.actions-swatch {
   background: var(--color-bg, #ffffff);
   color: var(--color-text, #1b1f22);
   font: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)) / var(--leading-body, 1.6) var(--font-body, system-ui, sans-serif);
@@ -12,7 +16,10 @@
 }
 .actions-page *,
 .actions-page *::before,
-.actions-page *::after {
+.actions-page *::after,
+.actions-swatch *,
+.actions-swatch *::before,
+.actions-swatch *::after {
   box-sizing: border-box;
 }
 .actions-page :is(h1, h2, h3) {
@@ -98,8 +105,8 @@
   --field-bg: #ffffff;
 }
 
-/* Saltmarsh Kitchen: a small seafood restaurant. Soft: warm off-white, deep sea green, rounded shapes. */
-[data-brand="saltmarsh"] {
+/* Pierhouse Kitchen: a small seafood restaurant. Soft: warm off-white, deep sea green, rounded shapes. */
+[data-brand="pierhouse"] {
   --color-bg: #f7f4ee;
   --color-surface: #ebe5da;
   --color-text: #1f2a2b;
@@ -117,7 +124,7 @@
   --radius-lg: 1.25rem;
 }
 /* Fishwife routes shoppers with big pill buttons; Material 3's filled text field keeps a fill and a bottom indicator. */
-[data-brand="saltmarsh"][data-mode="after"] {
+[data-brand="pierhouse"][data-mode="after"] {
   --radius-action: 999px;
   --radius-field: 0.75rem;
   --field-bg: #ebe4d8;
@@ -125,8 +132,8 @@
   --action-press: 0 1px;
 }
 
-/* Northgate Heating: a boiler and heating engineer. Service desk: one sturdy grotesk, blue, small radius. */
-[data-brand="northgate"] {
+/* Kirkstall Heating: a boiler and heating engineer. Service desk: one sturdy grotesk, blue, small radius. */
+[data-brand="kirkstall"] {
   --color-bg: #ffffff;
   --color-surface: #edf1f6;
   --color-text: #0e1a2b;
@@ -144,7 +151,7 @@
   --radius-lg: 0.5rem;
 }
 /* GOV.UK puts one search field first and its button sinks into a bottom edge when pressed. */
-[data-brand="northgate"][data-mode="after"] {
+[data-brand="kirkstall"][data-mode="after"] {
   --action-trail: "→";
   --action-shadow: 0 2px 0 #062c5c;
   --action-press: 0 2px;

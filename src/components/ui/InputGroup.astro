@@ -148,9 +148,12 @@ const errorId = error ? `${controlId}-error` : undefined;
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
+  /* Dashed and muted rather than faded, so a disabled value stays readable. */
   .control:disabled {
     border-style: dashed;
-    opacity: 0.6;
+    color: var(--color-muted, #555c62);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
     cursor: not-allowed;
   }
   .invalid .control,

@@ -8,7 +8,7 @@
       "title": "Semantic tokens",
       "description": "The color, type, space, shape and motion custom properties every block reads, with neutral defaults.",
       "category": "foundation",
-      "version": "0.1.7",
+      "version": "0.1.6",
       "tags": [
         "theme",
         "tokens",
@@ -117,7 +117,7 @@
       "title": "Style: Drafting Table",
       "description": "Measured plans and spec sheets: ice-blue ground, ink-blue rules, square edges, Archivo throughout and IBM Plex Mono labels. Installs font-archivo and font-ibm-plex-mono, plus a 2 KB token stylesheet.",
       "category": "foundation",
-      "version": "0.1.1",
+      "version": "0.1.0",
       "tags": [
         "style",
         "technical",
@@ -146,7 +146,7 @@
       "title": "Style: Exhibition White",
       "description": "A bright gallery wall: near-white ground, plum ink, square edges, a light Outfit display over Source Sans 3 with small IBM Plex Mono object labels. Installs three font items plus a 2 KB token stylesheet.",
       "category": "foundation",
-      "version": "0.1.1",
+      "version": "0.1.0",
       "tags": [
         "style",
         "gallery",
@@ -176,7 +176,7 @@
       "title": "Style: Night Score",
       "description": "A listening room: aubergine dark, warm text, a peach accent, EB Garamond display over Source Sans 3 with IBM Plex Mono timings. Installs three font items plus a 2 KB token stylesheet.",
       "category": "foundation",
-      "version": "0.1.1",
+      "version": "0.1.0",
       "tags": [
         "style",
         "dark",
@@ -206,7 +206,7 @@
       "title": "Style: Poster Ink",
       "description": "A two-ink notice board: pale lilac ground, deep violet ink, Koulen condensed capitals over Public Sans, square edges and hard offset shadows on media and actions. Installs font-koulen and font-public-sans, Barlow Condensed figures so dates read clearly, plus a 2 KB token stylesheet.",
       "category": "foundation",
-      "version": "0.1.1",
+      "version": "0.1.0",
       "tags": [
         "style",
         "poster",
@@ -236,7 +236,7 @@
       "title": "Style: Public Counter",
       "description": "A service desk: pale mint, dark green ink, Atkinson Hyperlegible Next throughout at a larger body size, roomy targets and an amber edge under live actions. Installs font-atkinson-hyperlegible-next plus a 2 KB token stylesheet.",
       "category": "foundation",
-      "version": "0.1.1",
+      "version": "0.1.0",
       "tags": [
         "style",
         "service",
@@ -1470,7 +1470,7 @@
       "title": "Button",
       "description": "A link or button with solid, outline and quiet variants that read accent, radius, action-weight, --action-border-color and --action-shadow tokens, plus optional action roles for shape, label face and case, press, a split trail glyph and the quiet arrow.",
       "category": "primitive",
-      "version": "0.1.5",
+      "version": "0.1.4",
       "tags": [
         "action",
         "cta",
@@ -1484,8 +1484,8 @@
       "files": [
         {
           "target": "src/components/ui/Button.astro",
-          "bytes": 5795,
-          "sha256": "6d4b633d0195a6841673d6b3d6e04c8896bdf86c8839837e586bc613813c408b"
+          "bytes": 6422,
+          "sha256": "2c5877cab8122567e5184e9b542ce35520ccd4fb38a8a7a843915d23ead7283c"
         }
       ],
       "import": "../components/ui/Button.astro",
@@ -1691,7 +1691,7 @@
       "title": "Field",
       "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint, an error and a 44px control that never stretches to match a taller neighbour.",
       "category": "primitive",
-      "version": "0.1.1",
+      "version": "0.1.0",
       "tags": [
         "form",
         "input",
@@ -1715,8 +1715,8 @@
       "files": [
         {
           "target": "src/components/ui/Field.astro",
-          "bytes": 7725,
-          "sha256": "09ba963cf1a99cdab9410e191fff5c66741eab3177099ceffe4009f349af0ebb"
+          "bytes": 7886,
+          "sha256": "cbad1aeb6e922149333df2a96b1ab4c1273dacea5968c24fc463ee89f0e02164"
         }
       ],
       "import": "../components/ui/Field.astro",
@@ -1807,7 +1807,7 @@
       "title": "Choice group",
       "description": "A fieldset of radio or checkbox options as selectable chips: native inputs kept focusable but out of sight, one filled state per chip, a visible focus ring and 44px targets that wrap in narrow containers.",
       "category": "primitive",
-      "version": "0.1.2",
+      "version": "0.1.1",
       "tags": [
         "form",
         "radio",
@@ -2006,19 +2006,25 @@
         "form",
         "input",
         "newsletter",
-        "signup",
         "subscribe",
+        "signup",
+        "sign up",
+        "email signup",
+        "waitlist",
         "search",
         "search bar",
+        "site search",
         "lookup",
         "postcode",
+        "postcode lookup",
+        "zip code",
         "email capture",
         "button",
         "accessible"
       ],
-      "useWhen": "One answer and one action: a newsletter or waitlist sign-up, a site or catalogue search, a postcode, order or booking-code lookup.",
-      "avoidWhen": "The form asks for more than one answer (use field rows and a Button), or the search needs live suggestions and filters (use filter-collection).",
-      "summary": "labelled input joined to its submit button (label, name, action, type?, variant?, hint?, error?, hideLabel?)",
+      "useWhen": "One answer and one action: a newsletter or waitlist sign-up (subscribe), a site or catalogue search bar, or a postcode, order or booking-code lookup.",
+      "avoidWhen": "The form asks for more than one answer (use field rows and a Button), or search needs live suggestions and filters (use filter-collection).",
+      "summary": "newsletter, search bar or postcode lookup: one input joined to its button (label, name, action, type?, variant?, hint?, error?, hideLabel?)",
       "placement": "inline",
       "dependencies": [
         "button"
@@ -2026,8 +2032,8 @@
       "files": [
         {
           "target": "src/components/ui/InputGroup.astro",
-          "bytes": 7688,
-          "sha256": "e473fa991f1273e97b4338efbdb168b700f5be11eb57cedf40c821412cac6d73"
+          "bytes": 7849,
+          "sha256": "e525d2f5f109ade4c571978ea92dcb70fb971e8e78e72e1516ece9bfec12e006"
         }
       ],
       "import": "../components/ui/InputGroup.astro",
@@ -7363,8 +7369,8 @@
       "files": [
         {
           "target": "src/components/blocks/FilterCollection.astro",
-          "bytes": 23174,
-          "sha256": "a9d99d2f3ed2fab32d99400118d75f668c30d02e934b3fb48de872055ce5df6a"
+          "bytes": 24516,
+          "sha256": "ed7f2d081926c31250e7985abdacfb9b133ba053427e3d2cb7cf3e878a291742"
         }
       ],
       "import": "../components/blocks/FilterCollection.astro",
@@ -7485,8 +7491,8 @@
       "files": [
         {
           "target": "src/components/blocks/CompareTray.astro",
-          "bytes": 21705,
-          "sha256": "43edecc8afa0b92f565be0dc8b4e570e97ed1a6af131e5f77a3ced15700a14eb"
+          "bytes": 22112,
+          "sha256": "1f0c95ba305c897eafa1580d518aa4421168d23d4a9ddfd626b3ab6e3f04c66a"
         }
       ],
       "import": "../components/blocks/CompareTray.astro",

@@ -79,10 +79,11 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
   .solid:hover {
     background: color-mix(in oklab, var(--_bg) 84%, #000);
   }
+  /* 60% of the text color keeps the outline at 3:1 or more against its background, so the edge reads as a control. */
   .outline {
     --_bg: transparent;
     --_fg: currentColor;
-    border-color: color-mix(in oklab, currentColor 40%, transparent);
+    border-color: color-mix(in oklab, currentColor 60%, transparent);
   }
   .outline:hover {
     border-color: currentColor;
@@ -113,7 +114,7 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     margin-block: calc(var(--_pad-y) * -1);
     margin-inline: 0.15em -0.35em;
     padding-inline-start: 0.8em;
-    border-inline-start: 1px solid color-mix(in oklab, currentColor 32%, transparent);
+    border-inline-start: 1px solid color-mix(in oklab, currentColor 50%, transparent);
   }
   .quiet {
     --_bg: transparent;
@@ -155,12 +156,23 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 3px;
   }
-  /* A link can't be disabled; give it aria-disabled="true" and drop its href. */
+  /* Disabled: a dashed edge and muted text with no fill, like disabled fields and chips, so the label stays readable
+     (muted on the background is at least 4.5:1) while it plainly can't be pressed.
+     A link can't be disabled; give it aria-disabled="true" and drop its href. */
   button.ab-button:disabled,
   .ab-button[aria-disabled="true"] {
-    opacity: 0.55;
+    --_fg: var(--color-muted, #555c62);
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--color-muted, #555c62) 70%, transparent);
+    background: transparent;
+    color: var(--_fg);
     box-shadow: none;
     translate: none;
     cursor: not-allowed;
+  }
+  .quiet:disabled,
+  .quiet[aria-disabled="true"] {
+    border-color: transparent;
+    text-decoration-style: dotted;
   }
 </style>

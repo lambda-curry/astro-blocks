@@ -7,11 +7,14 @@ import Button from "../../components/ui/Button.astro";
 import Field from "../../components/ui/Field.astro";
 import ChoiceGroup from "../../components/ui/ChoiceGroup.astro";
 import InputGroup from "../../components/ui/InputGroup.astro";
+import FilterCollection from "../../components/blocks/FilterCollection.astro";
+import CompareTray from "../../components/blocks/CompareTray.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
 import "../../styles/tokens.css";
 import "../../styles/gallery-actions.css";
 
-type Brand = "lantern" | "spoke" | "saltmarsh" | "northgate";
-const brands: Brand[] = ["lantern", "spoke", "saltmarsh", "northgate"];
+type Brand = "lantern" | "spoke" | "pierhouse" | "kirkstall";
+const brands: Brand[] = ["lantern", "spoke", "pierhouse", "kirkstall"];
 const brand = brands.find((b) => b === Astro.params.brand);
 if (!brand) return new Response("Not found", { status: 404 });
 const after = Astro.url.searchParams.get("mode") !== "before";
@@ -20,16 +23,22 @@ const mode = after ? "after" : "before";
 const fonts: Record<Brand, string[]> = {
   lantern: ["instrument-serif", "instrument-sans"],
   spoke: ["barlow-condensed", "public-sans"],
-  saltmarsh: ["fraunces", "source-sans-3"],
-  northgate: ["archivo"],
+  pierhouse: ["fraunces", "source-sans-3"],
+  kirkstall: ["archivo"],
 };
 const names: Record<Brand, string> = {
   lantern: "Lantern Row Books",
   spoke: "Spoke & Mallet",
-  saltmarsh: "Saltmarsh Kitchen",
-  northgate: "Northgate Heating",
+  pierhouse: "Pierhouse Kitchen",
+  kirkstall: "Kirkstall Heating",
 };
 const name = names[brand];
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const bikes = [
+  { id: "dawes", title: "Dawes Galaxy touring bike", meta: "£340 · 56cm frame", summary: "Steel tourer with new chain, cassette and bar tape. Racks front and back.", tags: ["Touring"], filters: { kind: "touring" }, facts: [{ label: "Gears", value: "27" }, { label: "Brakes", value: "Cantilever" }], specs: { price: "£340", size: "56cm", gears: "27", brakes: "Cantilever" } },
+  { id: "raleigh", title: "Raleigh Pioneer hybrid", meta: "£180 · 19in frame", summary: "Upright town bike with mudguards, a kickstand and fresh tyres.", tags: ["City"], filters: { kind: "city" }, facts: [{ label: "Gears", value: "21" }, { label: "Brakes", value: "V-brake" }], specs: { price: "£180", size: "19in", gears: "21", brakes: "V-brake" } },
+  { id: "kona", title: "Kona Unit single speed", meta: "£290 · M frame", summary: "Rigid mountain bike set up for gravel, with a new bottom bracket.", tags: ["Mountain"], filters: { kind: "mtb" }, facts: [{ label: "Gears", value: "1" }, { label: "Brakes", value: "Disc" }], specs: { price: "£290", size: "M", gears: "1", brakes: "Disc" } },
+];
 const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ label: t, value: t }));
 ---
 
@@ -70,7 +79,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
       )
     }
     {
-      brand === "saltmarsh" && (
+      brand === "pierhouse" && (
         <HeaderMinimal
           brand={name}
           links={[
@@ -83,7 +92,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
       )
     }
     {
-      brand === "northgate" && (
+      brand === "kirkstall" && (
         <HeaderMinimal
           brand={name}
           links={[
@@ -132,7 +141,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
               </div>
             </>
           )}
-          {brand === "saltmarsh" && (
+          {brand === "pierhouse" && (
             <>
               <p class="kicker">Wednesday to Sunday · 6pm till late</p>
               <h1>Dinner from the morning's catch</h1>
@@ -143,7 +152,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
               </div>
             </>
           )}
-          {brand === "northgate" && (
+          {brand === "kirkstall" && (
             <>
               <p class="kicker">Gas Safe registered · 7 days, 7am to 10pm</p>
               <h1>Boiler repairs and servicing across north Leeds</h1>
@@ -166,21 +175,21 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
         </div>
         {brand === "lantern" && (
           <figure class="opening-media">
-            <img src="/gallery/cma-2025-108.jpg" alt="Woodblock print of a small bird perched on a branch of split pomegranates." width="900" height="1200" />
+            <img src={media("/gallery/cma-2025-108.jpg")} alt="Woodblock print of a small bird perched on a branch of split pomegranates." width="900" height="1200" />
             <figcaption>From the print room: woodblock, about 1830.</figcaption>
           </figure>
         )}
         {brand === "spoke" && (
           <figure class="opening-media">
-            <img src="/gallery/cycle-05-hand-tools.jpg" alt="Bicycle hand tools on grey fabric: crimping pliers, a T-handle chain tool, side cutters and more." width="1200" height="900" />
+            <img src={media("/gallery/cycle-05-hand-tools.jpg")} alt="Bicycle hand tools on grey fabric: crimping pliers, a T-handle chain tool, side cutters and more." width="1200" height="900" />
           </figure>
         )}
-        {brand === "saltmarsh" && (
+        {brand === "pierhouse" && (
           <figure class="opening-media">
-            <img src="/gallery/restaurant-05-dining-room.jpg" alt="A restaurant dining room with blue banquettes, wooden tables and paper pendant lamps." width="1200" height="900" />
+            <img src={media("/gallery/restaurant-05-dining-room.jpg")} alt="A restaurant dining room with blue banquettes, wooden tables and paper pendant lamps." width="1200" height="900" />
           </figure>
         )}
-        {brand === "northgate" && (
+        {brand === "kirkstall" && (
           <aside class="opening-card" aria-label="Prices">
             <p class="card-title">Fixed prices</p>
             <dl>
@@ -193,7 +202,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
       </section>
 
       {/* A real form for this business */}
-      <section class="form-band" id={brand === "lantern" ? "order" : brand === "northgate" ? "quote" : "book"}>
+      <section class="form-band" id={brand === "lantern" ? "order" : brand === "kirkstall" ? "quote" : "book"}>
         <div class="form-intro">
           {brand === "lantern" && (
             <>
@@ -207,13 +216,13 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
               <p>Drop the bike off any weekday morning. We'll call with a price before we start anything over £20.</p>
             </>
           )}
-          {brand === "saltmarsh" && (
+          {brand === "pierhouse" && (
             <>
               <h2>Book a table</h2>
               <p>We hold tables for fifteen minutes. For eight or more, call us and we'll set the long table.</p>
             </>
           )}
-          {brand === "northgate" && (
+          {brand === "kirkstall" && (
             <>
               <h2>Ask for a quote</h2>
               <p>We reply the same working day with a fixed price or a time to look.</p>
@@ -249,7 +258,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
               </div>
             </>
           )}
-          {brand === "saltmarsh" && (
+          {brand === "pierhouse" && (
             <>
               <div class="level">
                 <Field label="Date" name="date" type="date" value="2026-12-11" />
@@ -267,7 +276,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
               </div>
             </>
           )}
-          {brand === "northgate" && (
+          {brand === "kirkstall" && (
             <>
               <ChoiceGroup legend="What needs doing" name="job" type="checkbox" options={[{ label: "Boiler repair", value: "repair", checked: true }, { label: "Annual service", value: "service" }, { label: "New boiler", value: "new" }, { label: "Radiators", value: "radiators" }]} />
               <div class="level">
@@ -284,6 +293,23 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
           )}
         </form>
       </section>
+
+      {/* Interactive blocks carry the same control style: filter-collection and compare-tray. */}
+      {brand === "spoke" && (
+        <div class="shop">
+          <FilterCollection
+            id="bikes"
+            title="Workshop bikes for sale"
+            intro="Every bike is serviced, safety-checked and sold with three months of free adjustments."
+            searchLabel="Search bikes"
+            searchPlaceholder="Brand, frame size or type"
+            toggleLabel="Compare"
+            filters={[{ name: "kind", label: "Type", options: [{ value: "touring", label: "Touring" }, { value: "city", label: "City" }, { value: "mtb", label: "Mountain" }] }]}
+            items={bikes.map(({ specs, ...item }) => item)}
+          />
+          <CompareTray cards={false} for="bikes" title="Compare bikes" openLabel="Compare side by side" columns={[{ key: "price", label: "Price" }, { key: "size", label: "Frame" }, { key: "gears", label: "Gears" }, { key: "brakes", label: "Brakes" }]} items={bikes.map(({ id, title, specs }) => ({ id, title, specs }))} />
+        </div>
+      )}
 
       {/* The same specimen board under every brand */}
       <section class="board" aria-labelledby="board-title">
@@ -341,7 +367,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
       </section>
     </main>
 
-    <FooterMinimal name={name} note={brand === "northgate" ? "Gas Safe 000000 · fictional study" : "A fictional business for an Astro Blocks study"} links={[{ label: "Contact", href: "#" }, { label: "Privacy", href: "#" }]} />
+    <FooterMinimal name={name} note={brand === "kirkstall" ? "Gas Safe 000000 · fictional study" : "A fictional business for an Astro Blocks study"} links={[{ label: "Contact", href: "#" }, { label: "Privacy", href: "#" }]} />
   </body>
 </html>
 
@@ -351,6 +377,7 @@ const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ 
   }
   .opening,
   .form-band,
+  .shop,
   .board {
     inline-size: min(var(--width-content, 72rem), 100% - var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) * 2);
     margin-inline: auto;
