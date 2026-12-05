@@ -31,7 +31,7 @@
     "avoidWhen": "Dashboards, dense interfaces and sites with little prose. Check native-script fallbacks for navigation alongside translated articles.",
     "summary": "reading serif + clear UI (Alegreya / Source Sans 3)"
   },
-  "docs": "Link /fonts/alegreya.css and /fonts/source-sans-3.css in the page head. Import src/styles/pairings/field-journal.css once after your tokens, then keep the site’s own color, space and shape. Alegreya sets the display and body roles. Set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. See /typography for a whole-page specimen.",
+  "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/alegreya.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/field-journal.css\"; It sets only type tokens, so colors, space and shape stay yours. Alegreya sets the display and body roles; set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
   "categories": [
     "foundation"
   ],

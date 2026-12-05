@@ -437,7 +437,16 @@ const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+  /* A linked date is a 44px target; its row drops the padding the target now carries. */
+  .then li:has(a) {
+    align-items: center;
+    padding-block: 0;
+  }
   .then li a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
     color: inherit;
   }
   .more {

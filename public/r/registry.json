@@ -148,7 +148,7 @@
         "lambda-curry/astro-blocks/font-fredoka#v0.1.25",
         "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25"
       ],
-      "docs": "Link /fonts/fredoka.css and /fonts/source-sans-3.css in the page head. Import src/styles/pairings/lunch-counter.css once after your tokens, then keep the site’s own color, space and shape. Use Fredoka 620 for display and Source Sans 3 for body, menus and controls. Use tabular figures in prices. See /typography for a whole-page specimen.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fredoka.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/lunch-counter.css\"; It sets only type tokens, so colors, space and shape stay yours. Use Fredoka 620 for display and Source Sans 3 for body, menus and controls, with tabular figures in prices. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -185,7 +185,7 @@
         "lambda-curry/astro-blocks/font-alegreya#v0.1.25",
         "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25"
       ],
-      "docs": "Link /fonts/alegreya.css and /fonts/source-sans-3.css in the page head. Import src/styles/pairings/field-journal.css once after your tokens, then keep the site’s own color, space and shape. Alegreya sets the display and body roles. Set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. See /typography for a whole-page specimen.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/alegreya.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/field-journal.css\"; It sets only type tokens, so colors, space and shape stay yours. Alegreya sets the display and body roles; set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -222,7 +222,7 @@
         "lambda-curry/astro-blocks/font-gloock#v0.1.25",
         "lambda-curry/astro-blocks/font-instrument-sans#v0.1.25"
       ],
-      "docs": "Link /fonts/gloock.css and /fonts/instrument-sans.css. Import tasting-room.css after tokens. Give Gloock short, prominent headings in its one weight and keep details in Instrument Sans.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/gloock.css\" /> <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/tasting-room.css\"; It sets only type tokens, so colors, space and shape stay yours. Give Gloock short, prominent headings in its one weight and keep details in Instrument Sans. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -259,7 +259,7 @@
         "lambda-curry/astro-blocks/font-big-shoulders#v0.1.25",
         "lambda-curry/astro-blocks/font-azeret-mono#v0.1.25"
       ],
-      "docs": "Link /fonts/big-shoulders.css and /fonts/azeret-mono.css. Import marquee.css after tokens. Set short dates, tickets and aligned values in var(--font-label, monospace). Controls and descriptions use system text.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/big-shoulders.css\" /> <link rel=\"stylesheet\" href=\"/fonts/azeret-mono.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/marquee.css\"; It sets only type tokens, so colors, space and shape stay yours. Set short dates, tickets and aligned values in var(--font-label, monospace); controls and descriptions use system text. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -2740,7 +2740,7 @@
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes. The look comes from optional tokens set once in the theme: --field-bg, --radius-field (falls back to --radius-sm), --field-frame (1 a box, 0 only the bottom rule: an underlined field with --field-bg: transparent and --field-inset: 0, or a filled one with a surface --field-bg) and --field-inset. Every look keeps one height. Field parts of the four directions: typographic --field-bg: transparent; --field-frame: 0; --field-inset: 0px. offset --field-bg: #ffffff on a square theme. soft --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0. service --field-bg: #ffffff. Write --field-inset with a unit (0px): it feeds calc(). Disabled controls are dashed with muted text. For a button joined to one input (newsletter, search, postcode) use input-group.",
+      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes. The look comes from optional tokens set once in the theme: --field-bg, --radius-field (falls back to --radius-sm), --field-frame (1 a box, 0 only the bottom rule: an underlined field with --field-bg: transparent and --field-inset: 0px, or a filled one with a surface --field-bg) and --field-inset. Every look keeps one height. Field parts of the four directions: typographic --field-bg: transparent; --field-frame: 0; --field-inset: 0px. offset --field-bg: #ffffff on a square theme. soft --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0. service --field-bg: #ffffff. Write --field-inset with a unit (0px): it feeds calc(). Disabled controls are dashed with muted text. For a button joined to one input (newsletter, search, postcode) use input-group.",
       "meta": {
         "version": "0.1.1",
         "tags": [
@@ -3603,8 +3603,7 @@
           "publication",
           "magazine",
           "issue edition",
-          "section directory",
-          "no javascript"
+          "section directory"
         ],
         "useWhen": "A magazine or journal needs the current issue and its sections to be easy to find. Use edition for a dated issue with a mobile directory and the centered layout for a symmetrical nameplate with all sections visible.",
         "avoidWhen": "The name is long or the visitor needs a task-led header. Use header-minimal or header-dock.",

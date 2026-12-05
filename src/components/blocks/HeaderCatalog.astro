@@ -404,6 +404,10 @@ const hasTop = Boolean(note) || links.length > 0;
   .search button:hover {
     background: color-mix(in oklab, var(--color-accent, #1f4f5f) 86%, var(--_ink));
   }
+  /* On an inverse band the button is light with band-coloured text; keep it light on hover. */
+  .tone-inverse .search button:hover {
+    background: color-mix(in oklab, var(--_ink) 86%, var(--_band));
+  }
   .search button:focus-visible {
     outline: 3px solid var(--_ink);
     outline-offset: 1px;

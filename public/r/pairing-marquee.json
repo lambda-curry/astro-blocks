@@ -32,7 +32,7 @@
     "avoidWhen": "Reading-heavy pages and small poster type. Keep long lineup entries and buttons in the body face.",
     "summary": "tall marquee + mono times (Big Shoulders / Azeret Mono)"
   },
-  "docs": "Link /fonts/big-shoulders.css and /fonts/azeret-mono.css. Import marquee.css after tokens. Set short dates, tickets and aligned values in var(--font-label, monospace). Controls and descriptions use system text.",
+  "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/big-shoulders.css\" /> <link rel=\"stylesheet\" href=\"/fonts/azeret-mono.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/marquee.css\"; It sets only type tokens, so colors, space and shape stay yours. Set short dates, tickets and aligned values in var(--font-label, monospace); controls and descriptions use system text. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
   "categories": [
     "foundation"
   ],

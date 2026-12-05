@@ -73,7 +73,7 @@ const errorId = error ? `${controlId}-error` : undefined;
       aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined}
       aria-invalid={error ? "true" : attrs["aria-invalid"]}
     />
-    <Button type="submit" variant={variant}>{action}</Button>
+    <Button type="submit" variant={variant} disabled={attrs.disabled}>{action}</Button>
   </div>
   {hint && <p class="hint" id={hintId}>{hint}</p>}
   {
@@ -218,6 +218,10 @@ const errorId = error ? `${controlId}-error` : undefined;
       inline-size: 100%;
       border-start-end-radius: var(--_radius);
       border-end-end-radius: calc(var(--_radius) * var(--field-frame, 1));
+    }
+    /* Stacked, the row also holds the button, so center the icon on the input itself. */
+    .icon {
+      inset-block-start: calc(max(44px, calc(1.4 * max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem))) + 1.2rem + 2px)) / 2);
     }
     .row > :global(.ab-button) {
       min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));

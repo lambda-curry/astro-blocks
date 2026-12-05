@@ -24,6 +24,7 @@ interface Props extends HTMLAttributes<"div"> {
 }
 
 const { rooms, arrangement = "grid", caption, unit = "seated", class: className, ...attrs } = Astro.props;
+if (!rooms.length) throw new Error("capacity-dots: give at least one room with its stated seats.");
 for (const room of rooms) {
   if (!Number.isInteger(room.seats) || room.seats < 1 || room.seats > 2000)
     throw new Error(`capacity-dots: "${room.name}" needs a whole number of seats from 1 to 2000; got ${room.seats}.`);
