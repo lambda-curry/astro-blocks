@@ -482,7 +482,10 @@ const hasTop = Boolean(note) || links.length > 0;
   }
 
   /* Browse: a drawer of department cells from the top, under the bar. */
+  /* The sheet sits on the page's own colours, not the header band's: links read in the page text and the focus ring
+     resets from a band's light ink to the page text, so both hold contrast on the sheet. */
   .sheet {
+    --color-focus: var(--color-text, #1b1f22);
     box-sizing: border-box;
     margin: 0;
     padding: 0.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) 1.5rem;

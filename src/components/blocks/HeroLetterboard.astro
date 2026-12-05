@@ -184,8 +184,10 @@ const hasStrip = hours.length > 0 || season || address || phone;
     letter-spacing: 0.03em;
     text-transform: uppercase;
   }
-  /* Narrow boards: the price stacks beside the name and its note, so names stay on one line. */
-  @container (max-width: 43.99rem) {
+  /* Narrow boards: the price stacks beside the name and its note, so names stay on one line. Below 16rem (a board that
+     narrow, or one whose text is enlarged until 16rem outgrows it) the board keeps price-board's own stacked rows, so a
+     name never squeezes to a letter per line beside its price. */
+  @container (min-width: 16rem) and (max-width: 43.99rem) {
     .stage :global(.price-board .row) {
       grid-template-areas: "name price" "note price";
       align-items: start;

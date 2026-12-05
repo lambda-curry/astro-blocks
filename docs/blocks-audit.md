@@ -149,7 +149,7 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | footer-wordmark | footer | | ✓ | 9 |
 | footer-cta | footer | button | ✓ | 14 |
 | footer-colophon | footer | | ✓ | 20 |
-| hero-letterboard | hero | price-board | ✓ + stage | 10 |
+| hero-letterboard | hero | price-board `0.1.1` (R14 headers-a): the narrow two-area row (`name price`) applies only from 16rem of board width, so with 200% text on a phone the board keeps price-board's own stacked rows instead of breaking names a letter per line; at 100% text, renders at 320–1440 are byte-identical to `0.1.0` in stock, paper, ink and the brand pack. | ✓ + stage | 10 |
 | hero-menu-sheet | hero |  | ✓ + stage | 11 |
 | hero-register | hero | index-register, button | ✓ | 12 |
 | hero-contents | hero | contents-list | ✓ + stage | 15 |

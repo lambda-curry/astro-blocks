@@ -477,7 +477,10 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklab, var(--_ink) 7%, transparent) 6px 7px);
   }
 
+  /* The sheet sits on the page's own colours, not the header band's: links read in the page text and the focus ring
+     resets from a band's light ink to the page text, so both hold contrast on the sheet. */
   .sheet {
+    --color-focus: var(--color-text, #1b1f22);
     box-sizing: border-box;
     margin: 0;
     padding: 0.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) calc(1.5rem + env(safe-area-inset-bottom, 0px));
@@ -582,7 +585,11 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     color: var(--color-muted, #555c62);
   }
   .sheet-week .current a {
-    color: var(--color-accent, #1f4f5f);
+    font-weight: var(--weight-action, 600);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent, #1f4f5f);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
   .sheet-when {
     font-family: var(--_label-face);
