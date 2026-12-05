@@ -4157,7 +4157,7 @@
       ],
       "useWhen": "A local service where visitors call, book or check the hours before anything else — a repair shop, clinic, salon, trade — and those must stay one tap away on a phone.",
       "avoidWhen": "There is no phone line or booking to promote; use header-minimal. Tasks need a line of scent each (prices, waits); use header-dock. A publication or portfolio; use header-editorial.",
-      "summary": "Call-or-book header for local services: phone and hours beside the name, Call/Book bar on phones (brand, phone?, hours?, action?, links?, address?)",
+      "summary": "call/book bar for local services (brand, phone?, hours?, action?)",
       "placement": "page-start",
       "dependencies": [
         "button"
@@ -4165,8 +4165,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeaderCounter.astro",
-          "bytes": 18297,
-          "sha256": "9a29c44b8d87721e10da023ea0c98640cf6916d12b8a0e0f624c7281608c554e"
+          "bytes": 20735,
+          "sha256": "45fb9f52531957beed054bd0de491d238a9a83dc0c17d6d10b288155cfb077f7"
         }
       ],
       "import": "../components/blocks/HeaderCounter.astro",
@@ -4306,14 +4306,14 @@
       ],
       "useWhen": "A shop, archive or catalog with more items than anyone browses page by page, where most visitors arrive looking for something specific and the site has a real search route.",
       "avoidWhen": "The site has no search results page; a field that goes nowhere is worse than none. Fewer than three departments; use header-minimal or header-floating.",
-      "summary": "Shop header for visitors who search: real search form, basket, departments with counts (brand, search?{label,action}, departments?, basket?)",
+      "summary": "shop search and departments (brand, search?, departments?)",
       "placement": "page-start",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/HeaderCatalog.astro",
-          "bytes": 17777,
-          "sha256": "8d2e54b7ccb468656690c652642332319936466853b51c03bbd4fcb8dbc1d8cb"
+          "bytes": 19868,
+          "sha256": "a2b9a8b99a3a9860afeb1e293dbcc1a82eb0c00924a72aaed27baf9247951760"
         }
       ],
       "import": "../components/blocks/HeaderCatalog.astro",
@@ -4427,9 +4427,9 @@
         "mobile",
         "no javascript"
       ],
-      "useWhen": "A venue, cinema, gallery or bar with a programme that changes by the day, where visitors arrive asking what's on tonight or this week.",
-      "avoidWhen": "The programme isn't updated every week; a stale rail is worse than none. Events are rare or seasonal; use header-minimal with a What's on link. A one-off festival with tracks; use schedule below an ordinary header.",
-      "summary": "What's-on header for venues: this week's days as the nav, tonight filled (brand, days[{day,date,title?,href?,current?,closed?}], links?, status?)",
+      "useWhen": "Inner and programme pages of a venue, cinema, gallery or bar whose programme changes by the day, so visitors can step from tonight to any night this week from every page.",
+      "avoidWhen": "The home page opens with this week's bill (hero-poster-bill or hero-program); use that opening's own top line. The programme isn't updated weekly, or events are rare; use header-minimal with a What's on link.",
+      "summary": "venue inner pages: the week as nav (brand, days[{day,date,href?}])",
       "placement": "page-start",
       "dependencies": [
         "button"
@@ -4437,8 +4437,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeaderWeek.astro",
-          "bytes": 18476,
-          "sha256": "b8c3e937a069aa36c1d7afa06f9ebe64fbfc84dadadf441c06745872732edc4c"
+          "bytes": 21076,
+          "sha256": "f3ffa9afca6ffa0b5cb49e37e324841e60b163189ee3c1c05add573d1fa769ed"
         }
       ],
       "import": "../components/blocks/HeaderWeek.astro",

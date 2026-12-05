@@ -10,9 +10,11 @@ import Facts from "../../blocks/Facts.astro";
 import FooterColumns from "../../blocks/FooterColumns.astro";
 
 interface Props {
-  variant: "new" | "control";
+  variant: "new" | "nomark" | "long" | "control";
 }
 const { variant } = Astro.props;
+const catalog = variant !== "control";
+const brandName = variant === "long" ? "Plate & Margin Antiquarian Natural-History Prints" : "Plate & Margin";
 const departments = [
   { label: "Botanical", href: "/prints/botanical", count: "412" },
   { label: "Birds", href: "/prints/birds", count: "180" },
@@ -30,9 +32,10 @@ const prints = [
 ---
 
 {
-  variant === "new" ? (
+  catalog ? (
     <HeaderCatalog
-      brand="Plate & Margin"
+      brand={brandName}
+      style={`--sec-catalog-brand-size: 2.6rem; --sec-catalog-brand-weight: 500; --sec-catalog-brand-tracking: -0.015em; --sec-catalog-brand-leading: 0.95; ${variant === "long" ? "" : ""}--sec-catalog-mark-size: 3.25rem;`}
       search={{ label: "Search 1,214 prints", button: "Search", action: "/search" }}
       departments={departments}
       basket={{ label: "Basket", href: "/basket" }}
@@ -41,7 +44,16 @@ const prints = [
         { label: "Framing", href: "/framing" },
       ]}
       note="Every print is an original impression, described plate by plate. Ships flat in 2 days."
-    />
+    >
+      {variant !== "nomark" && (
+        <svg slot="mark" viewBox="0 0 48 56" width="48" height="56">
+          <rect x="1.5" y="1.5" width="45" height="53" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <rect x="6.5" y="6.5" width="35" height="43" fill="none" stroke="currentColor" stroke-width="0.75" />
+          <path d="M24 45 V15" stroke="#2b3f9e" stroke-width="1.6" fill="none" />
+          <path d="M24 31 C18 29.5 14.5 24.5 14.5 19 C20 20 24 24 24 31 Z M24 25 C30 23.5 33.5 18.5 33.5 13 C28 14 24 18 24 25 Z" fill="#2b3f9e" />
+        </svg>
+      )}
+    </HeaderCatalog>
   ) : (
     <HeaderFloating
       brand="Plate & Margin"

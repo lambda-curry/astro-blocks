@@ -71,6 +71,7 @@ const {
   closeLabel = "Close",
   navLabel = "Primary",
   class: className,
+  style,
   ...attrs
 } = Astro.props;
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
@@ -78,14 +79,32 @@ const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
 const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 const composed = Astro.slots.has("brand");
+// The mark is rendered first and kept only if it produced markup, so a conditional logo that renders nothing leaves no gap.
+const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
+const hasMark = markHtml.length > 0;
 const week = days.slice(0, 7);
+// The caller's style first, so the rail's own column count wins.
+const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", `--_days: ${Math.max(week.length, 1)}`].filter(Boolean).join("; ");
 ---
 
-<header {...attrs} class:list={["header-week", `tone-${tone}`, className]} style={`--_days: ${Math.max(week.length, 1)}`}>
+<header {...attrs} class:list={["header-week", `tone-${tone}`, className]} style={rootStyle}>
   <div class="bar">
     <div class="identity">
       <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
-        <slot name="brand">{brand}</slot>
+        {
+          composed ? (
+            <slot name="brand" />
+          ) : (
+            <Fragment>
+              {hasMark && (
+                <span class="mark" aria-hidden="true" set:html={markHtml} />
+              )}
+              <span class="lockup">
+                <span class="wordmark">{brand}</span>
+              </span>
+            </Fragment>
+          )
+        }
       </a>
       {strap && <p class="strap">{strap}</p>}
     </div>
@@ -136,7 +155,7 @@ const week = days.slice(0, 7);
           return (
             <li class:list={{ current: tonight, closed }}>
               {href && !closed ? (
-                <a href={href} aria-current={tonight ? "date" : current(href)}>
+                <a href={href} aria-current={current(href) ?? (tonight ? "date" : undefined)}>
                   {inner}
                 </a>
               ) : (
@@ -213,7 +232,6 @@ const week = days.slice(0, 7);
 <style>
   .header-week {
     /* Art-direction hooks. Leave unset to follow the tokens. */
-    --_brand-size: var(--sec-week-brand-size, var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)));
     --_date-size: var(--sec-week-date-size, var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)));
     --_label-face: var(--sec-week-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
     --_ink: var(--color-text, #1b1f22);
@@ -239,34 +257,69 @@ const week = days.slice(0, 7);
     inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin-inline: auto;
   }
+  /* Phones: the name and the Menu button share a row while the name has at least 11rem; with larger text the button
+     drops under it. */
   .bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
     gap: 0.5rem 1rem;
     padding-block: 0.5rem;
   }
   .identity {
+    flex: 1 1 11rem;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0 1rem;
     min-inline-size: 0;
   }
+  /* Identity: an optional mark beside a typographic wordmark, with an optional descriptor under it. The wordmark scales
+     with the header's width between a phone size and --sec-week-brand-size, so a long name shrinks and wraps on balanced
+     lines instead of crowding the controls. Set --sec-week-brand-measure in em, at least as wide as the longest word, to stack a name on purpose. */
   .brand {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--sec-week-mark-gap, 0.75rem);
     min-block-size: 44px;
     min-inline-size: 44px;
+    max-inline-size: 100%;
+    padding-block: 0.25rem;
     color: inherit;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--_brand-size);
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
     text-decoration: none;
+  }
+  .mark {
+    flex: none;
+    display: block;
+    inline-size: clamp(2.25rem, 9cqi, var(--sec-week-mark-size, 3.5rem));
+    block-size: clamp(2.25rem, 9cqi, var(--sec-week-mark-size, 3.5rem));
+  }
+  .mark > :global(svg),
+  .mark > :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .lockup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    min-inline-size: 0;
+  }
+  .wordmark {
+    max-inline-size: var(--sec-week-brand-measure, none);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)), 6.5cqi, var(--sec-week-brand-size, var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem))));
+    font-weight: var(--sec-week-brand-weight, var(--weight-display, 650));
+    letter-spacing: var(--sec-week-brand-tracking, var(--tracking-display, -0.022em));
+    line-height: var(--sec-week-brand-leading, var(--leading-display, 1.08));
+    text-transform: var(--sec-week-brand-case, none);
+    text-wrap: balance;
+    /* A word breaks only when the column can't hold it whole, such as with very large text. */
+    overflow-wrap: break-word;
   }
   .brand > :global(svg) {
     display: block;
@@ -402,6 +455,10 @@ const week = days.slice(0, 7);
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* The day this page lists: a bar along the cell's foot. */
+  .rail a[aria-current="page"] {
+    box-shadow: inset 0 -4px 0 var(--color-accent, #1f4f5f);
   }
   .rail a:hover {
     background: color-mix(in oklab, var(--_ink) 8%, transparent);
@@ -593,13 +650,17 @@ const week = days.slice(0, 7);
   }
   /* From 64rem: the links and house facts sit in the bar, the Menu button leaves, and the rail gets its label column. */
   @container (min-width: 64rem) {
+    /* One wrapping row: name, links, house facts, action. With large text the parts wrap before they squeeze the name. */
     .bar {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
       column-gap: var(--space-6, 2rem);
       padding-block: 0.75rem;
     }
+    .identity {
+      flex: 0 1 auto;
+    }
     .inline-nav {
       display: block;
+      flex: 1 1 auto;
     }
     .status {
       display: block;

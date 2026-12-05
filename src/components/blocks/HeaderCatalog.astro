@@ -73,6 +73,9 @@ const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
 const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 const composed = Astro.slots.has("brand");
+// The mark is rendered first and kept only if it produced markup, so a conditional logo that renders nothing leaves no gap.
+const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
+const hasMark = markHtml.length > 0;
 const fieldId = `${menuId}-q`;
 const hasTop = Boolean(note) || links.length > 0;
 ---
@@ -100,8 +103,21 @@ const hasTop = Boolean(note) || links.length > 0;
   }
   <div class="bar">
     <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
-      <slot name="brand">{brand}</slot>
-    </a>
+        {
+          composed ? (
+            <slot name="brand" />
+          ) : (
+            <Fragment>
+              {hasMark && (
+                <span class="mark" aria-hidden="true" set:html={markHtml} />
+              )}
+              <span class="lockup">
+                <span class="wordmark">{brand}</span>
+              </span>
+            </Fragment>
+          )
+        }
+      </a>
     <form class="search" role="search" action={searchAction} method="get">
       <label class="visually-hidden" for={fieldId}>{searchLabel}</label>
       <input id={fieldId} type="search" name={searchName} placeholder={searchLabel} enterkeyhint="search" />
@@ -181,7 +197,6 @@ const hasTop = Boolean(note) || links.length > 0;
 <style>
   .header-catalog {
     /* Art-direction hooks. Leave unset to follow the tokens. */
-    --_brand-size: var(--sec-catalog-brand-size, var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)));
     --_label-face: var(--sec-catalog-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
     --_field-bg: var(--sec-catalog-field-bg, var(--color-bg, #ffffff));
     --_ink: var(--color-text, #1b1f22);
@@ -253,37 +268,70 @@ const hasTop = Boolean(note) || links.length > 0;
     text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   }
 
-  /* Phones: name, basket and Browse on the first row; the search field takes the second row whole. */
+  /* Phones: name, basket and Browse on the first row while the name has at least 11rem (with larger text the tools drop
+     under it); the search field takes its own row whole. */
   .bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "brand tools"
-      "search search";
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
     gap: 0.5rem 0.75rem;
     padding-block: 0.5rem 0.75rem;
   }
   .brand {
     grid-area: brand;
+    justify-self: start;
+    flex: 1 1 11rem;
+  }
+  /* Identity: an optional mark beside a typographic wordmark, with an optional descriptor under it. The wordmark scales
+     with the header's width between a phone size and --sec-catalog-brand-size, so a long name shrinks and wraps on balanced
+     lines instead of crowding the controls. Set --sec-catalog-brand-measure in em, at least as wide as the longest word, to stack a name on purpose. */
+  .brand {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    justify-self: start;
+    gap: var(--sec-catalog-mark-gap, 0.75rem);
     min-block-size: 44px;
     min-inline-size: 44px;
+    max-inline-size: 100%;
+    padding-block: 0.25rem;
     color: inherit;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--_brand-size);
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
     text-decoration: none;
+  }
+  .mark {
+    flex: none;
+    display: block;
+    inline-size: clamp(2.25rem, 9cqi, var(--sec-catalog-mark-size, 3rem));
+    block-size: clamp(2.25rem, 9cqi, var(--sec-catalog-mark-size, 3rem));
+  }
+  .mark > :global(svg),
+  .mark > :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .lockup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    min-inline-size: 0;
+  }
+  .wordmark {
+    max-inline-size: var(--sec-catalog-brand-measure, none);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)), 6.5cqi, var(--sec-catalog-brand-size, var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem))));
+    font-weight: var(--sec-catalog-brand-weight, var(--weight-display, 650));
+    letter-spacing: var(--sec-catalog-brand-tracking, var(--tracking-display, -0.022em));
+    line-height: var(--sec-catalog-brand-leading, var(--leading-display, 1.08));
+    text-transform: var(--sec-catalog-brand-case, none);
+    text-wrap: balance;
+    /* A word breaks only when the column can't hold it whole, such as with very large text. */
+    overflow-wrap: break-word;
   }
   .brand > :global(svg) {
     display: block;
-    max-block-size: 2.75rem;
+    max-block-size: 3rem;
     inline-size: auto;
   }
   .tools {
@@ -296,6 +344,8 @@ const hasTop = Boolean(note) || links.length > 0;
   /* The field and its button share one outline, so they read as one control. */
   .search {
     grid-area: search;
+    flex: 1 1 100%;
+    order: 3;
     display: flex;
     min-inline-size: 0;
     margin: 0;
@@ -570,7 +620,8 @@ const hasTop = Boolean(note) || links.length > 0;
       display: block;
     }
     .bar {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      display: grid;
+      grid-template-columns: fit-content(32%) minmax(0, 1fr) auto;
       grid-template-areas: "brand search tools";
       column-gap: var(--space-6, 2rem);
       padding-block: 0.875rem;

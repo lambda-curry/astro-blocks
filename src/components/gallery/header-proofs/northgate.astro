@@ -10,14 +10,18 @@ import LocationsVisit from "../../blocks/LocationsVisit.astro";
 import FooterColophon from "../../blocks/FooterColophon.astro";
 
 interface Props {
-  variant: "new" | "control" | "dock";
+  variant: "new" | "nomark" | "long" | "control" | "dock";
 }
 const { variant } = Astro.props;
+// new: the counter with an original hex-nut mark and a stacked condensed wordmark; nomark: the typographic fallback;
+// long: a long trading name with the mark, to show the wordmark shrinking and wrapping.
+const counter = variant === "new" || variant === "nomark" || variant === "long";
+const brandName = variant === "long" ? "Northgate Cycle Works & Wheel Building Co-operative" : "Northgate Cycle Works";
 const book = "https://book.northgatecycle.example";
 // The counter header carries the hours, number and address and keeps them pinned, so its page drops the opening's
 // status strip; the controls keep today's stage, strip included.
 const strip =
-  variant === "new"
+  counter
     ? {}
     : {
         hours: ["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"],
@@ -51,13 +55,15 @@ const links = [
     ]}
     aside="Or just walk in."
     {...strip}
-    style="--hero-board-strip-key: #ff8a4c;"
+    style="--hero-board-strip-key: #c9f24b;"
   >
     {
-      variant === "new" && (
+      counter && (
         <HeaderCounter
           slot="header"
-          brand="Northgate Cycle Works"
+          brand={brandName}
+          tone="inverse"
+          style={`--color-accent: #c9f24b; --color-on-accent: #102b2e; --sec-counter-brand-case: uppercase; ${variant === "long" ? "" : "--sec-counter-brand-measure: 6.4em; "}--sec-counter-brand-leading: 0.86; --sec-counter-brand-size: 3.25rem; --sec-counter-brand-tracking: 0.01em; --sec-counter-mark-size: 3.5rem;`}
           descriptor="Bike repair & used bikes · Northeast Minneapolis"
           links={links}
           phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
@@ -65,7 +71,15 @@ const links = [
           hoursNote="November to March, weekdays close at 6 pm."
           address={{ label: "3318 Central Ave NE · Directions", href: "https://www.openstreetmap.org/search?query=3318%20Central%20Ave%20NE%20Minneapolis" }}
           action={{ label: "Book a repair", href: book }}
-        />
+        >
+          {variant !== "nomark" && (
+            <svg slot="mark" viewBox="0 0 48 48" width="48" height="48">
+              <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="#c9f24b" />
+              <circle cx="24" cy="24" r="9.5" fill="#102b2e" />
+              <circle cx="24" cy="24" r="9.5" fill="none" stroke="#c9f24b" stroke-width="2.5" stroke-dasharray="3 2.2" />
+            </svg>
+          )}
+        </HeaderCounter>
       )
     }
     {

@@ -70,18 +70,32 @@ const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
 const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 const composed = Astro.slots.has("brand");
+// The mark is rendered first and kept only if it produced markup, so a conditional logo that renders nothing leaves no gap.
+const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
+const hasMark = markHtml.length > 0;
 const hasCounter = Boolean(phone) || hours.length > 0;
 const hasSheet = links.length > 0 || hasCounter || Boolean(address);
 ---
 
 <header {...attrs} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
   <div class="bar">
-    <div class="identity">
-      <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
-        <slot name="brand">{brand}</slot>
+    <a class="brand" href={homeHref} aria-label={composed || descriptor ? brand : undefined}>
+        {
+          composed ? (
+            <slot name="brand" />
+          ) : (
+            <Fragment>
+              {hasMark && (
+                <span class="mark" aria-hidden="true" set:html={markHtml} />
+              )}
+              <span class="lockup">
+                <span class="wordmark">{brand}</span>
+            {descriptor && <span class="descriptor">{descriptor}</span>}
+              </span>
+            </Fragment>
+          )
+        }
       </a>
-      {descriptor && <p class="descriptor">{descriptor}</p>}
-    </div>
     {
       links.length > 0 && (
         <nav class="inline-nav" aria-label={navLabel}>
@@ -136,7 +150,7 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
       <div class="callbar">
         {phone && (
           <a class="call" href={phone.href} {...opens(phone.target)}>
-            <span class="call-word">Call</span> <span class="call-number">{phone.label}</span>
+            <span class="call-word">Call</span> <span class="call-number">{phone.label.replace(/-/g, "\u2011")}</span>
           </a>
         )}
         {action && (
@@ -205,8 +219,7 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
 
 <style>
   .header-counter {
-    /* Art-direction hooks. Leave unset to follow the tokens. */
-    --_brand-size: var(--sec-counter-brand-size, var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)));
+    /* Art-direction hooks (more under Identity). Leave unset to follow the tokens. */
     --_phone-size: var(--sec-counter-phone-size, var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)));
     --_label-face: var(--sec-counter-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
     --_ink: var(--color-text, #1b1f22);
@@ -247,41 +260,72 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
     --color-on-accent: var(--_on-fill);
   }
 
+  /* Phones: the name and the sheet button share a row while the name has at least 11rem; with larger text the button
+     drops under the name rather than squeezing it. */
   .bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 0.75rem 1rem;
     inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin-inline: auto;
     padding-block: 0.5rem;
   }
-  .identity {
-    min-inline-size: 0;
-  }
+  /* Identity: an optional mark beside a typographic wordmark, with an optional descriptor under it. The wordmark scales
+     with the header's width between a phone size and --sec-counter-brand-size, so a long name shrinks and wraps on balanced
+     lines instead of crowding the controls. Set --sec-counter-brand-measure in em, at least as wide as the longest word, to stack a name on purpose. */
   .brand {
+    flex: 1 1 11rem;
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--sec-counter-mark-gap, 0.75rem);
     min-block-size: 44px;
     min-inline-size: 44px;
+    max-inline-size: 100%;
+    padding-block: 0.25rem;
     color: inherit;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--_brand-size);
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
     text-decoration: none;
+  }
+  .mark {
+    flex: none;
+    display: block;
+    inline-size: clamp(2.25rem, 9cqi, var(--sec-counter-mark-size, 3.25rem));
+    block-size: clamp(2.25rem, 9cqi, var(--sec-counter-mark-size, 3.25rem));
+  }
+  .mark > :global(svg),
+  .mark > :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .lockup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    min-inline-size: 0;
+  }
+  .wordmark {
+    max-inline-size: var(--sec-counter-brand-measure, none);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)), 6.5cqi, var(--sec-counter-brand-size, var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem))));
+    font-weight: var(--sec-counter-brand-weight, var(--weight-display, 650));
+    letter-spacing: var(--sec-counter-brand-tracking, var(--tracking-display, -0.022em));
+    line-height: var(--sec-counter-brand-leading, var(--leading-display, 1.08));
+    text-transform: var(--sec-counter-brand-case, none);
+    text-wrap: balance;
+    /* A word breaks only when the column can't hold it whole, such as with very large text. */
+    overflow-wrap: break-word;
   }
   .brand > :global(svg) {
     display: block;
-    max-block-size: 2.75rem;
+    max-block-size: 3rem;
     inline-size: auto;
   }
   .descriptor {
     display: none;
-    margin: 0;
     font-family: var(--_label-face);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     line-height: 1.3;
@@ -399,7 +443,7 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     column-gap: 0.35em;
     min-block-size: 48px;
     padding: 0.375rem 0.75rem;
@@ -412,9 +456,10 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
     text-decoration: none;
     line-height: 1.2;
   }
+  /* The number wraps at its space if the cell is too narrow (large text), never inside a digit group. */
   .call-number {
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    overflow-wrap: normal;
   }
   .callbar .book {
     background: var(--_fill);
@@ -558,10 +603,15 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
 
   /* From 40rem: the counter and the action join the bar; the sheet keeps the links. */
   @container (min-width: 40rem) {
+    /* One wrapping row: the name first, the rest pushed to the end. With large text the parts wrap onto a new line
+       before they squeeze the name. */
     .bar {
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
       column-gap: var(--space-5, 1.5rem);
       padding-block: 0.75rem;
+    }
+    .brand {
+      flex: 0 1 auto;
+      margin-inline-end: auto;
     }
     .descriptor,
     .counter {
@@ -577,11 +627,14 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
   /* From 66rem: every link sits in the bar and the sheet button leaves. */
   @container (min-width: 66rem) {
     .bar {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
       column-gap: var(--space-6, 2rem);
+    }
+    .brand {
+      margin-inline-end: 0;
     }
     .inline-nav {
       display: block;
+      flex: 1 1 auto;
     }
     .toggle {
       display: none;

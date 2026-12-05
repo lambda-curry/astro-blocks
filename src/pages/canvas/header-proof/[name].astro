@@ -9,9 +9,9 @@ import Halfspeed from "../../../components/gallery/header-proofs/halfspeed.astro
 
 const name = Astro.params.name ?? "";
 const pages: Record<string, { component: any; pack: string; fonts: string[]; variants: string[] }> = {
-  northgate: { component: Northgate, pack: "cycle", fonts: (fonts as Record<string, string[]>).cycle, variants: ["new", "control", "dock"] },
-  plate: { component: Plate, pack: "plate", fonts: ["eb-garamond", "public-sans"], variants: ["new", "control"] },
-  halfspeed: { component: Halfspeed, pack: "halfspeed", fonts: (fonts as Record<string, string[]>).halfspeed, variants: ["new", "control", "minimal"] },
+  northgate: { component: Northgate, pack: "northgate", fonts: (fonts as Record<string, string[]>).cycle, variants: ["new", "nomark", "long", "control", "dock"] },
+  plate: { component: Plate, pack: "plate", fonts: ["eb-garamond", "public-sans"], variants: ["new", "nomark", "long", "control"] },
+  halfspeed: { component: Halfspeed, pack: "halfspeed", fonts: (fonts as Record<string, string[]>).halfspeed, variants: ["new", "nomark", "long", "minimal", "home"] },
 };
 const page = pages[name];
 if (!page) return new Response("Not found", { status: 404 });
