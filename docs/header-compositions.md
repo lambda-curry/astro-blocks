@@ -4,9 +4,9 @@ Run the gallery and open these proofs. Add `?header=before` to compare the close
 
 | Visitor’s job | Header and opening | Proof route |
 | --- | --- | --- |
-| Browse an issue | Editorial’s edition layout with Hero Contents | `/canvas/header-proof/soundings` |
-| Find studio work or make an inquiry | Studio Side Index with Hero Overlap | `/canvas/header-proof/section-office` |
-| Find a place, get oriented and plan a stay | Photo Rail with Hero Landscape Plate | `/canvas/header-proof/narrows-house` |
+| Browse an issue | Editorial’s edition layout with Hero Contents | `/canvas/header-proof-b/soundings` |
+| Find studio work or make an inquiry | Studio Side Index with Hero Overlap | `/canvas/header-proof-b/section-office` |
+| Find a place, get oriented and plan a stay | Photo Rail with Hero Landscape Plate | `/canvas/header-proof-b/narrows-house` |
 
 ## Compose the page
 
