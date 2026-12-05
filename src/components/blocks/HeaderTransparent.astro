@@ -205,6 +205,12 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     .row > nav ~ .action {
       display: none;
     }
+    /* A standalone action may wrap, so a long label stays inside the bar. */
+    .row > .action {
+      min-inline-size: 0;
+      white-space: normal;
+      text-align: center;
+    }
     .links:popover-open .menu-action {
       display: grid;
       margin-block-start: 0.5rem;
