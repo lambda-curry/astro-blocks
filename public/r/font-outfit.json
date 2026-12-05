@@ -3,7 +3,7 @@
   "name": "font-outfit",
   "title": "Font: Outfit",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A clean geometric sans with round forms, for studios, education and simple products. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
+  "description": "A clean geometric sans with round forms, for studios, education and simple products. Pair with IBM Plex Mono. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
   "files": [
     {
       "path": "public/fonts/outfit.css",
@@ -25,12 +25,16 @@
     ],
     "useWhen": "Studios, schools and products with simple forms; headings and navigation in one geometric voice.",
     "avoidWhen": "Long reading that relies on italics, since it has none; traditional or institutional voices.",
-    "summary": "display + ui font (link /fonts/outfit.css: Outfit, wght)",
+    "summary": "quiet geometric sans for display and ui (link /fonts/outfit.css)",
     "font": {
       "family": "Outfit",
       "roles": [
         "display",
         "ui"
+      ],
+      "character": "quiet geometric sans",
+      "pairsWith": [
+        "font-ibm-plex-mono"
       ],
       "stylesheet": "/fonts/outfit.css",
       "stack": "\"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -63,7 +67,7 @@
       "source": "@fontsource-variable/outfit@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/outfit-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-ibm-plex-mono (data/label). wght 100–900; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/outfit-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

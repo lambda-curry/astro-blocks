@@ -3,7 +3,7 @@
   "name": "font-public-sans",
   "title": "Font: Public Sans",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
+  "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. Pair with Fraunces or EB Garamond. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
   "files": [
     {
       "path": "public/fonts/public-sans.css",
@@ -25,12 +25,17 @@
     ],
     "useWhen": "Civic services, forms, menus and practical directories; a quiet body face under an expressive display face.",
     "avoidWhen": "As the signature face when the brief calls for expressive display lettering.",
-    "summary": "ui + body font (link /fonts/public-sans.css: Public Sans, wght)",
+    "summary": "quiet civic grotesk for ui and body (link /fonts/public-sans.css)",
     "font": {
       "family": "Public Sans",
       "roles": [
         "ui",
         "body"
+      ],
+      "character": "quiet civic grotesk",
+      "pairsWith": [
+        "font-fraunces",
+        "font-eb-garamond"
       ],
       "stylesheet": "/fonts/public-sans.css",
       "stack": "\"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -63,7 +68,7 @@
       "source": "@fontsource-variable/public-sans@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/public-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/public-sans-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-fraunces (display), font-eb-garamond (reading/display). wght 100–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/public-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/public-sans-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

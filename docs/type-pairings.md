@@ -1,10 +1,10 @@
 # Type: font catalog and pairings
 
-Sixteen curated typefaces, three pairing companions, and three pairings built from them. All are optional. Blocks install on the stock tokens (`system-ui`), and nothing here changes that. Every family and pairing renders live, with the same four checks, at [`/typography`](../src/pages/typography.astro).
+The catalog offers 22 self-hosted families and five optional token pairings. Blocks start on `system-ui`. [Typography](../src/pages/typography.astro) shows individual faces and three full-page comparisons. The [typography audit](typography-audit.md) records the baseline and the cuts considered for this set.
 
 ## Font catalog
 
-Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–3.4 KB). Its `@font-face` rules point at pinned Fontsource WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`, with Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses. No font bytes are in the registry or a draft.
+Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–4.9 KB). Its `@font-face` rules point at pinned Fontsource WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`, with Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses. No font bytes are in the registry or a draft.
 
 | Item | Roles | Cut (axes read from the binary) | Latin faces |
 | --- | --- | --- | ---: |
@@ -27,10 +27,13 @@ Each family is its own registry item, `font-<slug>`, that installs one small sty
 | `font-instrument-sans` | body, ui (Editorial) | `wght` 400–700 | 29 KB |
 | `font-funnel-display` | display (Product) | `wght` 300–800 | 17 KB |
 | `font-funnel-sans` | body, ui (Product) | `wght` 300–800 | 17 KB |
+| `font-fredoka` | display | `wght` 300–700, upright | 29 KB |
+| `font-alegreya` | reading, display | `wght` 400–900, plus italic | 86 KB |
+| `font-unbounded` | display | static 700, upright | 21 KB |
 
-Every family also ships Latin Extended, except Koulen, which ships Khmer. Sizes are both styles where there is an italic; a page that uses only the upright loads about half. Each item's `useWhen` and `avoidWhen` carry the taste call, and `meta.font` in the catalog carries roles, axes, styles, subsets and bytes.
+Every family has Latin. Nearly all have a Latin Extended subset. Koulen adds Khmer, Fredoka adds Hebrew, Alegreya adds Vietnamese, Cyrillic and Greek, and Unbounded adds Vietnamese and Cyrillic. Subset names describe coverage areas. Check the glyphs in your copy, especially when setting names in Fredoka. The table totals the Latin cuts for each family, including italic when shipped. The catalog carries role, character, companion families, axes, styles, subsets and bytes, plus `useWhen` and `avoidWhen`.
 
-**Use one.** Link the stylesheet in `<head>`, then give the family a job in `theme.css`:
+**Give each family a role.** Link the stylesheet in `<head>`, then give the family a job in `theme.css`:
 
 ```astro
 <link rel="stylesheet" href="/fonts/source-serif-4.css" />
@@ -59,13 +62,15 @@ Optional starting points, each shown on the specimen page:
 
 ## Pairings
 
-Three installable pairings set type tokens for a site with no type direction yet; the gallery uses one per demo theme.
+Install a pairing when the site needs a type direction across multiple roles. The palette and layout still belong to the site.
 
-| Pairing | Display | Body | Installs | Gallery theme |
+| Pairing | Display | Body | Installs | Gallery preview |
 | --- | --- | --- | --- | --- |
 | **Editorial** | Instrument Serif 400, plus italic | Instrument Sans, 400–700 | `font-instrument-serif`, `font-instrument-sans`, [`editorial.css`](../src/styles/pairings/editorial.css) | Editorial (`?theme=paper`) |
 | **Product** | Funnel Display, 300–800 | Funnel Sans, 300–800 | `font-funnel-display`, `font-funnel-sans`, [`product.css`](../src/styles/pairings/product.css) | Product (`?theme=ink`) |
 | **Warm** | Bricolage Grotesque, 96pt optical cut, 200–800 | Bricolage Grotesque, text optical cut | `font-bricolage-grotesque`, [`warm.css`](../src/styles/pairings/warm.css) | Warm (`?theme=grove`) |
+| **Lunch Counter** | Fredoka 620 | Source Sans 3 | `font-fredoka`, `font-source-sans-3`, [`lunch-counter.css`](../src/styles/pairings/lunch-counter.css) | Little Ladle full page |
+| **Field Journal** | Alegreya 500 | Alegreya for prose, Source Sans 3 for labels and controls | `font-alegreya`, `font-source-sans-3`, [`field-journal.css`](../src/styles/pairings/field-journal.css) | Common Current full page |
 
 ### Choosing one
 
@@ -75,11 +80,14 @@ Three installable pairings set type tokens for a site with no type direction yet
 
   Fontsource's static and `wght` Bricolage files are the 14pt text cut; only the optical-size file has the display cut, so the pairing uses that one file for both roles.
 
-Pick by the site's material, not by preference. If the brand already has fonts, use them; a pairing is for sites that don't. For a direction the three don't cover, combine catalog families instead (see Recipes).
+- **Lunch Counter** fits playful food shops, markets and kids' programmes with a few short headings and structured details. Rounded Fredoka carries the opening and section names. Source Sans 3 carries prices, labels, body and forms. At a small size or in an unfamiliar script, check the actual headings and use the body face where it fits better.
+- **Field Journal** fits essays, field notes and small publications. Alegreya connects the headline to the article and brings a true italic to the prose. Set small navigation and form controls in `var(--font-label, system-ui, sans-serif)` for a clear second voice. Check each role in the site's language.
+
+Use the brand's own fonts when they are established. For another direction, assign catalog families separately. Low Gear uses Unbounded 700 for the short wordmark and Source Sans 3 for the bench prices and request form.
 
 ### What each pairing sets
 
-Each pairing's token file (about 1 KB) sets type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Colors, space and shape stay the site's own.
+Each pairing's token file (about 1 KB) sets type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Field Journal also sets `--font-label` for navigation and form controls. Colors, space and shape stay the site's own.
 
 **Leading follows the font.** Blocks set section headings at `--leading-display` and large multi-line titles (the three heroes, footer-cta, features-editorial) at `--leading-tight`, so a pairing can give its face the line spacing it needs. The rule a pairing must keep: its display face's descender-to-ascender span, times its `size-adjust` (set on the face in its `font-*` stylesheet), stays under both leadings, or a descender on one line can touch an ascender on the next. `qa/` checks for this with each glyph's bounds and on-screen position.
 
@@ -87,10 +95,10 @@ Each pairing's token file (about 1 KB) sets type tokens only: `--font-display`, 
 - **Product:** display 600, tracking -0.035em, `--leading-display` 1.02, `--leading-tight` 0.98, and larger `--step-4`/`--step-5`. Funnel Display has `size-adjust: 95%`: it runs wide at display weights, and at full size two-word card headings broke at a hyphen. Its span is 0.91 em, 0.87 after the adjust.
 - **Warm:** one family for `--font-display` and `--font-body`, display 700, tracking -0.03em, `--leading-display` 1.02, `--leading-tight` 0.98, and larger `--step-4`/`--step-5`. Its span is 0.88 em.
 
-Fallbacks, used only for characters outside the shipped Latin and Latin Extended subsets:
+When a shipped face has no glyph for the character, the stack falls through to a system face.
 
-- Editorial display: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`.
-- Every other role: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
+- Editorial display and Alegreya: `"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif`.
+- Sans roles: `ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`.
 
 ### Apply a pairing
 
@@ -149,10 +157,10 @@ node scripts/build-fonts.mjs --check    # fail if any of those differs from the 
 node scripts/build-fonts.mjs --hydrate  # fill public/_astro/sbo-fonts/ for local dev and build
 ```
 
-- The spec is at the top of [`scripts/build-fonts.mjs`](../scripts/build-fonts.mjs): package, version, cuts, subsets, roles, `useWhen` and `avoidWhen`. Edit there, never in the generated CSS or the `font-*` entries in `registry.json`. Axes, weight ranges and widths come from each file's `fvar` table.
+- The spec at the top of [`scripts/build-fonts.mjs`](../scripts/build-fonts.mjs) sets the package, version, cuts, subsets, roles, character, companions, `useWhen` and `avoidWhen`. Edit there, never in the generated CSS or the `font-*` entries in `registry.json`. Axes, weight ranges and widths come from each file's `fvar` table.
 - `font-pack.json` is the lock. Bytes that differ from a recorded sha256 fail the build; to change a face, delete its entry.
 - `npm run registry` checks that every stylesheet URL names a face of the same family in the pack, that every pack face is used, and that no registry file embeds base64.
-- To add a family, add its spec, run the script and `npm run registry`, and give it a specimen in [`typography.astro`](../src/pages/typography.astro). To add a pairing, add a `pairing-<id>` item whose `registryDependencies` are its `font-*` items and whose one file sets tokens, then give a theme `"pairing": "<id>"` in [`gallery-themes.json`](../src/data/gallery-themes.json) and import its `?url` in [`Canvas.astro`](../src/layouts/Canvas.astro).
+- To add a family, add its spec, run the script and `npm run registry`, and give it a specimen in [`typography.astro`](../src/pages/typography.astro). For a pairing, declare the `font-*` dependencies and keep the installed file to type tokens. Preview it in a whole-page study or as a gallery theme with a matching `?url` import in [`Canvas.astro`](../src/layouts/Canvas.astro).
 - Keep the catalog small. A new family needs a role and a brief the others don't serve.
 
 ## How the gallery uses them

@@ -109,6 +109,7 @@ export async function manifest() {
     ...(await list("src/components/examples", /\.astro$/)),
     "src/pages/index.astro",
     "src/pages/typography.astro",
+    "src/pages/typography/[study].astro",
     "src/pages/techniques.astro",
     "src/pages/technique-recipes/[study].astro",
     "src/pages/actions/index.astro",

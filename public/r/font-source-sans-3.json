@@ -3,7 +3,7 @@
   "name": "font-source-sans-3",
   "title": "Font: Source Sans 3",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A humanist sans that stays comfortable over long instructions, with a real italic. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
+  "description": "A humanist sans that stays comfortable over long instructions, with a real italic. Pair with Barlow Condensed or Alegreya. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
   "files": [
     {
       "path": "public/fonts/source-sans-3.css",
@@ -24,12 +24,17 @@
     ],
     "useWhen": "Body text and instructional flows under a condensed or serif display face; services that explain a lot.",
     "avoidWhen": "Oversized neutral headlines when the brand has distinctive lettering to draw on.",
-    "summary": "body + ui font (link /fonts/source-sans-3.css: Source Sans 3, wght)",
+    "summary": "open humanist sans for body and ui (link /fonts/source-sans-3.css)",
     "font": {
       "family": "Source Sans 3",
       "roles": [
         "body",
         "ui"
+      ],
+      "character": "open humanist sans",
+      "pairsWith": [
+        "font-barlow-condensed",
+        "font-alegreya"
       ],
       "stylesheet": "/fonts/source-sans-3.css",
       "stack": "\"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -62,7 +67,7 @@
       "source": "@fontsource-variable/source-sans-3@5.3.1"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 200–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-barlow-condensed (display/label), font-alegreya (reading/display). wght 200–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

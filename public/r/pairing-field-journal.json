@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pairing-field-journal",
+  "title": "Type pairing: Field Journal",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Calligraphic Alegreya for titles and continuous reading, with Source Sans 3 for dates, navigation and forms.",
+  "registryDependencies": [
+    "lambda-curry/astro-blocks/font-alegreya#v0.1.24",
+    "lambda-curry/astro-blocks/font-source-sans-3#v0.1.24"
+  ],
+  "files": [
+    {
+      "path": "src/styles/pairings/field-journal.css",
+      "content": "/* Astro Blocks — pairing-field-journal — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Link /fonts/alegreya.css and /fonts/source-sans-3.css, then import after tokens.css.\n   Alegreya carries titles and prose. Use the sans label role on navigation and form controls. */\n:root {\n  --font-display: \"Alegreya\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  --font-body: \"Alegreya\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  --font-label: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  --weight-display: 500;\n  --weight-action: 650;\n  --tracking-display: -0.021em;\n  --leading-display: 1.16;\n  --leading-tight: 1.14;\n  --step-4: clamp(2.3rem, 1.45rem + 3.7vw, 4.4rem);\n  --step-5: clamp(2.75rem, 1.65rem + 5.1vw, 6.2rem);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/pairings/field-journal.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "typography",
+      "pairing",
+      "serif",
+      "calligraphic",
+      "reading",
+      "long-form",
+      "journal"
+    ],
+    "useWhen": "Field journals, essay archives, community histories and publications with paragraphs you want visitors to read.",
+    "avoidWhen": "Dashboards, dense interfaces and sites with little prose. Check native-script fallbacks for navigation alongside translated articles.",
+    "summary": "reading serif + clear UI (Alegreya / Source Sans 3)"
+  },
+  "docs": "Link /fonts/alegreya.css and /fonts/source-sans-3.css in the page head. Import src/styles/pairings/field-journal.css once after your tokens, then keep the site’s own color, space and shape. Alegreya sets the display and body roles. Set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. See /typography for a whole-page specimen.",
+  "categories": [
+    "foundation"
+  ],
+  "type": "registry:item"
+}

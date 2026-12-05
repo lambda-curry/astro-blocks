@@ -3,7 +3,7 @@
   "name": "font-barlow-condensed",
   "title": "Font: Barlow Condensed",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
+  "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. Pair with Source Sans 3. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
   "files": [
     {
       "path": "public/fonts/barlow-condensed.css",
@@ -24,12 +24,16 @@
     ],
     "useWhen": "Trades, workshops, transit and venues whose own signs, tickets or stencils are condensed; headings and labels that must fit narrow columns.",
     "avoidWhen": "Paragraphs and long service descriptions; brands that read soft, literary or luxurious.",
-    "summary": "display + label font (link /fonts/barlow-condensed.css: Barlow Condensed, 600/700)",
+    "summary": "condensed workshop grotesk for display and label (link /fonts/barlow-condensed.css)",
     "font": {
       "family": "Barlow Condensed",
       "roles": [
         "display",
         "label"
+      ],
+      "character": "condensed workshop grotesk",
+      "pairsWith": [
+        "font-source-sans-3"
       ],
       "stylesheet": "/fonts/barlow-condensed.css",
       "stack": "\"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif",
@@ -56,7 +60,7 @@
       "source": "@fontsource/barlow-condensed@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/barlow-condensed.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; --font-label: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; } static 600/700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/barlow-condensed-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/barlow-condensed.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; } Companion fonts by role: font-source-sans-3 (body/ui). static 600/700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/barlow-condensed-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

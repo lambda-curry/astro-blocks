@@ -41,7 +41,7 @@
       ],
       "useWhen": "The site earns trust through writing and scale contrast: publications, studios, practices, hospitality, cultural work. Headings can be large and few.",
       "avoidWhen": "Dense product UI, long button labels or many small headings; a brand that already has fonts; text in scripts beyond Latin and Latin Extended.",
-      "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)",
+      "summary": "elegant display serif (Instrument Serif / Sans)",
       "dependencies": [
         "font-instrument-serif",
         "font-instrument-sans"
@@ -70,7 +70,7 @@
       ],
       "useWhen": "Software, tools, services and fintech that want precise, confident type without a serif.",
       "avoidWhen": "Warm, handmade or literary brands, where it reads cold; a brand that already has fonts; scripts beyond Latin and Latin Extended.",
-      "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)",
+      "summary": "precise product sans (Funnel Display / Sans)",
       "dependencies": [
         "font-funnel-display",
         "font-funnel-sans"
@@ -99,7 +99,7 @@
       ],
       "useWhen": "Community, food, education, wellness and local businesses that want a characterful, approachable voice.",
       "avoidWhen": "Luxury, legal or finance sites that need restraint; a brand that already has fonts; scripts beyond Latin and Latin Extended.",
-      "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)",
+      "summary": "friendly optical sans (Bricolage Grotesque)",
       "dependencies": [
         "font-bricolage-grotesque"
       ],
@@ -111,6 +111,68 @@
         }
       ],
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-warm#v0.1.24"
+    },
+    {
+      "name": "pairing-lunch-counter",
+      "title": "Type pairing: Lunch Counter",
+      "description": "Rounded Fredoka headings over Source Sans 3 for lively hospitality, kids' activities and easy-to-scan menus.",
+      "category": "foundation",
+      "version": "0.1.0",
+      "tags": [
+        "typography",
+        "pairing",
+        "rounded",
+        "display",
+        "friendly",
+        "menu",
+        "playful"
+      ],
+      "useWhen": "A playful food shop, market stall or kids' programme with short, round headlines and prices or steps visitors scan.",
+      "avoidWhen": "Long headings, professional services, or accented names outside Fredoka's covered glyphs. Check localized copy before using.",
+      "summary": "rounded display + plain menus (Fredoka / Source Sans 3)",
+      "dependencies": [
+        "font-fredoka",
+        "font-source-sans-3"
+      ],
+      "files": [
+        {
+          "target": "src/styles/pairings/lunch-counter.css",
+          "bytes": 779,
+          "sha256": "c70ed3ab4ec2044badb5c72a40dae68d17e6ab7849da2e4a2d69d1c1da2d5225"
+        }
+      ],
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-lunch-counter#v0.1.24"
+    },
+    {
+      "name": "pairing-field-journal",
+      "title": "Type pairing: Field Journal",
+      "description": "Calligraphic Alegreya for titles and continuous reading, with Source Sans 3 for dates, navigation and forms.",
+      "category": "foundation",
+      "version": "0.1.0",
+      "tags": [
+        "typography",
+        "pairing",
+        "serif",
+        "calligraphic",
+        "reading",
+        "long-form",
+        "journal"
+      ],
+      "useWhen": "Field journals, essay archives, community histories and publications with paragraphs you want visitors to read.",
+      "avoidWhen": "Dashboards, dense interfaces and sites with little prose. Check native-script fallbacks for navigation alongside translated articles.",
+      "summary": "reading serif + clear UI (Alegreya / Source Sans 3)",
+      "dependencies": [
+        "font-alegreya",
+        "font-source-sans-3"
+      ],
+      "files": [
+        {
+          "target": "src/styles/pairings/field-journal.css",
+          "bytes": 856,
+          "sha256": "098045d4c7f52d5d36408caff280f78110590a7cdfd095c7efcc271ce5e9a10a"
+        }
+      ],
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/pairing-field-journal#v0.1.24"
     },
     {
       "name": "style-drafting-table",
@@ -408,7 +470,7 @@
     {
       "name": "font-barlow-condensed",
       "title": "Font: Barlow Condensed",
-      "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
+      "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. Pair with Source Sans 3. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -421,12 +483,16 @@
       ],
       "useWhen": "Trades, workshops, transit and venues whose own signs, tickets or stencils are condensed; headings and labels that must fit narrow columns.",
       "avoidWhen": "Paragraphs and long service descriptions; brands that read soft, literary or luxurious.",
-      "summary": "display + label font (link /fonts/barlow-condensed.css: Barlow Condensed, 600/700)",
+      "summary": "condensed workshop grotesk for display and label (link /fonts/barlow-condensed.css)",
       "font": {
         "family": "Barlow Condensed",
         "roles": [
           "display",
           "label"
+        ],
+        "character": "condensed workshop grotesk",
+        "pairsWith": [
+          "font-source-sans-3"
         ],
         "stylesheet": "/fonts/barlow-condensed.css",
         "stack": "\"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif",
@@ -465,7 +531,7 @@
     {
       "name": "font-archivo",
       "title": "Font: Archivo",
-      "description": "An industrial grotesk with a width axis, so a headline can narrow to fit its column instead of wrapping. wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 187.3 KiB.",
+      "description": "An industrial grotesk with a width axis, so a headline can narrow to fit its column instead of wrapping. Pair with IBM Plex Mono. wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 187.3 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -478,12 +544,16 @@
       ],
       "useWhen": "Industrial, engineering or parts businesses where a headline's width should follow the layout; one family for both headings and UI.",
       "avoidWhen": "Narrow widths in paragraphs; warm, handmade or literary voices.",
-      "summary": "display + ui font (link /fonts/archivo.css: Archivo, wght+wdth)",
+      "summary": "industrial variable-width grotesk for display and ui (link /fonts/archivo.css)",
       "font": {
         "family": "Archivo",
         "roles": [
           "display",
           "ui"
+        ],
+        "character": "industrial variable-width grotesk",
+        "pairsWith": [
+          "font-ibm-plex-mono"
         ],
         "stylesheet": "/fonts/archivo.css",
         "stack": "\"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -535,7 +605,7 @@
     {
       "name": "font-fraunces",
       "title": "Font: Fraunces",
-      "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
+      "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. Pair with Public Sans. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -549,11 +619,15 @@
       ],
       "useWhen": "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
       "avoidWhen": "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
-      "summary": "display font (link /fonts/fraunces.css: Fraunces, opsz+wght+SOFT+WONK)",
+      "summary": "soft expressive display serif for display (link /fonts/fraunces.css)",
       "font": {
         "family": "Fraunces",
         "roles": [
           "display"
+        ],
+        "character": "soft expressive display serif",
+        "pairsWith": [
+          "font-public-sans"
         ],
         "stylesheet": "/fonts/fraunces.css",
         "stack": "\"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -616,7 +690,7 @@
     {
       "name": "font-instrument-serif",
       "title": "Font: Instrument Serif",
-      "description": "A narrow, high-contrast display serif in one weight, with a true italic. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
+      "description": "A narrow, high-contrast display serif in one weight, with a true italic. Pair with Instrument Sans. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -629,11 +703,15 @@
       ],
       "useWhen": "Publications, studios, practices and hospitality with a few large, elegant headings or an italic quotation.",
       "avoidWhen": "Small labels, body copy or many headings; anywhere bold is expected, since it has one weight.",
-      "summary": "display font (link /fonts/instrument-serif.css: Instrument Serif, 400)",
+      "summary": "narrow high-contrast serif for display (link /fonts/instrument-serif.css)",
       "font": {
         "family": "Instrument Serif",
         "roles": [
           "display"
+        ],
+        "character": "narrow high-contrast serif",
+        "pairsWith": [
+          "font-instrument-sans"
         ],
         "stylesheet": "/fonts/instrument-serif.css",
         "stack": "\"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -672,7 +750,7 @@
     {
       "name": "font-source-serif-4",
       "title": "Font: Source Serif 4",
-      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 246.6 KiB.",
+      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. Pair with Source Sans 3. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 246.6 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -686,12 +764,16 @@
       ],
       "useWhen": "Articles, guides, reports and institutions with substantial prose; one serif for both headings and text.",
       "avoidWhen": "Sites with little reading, where the larger optical-size file buys nothing; playful or tech-forward voices.",
-      "summary": "reading + display font (link /fonts/source-serif-4.css: Source Serif 4, wght+opsz)",
+      "summary": "sturdy optical reading serif for reading and display (link /fonts/source-serif-4.css)",
       "font": {
         "family": "Source Serif 4",
         "roles": [
           "reading",
           "display"
+        ],
+        "character": "sturdy optical reading serif",
+        "pairsWith": [
+          "font-source-sans-3"
         ],
         "stylesheet": "/fonts/source-serif-4.css",
         "stack": "\"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -743,7 +825,7 @@
     {
       "name": "font-eb-garamond",
       "title": "Font: EB Garamond",
-      "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
+      "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. Pair with Public Sans. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -757,12 +839,16 @@
       ],
       "useWhen": "Archives, museums, letters, oral histories and historical societies with long reading and dated material.",
       "avoidWhen": "Tiny metadata and UI labels, where its small x-height suffers; contemporary product or tech brands.",
-      "summary": "reading + display font (link /fonts/eb-garamond.css: EB Garamond, wght)",
+      "summary": "classical archival serif for reading and display (link /fonts/eb-garamond.css)",
       "font": {
         "family": "EB Garamond",
         "roles": [
           "reading",
           "display"
+        ],
+        "character": "classical archival serif",
+        "pairsWith": [
+          "font-public-sans"
         ],
         "stylesheet": "/fonts/eb-garamond.css",
         "stack": "\"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -808,7 +894,7 @@
     {
       "name": "font-ibm-plex-mono",
       "title": "Font: IBM Plex Mono",
-      "description": "A neutral monospace for spec plates, prices, serials and short labels. static 400/500/600; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 44.2 KiB.",
+      "description": "A neutral monospace for spec plates, prices, serials and short labels. Pair with Archivo or Outfit. static 400/500/600; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 44.2 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -821,12 +907,17 @@
       ],
       "useWhen": "Specifications, schedules, prices and serial numbers that should align; short uppercase labels beside a sans or serif.",
       "avoidWhen": "Paragraphs of mono text; code-heavy documentation that needs italics, where JetBrains Mono fits better.",
-      "summary": "data + label font (link /fonts/ibm-plex-mono.css: IBM Plex Mono, 400/500/600)",
+      "summary": "neutral technical mono for data and label (link /fonts/ibm-plex-mono.css)",
       "font": {
         "family": "IBM Plex Mono",
         "roles": [
           "data",
           "label"
+        ],
+        "character": "neutral technical mono",
+        "pairsWith": [
+          "font-archivo",
+          "font-outfit"
         ],
         "stylesheet": "/fonts/ibm-plex-mono.css",
         "stack": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
@@ -865,7 +956,7 @@
     {
       "name": "font-jetbrains-mono",
       "title": "Font: JetBrains Mono",
-      "description": "A code monospace with clear 0/O and 1/I/l and a full weight range in upright and italic. wght 100–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 81.4 KiB.",
+      "description": "A code monospace with clear 0/O and 1/I/l and a full weight range in upright and italic. Pair with Funnel Sans. wght 100–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 81.4 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -878,12 +969,16 @@
       ],
       "useWhen": "Documentation and developer tools where code is visible content and needs several weights or italics.",
       "avoidWhen": "A few simple labels or prices, where IBM Plex Mono or system mono is lighter; body copy.",
-      "summary": "code + data font (link /fonts/jetbrains-mono.css: JetBrains Mono, wght)",
+      "summary": "code mono with distinct glyphs for code and data (link /fonts/jetbrains-mono.css)",
       "font": {
         "family": "JetBrains Mono",
         "roles": [
           "code",
           "data"
+        ],
+        "character": "code mono with distinct glyphs",
+        "pairsWith": [
+          "font-funnel-sans"
         ],
         "stylesheet": "/fonts/jetbrains-mono.css",
         "stack": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
@@ -928,7 +1023,7 @@
     {
       "name": "font-public-sans",
       "title": "Font: Public Sans",
-      "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
+      "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. Pair with Fraunces or EB Garamond. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -942,12 +1037,17 @@
       ],
       "useWhen": "Civic services, forms, menus and practical directories; a quiet body face under an expressive display face.",
       "avoidWhen": "As the signature face when the brief calls for expressive display lettering.",
-      "summary": "ui + body font (link /fonts/public-sans.css: Public Sans, wght)",
+      "summary": "quiet civic grotesk for ui and body (link /fonts/public-sans.css)",
       "font": {
         "family": "Public Sans",
         "roles": [
           "ui",
           "body"
+        ],
+        "character": "quiet civic grotesk",
+        "pairsWith": [
+          "font-fraunces",
+          "font-eb-garamond"
         ],
         "stylesheet": "/fonts/public-sans.css",
         "stack": "\"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -992,7 +1092,7 @@
     {
       "name": "font-source-sans-3",
       "title": "Font: Source Sans 3",
-      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
+      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. Pair with Barlow Condensed or Alegreya. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1005,12 +1105,17 @@
       ],
       "useWhen": "Body text and instructional flows under a condensed or serif display face; services that explain a lot.",
       "avoidWhen": "Oversized neutral headlines when the brand has distinctive lettering to draw on.",
-      "summary": "body + ui font (link /fonts/source-sans-3.css: Source Sans 3, wght)",
+      "summary": "open humanist sans for body and ui (link /fonts/source-sans-3.css)",
       "font": {
         "family": "Source Sans 3",
         "roles": [
           "body",
           "ui"
+        ],
+        "character": "open humanist sans",
+        "pairsWith": [
+          "font-barlow-condensed",
+          "font-alegreya"
         ],
         "stylesheet": "/fonts/source-sans-3.css",
         "stack": "\"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1055,7 +1160,7 @@
     {
       "name": "font-outfit",
       "title": "Font: Outfit",
-      "description": "A clean geometric sans with round forms, for studios, education and simple products. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
+      "description": "A clean geometric sans with round forms, for studios, education and simple products. Pair with IBM Plex Mono. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1069,12 +1174,16 @@
       ],
       "useWhen": "Studios, schools and products with simple forms; headings and navigation in one geometric voice.",
       "avoidWhen": "Long reading that relies on italics, since it has none; traditional or institutional voices.",
-      "summary": "display + ui font (link /fonts/outfit.css: Outfit, wght)",
+      "summary": "quiet geometric sans for display and ui (link /fonts/outfit.css)",
       "font": {
         "family": "Outfit",
         "roles": [
           "display",
           "ui"
+        ],
+        "character": "quiet geometric sans",
+        "pairsWith": [
+          "font-ibm-plex-mono"
         ],
         "stylesheet": "/fonts/outfit.css",
         "stack": "\"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1133,7 +1242,7 @@
       ],
       "useWhen": "Health, wayfinding, public services and accessibility-led sites; appointment times, codes and error messages.",
       "avoidWhen": "As a substitute for adequate size and contrast; luxury or expressive display.",
-      "summary": "body + ui + data font (link /fonts/atkinson-hyperlegible-next.css: Atkinson Hyperlegible Next, wght)",
+      "summary": "legibility-first humanist sans for body and ui and data (link /fonts/atkinson-hyperlegible-next.css)",
       "font": {
         "family": "Atkinson Hyperlegible Next",
         "roles": [
@@ -1141,6 +1250,7 @@
           "ui",
           "data"
         ],
+        "character": "legibility-first humanist sans",
         "stylesheet": "/fonts/atkinson-hyperlegible-next.css",
         "stack": "\"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
         "tokens": [
@@ -1198,13 +1308,14 @@
       ],
       "useWhen": "A single-family identity for community, food or education when its quirky large forms earn their place.",
       "avoidWhen": "Making it the automatic pick for every local business; luxury, legal or finance sites that need restraint.",
-      "summary": "display + body font (link /fonts/bricolage-grotesque.css: Bricolage Grotesque, opsz+wght)",
+      "summary": "friendly optical grotesk for display and body (link /fonts/bricolage-grotesque.css)",
       "font": {
         "family": "Bricolage Grotesque",
         "roles": [
           "display",
           "body"
         ],
+        "character": "friendly optical grotesk",
         "stylesheet": "/fonts/bricolage-grotesque.css",
         "stack": "\"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
         "tokens": [
@@ -1268,13 +1379,14 @@
       ],
       "useWhen": "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
       "avoidWhen": "Narrow price columns at heavy weights; sleek tech or luxury voices.",
-      "summary": "display + reading font (link /fonts/zilla-slab.css: Zilla Slab, 400/700)",
+      "summary": "sturdy print slab for display and reading (link /fonts/zilla-slab.css)",
       "font": {
         "family": "Zilla Slab",
         "roles": [
           "display",
           "reading"
         ],
+        "character": "sturdy print slab",
         "stylesheet": "/fonts/zilla-slab.css",
         "stack": "\"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
         "tokens": [
@@ -1313,7 +1425,7 @@
     {
       "name": "font-climate-crisis",
       "title": "Font: Climate Crisis",
-      "description": "A poster face whose YEAR axis melts the letters from 1979 to 2050. YEAR 1979–2050; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 48.9 KiB.",
+      "description": "A poster face whose YEAR axis melts the letters from 1979 to 2050. Pair with Public Sans. YEAR 1979–2050; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 48.9 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1326,11 +1438,15 @@
       ],
       "useWhen": "A campaign or event headline where the changing letterform carries the story.",
       "avoidWhen": "Navigation, body copy, labels and decorative axis animation with no story behind it.",
-      "summary": "display font (link /fonts/climate-crisis.css: Climate Crisis, YEAR)",
+      "summary": "heavy deforming poster face for display (link /fonts/climate-crisis.css)",
       "font": {
         "family": "Climate Crisis",
         "roles": [
           "display"
+        ],
+        "character": "heavy deforming poster face",
+        "pairsWith": [
+          "font-public-sans"
         ],
         "stylesheet": "/fonts/climate-crisis.css",
         "stack": "\"Climate Crisis\", Impact, \"Arial Black\", ui-sans-serif, system-ui, sans-serif",
@@ -1374,7 +1490,7 @@
     {
       "name": "font-koulen",
       "title": "Font: Koulen",
-      "description": "A condensed poster face for Khmer and Latin headlines. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
+      "description": "A condensed poster face for Khmer and Latin headlines. Pair with Public Sans. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1387,11 +1503,15 @@
       ],
       "useWhen": "Short event or venue headlines, and Khmer-language sites that need a display face.",
       "avoidWhen": "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
-      "summary": "display font (link /fonts/koulen.css: Koulen, 400)",
+      "summary": "condensed Khmer poster face for display (link /fonts/koulen.css)",
       "font": {
         "family": "Koulen",
         "roles": [
           "display"
+        ],
+        "character": "condensed Khmer poster face",
+        "pairsWith": [
+          "font-public-sans"
         ],
         "stylesheet": "/fonts/koulen.css",
         "stack": "\"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif",
@@ -1428,7 +1548,7 @@
     {
       "name": "font-instrument-sans",
       "title": "Font: Instrument Sans",
-      "description": "A crisp grotesk for text and UI; pairing-editorial's body face. wght 400–700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 29.4 KiB.",
+      "description": "A crisp grotesk for text and UI; pairing-editorial's body face. Pair with Instrument Serif. wght 400–700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 29.4 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1441,12 +1561,16 @@
       ],
       "useWhen": "Body and UI text under Instrument Serif or another high-contrast display face.",
       "avoidWhen": "Text that needs italics, since this cut has none; a signature display role.",
-      "summary": "body + ui font (link /fonts/instrument-sans.css: Instrument Sans, wght)",
+      "summary": "crisp neutral grotesk for body and ui (link /fonts/instrument-sans.css)",
       "font": {
         "family": "Instrument Sans",
         "roles": [
           "body",
           "ui"
+        ],
+        "character": "crisp neutral grotesk",
+        "pairsWith": [
+          "font-instrument-serif"
         ],
         "stylesheet": "/fonts/instrument-sans.css",
         "stack": "\"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1490,7 +1614,7 @@
     {
       "name": "font-funnel-display",
       "title": "Font: Funnel Display",
-      "description": "The display half of the Funnel superfamily: compact, confident headings; pairing-product's display face. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.3 KiB.",
+      "description": "The display half of the Funnel superfamily: compact, confident headings; pairing-product's display face. Pair with Funnel Sans. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.3 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1503,11 +1627,15 @@
       ],
       "useWhen": "Software, tools and services that want precise, confident headings, usually over Funnel Sans.",
       "avoidWhen": "Warm, handmade or literary brands, where it reads cold; body copy.",
-      "summary": "display font (link /fonts/funnel-display.css: Funnel Display, wght)",
+      "summary": "compact product display sans for display (link /fonts/funnel-display.css)",
       "font": {
         "family": "Funnel Display",
         "roles": [
           "display"
+        ],
+        "character": "compact product display sans",
+        "pairsWith": [
+          "font-funnel-sans"
         ],
         "stylesheet": "/fonts/funnel-display.css",
         "stack": "\"Funnel Display\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1552,7 +1680,7 @@
     {
       "name": "font-funnel-sans",
       "title": "Font: Funnel Sans",
-      "description": "The text half of the Funnel superfamily; pairing-product's body face. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.0 KiB.",
+      "description": "The text half of the Funnel superfamily; pairing-product's body face. Pair with Funnel Display. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.0 KiB.",
       "category": "foundation",
       "version": "0.1.0",
       "tags": [
@@ -1565,12 +1693,16 @@
       ],
       "useWhen": "Body and UI text for software and services, under Funnel Display.",
       "avoidWhen": "Text that needs italics, since this cut has none; warm or literary brands.",
-      "summary": "body + ui font (link /fonts/funnel-sans.css: Funnel Sans, wght)",
+      "summary": "plain product text sans for body and ui (link /fonts/funnel-sans.css)",
       "font": {
         "family": "Funnel Sans",
         "roles": [
           "body",
           "ui"
+        ],
+        "character": "plain product text sans",
+        "pairsWith": [
+          "font-funnel-display"
         ],
         "stylesheet": "/fonts/funnel-sans.css",
         "stack": "\"Funnel Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1610,6 +1742,214 @@
         }
       ],
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/font-funnel-sans#v0.1.24"
+    },
+    {
+      "name": "font-fredoka",
+      "title": "Font: Fredoka",
+      "description": "Soft, rounded display lettering with pill-shaped terminals and a large x-height. Pair with Source Sans 3. wght 300–700; upright; Latin + Latin Extended + Hebrew. Self-hosted, OFL-1.1; Latin faces 29.0 KiB.",
+      "category": "foundation",
+      "version": "0.1.0",
+      "tags": [
+        "typography",
+        "font",
+        "rounded",
+        "playful",
+        "friendly",
+        "display",
+        "food",
+        "children",
+        "hebrew"
+      ],
+      "useWhen": "Lunch counters, kids' activities and playful packaging-led shops with short headlines.",
+      "avoidWhen": "Instructional text, service forms, or a brand that needs a sober voice. The Latin Extended subset has gaps, so check the exact words and names.",
+      "summary": "bold rounded display sans for display (link /fonts/fredoka.css)",
+      "font": {
+        "family": "Fredoka",
+        "roles": [
+          "display"
+        ],
+        "character": "bold rounded display sans",
+        "pairsWith": [
+          "font-source-sans-3"
+        ],
+        "stylesheet": "/fonts/fredoka.css",
+        "stack": "\"Fredoka\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "tokens": [
+          "--font-display"
+        ],
+        "weights": [
+          "300 700"
+        ],
+        "styles": [
+          "normal"
+        ],
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "hebrew"
+        ],
+        "axes": [
+          {
+            "tag": "wght",
+            "min": 300,
+            "default": 300,
+            "max": 700
+          }
+        ],
+        "faces": 3,
+        "latinBytes": 29732,
+        "totalBytes": 43160,
+        "license": "OFL-1.1",
+        "source": "@fontsource-variable/fredoka@5.3.0"
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "target": "public/fonts/fredoka.css",
+          "bytes": 1786,
+          "sha256": "2898307d8400a0d3226c65ddaf9fe834ab8defe3ec289b81427ac19c8a38fad2"
+        }
+      ],
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/font-fredoka#v0.1.24"
+    },
+    {
+      "name": "font-alegreya",
+      "title": "Font: Alegreya",
+      "description": "A calligraphic reading serif with angled strokes, a steady text rhythm and lively true italics. Pair with Source Sans 3. wght 400–900; upright and italic; Latin + Latin Extended + Vietnamese + Cyrillic + Greek. Self-hosted, OFL-1.1; Latin faces 85.9 KiB.",
+      "category": "foundation",
+      "version": "0.1.0",
+      "tags": [
+        "typography",
+        "font",
+        "serif",
+        "reading",
+        "calligraphic",
+        "long-form",
+        "journal",
+        "vietnamese",
+        "cyrillic",
+        "greek"
+      ],
+      "useWhen": "Field journals, independent publications and narrative brands with substantial copy.",
+      "avoidWhen": "Utility-first pages, narrow labels and brands whose only text is a large, short title.",
+      "summary": "calligraphic reading serif for reading and display (link /fonts/alegreya.css)",
+      "font": {
+        "family": "Alegreya",
+        "roles": [
+          "reading",
+          "display"
+        ],
+        "character": "calligraphic reading serif",
+        "pairsWith": [
+          "font-source-sans-3"
+        ],
+        "stylesheet": "/fonts/alegreya.css",
+        "stack": "\"Alegreya\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+        "tokens": [
+          "--font-body",
+          "--font-display"
+        ],
+        "weights": [
+          "400 900"
+        ],
+        "styles": [
+          "normal",
+          "italic"
+        ],
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese",
+          "cyrillic",
+          "greek"
+        ],
+        "axes": [
+          {
+            "tag": "wght",
+            "min": 400,
+            "default": 400,
+            "max": 900
+          }
+        ],
+        "faces": 10,
+        "latinBytes": 87932,
+        "totalBytes": 267504,
+        "license": "OFL-1.1",
+        "source": "@fontsource-variable/alegreya@5.3.0"
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "target": "public/fonts/alegreya.css",
+          "bytes": 4928,
+          "sha256": "5dfee5f59ae0f093c6a7702829169e2005ecb1d8e27621a2baff1348b962f014"
+        }
+      ],
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/font-alegreya#v0.1.24"
+    },
+    {
+      "name": "font-unbounded",
+      "title": "Font: Unbounded",
+      "description": "An extra-wide, squared display sans with a heavy stance and a distinctive low crossbar. Pair with Source Sans 3. static 700; upright; Latin + Latin Extended + Vietnamese + Cyrillic. Self-hosted, OFL-1.1; Latin faces 20.6 KiB.",
+      "category": "foundation",
+      "version": "0.1.0",
+      "tags": [
+        "typography",
+        "font",
+        "wide",
+        "extended",
+        "wordmark",
+        "display",
+        "sport",
+        "signage",
+        "vietnamese",
+        "cyrillic"
+      ],
+      "useWhen": "Sports, workshops and venues with a short name that can span a sign or banner.",
+      "avoidWhen": "Long headlines, narrow cards, navigation or multi-weight typography. This cut ships one weight.",
+      "summary": "extra-wide squared display sans for display (link /fonts/unbounded.css)",
+      "font": {
+        "family": "Unbounded",
+        "roles": [
+          "display"
+        ],
+        "character": "extra-wide squared display sans",
+        "pairsWith": [
+          "font-source-sans-3"
+        ],
+        "stylesheet": "/fonts/unbounded.css",
+        "stack": "\"Unbounded\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "tokens": [
+          "--font-display"
+        ],
+        "weights": [
+          "700"
+        ],
+        "styles": [
+          "normal"
+        ],
+        "subsets": [
+          "latin",
+          "latin-ext",
+          "vietnamese",
+          "cyrillic"
+        ],
+        "axes": [],
+        "faces": 4,
+        "latinBytes": 21092,
+        "totalBytes": 89956,
+        "license": "OFL-1.1",
+        "source": "@fontsource/unbounded@5.3.0"
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "target": "public/fonts/unbounded.css",
+          "bytes": 2220,
+          "sha256": "b921031a7ac56727e1723a3f05deb8944c8b82b7f4d6bfdde62c7c310d69f786"
+        }
+      ],
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/font-unbounded#v0.1.24"
     },
     {
       "name": "button",

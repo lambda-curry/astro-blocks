@@ -3,7 +3,7 @@
   "name": "font-koulen",
   "title": "Font: Koulen",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A condensed poster face for Khmer and Latin headlines. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
+  "description": "A condensed poster face for Khmer and Latin headlines. Pair with Public Sans. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
   "files": [
     {
       "path": "public/fonts/koulen.css",
@@ -24,11 +24,15 @@
     ],
     "useWhen": "Short event or venue headlines, and Khmer-language sites that need a display face.",
     "avoidWhen": "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
-    "summary": "display font (link /fonts/koulen.css: Koulen, 400)",
+    "summary": "condensed Khmer poster face for display (link /fonts/koulen.css)",
     "font": {
       "family": "Koulen",
       "roles": [
         "display"
+      ],
+      "character": "condensed Khmer poster face",
+      "pairsWith": [
+        "font-public-sans"
       ],
       "stylesheet": "/fonts/koulen.css",
       "stack": "\"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif",
@@ -53,7 +57,7 @@
       "source": "@fontsource/koulen@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif; } static 400; upright; Latin + Khmer. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/koulen@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/koulen-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif; } Companion fonts by role: font-public-sans (ui/body). static 400; upright; Latin + Khmer. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/koulen@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/koulen-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

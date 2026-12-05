@@ -1,0 +1,13 @@
+---
+import TypeStudy from "../../components/gallery/TypeStudy.astro";
+import "../../styles/tokens.css";
+
+const study = Astro.params.study;
+if (study !== "little-ladle" && study !== "common-current" && study !== "low-gear") {
+  return Astro.redirect("/typography");
+}
+const mode = Astro.url.searchParams.get("mode") === "after" ? "after" : "before";
+const sample = Astro.url.searchParams.get("sample");
+---
+
+<TypeStudy {study} {mode} {sample} />

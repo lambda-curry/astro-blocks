@@ -34,6 +34,7 @@ const stacks = {
   khmer: `"Noto Sans Khmer", "Khmer OS", Impact, ui-sans-serif, system-ui, sans-serif`,
 };
 // Which semantic token a role belongs in, for the docs snippet.
+const subsetLabels = { latin: "Latin", "latin-ext": "Latin Extended", khmer: "Khmer", hebrew: "Hebrew", vietnamese: "Vietnamese", cyrillic: "Cyrillic", greek: "Greek" };
 const roleToken = { display: "--font-display", body: "--font-body", reading: "--font-body", ui: "--font-body", label: "--font-label", data: "--font-label", code: "--font-label" };
 
 // One entry per family. `cuts` names Fontsource files: a static weight ("600") or a variable axis file ("wght",
@@ -41,6 +42,8 @@ const roleToken = { display: "--font-display", body: "--font-body", reading: "--
 const families = [
   {
     slug: "barlow-condensed",
+    character: "condensed workshop grotesk",
+    pairsWith: ["source-sans-3"],
     family: "Barlow Condensed",
     pkg: "@fontsource/barlow-condensed",
     version: "5.3.0",
@@ -55,6 +58,8 @@ const families = [
   },
   {
     slug: "archivo",
+    character: "industrial variable-width grotesk",
+    pairsWith: ["ibm-plex-mono"],
     family: "Archivo",
     pkg: "@fontsource-variable/archivo",
     version: "5.3.0",
@@ -69,6 +74,8 @@ const families = [
   },
   {
     slug: "fraunces",
+    character: "soft expressive display serif",
+    pairsWith: ["public-sans"],
     family: "Fraunces",
     pkg: "@fontsource-variable/fraunces",
     version: "5.3.0",
@@ -83,6 +90,8 @@ const families = [
   },
   {
     slug: "instrument-serif",
+    character: "narrow high-contrast serif",
+    pairsWith: ["instrument-sans"],
     family: "Instrument Serif",
     pkg: "@fontsource/instrument-serif",
     version: "5.3.0",
@@ -100,6 +109,8 @@ const families = [
   },
   {
     slug: "source-serif-4",
+    character: "sturdy optical reading serif",
+    pairsWith: ["source-sans-3"],
     family: "Source Serif 4",
     pkg: "@fontsource-variable/source-serif-4",
     version: "5.3.1",
@@ -114,6 +125,8 @@ const families = [
   },
   {
     slug: "eb-garamond",
+    character: "classical archival serif",
+    pairsWith: ["public-sans"],
     family: "EB Garamond",
     pkg: "@fontsource-variable/eb-garamond",
     version: "5.3.0",
@@ -128,6 +141,8 @@ const families = [
   },
   {
     slug: "ibm-plex-mono",
+    character: "neutral technical mono",
+    pairsWith: ["archivo", "outfit"],
     family: "IBM Plex Mono",
     pkg: "@fontsource/ibm-plex-mono",
     version: "5.3.0",
@@ -142,6 +157,8 @@ const families = [
   },
   {
     slug: "jetbrains-mono",
+    character: "code mono with distinct glyphs",
+    pairsWith: ["funnel-sans"],
     family: "JetBrains Mono",
     pkg: "@fontsource-variable/jetbrains-mono",
     version: "5.3.0",
@@ -156,6 +173,8 @@ const families = [
   },
   {
     slug: "public-sans",
+    character: "quiet civic grotesk",
+    pairsWith: ["fraunces", "eb-garamond"],
     family: "Public Sans",
     pkg: "@fontsource-variable/public-sans",
     version: "5.3.0",
@@ -170,6 +189,8 @@ const families = [
   },
   {
     slug: "source-sans-3",
+    character: "open humanist sans",
+    pairsWith: ["barlow-condensed", "alegreya"],
     family: "Source Sans 3",
     pkg: "@fontsource-variable/source-sans-3",
     version: "5.3.1",
@@ -184,6 +205,8 @@ const families = [
   },
   {
     slug: "outfit",
+    character: "quiet geometric sans",
+    pairsWith: ["ibm-plex-mono"],
     family: "Outfit",
     pkg: "@fontsource-variable/outfit",
     version: "5.3.0",
@@ -198,6 +221,7 @@ const families = [
   },
   {
     slug: "atkinson-hyperlegible-next",
+    character: "legibility-first humanist sans",
     family: "Atkinson Hyperlegible Next",
     pkg: "@fontsource-variable/atkinson-hyperlegible-next",
     version: "5.3.0",
@@ -212,6 +236,7 @@ const families = [
   },
   {
     slug: "bricolage-grotesque",
+    character: "friendly optical grotesk",
     family: "Bricolage Grotesque",
     pkg: "@fontsource-variable/bricolage-grotesque",
     version: "5.3.0",
@@ -226,6 +251,7 @@ const families = [
   },
   {
     slug: "zilla-slab",
+    character: "sturdy print slab",
     family: "Zilla Slab",
     pkg: "@fontsource/zilla-slab",
     version: "5.3.0",
@@ -240,6 +266,8 @@ const families = [
   },
   {
     slug: "climate-crisis",
+    character: "heavy deforming poster face",
+    pairsWith: ["public-sans"],
     family: "Climate Crisis",
     pkg: "@fontsource-variable/climate-crisis",
     version: "5.3.0",
@@ -254,6 +282,8 @@ const families = [
   },
   {
     slug: "koulen",
+    character: "condensed Khmer poster face",
+    pairsWith: ["public-sans"],
     family: "Koulen",
     pkg: "@fontsource/koulen",
     version: "5.3.0",
@@ -268,6 +298,8 @@ const families = [
   },
   {
     slug: "instrument-sans",
+    character: "crisp neutral grotesk",
+    pairsWith: ["instrument-serif"],
     family: "Instrument Sans",
     pkg: "@fontsource-variable/instrument-sans",
     version: "5.3.0",
@@ -282,6 +314,8 @@ const families = [
   },
   {
     slug: "funnel-display",
+    character: "compact product display sans",
+    pairsWith: ["funnel-sans"],
     family: "Funnel Display",
     pkg: "@fontsource-variable/funnel-display",
     version: "5.3.0",
@@ -298,6 +332,8 @@ const families = [
   },
   {
     slug: "funnel-sans",
+    character: "plain product text sans",
+    pairsWith: ["funnel-display"],
     family: "Funnel Sans",
     pkg: "@fontsource-variable/funnel-sans",
     version: "5.3.0",
@@ -309,6 +345,54 @@ const families = [
     tags: ["sans", "body", "ui", "software"],
     useWhen: "Body and UI text for software and services, under Funnel Display.",
     avoidWhen: "Text that needs italics, since this cut has none; warm or literary brands.",
+  },
+  {
+    slug: "fredoka",
+    character: "bold rounded display sans",
+    pairsWith: ["source-sans-3"],
+    family: "Fredoka",
+    pkg: "@fontsource-variable/fredoka",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext", "hebrew"],
+    roles: ["display"],
+    stack: "sans",
+    blurb: "Soft, rounded display lettering with pill-shaped terminals and a large x-height.",
+    tags: ["rounded", "playful", "friendly", "display", "food", "children", "hebrew"],
+    useWhen: "Lunch counters, kids' activities and playful packaging-led shops with short headlines.",
+    avoidWhen: "Instructional text, service forms, or a brand that needs a sober voice. The Latin Extended subset has gaps, so check the exact words and names.",
+  },
+  {
+    slug: "alegreya",
+    character: "calligraphic reading serif",
+    pairsWith: ["source-sans-3"],
+    family: "Alegreya",
+    pkg: "@fontsource-variable/alegreya",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    subsets: ["latin", "latin-ext", "vietnamese", "cyrillic", "greek"],
+    roles: ["reading", "display"],
+    stack: "serif",
+    blurb: "A calligraphic reading serif with angled strokes, a steady text rhythm and lively true italics.",
+    tags: ["serif", "reading", "calligraphic", "long-form", "journal", "vietnamese", "cyrillic", "greek"],
+    useWhen: "Field journals, independent publications and narrative brands with substantial copy.",
+    avoidWhen: "Utility-first pages, narrow labels and brands whose only text is a large, short title.",
+  },
+  {
+    slug: "unbounded",
+    character: "extra-wide squared display sans",
+    pairsWith: ["source-sans-3"],
+    family: "Unbounded",
+    pkg: "@fontsource/unbounded",
+    version: "5.3.0",
+    cuts: [{ file: "700", style: "normal" }],
+    subsets: ["latin", "latin-ext", "vietnamese", "cyrillic"],
+    roles: ["display"],
+    stack: "sans",
+    blurb: "An extra-wide, squared display sans with a heavy stance and a distinctive low crossbar.",
+    tags: ["wide", "extended", "wordmark", "display", "sport", "signage", "vietnamese", "cyrillic"],
+    useWhen: "Sports, workshops and venues with a short name that can span a sign or banner.",
+    avoidWhen: "Long headlines, narrow cards, navigation or multi-weight typography. This cut ships one weight.",
   },
 ];
 
@@ -475,19 +559,25 @@ async function buildFamily(spec) {
   const describe = [
     axes.length ? axes.map((axis) => `${axis.tag} ${axis.min}–${axis.max}`).join(", ") : `static ${weights.join("/")}`,
     styles.includes("italic") ? "upright and italic" : "upright",
-    spec.subsets.map((subset) => ({ latin: "Latin", "latin-ext": "Latin Extended", khmer: "Khmer" })[subset]).join(" + "),
+    spec.subsets.map((subset) => subsetLabels[subset] ?? subset).join(" + "),
   ].join("; ");
   const tokens = [...new Set(spec.roles.map((role) => roleToken[role]))];
+  const companions = (spec.pairsWith ?? []).map((slug) => {
+    const companion = families.find((family) => family.slug === slug);
+    if (!companion || slug === spec.slug) throw new Error(spec.slug + ": invalid font companion " + slug);
+    return companion;
+  });
   const item = {
     name: `font-${spec.slug}`,
     type: "registry:item",
     title: `Font: ${spec.family}`,
-    description: `${spec.blurb} ${describe}. Self-hosted, OFL-1.1; Latin faces ${kib(latinBytes)}.`,
+    description: `${spec.blurb}${companions.length ? " Pair with " + companions.map(({ family }) => family).join(" or ") + "." : ""} ${describe}. Self-hosted, OFL-1.1; Latin faces ${kib(latinBytes)}.`,
     author: "Lambda Curry <https://github.com/lambda-curry>",
     categories: ["foundation"],
     docs: [
       `Link the stylesheet in your page <head>: <link rel="stylesheet" href="/fonts/${spec.slug}.css" />`,
-      `Then give the family a job in src/styles/theme.css, after your tokens: :root { ${tokens.map((token) => `${token}: ${stack};`).join(" ")} }`,
+      `Choose a role in src/styles/theme.css, after your tokens: :root { ${tokens[0]}: ${stack}; }`,
+      ...(companions.length ? [`Companion fonts by role: ${companions.map(({ slug, roles }) => `font-${slug} (${roles.join("/")})`).join(", ")}.`] : []),
       `${describe}. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses.`,
       "The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export.",
       `In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/${spec.pkg}@${spec.version}/LICENSE as public/_astro/sbo-fonts/licenses/${licenseFile}.`,
@@ -497,10 +587,12 @@ async function buildFamily(spec) {
       tags: ["typography", "font", ...spec.tags],
       useWhen: spec.useWhen,
       avoidWhen: spec.avoidWhen,
-      summary: `${spec.roles.join(" + ")} font (link /fonts/${spec.slug}.css: ${spec.family}, ${axes.length ? axes.map(({ tag }) => tag).join("+") : weights.join("/")})`,
+      summary: `${spec.character} for ${spec.roles.join(" and ")} (link /fonts/${spec.slug}.css)`,
       font: {
         family: spec.family,
         roles: spec.roles,
+        character: spec.character,
+        ...(companions.length && { pairsWith: companions.map(({ slug }) => `font-${slug}`) }),
         stylesheet: `/fonts/${spec.slug}.css`,
         stack,
         tokens,

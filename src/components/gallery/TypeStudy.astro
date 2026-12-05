@@ -1,0 +1,383 @@
+---
+import editorial from "../../styles/pairings/editorial.css?url";
+import warm from "../../styles/pairings/warm.css?url";
+import lunchCounter from "../../styles/pairings/lunch-counter.css?url";
+import fieldJournal from "../../styles/pairings/field-journal.css?url";
+import mediaUrls from "../../data/gallery-media-urls.json";
+
+interface Props {
+  study: "little-ladle" | "common-current" | "low-gear";
+  mode: "before" | "after";
+  sample: string | null;
+}
+
+const { study, mode, sample } = Astro.props;
+const brands = {
+  "little-ladle": {
+    name: "Little Ladle",
+    before: "Warm",
+    after: "Lunch Counter",
+    pairings: { before: warm, after: lunchCounter },
+    fonts: { before: ["bricolage-grotesque"], after: ["fredoka", "source-sans-3"] },
+    nav: [["#menu", "Lunch menu"], ["#visit", "Find us"]],
+    photo: "/gallery/restaurant-01-tagliatelle.jpg",
+    alt: "A bowl of tagliatelle with a herb garnish on a wooden table.",
+  },
+  "common-current": {
+    name: "Common Current",
+    before: "Editorial",
+    after: "Field Journal",
+    pairings: { before: editorial, after: fieldJournal },
+    fonts: { before: ["instrument-serif", "instrument-sans"], after: ["alegreya", "source-sans-3"] },
+    nav: [["#read", "Read the dispatch"], ["#letters", "Get the journal"]],
+    photo: "/gallery/kittiwake-misty-shore.jpg",
+    alt: "Mist over a calm grey sea, with dark rocks at the edge of the shore.",
+  },
+  "low-gear": {
+    name: "Low Gear Cycles",
+    before: "Barlow Condensed + Source Sans 3",
+    after: "Unbounded + Source Sans 3",
+    pairings: { before: null, after: null },
+    fonts: { before: ["barlow-condensed", "source-sans-3"], after: ["unbounded", "source-sans-3"] },
+    nav: [["#bench", "Bench prices"], ["#booking", "Request a bench slot"]],
+    photo: "/gallery/cycle-03-cassette.jpg",
+    alt: "Close-up of a bicycle rear cassette and derailleur on a red frame.",
+  },
+} as const;
+
+const brand = brands[study];
+const pairing = brand.pairings[mode];
+const media = mediaUrls.urls as Record<string, string>;
+const photo = media[brand.photo] ?? brand.photo;
+const menu = [
+  ["Brown butter tagliatelle", "Sage, lemon and toasted crumbs", "$14"],
+  ["Tomato & farro bowl", "Crushed herbs and red wine vinegar", "$12"],
+  ["Plum compote & cream", "Vanilla, oats, just a little salt", "$6"],
+];
+const repairs = [
+  ["Flat fix", "Labour and standard tube", "$24"],
+  ["Brake adjustment", "Both ends, pads priced separately", "$38"],
+  ["Everyday tune", "Brakes, gears and wheel check", "$96"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/gallery/favicon.svg" type="image/svg+xml" />
+    <title>{brand.name} · Typography study</title>
+    {brand.fonts[mode].map((slug) => <link rel="stylesheet" href={"/fonts/" + slug + ".css"} />)}
+  </head>
+  <body class:list={["study", study]} data-mode={mode} data-uses-pairing={pairing ? "" : undefined}>
+    {pairing && <link rel="stylesheet" href={pairing} />}
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast shell">
+      <a class="identity" href="#main">{brand.name}</a>
+      <nav aria-label={brand.name}>
+        {brand.nav.map(([href, label]) => <a href={href}>{label}</a>)}
+      </nav>
+    </header>
+
+    <main id="main" class="shell" tabindex="-1">
+      {study === "little-ladle" && (
+        <>
+          <section class="ladle-hero" aria-labelledby="hero">
+            <div class="ladle-title">
+              <p class="label">Lunch window · 11:30–15:00</p>
+              <h1 id="hero">A little lunch goes a long way.</h1>
+              <p>Three good things to eat, cooked in a narrow kitchen on Alder Street.</p>
+              <a class="action" href="#menu">See today’s menu</a>
+            </div>
+            <figure>
+              <img src={photo} alt={brand.alt} width="800" height="600" fetchpriority="high" />
+              <figcaption>From the kitchen · Brown butter tagliatelle</figcaption>
+            </figure>
+          </section>
+          <section class="follow" id="menu" aria-labelledby="menu-title">
+            <div class="section-title">
+              <p class="label">Tuesday to Saturday</p>
+              <h2 id="menu-title">On the counter</h2>
+            </div>
+            <ul class="ledger" role="list">
+              {menu.map(([name, detail, price]) => <li><div><strong>{name}</strong><p>{detail}</p></div><span class="value">{price}</span></li>)}
+            </ul>
+          </section>
+          <section class="info" id="visit" aria-labelledby="visit-title">
+            <h2 id="visit-title">Through the blue door.</h2>
+            <p>14 Alder Street, beside the laundrette. Six seats at the window. Takeaway orders go out as soon as they’re ready.</p>
+          </section>
+        </>
+      )}
+      {study === "common-current" && (
+        <>
+          <section class="current-hero" aria-labelledby="hero">
+            <p class="label">Field journal · Dispatch 018 · 8 min read</p>
+            <h1 id="hero">What the river leaves behind when it goes quiet</h1>
+            <p>On field notes, winter banks and the ordinary work of watching water.</p>
+          </section>
+          <figure class="current-image">
+            <img src={photo} alt={brand.alt} width="1120" height="420" fetchpriority="high" />
+            <figcaption>Winter light · Water and exposed stone</figcaption>
+          </figure>
+          <article class="reading" id="read" aria-labelledby="read-title">
+            <aside><p class="label">Written by Mara Vale</p><p class="small">Winter dispatch<br />Edited 5 December</p></aside>
+            <div class="prose">
+              <h2 id="read-title">The first marks in the mud</h2>
+              <p>The gauge after the bend stands on a concrete foot, about a metre above the old flood mark. In summer you can reach it from the towpath. By December, the track has become a runnel and the grass has folded over the rail.</p>
+              <p>We came to look for the silt line and found a string of <em>tiny crescent tracks</em> running in the other direction. At the bank’s edge there were alder seeds, a flat green pebble and a single curled leaf that caught the light every time the wind turned it.</p>
+            </div>
+          </article>
+          <section class="info signup" id="letters" aria-labelledby="letters-title">
+            <h2 id="letters-title">The next dispatch, by email.</h2>
+            <p>One field note each month through winter.</p>
+            <form action="#letters">
+              <input name="mode" type="hidden" value={mode} />
+              <label for="dispatch">Email address</label>
+              <div class="form-row"><input id="dispatch" type="email" autocomplete="email" required /><button class="action" name="sample" value="dispatch">Try the signup</button></div>
+              {sample === "dispatch" && <p role="status">Specimen complete. No email was sent.</p>}
+            </form>
+          </section>
+        </>
+      )}
+      {study === "low-gear" && (
+        <>
+          <section class="gear-hero" aria-labelledby="hero">
+            <div class="gear-title">
+              <p class="label">Independent bicycle workshop</p>
+              <h1 id="hero">Low Gear</h1>
+              <div class="gear-deck"><p>Everyday repairs for bikes that go everywhere.</p><a class="action" href="#bench">See bench prices</a></div>
+            </div>
+            <figure>
+              <img src={photo} alt={brand.alt} width="1200" height="440" fetchpriority="high" />
+              <figcaption>Rear cassette and derailleur · Drivetrain</figcaption>
+            </figure>
+          </section>
+          <section class="follow" id="bench" aria-labelledby="bench-title">
+            <div class="section-title">
+              <p class="label">Labour at the bench</p>
+              <h2 id="bench-title">The work</h2>
+            </div>
+            <ul class="ledger" role="list">
+              {repairs.map(([name, detail, price]) => <li><div><strong>{name}</strong><p>{detail}</p></div><span class="value">{price}</span></li>)}
+            </ul>
+          </section>
+          <section class="info signup" id="booking" aria-labelledby="booking-title">
+            <h2 id="booking-title">Book the bench.</h2>
+            <p>Leave your bike at 21 Allen Street from 08:30 Tuesday to Saturday.</p>
+            <form action="#booking">
+              <input name="mode" type="hidden" value={mode} />
+              <label for="repair">What needs work?</label>
+              <div class="form-row">
+                <select id="repair" required><option value="">Choose a repair</option><option>Flat fix</option><option>Brake adjustment</option><option>Everyday tune</option></select>
+                <button class="action" name="sample" value="bench">Try a request</button>
+              </div>
+              {sample === "bench" && <p role="status">Specimen complete. No booking was made.</p>}
+            </form>
+          </section>
+        </>
+      )}
+    </main>
+
+    <footer class="shell">
+      Typography study · {brand[mode]}
+      <nav aria-label="Typography comparison">
+        <a href={mode === "after" ? "?" : "?mode=after"}>View {mode === "after" ? "current" : "proposed"} type</a>
+        <a href="/typography">Back to catalog</a>
+      </nav>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  .study {
+    --study-ui: "Source Sans 3", system-ui, sans-serif;
+    --study-body: var(--study-ui);
+    --study-leading: 1.08;
+    --study-tracking: -0.032em;
+    --study-weight: 650;
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 1.0625rem / 1.55 var(--study-body);
+    font-synthesis: none;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  .study[data-uses-pairing] {
+    --study-display: var(--font-display, system-ui, sans-serif);
+    --study-body: var(--font-body, system-ui, sans-serif);
+    --study-ui: var(--font-body, system-ui, sans-serif);
+    --study-weight: var(--weight-display, 650);
+    --study-leading: var(--leading-display, 1.08);
+    --study-tracking: var(--tracking-display, -0.02em);
+  }
+  .study *, .study *::before, .study *::after { box-sizing: border-box; }
+  .study :where(h1, h2, p, figure, dl, dd) { margin: 0; }
+  .study h1, .study h2 {
+    font-family: var(--study-display);
+    font-weight: var(--study-weight);
+    line-height: var(--study-leading);
+    letter-spacing: var(--study-tracking);
+    text-wrap: balance;
+  }
+  .study h2 { font-size: clamp(1.8rem, 5cqi, 3.5rem); }
+  .study a { color: inherit; }
+  .study a:focus-visible, .study button:focus-visible, .study input:focus-visible, .study select:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+  }
+  .study a, .study button, .study input, .study select { min-block-size: 44px; }
+  .study input, .study select, .study button { min-inline-size: 0; font: inherit; }
+  .study img { display: block; inline-size: 100%; block-size: auto; object-fit: cover; }
+  .study .shell { inline-size: min(100% - 2 * clamp(1.1rem, 5cqi, 5rem), 78rem); margin-inline: auto; }
+  .study .skip { position: absolute; inset: 0.5rem auto auto 0.5rem; z-index: 2; background: var(--ground); padding: 0.65rem; }
+  .study .skip:not(:focus) { clip-path: inset(50%); }
+  .study .mast, .study footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    border-block-end: 1px solid var(--rule);
+    font-family: var(--study-ui);
+    padding-block: 0.4rem;
+  }
+  .study .mast nav, .study footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .study .mast a, .study footer a { display: inline-flex; align-items: center; }
+  .study .mast nav a { text-underline-offset: 0.25em; }
+  .study .identity {
+    font: var(--study-weight) 1.35rem / 1.16 var(--study-display);
+    letter-spacing: var(--study-tracking);
+    text-decoration: none;
+  }
+  .study .label, .study figcaption, .study .small, .study footer {
+    font-family: var(--study-ui);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .study .label { font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; }
+  .study figcaption { padding-block: 0.5rem; }
+  .study .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    background: var(--action-bg);
+    color: var(--action-ink);
+    border: 1px solid var(--action-bg);
+    border-radius: var(--action-radius, 0px);
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+    font: 650 1rem / 1.3 var(--study-ui);
+    text-align: center;
+    text-decoration: none;
+  }
+  .study .action:hover { text-decoration: underline; text-underline-offset: 0.23em; }
+  .study .follow, .study .reading, .study .info {
+    border-block-start: 1px solid var(--rule);
+    padding-block: clamp(1.6rem, 4cqi, 3.6rem);
+  }
+  .study .follow, .study .reading { display: grid; gap: 1.3rem 3rem; }
+  .study .section-title .label, .study .reading .label { margin-block-end: 0.45rem; }
+  .study .ledger { margin: 0; padding: 0; list-style: none; font-family: var(--study-ui); }
+  .study .ledger > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    border-block-end: 1px solid var(--rule);
+    padding-block: 0.55rem;
+    align-items: baseline;
+  }
+  .study .ledger > li:first-child { padding-block-start: 0; }
+  .study .ledger strong { font-weight: 650; }
+  .study .ledger p { color: var(--muted); }
+  .study .value { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .study .info h2 + p { max-inline-size: 54ch; margin-block-start: 0.6rem; }
+  .study .signup form { max-inline-size: 39rem; margin-block-start: 1.1rem; font-family: var(--study-ui); }
+  .study .signup label { display: block; margin-block-end: 0.3rem; font-weight: 650; }
+  .study .signup .form-row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .study .signup :is(input[type=email], select) {
+    flex: 1 1 14rem;
+    max-inline-size: 100%;
+    background: var(--ground);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--action-radius, 0px);
+  }
+  .study footer { border-block-start: 1px solid var(--rule); border-block-end: 0; }
+  @container (min-width: 48rem) {
+    .study .follow, .study .reading { grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 2fr); }
+  }
+
+  .little-ladle {
+    --ground: #fff4dd;
+    --ink: #3a1630;
+    --muted: #634257;
+    --rule: #ab8d98;
+    --action-bg: #59324c;
+    --action-ink: #fff4dd;
+    --action-radius: 1.2rem;
+  }
+  .ladle-hero {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem 3rem;
+    margin-block: clamp(1.4rem, 4cqi, 4rem);
+  }
+  .ladle-hero h1 { font-size: clamp(2.9rem, 8.2cqi, 7.3rem); max-inline-size: 38rem; }
+  .ladle-title > :not(:first-child) { margin-block-start: 0.7rem; }
+  .ladle-title p:not(.label) { max-inline-size: 28rem; font-size: clamp(1.06rem, 2.2cqi, 1.5rem); text-wrap: balance; }
+  .ladle-hero img { aspect-ratio: 5 / 4; border-radius: 48% 48% 4% 4% / 32% 32% 5% 5%; }
+  @container (min-width: 48rem) {
+    .ladle-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  }
+
+  .common-current {
+    --ground: #e8eee8;
+    --ink: #142922;
+    --muted: #405950;
+    --rule: #879b92;
+    --action-bg: #23493e;
+    --action-ink: #fff;
+  }
+  .common-current[data-mode=after] { --study-ui: var(--font-label, system-ui, sans-serif); }
+  .current-hero { display: grid; justify-items: center; gap: 0.8rem; text-align: center; padding-block: clamp(2rem, 6cqi, 6rem); }
+  .current-hero h1 { max-inline-size: 66rem; font-size: clamp(2.75rem, 7cqi, 6.6rem); }
+  .current-hero > p:not(.label) { max-inline-size: 40rem; font-size: clamp(1.12rem, 2.3cqi, 1.6rem); text-wrap: balance; }
+  .current-image img { aspect-ratio: 2.3; }
+  .current-image { margin-block-end: clamp(1.2rem, 3cqi, 2.5rem); }
+  .reading .prose { max-inline-size: 62ch; }
+  .reading .prose p { margin-block-start: 0.8rem; font-size: clamp(1.12rem, 2cqi, 1.4rem); line-height: 1.57; }
+  .reading .prose h2 { font-size: clamp(1.7rem, 4cqi, 2.7rem); }
+
+  .low-gear {
+    --ground: #18242b;
+    --ink: #f6f2e6;
+    --muted: #bccbd0;
+    --rule: #6b7a81;
+    --action-bg: #f9ce61;
+    --action-ink: #18242b;
+    --study-weight: 700;
+    --study-tracking: -0.035em;
+    color-scheme: dark;
+  }
+  .low-gear[data-mode=before] { --study-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; }
+  .low-gear[data-mode=after] { --study-display: "Unbounded", system-ui, sans-serif; }
+  .low-gear[data-mode=after] :is(.identity, h2) { letter-spacing: -0.02em; word-spacing: 0.045em; }
+  .gear-hero { margin-block: clamp(1.4rem, 4cqi, 3.5rem); }
+  .gear-title h1 { font-size: clamp(2.8rem, 13cqi, 12rem); text-transform: uppercase; margin-block-start: 0.15em; line-height: 1.12; }
+  .gear-title .label { color: var(--action-bg); }
+  .gear-deck { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.45rem 1rem; margin-block: 0.6rem 1rem; }
+  .gear-deck p { font-size: clamp(1.08rem, 2.2cqi, 1.42rem); }
+  .gear-hero img { aspect-ratio: 2.9; object-position: 50% 57%; }
+  @container (max-width: 36rem) {
+    .gear-title h1 { font-size: clamp(2.4rem, 10.5cqi, 4.2rem); }
+    .gear-hero img { aspect-ratio: 1.65; }
+    .current-image img { aspect-ratio: 1.65; }
+  }
+</style>

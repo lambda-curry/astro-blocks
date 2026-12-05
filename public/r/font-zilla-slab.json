@@ -25,13 +25,14 @@
     ],
     "useWhen": "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
     "avoidWhen": "Narrow price columns at heavy weights; sleek tech or luxury voices.",
-    "summary": "display + reading font (link /fonts/zilla-slab.css: Zilla Slab, 400/700)",
+    "summary": "sturdy print slab for display and reading (link /fonts/zilla-slab.css)",
     "font": {
       "family": "Zilla Slab",
       "roles": [
         "display",
         "reading"
       ],
+      "character": "sturdy print slab",
       "stylesheet": "/fonts/zilla-slab.css",
       "stack": "\"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
       "tokens": [
@@ -58,7 +59,7 @@
       "source": "@fontsource/zilla-slab@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-body: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400/700; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/zilla-slab@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/zilla-slab-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400/700; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/zilla-slab@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/zilla-slab-LICENSE.txt.",
   "categories": [
     "foundation"
   ],
