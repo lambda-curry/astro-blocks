@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, normalize, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { renderedSlots } from "./component-slots.mjs";
 import { manifest as galleryManifest, maxFileBytes as gallerySyncMaxBytes, source as gallerySource } from "./gallery-sync.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,9 +58,6 @@ function checkTokenFallbacks(path, source) {
 
 // Props come from the frontmatter: `interface Props` (or a `type Props` built from local
 // object types), defaults from destructuring Astro.props, and other local types verbatim.
-
-// Block and line comments out, keeping "//" inside strings such as URLs (a line comment needs no ":" before it).
-const withoutComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
 
 function describeComponent(source) {
   const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
@@ -149,8 +147,7 @@ function describeComponent(source) {
   const slots = [
     ...new Set([
       ...[...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"),
-      // Calls only: comments are stripped first so a commented-out example never advertises a slot.
-      ...[...withoutComments(source).matchAll(/Astro\.slots\.render\(\s*(["'`])([\w-]+)\1/g)].map(([, , slot]) => slot),
+      ...renderedSlots(file),
     ]),
   ];
   return { props, ...(passthrough.length && { passthrough }), ...(Object.keys(types).length && { types }), slots, clientScript: /<script\b/.test(source) };
