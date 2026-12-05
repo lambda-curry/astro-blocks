@@ -123,6 +123,10 @@ const directions = [
     padding-block-start: var(--space-6, 2rem);
     border-block-start: 2px solid currentColor;
   }
+  /* Grid items default to their content's width; a long token line must scroll inside its pre, not widen the page. */
+  .direction > * {
+    min-inline-size: 0;
+  }
   .about > * {
     margin: 0 0 var(--space-3, 0.75rem);
   }
