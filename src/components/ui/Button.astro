@@ -170,8 +170,9 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     translate: none;
     cursor: not-allowed;
   }
-  .quiet:disabled,
-  .quiet[aria-disabled="true"] {
+  /* As specific as the disabled rule above, so the quiet action stays edgeless when disabled. */
+  button.ab-button.quiet:disabled,
+  .ab-button.quiet[aria-disabled="true"] {
     border-color: transparent;
     text-decoration-style: dotted;
   }
