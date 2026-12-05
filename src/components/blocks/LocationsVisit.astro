@@ -147,8 +147,10 @@ const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
     background: var(--_band);
     color: var(--_ink);
   }
-  .tone-inverse,
-  .tone-accent {
+  /* The swapped palette is set on the children: on the root itself it would feed --_band and --_ink, which read
+     --color-accent and --color-on-accent, and the cycle would leave the band unpainted. */
+  .tone-inverse > *,
+  .tone-accent > * {
     --color-muted: var(--_ink);
     --color-accent: var(--_ink);
     --color-on-accent: var(--_band);

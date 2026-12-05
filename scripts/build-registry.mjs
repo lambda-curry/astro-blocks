@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, normalize, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { renderedSlots } from "./component-slots.mjs";
 import { manifest as galleryManifest, maxFileBytes as gallerySyncMaxBytes, source as gallerySource } from "./gallery-sync.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,6 +58,7 @@ function checkTokenFallbacks(path, source) {
 
 // Props come from the frontmatter: `interface Props` (or a `type Props` built from local
 // object types), defaults from destructuring Astro.props, and other local types verbatim.
+
 function describeComponent(source) {
   const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
   const file = ts.createSourceFile("frontmatter.ts", frontmatter, ts.ScriptTarget.Latest, true);
@@ -141,7 +143,13 @@ function describeComponent(source) {
     ...node.members.map((member) => member.getText().replace(/\/\*\*[\s\S]*?\*\/\s*/g, "").replace(/;$/, "")),
   ];
   const types = Object.fromEntries(interfaces.filter(([name]) => named.has(name)).map(([name, node]) => [name, `{ ${membersOf(node).join("; ")} }`]));
-  const slots = [...new Set([...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"))];
+  // A slot is either rendered in place (<slot name="x" />) or rendered first through Astro.slots.render("x").
+  const slots = [
+    ...new Set([
+      ...[...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"),
+      ...renderedSlots(file),
+    ]),
+  ];
   return { props, ...(passthrough.length && { passthrough }), ...(Object.keys(types).length && { types }), slots, clientScript: /<script\b/.test(source) };
 }
 // The text inside a summary's last balanced parenthesised group, or undefined.

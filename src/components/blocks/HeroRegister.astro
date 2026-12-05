@@ -24,6 +24,8 @@ interface Props extends HTMLAttributes<"section"> {
   step?: { label?: string; text: string; figure?: string; action?: { label: string; href: string; target?: "_self" | "_blank" } };
   /** The register: title, count, a line such as the swatch notice, columns and entries, as index-register takes them. */
   register: {
+    /** A stable id for the register, for an anchor that must not change between builds. */
+    id?: string;
     title: string;
     kicker?: string;
     intro?: string;

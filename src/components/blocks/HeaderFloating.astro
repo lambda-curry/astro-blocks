@@ -214,9 +214,16 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   .action {
     white-space: nowrap;
   }
+  /* The action moves into the menu only when there is a menu (nav renders with links); without one it stays put. */
   @container (max-width: 29.999rem) {
-    .bar > .action {
+    .bar > nav ~ .action {
       display: none;
+    }
+    /* A standalone action may wrap, so a long label stays inside the bar. */
+    .bar > .action {
+      min-inline-size: 0;
+      white-space: normal;
+      text-align: center;
     }
     .links:popover-open .menu-action {
       display: grid;
