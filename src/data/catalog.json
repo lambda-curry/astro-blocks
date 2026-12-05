@@ -3315,6 +3315,230 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/annotated-figure#v0.1.24"
     },
     {
+      "name": "hours-scale",
+      "title": "Hours scale",
+      "description": "Opening hours drawn to scale: each day a row on one time axis, every opening a bar at its real hours, so closed days, late nights and daytime-only meals read at a glance. Each row states the same hours as text. No JavaScript.",
+      "category": "technique",
+      "version": "0.1.0",
+      "tags": [
+        "technique",
+        "hours",
+        "opening hours",
+        "opening hours chart",
+        "schedule",
+        "timetable",
+        "week",
+        "open",
+        "closed",
+        "sessions",
+        "restaurant",
+        "café",
+        "pool",
+        "shop",
+        "no photos",
+        "diagram",
+        "chart",
+        "owner facts"
+      ],
+      "useWhen": "A place with weekly hours that differ by day or by kind (dinner and brunch, lane and public swims, a late night), where seeing the week's shape saves reading a table: restaurants, cafés, bakeries, pools, shops, clinics. Pairs with footer-colophon or facts for the plain-text hours elsewhere on the page.",
+      "avoidWhen": "Hours the owner didn't give (leave a day out or note it rather than guess), hours that change week to week or by season beyond a note, appointment-only services, or a single opening time that one line of text says better. Never invent a year, holiday hours or a last-orders time.",
+      "summary": "weekly opening hours drawn to scale (days[{day,spans?[{from,to,label?}]}], axis?, caption?)",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/HoursScale.astro",
+          "bytes": 9018,
+          "sha256": "9c2022330f2528f1866522682b60a1eb0b7037bdcd85d868db0f2f9e1ae7655b"
+        }
+      ],
+      "import": "../components/ui/HoursScale.astro",
+      "props": [
+        {
+          "name": "days",
+          "type": "Day[]",
+          "required": true,
+          "description": "The days in the order the owner lists them. Only days and hours the owner gave: never fill a gap with a guess."
+        },
+        {
+          "name": "axis",
+          "type": "{ from?: string; to?: string }",
+          "required": false,
+          "description": "The axis span in 24-hour time. Defaults to an hour either side of the earliest opening and the latest close."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "A short caption under the chart: \"Walk-ins welcome at the bar.\""
+        },
+        {
+          "name": "closedLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Closed\"",
+          "description": "The word for a day with no openings."
+        }
+      ],
+      "passthrough": [
+        "figure"
+      ],
+      "types": {
+        "Span": "{ from: string; to: string; label?: string; time?: string }",
+        "Day": "{ day: string; spans?: Span[]; note?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport HoursScale from \"../components/ui/HoursScale.astro\";\n---\n\n<div style=\"padding-block: 3rem;\">\n  <HoursScale\n    caption=\"Walk-ins welcome; the kitchen takes last orders 30 minutes before close.\"\n    days={[\n      { day: \"Monday\" },\n      { day: \"Tuesday\", spans: [{ from: \"08:00\", to: \"15:00\", label: \"Café\" }] },\n      { day: \"Wednesday\", spans: [{ from: \"08:00\", to: \"15:00\", label: \"Café\" }] },\n      { day: \"Thursday\", spans: [{ from: \"08:00\", to: \"15:00\", label: \"Café\" }] },\n      { day: \"Friday\", spans: [{ from: \"08:00\", to: \"15:00\", label: \"Café\" }, { from: \"18:00\", to: \"22:00\", label: \"Supper\" }] },\n      { day: \"Saturday\", spans: [{ from: \"09:00\", to: \"15:00\", label: \"Café\" }, { from: \"18:00\", to: \"22:00\", label: \"Supper\" }] },\n      { day: \"Sunday\", spans: [{ from: \"09:00\", to: \"14:00\", label: \"Café\" }] },\n    ]}\n  />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hours-scale#v0.1.24"
+    },
+    {
+      "name": "capacity-dots",
+      "title": "Capacity dots",
+      "description": "A room's capacity drawn one dot per seat, every room at the same scale so sizes compare honestly, or as one long table with a place per seat for a private dining room or supper club. Names and numbers are text beside the drawing. No JavaScript.",
+      "category": "technique",
+      "version": "0.1.0",
+      "tags": [
+        "technique",
+        "capacity",
+        "seats",
+        "seating",
+        "table plan",
+        "private dining",
+        "rooms",
+        "room hire",
+        "venue hire",
+        "rental",
+        "hall",
+        "meeting rooms",
+        "covers",
+        "no photos",
+        "diagram",
+        "owner facts"
+      ],
+      "useWhen": "A venue's stated capacities decide whether it suits someone: hall and room hire, meeting rooms, a private dining room, a supper club's one table. Two or more rooms compare at one scale; one room reads as a table of places.",
+      "avoidWhen": "Capacities the owner didn't give, approximate or 'up to' numbers you would have to guess, layouts implied as a floor plan, or more than about 2000 seats. Never add seats, standing room, or a table arrangement the owner didn't describe.",
+      "summary": "room capacity drawn one dot or place per seat (rooms[{name,seats,note?}], arrangement?)",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/CapacityDots.astro",
+          "bytes": 8373,
+          "sha256": "56e4de472e2d25cd5b5ebeebdf3357c1ec15d55f1583e9917f2248f29f02f4e4"
+        }
+      ],
+      "import": "../components/ui/CapacityDots.astro",
+      "props": [
+        {
+          "name": "rooms",
+          "type": "Room[]",
+          "required": true
+        },
+        {
+          "name": "arrangement",
+          "type": "\"grid\" | \"table\"",
+          "required": false,
+          "default": "\"grid\"",
+          "description": "grid: one dot per seat. table: one long table with a place per seat (up to 48 seats; larger rooms draw as a grid)."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "The key under the drawing. Defaults to \"Each dot is one seat.\" (grid) or \"One place per seat.\" (table)."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "default": "\"seated\"",
+          "description": "The word after the number: \"seated\", \"seats\", \"covers\"."
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "Room": "{ name: string; seats: number; note?: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport CapacityDots from \"../components/ui/CapacityDots.astro\";\n---\n\n<div style=\"display: grid; gap: 3rem; padding-block: 3rem;\">\n  <CapacityDots\n    rooms={[\n      { name: \"Main hall\", seats: 220, note: \"300 standing\" },\n      { name: \"Downstairs room\", seats: 80 },\n    ]}\n  />\n  <CapacityDots arrangement=\"table\" unit=\"seats\" rooms={[{ name: \"Private dining room\", seats: 18 }]} />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/capacity-dots#v0.1.24"
+    },
+    {
+      "name": "access-route",
+      "title": "Access route",
+      "description": "The step-free way in drawn as a route of stops from the street to a seat, each with a pictogram from one fixed drawn set and the owner's sentence beside it. A row in wide containers, a column on phones; never a floor plan or a distance. No JavaScript.",
+      "category": "technique",
+      "version": "0.1.0",
+      "tags": [
+        "technique",
+        "access",
+        "accessibility",
+        "accessibility route",
+        "step-free",
+        "wheelchair",
+        "hearing loop",
+        "lift",
+        "elevator",
+        "ramp",
+        "parking",
+        "getting here",
+        "visit",
+        "venue",
+        "no photos",
+        "diagram",
+        "pictogram",
+        "owner facts"
+      ],
+      "useWhen": "A venue or service whose visitors need to know before they come how to get in step-free and what is there when they arrive: halls, libraries, galleries, clinics, theatres. Every stop is a feature the owner stated.",
+      "avoidWhen": "Access the owner hasn't confirmed (never imply step-free, a lift or a loop), one fact that a sentence says better, or anything that needs a real map or plan. Never add distances, gradients, door widths or symbols for features the owner didn't give.",
+      "summary": "step-free route as drawn stops (steps[{icon,title,text}], note?, label?)",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/AccessRoute.astro",
+          "bytes": 6138,
+          "sha256": "ed7f2723dc5c7a33ccd6956751bac418be006d1da0786cd6051631a0b53a2a02"
+        }
+      ],
+      "import": "../components/ui/AccessRoute.astro",
+      "props": [
+        {
+          "name": "steps",
+          "type": "Step[]",
+          "required": true,
+          "description": "Two to six stops, in the order a visitor meets them."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "A fact that applies everywhere rather than at one stop: \"Accessible restrooms on both floors.\""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Step-free route\"",
+          "description": "The list's accessible name."
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "Step": "{ icon: Icon; title: string; text: string }"
+      },
+      "slots": [],
+      "clientScript": false,
+      "usage": "---\nimport AccessRoute from \"../components/ui/AccessRoute.astro\";\n---\n\n<div style=\"padding-block: 3rem;\">\n  <AccessRoute\n    steps={[\n      { icon: \"park\", title: \"Park\", text: \"Free street parking, and a municipal lot on Water St.\" },\n      { icon: \"door\", title: \"Enter\", text: \"Step-free entrance on the Water St side.\" },\n      { icon: \"lift\", title: \"Rise\", text: \"An elevator to the main hall.\" },\n      { icon: \"loop\", title: \"Hear\", text: \"A hearing loop in the main hall.\" },\n    ]}\n    note=\"Accessible restrooms on both floors.\"\n  />\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/access-route#v0.1.24"
+    },
+    {
       "name": "cut-edges",
       "title": "Cut edges",
       "description": "Ticket notches, a pinked zigzag or a scalloped edge cut into a card's paper layer, never the content, so a ticket, price list or pickup slip reads as an object. One small CSS file; no images or JavaScript.",

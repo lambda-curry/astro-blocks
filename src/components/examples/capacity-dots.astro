@@ -1,0 +1,13 @@
+---
+import CapacityDots from "../ui/CapacityDots.astro";
+---
+
+<div style="display: grid; gap: 3rem; padding-block: 3rem;">
+  <CapacityDots
+    rooms={[
+      { name: "Main hall", seats: 220, note: "300 standing" },
+      { name: "Downstairs room", seats: 80 },
+    ]}
+  />
+  <CapacityDots arrangement="table" unit="seats" rooms={[{ name: "Private dining room", seats: 18 }]} />
+</div>

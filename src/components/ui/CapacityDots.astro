@@ -1,0 +1,234 @@
+---
+// Astro Blocks — capacity-dots — MIT — https://github.com/lambda-curry/astro-blocks
+// A room's capacity drawn one dot per seat, every room at the same scale, so a 220-seat hall and an 80-seat room
+// compare honestly; or, as arrangement="table", one long table with a chair and place setting for each seat, for a
+// private dining room or a supper club. Each room's name and numbers are text beside the drawing, which is
+// decoration; nothing is drawn that the owner didn't state.
+import type { HTMLAttributes } from "astro/types";
+
+interface Room {
+  name: string;
+  /** Seated capacity, as the owner gives it. Exactly this many dots or places are drawn. */
+  seats: number;
+  /** One short fact in the owner's words: "300 standing", "Hearing loop", "Kitchen included". */
+  note?: string;
+}
+interface Props extends HTMLAttributes<"div"> {
+  rooms: Room[];
+  /** grid: one dot per seat. table: one long table with a place per seat (up to 48 seats; larger rooms draw as a grid). */
+  arrangement?: "grid" | "table";
+  /** The key under the drawing. Defaults to "Each dot is one seat." (grid) or "One place per seat." (table). */
+  caption?: string;
+  /** The word after the number: "seated", "seats", "covers". */
+  unit?: string;
+}
+
+const { rooms, arrangement = "grid", caption, unit = "seated", class: className, ...attrs } = Astro.props;
+for (const room of rooms) {
+  if (!Number.isInteger(room.seats) || room.seats < 1 || room.seats > 2000)
+    throw new Error(`capacity-dots: "${room.name}" needs a whole number of seats from 1 to 2000; got ${room.seats}.`);
+}
+// Grid: columns from the largest room's landscape proportion (about 9:5), shared by every room so dots line up and
+// one pitch scales them all alike. Rooms smaller than that width get their own narrower block, never padded dots.
+const largest = Math.max(...rooms.map((r) => r.seats));
+const columns = Math.max(4, Math.ceil(Math.sqrt(largest * 1.8)));
+const P = 14;
+const grid = (seats: number) => {
+  const cols = Math.min(columns, Math.max(4, Math.ceil(Math.sqrt(seats * 1.8))));
+  const rowsN = Math.ceil(seats / cols);
+  return {
+    cols,
+    w: cols * P,
+    h: rowsN * P,
+    dots: Array.from({ length: seats }, (_, i) => ({ x: P / 2 + (i % cols) * P, y: P / 2 + Math.floor(i / cols) * P })),
+  };
+};
+// Table: one place at each end from six seats up, the rest split down the two sides (an odd one goes on the near side).
+const table = (seats: number) => {
+  const ends = seats >= 6 ? 2 : 0;
+  const near = Math.ceil((seats - ends) / 2);
+  const far = seats - ends - near;
+  const pitch = 58;
+  const len = Math.max(near, far, 1) * pitch;
+  const x0 = ends ? 70 : 30;
+  const w = x0 * 2 + len;
+  const at = (i: number) => x0 + pitch / 2 + i * pitch;
+  return {
+    w,
+    h: 250,
+    x0,
+    len,
+    far: Array.from({ length: far }, (_, i) => at(i)),
+    near: Array.from({ length: near }, (_, i) => at(i)),
+    ends,
+  };
+};
+const useTable = arrangement === "table" && largest <= 48;
+const key = caption ?? (useTable ? "One place per seat." : "Each dot is one seat.");
+// The drawing width is the room's columns times one shared pitch, capped so the largest room fits its container.
+const pitch = `min(var(--capacity-pitch, 1rem), calc(100cqi / ${columns}))`;
+---
+
+<div class:list={["capacity-dots", useTable ? "is-table" : "is-grid", className]} {...attrs}>
+  <ul class="rooms" style={`--pitch: ${pitch}`}>
+    {
+      rooms.map((room, index) => {
+        const g = useTable ? null : grid(room.seats);
+        const t = useTable ? table(room.seats) : null;
+        return (
+          <li class:list={["room", { alt: index % 2 === 1 }]} style={g ? `--_cols: ${g.cols}` : undefined}>
+            {g && (
+              <svg class="drawing" viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false">
+                {g.dots.map((d) => (
+                  <circle cx={d.x} cy={d.y} r="4.6" />
+                ))}
+              </svg>
+            )}
+            {t && (
+              <svg class="drawing table" viewBox={`0 0 ${t.w} ${t.h}`} aria-hidden="true" focusable="false">
+                <g class="chairs">
+                  {t.far.map((x) => (
+                    <rect x={x - 19} y="28" width="38" height="30" rx="7" />
+                  ))}
+                  {t.near.map((x) => (
+                    <rect x={x - 19} y="192" width="38" height="30" rx="7" />
+                  ))}
+                  {t.ends > 0 && <rect x="22" y="106" width="30" height="38" rx="7" />}
+                  {t.ends > 0 && <rect x={t.w - 52} y="106" width="30" height="38" rx="7" />}
+                </g>
+                <rect class="top" x={t.x0 - 4} y="70" width={t.len + 8} height="110" rx="10" />
+                <g class="places">
+                  {t.far.map((x) => (
+                    <circle cx={x} cy="92" r="11" />
+                  ))}
+                  {t.near.map((x) => (
+                    <circle cx={x} cy="158" r="11" />
+                  ))}
+                  {t.ends > 0 && <circle cx={t.x0 + 20} cy="125" r="11" />}
+                  {t.ends > 0 && <circle cx={t.w - t.x0 - 20} cy="125" r="11" />}
+                </g>
+              </svg>
+            )}
+            <p class="label">
+              <span class="name">{room.name}</span>
+              <span class="facts">
+                {room.seats} {unit}
+                {room.note && <> · {room.note}</>}
+              </span>
+            </p>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="key"><span class="swatch" aria-hidden="true"></span>{key}</p>
+</div>
+
+<style>
+  .capacity-dots {
+    --_dot: var(--capacity-dot, var(--color-text, #1b1f22));
+    --_dot-alt: var(--capacity-dot-alt, var(--color-accent, #1f4f5f));
+    --_line: var(--capacity-line, var(--color-text, #1b1f22));
+    --_paper: var(--capacity-paper, var(--color-surface, #f3f4f1));
+    --_place: var(--capacity-place, var(--color-accent, #1f4f5f));
+    container: capacity-dots / inline-size;
+    overflow-wrap: anywhere;
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .rooms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 2rem clamp(1.5rem, 5cqi, 3.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .room {
+    display: grid;
+    gap: 0.75rem;
+    min-inline-size: 0;
+  }
+  .is-grid .room {
+    /* One pitch for every room: the drawing is its columns times the pitch, so sizes compare honestly; only the
+       label box may be wider than a small room's drawing. */
+    inline-size: max(calc(var(--_cols) * var(--pitch)), min(8rem, 100%));
+  }
+  .is-grid .drawing {
+    inline-size: calc(var(--_cols) * var(--pitch));
+  }
+  .is-table .room {
+    inline-size: min(100%, 40rem);
+  }
+  .drawing {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .is-grid .drawing circle {
+    fill: var(--_dot);
+  }
+  .is-grid .alt .drawing circle {
+    fill: var(--_dot-alt);
+  }
+  .table .chairs rect {
+    fill: none;
+    stroke: var(--_line);
+    stroke-width: 2;
+  }
+  .table .top {
+    fill: var(--_paper);
+    stroke: var(--_line);
+    stroke-width: 2.5;
+  }
+  .table .places circle {
+    fill: none;
+    stroke: var(--_place);
+    stroke-width: 1.75;
+  }
+  .label {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding-block-start: 0.6rem;
+    border-block-start: 2px solid var(--_line);
+  }
+  .name {
+    font: var(--weight-display, 650) var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)) / 1.1 var(--font-display, system-ui, sans-serif);
+    font-stretch: var(--capacity-name-stretch, normal);
+    text-transform: var(--capacity-name-transform, none);
+  }
+  .facts {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums;
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--color-muted, #555c62);
+  }
+  .swatch {
+    flex: none;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+    background: var(--_dot);
+  }
+  .is-table .swatch {
+    inline-size: 12px;
+    block-size: 12px;
+    background: none;
+    border: 1.75px solid var(--_place);
+    box-sizing: border-box;
+  }
+  @media (forced-colors: active) {
+    .is-grid .drawing circle,
+    .swatch {
+      fill: CanvasText;
+      background: CanvasText;
+    }
+  }
+</style>

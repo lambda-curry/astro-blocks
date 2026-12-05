@@ -3017,6 +3017,139 @@
       ]
     },
     {
+      "name": "hours-scale",
+      "type": "registry:item",
+      "title": "Hours scale",
+      "description": "Opening hours drawn to scale: each day a row on one time axis, every opening a bar at its real hours, so closed days, late nights and daytime-only meals read at a glance. Each row states the same hours as text. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Import from src/components/ui/HoursScale.astro. days are in the owner's order: { day, spans?: [{ from, to, label?, time? }], note? }. from and to are 24-hour times (\"17:00\"); an end before the start runs past midnight. A day with no spans reads \"Closed\" (closedLabel), or its note. label names a kind of opening (\"Dinner\", \"Brunch\", \"Lane swim\"); kinds alternate between --hours-bar (the accent) and --hours-bar-alt (muted) in order of first appearance. Each row prints its hours as text, computed as \"5–10 pm\" or \"10 am–2 pm\" with the meridiem said once, or the owner's own time wording; that text is what screen readers, copy and no-CSS get, and the bars and axis are aria-hidden. axis { from, to } fixes the span; by default it runs an hour either side of the earliest opening and latest close. caption adds a line under the chart. --hours-kind and --hours-kind-alt colour the kind labels (inherit by default; check their contrast against the background). Wide containers: day, bar, hours in three columns (--hours-name-width 8rem, --hours-time-width 11rem). Under 36rem: the day and its hours on one line and the bar full width under them. Rules follow --color-rule. Only the hours the owner gave: never fill a missing day or an unknown close with a guess.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "technique",
+          "hours",
+          "opening hours",
+          "opening hours chart",
+          "schedule",
+          "timetable",
+          "week",
+          "open",
+          "closed",
+          "sessions",
+          "restaurant",
+          "café",
+          "pool",
+          "shop",
+          "no photos",
+          "diagram",
+          "chart",
+          "owner facts"
+        ],
+        "useWhen": "A place with weekly hours that differ by day or by kind (dinner and brunch, lane and public swims, a late night), where seeing the week's shape saves reading a table: restaurants, cafés, bakeries, pools, shops, clinics. Pairs with footer-colophon or facts for the plain-text hours elsewhere on the page.",
+        "avoidWhen": "Hours the owner didn't give (leave a day out or note it rather than guess), hours that change week to week or by season beyond a note, appointment-only services, or a single opening time that one line of text says better. Never invent a year, holiday hours or a last-orders time.",
+        "placement": "inline",
+        "summary": "weekly opening hours drawn to scale (days[{day,spans?[{from,to,label?}]}], axis?, caption?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/HoursScale.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HoursScale.astro"
+        }
+      ]
+    },
+    {
+      "name": "capacity-dots",
+      "type": "registry:item",
+      "title": "Capacity dots",
+      "description": "A room's capacity drawn one dot per seat, every room at the same scale so sizes compare honestly, or as one long table with a place per seat for a private dining room or supper club. Names and numbers are text beside the drawing. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Import from src/components/ui/CapacityDots.astro. rooms: [{ name, seats, note? }], seats a whole number from 1 to 2000 exactly as the owner gives it: exactly that many dots or places are drawn, never rounded or padded. note is one short fact in the owner's words (\"300 standing\"). arrangement=\"grid\" (default) draws one dot per seat in a landscape block; every room shares one column count and one pitch, so a 220-seat hall is drawn at the same dot size as an 80-seat room and visibly larger; rooms sit side by side and wrap. arrangement=\"table\" draws each room as one long table with a chair and place setting per seat (one at each end from six seats, the rest down the sides); rooms over 48 seats fall back to the grid. Each room's name and \"220 seated · 300 standing\" are text (unit sets the word), the drawing is aria-hidden, and a key reads \"Each dot is one seat.\" or \"One place per seat.\" (caption overrides). The shared pitch is at most --capacity-pitch (1rem) and shrinks so the largest room fits its container. Colours: --capacity-dot (text), --capacity-dot-alt (accent, every second room), --capacity-line, --capacity-paper (surface), --capacity-place (accent); room names take the display face, with --capacity-name-stretch and --capacity-name-transform for a condensed or capitalised brand. It is not a floor plan: never place rooms, doors or tables where the owner hasn't.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "technique",
+          "capacity",
+          "seats",
+          "seating",
+          "table plan",
+          "private dining",
+          "rooms",
+          "room hire",
+          "venue hire",
+          "rental",
+          "hall",
+          "meeting rooms",
+          "covers",
+          "no photos",
+          "diagram",
+          "owner facts"
+        ],
+        "useWhen": "A venue's stated capacities decide whether it suits someone: hall and room hire, meeting rooms, a private dining room, a supper club's one table. Two or more rooms compare at one scale; one room reads as a table of places.",
+        "avoidWhen": "Capacities the owner didn't give, approximate or 'up to' numbers you would have to guess, layouts implied as a floor plan, or more than about 2000 seats. Never add seats, standing room, or a table arrangement the owner didn't describe.",
+        "placement": "inline",
+        "summary": "room capacity drawn one dot or place per seat (rooms[{name,seats,note?}], arrangement?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/CapacityDots.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CapacityDots.astro"
+        }
+      ]
+    },
+    {
+      "name": "access-route",
+      "type": "registry:item",
+      "title": "Access route",
+      "description": "The step-free way in drawn as a route of stops from the street to a seat, each with a pictogram from one fixed drawn set and the owner's sentence beside it. A row in wide containers, a column on phones; never a floor plan or a distance. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Import from src/components/ui/AccessRoute.astro. steps are two to six stops in the order a visitor meets them: { icon, title, text }. icon is one of the drawn pictograms: park, bus, door (step-free entrance), ramp, lift, loop (hearing loop), toilet (accessible restroom), seat (wheelchair space or seating); anything else is refused at build, so no one invents a symbol. title is a short label (\"Enter\"), text the owner's fact as a sentence. note states a fact that applies throughout (\"Accessible restrooms on both floors.\"). The list is an ordered list named by label (\"Step-free route\"), so the order is announced; pictograms are aria-hidden and the text carries every fact. Wide (48rem container and up): stops in a row joined by a dotted line. Narrow: a column with the line running down. Colours: --route-tile (surface), --route-ink (text), --route-line and --route-title (accent); sizes --route-icon-size (4rem) and --route-icon-size-wide (5.5rem). It describes features in order; it is never a map, a floor plan, a distance or a promise the owner didn't make.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "technique",
+          "access",
+          "accessibility",
+          "accessibility route",
+          "step-free",
+          "wheelchair",
+          "hearing loop",
+          "lift",
+          "elevator",
+          "ramp",
+          "parking",
+          "getting here",
+          "visit",
+          "venue",
+          "no photos",
+          "diagram",
+          "pictogram",
+          "owner facts"
+        ],
+        "useWhen": "A venue or service whose visitors need to know before they come how to get in step-free and what is there when they arrive: halls, libraries, galleries, clinics, theatres. Every stop is a feature the owner stated.",
+        "avoidWhen": "Access the owner hasn't confirmed (never imply step-free, a lift or a loop), one fact that a sentence says better, or anything that needs a real map or plan. Never add distances, gradients, door widths or symbols for features the owner didn't give.",
+        "placement": "inline",
+        "summary": "step-free route as drawn stops (steps[{icon,title,text}], note?, label?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/AccessRoute.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/AccessRoute.astro"
+        }
+      ]
+    },
+    {
       "name": "cut-edges",
       "type": "registry:item",
       "title": "Cut edges",

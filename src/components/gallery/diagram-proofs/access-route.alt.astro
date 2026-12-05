@@ -1,0 +1,52 @@
+---
+// Cool brand: a fictional public library. Mint-grey ground, deep teal ink, five stops from the bus to the toilets.
+import AccessRoute from "../../ui/AccessRoute.astro";
+---
+
+<section class="proof">
+  <div class="rail">
+    <header>
+      <h2>Getting in at Tern Point Library</h2>
+      <p class="lede">The step-free way from the bus stop to the reading room, and what is there when you arrive.</p>
+    </header>
+    <AccessRoute
+      steps={[
+        { icon: "bus", title: "Arrive", text: "The 14 and 22 stop outside the main doors." },
+        { icon: "ramp", title: "Enter", text: "A gentle ramp beside the front steps." },
+        { icon: "lift", title: "Rise", text: "A lift to the first-floor reading room." },
+        { icon: "loop", title: "Hear", text: "A hearing loop at the help desk." },
+        { icon: "toilet", title: "Rest", text: "An accessible toilet on each floor." },
+      ]}
+    />
+  </div>
+</section>
+
+<style>
+  .proof {
+    --color-bg: #e6f0ee;
+    --color-text: #0f2f2c;
+    --color-muted: #3d5a56;
+    --color-accent: #0f6b62;
+    --route-tile: #ffffff;
+    container-type: inline-size;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .rail {
+    display: grid;
+    gap: 2.5rem;
+    inline-size: min(76rem, 100% - 2 * clamp(1.25rem, 4vw, 4rem));
+    margin-inline: auto;
+  }
+  h2 {
+    margin: 0 0 0.6rem;
+    font: 700 clamp(2rem, 1.2rem + 3vw, 3.2rem) / 1.05 var(--font-display, system-ui, sans-serif);
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin: 0;
+    max-inline-size: 52ch;
+    color: var(--color-muted);
+  }
+</style>

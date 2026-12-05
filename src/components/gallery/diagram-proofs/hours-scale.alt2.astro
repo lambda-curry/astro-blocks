@@ -1,0 +1,53 @@
+---
+// Warm brand: a fictional neighbourhood bakery. Cream ground, cocoa ink, one kind of opening, Fraunces headings.
+import HoursScale from "../../ui/HoursScale.astro";
+---
+
+<link rel="stylesheet" href="/fonts/fraunces.css" />
+<section class="proof">
+  <div class="rail">
+    <h2>When the counter is open</h2>
+    <p class="lede">We bake overnight and sell until we run out. Closed Sunday and Monday.</p>
+    <HoursScale
+      days={[
+        { day: "Mon" },
+        { day: "Tue", spans: [{ from: "07:00", to: "15:00" }] },
+        { day: "Wed", spans: [{ from: "07:00", to: "15:00" }] },
+        { day: "Thu", spans: [{ from: "07:00", to: "15:00" }] },
+        { day: "Fri", spans: [{ from: "07:00", to: "15:00" }] },
+        { day: "Sat", spans: [{ from: "07:00", to: "13:00", time: "7 am–1 pm, or sold out" }] },
+        { day: "Sun" },
+      ]}
+      style="--hours-name-width: 4rem;"
+    />
+  </div>
+</section>
+
+<style>
+  .proof {
+    --color-bg: #f6eee1;
+    --color-text: #3a2316;
+    --color-muted: #6b4c3a;
+    --color-accent: #b5541f;
+    --font-display: "Fraunces", "Iowan Old Style", Palatino, serif;
+    container-type: inline-size;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .rail {
+    display: grid;
+    gap: 1rem;
+    inline-size: min(56rem, 100% - 2 * clamp(1.25rem, 4vw, 4rem));
+    margin-inline: auto;
+  }
+  h2 {
+    margin: 0;
+    font: 600 clamp(2rem, 1.2rem + 3vw, 3.4rem) / 1.05 var(--font-display);
+    font-variation-settings: "SOFT" 100;
+  }
+  .lede {
+    margin: 0 0 1.5rem;
+    color: var(--color-muted);
+  }
+</style>
