@@ -731,9 +731,27 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
     .week {
       margin-block-start: 0.5rem;
     }
+    /* A wrapping row instead of two columns: the when line keeps its longest word ("9 pm–1 am") and, when
+       large text leaves no room beside it, the door sticker drops under the date rather than over it. */
     .gig {
+      display: flex;
+      flex-wrap: wrap;
       gap: 0.3rem 0.75rem;
       padding-block: 0.6rem 0.75rem;
+    }
+    .gig-when {
+      flex: 1 1 0;
+    }
+    /* Block margin clears the tilted corner and print shadow from the title once the sticker has its own line;
+       .gig scopes it past the reset on .gig p. */
+    .gig .gig-door {
+      order: 1;
+      margin-block: 0.35rem;
+      margin-inline-start: auto;
+    }
+    .gig-what {
+      order: 2;
+      flex-basis: 100%;
     }
     .gig:first-child {
       padding-block-start: 0.9rem;
