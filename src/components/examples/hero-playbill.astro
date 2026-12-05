@@ -1,0 +1,37 @@
+---
+import HeroPlaybill from "../blocks/HeroPlaybill.astro";
+---
+
+<HeroPlaybill
+  kicker="A volunteer-run community hall · 212 Larkin St, Decorah"
+  title={["Concerts,", "film nights", "& a winter", "farmers market"]}
+  accentLine={2}
+  lede="In the 1911 Odd Fellows lodge on Larkin Street, restored in 2019. Members get $3 off tickets. Doors open 30 minutes before every show."
+  nextLabel="Next at the hall"
+  next={{
+    day: "Fri",
+    date: "9",
+    month: "Jan",
+    title: "The Driftless Fiddle Club winter dance",
+    time: "7:30 pm",
+    doors: "7:00 pm",
+    note: "All ages",
+    price: "$12",
+    href: "https://tickets.larkinhall.example",
+    target: "_blank",
+  }}
+  then={[
+    { when: "Sat Jan 17", title: "“The Red Balloon” plus short films" },
+    { when: "Thu Jan 22", title: "Open mic" },
+    { when: "Sat Jan 31", title: "Hollow Oak string band" },
+  ]}
+  more={{ label: "The whole winter programme", href: "#whats-on" }}
+  facts={[
+    {
+      title: "Getting in",
+      text: "Step-free entrance on the Water St side, an elevator to the main hall and a hearing loop.",
+      link: { label: "Access and parking", href: "#visit" },
+    },
+  ]}
+  seal={{ text: "Larkin Street Hall · Decorah, Iowa", kicker: "Built", center: "1911", decorative: true }}
+/>

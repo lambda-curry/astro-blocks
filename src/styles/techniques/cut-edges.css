@@ -5,17 +5,26 @@
    Import once, after your tokens: @import "./techniques/cut-edges.css";
    Markup: <article class="cut ticket"><div class="cut-stub">…</div><div>…</div></article>,
    or class="cut pinked" / class="cut scalloped" on any card. Keep padding larger than --notch-r or --edge.
-   Knobs: --notch-x (tear line and stub width, 7rem), --notch-r (8-16px), --edge (6-14px),
-   --cut-paper, --cut-shadow (transparent for none) and --cut-offset (keep it vertical).
+   Knobs: --notch-x (tear line and stub width, min(7rem, 32%): a share of the card, so 200% text never
+   pushes the stub past a phone), --notch-r (8-16px), --edge (6-14px), --cut-paper, --cut-shadow
+   (transparent for none) and --cut-drop (the shadow's depth, 3px). The shadow's notches are cut wider by
+   the drop, so no sliver of shadow shows inside a notch. --cut-offset still overrides the shadow's
+   translate; keep it vertical and equal to the drop.
    For a soft shadow, set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. */
 .cut {
-  --_x: var(--notch-x, 7rem);
+  --_x: var(--notch-x, min(7rem, 32%));
   --_mx: var(--_x);
   --_r: var(--notch-r, 12px);
   --_e: var(--edge, 10px);
+  --_d: var(--cut-drop, 3px);
   --_mask:
     radial-gradient(circle at var(--_mx) 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) top / 100% 51% no-repeat,
     radial-gradient(circle at var(--_mx) 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) bottom / 100% 51% no-repeat;
+  /* The shadow sits --cut-drop lower, so its notch circles grow by the drop and cover the paper's notch whole. */
+  --_rs: calc(var(--_r) + var(--_d));
+  --_shadow-mask:
+    radial-gradient(circle at var(--_mx) 0, #0000 var(--_rs), #000 calc(var(--_rs) + .5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--_mx) 100%, #0000 var(--_rs), #000 calc(var(--_rs) + .5px)) bottom / 100% 51% no-repeat;
   position: relative;
   isolation: isolate;
 }
@@ -25,17 +34,19 @@
 }
 .cut.ticket {
   display: grid;
-  grid-template-columns: var(--_x) 1fr;
+  grid-template-columns: var(--_x) minmax(0, 1fr);
 }
 .cut.pinked {
   --_mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
     conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+  --_shadow-mask: var(--_mask);
 }
 .cut.scalloped {
   --_mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
     radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+  --_shadow-mask: var(--_mask);
 }
 .cut::before,
 .cut::after {
@@ -51,11 +62,12 @@
 }
 .cut::after {
   z-index: -2;
+  mask: var(--_shadow-mask);
   background: var(--cut-shadow, color-mix(in oklab, var(--color-text, #1b1f22) 25%, transparent));
-  translate: var(--cut-offset, 0 3px);
+  translate: var(--cut-offset, 0 var(--_d));
 }
 .cut-stub {
-  inline-size: var(--_x);
+  min-inline-size: 0;
   box-sizing: border-box;
   border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
 }

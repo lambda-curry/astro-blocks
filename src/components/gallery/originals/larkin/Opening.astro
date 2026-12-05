@@ -1,0 +1,265 @@
+---
+// Original expert design (SBO-41 R14): Larkin Street Hall — the opening, exactly as built for the site. A poster field in the hall's red: what the hall is, set as the season's
+// headline, beside the next show as a real ticket stub (cut-edges) and the rest of the winter in short.
+import Seal from "../../../ui/Seal.astro";
+
+interface Show {
+  dow: string;
+  mon: string;
+  day: string;
+  time: string;
+  doors: string;
+  title: string;
+  price: string;
+  note?: string;
+}
+interface Props {
+  next: Show;
+  then: Show[];
+  ticketsHref: string;
+}
+const { next, then, ticketsHref } = Astro.props;
+---
+
+<section class="op" aria-labelledby="op-title">
+  <div class="op__inner lh-rail">
+    <div class="op__words">
+      <p class="lh-label op__kicker">A volunteer-run community hall · 212 Larkin St, Decorah</p>
+      <h1 class="op__title" id="op-title">
+        <span class="op__line">Concerts,</span>
+        <span class="op__line">film nights</span>
+        <span class="op__line op__line--and">&amp; a winter</span>
+        <span class="op__line">farmers market</span>
+      </h1>
+      <p class="op__dek">
+        In the 1911 Odd Fellows lodge on Larkin Street, restored in 2019. Members get $3 off tickets. Doors open 30 minutes before
+        every show.
+      </p>
+    </div>
+
+    <div class="op__side">
+      <p class="lh-label op__next-label">Next at the hall</p>
+      <article class="op__ticket cut ticket" aria-labelledby="op-next-title">
+        <div class="cut-stub op__stub">
+          <span class="op__dow">{next.dow}</span>
+          <span class="op__day lh-cond">{next.day}</span>
+          <span class="op__mon">{next.mon}</span>
+        </div>
+        <div class="op__body">
+          <h2 class="op__show lh-cond" id="op-next-title">{next.title}</h2>
+          <p class="op__meta">{next.time} · doors {next.doors}{next.note && <> · {next.note}</>}</p>
+          <div class="op__buy">
+            <span class="op__price lh-cond">{next.price}</span>
+            <a class="lh-btn lh-btn--red" href={ticketsHref} target="_blank" rel="noopener noreferrer">
+              Tickets <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <div class="op__then">
+        <p class="lh-label">Then</p>
+        <ol>
+          {
+            then.map((s) => (
+              <li>
+                <span class="op__then-date">
+                  {s.dow} {s.mon} {s.day}
+                </span>
+                <span class="op__then-title">{s.title}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <a class="op__all" href="#whats-on">The whole winter programme <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="op__access">
+        <p class="lh-label">Getting in</p>
+        <p>Step-free entrance on the Water St side, an elevator to the main hall and a hearing loop. <a href="#visit">Access and parking</a></p>
+      </div>
+      <Seal class="op__seal" text="Larkin Street Hall · Decorah, Iowa" kicker="Built" center="1911" decorative />
+    </div>
+  </div>
+</section>
+
+<style>
+  .op {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    background: var(--lh-red);
+    color: #fff;
+    --color-focus: #fff;
+    --color-rule: color-mix(in oklab, var(--lh-ink) 60%, transparent);
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+  }
+  .op__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .op__kicker {
+    max-inline-size: 40ch;
+  }
+  .op__title {
+    margin-block: 1rem 1.25rem;
+    font: 800 clamp(3.1rem, 0.9rem + 8.6vw, 7.6rem) / 0.86 var(--font-display);
+    font-stretch: 62%;
+    text-transform: uppercase;
+    letter-spacing: -0.012em;
+  }
+  .op__line {
+    display: block;
+  }
+  @container (min-width: 64rem) {
+    .op__title {
+      margin-block: 1.25rem 1.5rem;
+    }
+  }
+  .op__line--and {
+    color: var(--lh-ink);
+  }
+  .op__dek {
+    max-inline-size: 44ch;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .op__side {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .op__next-label {
+    color: #fff;
+  }
+  .op__ticket {
+    --notch-x: min(6.25rem, 28%);
+    --notch-r: 13px;
+    --cut-paper: var(--lh-paper);
+    --cut-shadow: transparent;
+    --rule-weight: 2px;
+    grid-template-columns: var(--notch-x) minmax(0, 1fr);
+    filter: drop-shadow(0 5px 0 var(--lh-ink));
+    color: var(--lh-ink);
+    --color-focus: var(--lh-ink);
+  }
+  .op__stub {
+    inline-size: auto;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding: 1rem 0.5rem;
+    text-align: center;
+  }
+  .op__dow,
+  .op__mon {
+    font: 700 0.8rem/1 var(--font-display);
+    font-stretch: 125%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .op__day {
+    font-size: 4.4rem;
+    line-height: 0.9;
+    color: var(--lh-red);
+  }
+  .op__body {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.25rem 1.25rem 1.35rem 1.5rem;
+  }
+  .op__show {
+    font-size: clamp(1.9rem, 1.2rem + 1.6vw, 2.6rem);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .op__meta {
+    color: var(--lh-muted);
+    font-size: var(--step--1);
+  }
+  .op__buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-block-start: 0.35rem;
+  }
+  .op__price {
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+
+  .op__then {
+    display: grid;
+    gap: 0.4rem;
+    margin-block-start: 0.75rem;
+  }
+  .op__then ol {
+    padding: 0;
+    list-style: none;
+  }
+  .op__then li {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid color-mix(in oklab, #fff 45%, transparent);
+    font-size: var(--step--1);
+  }
+  .op__then-date {
+    font: 700 0.85rem/1.35 var(--font-display);
+    font-stretch: 100%;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .op__all {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-weight: 700;
+  }
+  .op__access {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: 34ch;
+    padding-block-start: 0.9rem;
+    border-block-start: 3px solid var(--lh-ink);
+    font-size: var(--step--1);
+  }
+  .op__access a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-weight: 700;
+  }
+  .op__seal {
+    position: absolute;
+    inset: auto 0 -0.5rem auto;
+    inline-size: 7.5rem;
+    color: var(--lh-ink);
+    rotate: -8deg;
+  }
+
+  @container (max-width: 40rem) {
+    .op__seal {
+      display: none;
+    }
+  }
+  @container (min-width: 64rem) {
+    .op__inner {
+      grid-template-columns: minmax(0, 1.35fr) minmax(22rem, 1fr);
+      gap: clamp(2.5rem, 5cqi, 5rem);
+      align-items: start;
+    }
+    .op__side {
+      padding-block-start: 0.25rem;
+    }
+    .op__seal {
+      inset: auto -1rem -2.5rem auto;
+      inline-size: 8.5rem;
+    }
+  }
+</style>

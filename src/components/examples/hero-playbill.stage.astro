@@ -1,0 +1,166 @@
+---
+// Stage: the original page context. The hall's header (the original's markup, its styles carried here so the stage
+// works under every theme) sits in the header slot, so ?theme=pack compares with /originals/showcase-larkin on the
+// identical page.
+import HeroPlaybill from "../blocks/HeroPlaybill.astro";
+
+const links = [
+  { label: "What’s on", href: "#whats-on" },
+  { label: "Access", href: "#visit" },
+  { label: "Rent the hall", href: "#rent" },
+  { label: "Join & volunteer", href: "#join" },
+];
+---
+
+<main>
+    <HeroPlaybill
+      kicker="A volunteer-run community hall · 212 Larkin St, Decorah"
+      title={["Concerts,", "film nights", "& a winter", "farmers market"]}
+      accentLine={2}
+      lede="In the 1911 Odd Fellows lodge on Larkin Street, restored in 2019. Members get $3 off tickets. Doors open 30 minutes before every show."
+      nextLabel="Next at the hall"
+      next={{
+        day: "Fri",
+        date: "9",
+        month: "Jan",
+        title: "The Driftless Fiddle Club winter dance",
+        time: "7:30 pm",
+        doors: "7:00 pm",
+        note: "All ages",
+        price: "$12",
+        href: "https://tickets.larkinhall.example",
+        target: "_blank",
+      }}
+      then={[
+        { when: "Sat Jan 17", title: "“The Red Balloon” plus short films" },
+        { when: "Thu Jan 22", title: "Open mic" },
+        { when: "Sat Jan 31", title: "Hollow Oak string band" },
+      ]}
+      more={{ label: "The whole winter programme", href: "#whats-on" }}
+      facts={[
+        {
+          title: "Getting in",
+          text: "Step-free entrance on the Water St side, an elevator to the main hall and a hearing loop.",
+          link: { label: "Access and parking", href: "#visit" },
+        },
+      ]}
+      seal={{ text: "Larkin Street Hall · Decorah, Iowa", kicker: "Built", center: "1911", decorative: true }}
+    >
+      <header class="hh" slot="header">
+        <div class="hh-inner">
+          <a class="hh-brand" href="#">
+            <span class="hh-name">Larkin Street Hall</span>
+            <span class="hh-place">Decorah, Iowa · since 1911</span>
+          </a>
+          <nav class="hh-nav" aria-label="Primary">
+            <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+          </nav>
+          <a class="hh-tickets" href="https://tickets.larkinhall.example" target="_blank" rel="noopener noreferrer">
+            Tickets <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </header>
+    </HeroPlaybill>
+</main>
+
+<style>
+  .hh {
+    container-type: inline-size;
+    color: #fff;
+  }
+  .hh-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    inline-size: min(86rem, 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: 0.75rem 0.25rem;
+    border-block-end: 2px solid rgb(255 255 255 / 0.55);
+    font-family: var(--font-display, system-ui, sans-serif);
+    text-transform: uppercase;
+  }
+  .hh a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .hh a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .hh-brand {
+    flex: 1 1 11rem;
+    display: grid;
+    align-content: center;
+    min-block-size: 44px;
+  }
+  .hh-name {
+    font-size: clamp(1.05rem, 0.85rem + 0.8vw, 1.3rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
+  }
+  .hh-place {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+  .hh-tickets {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    min-block-size: 48px;
+    padding: 0.6rem 1.2rem;
+    background: #f8f8f5;
+    color: #182033 !important;
+    box-shadow: 4px 4px 0 #182033;
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: 0.04em;
+  }
+  .hh-nav {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .hh-nav ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid rgb(255 255 255 / 0.4);
+  }
+  .hh-nav a {
+    display: flex;
+    align-items: center;
+    min-block-size: 46px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  @container (min-width: 62rem) {
+    .hh-inner {
+      flex-wrap: nowrap;
+      gap: 2rem;
+      padding-block: 1rem;
+    }
+    .hh-brand {
+      flex: 0 0 auto;
+    }
+    .hh-nav {
+      flex: 1 1 auto;
+      order: 0;
+    }
+    .hh-nav ul {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.75rem;
+      border: 0;
+    }
+    .hh-nav a {
+      font-size: 0.92rem;
+    }
+  }
+</style>

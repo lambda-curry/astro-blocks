@@ -1,0 +1,153 @@
+/* Original expert design theme: Larkin Street Hall (SBO-41 R14 expert site). Fonts: Archivo (width axis) display and labels, Atkinson Hyperlegible Next body.
+   Reproduced from the site source so /originals/showcase-larkin can sit beside hero-playbill on the same page. */
+:root {
+  --lh-snow: #eceeec;
+  --lh-paper: #f8f8f5;
+  --lh-ink: #182033;
+  --lh-ink-2: #243049;
+  --lh-red: #c8361d;
+  --lh-red-text: #a82c15;
+  --lh-muted: #4a5163;
+
+  --color-bg: var(--lh-snow);
+  --color-surface: var(--lh-paper);
+  --color-text: var(--lh-ink);
+  --color-muted: var(--lh-muted);
+  --color-accent: var(--lh-red);
+  --color-on-accent: #ffffff;
+  --color-border: #7c8394;
+  --color-link: var(--lh-ink);
+  --color-focus: var(--lh-ink);
+  --color-inverse-bg: var(--lh-ink);
+  --color-inverse-text: var(--lh-snow);
+  --color-rule: color-mix(in oklab, currentColor 30%, transparent);
+
+  --font-display: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-label: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --label-size: 0.74rem;
+  --label-tracking: 0.14em;
+  --label-transform: uppercase;
+  --weight-display: 800;
+  --weight-action: 700;
+  --tracking-display: -0.01em;
+  --leading-display: 0.98;
+  --leading-tight: 0.92;
+
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --space-gutter: clamp(1rem, 4vw, 4rem);
+  --width-content: 86rem;
+  --sticky-top: 1rem;
+  --action-border-color: transparent;
+  --action-shadow: none;
+  /* Archivo at 62% width in capitals: hero-playbill sets the original's 0.86 leading. */
+  --hero-playbill-title-leading: 0.86;
+  --hero-playbill-letter: 0.5;
+
+  background: var(--lh-snow);
+  color: var(--lh-ink);
+  color-scheme: light;
+}
+
+.lh *,
+.lh *::before,
+.lh *::after {
+  box-sizing: border-box;
+}
+.lh {
+  margin: 0;
+  font: 400 var(--step-0) / 1.55 var(--font-body);
+  overflow-wrap: anywhere;
+}
+:where(.lh) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+:where(.lh) img,
+:where(.lh) svg {
+  display: block;
+  max-inline-size: 100%;
+}
+:where(.lh) a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+.lh :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.lh-skip {
+  position: absolute;
+  inset: 0.5rem auto auto 0.5rem;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background: var(--lh-paper);
+  color: var(--lh-ink);
+}
+.lh-skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.lh main:focus {
+  outline: none;
+}
+
+.lh-rail {
+  inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+  margin-inline: auto;
+}
+.lh-label {
+  font: 650 var(--label-size) / 1.3 var(--font-label);
+  font-stretch: 125%;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+.lh-cond {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.lh-section-title {
+  font: 800 clamp(2.6rem, 1.4rem + 5vw, 5.75rem) / 0.9 var(--font-display);
+  font-stretch: 62%;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+.lh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-block-size: 48px;
+  padding: 0.6rem 1.2rem;
+  font: 750 0.95rem / 1.1 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: translate var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+.lh-btn--red {
+  background: var(--lh-red);
+  color: #fff;
+  box-shadow: 4px 4px 0 var(--lh-ink);
+}
+.lh-btn--ink {
+  background: var(--lh-ink);
+  color: var(--lh-snow);
+  box-shadow: 4px 4px 0 var(--lh-red);
+}
+.lh-btn--paper {
+  background: var(--lh-paper);
+  color: var(--lh-ink);
+  box-shadow: 4px 4px 0 var(--lh-ink);
+}
+.lh-btn:hover {
+  translate: -1px -1px;
+  box-shadow: 5px 5px 0 var(--lh-ink);
+}
+.lh-btn--ink:hover {
+  box-shadow: 5px 5px 0 var(--lh-red);
+}

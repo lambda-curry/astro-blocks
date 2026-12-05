@@ -1,0 +1,22 @@
+---
+// Original expert design (SBO-41 R14 expert site, Larkin Street Hall): the header and opening exactly as built for the
+// site, before they became hero-playbill. Photo-free by the owner's request.
+import "../../../styles/techniques/cut-edges.css";
+import HallHeader from "./larkin/HallHeader.astro";
+import Opening from "./larkin/Opening.astro";
+
+const tickets = "https://tickets.larkinhall.example";
+const shows = [
+  { dow: "Fri", mon: "Jan", day: "9", time: "7:30 pm", doors: "7:00 pm", title: "The Driftless Fiddle Club winter dance", note: "All ages", price: "$12" },
+  { dow: "Sat", mon: "Jan", day: "17", time: "2 pm", doors: "1:30 pm", title: "“The Red Balloon” plus short films", price: "Free" },
+  { dow: "Thu", mon: "Jan", day: "22", time: "7 pm", doors: "6:30 pm", title: "Open mic", price: "Free" },
+  { dow: "Sat", mon: "Jan", day: "31", time: "8 pm", doors: "7:30 pm", title: "Hollow Oak string band", price: "$18" },
+];
+---
+
+<div class="lh">
+  <HallHeader ticketsHref={tickets} />
+  <main>
+    <Opening next={shows[0]} then={shows.slice(1, 4)} ticketsHref={tickets} />
+  </main>
+</div>

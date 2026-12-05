@@ -3025,9 +3025,9 @@
       "categories": [
         "technique"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/cut-edges.css\"; (or import it once in your layout). Markup: <article class=\"cut ticket\"><div class=\"cut-stub\">…</div><div>…</div></article> for a ticket whose notches sit on the dashed tear line, or class=\"cut pinked\" / \"cut scalloped\" on any card. The mask cuts a decorative ::before paper layer, so text and focus rings are never cropped; ::after repeats it as a hard offset shadow. Knobs: --notch-x (tear line and stub width, 7rem), --notch-r (8-16px), --edge (6-14px), --cut-paper (--color-surface), --cut-shadow (transparent for none), --cut-offset (0 3px; keep it vertical). Keep padding larger than --notch-r or --edge. For a soft shadow set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. Notches mirror under :dir(rtl); under forced-colors the paper drops to a 1px CanvasText outline. Contrasting uses: a cinema ticket (--notch-x: 7rem; --notch-r: 12px), a tailor's pinked price list (--edge: 9px; --cut-offset: 0 2px), a bakery's scalloped pickup card (--edge: 12px).",
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/cut-edges.css\"; (or import it once in your layout). Markup: <article class=\"cut ticket\"><div class=\"cut-stub\">…</div><div>…</div></article> for a ticket whose notches sit on the dashed tear line, or class=\"cut pinked\" / \"cut scalloped\" on any card. The mask cuts a decorative ::before paper layer, so text and focus rings are never cropped; ::after repeats it as a hard offset shadow. Knobs: --notch-x (tear line and stub width, min(7rem, 32%): a share of the card, so 200% text never pushes the stub past a phone), --notch-r (8-16px), --edge (6-14px), --cut-paper (--color-surface), --cut-shadow (transparent for none), --cut-drop (the shadow's depth, 3px; the shadow's notches are cut wider by the drop, so no sliver of shadow shows inside a notch). --cut-offset still overrides the translate; keep it vertical and equal to --cut-drop. Keep padding larger than --notch-r or --edge. For a soft shadow set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. Notches mirror under :dir(rtl); under forced-colors the paper drops to a 1px CanvasText outline. Contrasting uses: a cinema ticket (--notch-r: 12px), a tailor's pinked price list (--edge: 9px; --cut-drop: 2px), a bakery's scalloped pickup card (--edge: 12px).",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "placement": "inline",
         "tags": [
           "technique",
@@ -4362,6 +4362,56 @@
           "path": "src/components/blocks/HeroPosterBill.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/HeroPosterBill.astro"
+        }
+      ]
+    },
+    {
+      "name": "hero-playbill",
+      "type": "registry:item",
+      "title": "Playbill hero",
+      "description": "A photo-free opening for what's on: the season set as a big condensed type lockup on a two-ink printed field, the next event as a takeable ticket with its one action, the following dates, and the door and access facts people check before they come.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/seal#v0.1.24",
+        "lambda-curry/astro-blocks/cut-edges#v0.1.24"
+      ],
+      "docs": "Import from src/components/blocks/HeroPlaybill.astro; it imports the cut-edges technique stylesheet itself. title is the lockup and the page's h1 (headingLevel 2 when another h1 leads the page): pass an array to set one line each, and accentLine (an index) to print the sentence's hinge in the second ink. next is the one event the ticket sells: { day, date, month, datetime?, title, time?, doors?, note?, price?, priceNote?, href?, action? (\"Tickets\"), target? }. Its href is the ticket's only action; leave href out for a free event that needs no booking and the ticket shows no button, rather than invent a link. then is the next two to four dates ({ when, datetime?, title, href? }), more routes to the full programme, facts is one or two short practical notes ({ title, text, link? }) for access, doors or parking, and seal is an optional roundel for one owner fact (seal item rules). Leave datetime out when the year is unknown rather than guess one. The header slot renders your own header on the field, above the lockup, so the field runs behind it; any header works. Wide (64rem container and up): the lockup owns the left, the ticket, dates and facts stack on the right and the seal stamps the corner. Phones: lockup, then the ticket, so the action is in the first screen, then the lede, dates and facts; the seal is hidden. The field keeps its own two inks whatever the theme and takes the theme's fonts; a width-axis display face such as Archivo prints the condensed lockup the default expects. The lockup is sized from its longest word and --hero-playbill-letter (the display face's average capital width in em, 0.7 by default so a stock wide face never breaks a word; Archivo at 62% can set 0.5 to print at full size), never under 1.25rem, so 200% text never makes it smaller. Art direction: --hero-playbill-letter, --hero-playbill-field, --hero-playbill-on-field, --hero-playbill-ink (second ink, accent line, fact rules, seal), --hero-playbill-paper, --hero-playbill-paper-ink, --hero-playbill-action, --hero-playbill-on-action, --hero-playbill-shadow (the ticket's drop), --hero-playbill-title-size, --hero-playbill-title-stretch (62%; 100% for a face without a width axis), --hero-playbill-title-weight, --hero-playbill-title-leading (the theme's --leading-tight by default; a condensed capitals face such as Archivo at 62% can set 0.86), --hero-playbill-title-transform (uppercase; none for sentence case), --hero-playbill-date-size (the stub's day of the month; lower it for a wide face so two digits fit the stub), --hero-playbill-rail. Check the field against on-field (4.5:1 for the lede and dates) and the second ink (3:1, display size only).",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "page-start",
+        "tags": [
+          "opening",
+          "playbill",
+          "what's on",
+          "whats on",
+          "events",
+          "tickets",
+          "ticket",
+          "programme",
+          "program",
+          "season",
+          "listings",
+          "venue",
+          "community hall",
+          "cinema",
+          "folk club",
+          "library",
+          "no photos",
+          "photo-free",
+          "typographic"
+        ],
+        "useWhen": "A venue or community programme whose reason to visit is what's on next and which has no good photographs: a community hall, a small cinema, a folk club, a library's evening season. One ticketed or bookable next event, two to four dates after it, and a door or access fact people check before they come.",
+        "avoidWhen": "A strong photograph of the real place or night exists (hero-poster-bill, hero-immersive); a full timetable (schedule below the opening); a single one-off event (hero-typographic poster); a quiet brand where a loud printed field is off-key. Never invent a ticket link, a year or an access fact the owner did not give.",
+        "summary": "What's on, no photos: lockup and next-event ticket (title, next, then?, facts?, seal?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroPlaybill.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroPlaybill.astro"
         }
       ]
     },

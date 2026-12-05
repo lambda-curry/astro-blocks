@@ -3319,7 +3319,7 @@
       "title": "Cut edges",
       "description": "Ticket notches, a pinked zigzag or a scalloped edge cut into a card's paper layer, never the content, so a ticket, price list or pickup slip reads as an object. One small CSS file; no images or JavaScript.",
       "category": "technique",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "technique",
         "perforated",
@@ -3344,11 +3344,11 @@
       "files": [
         {
           "target": "src/styles/techniques/cut-edges.css",
-          "bytes": 2717,
-          "sha256": "6c2f7da94dd28a01b73694e67f95338213dd0c719532fba0618969e0475f8a87"
+          "bytes": 3556,
+          "sha256": "d8627ecb7d9641d6c708b64f41122c09669550dcb5b2953f0b3b40ad5fac02b7"
         }
       ],
-      "usage": "---\nimport \"../styles/techniques/cut-edges.css\";\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start;\">\n  {/* An independent cinema's screening as a takeable ticket: the stub is as wide as the tear line. */}\n  <article class=\"cut ticket\" style=\"--notch-x: 7rem; --notch-r: 12px; min-block-size: 9rem;\">\n    <div class=\"cut-stub\" style=\"display: grid; align-content: center; gap: 0.15rem; padding: 1rem 0.75rem; text-align: center;\">\n      <span style=\"font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;\">Fri 12 Dec</span>\n      <strong style=\"font-size: 1.75rem; line-height: 1;\">19:30</strong>\n    </div>\n    <div style=\"display: grid; align-content: center; gap: 0.4rem; padding: 1.25rem 1.5rem; overflow-wrap: anywhere;\">\n      <h3 style=\"margin: 0; font-size: 1.25rem;\">The late double bill</h3>\n      <p style=\"margin: 0;\">Screen 2 · 35mm prints · doors 19:00.</p>\n      <a href=\"/tickets\" style=\"display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; font-weight: 600; color: inherit;\">Book seats</a>\n    </div>\n  </article>\n\n  {/* A tailor's price list with a pinked edge, like pinking shears. */}\n  <div class=\"cut pinked\" style=\"--edge: 9px; --cut-offset: 0 2px; --cut-paper: #ffffff; display: grid; gap: 0.5rem; padding: 1.25rem 1.5rem 2rem;\">\n    <h3 style=\"margin: 0; font-size: 1.25rem;\">Alterations</h3>\n    <dl style=\"display: grid; margin: 0;\">\n      <div style=\"display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;\"><dt>Hem trousers</dt><dd style=\"margin: 0;\">$18</dd></div>\n      <div style=\"display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;\"><dt>Take in a jacket</dt><dd style=\"margin: 0;\">$45</dd></div>\n      <div style=\"display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;\"><dt>Replace a zip</dt><dd style=\"margin: 0;\">$22</dd></div>\n    </dl>\n  </div>\n\n  {/* A bakery's pickup slip with a scalloped edge. */}\n  <div class=\"cut scalloped\" style=\"--edge: 12px; display: grid; gap: 0.4rem; padding: 1.25rem 1.5rem 2.25rem;\">\n    <h3 style=\"margin: 0; font-size: 1.25rem;\">Saturday pickup</h3>\n    <p style=\"margin: 0;\">Order by Thursday noon. Collect from 8 am at the side door.</p>\n  </div>\n</div>\n",
+      "usage": "---\nimport \"../styles/techniques/cut-edges.css\";\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start;\">\n  {/* An independent cinema's screening as a takeable ticket: the stub is as wide as the tear line, a share of the card so 200% text still fits a phone. */}\n  <article class=\"cut ticket\" style=\"--notch-r: 12px; min-block-size: 9rem;\">\n    <div class=\"cut-stub\" style=\"display: grid; align-content: center; gap: 0.15rem; padding: 1rem 0.75rem; text-align: center;\">\n      <span style=\"font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;\">Fri 12 Dec</span>\n      <strong style=\"font-size: 1.75rem; line-height: 1;\">19:30</strong>\n    </div>\n    <div style=\"display: grid; align-content: center; gap: 0.4rem; padding: 1.25rem 1.5rem; overflow-wrap: anywhere;\">\n      <h3 style=\"margin: 0; font-size: 1.25rem;\">The late double bill</h3>\n      <p style=\"margin: 0;\">Screen 2 · 35mm prints · doors 19:00.</p>\n      <a href=\"/tickets\" style=\"display: inline-flex; align-items: center; justify-self: start; min-block-size: 44px; font-weight: 600; color: inherit;\">Book seats</a>\n    </div>\n  </article>\n\n  {/* A tailor's price list with a pinked edge, like pinking shears. */}\n  <div class=\"cut pinked\" style=\"--edge: 9px; --cut-drop: 2px; --cut-paper: #ffffff; display: grid; gap: 0.5rem; padding: 1.25rem 1.5rem 2rem;\">\n    <h3 style=\"margin: 0; font-size: 1.25rem;\">Alterations</h3>\n    <dl style=\"display: grid; margin: 0;\">\n      <div style=\"display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;\"><dt>Hem trousers</dt><dd style=\"margin: 0;\">$18</dd></div>\n      <div style=\"display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;\"><dt>Take in a jacket</dt><dd style=\"margin: 0;\">$45</dd></div>\n      <div style=\"display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.35rem;\"><dt>Replace a zip</dt><dd style=\"margin: 0;\">$22</dd></div>\n    </dl>\n  </div>\n\n  {/* A bakery's pickup slip with a scalloped edge. */}\n  <div class=\"cut scalloped\" style=\"--edge: 12px; display: grid; gap: 0.4rem; padding: 1.25rem 1.5rem 2.25rem;\">\n    <h3 style=\"margin: 0; font-size: 1.25rem;\">Saturday pickup</h3>\n    <p style=\"margin: 0;\">Order by Thursday noon. Collect from 8 am at the side door.</p>\n  </div>\n</div>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/cut-edges#v0.1.24"
     },
     {
@@ -6387,6 +6387,142 @@
       "clientScript": false,
       "usage": "---\nimport HeroPosterBill from \"../components/blocks/HeroPosterBill.astro\";\n---\n\n<HeroPosterBill\n  name=\"Half Speed\"\n  strap=\"Listening bar & records\"\n  links={[\n    { label: \"Sessions\", href: \"#sessions\" },\n    { label: \"Sound\", href: \"#sound\" },\n    { label: \"Bins\", href: \"#bins\" },\n    { label: \"Drinks\", href: \"#drinks\" },\n    { label: \"Visit\", href: \"#visit\" },\n  ]}\n  strapline=\"411 Cutter Street, Lakeport. Bar Wed to Sun, 6 pm to 1 am. Walk-ins only.\"\n  seal={{ text: \"Walk-ins only · No reservations\", kicker: \"Max\", center: \"40\", decorative: true }}\n  image={{\n    src: \"/gallery/halfspeed-stylus.jpg\",\n    alt: \"A stylus resting in the groove of a spinning record, the tonearm running off to the right.\",\n    width: 1800,\n    height: 1200,\n  }}\n  tag=\"This week\"\n  sessions={[\n    { day: \"Thu\", date: \"Dec 3\", datetime: \"2026-12-03T20:00\", time: \"8 pm\", kicker: \"Full Album Thursday\", title: \"Spiritual Jazz\", text: \"One record, both sides, start to finish, lights low.\", door: \"Free\" },\n    { day: \"Fri\", date: \"Dec 4\", datetime: \"2026-12-04T21:00\", time: \"9 pm–1 am\", kicker: \"Selector\", title: \"Sela Brassmoth\", text: \"Afro-funk and highlife 45s.\", door: \"$10\", doorNote: \"at the door\" },\n    { day: \"Sat\", date: \"Dec 5\", datetime: \"2026-12-05T21:00\", time: \"9 pm–1 am\", title: \"Dub Night\", text: \"On the house system.\", door: \"$10\", doorNote: \"at the door\" },\n    { day: \"Sun\", date: \"Dec 6\", datetime: \"2026-12-06T18:00\", time: \"6 pm\", title: \"Quiet Sunday\", text: \"Ambient and new age, phones away.\", door: \"Free\" },\n    { day: \"Wed\", date: \"Dec 9\", datetime: \"2026-12-09T19:00\", time: \"7 pm\", title: \"Bring a Record\", text: \"Bring one, we'll play a side.\", door: \"Free\" },\n  ]}\n  more={{ label: \"Hours and how to find us\", href: \"#visit\" }}\n  id=\"sessions\"\n  style=\"--hero-bill-photo-position: 60% 50%; --hero-bill-photo-transform: translate(-7.2%, 11.5%) scale(1.3); --hero-bill-photo-position-wide: 50% 0; --hero-bill-photo-transform-wide: translate(0, -4.6%) scale(1.2);\"\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-poster-bill#v0.1.24"
+    },
+    {
+      "name": "hero-playbill",
+      "title": "Playbill hero",
+      "description": "A photo-free opening for what's on: the season set as a big condensed type lockup on a two-ink printed field, the next event as a takeable ticket with its one action, the following dates, and the door and access facts people check before they come.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "opening",
+        "playbill",
+        "what's on",
+        "whats on",
+        "events",
+        "tickets",
+        "ticket",
+        "programme",
+        "program",
+        "season",
+        "listings",
+        "venue",
+        "community hall",
+        "cinema",
+        "folk club",
+        "library",
+        "no photos",
+        "photo-free",
+        "typographic"
+      ],
+      "useWhen": "A venue or community programme whose reason to visit is what's on next and which has no good photographs: a community hall, a small cinema, a folk club, a library's evening season. One ticketed or bookable next event, two to four dates after it, and a door or access fact people check before they come.",
+      "avoidWhen": "A strong photograph of the real place or night exists (hero-poster-bill, hero-immersive); a full timetable (schedule below the opening); a single one-off event (hero-typographic poster); a quiet brand where a loud printed field is off-key. Never invent a ticket link, a year or an access fact the owner did not give.",
+      "summary": "What's on, no photos: lockup and next-event ticket (title, next, then?, facts?, seal?)",
+      "placement": "page-start",
+      "dependencies": [
+        "seal",
+        "cut-edges"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroPlaybill.astro",
+          "bytes": 16820,
+          "sha256": "1041f3dd7cdd511dd380faf35c2a4d81fa4ceb89d54c3f494982e2f0f41edc8d"
+        }
+      ],
+      "import": "../components/blocks/HeroPlaybill.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string | string[]",
+          "required": true,
+          "description": "The lockup and the page's h1. A string wraps on its own; an array sets one line each, as the poster should break."
+        },
+        {
+          "name": "accentLine",
+          "type": "number",
+          "required": false,
+          "description": "Index of the line (when title is an array) printed in the second ink: the hinge of the sentence, such as \"& a winter\"."
+        },
+        {
+          "name": "kicker",
+          "type": "string",
+          "required": false,
+          "description": "A small line over the lockup: who and where."
+        },
+        {
+          "name": "lede",
+          "type": "string",
+          "required": false,
+          "description": "One or two sentences under the lockup."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Next up\"",
+          "description": "The label over the ticket."
+        },
+        {
+          "name": "next",
+          "type": "NextEvent",
+          "required": true
+        },
+        {
+          "name": "thenLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Then\"",
+          "description": "The label over the following dates."
+        },
+        {
+          "name": "then",
+          "type": "Following[]",
+          "required": false,
+          "default": "[]",
+          "description": "The next two to four dates after the ticketed one."
+        },
+        {
+          "name": "more",
+          "type": "Link",
+          "required": false,
+          "description": "A route to the full programme: { label: \"The whole winter programme\", href: \"#whats-on\" }."
+        },
+        {
+          "name": "facts",
+          "type": "Fact[]",
+          "required": false,
+          "default": "[]",
+          "description": "One or two practical facts: access, doors, parking."
+        },
+        {
+          "name": "seal",
+          "type": "{ text: string; kicker?: string; center?: string; label?: string; decorative?: boolean }",
+          "required": false,
+          "description": "A roundel for one owner fact, such as the year the hall was built (seal rules: 3 to 44 characters round the ring)."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: \"_self\" | \"_blank\" }",
+        "NextEvent": "{ day: string; date: string; month: string; datetime?: string; title: string; time?: string; doors?: string; note?: string; price?: string; priceNote?: string; href?: string; action?: string; target?: \"_self\" | \"_blank\" }",
+        "Following": "{ when: string; datetime?: string; title: string; href?: string }",
+        "Fact": "{ title: string; text: string; link?: Link }"
+      },
+      "slots": [
+        "header"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroPlaybill from \"../components/blocks/HeroPlaybill.astro\";\n---\n\n<HeroPlaybill\n  kicker=\"A volunteer-run community hall · 212 Larkin St, Decorah\"\n  title={[\"Concerts,\", \"film nights\", \"& a winter\", \"farmers market\"]}\n  accentLine={2}\n  lede=\"In the 1911 Odd Fellows lodge on Larkin Street, restored in 2019. Members get $3 off tickets. Doors open 30 minutes before every show.\"\n  nextLabel=\"Next at the hall\"\n  next={{\n    day: \"Fri\",\n    date: \"9\",\n    month: \"Jan\",\n    title: \"The Driftless Fiddle Club winter dance\",\n    time: \"7:30 pm\",\n    doors: \"7:00 pm\",\n    note: \"All ages\",\n    price: \"$12\",\n    href: \"https://tickets.larkinhall.example\",\n    target: \"_blank\",\n  }}\n  then={[\n    { when: \"Sat Jan 17\", title: \"“The Red Balloon” plus short films\" },\n    { when: \"Thu Jan 22\", title: \"Open mic\" },\n    { when: \"Sat Jan 31\", title: \"Hollow Oak string band\" },\n  ]}\n  more={{ label: \"The whole winter programme\", href: \"#whats-on\" }}\n  facts={[\n    {\n      title: \"Getting in\",\n      text: \"Step-free entrance on the Water St side, an elevator to the main hall and a hearing loop.\",\n      link: { label: \"Access and parking\", href: \"#visit\" },\n    },\n  ]}\n  seal={{ text: \"Larkin Street Hall · Decorah, Iowa\", kicker: \"Built\", center: \"1911\", decorative: true }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-playbill#v0.1.24"
     },
     {
       "name": "hero-drawing-sheet",

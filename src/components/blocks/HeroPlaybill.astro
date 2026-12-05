@@ -1,0 +1,516 @@
+---
+// Astro Blocks — hero-playbill — MIT — https://github.com/lambda-curry/astro-blocks
+// A photo-free playbill that opens on what's on. One printed field in the venue's ink carries the season set
+// as a big condensed type lockup, the next event as a takeable ticket with its one action, the following
+// dates, and the door and access facts people check before they come. No photograph needed: the type, the
+// ticket and two inks do the work, for venues and community programmes that have no good pictures yet.
+import type { HTMLAttributes } from "astro/types";
+import Seal from "../ui/Seal.astro";
+import "../../styles/techniques/cut-edges.css";
+
+interface Link {
+  label: string;
+  href: string;
+  target?: "_self" | "_blank";
+}
+interface NextEvent {
+  /** Short day name on the stub: "Fri". */
+  day: string;
+  /** The day of the month, set large on the stub: "9". */
+  date: string;
+  /** Short month on the stub: "Jan". */
+  month: string;
+  /** Machine-readable start for <time>: "2027-01-09T19:30". */
+  datetime?: string;
+  title: string;
+  /** "7:30 pm" */
+  time?: string;
+  /** Doors time, shown as "doors 7:00 pm". */
+  doors?: string;
+  /** One short condition: "All ages", "Sign-up from 6:30". */
+  note?: string;
+  /** As the owner writes it: "$12", "Free". */
+  price?: string;
+  /** A small line beside the price: "advance · $22 door", "donations welcome". */
+  priceNote?: string;
+  /** The ticket's one action. Leave href out for a free event that needs no booking: the ticket then shows no button. */
+  href?: string;
+  /** The action's label: "Tickets" by default; "Book a seat", "RSVP". */
+  action?: string;
+  target?: "_self" | "_blank";
+}
+interface Following {
+  /** As it should read: "Sat Jan 17". */
+  when: string;
+  datetime?: string;
+  title: string;
+  href?: string;
+}
+interface Fact {
+  /** A small label: "Getting in", "Doors". */
+  title: string;
+  text: string;
+  link?: Link;
+}
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** The lockup and the page's h1. A string wraps on its own; an array sets one line each, as the poster should break. */
+  title: string | string[];
+  /** Index of the line (when title is an array) printed in the second ink: the hinge of the sentence, such as "& a winter". */
+  accentLine?: number;
+  /** A small line over the lockup: who and where. */
+  kicker?: string;
+  /** One or two sentences under the lockup. */
+  lede?: string;
+  /** The label over the ticket. */
+  nextLabel?: string;
+  next: NextEvent;
+  /** The label over the following dates. */
+  thenLabel?: string;
+  /** The next two to four dates after the ticketed one. */
+  then?: Following[];
+  /** A route to the full programme: { label: "The whole winter programme", href: "#whats-on" }. */
+  more?: Link;
+  /** One or two practical facts: access, doors, parking. */
+  facts?: Fact[];
+  /** A roundel for one owner fact, such as the year the hall was built (seal rules: 3 to 44 characters round the ring). */
+  seal?: { text: string; kicker?: string; center?: string; label?: string; decorative?: boolean };
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  accentLine,
+  kicker,
+  lede,
+  nextLabel = "Next up",
+  next,
+  thenLabel = "Then",
+  then = [],
+  more,
+  facts = [],
+  seal,
+  headingLevel = 1,
+  class: className,
+  ...attrs
+} = Astro.props;
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const Sub = `h${headingLevel + 1}` as "h2" | "h3";
+const lines = Array.isArray(title) ? title : [title];
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+// A supplied id wins; otherwise the title plus this playbill's place on the page, so two playbills label their own parts.
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksHeroPlaybill as number | undefined) ?? 0) + 1;
+locals.astroBlocksHeroPlaybill = instance;
+const slug = lines.join(" ").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40);
+const idBase = (attrs.id as string | undefined) ?? `playbill-${slug || "season"}-${instance}`;
+// The lockup is sized from its longest word and the display face's average capital width (--hero-playbill-letter, in
+// em), so a wide stock face prints smaller instead of breaking "CONCERTS," mid-word; a condensed face prints larger.
+const longestWord = Math.max(6, ...lines.flatMap((line) => line.trim().split(/\s+/)).map((word) => [...word].length));
+const fit = `--_fit: calc(var(--_col) / (${longestWord} * var(--hero-playbill-letter, 0.7)))`;
+const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(Boolean).join(" · ");
+---
+
+<section class:list={["hero-playbill", className]} aria-labelledby={`${idBase}-title`} {...attrs}>
+  <slot name="header" />
+  <div class="rail">
+    <div class="lockup">
+      {kicker && <p class="label kicker">{kicker}</p>}
+      <Heading class="title" id={`${idBase}-title`} style={fit}>
+        {lines.map((line, i) => <span class:list={["line", { accent: i === accentLine }]}>{line}</span>)}
+      </Heading>
+    </div>
+
+    {lede && <p class="lede">{lede}</p>}
+
+    <div class="side">
+    <div class="next">
+      <p class="label">{nextLabel}</p>
+      <article class="ticket cut" aria-labelledby={`${idBase}-next`}>
+        <div class="cut-stub stub">
+          <span class="stub-day">{next.day}</span>
+          {next.datetime ? (
+            <time class="stub-date" datetime={next.datetime}>{next.date}</time>
+          ) : (
+            <span class="stub-date">{next.date}</span>
+          )}
+          <span class="stub-month">{next.month}</span>
+        </div>
+        <div class="ticket-body">
+          <Sub class="event" id={`${idBase}-next`}>{next.title}</Sub>
+          {meta && <p class="event-meta">{meta}</p>}
+          {(next.price || next.href) && (
+            <div class="buy">
+              {next.price && (
+                <p class="price">
+                  <span class="price-figure">{next.price}</span>
+                  {next.priceNote && <span class="price-note">{next.priceNote}</span>}
+                </p>
+              )}
+              {next.href && (
+                <a class="action" href={next.href} {...opens(next.target)}>
+                  {next.action ?? "Tickets"}
+                  {next.target === "_blank" && <span aria-hidden="true">↗</span>}
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </article>
+    </div>
+
+
+    {
+      (then.length > 0 || more) && (
+        <div class="then">
+          {then.length > 0 && (
+            <>
+              <p class="label">{thenLabel}</p>
+              <ol>
+                {then.map((item) => (
+                  <li>
+                    {item.datetime ? <time datetime={item.datetime}>{item.when}</time> : <span class="when">{item.when}</span>}
+                    {item.href ? <a href={item.href}>{item.title}</a> : <span>{item.title}</span>}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {more && (
+            <a class="more" href={more.href} {...opens(more.target)}>
+              {more.label} <span aria-hidden="true">{more.href.startsWith("#") ? "↓" : "→"}</span>
+            </a>
+          )}
+        </div>
+      )
+    }
+
+    {
+      facts.length > 0 && (
+        <div class="facts">
+          {facts.map((fact) => (
+            <div class="fact">
+              <p class="label">{fact.title}</p>
+              <p>
+                {fact.text}
+                {fact.link && (
+                  <>
+                    {" "}
+                    <a href={fact.link.href} {...opens(fact.link.target)}>
+                      {fact.link.label}
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      )
+    }
+      {
+      seal && (
+        <div class="seal">
+          <Seal id={`${idBase}-seal`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
+        </div>
+      )
+    }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-playbill {
+    /* Two inks on a printed field, whatever the page's theme; the type comes from the theme. */
+    --_field: var(--hero-playbill-field, #c8361d);
+    --_on-field: var(--hero-playbill-on-field, #ffffff);
+    --_ink: var(--hero-playbill-ink, #182033);
+    --_paper: var(--hero-playbill-paper, #f8f8f5);
+    --_paper-ink: var(--hero-playbill-paper-ink, var(--hero-playbill-ink, #182033));
+    --_paper-muted: color-mix(in oklab, var(--_paper-ink) 78%, var(--_paper));
+    --_action: var(--hero-playbill-action, var(--hero-playbill-field, #c8361d));
+    --_on-action: var(--hero-playbill-on-action, var(--hero-playbill-on-field, #ffffff));
+    --_label: var(--font-label, var(--font-body, system-ui, sans-serif));
+    --_display: var(--font-display, system-ui, sans-serif);
+    --color-focus: var(--_on-field);
+    --seal-ink: var(--_ink);
+    --seal-rotate: -8deg;
+    /* The lockup column's width in the playbill's own units: the whole rail on phones, the left track on wide screens. */
+    --_col: 89cqi;
+    container: playbill / inline-size;
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+    padding-block-end: clamp(2.5rem, 6vw, 5rem);
+    background: var(--_field);
+    color: var(--_on-field);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .hero-playbill :where(h1, h2, h3, p, ol) {
+    margin: 0;
+  }
+  .rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lockup" "next" "lede" "then" "facts";
+    gap: 1.75rem;
+    inline-size: min(var(--hero-playbill-rail, 86rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block-start: clamp(1.75rem, 5vw, 4rem);
+  }
+  .lockup {
+    grid-area: lockup;
+  }
+  /* Phones flatten the right column into the rail, so the ticket follows the lockup and the lede follows the ticket. */
+  .side {
+    display: contents;
+  }
+  .next {
+    grid-area: next;
+    display: grid;
+    gap: 0.9rem;
+  }
+  .lede {
+    grid-area: lede;
+    max-inline-size: 44ch;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+  }
+  .then {
+    grid-area: then;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  .facts {
+    grid-area: facts;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .label {
+    font: 650 0.74rem/1.3 var(--_label);
+    font-stretch: 125%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .kicker {
+    max-inline-size: 40ch;
+  }
+  .title {
+    margin-block-start: 1rem;
+    font-family: var(--_display);
+    font-size: max(1.25rem, min(var(--hero-playbill-title-size, clamp(2.6rem, 0.6rem + 9.4cqi, 7.6rem)), var(--_fit)));
+    font-stretch: var(--hero-playbill-title-stretch, 62%);
+    font-weight: var(--hero-playbill-title-weight, 800);
+    /* Leading follows the font: --leading-tight from the theme or pairing; a condensed caps face can go tighter. */
+    line-height: var(--hero-playbill-title-leading, var(--leading-tight, 1));
+    letter-spacing: -0.012em;
+    text-transform: var(--hero-playbill-title-transform, uppercase);
+    text-wrap: balance;
+  }
+  .line {
+    display: block;
+  }
+  .accent {
+    color: var(--_ink);
+  }
+
+  /* ---------- The ticket: a cut-edges stub with its tear line, the bill and one action ---------- */
+  .ticket {
+    --notch-x: min(6.25rem, 28%);
+    --notch-r: 13px;
+    --rule-weight: 2px;
+    --cut-paper: var(--_paper);
+    --cut-shadow: var(--hero-playbill-shadow, var(--hero-playbill-ink, #182033));
+    --cut-drop: 5px;
+    --color-rule: color-mix(in oklab, var(--_paper-ink) 45%, transparent);
+    --color-focus: var(--_paper-ink);
+    display: grid;
+    grid-template-columns: var(--notch-x) minmax(0, 1fr);
+    color: var(--_paper-ink);
+  }
+  .stub {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding: 1rem 0.35rem;
+    text-align: center;
+  }
+  .stub-day,
+  .stub-month {
+    font: 700 0.8rem/1 var(--_label);
+    font-stretch: 125%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .stub-date {
+    margin-block: 0.15rem;
+    font: 800 var(--hero-playbill-date-size, clamp(3rem, 2.2rem + 3cqi, 4.4rem)) / 0.9 var(--_display);
+    font-weight: var(--hero-playbill-title-weight, 800);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    font-stretch: var(--hero-playbill-title-stretch, 62%);
+    color: var(--_action);
+  }
+  .ticket-body {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.25rem 1.25rem 1.35rem;
+  }
+  .event {
+    font: 800 clamp(1.7rem, 1.1rem + 1.6cqi, 2.6rem) / var(--leading-tight, 1) var(--_display);
+    font-weight: var(--hero-playbill-title-weight, 800);
+    font-stretch: var(--hero-playbill-title-stretch, 62%);
+    text-transform: var(--hero-playbill-title-transform, uppercase);
+    text-wrap: balance;
+  }
+  .event-meta {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--_paper-muted);
+  }
+  .buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-block-start: 0.35rem;
+  }
+  .price {
+    display: grid;
+  }
+  .price-figure {
+    font: 800 2.4rem/1 var(--_display);
+    font-weight: var(--hero-playbill-title-weight, 800);
+    font-stretch: var(--hero-playbill-title-stretch, 62%);
+    text-transform: var(--hero-playbill-title-transform, uppercase);
+  }
+  .price-note {
+    font-size: 0.85rem;
+    color: var(--_paper-muted);
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    gap: 0.55em;
+    min-block-size: 48px;
+    padding: 0.6rem 1.2rem;
+    background: var(--_action);
+    color: var(--_on-action);
+    box-shadow: 4px 4px 0 var(--_paper-ink);
+    font: 750 0.95rem/1.1 var(--_label);
+    font-stretch: 112%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .action:hover {
+    translate: -1px -1px;
+  }
+  .action:focus-visible,
+  .hero-playbill a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+
+  /* ---------- The following dates, the route to the programme, the door and access facts ---------- */
+  .then ol {
+    padding: 0;
+    list-style: none;
+  }
+  .then li {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr);
+    gap: 0.25rem 0.75rem;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--_on-field) 45%, transparent);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .then li > :first-child {
+    font: 700 0.85rem/1.35 var(--_label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .then li a {
+    color: inherit;
+  }
+  .more {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+  }
+  .more,
+  .fact a {
+    color: inherit;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+  }
+  /* An inline link in the fact's sentence: padding grows its target without opening the line. */
+  .fact a {
+    padding-block: 0.7rem;
+  }
+  .fact {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: 36ch;
+    padding-block-start: 0.9rem;
+    border-block-start: 3px solid var(--_ink);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .seal {
+    display: none;
+  }
+
+  /* Wide: the lockup owns the left; the ticket, the dates and the facts stack on the right, and the seal stamps the corner. */
+  @container playbill (min-width: 64rem) {
+    .rail {
+      grid-template-columns: minmax(0, 1.35fr) minmax(22rem, 1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "lockup side"
+        "lede side";
+      column-gap: clamp(2.5rem, 5cqi, 5rem);
+      row-gap: 1.5rem;
+    }
+    .side {
+      grid-area: side;
+      align-self: start;
+      position: relative;
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+      padding-block-start: 0.25rem;
+    }
+    .side > * {
+      grid-area: auto;
+    }
+    .then {
+      margin-block-start: 0.75rem;
+    }
+    .title {
+      --_col: min(49cqi, 46rem);
+      margin-block: 1.25rem 0.5rem;
+    }
+    .seal {
+      display: block;
+      position: absolute;
+      inset: auto -1rem -2.5rem auto;
+      inline-size: 8.5rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .action {
+      border: 2px solid ButtonText;
+    }
+    .fact {
+      border-color: CanvasText;
+    }
+  }
+</style>

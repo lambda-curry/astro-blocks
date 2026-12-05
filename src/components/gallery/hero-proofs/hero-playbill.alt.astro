@@ -1,0 +1,43 @@
+---
+// Alternate brand, cool-toned: a fictional single-screen cinema. Harbour blue field, ice-blue second ink, Barlow
+// Condensed display over Public Sans; a long double-bill title, a free children's club among the following dates.
+import HeroPlaybill from "../../blocks/HeroPlaybill.astro";
+---
+
+<link rel="stylesheet" href="/fonts/barlow-condensed.css" />
+<link rel="stylesheet" href="/fonts/public-sans.css" />
+<main>
+  <HeroPlaybill
+    kicker="Single-screen cinema · 3 Quay Street, Ardmore"
+    title={["Repertory", "& new films", "on one small", "screen"]}
+    accentLine={1}
+    lede="Sixty-four seats above the old ferry office. Members book a week ahead; captioned screenings every Sunday afternoon."
+    nextLabel="Tonight’s ticket"
+    next={{
+      day: "Thu",
+      date: "14",
+      month: "Jan",
+      datetime: "2027-01-14T19:00",
+      title: "Ballet mécanique and Man with a Movie Camera: silent double bill with live piano",
+      time: "7 pm",
+      doors: "6:30 pm",
+      note: "98 min",
+      price: "£9",
+      priceNote: "£6 concessions",
+      href: "#book",
+      action: "Book seats",
+    }}
+    thenLabel="Coming up"
+    then={[
+      { when: "Sat 16 Jan", datetime: "2027-01-16T10:30", title: "Saturday picture club for under-12s, free with a grown-up" },
+      { when: "Sun 17 Jan", datetime: "2027-01-17T15:00", title: "Captioned: The Quiet Girl" },
+      { when: "Fri 22 Jan", datetime: "2027-01-22T20:30", title: "Late show: Chungking Express" },
+    ]}
+    more={{ label: "Full listings", href: "#listings" }}
+    facts={[
+      { title: "Getting in", text: "Step-free from the harbour side, with wheelchair spaces in row A.", link: { label: "Access", href: "#access" } },
+      { title: "Doors", text: "Thirty minutes before each film. Bar open from the first door." },
+    ]}
+    style="--font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif; --font-body: 'Public Sans', ui-sans-serif, system-ui, sans-serif; --hero-playbill-field: #17324d; --hero-playbill-on-field: #eef6f9; --hero-playbill-ink: #9fd8ea; --hero-playbill-paper: #f2f7f9; --hero-playbill-paper-ink: #0f2232; --hero-playbill-action: #17324d; --hero-playbill-shadow: #081624; --hero-playbill-title-stretch: 100%; --hero-playbill-letter: 0.52; --hero-playbill-title-weight: 700;"
+  />
+</main>
