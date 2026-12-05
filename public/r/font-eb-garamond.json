@@ -3,7 +3,7 @@
   "name": "font-eb-garamond",
   "title": "Font: EB Garamond",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
+  "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. Pair with Public Sans. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
   "files": [
     {
       "path": "public/fonts/eb-garamond.css",
@@ -25,12 +25,21 @@
     ],
     "useWhen": "Archives, museums, letters, oral histories and historical societies with long reading and dated material.",
     "avoidWhen": "Tiny metadata and UI labels, where its small x-height suffers; contemporary product or tech brands.",
-    "summary": "reading + display font (link /fonts/eb-garamond.css: EB Garamond, wght)",
+    "summary": "classical archival serif for reading and display (link /fonts/eb-garamond.css)",
     "font": {
       "family": "EB Garamond",
       "roles": [
         "reading",
         "display"
+      ],
+      "character": "classical archival serif",
+      "characterWords": [
+        "classical",
+        "archival",
+        "literary"
+      ],
+      "pairsWith": [
+        "font-public-sans"
       ],
       "stylesheet": "/fonts/eb-garamond.css",
       "stack": "\"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -64,7 +73,7 @@
       "source": "@fontsource-variable/eb-garamond@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-display: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } wght 400–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/eb-garamond@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/eb-garamond-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-public-sans (ui/body). wght 400–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/eb-garamond@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/eb-garamond-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

@@ -1,0 +1,46 @@
+---
+// Alternate brand, an unexpected palette: a fictional public library's evening programme. Chartreuse field, plum ink,
+// a violet second ink and Fraunces set in sentence case; the next event is free with a booking action, and its title is long.
+import HeroPlaybill from "../../blocks/HeroPlaybill.astro";
+---
+
+<link rel="stylesheet" href="/fonts/fraunces.css" />
+<link rel="stylesheet" href="/fonts/public-sans.css" />
+<main>
+  <HeroPlaybill
+    kicker="Orchard Lane Library · evenings after hours"
+    title={["Talks, readings", "and a seed swap", "after the doors close"]}
+    accentLine={1}
+    lede="Free evenings in the Reading Room, January to March. Most need no booking; the archive talk fills up, so reserve a place."
+    nextLabel="Next evening"
+    next={{
+      day: "Wed",
+      date: "20",
+      month: "Jan",
+      datetime: "2027-01-20T18:30",
+      title: "An evening with the county archivist: maps, deeds and the lost mill races of Orchard Lane",
+      time: "6:30 pm",
+      doors: "6:00 pm",
+      price: "Free",
+      priceNote: "booking advised",
+      href: "#reserve",
+      action: "Reserve a place",
+    }}
+    thenLabel="After that"
+    then={[
+      { when: "Sat 23 Jan", datetime: "2027-01-23T10:00", title: "Seed swap and repair café, free, drop in" },
+      { when: "Wed 3 Feb", datetime: "2027-02-03T18:30", title: "Poetry at the stacks: readers from the Thursday group" },
+      { when: "Thu 11 Feb", datetime: "2027-02-11T16:00", title: "Family coding club" },
+    ]}
+    more={{ label: "Every evening this season", href: "#season" }}
+    facts={[
+      {
+        title: "Getting in",
+        text: "Evening events use the Orchard Lane door: level entrance, lift to the Reading Room, hearing loop at the desk.",
+        link: { label: "Access", href: "#access" },
+      },
+    ]}
+    seal={{ text: "Orchard Lane Library · Reading Room", kicker: "Free", center: "6:30", decorative: true }}
+    style="--font-display: 'Fraunces', 'Iowan Old Style', Palatino, serif; --font-body: 'Public Sans', ui-sans-serif, system-ui, sans-serif; --hero-playbill-field: #d6ef6a; --hero-playbill-on-field: #2b1236; --hero-playbill-ink: #6b2bd1; --hero-playbill-paper: #fffdf3; --hero-playbill-paper-ink: #2b1236; --hero-playbill-action: #2b1236; --hero-playbill-on-action: #d6ef6a; --hero-playbill-shadow: #2b1236; --hero-playbill-title-transform: none; --hero-playbill-title-stretch: 100%; --hero-playbill-letter: 0.56; --hero-playbill-title-weight: 650; --hero-playbill-title-leading: 0.98; --hero-playbill-title-size: clamp(2.4rem, 0.6rem + 7.6cqi, 6.4rem); --hero-playbill-date-size: 3.2rem;"
+  />
+</main>

@@ -5,30 +5,49 @@
   "author": "Lambda Curry <https://github.com/lambda-curry>",
   "description": "A bright gallery wall: near-white ground, plum ink, square edges, a light Outfit display over Source Sans 3 with small IBM Plex Mono object labels. Installs three font items plus a 2 KB token stylesheet.",
   "registryDependencies": [
-    "lambda-curry/astro-blocks/font-outfit#v0.1.24",
-    "lambda-curry/astro-blocks/font-source-sans-3#v0.1.24",
-    "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.24"
+    "lambda-curry/astro-blocks/font-outfit#v0.1.25",
+    "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25",
+    "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.25"
   ],
   "files": [
     {
       "path": "src/styles/site-styles/exhibition-white.css",
-      "content": "/* Astro Blocks — style-exhibition-white — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Style: Exhibition White. A bright gallery wall: pale ground, plum ink, square edges, quiet object labels and long pauses.\n   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,\n   so every block follows and none is edited. Fonts install with this item as font-outfit, font-source-sans-3 and font-ibm-plex-mono. Link them in <head>:\n     <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" />\n   Import this file once, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\";\n   Then set data-style=\"exhibition-white\" on <html> for the whole site, or on one wrapper for a single page or band.\n   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.\n   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */\n:root[data-style=\"exhibition-white\"],\n[data-style=\"exhibition-white\"] {\n  --color-bg: #fbfaf7;\n  --color-surface: #eae9e3;\n  --color-text: #221f20;\n  --color-muted: #5c575a;\n  --color-accent: #512741;\n  --color-on-accent: #ffffff;\n  --color-border: #80777b;\n  --color-link: #512741;\n  --color-focus: #512741;\n  --color-inverse-bg: #262026;\n  --color-inverse-text: #f9f4f8;\n  --color-rule: #847a7f;\n  --font-display: \"Outfit\", ui-sans-serif, system-ui, sans-serif;\n  --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif;\n  --font-label: \"IBM Plex Mono\", ui-monospace, monospace;\n  --label-size: 0.8rem;\n  --label-tracking: 0.045em;\n  --label-transform: none;\n  --step-2: clamp(1.7rem, 1.2rem + 1.9vw, 3.1rem);\n  --step-4: clamp(2.6rem, 1.1rem + 5vw, 6rem);\n  --step-5: clamp(3rem, 1.2rem + 6.4vw, 7rem);\n  --leading-display: 1;\n  --leading-tight: 0.98;\n  --leading-body: 1.56;\n  --weight-display: 400;\n  --weight-action: 650;\n  --tracking-display: -0.04em;\n  --radius-sm: 0;\n  --radius-lg: 0;\n  --width-text: 54ch;\n  --section-gap: clamp(3rem, 8vw, 7.5rem);\n  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */\n  color-scheme: light;\n  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);\n  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);\n  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);\n  --rule-weight: 1px;\n  --frame-border: none;\n  --frame-shadow: none;\n  --action-border-color: transparent;\n  --action-shadow: none;\n  --duration: 160ms;\n  font-synthesis-style: auto;\n  color: var(--color-text, #1b1f22);\n  background-color: var(--color-bg, #ffffff);\n  font-family: var(--font-body, system-ui, sans-serif);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :root[data-style=\"exhibition-white\"],\n  [data-style=\"exhibition-white\"] {\n    --duration: 0ms;\n  }\n}\n",
+      "content": "/* Astro Blocks — style-exhibition-white — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Style: Exhibition White. A bright gallery wall: pale ground, plum ink, square edges, quiet object labels and long pauses.\n   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,\n   so every block follows and none is edited. Fonts install with this item as font-outfit, font-source-sans-3 and font-ibm-plex-mono. Link them in <head>:\n     <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" />\n   Import this file once, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\";\n   Then set data-style=\"exhibition-white\" on <html> for the whole site, or on one wrapper for a single page or band.\n   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.\n   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */\n:root[data-style=\"exhibition-white\"],\n[data-style=\"exhibition-white\"] {\n  --color-bg: #fbfaf7;\n  --color-surface: #eae9e3;\n  --color-text: #221f20;\n  --color-muted: #5c575a;\n  --color-accent: #512741;\n  --color-on-accent: #ffffff;\n  --color-border: #80777b;\n  --color-link: #512741;\n  --color-focus: #512741;\n  --color-inverse-bg: #262026;\n  --color-inverse-text: #f9f4f8;\n  --color-rule: #847a7f;\n  --font-display: \"Outfit\", ui-sans-serif, system-ui, sans-serif;\n  --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, sans-serif;\n  --font-label: \"IBM Plex Mono\", ui-monospace, monospace;\n  --label-size: 0.8rem;\n  --label-tracking: 0.045em;\n  --label-transform: none;\n  --step-2: clamp(1.7rem, 1.2rem + 1.9vw, 3.1rem);\n  --step-4: clamp(2.6rem, 1.1rem + 5vw, 6rem);\n  --step-5: clamp(3rem, 1.2rem + 6.4vw, 7rem);\n  --leading-display: 1;\n  --leading-tight: 0.98;\n  --leading-body: 1.56;\n  --weight-display: 400;\n  --weight-action: 650;\n  --tracking-display: -0.04em;\n  --radius-sm: 0;\n  --radius-lg: 0;\n  --width-text: 54ch;\n  --section-gap: clamp(3rem, 8vw, 7.5rem);\n  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */\n  color-scheme: light;\n  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);\n  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);\n  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);\n  --rule-weight: 1px;\n  --frame-border: none;\n  --frame-shadow: none;\n  --action-border-color: transparent;\n  --action-shadow: none;\n  --action-press: initial;\n  --duration: 160ms;\n  font-synthesis-style: auto;\n  color: var(--color-text, #1b1f22);\n  background-color: var(--color-bg, #ffffff);\n  font-family: var(--font-body, system-ui, sans-serif);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :root[data-style=\"exhibition-white\"],\n  [data-style=\"exhibition-white\"] {\n    --duration: 0ms;\n  }\n}\n",
       "type": "registry:file",
       "target": "~/src/styles/site-styles/exhibition-white.css"
     }
   ],
   "meta": {
-    "version": "0.1.0",
+    "version": "0.1.1",
     "tags": [
       "style",
       "gallery",
       "light",
       "image-led",
-      "quiet"
+      "quiet",
+      "neutral",
+      "white"
     ],
     "useWhen": "Galleries, studios, makers and product collections where strong photographs or objects carry the page and text stays short.",
     "avoidWhen": "Pages with no real images, where the quiet palette and long pauses read as empty; dense service tasks; a brand that already has colors and fonts.",
-    "summary": "image-led style: gallery white, plum ink (data-style=\"exhibition-white\": Outfit)"
+    "summary": "image-led style: gallery white, plum ink (data-style=\"exhibition-white\": Outfit)",
+    "character": {
+      "mood": [
+        "quiet",
+        "airy",
+        "gallery",
+        "refined"
+      ],
+      "temperature": "neutral",
+      "scheme": "light",
+      "contrast": "text 15.66:1, muted 6.78:1 on the ground",
+      "jobs": [
+        "galleries",
+        "makers and studios",
+        "collections",
+        "photographers"
+      ]
+    }
   },
   "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\"; and set data-style=\"exhibition-white\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
   "categories": [

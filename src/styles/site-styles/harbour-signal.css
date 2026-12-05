@@ -1,0 +1,70 @@
+/* Astro Blocks — style-harbour-signal — MIT — https://github.com/lambda-curry/astro-blocks */
+/* Style: Harbour Signal. A quayside notice at dusk: deep slate-teal ground, chalk text, one signal-yellow accent,
+   slab display over a plain sans and mono labels for times and tides.
+   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,
+   so every block follows and none is edited. Fonts install with this item as font-zilla-slab, font-public-sans and font-jetbrains-mono. Link them in <head>:
+     <link rel="stylesheet" href="/fonts/zilla-slab.css" />
+     <link rel="stylesheet" href="/fonts/public-sans.css" />
+     <link rel="stylesheet" href="/fonts/jetbrains-mono.css" />
+   Import this file once, after tokens.css and after any pairing: @import "./site-styles/harbour-signal.css";
+   Then set data-style="harbour-signal" on <html> for the whole site, or on one wrapper for a single page or band.
+   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.
+   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */
+:root[data-style="harbour-signal"],
+[data-style="harbour-signal"] {
+  color-scheme: dark;
+  --color-bg: #12232b;
+  --color-surface: #1b3039;
+  --color-text: #eaf1ef;
+  --color-muted: #b9cacb;
+  /* Yellow is the one signal: actions, links and selected chips. The focus ring is a cool cyan so it never reads as a button. */
+  --color-accent: #f3cf4b;
+  --color-on-accent: #12232b;
+  --color-border: #6f8d93;
+  --color-link: #f3cf4b;
+  --color-focus: #8fd6ec;
+  --color-inverse-bg: #213b45;
+  --color-inverse-text: #eaf1ef;
+  --color-rule: #4d6d75;
+  --font-display: "Zilla Slab", Rockwell, "Roboto Slab", Georgia, serif;
+  --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "JetBrains Mono", ui-monospace, monospace;
+  --label-size: 0.78rem;
+  --label-tracking: 0.06em;
+  --label-transform: uppercase;
+  --step-2: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  --step-4: clamp(2.5rem, 1.5rem + 4.2vw, 5.4rem);
+  --step-5: clamp(2.9rem, 1.6rem + 5.4vw, 6.4rem);
+  --leading-display: 1.04;
+  --leading-tight: 1;
+  --leading-body: 1.6;
+  --weight-display: 700;
+  --weight-action: 700;
+  --tracking-display: -0.01em;
+  --radius-sm: 0.25rem;
+  --radius-lg: 0.375rem;
+  --section-gap: clamp(3rem, 8vw, 7rem);
+  --width-text: 58ch;
+  --frame-border: 1px solid #4d6d75;
+  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */
+  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --rule-weight: 1px;
+  --frame-shadow: none;
+  --action-border-color: transparent;
+  --action-shadow: none;
+  --action-press: initial;
+  --duration: 160ms;
+  font-synthesis-style: auto;
+  color: var(--color-text, #1b1f22);
+  background-color: var(--color-bg, #ffffff);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="harbour-signal"],
+  [data-style="harbour-signal"] {
+    --duration: 0ms;
+  }
+}

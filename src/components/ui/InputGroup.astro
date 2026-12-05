@@ -1,0 +1,242 @@
+---
+// Astro Blocks — input-group — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+interface Props extends Omit<HTMLAttributes<"input">, "type" | "name" | "id" | "value" | "required"> {
+  /** The visible label, such as "Email address" or "Search the catalogue". */
+  label: string;
+  /** The submitted field name. */
+  name: string;
+  /** What the button does, such as "Subscribe", "Search" or "Check my postcode". */
+  action: string;
+  /** search adds a magnifier inside the field. */
+  type?: "text" | "email" | "search" | "tel" | "url" | "number";
+  /** solid and outline join the button to the field; quiet sets it beside the field as a text action. */
+  variant?: "solid" | "outline" | "quiet";
+  /** Guidance under the row, such as how often the newsletter comes. */
+  hint?: string;
+  /** The error message. Marks the input invalid and announces the message with it. */
+  error?: string;
+  required?: boolean;
+  /** The current value, such as what the visitor submitted when the form comes back with an error. */
+  value?: string;
+  /** Hides the label on screen but keeps it for screen readers. Only when the action and placeholder already say what goes in. */
+  hideLabel?: boolean;
+  /** The input's id, for the label and for error links such as href="#email". Defaults to one derived from name. */
+  id?: string;
+  /** Read before the error message by screen readers, hidden on screen. */
+  errorLabel?: string;
+}
+
+const {
+  label,
+  name,
+  action,
+  type = "text",
+  variant = "solid",
+  hint,
+  error,
+  required,
+  value,
+  hideLabel = false,
+  id,
+  errorLabel = "Error:",
+  class: className,
+  "aria-describedby": describedBy,
+  ...attrs
+} = Astro.props;
+const controlId = id ?? (name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "input");
+const hintId = hint ? `${controlId}-hint` : undefined;
+const errorId = error ? `${controlId}-error` : undefined;
+---
+
+<div class:list={["input-group", type, variant, { invalid: error }, className]}>
+  <label for={controlId} class:list={{ "visually-hidden": hideLabel }}>{label}</label>
+  <div class="row">
+    {
+      type === "search" && (
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="m13 13 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      )
+    }
+    <input
+      {...attrs}
+      id={controlId}
+      name={name}
+      type={type}
+      value={value}
+      required={required}
+      class="control"
+      aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined}
+      aria-invalid={error ? "true" : attrs["aria-invalid"]}
+    />
+    <Button type="submit" variant={variant} disabled={attrs.disabled}>{action}</Button>
+  </div>
+  {hint && <p class="hint" id={hintId}>{hint}</p>}
+  {
+    error && (
+      <p class="error" id={errorId}>
+        <span class="visually-hidden">{errorLabel} </span>
+        {error}
+      </p>
+    )
+  }
+</div>
+
+<style>
+  /* The input reads the same optional field tokens as Field (--field-bg, --radius-field, --field-frame, --field-inset)
+     and the button is the site's Button, so the row carries the brand's action tokens too. */
+  .input-group {
+    --_line: color-mix(in oklab, currentColor 55%, var(--color-bg, #ffffff));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    color: var(--color-text, #1b1f22);
+  }
+  label {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.35;
+  }
+  /* Stretch makes the input and the button exactly one height, whatever their fonts. */
+  .row {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+  }
+  .control {
+    --_edge: var(--_line);
+    --_side: color-mix(in oklab, var(--_edge) calc(var(--field-frame, 1) * 100%), transparent);
+    --_radius: var(--radius-field, var(--radius-sm, 0.375rem));
+    flex: 1 1 10rem;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: max(44px, calc(1lh + 1.2rem + 2px));
+    margin: 0;
+    padding: 0.6rem var(--field-inset, 0.75rem);
+    border: 1px solid;
+    border-color: var(--_side) var(--_side) var(--_edge);
+    border-radius: var(--_radius) var(--_radius) calc(var(--_radius) * var(--field-frame, 1)) calc(var(--_radius) * var(--field-frame, 1));
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    background: var(--field-bg, var(--color-bg, #ffffff));
+    color: inherit;
+    font: inherit;
+    font-size: max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)));
+    line-height: 1.4;
+    transition:
+      border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .control::placeholder {
+    color: var(--color-muted, #555c62);
+    opacity: 1;
+  }
+  .control:hover:not(:disabled) {
+    --_edge: currentColor;
+  }
+  .control:focus-visible {
+    --_edge: var(--color-focus, #1f4f5f);
+    box-shadow: inset 0 -1px 0 var(--_edge);
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  /* Dashed and muted rather than faded, so a disabled value stays readable. */
+  .control:disabled {
+    border-style: dashed;
+    color: var(--color-muted, #555c62);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  .invalid .control,
+  .control:user-invalid {
+    --_edge: var(--_error);
+    box-shadow:
+      inset 0 -1px 0 var(--_edge),
+      inset 0 0 0 calc(var(--field-frame, 1) * 1px) var(--_edge);
+  }
+  /* Joined: the button takes the field's end, sharing its edge. */
+  .row > :global(.ab-button) {
+    flex: none;
+    min-block-size: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .row > :global(.ab-button:focus-visible) {
+    z-index: 1;
+  }
+  .quiet .control {
+    border-start-end-radius: var(--_radius);
+    border-end-end-radius: calc(var(--_radius) * var(--field-frame, 1));
+  }
+  .quiet .row {
+    gap: 1.25rem;
+  }
+  .search .control {
+    padding-inline-start: calc(var(--field-inset, 0.75rem) + 1.75rem);
+  }
+  .icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--field-inset, 0.75rem);
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin-block-start: -0.575rem;
+    color: var(--color-muted, #555c62);
+    pointer-events: none;
+  }
+  .hint,
+  .error {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .hint {
+    color: var(--color-muted, #555c62);
+  }
+  .error {
+    color: var(--_error);
+    font-weight: var(--weight-action, 600);
+  }
+  /* Narrow columns stack the button under the field at full width, each with its whole shape back. */
+  @container (max-width: 22rem) {
+    .row {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .control,
+    .quiet .control {
+      flex: none;
+      inline-size: 100%;
+      border-start-end-radius: var(--_radius);
+      border-end-end-radius: calc(var(--_radius) * var(--field-frame, 1));
+    }
+    /* Stacked, the row also holds the button, so center the icon on the input itself. */
+    .icon {
+      inset-block-start: calc(max(44px, calc(1.4 * max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem))) + 1.2rem + 2px)) / 2);
+    }
+    .row > :global(.ab-button) {
+      min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
+      border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    }
+    .row > :global(.quiet) {
+      align-self: start;
+    }
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

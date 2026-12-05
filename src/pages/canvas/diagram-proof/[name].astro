@@ -1,0 +1,38 @@
+---
+// Diagram proofs: one owner-fact diagram (hours-scale, capacity-dots, access-route) inside a real section of an
+// alternate fictional brand (brand=alt is cool-toned, brand=alt2 a warm or unexpected palette), or its stock usage
+// example (no brand). /canvas/diagram-proof/hours-scale?brand=alt&theme=default
+import Canvas from "../../../layouts/Canvas.astro";
+
+const name = Astro.params.name ?? "";
+const requested = Astro.url.searchParams.get("brand") ?? "";
+const brand = /^alt\d*$/.test(requested) ? requested : "example";
+const theme = Astro.url.searchParams.get("theme");
+const examples = import.meta.glob<{ default: any }>("../../../components/examples/*.astro", { eager: true });
+const proofs = import.meta.glob<{ default: any }>("../../../components/gallery/diagram-proofs/*.astro", { eager: true });
+const allowed = ["hours-scale", "capacity-dots", "access-route"];
+const Proof = !allowed.includes(name)
+  ? undefined
+  : brand === "example"
+    ? examples[`../../../components/examples/${name}.astro`]?.default
+    : proofs[`../../../components/gallery/diagram-proofs/${name}.${brand}.astro`]?.default;
+if (!Proof) return new Response("Not found", { status: 404 });
+---
+
+<Canvas title={`${name} proof`} theme={theme}>
+  <main>
+    <h1 class="proof-title">{name}{brand === "example" ? " (stock usage example)" : ` (${brand} brand)`}</h1>
+    <Proof />
+  </main>
+</Canvas>
+
+<style>
+  .proof-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

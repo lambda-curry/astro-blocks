@@ -1,0 +1,144 @@
+---
+// Header proof page: Northgate Cycle Works (owner facts from src/data/originals/cycle.json). variant=new puts
+// header-counter in the letterboard's header slot; control is today's stage (header-minimal); dock is header-dock.
+import HeroLetterboard from "../../blocks/HeroLetterboard.astro";
+import HeaderCounter from "../../blocks/HeaderCounter.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import HeaderDock from "../../blocks/HeaderDock.astro";
+import FeaturesEditorial from "../../blocks/FeaturesEditorial.astro";
+import LocationsVisit from "../../blocks/LocationsVisit.astro";
+import FooterColophon from "../../blocks/FooterColophon.astro";
+
+interface Props {
+  variant: "new" | "nomark" | "long" | "control" | "dock";
+}
+const { variant } = Astro.props;
+// new: the counter with an original hex-nut mark and a stacked condensed wordmark; nomark: the typographic fallback;
+// long: a long trading name with the mark, to show the wordmark shrinking and wrapping.
+const counter = variant === "new" || variant === "nomark" || variant === "long";
+const brandName = variant === "long" ? "Northgate Cycle Works & Wheel Building Co-operative" : "Northgate Cycle Works";
+const book = "https://book.northgatecycle.example";
+// The counter header carries the hours, number and address and keeps them pinned, so its page drops the opening's
+// status strip; the controls keep today's stage, strip included.
+const strip =
+  counter
+    ? {}
+    : {
+        hours: ["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"],
+        season: "From November to March we close at 6 pm on weekdays.",
+        address: "3318 Central Ave NE, Minneapolis, MN 55418",
+        phone: { label: "(612) 555-0148", href: "tel:+16125550148" },
+      };
+const links = [
+  { label: "Prices", href: "#prices" },
+  { label: "Used bikes", href: "#used" },
+  { label: "Visit", href: "#visit" },
+];
+---
+
+<main>
+  <HeroLetterboard
+    id="prices"
+    title="Repairs & prices"
+    intro="Most tune-ups are done in 2–3 days; in April and May it can be a week."
+    rows={[
+      { name: "Flat fix", price: "$15 plus tube", note: "usually while you wait" },
+      { name: "Basic tune-up", price: "$85", note: "brakes, gears, wheel true, safety check" },
+      { name: "Full overhaul", price: "$220", note: "everything stripped, cleaned and rebuilt" },
+      { name: "Wheel build", price: "from $120 per wheel" },
+      { name: "Winter storage", price: "$60 for November–March", note: "includes a spring tune-up" },
+    ]}
+    notice="We don't work on e-bike motors or batteries."
+    actions={[
+      { label: "Book a repair online", href: book },
+      { label: "Call (612) 555-0148", href: "tel:+16125550148" },
+    ]}
+    aside="Or just walk in."
+    {...strip}
+    style="--hero-board-strip-key: #c9f24b;"
+  >
+    {
+      counter && (
+        <HeaderCounter
+          slot="header"
+          brand={brandName}
+          tone="inverse"
+          style={`--color-accent: #c9f24b; --color-on-accent: #102b2e; --sec-counter-brand-case: uppercase; ${variant === "long" ? "" : "--sec-counter-brand-measure: 6.4em; "}--sec-counter-brand-leading: 0.86; --sec-counter-brand-size: 3.25rem; --sec-counter-brand-tracking: 0.01em; --sec-counter-mark-size: 3.5rem;`}
+          descriptor="Bike repair & used bikes · Northeast Minneapolis"
+          links={links}
+          phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
+          hours={["Tue–Fri 10–7", "Sat 9–5", "Closed Sun–Mon"]}
+          hoursNote="November to March, weekdays close at 6 pm."
+          address={{ label: "3318 Central Ave NE · Directions", href: "https://www.openstreetmap.org/search?query=3318%20Central%20Ave%20NE%20Minneapolis" }}
+          action={{ label: "Book a repair", href: book }}
+        >
+          {variant !== "nomark" && (
+            <svg slot="mark" viewBox="0 0 48 48" width="48" height="48">
+              <polygon points="24,2 43,13 43,35 24,46 5,35 5,13" fill="#c9f24b" />
+              <circle cx="24" cy="24" r="9.5" fill="#102b2e" />
+              <circle cx="24" cy="24" r="9.5" fill="none" stroke="#c9f24b" stroke-width="2.5" stroke-dasharray="3 2.2" />
+            </svg>
+          )}
+        </HeaderCounter>
+      )
+    }
+    {
+      variant === "control" && (
+        <HeaderMinimal slot="header" brand="Northgate Cycle Works" links={links} action={{ label: "Book a repair", href: book }} />
+      )
+    }
+    {
+      variant === "dock" && (
+        <HeaderDock
+          slot="header"
+          brand="Northgate Cycle Works"
+          status={["Tue–Fri 10–7 · Sat 9–5 · Closed Sun–Mon", "(612) 555-0148"]}
+          tasks={[
+            { label: "Book a repair", hint: "Online, or walk in", href: book, primary: true },
+            { label: "Prices", hint: "Tune-up $85", href: "#prices" },
+            { label: "Used bikes", hint: "$250–$700", href: "#used" },
+            { label: "Visit", hint: "3318 Central Ave NE", href: "#visit" },
+          ]}
+        />
+      )
+    }
+  </HeroLetterboard>
+  <FeaturesEditorial
+    id="used"
+    title="Used bikes"
+    intro="We fix up and sell around 10–15 used bikes a month. The list changes weekly."
+    tone="surface"
+    items={[
+      { title: "Fixed up here", text: "Every used bike goes through the same overhaul checklist as a customer's.", label: "$250–$700" },
+      { title: "60-day warranty", text: "If something we touched fails in the first 60 days, we fix it.", label: "Every bike" },
+      { title: "This week's list", text: "We keep the current bikes on one page so it is never out of date.", label: "See the list", href: "https://northgatecycle.example/used" },
+    ]}
+  />
+  <LocationsVisit
+    id="visit"
+    title="Visit the shop"
+    locations={[
+      {
+        name: "Northgate Cycle Works",
+        address: ["3318 Central Ave NE", "Minneapolis, MN 55418"],
+        hours: [
+          { days: "Tue–Fri", time: "10 am–7 pm" },
+          { days: "Saturday", time: "9 am–5 pm" },
+          { days: "Sun–Mon", time: "Closed" },
+        ],
+        phone: "(612) 555-0148",
+        directions: "https://www.openstreetmap.org/search?query=3318%20Central%20Ave%20NE%20Minneapolis",
+        note: "From November to March we close at 6 pm on weekdays.",
+      },
+    ]}
+  />
+</main>
+<FooterColophon
+  name="Northgate Cycle Works"
+  signoff="Ray Okafor, owner. Walk in, or book online."
+  columns={[
+    { title: "Visit", lines: ["3318 Central Ave NE", "Minneapolis, MN 55418"] },
+    { title: "Hours", rows: [{ label: "Tue–Fri", value: "10 am–7 pm" }, { label: "Sat", value: "9 am–5 pm" }, { label: "Sun–Mon", value: "Closed" }] },
+    { title: "Contact", links: [{ label: "(612) 555-0148", href: "tel:+16125550148" }, { label: "Book a repair", href: book }] },
+  ]}
+/>

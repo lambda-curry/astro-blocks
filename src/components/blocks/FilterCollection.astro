@@ -416,27 +416,39 @@ const initialVisible = new Set(
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
   }
-  .fc-input {
+  /* The search input and combobox shells read the same optional field roles as Field (--field-bg, --radius-field,
+     --field-frame, --field-inset) and the buttons read the action roles (see tokens.css), so the bar carries the
+     site's control style. Unset, they render as before. */
+  .fc-input,
+  .fc-combo-control {
+    --_edge: color-mix(in oklab, var(--color-text, #1b1f22) 55%, var(--color-bg, #ffffff));
+    --_side: color-mix(in oklab, var(--_edge) calc(var(--field-frame, 1) * 100%), transparent);
+    --_radius: var(--radius-field, var(--radius-sm, 0.375rem));
     min-block-size: var(--_fc-control-min-height);
-    padding: var(--_fc-control-pad-y) 0.75rem;
+    font-size: var(--_fc-control-font-size);
+    line-height: var(--_fc-control-line-height);
+    background: var(--field-bg, var(--color-bg, #ffffff));
+    border: 1px solid;
+    border-color: var(--_side) var(--_side) var(--_edge);
+    border-radius: var(--_radius) var(--_radius) calc(var(--_radius) * var(--field-frame, 1)) calc(var(--_radius) * var(--field-frame, 1));
+  }
+  .fc-input {
+    padding: var(--_fc-control-pad-y) var(--field-inset, 0.75rem);
     font: inherit;
     font-size: var(--_fc-control-font-size);
     line-height: var(--_fc-control-line-height);
     color: var(--color-text, #1b1f22);
-    background: var(--color-bg, #ffffff);
-    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 55%, var(--color-bg, #ffffff));
-    border-radius: var(--radius-sm, 0.375rem);
     width: 100%;
   }
   .fc-combo-control {
     display: flex;
     align-items: stretch;
-    min-block-size: var(--_fc-control-min-height);
-    font-size: var(--_fc-control-font-size);
-    line-height: var(--_fc-control-line-height);
-    background: var(--color-bg, #ffffff);
-    border: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 55%, var(--color-bg, #ffffff));
-    border-radius: var(--radius-sm, 0.375rem);
+  }
+  /* The muted role rather than the browser's grey, which falls under 4.5:1 on a tinted field. */
+  .fc-input::placeholder,
+  ui-combobox-input input::placeholder {
+    color: var(--color-muted, #555c62);
+    opacity: 1;
   }
   .fc-combo-control:focus-within {
     outline: 3px solid var(--color-focus, #1f4f5f);
@@ -457,7 +469,9 @@ const initialVisible = new Set(
     color: var(--color-text, #1b1f22);
     font: inherit;
     min-block-size: 0;
-    padding: var(--_fc-control-pad-y) 0.75rem;
+    /* Over the shell's 1px border too, so the typing target is the shell's full 44px. */
+    margin-block: -1px;
+    padding: var(--_fc-control-pad-y) var(--field-inset, 0.75rem);
     width: 100%;
     outline: none;
   }
@@ -465,8 +479,10 @@ const initialVisible = new Set(
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 40px;
+    min-inline-size: 44px;
     min-block-size: 0;
+    /* Reach over the shell's 1px border, so the trigger is a full 44px target with no visible change. */
+    margin-block: -1px;
     padding: 0;
     border: 0;
     border-inline-start: 1px solid var(--color-border, #8e979e);
@@ -549,18 +565,28 @@ const initialVisible = new Set(
     justify-content: center;
     min-height: 44px;
     padding: 0.5rem 1rem;
-    border-radius: var(--radius-sm, 0.375rem);
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
     font: inherit;
+    font-family: var(--font-action);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
+    letter-spacing: var(--action-tracking);
     text-decoration: none;
+    text-transform: var(--action-case);
     cursor: pointer;
   }
+  .fc-btn:active:not(:disabled) {
+    translate: var(--action-press, 0 0);
+  }
+  /* A transparent edge shows the fill beneath it, so the stock look is unchanged; a brand edge color reads through. */
   .fc-btn-solid {
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
-    border: 1px solid var(--color-accent, #1f4f5f);
+    border: 1px solid var(--action-border-color, transparent);
     box-shadow: var(--action-shadow, none);
+  }
+  .fc-btn-solid:active {
+    box-shadow: none;
   }
   .fc-btn-outline {
     background: var(--color-bg, #ffffff);

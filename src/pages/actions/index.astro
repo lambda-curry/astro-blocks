@@ -1,0 +1,208 @@
+---
+// Four action and field directions: each shown live with the real primitives, beside the token block that makes it.
+import Base from "../../layouts/Base.astro";
+import Button from "../../components/ui/Button.astro";
+import InputGroup from "../../components/ui/InputGroup.astro";
+import ChoiceGroup from "../../components/ui/ChoiceGroup.astro";
+import Field from "../../components/ui/Field.astro";
+import "../../styles/gallery-actions.css";
+
+const directions = [
+  {
+    brand: "lantern",
+    name: "Typographic",
+    business: "Lantern Row Books, a bookshop",
+    use: "Bookshops, galleries, publishers and studios: serif-led sites where boxed fields would feel like software.",
+    source: { label: "Teenage Engineering", href: "https://teenage.engineering/", move: "sets labels on thin underlines like form fields" },
+    tokens: `--field-bg: transparent;\n--field-frame: 0;\n--field-inset: 0px;\n--action-case: uppercase;\n--action-tracking: 0.09em;`,
+    with: "Square corners: --radius-sm: 0px.",
+    fonts: ["instrument-serif", "instrument-sans"],
+  },
+  {
+    brand: "spoke",
+    name: "Offset",
+    business: "Spoke & Mallet, a community bike workshop",
+    use: "Workshops, venues, events and makers with a printed, poster or zine voice.",
+    source: { label: "Gumroad", href: "https://gumroad.com/", move: "prints black-edged buttons on a hard shadow they drop into when pressed" },
+    tokens: `--action-border-color: #161412;\n--action-shadow: 0.25rem 0.25rem 0 #161412;\n--action-press: 0.25rem 0.25rem;\n--font-action: "Barlow Condensed", sans-serif;\n--action-case: uppercase;\n--action-tracking: 0.04em;\n--field-bg: #ffffff;`,
+    with: "Square corners: --radius-sm: 0px.",
+    fonts: ["barlow-condensed", "public-sans"],
+  },
+  {
+    brand: "pierhouse",
+    name: "Soft",
+    business: "Pierhouse Kitchen, a seafood restaurant",
+    use: "Restaurants, cafés, wellness and care, family services.",
+    source: { label: "Material 3 filled text field", href: "https://m3.material.io/components/text-fields/overview", move: "keeps a fill with a bottom indicator; Fishwife routes shoppers with big pill buttons" },
+    tokens: `--radius-action: 999px;\n--radius-field: 0.75rem;\n--field-bg: #e2dfe7;\n--field-frame: 0;\n--action-press: 0 1px;`,
+    with: "Give --field-bg a tint of your surface; the bottom rule keeps the field's 3:1 boundary.",
+    fonts: ["fraunces", "source-sans-3"],
+  },
+  {
+    brand: "kirkstall",
+    name: "Service",
+    business: "Kirkstall Heating, a boiler engineer",
+    use: "Trades, clinics, councils and utilities: one task first, many fields, fast scanning.",
+    source: { label: "GOV.UK", href: "https://www.gov.uk/", move: "opens on one large search field, and its buttons sink into a darker bottom edge when pressed" },
+    tokens: `--action-trail: "→";\n--action-shadow: 0 2px 0 #18208a;\n--action-press: 0 2px;\n--field-bg: #ffffff;`,
+    with: "A small radius: --radius-sm: 0.25rem. Set the shadow to a dark shade of your accent.",
+    fonts: ["archivo"],
+  },
+];
+---
+
+<Base title="Actions and fields" description="Four directions for buttons and form fields, each one token block in a site's theme.">
+  {directions.flatMap((d) => d.fonts).map((f) => <link rel="stylesheet" href={`/fonts/${f}.css`} />)}
+  <div class="actions-index">
+    <header class="head">
+      <h1>Actions and fields</h1>
+      <p class="lede">
+        Buttons and inputs carry a brand as much as its type. Each direction below is one block of optional tokens in the site's theme.
+        Every Button, Field, ChoiceGroup and InputGroup follows, including the ones inside blocks, at one shared height.
+        Unset, they keep the stock look.
+      </p>
+      <p><a href="https://github.com/lambda-curry/astro-blocks/blob/main/docs/actions-and-fields.md">All the roles, recipes and contrast notes</a></p>
+      <nav class="styles" aria-label="Whole-site styles on one page">
+        <p>The whole-site styles on one identical page:</p>
+        <ul>
+          {[["stock", "No style"], ["drafting-table", "Drafting Table"], ["exhibition-white", "Exhibition White"], ["night-score", "Night Score"], ["poster-ink", "Poster Ink"], ["public-counter", "Public Counter"], ["harbour-signal", "Harbour Signal"]].map(([slug, label]) => (
+            <li><a href={`/actions/styles/${slug}`}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    {
+      directions.map((d) => (
+        <section class="direction" aria-labelledby={`${d.brand}-title`}>
+          <div class="about">
+            <h2 id={`${d.brand}-title`}>{d.name}</h2>
+            <p class="business">{d.business}</p>
+            <p>{d.use}</p>
+            <p class="source">
+              <a href={d.source.href}>{d.source.label}</a> {d.source.move}.
+            </p>
+            <p class="code-label" id={`${d.brand}-code`}>Copy into your theme's :root, after its palette and type</p>
+            <pre aria-labelledby={`${d.brand}-code`}><code>{d.tokens}</code></pre>
+            <p class="with">{d.with}</p>
+            <p class="pages">
+              <a href={`/actions/${d.brand}`}>Whole page</a>
+              <a href={`/actions/${d.brand}?mode=before`}>The same page today</a>
+            </p>
+          </div>
+          <div class="actions-swatch swatch" data-brand={d.brand} data-mode="after">
+            <div class="row">
+              <Button href={`/actions/${d.brand}`}>Book now</Button>
+              <Button href={`/actions/${d.brand}`} variant="outline">Details</Button>
+              <Button href={`/actions/${d.brand}`} variant="quiet">Read more</Button>
+            </div>
+            <form action={`/actions/${d.brand}`} method="get">
+              <InputGroup label="Newsletter" name={`${d.brand}-email`} type="email" action="Subscribe" placeholder="you@example.com" hint="Monthly. Unsubscribe in one click." />
+            </form>
+            <Field label="Email" name={`${d.brand}-error`} type="email" value="sam@" error="Enter an email address like name@example.com" />
+            <ChoiceGroup legend="Time" name={`${d.brand}-time`} options={[{ label: "18:30", value: "1830", checked: true }, { label: "19:00", value: "1900" }, { label: "21:00 full", value: "2100", disabled: true }]} />
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .actions-index {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-7, 3rem);
+    padding-block: var(--space-7, 3rem);
+  }
+  .head {
+    max-inline-size: 46rem;
+  }
+  .head h1 {
+    margin: 0 0 var(--space-4, 1rem);
+  }
+  .lede {
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+  }
+  .styles p {
+    margin: var(--space-4, 1rem) 0 0;
+  }
+  .styles ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .styles a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  .direction {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+    padding-block-start: var(--space-6, 2rem);
+    border-block-start: 2px solid currentColor;
+  }
+  /* Grid items default to their content's width; a long token line must scroll inside its pre, not widen the page. */
+  .direction > * {
+    min-inline-size: 0;
+  }
+  .about > * {
+    margin: 0 0 var(--space-3, 0.75rem);
+  }
+  .about h2 {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+  }
+  .business,
+  .code-label,
+  .with {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  pre {
+    overflow-x: auto;
+    padding: var(--space-4, 1rem);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-surface, #f3f4f1);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5, 1.5rem);
+  }
+  .pages a,
+  .head > p > a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  .swatch {
+    container-type: inline-size;
+    display: grid;
+    align-content: start;
+    gap: var(--space-5, 1.5rem);
+    padding: clamp(1.25rem, 4cqi, 2.5rem);
+    border-radius: var(--radius-lg, 1rem);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem) var(--space-5, 1.5rem);
+  }
+  form {
+    margin: 0;
+  }
+  @container (min-width: 56rem) {
+    .direction {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--space-7, 3rem);
+    }
+  }
+</style>

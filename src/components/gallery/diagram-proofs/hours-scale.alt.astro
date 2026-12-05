@@ -1,0 +1,76 @@
+---
+// Cool brand: a fictional outdoor lido. Ice ground, deep sea ink, two kinds of session in two blues, Archivo.
+import HoursScale from "../../ui/HoursScale.astro";
+---
+
+<link rel="stylesheet" href="/fonts/archivo.css" />
+<section class="proof">
+  <div class="rail">
+    <header>
+      <p class="kicker">Kestrel Lido · Harbour Road</p>
+      <h2>Session times</h2>
+      <p class="lede">Lane swimming before work, public swimming through the day. The pool is closed on Mondays for cleaning.</p>
+    </header>
+    <HoursScale
+      days={[
+        { day: "Monday", note: "Closed for cleaning" },
+        { day: "Tuesday", spans: [{ from: "06:30", to: "09:00", label: "Lanes" }, { from: "12:00", to: "18:00", label: "Public" }] },
+        { day: "Wednesday", spans: [{ from: "06:30", to: "09:00", label: "Lanes" }, { from: "12:00", to: "18:00", label: "Public" }] },
+        { day: "Thursday", spans: [{ from: "06:30", to: "09:00", label: "Lanes" }, { from: "12:00", to: "20:30", label: "Public" }] },
+        { day: "Friday", spans: [{ from: "06:30", to: "09:00", label: "Lanes" }, { from: "12:00", to: "18:00", label: "Public" }] },
+        { day: "Saturday", spans: [{ from: "08:00", to: "18:00", label: "Public" }] },
+        { day: "Sunday", spans: [{ from: "08:00", to: "10:00", label: "Lanes" }, { from: "10:00", to: "17:00", label: "Public" }] },
+      ]}
+      caption="Last entry 45 minutes before each session ends."
+    />
+  </div>
+</section>
+
+<style>
+  .proof {
+    --color-bg: #e8f1f4;
+    --color-text: #0e2a38;
+    --color-muted: #3f5866;
+    --color-accent: #11618a;
+    --hours-bar: #11618a;
+    --hours-bar-alt: #6fb3cf;
+    --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    --font-label: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    container-type: inline-size;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .rail {
+    display: grid;
+    gap: 2rem;
+    inline-size: min(72rem, 100% - 2 * clamp(1.25rem, 4vw, 4rem));
+    margin-inline: auto;
+  }
+  .kicker {
+    margin: 0;
+    font: 700 0.78rem/1.3 var(--font-label);
+    font-stretch: 125%;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  h2 {
+    margin: 0.5rem 0;
+    font: 800 clamp(2.4rem, 1.4rem + 4vw, 4.4rem) / 0.95 var(--font-display);
+    font-stretch: 75%;
+    text-transform: uppercase;
+  }
+  .lede {
+    margin: 0;
+    max-inline-size: 52ch;
+    color: var(--color-muted);
+  }
+  @container (min-width: 60rem) {
+    .rail {
+      grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 2fr);
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+</style>

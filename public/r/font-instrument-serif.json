@@ -3,7 +3,7 @@
   "name": "font-instrument-serif",
   "title": "Font: Instrument Serif",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A narrow, high-contrast display serif in one weight, with a true italic. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
+  "description": "A narrow, high-contrast display serif in one weight, with a true italic. Pair with Instrument Sans. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
   "files": [
     {
       "path": "public/fonts/instrument-serif.css",
@@ -24,11 +24,20 @@
     ],
     "useWhen": "Publications, studios, practices and hospitality with a few large, elegant headings or an italic quotation.",
     "avoidWhen": "Small labels, body copy or many headings; anywhere bold is expected, since it has one weight.",
-    "summary": "display font (link /fonts/instrument-serif.css: Instrument Serif, 400)",
+    "summary": "narrow high-contrast serif for display (link /fonts/instrument-serif.css)",
     "font": {
       "family": "Instrument Serif",
       "roles": [
         "display"
+      ],
+      "character": "narrow high-contrast serif",
+      "characterWords": [
+        "narrow",
+        "high contrast",
+        "elegant"
+      ],
+      "pairsWith": [
+        "font-instrument-sans"
       ],
       "stylesheet": "/fonts/instrument-serif.css",
       "stack": "\"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -55,7 +64,7 @@
       "source": "@fontsource/instrument-serif@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-serif-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-instrument-sans (body/ui). static 400; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-serif-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

@@ -1,0 +1,18 @@
+---
+import HoursScale from "../ui/HoursScale.astro";
+---
+
+<div style="padding-block: 3rem;">
+  <HoursScale
+    caption="Walk-ins welcome; the kitchen takes last orders 30 minutes before close."
+    days={[
+      { day: "Monday" },
+      { day: "Tuesday", spans: [{ from: "08:00", to: "15:00", label: "Café" }] },
+      { day: "Wednesday", spans: [{ from: "08:00", to: "15:00", label: "Café" }] },
+      { day: "Thursday", spans: [{ from: "08:00", to: "15:00", label: "Café" }] },
+      { day: "Friday", spans: [{ from: "08:00", to: "15:00", label: "Café" }, { from: "18:00", to: "22:00", label: "Supper" }] },
+      { day: "Saturday", spans: [{ from: "09:00", to: "15:00", label: "Café" }, { from: "18:00", to: "22:00", label: "Supper" }] },
+      { day: "Sunday", spans: [{ from: "09:00", to: "14:00", label: "Café" }] },
+    ]}
+  />
+</div>

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "style-harbour-signal",
+  "title": "Style: Harbour Signal",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "A quayside notice at dusk: deep slate-teal ground, chalk text and one signal-yellow accent, Zilla Slab display over Public Sans with JetBrains Mono labels for times and tides. Installs three font items plus a 2 KB token stylesheet.",
+  "registryDependencies": [
+    "lambda-curry/astro-blocks/font-zilla-slab#v0.1.25",
+    "lambda-curry/astro-blocks/font-public-sans#v0.1.25",
+    "lambda-curry/astro-blocks/font-jetbrains-mono#v0.1.25"
+  ],
+  "files": [
+    {
+      "path": "src/styles/site-styles/harbour-signal.css",
+      "content": "/* Astro Blocks — style-harbour-signal — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Style: Harbour Signal. A quayside notice at dusk: deep slate-teal ground, chalk text, one signal-yellow accent,\n   slab display over a plain sans and mono labels for times and tides.\n   Opt-in and whole-site: it sets color, type, space, shape and motion through the token names in tokens.css,\n   so every block follows and none is edited. Fonts install with this item as font-zilla-slab, font-public-sans and font-jetbrains-mono. Link them in <head>:\n     <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" />\n     <link rel=\"stylesheet\" href=\"/fonts/jetbrains-mono.css\" />\n   Import this file once, after tokens.css and after any pairing: @import \"./site-styles/harbour-signal.css\";\n   Then set data-style=\"harbour-signal\" on <html> for the whole site, or on one wrapper for a single page or band.\n   :root[data-style] outranks a plain :root, so a later tokens.css, pairing or theme.css :root cannot undo it.\n   To change a value, edit it here: this copy is yours. See docs/site-styles.md. */\n:root[data-style=\"harbour-signal\"],\n[data-style=\"harbour-signal\"] {\n  color-scheme: dark;\n  --color-bg: #12232b;\n  --color-surface: #1b3039;\n  --color-text: #eaf1ef;\n  --color-muted: #b9cacb;\n  /* Yellow is the one signal: actions, links and selected chips. The focus ring is a cool cyan so it never reads as a button. */\n  --color-accent: #f3cf4b;\n  --color-on-accent: #12232b;\n  --color-border: #6f8d93;\n  --color-link: #f3cf4b;\n  --color-focus: #8fd6ec;\n  --color-inverse-bg: #213b45;\n  --color-inverse-text: #eaf1ef;\n  --color-rule: #4d6d75;\n  --font-display: \"Zilla Slab\", Rockwell, \"Roboto Slab\", Georgia, serif;\n  --font-body: \"Public Sans\", ui-sans-serif, system-ui, sans-serif;\n  --font-label: \"JetBrains Mono\", ui-monospace, monospace;\n  --label-size: 0.78rem;\n  --label-tracking: 0.06em;\n  --label-transform: uppercase;\n  --step-2: clamp(1.75rem, 1.2rem + 2vw, 3rem);\n  --step-4: clamp(2.5rem, 1.5rem + 4.2vw, 5.4rem);\n  --step-5: clamp(2.9rem, 1.6rem + 5.4vw, 6.4rem);\n  --leading-display: 1.04;\n  --leading-tight: 1;\n  --leading-body: 1.6;\n  --weight-display: 700;\n  --weight-action: 700;\n  --tracking-display: -0.01em;\n  --radius-sm: 0.25rem;\n  --radius-lg: 0.375rem;\n  --section-gap: clamp(3rem, 8vw, 7rem);\n  --width-text: 58ch;\n  --frame-border: 1px solid #4d6d75;\n  /* Every other property a style sets, at its stock value, so this style starts clean when nested in another. */\n  --step--1: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);\n  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);\n  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);\n  --rule-weight: 1px;\n  --frame-shadow: none;\n  --action-border-color: transparent;\n  --action-shadow: none;\n  --action-press: initial;\n  --duration: 160ms;\n  font-synthesis-style: auto;\n  color: var(--color-text, #1b1f22);\n  background-color: var(--color-bg, #ffffff);\n  font-family: var(--font-body, system-ui, sans-serif);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  :root[data-style=\"harbour-signal\"],\n  [data-style=\"harbour-signal\"] {\n    --duration: 0ms;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/site-styles/harbour-signal.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "style",
+      "dark",
+      "cool",
+      "slab",
+      "marine",
+      "timetable",
+      "outdoor",
+      "signal",
+      "teal",
+      "yellow"
+    ],
+    "useWhen": "Ferries, boatyards, harbour and marine services, sailing and swim clubs, night markets and outdoor events where times, tides and one clear action carry the page.",
+    "avoidWhen": "Warm hospitality, luxury or wellness voices; photo-led pages that need a light ground; any brand whose own accent is already a strong colour, since yellow is the one signal.",
+    "summary": "cool dark style: slate-teal, chalk text, signal yellow (data-style=\"harbour-signal\": Zilla Slab)",
+    "character": {
+      "mood": [
+        "quayside",
+        "sturdy",
+        "nocturnal",
+        "signal"
+      ],
+      "temperature": "cool",
+      "scheme": "dark",
+      "contrast": "text 14.09:1, muted 9.51:1 on the ground",
+      "jobs": [
+        "ferry and boat timetables",
+        "harbour and marine services",
+        "sailing and swim clubs",
+        "night markets and outdoor events"
+      ]
+    }
+  },
+  "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> <link rel=\"stylesheet\" href=\"/fonts/jetbrains-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/harbour-signal.css\"; and set data-style=\"harbour-signal\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+  "categories": [
+    "foundation"
+  ],
+  "type": "registry:item"
+}

@@ -7,6 +7,9 @@ type Axis = { tag: string; min: number; default: number; max: number };
 type Font = {
   family: string;
   roles: string[];
+  character: string;
+  characterWords: string[];
+  pairsWith?: string[];
   stylesheet: string;
   stack: string;
   tokens: string[];
@@ -33,7 +36,8 @@ const companionFonts = fonts.filter(({ name }) => companions.includes(name.slice
 
 // One real brief per family: a two-line display phrase, a paragraph with emphasis, a label and an action, and a
 // numeric row with prices, hours and the confusable 0/O and 1/I/l.
-type Specimen = { weight: number; display: [string, string]; text: [string, string, string]; label: string; action: string; numbers: string; locale?: { text: string; lang: string } };
+type Locale = { text: string; lang: string; label: string; dir?: "rtl" };
+type Specimen = { weight: number; display: [string, string]; text: [string, string, string]; label: string; action: string; numbers: string; locales?: Locale[] };
 const specimens: Record<string, Specimen> = {
   "barlow-condensed": { weight: 700, display: ["Brake and clutch repair", "Same day on most vans"], text: ["Bring it in before nine and we call you by noon with a fixed quote. ", "No surprise invoices", ", and the old parts go back in your boot so you can see what we replaced."], label: "Bay 3 · MOT testing", action: "Book a slot", numbers: "MOT £54.85 · Mon–Fri 07:30–18:00 · Reg OI10 IOL" },
   archivo: { weight: 750, display: ["Precision castings,", "made to your drawing"], text: ["We machine aluminium and bronze parts from one-offs to runs of 5,000, with ", "a full inspection report", " on every batch."], label: "Part A-1140 · In stock", action: "Request a quote", numbers: "$1,249.00 · Lead time 10–14 days · 0O 1Il" },
@@ -50,12 +54,28 @@ const specimens: Record<string, Specimen> = {
   "bricolage-grotesque": { weight: 700, display: ["Saturday market,", "rain or shine"], text: ["Forty stalls of local produce, bread and plants in the old tram depot, ", "with live music from eleven", ". Bring a bag; we’re plastic-free."], label: "Community · Free entry", action: "See the stalls", numbers: "Stalls from $25 · Sat 08:00–13:00 · 0O 1Il" },
   "zilla-slab": { weight: 700, display: ["Notes from the", "letterpress workshop"], text: ["This week we set a poster in wood type and learned why ", "the ink wants warmth", ": a cold press leaves the reds patchy."], label: "Journal · Issue 7", action: "Read the issue", numbers: "Workshop $120 · Thu 18:00–21:00 · 0O 1Il" },
   "climate-crisis": { weight: 400, display: ["1.5°C is", "not a target"], text: ["Cities that cut emissions fastest share three habits: ", "they measure every street", ", publish the numbers, and fund the boring fixes first."], label: "Campaign · March 22", action: "Pledge your support", numbers: "March 22 · 11:00 · City Hall · 0O 1Il" },
-  koulen: { weight: 400, display: ["Water Festival", "on the river"], text: ["Boat races from Friday to Sunday, ", "with lanterns after dark", "."], label: "Riverside · Free", action: "See the schedule", numbers: "Nov 4–6 · 14:00–22:00 · 0O 1Il", locale: { text: "បុណ្យអុំទូក", lang: "km" } },
+  koulen: { weight: 400, display: ["Water Festival", "on the river"], text: ["Boat races from Friday to Sunday, ", "with lanterns after dark", "."], label: "Riverside · Free", action: "See the schedule", numbers: "Nov 4–6 · 14:00–22:00 · 0O 1Il", locales: [{ text: "បុណ្យអុំទូក", lang: "km", label: "Khmer" }] },
   "instrument-sans": { weight: 600, display: ["Quiet text under", "a loud headline"], text: ["A crisp grotesk for paragraphs, captions and controls, ", "with a variable weight", " from 400 to 700 and no italic in this cut."], label: "Body · UI", action: "Read more", numbers: "From $29 a month · 09:00–17:30 · 0O 1Il" },
   "funnel-display": { weight: 600, display: ["Weekly reports,", "written plainly"], text: ["One page every Monday with the three numbers that moved and ", "why they moved", ", in sentences your whole team can read."], label: "Reporting · Weekly", action: "Start free", numbers: "$12 per seat · Mondays 07:00 · 0O 1Il" },
   "funnel-sans": { weight: 600, display: ["Billing without", "the surprises"], text: ["Invoices go out on the first, with every line explained. ", "Cancel any time", " from the account page; nothing to call about."], label: "Billing · Account", action: "View invoices", numbers: "Invoice 0O-1Il-2026 · $1,480.00 · Due 30 days" },
+  fredoka: { weight: 620, display: ["A little lunch", "goes a long way."], text: ["Three good things to eat, cooked ", "in a narrow kitchen", " on Alder Street. Lunch starts at half past eleven."], label: "Lunch window · Today", action: "See today’s menu", numbers: "Tagliatelle $14 · Open 11:30–15:00 · 0O 1Il", locales: [{ text: "ארוחת צהריים חמה", lang: "he", label: "Hebrew", dir: "rtl" }] },
+  alegreya: { weight: 500, display: ["What the river leaves", "when it goes quiet"], text: ["We came to look for the silt line and found a string of ", "tiny crescent tracks", " running in the other direction. At the bank’s edge there were alder seeds and a flat green pebble."], label: "Dispatch 018 · 8 min read", action: "Read the dispatch", numbers: "5 December · Water level 1.28 m · 0O 1Il", locales: [{ text: "Hội chợ Ẩm thực Đường phố Việt", lang: "vi", label: "Vietnamese" }, { text: "Ο ποταμός και η πόλη", lang: "el", label: "Greek" }, { text: "Станция и веломастерская", lang: "ru", label: "Cyrillic" }] },
+  unbounded: { weight: 700, display: ["Low Gear", "Cycles"], text: ["Everyday repairs for bikes that go everywhere. ", "Drop off from 08:30", " and we’ll call when your bike is ready."], label: "Independent workshop", action: "See bench prices", numbers: "Brake adjustment $38 · Tue–Sat 08:30–18:00 · 0O 1Il", locales: [{ text: "Hội chợ Ẩm thực Đường phố Việt", lang: "vi", label: "Vietnamese" }, { text: "Станция и веломастерская", lang: "ru", label: "Cyrillic" }] },
+  gloock: { weight: 400, display: ["A table just", "before dark."], text: ["A three-course dinner from the market, ", "served as the light leaves", " the dining room."], label: "Vesper · First seating", action: "See the menu", numbers: "Three courses £54 · 18:00–21:15 · 0O 1Il", locales: [{ text: "Éclat du soir · Lumière à table", lang: "fr", label: "French" }] },
+  "big-shoulders": { weight: 760, display: ["AFTER THE TIDE", "TURNS"], text: ["Three films about the people ", "who stay", " when the shoreline shifts."], label: "Screen 01 · Programme", action: "See showtimes", numbers: "18:40 shorts · 19:30 feature · Screen 01", locales: [{ text: "Đêm chiếu phim bên bờ biển", lang: "vi", label: "Vietnamese" }] },
+  "azeret-mono": { weight: 600, display: ["Borrow tools", "for the weekend."], text: ["Check the shelf, choose a return day, and ", "collect at the counter", " on Bell Street."], label: "Ready to borrow · TR-014", action: "Check the shelf", numbers: "TR-014 · £4.50/day · Tue 09:00 · 0O 1Il", locales: [{ text: "Łódź · Dvořák · Şişli", lang: "und", label: "Latin Extended sample" }] },
+  biorhyme: { weight: 610, display: ["Good colour", "for hard use."], text: ["Small-batch coatings for front doors, shop signs and ", "things you handle", " every day."], label: "Moss & Zinc · Paint counter", action: "See the colour rack", numbers: "Ultramarine MZ 07 · 750 ml · Tue–Sat 09:00–17:00", locales: [{ text: "Drzwi z Łodzi · Jarní barvy", lang: "und", label: "Latin Extended sample" }] },
 };
-const latinExt = "Łódź · Dvořák · Şişli · Ōsaka · Grüße";
+const latinExt: Locale = { text: "Łódź · Dvořák · Şişli · Ōsaka · Grüße", lang: "und", label: "Latin Extended" };
+const studies = [
+  { id: "little-ladle", name: "Little Ladle", goal: "Rounded lettering for a lunch menu", pairing: "pairing-lunch-counter", families: "Fredoka and Source Sans 3", face: "fredoka" },
+  { id: "common-current", name: "Common Current", goal: "A serif for headlines and long reading", pairing: "pairing-field-journal", families: "Alegreya and Source Sans 3", face: "alegreya" },
+  { id: "low-gear", name: "Low Gear Cycles", goal: "An extended face for a short wordmark", pairing: null, families: "Unbounded and Source Sans 3", face: "unbounded" },
+  { id: "vesper", name: "Vesper", goal: "High contrast on a dinner menu", pairing: "pairing-tasting-room", families: "Gloock and Instrument Sans", face: "gloock" },
+  { id: "splice", name: "Splice Cinema", goal: "A narrow headline at poster scale", pairing: "pairing-marquee", families: "Big Shoulders and Azeret Mono", face: "big-shoulders" },
+  { id: "trestle", name: "Trestle Tool Library", goal: "A mono for real equipment labels", pairing: null, families: "Azeret Mono and system text", face: "azeret-mono" },
+  { id: "moss-zinc", name: "Moss & Zinc", goal: "Geometric slab lettering for paint", pairing: null, families: "BioRhyme and Public Sans", face: "biorhyme" },
+];
 
 // Recipes from docs/type-pairings.md: a family per job, shown together. Installable pairings come last.
 type Recipe = { title: string; brief: string; display: string; body: string; label?: string; heading: string; text: string; rows: [string, string][]; install?: string };
@@ -75,34 +95,54 @@ const kib = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 const packBytes = fonts.reduce((sum, { font }) => sum + font.totalBytes, 0);
 const stackOf = (slug: string) => bySlug.get(slug)?.font.stack ?? "system-ui, sans-serif";
 const slugOf = (item: Item) => item.name.slice("font-".length);
-const subsetLabel: Record<string, string> = { latin: "Latin", "latin-ext": "Latin Extended", khmer: "Khmer" };
+const subsetLabel: Record<string, string> = { latin: "Latin", "latin-ext": "Latin Extended", khmer: "Khmer", hebrew: "Hebrew", vietnamese: "Vietnamese", cyrillic: "Cyrillic", greek: "Greek" };
 // A starting position for each axis control: display weight, the largest optical size (the samples are large).
 const start = (axis: Axis, weight: number) => (axis.tag === "wght" ? Math.min(axis.max, Math.max(axis.min, weight)) : axis.tag === "opsz" ? axis.max : axis.default);
 const stops = (axis: Axis) => [...new Set([axis.min, Math.round((axis.min + axis.max) / 2), axis.max])];
 const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-weight: ${value}` : `font-variation-settings: "${axis.tag}" ${value}`);
 ---
 
-<Base title="Typography" description="Sixteen self-hosted typefaces, each with a job, and recipes for combining them.">
+<Base title="Typography" description="Self-hosted typefaces, role-specific specimens, and whole-page comparisons.">
   {fonts.map(({ font }) => <link rel="stylesheet" href={font.stylesheet} />)}
 
   <header class="type-intro">
-    <p class="kicker">Font catalog</p>
-    <h1>Sixteen typefaces, each with a job</h1>
+    <h1>Typography</h1>
     <p class="lede">
-      Every family is its own registry item: a small stylesheet whose faces load pinned WOFF2 files by content address. A page downloads only the faces and subsets its text uses. Pick by the site’s material, assign each family one role, and check the 390px wrap before committing.
+      Choose a face for the job it needs to do. See it in a full page, then check how it wraps at phone width and whether it covers your copy. Every family is an optional, self-hosted registry item.
     </p>
+  </header>
+
+
+  <section class="studies" aria-labelledby="studies-title">
+    <div class="section-head">
+      <h2 id="studies-title">Type in use</h2>
+      <p>Each comparison keeps the same brand, copy and layout.</p>
+    </div>
+    <div class="study-grid">
+      {studies.map(({ id, name, goal, pairing, families, face }) => (
+        <article>
+          <p>{goal}</p>
+          <h3 style={`font-family: ${stackOf(face)}; font-weight: ${specimens[face].weight}`}>{name}</h3>
+          <p>{families}{pairing && <> · <code>{pairing}</code></>}</p>
+          <nav aria-label={`${name} comparison`}>
+            <a href={`/typography/${id}`}>Current</a>
+            <a href={`/typography/${id}?mode=after`}>Proposed</a>
+          </nav>
+        </article>
+      ))}
+    </div>
     <dl class="totals">
       <div><dt>Families</dt><dd>{curated.length} + {companionFonts.length} pairing faces</dd></div>
       <div><dt>Pinned faces</dt><dd>{fonts.reduce((sum, { font }) => sum + font.faces, 0)} across {fonts.length} stylesheets</dd></div>
       <div><dt>Pack</dt><dd>{kib(packBytes)} of WOFF2, none in the registry</dd></div>
       <div><dt>License</dt><dd>SIL OFL 1.1</dd></div>
     </dl>
-    <nav class="jump" aria-label="Families">
+    <nav class="jump" aria-label="Jump to a font family">
       <ul>
         {fonts.map((item) => <li><a href={`#${slugOf(item)}`} style={`font-family: ${item.font.stack}`}>{item.font.family}</a></li>)}
       </ul>
     </nav>
-  </header>
+  </section>
 
   <section class="recipes" aria-labelledby="recipes-title">
     <div class="section-head">
@@ -141,7 +181,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
 
   {
     [
-      { id: "families", title: "Families", note: "The curated catalog, each with the same four checks, a 390px wrap and controls for the axes its files actually contain.", list: curated },
+      { id: "families", title: "Families", note: "The curated catalog, each with the same four checks, a narrow column and controls for the axes available in the selected cut.", list: curated },
       { id: "companions", title: "Pairing faces", note: "Installed by the Editorial and Product pairings; usable on their own.", list: companionFonts },
     ].map((group) => (
       <section class="families" aria-labelledby={`${group.id}-title`}>
@@ -153,10 +193,20 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
           const slug = slugOf(item);
           const { font } = item;
           const specimen = specimens[slug];
+          const companions = (font.pairsWith ?? []).flatMap((name) => {
+            const item = bySlug.get(name.slice("font-".length));
+            return item ? [item] : [];
+          });
+          const usesText = font.roles.some((role) => ["body", "reading", "ui"].includes(role));
+          const usesFigures = font.roles.some((role) => ["data", "label", "code"].includes(role));
+          const textFace = usesText ? font.stack : "system-ui, sans-serif";
+          const displayFace = font.roles.includes("display") ? font.stack : textFace;
+          const labelFace = usesFigures ? font.stack : textFace;
+          const locales = specimen.locales ?? (font.subsets.includes("latin-ext") ? [latinExt] : []);
           return (
-            <article class="specimen" id={slug} style={`--face: ${font.stack}; --display-weight: ${specimen.weight}`} data-specimen>
+            <article class="specimen" id={slug} style={`--face: ${font.stack}; --test-display: ${displayFace}; --test-text: ${textFace}; --test-label: ${labelFace}; --display-weight: ${specimen.weight}`} data-specimen>
               <header class="specimen-head">
-                <h3>{font.family}</h3>
+                <div><h3>{font.family}</h3><p class="character">{font.character}</p></div>
                 <ul class="roles" aria-label="Roles">
                   {font.roles.map((role) => (
                     <li>{role}</li>
@@ -180,13 +230,12 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
                     <span class="check-action">{specimen.action}</span>
                   </div>
                   <p class="check-numbers">{specimen.numbers}</p>
-                  {specimen.locale ? (
-                    <p class="check-locale" lang={specimen.locale.lang}>
-                      {specimen.locale.text} <span lang="en">(Khmer; have a fluent reader check real copy)</span>
-                    </p>
-                  ) : (
-                    font.subsets.includes("latin-ext") && <p class="check-locale">{latinExt}</p>
-                  )}
+                  {locales.map(({ text, lang, label, dir }) => (
+                    <div class="check-locale">
+                      <span>{label}</span>
+                      <p lang={lang} dir={dir}>{text}</p>
+                    </div>
+                  ))}
                   {font.axes.length > 0 && (
                     <div class="axes" data-axes>
                       <p class="axis-sample" data-axis-sample style={`font-weight: ${specimen.weight}`}>
@@ -231,19 +280,24 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
                     </p>
                     <span class="check-action">{specimen.action}</span>
                   </div>
-                  <figcaption>390px wrap</figcaption>
+                  <figcaption>Narrow column · up to 390px</figcaption>
                 </figure>
               </div>
               <div class="specimen-meta">
                 <dl>
                   <div><dt>Use when</dt><dd>{item.useWhen}</dd></div>
                   <div><dt>Avoid when</dt><dd>{item.avoidWhen}</dd></div>
+                  {companions.length > 0 && (
+                    <div><dt>Pairs with</dt><dd>
+                      {companions.map((companion, index) => <>{index > 0 && " · "}<a href={`#${slugOf(companion)}`}>{companion.font.family}</a></>)}
+                    </dd></div>
+                  )}
                   <div><dt>Cut</dt><dd>{font.axes.length ? font.axes.map((axis) => `${axis.tag} ${axis.min}–${axis.max}`).join(", ") : `static ${font.weights.join(", ")}`}; {font.styles.includes("italic") ? "upright and italic" : "upright only"}{font.sizeAdjust && `; size-adjust ${font.sizeAdjust}`}</dd></div>
                   <div><dt>Scripts</dt><dd>{font.subsets.map((subset) => subsetLabel[subset] ?? subset).join(", ")}</dd></div>
                   <div><dt>Weight</dt><dd>{kib(font.latinBytes)} Latin, {kib(font.totalBytes)} all faces</dd></div>
                   <div><dt>License</dt><dd>{font.license} · {font.source}</dd></div>
                 </dl>
-                <CodeBlock code={`npx shadcn@latest add ${catalog.repository}/${item.name}#v${catalog.version}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n:root {\n${font.tokens.map((token) => `  ${token}: ${font.stack};`).join("\n")}\n}\n\n/* Site Boulder serves /_astro/sbo-fonts/ automatically.\n   Standalone Astro: download each pinned WOFF2 from the comment in ${font.stylesheet}\n   into public/_astro/sbo-fonts/<sha256>.woff2 and copy ${item.name.slice("font-".length)}-LICENSE.txt\n   from src/data/font-pack.json into public/_astro/sbo-fonts/licenses/. */`} label={`Install ${item.name}`} />
+                <CodeBlock code={`npx shadcn@latest add ${catalog.repository}/${item.name}#v${catalog.version}\n\n<link rel="stylesheet" href="${font.stylesheet}" />\n\n/* src/styles/theme.css */\n:root {\n  ${font.tokens[0]}: ${font.stack};\n}\n\n/* Site Boulder serves /_astro/sbo-fonts/ automatically.\n   Standalone Astro: download each pinned WOFF2 from the comment in ${font.stylesheet}\n   into public/_astro/sbo-fonts/<sha256>.woff2 and copy ${item.name.slice("font-".length)}-LICENSE.txt\n   from src/data/font-pack.json into public/_astro/sbo-fonts/licenses/. */`} label={`Install ${item.name}`} />
               </div>
             </article>
           );
@@ -277,15 +331,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
 
 <style>
   .type-intro {
-    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 5vw, 3rem);
-  }
-  .kicker {
-    margin: 0 0 0.75rem;
-    color: var(--color-muted);
-    font-size: var(--step--1);
-    font-weight: var(--weight-action);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    padding-block: clamp(2.5rem, 7vw, 5rem) 0.5rem;
   }
   .type-intro h1 {
     max-inline-size: 18ch;
@@ -361,10 +407,28 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     color: var(--color-muted);
     font-size: var(--step--1);
   }
+  .studies,
   .recipes,
   .families {
     padding-block: clamp(2rem, 5vw, 3.5rem);
   }
+  .study-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+  }
+  .study-grid article {
+    min-inline-size: 0;
+    padding: 1.25rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+  }
+  .study-grid h3 { margin: 0.4rem 0; font-size: var(--step-2); line-height: 1.16; }
+  .study-grid p { margin: 0; color: var(--color-muted); font-size: 0.91rem; }
+  .study-grid nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-block-start: 0.45rem; }
+  .study-grid nav a, .specimen-meta dd a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  .study-grid nav a:last-child { font-weight: var(--weight-action); }
   .recipe-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
@@ -446,6 +510,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     margin: 0;
     font-size: var(--step-2);
   }
+  .character { margin: 0.15rem 0 0; color: var(--color-muted); font-size: 0.9375rem; }
   .roles {
     display: flex;
     flex-wrap: wrap;
@@ -465,7 +530,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
   .specimen-body {
     display: grid;
     gap: 2rem;
-    font-family: var(--face);
+    font-family: var(--test-text);
     font-synthesis: none;
   }
   @container (min-width: 52rem) {
@@ -483,10 +548,11 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     margin: 0;
   }
   .check-display {
+    font-family: var(--test-display);
     font-size: clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
     font-weight: var(--display-weight);
     letter-spacing: -0.015em;
-    line-height: 1.06;
+    line-height: 1.14;
     text-wrap: balance;
   }
   .check-text {
@@ -501,6 +567,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     gap: 0.75rem 1.25rem;
   }
   .check-label {
+    font-family: var(--test-label);
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -518,10 +585,12 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     font-weight: 600;
   }
   .check-numbers {
+    font-family: var(--test-label);
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
   }
   .check-locale {
+    font-family: var(--face);
     color: var(--color-muted);
     font-size: 1.125rem;
   }
@@ -530,6 +599,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     font-size: 0.8125rem;
   }
   .axes {
+    font-family: var(--face);
     display: grid;
     gap: 0.9rem;
     padding-block-start: 1rem;
@@ -537,7 +607,7 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
   }
   .axis-sample {
     font-size: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
-    line-height: 1.1;
+    line-height: 1.18;
   }
   .axis-control {
     display: grid;
@@ -601,10 +671,11 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     margin: 0;
   }
   .phone-display {
+    font-family: var(--test-display);
     font-size: 2.15rem;
     font-weight: var(--display-weight);
     letter-spacing: -0.015em;
-    line-height: 1.06;
+    line-height: 1.14;
     text-wrap: balance;
   }
   .phone-text {

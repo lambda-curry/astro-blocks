@@ -1,0 +1,247 @@
+---
+import HeaderEditorial from "../../blocks/HeaderEditorial.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import HeroContents from "../../blocks/HeroContents.astro";
+import FooterMinimal from "../../blocks/FooterMinimal.astro";
+import media from "../../../data/gallery-media-urls.json";
+
+interface Props {
+  header: "before" | "after" | "starter";
+  homeHref: string;
+}
+
+const { header, homeHref } = Astro.props;
+const brand = "Soundings";
+const tagline = "A journal of littoral places, written from the waterline.";
+const meta = "Issue 04 / Winter 2026";
+const links = [
+  { label: "Lead essay", href: "#essay" },
+  { label: "Field notes", href: "#field-notes" },
+  { label: "Archive", href: "#archive" },
+  { label: "About", href: "#about" },
+];
+const action = { label: "Subscribe", href: "#subscribe" };
+const urls = media.urls as Record<string, string>;
+const cone = "/gallery/cma-1991-219.jpg";
+const clam = "/gallery/cma-1991-220.jpg";
+---
+
+{
+  header === "starter"
+    ? <HeaderMinimal {brand} {homeHref} {links} {action} />
+    : <HeaderEditorial {brand} {homeHref} {tagline} {meta} {links} {action} layout={header === "after" ? "edition" : "centered"} />
+}
+<main id="main" tabindex="-1">
+  <HeroContents
+    id="issue"
+    kicker="Essays and field notes"
+    title="What the tide leaves"
+    lede="A beach in winter is a ledger. Walk it slowly and you can read where the sea has been."
+    contentsTitle="In this issue"
+    actions={[{ label: "Read the lead essay", href: "#essay" }]}
+    entries={[
+      { title: "At the wrack line", href: "#essay", text: "A winter walk through what arrives and what stays behind." },
+      { title: "Counting the small shells", href: "#field-notes", text: "A field exercise for the high-tide mark." },
+      { title: "Ways of looking down", href: "#archive", text: "Two prints and the details they give us room to see." },
+    ]}
+  />
+  <section class="feature wrap" id="essay">
+    <div class="feature-copy">
+      <p class="folio">Lead essay</p>
+      <h2>At the wrack line</h2>
+      <p>Above the reach of the next small wave there is a nearly continuous line of weed, feathers and wood. It was put there in one tide, though the things that make it up are much older. A piece of a crate travels beside a rib of kelp. Both cast the same small shadow.</p>
+      <p>The line moves with every storm. Its contents tell us something about what lives offshore and what we have left there. For a few hours you can walk the length of it and see those two histories laid side by side.</p>
+    </div>
+    <figure class="cover-plate">
+      <div class="print">
+        <img src={urls[cone] ?? cone} alt="Etching of a long, spotted conical seashell shown point-down." loading="lazy" />
+      </div>
+      <figcaption><span>Conical shell, etching</span><span>Cleveland Museum of Art, 1991.219. CC0.</span></figcaption>
+    </figure>
+  </section>
+  <div class="reading wrap">
+    <section id="field-notes">
+      <p class="folio">Field notes</p>
+      <h2>Counting the small shells</h2>
+      <p>Take a square of shore, just north of the high-tide mark. Start with the shells you can identify and sketch the ones you can’t.</p>
+      <p>Return at the same stage of the tide the next day. Look for a change in the kinds of shells before counting how many have arrived.</p>
+    </section>
+    <section id="archive">
+      <p class="folio">From the archive</p>
+      <h2>Ways of looking down</h2>
+      <p>A drawing can hold the ridge of a shell that the hand would miss. This print gives the smallest details the most room.</p>
+      <figure class="archive-plate">
+        <img src={urls[clam] ?? clam} alt="Etching of a ribbed, wavy-edged clam shell seen from above." loading="lazy" />
+        <figcaption>Cleveland Museum of Art, 1991.220. CC0.</figcaption>
+      </figure>
+    </section>
+    <section id="about">
+      <p class="folio">About</p>
+      <h2>On the waterline</h2>
+      <p>Soundings is an example journal about the land that is covered twice a day, the people who work beside it, and the evidence that washes ashore.</p>
+    </section>
+  </div>
+  <section class="subscription" id="subscribe">
+    <div class="subscription-row wrap">
+      <h2>Get the next issue</h2>
+      <div>
+        <p>You can read the full sample issue here.</p>
+        <a class="read" href="#issue">Explore issue 04 <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<FooterMinimal name={brand} note="Writing from the waterline" links={[{ label: "About the journal", href: "#about" }]} year={2026} />
+
+<style is:global>
+  body[data-proof="soundings"] {
+    --color-bg: #efedf3;
+    --color-surface: #e1ddeb;
+    --color-text: #251e36;
+    --color-muted: #514760;
+    --color-accent: #633653;
+    --color-on-accent: #fffbfc;
+    --color-link: #653853;
+    --color-focus: #633653;
+    --color-rule: #94879f;
+    --color-inverse-bg: #2e2638;
+    --color-inverse-text: #f4eef7;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --weight-display: 400;
+    --tracking-display: -0.018em;
+    --leading-display: 1.11;
+    --width-content: 81rem;
+    --space-gutter: clamp(1.25rem, 4.25vw, 4rem);
+    --radius-sm: 0px;
+    --hero-contents-rail: 81rem;
+    --hero-contents-title-size: clamp(2.95rem, 1.5rem + 4vw, 5.3rem);
+    --hero-contents-entry-size: clamp(1.6rem, 1.15rem + 1.4vw, 2.4rem);
+    --soundings-plate: #e9dec7;
+    --soundings-plate-rule: #ab9f85;
+  }
+</style>
+
+<style>
+  .wrap {
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+  }
+  .feature {
+    display: grid;
+    align-items: start;
+    gap: clamp(1.25rem, 4vw, 4rem);
+    padding-block: clamp(2rem, 5vw, 5rem);
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .folio {
+    margin: 0 0 0.75rem;
+    color: var(--color-accent);
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 5rem);
+    font-weight: var(--weight-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .feature-copy p:not(.folio), .reading p:not(.folio), .subscription p {
+    max-inline-size: 44ch;
+    font-size: clamp(1rem, 1vw + 0.65rem, 1.3rem);
+    line-height: 1.55;
+  }
+  .read {
+    display: inline-flex;
+    min-block-size: 44px;
+    align-items: center;
+    gap: 1rem;
+    padding-inline: 0.625rem;
+    border: 1px solid currentColor;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+  .read:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  figure {
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .print {
+    display: grid;
+    place-items: center;
+    min-block-size: clamp(16rem, 29vw, 28rem);
+    background: var(--soundings-plate);
+    border: 1px solid var(--soundings-plate-rule);
+  }
+  .print img {
+    display: block;
+    inline-size: auto;
+    block-size: clamp(14rem, 26vw, 25rem);
+    max-inline-size: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-block-start: 0.625rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .reading, .subscription {
+    padding-block: clamp(2rem, 4vw, 4rem);
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .reading {
+    display: grid;
+    gap: 2rem;
+  }
+  .reading h2 {
+    font-size: clamp(2.15rem, 3.4vw, 3.7rem);
+  }
+  .archive-plate img {
+    display: block;
+    inline-size: min(10rem, 100%);
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: var(--soundings-plate);
+    mix-blend-mode: multiply;
+  }
+  .subscription {
+    background: var(--color-inverse-bg);
+    color: var(--color-inverse-text);
+  }
+  .subscription-row {
+    display: grid;
+    gap: 1rem;
+    align-items: center;
+  }
+  @media (min-width: 48rem) {
+    .feature {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+    .reading {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .reading > section + section {
+      padding-inline-start: 1.5rem;
+      border-inline-start: 1px solid var(--color-rule);
+    }
+    .subscription-row {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+  }
+</style>

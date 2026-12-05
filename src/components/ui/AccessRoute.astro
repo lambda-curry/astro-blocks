@@ -1,0 +1,158 @@
+---
+// Astro Blocks — access-route — MIT — https://github.com/lambda-curry/astro-blocks
+// The way in, drawn as a route of stops from the street to a seat: arrive, enter, rise, hear, each with a pictogram
+// from one fixed, drawn set and the owner's sentence beside it. A row in wide containers, a column on phones. It
+// states access features the owner gave, in order; it is never a floor plan, a map or a distance.
+import type { HTMLAttributes } from "astro/types";
+
+type Icon = "park" | "bus" | "door" | "ramp" | "lift" | "loop" | "toilet" | "seat";
+interface Step {
+  /** One of the drawn pictograms: park, bus, door (step-free entrance), ramp, lift, loop (hearing loop), toilet (accessible restroom), seat (wheelchair space or seating). */
+  icon: Icon;
+  /** A short label for the stop: "Park", "Enter", "Rise", "Hear". */
+  title: string;
+  /** The owner's fact for that stop, as a sentence: "Step-free entrance on the Water St side." */
+  text: string;
+}
+interface Props extends HTMLAttributes<"div"> {
+  /** Two to six stops, in the order a visitor meets them. */
+  steps: Step[];
+  /** A fact that applies everywhere rather than at one stop: "Accessible restrooms on both floors." */
+  note?: string;
+  /** The list's accessible name. */
+  label?: string;
+}
+
+const { steps, note, label = "Step-free route", class: className, ...attrs } = Astro.props;
+const icons: Record<Icon, string> = {
+  park: '<rect x="12" y="6" width="40" height="40" rx="3"/><path d="M26 38V16h8a7 7 0 0 1 0 14h-8"/><path d="M32 46v12"/>',
+  bus: '<rect x="12" y="8" width="40" height="40" rx="6"/><path d="M12 30h40M18 8v22M46 8v22"/><circle cx="21" cy="39" r="2.5" class="fill"/><circle cx="43" cy="39" r="2.5" class="fill"/><path d="M18 48v6M46 48v6"/>',
+  door: '<path d="M14 56V8h26v48"/><path d="M6 56h52"/><path d="M44 34h14m-5-5 5 5-5 5"/><circle cx="34" cy="33" r="1.8" class="fill"/>',
+  ramp: '<path d="M6 54h52"/><path d="M8 54 56 30v24"/><circle cx="24" cy="20" r="4"/><path d="M24 26v10h8l4 8"/><path d="M30 38a8 8 0 1 1-12-4"/>',
+  lift: '<rect x="12" y="6" width="40" height="52"/><path d="M32 6v52"/><path d="M20 26l4-6 4 6M36 20l4 6 4-6"/>',
+  loop: '<path d="M22 44c-4-3-6-8-6-14a16 16 0 0 1 32 0c0 7-5 9-7 12s-2 8-8 8c-4 0-5-3-5-5"/><path d="M26 30a6 6 0 0 1 12 0c0 4-4 4-4 8"/><path d="M44 48h12M50 48v10"/>',
+  toilet: '<rect x="8" y="8" width="48" height="48" rx="3"/><circle cx="26" cy="20" r="4"/><path d="M26 26v10h8l4 8"/><path d="M32 38a8 8 0 1 1-12-4"/><path d="M44 18v28"/>',
+  seat: '<circle cx="30" cy="12" r="4.5"/><path d="M30 18v14h12l6 12"/><path d="M38 38a12 12 0 1 1-18-6"/>',
+};
+for (const step of steps) {
+  if (!(step.icon in icons)) throw new Error(`access-route: icon "${step.icon}" is not one of ${Object.keys(icons).join(", ")}.`);
+}
+---
+
+<div class:list={["access-route", className]} {...attrs}>
+  <ol class="route" aria-label={label}>
+    {
+      steps.map((step) => (
+        <li class="stop">
+          <svg class="icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false" set:html={icons[step.icon]} />
+          <p class="title">{step.title}</p>
+          <p class="text">{step.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {note && <p class="note">{note}</p>}
+</div>
+
+<style>
+  .access-route {
+    --_tile: var(--route-tile, var(--color-surface, #f3f4f1));
+    --_ink: var(--route-ink, var(--color-text, #1b1f22));
+    --_line: var(--route-line, var(--color-accent, #1f4f5f));
+    --_title: var(--route-title, var(--color-accent, #1f4f5f));
+    --_size: var(--route-icon-size, 4rem);
+    container: access-route / inline-size;
+    overflow-wrap: anywhere;
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .route {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Narrow: a column; the pictogram on the left, a dotted line down to the next stop. */
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--_size) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.1rem;
+    padding-block-end: 1.5rem;
+  }
+  .stop:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--_size) / 2 - 1.5px);
+    inset-block: calc(var(--_size) + 0.4rem) 0.4rem;
+    border-inline-start: 3px dotted var(--_line);
+  }
+  .icon {
+    grid-row: span 2;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    box-sizing: border-box;
+    padding: calc(var(--_size) * 0.09);
+    background: var(--_tile);
+    fill: none;
+    stroke: var(--_ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon :global(.fill) {
+    fill: var(--_ink);
+  }
+  .title {
+    margin: 0;
+    padding-block-start: 0.35rem;
+    font: 700 var(--label-size, 0.78rem) / 1.3 var(--font-label, var(--font-body, system-ui, sans-serif));
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--_title);
+  }
+  .text {
+    margin: 0.2rem 0 0;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.35;
+  }
+  .note {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid color-mix(in oklab, currentColor 45%, transparent);
+    font-weight: 700;
+  }
+
+  /* Wide: a row of stops joined by a dotted line from each pictogram to the next. */
+  @container access-route (min-width: 48rem) {
+    .route {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      grid-auto-flow: column;
+      gap: 1.5rem;
+    }
+    .stop {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      row-gap: 0.75rem;
+      padding: 0;
+    }
+    .icon {
+      --_size: var(--route-icon-size-wide, 5.5rem);
+      grid-row: auto;
+    }
+    .stop:not(:last-child)::after {
+      inset-block: calc(var(--route-icon-size-wide, 5.5rem) / 2) auto;
+      inset-inline: calc(var(--route-icon-size-wide, 5.5rem) + 1rem) 0.5rem;
+      border-inline-start: 0;
+      border-block-start: 3px dotted var(--_line);
+    }
+  }
+  @media (forced-colors: active) {
+    .icon {
+      background: Canvas;
+      stroke: CanvasText;
+      outline: 1px solid CanvasText;
+    }
+  }
+</style>

@@ -1,0 +1,669 @@
+---
+// Astro Blocks — header-counter — MIT — https://github.com/lambda-curry/astro-blocks
+// A service header built like a shop counter: the name, the phone number set as its peer with the hours under it, and
+// one booking action. On phones Call and Book stay in a split bar under the name, and the links, hours and address open
+// in a sheet from the bottom edge, where a thumb is. No client JavaScript: the sheet is a popover.
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Link {
+  label: string;
+  href: string;
+  /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
+  target?: string;
+}
+interface Props extends HTMLAttributes<"header"> {
+  /** Site name; the home link's text, or its accessible name when the brand slot is used. */
+  brand: string;
+  homeHref?: string;
+  /** One line under the name: the trade and the place, "Bike repair and used bikes · Northeast Minneapolis". */
+  descriptor?: string;
+  /** Two to five page links. Wide screens show them in the bar; narrower ones move them into the sheet. */
+  links?: Link[];
+  /** The number visitors call, set large beside the name: { label: "(612) 555-0148", href: "tel:+16125550148" }. */
+  phone?: Link;
+  /** Opening hours as short facts, one per item: "Tue–Fri 10–7", "Sat 9–5", "Closed Sun–Mon". */
+  hours?: string[];
+  /** One exception to the hours, shown in the sheet: "Nov–Mar, weekdays close at 6". */
+  hoursNote?: string;
+  /** The street address, linked to directions. */
+  address?: Link;
+  /** The one booking action, filled with the accent. */
+  action?: Link;
+  /** Match the opening's surface. */
+  tone?: "base" | "surface" | "inverse" | "accent";
+  /** Keep the header pinned to the top while scrolling, so Call and Book stay in reach. */
+  sticky?: boolean;
+  /** Unique id for the sheet when a page has two headers. */
+  menuId?: string;
+  /** The sheet button's text. */
+  menuLabel?: string;
+  /** The sheet's close button text. */
+  closeLabel?: string;
+  /** The hours heading in the sheet. */
+  hoursLabel?: string;
+  navLabel?: string;
+}
+
+const {
+  brand,
+  homeHref = "/",
+  descriptor,
+  links = [],
+  phone,
+  hours = [],
+  hoursNote,
+  address,
+  action,
+  tone = "base",
+  sticky = true,
+  menuId = "counter-menu",
+  menuLabel = "Menu",
+  closeLabel = "Close",
+  hoursLabel = "Hours",
+  navLabel = "Primary",
+  class: className,
+  ...attrs
+} = Astro.props;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const here = trim(Astro.url.pathname);
+const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
+const composed = Astro.slots.has("brand");
+// The mark is rendered first and kept only if it produced markup, so a conditional logo that renders nothing leaves no gap.
+const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
+const hasMark = markHtml.length > 0;
+const hasCounter = Boolean(phone) || hours.length > 0;
+const hasSheet = links.length > 0 || hasCounter || Boolean(address);
+---
+
+<header {...attrs} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
+  <div class="bar">
+    <a class="brand" href={homeHref} aria-label={composed || descriptor ? brand : undefined}>
+        {
+          composed ? (
+            <slot name="brand" />
+          ) : (
+            <Fragment>
+              {hasMark && (
+                <span class="mark" aria-hidden="true" set:html={markHtml} />
+              )}
+              <span class="lockup">
+                <span class="wordmark">{brand}</span>
+            {descriptor && <span class="descriptor">{descriptor}</span>}
+              </span>
+            </Fragment>
+          )
+        }
+      </a>
+    {
+      links.length > 0 && (
+        <nav class="inline-nav" aria-label={navLabel}>
+          <ul>
+            {links.map(({ label, href, target }) => (
+              <li>
+                <a href={href} {...opens(target)} aria-current={current(href)}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    {
+      hasCounter && (
+        <div class="counter">
+          {phone && (
+            <a class="phone" href={phone.href} {...opens(phone.target)}>
+              {phone.label}
+            </a>
+          )}
+          {hours.length > 0 && (
+            <p class="hours">
+              {hours.map((fact) => (
+                <span>{fact}</span>
+              ))}
+            </p>
+          )}
+        </div>
+      )
+    }
+    {
+      action && (
+        <Button class="action" size="sm" href={action.href} {...opens(action.target)}>
+          {action.label}
+        </Button>
+      )
+    }
+    {
+      hasSheet && (
+        <button class="toggle" type="button" popovertarget={menuId}>
+          <span class="bars" aria-hidden="true" />
+          {menuLabel}
+        </button>
+      )
+    }
+  </div>
+  {
+    (phone || action) && (
+      <div class="callbar">
+        {phone && (
+          <a class="call" href={phone.href} {...opens(phone.target)}>
+            <span class="call-word">Call</span> <span class="call-number">{phone.label.replace(/-/g, "\u2011")}</span>
+          </a>
+        )}
+        {action && (
+          <a class="book" href={action.href} {...opens(action.target)}>
+            {action.label}
+          </a>
+        )}
+      </div>
+    )
+  }
+  {
+    hasSheet && (
+      <div class="sheet" id={menuId} popover>
+        <div class="sheet-head">
+          <p class="sheet-name">{brand}</p>
+          <button class="close" type="button" popovertarget={menuId} popovertargetaction="hide">
+            {closeLabel}
+          </button>
+        </div>
+        {links.length > 0 && (
+          <nav class="sheet-nav" aria-label={navLabel}>
+            <ul>
+              {links.map(({ label, href, target }) => (
+                <li>
+                  <a href={href} {...opens(target)} aria-current={current(href)}>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        {(hours.length > 0 || hoursNote) && (
+          <div class="sheet-hours">
+            <p class="sheet-label">{hoursLabel}</p>
+            <ul>
+              {hours.map((fact) => (
+                <li>{fact}</li>
+              ))}
+            </ul>
+            {hoursNote && <p class="note">{hoursNote}</p>}
+          </div>
+        )}
+        {(address || phone) && (
+          <ul class="sheet-contact">
+            {phone && (
+              <li>
+                <a href={phone.href} {...opens(phone.target)}>
+                  {phone.label}
+                </a>
+              </li>
+            )}
+            {address && (
+              <li>
+                <a href={address.href} {...opens(address.target)}>
+                  {address.label}
+                </a>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .header-counter {
+    /* Art-direction hooks (more under Identity). Leave unset to follow the tokens. */
+    --_phone-size: var(--sec-counter-phone-size, var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)));
+    --_label-face: var(--sec-counter-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
+    --_ink: var(--color-text, #1b1f22);
+    --_band: var(--color-bg, #ffffff);
+    --_fill: var(--color-accent, #1f4f5f);
+    --_on-fill: var(--color-on-accent, #ffffff);
+    --_rule: var(--color-rule, color-mix(in oklab, var(--_ink) 20%, transparent));
+    --_soft: color-mix(in oklab, var(--_ink) 78%, var(--_band));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    z-index: 30;
+    background: var(--_band);
+    color: var(--_ink);
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .sticky {
+    position: sticky;
+    inset-block-start: 0;
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+    --_fill: var(--color-on-accent, #ffffff);
+    --_on-fill: var(--color-accent, #1f4f5f);
+  }
+  .header-counter:not(.tone-base):not(.tone-surface) {
+    --color-focus: var(--_ink);
+  }
+  .tone-accent .action {
+    --color-accent: var(--_fill);
+    --color-on-accent: var(--_on-fill);
+  }
+
+  /* Phones: the name and the sheet button share a row while the name has at least 11rem; with larger text the button
+     drops under the name rather than squeezing it. */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: 0.5rem;
+  }
+  /* Identity: an optional mark beside a typographic wordmark, with an optional descriptor under it. The wordmark scales
+     with the header's width between a phone size and --sec-counter-brand-size, so a long name shrinks and wraps on balanced
+     lines instead of crowding the controls. Set --sec-counter-brand-measure in em, at least as wide as the longest word, to stack a name on purpose. */
+  .brand {
+    flex: 1 1 11rem;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sec-counter-mark-gap, 0.75rem);
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    padding-block: 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .mark {
+    flex: none;
+    display: block;
+    inline-size: clamp(2.25rem, 9cqi, var(--sec-counter-mark-size, 3.25rem));
+    block-size: clamp(2.25rem, 9cqi, var(--sec-counter-mark-size, 3.25rem));
+  }
+  .mark > :global(svg),
+  .mark > :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  .lockup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    min-inline-size: 0;
+  }
+  .wordmark {
+    max-inline-size: var(--sec-counter-brand-measure, none);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)), 6.5cqi, var(--sec-counter-brand-size, var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem))));
+    font-weight: var(--sec-counter-brand-weight, var(--weight-display, 650));
+    letter-spacing: var(--sec-counter-brand-tracking, var(--tracking-display, -0.022em));
+    line-height: var(--sec-counter-brand-leading, var(--leading-display, 1.08));
+    text-transform: var(--sec-counter-brand-case, none);
+    text-wrap: balance;
+    /* A word breaks only when the column can't hold it whole, such as with very large text. */
+    overflow-wrap: break-word;
+  }
+  .brand > :global(svg) {
+    display: block;
+    max-block-size: 3rem;
+    inline-size: auto;
+  }
+  .descriptor {
+    display: none;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.3;
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    color: var(--_soft);
+  }
+
+  .inline-nav,
+  .counter,
+  .action {
+    display: none;
+  }
+  .inline-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .inline-nav a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    color: var(--_soft);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    text-decoration: none;
+  }
+  .inline-nav a:hover,
+  .inline-nav a[aria-current="page"] {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+
+  /* The counter: the number as a peer of the name, the hours under it in the label face. */
+  .counter {
+    min-inline-size: 0;
+    padding-inline-start: var(--space-5, 1.5rem);
+    border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .phone {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--_phone-size);
+    font-weight: var(--weight-display, 650);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .phone:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75em;
+    margin: -0.25rem 0 0;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.3;
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    color: var(--_soft);
+  }
+  .hours > span {
+    white-space: nowrap;
+  }
+
+  .toggle {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.75rem;
+    border: var(--rule-weight, 1px) solid var(--_rule);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+  }
+  .bars {
+    inline-size: 1rem;
+    block-size: 0.625rem;
+    border-block: 2px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  }
+
+  /* Phones: Call and Book split one full-width bar under the name. */
+  .callbar {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .callbar a {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: safe center;
+    column-gap: 0.35em;
+    min-block-size: 48px;
+    padding: 0.375rem 0.75rem;
+    color: inherit;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0);
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  /* The number wraps at its space if the cell is too narrow (large text), never inside a digit group. */
+  .call-number {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+  }
+  .callbar .book {
+    background: var(--_fill);
+    color: var(--_on-fill);
+  }
+  .callbar .call:hover {
+    background: color-mix(in oklab, var(--_ink) 7%, transparent);
+  }
+  .callbar .book:hover {
+    background: color-mix(in oklab, var(--_fill) 86%, var(--_ink));
+  }
+
+  /* The sheet: from the bottom edge on phones, a side panel from the end edge on wider screens. */
+  /* The sheet sits on the page's own colours, not the header band's: links read in the page text and the focus ring
+     resets from a band's light ink to the page text, so both hold contrast on the sheet. */
+  .sheet {
+    --color-focus: var(--color-text, #1b1f22);
+    --_sheet-pad: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem var(--_sheet-pad) calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+  .sheet:popover-open {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: min(88dvh, 44rem);
+    overflow: auto;
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+    border-start-start-radius: var(--radius-lg, 1rem);
+    border-start-end-radius: var(--radius-lg, 1rem);
+    box-shadow: 0 -24px 60px -24px rgb(0 0 0 / 0.45);
+    translate: 0 0;
+    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  @starting-style {
+    .sheet:popover-open {
+      translate: 0 2rem;
+    }
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.42);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+  }
+  .sheet-name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .close {
+    box-sizing: border-box;
+    flex: none;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  .sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sheet-nav a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-block-size: 52px;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.1;
+    text-decoration: none;
+  }
+  .sheet-nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent, #1f4f5f);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+  }
+  .sheet-label {
+    margin: 0 0 0.375rem;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    color: var(--color-muted, #555c62);
+  }
+  .sheet-hours li {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+  }
+  .note {
+    margin: 0.5rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .sheet-contact {
+    display: grid;
+  }
+  .sheet-contact a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-weight: var(--weight-action, 600);
+    text-decoration-color: var(--color-accent, #1f4f5f);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .callbar a:focus-visible {
+    outline-offset: -5px;
+  }
+  .callbar .book:focus-visible {
+    outline-color: currentColor;
+  }
+
+  /* From 40rem: the counter and the action join the bar; the sheet keeps the links. */
+  @container (min-width: 40rem) {
+    /* One wrapping row: the name first, the rest pushed to the end. With large text the parts wrap onto a new line
+       before they squeeze the name. */
+    .bar {
+      column-gap: var(--space-5, 1.5rem);
+      padding-block: 0.75rem;
+    }
+    .brand {
+      flex: 0 1 auto;
+      margin-inline-end: auto;
+    }
+    .descriptor,
+    .counter {
+      display: block;
+    }
+    .action {
+      display: inline-flex;
+    }
+    .callbar {
+      display: none;
+    }
+  }
+  /* From 66rem: every link sits in the bar and the sheet button leaves. */
+  @container (min-width: 66rem) {
+    .bar {
+      column-gap: var(--space-6, 2rem);
+    }
+    .brand {
+      margin-inline-end: 0;
+    }
+    .inline-nav {
+      display: block;
+      flex: 1 1 auto;
+    }
+    .toggle {
+      display: none;
+    }
+  }
+  @media (min-width: 40rem) {
+    .sheet:popover-open {
+      inset: 0 0 0 auto;
+      inline-size: min(26rem, 100%);
+      max-block-size: none;
+      block-size: 100dvh;
+      align-content: start;
+      border-block-start: 0;
+      border-inline-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+      border-radius: 0;
+      padding-block-start: 1rem;
+    }
+    @starting-style {
+      .sheet:popover-open {
+        translate: 2rem 0;
+      }
+    }
+  }
+</style>

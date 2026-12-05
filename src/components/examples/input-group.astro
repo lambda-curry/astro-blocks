@@ -1,0 +1,27 @@
+---
+import InputGroup from "../ui/InputGroup.astro";
+---
+
+<div class="groups">
+  <form action="/newsletter" method="post">
+    <InputGroup label="Email address" name="email" type="email" action="Subscribe" autocomplete="email" placeholder="you@example.com" hint="One letter a month: new titles, readings and the shop's hours." />
+  </form>
+  <form action="/search" method="get" role="search">
+    <InputGroup label="Search the catalogue" name="q" type="search" action="Search" variant="outline" hideLabel placeholder="Title, author or ISBN" />
+  </form>
+  <form action="/coverage" method="get">
+    <InputGroup label="Your postcode" name="postcode" action="Check coverage" autocomplete="postal-code" value="LS7 3Q" error="Enter a full postcode, like LS7 3QE" />
+  </form>
+</div>
+
+<style>
+  .groups {
+    display: grid;
+    gap: 2rem;
+    max-inline-size: 36rem;
+    padding-block: 3rem;
+  }
+  form {
+    margin: 0;
+  }
+</style>

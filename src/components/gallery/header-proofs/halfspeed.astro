@@ -1,0 +1,140 @@
+---
+// Header proof page: Half Speed (owner facts from src/data/originals/halfspeed.json).
+// home: the home page as shipped, hero-poster-bill with its own top line. header-week is not paired with the poster,
+// whose bill already prints the name and the week. new | nomark | long: an inner page for one night (Friday), where
+// the week rail is the way between nights; minimal: the same inner page under header-minimal, today's nearest header.
+import HeroPosterBill from "../../blocks/HeroPosterBill.astro";
+import HeroEditorial from "../../blocks/HeroEditorial.astro";
+import HeaderWeek from "../../blocks/HeaderWeek.astro";
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import Collection from "../../blocks/Collection.astro";
+import Facts from "../../blocks/Facts.astro";
+import FooterWordmark from "../../blocks/FooterWordmark.astro";
+
+interface Props {
+  variant: "home" | "new" | "nomark" | "long" | "minimal";
+}
+const { variant } = Astro.props;
+const here = Astro.url.pathname;
+const links = [
+  { label: "Sessions", href: "/sessions" },
+  { label: "Sound", href: "/sound" },
+  { label: "Bins", href: "/bins" },
+  { label: "Visit", href: "/visit" },
+];
+const sessions = [
+  { day: "Thu", date: "Dec 3", datetime: "2026-12-03T20:00", time: "8 pm", kicker: "Full Album Thursday", title: "Spiritual Jazz", text: "One record, both sides, start to finish, lights low.", door: "Free", href: "/sessions/2026-12-03" },
+  { day: "Fri", date: "Dec 4", datetime: "2026-12-04T21:00", time: "9 pm–1 am", kicker: "Selector", title: "Sela Brassmoth", text: "Afro-funk and highlife 45s.", door: "$10", doorNote: "at the door", href: here },
+  { day: "Sat", date: "Dec 5", datetime: "2026-12-05T21:00", time: "9 pm–1 am", title: "Dub Night", text: "On the house system.", door: "$10", doorNote: "at the door", href: "/sessions/2026-12-05" },
+  { day: "Sun", date: "Dec 6", datetime: "2026-12-06T18:00", time: "6 pm", title: "Quiet Sunday", text: "Ambient and new age, phones away.", door: "Free", href: "/sessions/2026-12-06" },
+  { day: "Wed", date: "Dec 9", datetime: "2026-12-09T19:00", time: "7 pm", title: "Bring a Record", text: "Bring one, we'll play a side.", door: "Free", href: "/sessions/2026-12-09" },
+];
+const photo = { src: "/gallery/halfspeed-stylus.jpg", alt: "A stylus resting in the groove of a spinning record, the tonearm running off to the right.", width: 1800, height: 1200 };
+const week = variant === "new" || variant === "nomark" || variant === "long";
+const brandName = variant === "long" ? "Half Speed Listening Bar & Used Records" : "Half Speed";
+---
+
+{
+  variant === "home" ? (
+    <main>
+      <HeroPosterBill
+        name="Half Speed"
+        strap="Listening bar & records"
+        links={links}
+        strapline="411 Cutter Street, Lakeport. Bar Wed to Sun, 6 pm to 1 am. Walk-ins only."
+        seal={{ text: "Walk-ins only · No reservations", kicker: "Max", center: "40", decorative: true }}
+        image={photo}
+        caption="Stock photograph, not our turntable."
+        tag="This week"
+        sessions={sessions}
+        more={{ label: "Hours and how to find us", href: "/visit" }}
+        style="--hero-bill-photo-position: 60% 50%; --hero-bill-photo-transform: translate(-7.2%, 11.5%) scale(1.3); --hero-bill-photo-position-wide: 50% 0; --hero-bill-photo-transform-wide: translate(0, -4.6%) scale(1.2);"
+      />
+    </main>
+  ) : (
+    <Fragment>
+      {week ? (
+        <HeaderWeek
+          brand={brandName}
+          strap="Listening bar & records"
+          links={links}
+          status="Bar Wed–Sun 6 pm–1 am · Walk-ins only"
+          style={`--sec-week-brand-case: uppercase; ${variant === "long" ? "" : "--sec-week-brand-measure: 3.9em; "} --sec-week-brand-leading: 0.84; --sec-week-brand-tracking: -0.035em; --sec-week-brand-size: 3.4rem; --sec-week-mark-size: 3.75rem;`}
+          days={[
+            { day: "Thu", date: "3", datetime: "2026-12-03", title: "Full Album Thursday", href: "/sessions/2026-12-03", current: true },
+            { day: "Fri", date: "4", datetime: "2026-12-04", title: "Selector: Sela Brassmoth", href: here },
+            { day: "Sat", date: "5", datetime: "2026-12-05", title: "Dub Night", href: "/sessions/2026-12-05" },
+            { day: "Sun", date: "6", datetime: "2026-12-06", title: "Quiet Sunday", href: "/sessions/2026-12-06" },
+            { day: "Mon", date: "7", datetime: "2026-12-07", title: "Private hire", closed: true },
+            { day: "Tue", date: "8", datetime: "2026-12-08", title: "Private hire", closed: true },
+            { day: "Wed", date: "9", datetime: "2026-12-09", title: "Bring a Record", href: "/sessions/2026-12-09" },
+          ]}
+        >
+          {variant !== "nomark" && (
+            <svg slot="mark" viewBox="0 0 48 48" width="48" height="48">
+              <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="3" />
+              <path d="M24 2 A22 22 0 0 1 24 46 Z" fill="#f5a524" />
+              <circle cx="24" cy="24" r="7.5" fill="#130d0b" stroke="currentColor" stroke-width="2" />
+              <circle cx="24" cy="24" r="1.8" fill="currentColor" />
+            </svg>
+          )}
+        </HeaderWeek>
+      ) : (
+        <HeaderMinimal brand="Half Speed" links={links} action={{ label: "This week", href: "/sessions" }} />
+      )}
+      <main>
+        <div class="frame">
+          <HeroEditorial
+            kicker="Friday, December 4 · 9 pm–1 am · $10 at the door"
+            title="Selector: Sela Brassmoth"
+            lede="Afro-funk and highlife 45s, all night on the horn speakers. Walk in from 9; when the room holds 40, it's one out, one in."
+            image={photo}
+            caption="Stock photograph, not our turntable."
+            notes={[
+              { label: "Door", value: "$10, cash or card" },
+              { label: "Room", value: "40 people, walk-ins only" },
+              { label: "Rule", value: "Records only, no requests" },
+            ]}
+            actions={[{ label: "How to find us", href: "/visit" }]}
+          />
+        </div>
+        <Collection
+          title="New in the bins"
+          intro="All used, graded and priced. The bins stay open in the bar until 10 pm."
+          layout="list"
+          items={[
+            { title: "Lanterns for the Ninth Tide", text: "Quillon Varnishfeather · 1971 US press", meta: ["VG+", "$48"] },
+            { title: "Brass at Low Noon", text: "The Okonkwo-Brisby Market Orchestra · reissue", meta: ["NM", "$30"] },
+            { title: "Weather Inside a Teacup", text: "Paperlung Static Choir · 1980", meta: ["VG", "$22"] },
+          ]}
+        />
+        <Facts
+          title="Visit"
+          tone="surface"
+          groups={[
+            { title: "The room", facts: [{ label: "Address", value: "411 Cutter Street, Lakeport" }, { label: "Private hire", value: "Mondays and Tuesdays, by email" }] },
+            { title: "Hours", facts: [{ label: "Bar", value: "Wed–Sun, 6 pm–1 am" }, { label: "Record shop", value: "Thu–Sun, noon–6 pm" }] },
+          ]}
+        />
+      </main>
+    </Fragment>
+  )
+}
+<FooterWordmark
+  name="Half Speed"
+  note="411 Cutter Street, Lakeport. Records only. No laptops, no requests during full-album sessions."
+  links={[
+    { label: "This week", href: "/sessions" },
+    { label: "hello@halfspeed.example", href: "mailto:hello@halfspeed.example" },
+    { label: "(414) 555-0182", href: "tel:+14145550182" },
+  ]}
+  tone="inverse"
+/>
+
+<style>
+  .frame {
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+</style>

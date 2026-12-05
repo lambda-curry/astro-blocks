@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.6",
+        "version": "0.1.7",
         "tags": [
           "theme",
           "tokens",
@@ -42,7 +42,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/editorial.css\"; It sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. The fonts are self-hosted WOFF2 pinned by sha256 under /_astro/sbo-fonts/, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
-        "version": "0.2.0",
+        "version": "0.2.1",
         "tags": [
           "typography",
           "fonts",
@@ -52,11 +52,11 @@
         ],
         "useWhen": "The site earns trust through writing and scale contrast: publications, studios, practices, hospitality, cultural work. Headings can be large and few.",
         "avoidWhen": "Dense product UI, long button labels or many small headings; a brand that already has fonts; text in scripts beyond Latin and Latin Extended.",
-        "summary": "editorial serif display + sans body (link both font stylesheets, @import pairing CSS: Instrument Serif / Instrument Sans)"
+        "summary": "elegant display serif (Instrument Serif / Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.24",
-        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.24"
+        "lambda-curry/astro-blocks/font-instrument-serif#v0.1.25",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.25"
       ],
       "files": [
         {
@@ -77,7 +77,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-display.css\" /> <link rel=\"stylesheet\" href=\"/fonts/funnel-sans.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/product.css\"; It sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. The fonts are self-hosted WOFF2 pinned by sha256 under /_astro/sbo-fonts/, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
-        "version": "0.2.0",
+        "version": "0.2.1",
         "tags": [
           "typography",
           "fonts",
@@ -87,11 +87,11 @@
         ],
         "useWhen": "Software, tools, services and fintech that want precise, confident type without a serif.",
         "avoidWhen": "Warm, handmade or literary brands, where it reads cold; a brand that already has fonts; scripts beyond Latin and Latin Extended.",
-        "summary": "precise sans display + body (link both font stylesheets, @import pairing CSS: Funnel Display / Funnel Sans)"
+        "summary": "precise product sans (Funnel Display / Sans)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-funnel-display#v0.1.24",
-        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.24"
+        "lambda-curry/astro-blocks/font-funnel-display#v0.1.25",
+        "lambda-curry/astro-blocks/font-funnel-sans#v0.1.25"
       ],
       "files": [
         {
@@ -112,7 +112,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/bricolage-grotesque.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/warm.css\"; It sets only type tokens (fonts, weights, tracking, leading and the two largest steps), so colors, space and shape stay yours. The fonts are self-hosted WOFF2 pinned by sha256 under /_astro/sbo-fonts/, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
-        "version": "0.2.0",
+        "version": "0.2.1",
         "tags": [
           "typography",
           "fonts",
@@ -122,16 +122,165 @@
         ],
         "useWhen": "Community, food, education, wellness and local businesses that want a characterful, approachable voice.",
         "avoidWhen": "Luxury, legal or finance sites that need restraint; a brand that already has fonts; scripts beyond Latin and Latin Extended.",
-        "summary": "approachable display + body (link the font stylesheet, @import pairing CSS: Bricolage Grotesque optical sizes)"
+        "summary": "friendly optical sans (Bricolage Grotesque)"
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.24"
+        "lambda-curry/astro-blocks/font-bricolage-grotesque#v0.1.25"
       ],
       "files": [
         {
           "path": "src/styles/pairings/warm.css",
           "type": "registry:file",
           "target": "~/src/styles/pairings/warm.css"
+        }
+      ]
+    },
+    {
+      "name": "pairing-lunch-counter",
+      "type": "registry:item",
+      "title": "Type pairing: Lunch Counter",
+      "description": "Rounded Fredoka headings over Source Sans 3 for lively hospitality, kids' activities and easy-to-scan menus.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-fredoka#v0.1.25",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fredoka.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/lunch-counter.css\"; It sets only type tokens, so colors, space and shape stay yours. Use Fredoka 620 for display and Source Sans 3 for body, menus and controls, with tabular figures in prices. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "pairing",
+          "rounded",
+          "display",
+          "friendly",
+          "menu",
+          "playful"
+        ],
+        "useWhen": "A playful food shop, market stall or kids' programme with short, round headlines and prices or steps visitors scan.",
+        "avoidWhen": "Long headings, professional services, or accented names outside Fredoka's covered glyphs. Check localized copy before using.",
+        "summary": "rounded display + plain menus (Fredoka / Source Sans 3)"
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/lunch-counter.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/lunch-counter.css"
+        }
+      ]
+    },
+    {
+      "name": "pairing-field-journal",
+      "type": "registry:item",
+      "title": "Type pairing: Field Journal",
+      "description": "Calligraphic Alegreya for titles and continuous reading, with Source Sans 3 for dates, navigation and forms.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-alegreya#v0.1.25",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/alegreya.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/field-journal.css\"; It sets only type tokens, so colors, space and shape stay yours. Alegreya sets the display and body roles; set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "pairing",
+          "serif",
+          "calligraphic",
+          "reading",
+          "long-form",
+          "journal"
+        ],
+        "useWhen": "Field journals, essay archives, community histories and publications with paragraphs you want visitors to read.",
+        "avoidWhen": "Dashboards, dense interfaces and sites with little prose. Check native-script fallbacks for navigation alongside translated articles.",
+        "summary": "reading serif + clear UI (Alegreya / Source Sans 3)"
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/field-journal.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/field-journal.css"
+        }
+      ]
+    },
+    {
+      "name": "pairing-tasting-room",
+      "type": "registry:item",
+      "title": "Type pairing: Tasting Room",
+      "description": "Carved, inky Gloock display over quiet Instrument Sans menus, reservations and captions.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-gloock#v0.1.25",
+        "lambda-curry/astro-blocks/font-instrument-sans#v0.1.25"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/gloock.css\" /> <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/tasting-room.css\"; It sets only type tokens, so colors, space and shape stay yours. Give Gloock short, prominent headings in its one weight and keep details in Instrument Sans. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "pairing",
+          "high contrast",
+          "display serif",
+          "fashion",
+          "dining",
+          "editorial"
+        ],
+        "useWhen": "Dining rooms, independent fashion, and gallery programmes with a few memorable headings and short practical details.",
+        "avoidWhen": "Dense reading and interfaces that need multiple display weights or italic.",
+        "summary": "inky display serif + quiet menu (Gloock / Instrument Sans)"
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/tasting-room.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/tasting-room.css"
+        }
+      ]
+    },
+    {
+      "name": "pairing-marquee",
+      "type": "registry:item",
+      "title": "Type pairing: Marquee",
+      "description": "Tall Big Shoulders titles with squared Azeret Mono showtimes and system text.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-big-shoulders#v0.1.25",
+        "lambda-curry/astro-blocks/font-azeret-mono#v0.1.25"
+      ],
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/big-shoulders.css\" /> <link rel=\"stylesheet\" href=\"/fonts/azeret-mono.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/marquee.css\"; It sets only type tokens, so colors, space and shape stay yours. Set short dates, tickets and aligned values in var(--font-label, monospace); controls and descriptions use system text. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "pairing",
+          "condensed",
+          "marquee",
+          "poster",
+          "events",
+          "showtimes",
+          "mono"
+        ],
+        "useWhen": "Film programmes, gigs, exhibitions and timed events with a poster title and a schedule visitors scan.",
+        "avoidWhen": "Reading-heavy pages and small poster type. Keep long lineup entries and buttons in the body face.",
+        "summary": "tall marquee + mono times (Big Shoulders / Azeret Mono)"
+      },
+      "files": [
+        {
+          "path": "src/styles/pairings/marquee.css",
+          "type": "registry:file",
+          "target": "~/src/styles/pairings/marquee.css"
         }
       ]
     },
@@ -146,21 +295,40 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/drafting-table.css\"; and set data-style=\"drafting-table\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "technical",
           "light",
           "square",
-          "mono-labels"
+          "mono-labels",
+          "cool",
+          "blue"
         ],
         "useWhen": "Technical studios, workshops, repair and fabrication, architecture and engineering practices whose content has real dimensions, specs, places or status rows.",
         "avoidWhen": "Warm hospitality, wellness or literary brands; a brand that already has colors and fonts; pages with no factual material for the labels and rules to organise.",
-        "summary": "technical style: ice-blue, ink rules, square (data-style=\"drafting-table\": Archivo)"
+        "summary": "technical style: ice-blue, ink rules, square (data-style=\"drafting-table\": Archivo)",
+        "character": {
+          "mood": [
+            "measured",
+            "technical",
+            "precise",
+            "calm"
+          ],
+          "temperature": "cool",
+          "scheme": "light",
+          "contrast": "text 13.33:1, muted 6.92:1 on the ground",
+          "jobs": [
+            "technical studios",
+            "workshops and repair",
+            "architecture with real specs",
+            "engineering services"
+          ]
+        }
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-archivo#v0.1.24",
-        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.24"
+        "lambda-curry/astro-blocks/font-archivo#v0.1.25",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.25"
       ],
       "files": [
         {
@@ -181,22 +349,41 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\"; and set data-style=\"exhibition-white\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "gallery",
           "light",
           "image-led",
-          "quiet"
+          "quiet",
+          "neutral",
+          "white"
         ],
         "useWhen": "Galleries, studios, makers and product collections where strong photographs or objects carry the page and text stays short.",
         "avoidWhen": "Pages with no real images, where the quiet palette and long pauses read as empty; dense service tasks; a brand that already has colors and fonts.",
-        "summary": "image-led style: gallery white, plum ink (data-style=\"exhibition-white\": Outfit)"
+        "summary": "image-led style: gallery white, plum ink (data-style=\"exhibition-white\": Outfit)",
+        "character": {
+          "mood": [
+            "quiet",
+            "airy",
+            "gallery",
+            "refined"
+          ],
+          "temperature": "neutral",
+          "scheme": "light",
+          "contrast": "text 15.66:1, muted 6.78:1 on the ground",
+          "jobs": [
+            "galleries",
+            "makers and studios",
+            "collections",
+            "photographers"
+          ]
+        }
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-outfit#v0.1.24",
-        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.24",
-        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.24"
+        "lambda-curry/astro-blocks/font-outfit#v0.1.25",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.25"
       ],
       "files": [
         {
@@ -217,22 +404,39 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/night-score.css\"; and set data-style=\"night-score\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "dark",
           "serif",
           "culture",
-          "program"
+          "program",
+          "warm"
         ],
         "useWhen": "Archives, oral history, music, radio, theatre and program-led cultural sites where quotes, running times and schedules carry the page.",
         "avoidWhen": "Photo-led architecture or product pages that need daylight; dense forms and service tasks; a brand that already has colors and fonts.",
-        "summary": "program style: aubergine dark, serif display (data-style=\"night-score\": EB Garamond)"
+        "summary": "program style: aubergine dark, serif display (data-style=\"night-score\": EB Garamond)",
+        "character": {
+          "mood": [
+            "intimate",
+            "nocturnal",
+            "literary",
+            "warm"
+          ],
+          "temperature": "warm",
+          "scheme": "dark",
+          "contrast": "text 15.67:1, muted 12.02:1 on the ground",
+          "jobs": [
+            "archives and oral history",
+            "music and radio",
+            "theatre and programmes"
+          ]
+        }
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-eb-garamond#v0.1.24",
-        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.24",
-        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.24"
+        "lambda-curry/astro-blocks/font-eb-garamond#v0.1.25",
+        "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25",
+        "lambda-curry/astro-blocks/font-ibm-plex-mono#v0.1.25"
       ],
       "files": [
         {
@@ -253,22 +457,42 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Barlow Condensed supplies only the digits, through the style's own @font-face, so its stylesheet needs no link. Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/poster-ink.css\"; and set data-style=\"poster-ink\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "poster",
           "events",
           "condensed",
-          "hard-shadow"
+          "hard-shadow",
+          "cool",
+          "light",
+          "violet"
         ],
         "useWhen": "Events, venues, festivals, gigs and hospitality programs with short real titles, dates and prices that deserve poster energy.",
         "avoidWhen": "Long headings or quotes set in capitals, reading-heavy pages, quiet professional services; text in scripts beyond Latin; a brand that already has colors and fonts.",
-        "summary": "event style: lilac poster, condensed caps (data-style=\"poster-ink\": Koulen)"
+        "summary": "event style: lilac poster, condensed caps (data-style=\"poster-ink\": Koulen)",
+        "character": {
+          "mood": [
+            "loud",
+            "printed",
+            "festive",
+            "graphic"
+          ],
+          "temperature": "cool",
+          "scheme": "light",
+          "contrast": "text 14.99:1, muted 9.22:1 on the ground",
+          "jobs": [
+            "events and gigs",
+            "venues",
+            "festivals",
+            "hospitality programmes"
+          ]
+        }
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-koulen#v0.1.24",
-        "lambda-curry/astro-blocks/font-public-sans#v0.1.24",
-        "lambda-curry/astro-blocks/font-barlow-condensed#v0.1.24"
+        "lambda-curry/astro-blocks/font-koulen#v0.1.25",
+        "lambda-curry/astro-blocks/font-public-sans#v0.1.25",
+        "lambda-curry/astro-blocks/font-barlow-condensed#v0.1.25"
       ],
       "files": [
         {
@@ -289,20 +513,39 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/public-counter.css\"; and set data-style=\"public-counter\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "service",
           "legible",
           "light",
-          "plain-language"
+          "plain-language",
+          "cool",
+          "green"
         ],
         "useWhen": "Clinics, councils, repair counters, schools and visit-oriented services where people come to do one task: book, check hours, find the door, fill a form.",
         "avoidWhen": "Expressive editorial, luxury or gallery brands that need voice over clarity; a brand that already has colors and fonts.",
-        "summary": "service style: mint, one legible face (data-style=\"public-counter\": Atkinson)"
+        "summary": "service style: mint, one legible face (data-style=\"public-counter\": Atkinson)",
+        "character": {
+          "mood": [
+            "plain",
+            "reassuring",
+            "legible",
+            "civic"
+          ],
+          "temperature": "cool",
+          "scheme": "light",
+          "contrast": "text 13.85:1, muted 7.2:1 on the ground",
+          "jobs": [
+            "clinics",
+            "councils",
+            "repair counters",
+            "one-task services"
+          ]
+        }
       },
       "registryDependencies": [
-        "lambda-curry/astro-blocks/font-atkinson-hyperlegible-next#v0.1.24"
+        "lambda-curry/astro-blocks/font-atkinson-hyperlegible-next#v0.1.25"
       ],
       "files": [
         {
@@ -313,15 +556,73 @@
       ]
     },
     {
-      "name": "font-barlow-condensed",
+      "name": "style-harbour-signal",
       "type": "registry:item",
-      "title": "Font: Barlow Condensed",
-      "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
+      "title": "Style: Harbour Signal",
+      "description": "A quayside notice at dusk: deep slate-teal ground, chalk text and one signal-yellow accent, Zilla Slab display over Public Sans with JetBrains Mono labels for times and tides. Installs three font items plus a 2 KB token stylesheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/barlow-condensed.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; --font-label: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; } static 600/700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/barlow-condensed-LICENSE.txt.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> <link rel=\"stylesheet\" href=\"/fonts/jetbrains-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/harbour-signal.css\"; and set data-style=\"harbour-signal\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "style",
+          "dark",
+          "cool",
+          "slab",
+          "marine",
+          "timetable",
+          "outdoor",
+          "signal",
+          "teal",
+          "yellow"
+        ],
+        "useWhen": "Ferries, boatyards, harbour and marine services, sailing and swim clubs, night markets and outdoor events where times, tides and one clear action carry the page.",
+        "avoidWhen": "Warm hospitality, luxury or wellness voices; photo-led pages that need a light ground; any brand whose own accent is already a strong colour, since yellow is the one signal.",
+        "summary": "cool dark style: slate-teal, chalk text, signal yellow (data-style=\"harbour-signal\": Zilla Slab)",
+        "character": {
+          "mood": [
+            "quayside",
+            "sturdy",
+            "nocturnal",
+            "signal"
+          ],
+          "temperature": "cool",
+          "scheme": "dark",
+          "contrast": "text 14.09:1, muted 9.51:1 on the ground",
+          "jobs": [
+            "ferry and boat timetables",
+            "harbour and marine services",
+            "sailing and swim clubs",
+            "night markets and outdoor events"
+          ]
+        }
+      },
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/font-zilla-slab#v0.1.25",
+        "lambda-curry/astro-blocks/font-public-sans#v0.1.25",
+        "lambda-curry/astro-blocks/font-jetbrains-mono#v0.1.25"
+      ],
+      "files": [
+        {
+          "path": "src/styles/site-styles/harbour-signal.css",
+          "type": "registry:file",
+          "target": "~/src/styles/site-styles/harbour-signal.css"
+        }
+      ]
+    },
+    {
+      "name": "font-barlow-condensed",
+      "type": "registry:item",
+      "title": "Font: Barlow Condensed",
+      "description": "A condensed grotesk with the plain authority of workshop signs, fixtures and tickets. Pair with Source Sans 3. static 600/700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 43.7 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/barlow-condensed.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; } Companion fonts by role: font-source-sans-3 (body/ui). static 600/700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/barlow-condensed-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -334,12 +635,21 @@
         ],
         "useWhen": "Trades, workshops, transit and venues whose own signs, tickets or stencils are condensed; headings and labels that must fit narrow columns.",
         "avoidWhen": "Paragraphs and long service descriptions; brands that read soft, literary or luxurious.",
-        "summary": "display + label font (link /fonts/barlow-condensed.css: Barlow Condensed, 600/700)",
+        "summary": "condensed workshop grotesk for display and label (link /fonts/barlow-condensed.css)",
         "font": {
           "family": "Barlow Condensed",
           "roles": [
             "display",
             "label"
+          ],
+          "character": "condensed workshop grotesk",
+          "characterWords": [
+            "condensed",
+            "plain",
+            "industrial"
+          ],
+          "pairsWith": [
+            "font-source-sans-3"
           ],
           "stylesheet": "/fonts/barlow-condensed.css",
           "stack": "\"Barlow Condensed\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif",
@@ -378,12 +688,12 @@
       "name": "font-archivo",
       "type": "registry:item",
       "title": "Font: Archivo",
-      "description": "An industrial grotesk with a width axis, so a headline can narrow to fit its column instead of wrapping. wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 187.3 KiB.",
+      "description": "An industrial grotesk with a width axis, so a headline can narrow to fit its column instead of wrapping. Pair with IBM Plex Mono. wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 187.3 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/archivo-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-ibm-plex-mono (data/label). wght 100–900, wdth 62–125; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/archivo-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -396,12 +706,21 @@
         ],
         "useWhen": "Industrial, engineering or parts businesses where a headline's width should follow the layout; one family for both headings and UI.",
         "avoidWhen": "Narrow widths in paragraphs; warm, handmade or literary voices.",
-        "summary": "display + ui font (link /fonts/archivo.css: Archivo, wght+wdth)",
+        "summary": "industrial variable-width grotesk for display and ui (link /fonts/archivo.css)",
         "font": {
           "family": "Archivo",
           "roles": [
             "display",
             "ui"
+          ],
+          "character": "industrial variable-width grotesk",
+          "characterWords": [
+            "industrial",
+            "adjustable",
+            "precise"
+          ],
+          "pairsWith": [
+            "font-ibm-plex-mono"
           ],
           "stylesheet": "/fonts/archivo.css",
           "stack": "\"Archivo\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -453,12 +772,12 @@
       "name": "font-fraunces",
       "type": "registry:item",
       "title": "Font: Fraunces",
-      "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
+      "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. Pair with Public Sans. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fraunces.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/fraunces-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fraunces.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-public-sans (ui/body). opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/fraunces-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -472,11 +791,20 @@
         ],
         "useWhen": "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
         "avoidWhen": "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
-        "summary": "display font (link /fonts/fraunces.css: Fraunces, opsz+wght+SOFT+WONK)",
+        "summary": "soft expressive display serif for display (link /fonts/fraunces.css)",
         "font": {
           "family": "Fraunces",
           "roles": [
             "display"
+          ],
+          "character": "soft expressive display serif",
+          "characterWords": [
+            "soft",
+            "quirky",
+            "old style"
+          ],
+          "pairsWith": [
+            "font-public-sans"
           ],
           "stylesheet": "/fonts/fraunces.css",
           "stack": "\"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -539,12 +867,12 @@
       "name": "font-instrument-serif",
       "type": "registry:item",
       "title": "Font: Instrument Serif",
-      "description": "A narrow, high-contrast display serif in one weight, with a true italic. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
+      "description": "A narrow, high-contrast display serif in one weight, with a true italic. Pair with Instrument Sans. static 400; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 42.1 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-serif-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-serif.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-instrument-sans (body/ui). static 400; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-serif-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -557,11 +885,20 @@
         ],
         "useWhen": "Publications, studios, practices and hospitality with a few large, elegant headings or an italic quotation.",
         "avoidWhen": "Small labels, body copy or many headings; anywhere bold is expected, since it has one weight.",
-        "summary": "display font (link /fonts/instrument-serif.css: Instrument Serif, 400)",
+        "summary": "narrow high-contrast serif for display (link /fonts/instrument-serif.css)",
         "font": {
           "family": "Instrument Serif",
           "roles": [
             "display"
+          ],
+          "character": "narrow high-contrast serif",
+          "characterWords": [
+            "narrow",
+            "high contrast",
+            "elegant"
+          ],
+          "pairsWith": [
+            "font-instrument-sans"
           ],
           "stylesheet": "/fonts/instrument-serif.css",
           "stack": "\"Instrument Serif\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -600,12 +937,12 @@
       "name": "font-source-serif-4",
       "type": "registry:item",
       "title": "Font: Source Serif 4",
-      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 246.6 KiB.",
+      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. Pair with Source Sans 3. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 246.6 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-serif-4.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-display: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-serif-4-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-serif-4.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-source-sans-3 (body/ui). wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-serif-4-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -619,12 +956,21 @@
         ],
         "useWhen": "Articles, guides, reports and institutions with substantial prose; one serif for both headings and text.",
         "avoidWhen": "Sites with little reading, where the larger optical-size file buys nothing; playful or tech-forward voices.",
-        "summary": "reading + display font (link /fonts/source-serif-4.css: Source Serif 4, wght+opsz)",
+        "summary": "sturdy optical reading serif for reading and display (link /fonts/source-serif-4.css)",
         "font": {
           "family": "Source Serif 4",
           "roles": [
             "reading",
             "display"
+          ],
+          "character": "sturdy optical reading serif",
+          "characterWords": [
+            "sturdy",
+            "editorial",
+            "optical"
+          ],
+          "pairsWith": [
+            "font-source-sans-3"
           ],
           "stylesheet": "/fonts/source-serif-4.css",
           "stack": "\"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -676,12 +1022,12 @@
       "name": "font-eb-garamond",
       "type": "registry:item",
       "title": "Font: EB Garamond",
-      "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
+      "description": "A classical Garamond for archives, letters and historical material, with a graceful italic. Pair with Public Sans. wght 400–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 90.1 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-display: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } wght 400–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/eb-garamond@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/eb-garamond-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-public-sans (ui/body). wght 400–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/eb-garamond@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/eb-garamond-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -695,12 +1041,21 @@
         ],
         "useWhen": "Archives, museums, letters, oral histories and historical societies with long reading and dated material.",
         "avoidWhen": "Tiny metadata and UI labels, where its small x-height suffers; contemporary product or tech brands.",
-        "summary": "reading + display font (link /fonts/eb-garamond.css: EB Garamond, wght)",
+        "summary": "classical archival serif for reading and display (link /fonts/eb-garamond.css)",
         "font": {
           "family": "EB Garamond",
           "roles": [
             "reading",
             "display"
+          ],
+          "character": "classical archival serif",
+          "characterWords": [
+            "classical",
+            "archival",
+            "literary"
+          ],
+          "pairsWith": [
+            "font-public-sans"
           ],
           "stylesheet": "/fonts/eb-garamond.css",
           "stack": "\"EB Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -746,12 +1101,12 @@
       "name": "font-ibm-plex-mono",
       "type": "registry:item",
       "title": "Font: IBM Plex Mono",
-      "description": "A neutral monospace for spec plates, prices, serials and short labels. static 400/500/600; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 44.2 KiB.",
+      "description": "A neutral monospace for spec plates, prices, serials and short labels. Pair with Archivo or Outfit. static 400/500/600; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 44.2 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-label: \"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } static 400/500/600; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/ibm-plex-mono-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-label: \"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } Companion fonts by role: font-archivo (display/ui), font-outfit (display/ui). static 400/500/600; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/ibm-plex-mono-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -764,12 +1119,22 @@
         ],
         "useWhen": "Specifications, schedules, prices and serial numbers that should align; short uppercase labels beside a sans or serif.",
         "avoidWhen": "Paragraphs of mono text; code-heavy documentation that needs italics, where JetBrains Mono fits better.",
-        "summary": "data + label font (link /fonts/ibm-plex-mono.css: IBM Plex Mono, 400/500/600)",
+        "summary": "neutral technical mono for data and label (link /fonts/ibm-plex-mono.css)",
         "font": {
           "family": "IBM Plex Mono",
           "roles": [
             "data",
             "label"
+          ],
+          "character": "neutral technical mono",
+          "characterWords": [
+            "neutral",
+            "technical",
+            "precise"
+          ],
+          "pairsWith": [
+            "font-archivo",
+            "font-outfit"
           ],
           "stylesheet": "/fonts/ibm-plex-mono.css",
           "stack": "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
@@ -808,12 +1173,12 @@
       "name": "font-jetbrains-mono",
       "type": "registry:item",
       "title": "Font: JetBrains Mono",
-      "description": "A code monospace with clear 0/O and 1/I/l and a full weight range in upright and italic. wght 100–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 81.4 KiB.",
+      "description": "A code monospace with clear 0/O and 1/I/l and a full weight range in upright and italic. Pair with Funnel Sans. wght 100–800; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 81.4 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/jetbrains-mono.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-label: \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } wght 100–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/jetbrains-mono-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/jetbrains-mono.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-label: \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } Companion fonts by role: font-funnel-sans (body/ui). wght 100–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/jetbrains-mono-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -826,12 +1191,21 @@
         ],
         "useWhen": "Documentation and developer tools where code is visible content and needs several weights or italics.",
         "avoidWhen": "A few simple labels or prices, where IBM Plex Mono or system mono is lighter; body copy.",
-        "summary": "code + data font (link /fonts/jetbrains-mono.css: JetBrains Mono, wght)",
+        "summary": "code mono with distinct glyphs for code and data (link /fonts/jetbrains-mono.css)",
         "font": {
           "family": "JetBrains Mono",
           "roles": [
             "code",
             "data"
+          ],
+          "character": "code mono with distinct glyphs",
+          "characterWords": [
+            "technical",
+            "clear",
+            "code"
+          ],
+          "pairsWith": [
+            "font-funnel-sans"
           ],
           "stylesheet": "/fonts/jetbrains-mono.css",
           "stack": "\"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
@@ -876,12 +1250,12 @@
       "name": "font-public-sans",
       "type": "registry:item",
       "title": "Font: Public Sans",
-      "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
+      "description": "A plain, sturdy sans from civic design: forms, service links and directories read without fuss. Pair with Fraunces or EB Garamond. wght 100–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 53.8 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/public-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/public-sans-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-fraunces (display), font-eb-garamond (reading/display). wght 100–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/public-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/public-sans-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -895,12 +1269,22 @@
         ],
         "useWhen": "Civic services, forms, menus and practical directories; a quiet body face under an expressive display face.",
         "avoidWhen": "As the signature face when the brief calls for expressive display lettering.",
-        "summary": "ui + body font (link /fonts/public-sans.css: Public Sans, wght)",
+        "summary": "quiet civic grotesk for ui and body (link /fonts/public-sans.css)",
         "font": {
           "family": "Public Sans",
           "roles": [
             "ui",
             "body"
+          ],
+          "character": "quiet civic grotesk",
+          "characterWords": [
+            "plain",
+            "civic",
+            "neutral"
+          ],
+          "pairsWith": [
+            "font-fraunces",
+            "font-eb-garamond"
           ],
           "stylesheet": "/fonts/public-sans.css",
           "stack": "\"Public Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -945,12 +1329,12 @@
       "name": "font-source-sans-3",
       "type": "registry:item",
       "title": "Font: Source Sans 3",
-      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
+      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. Pair with Barlow Condensed or Alegreya. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 200–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-barlow-condensed (display/label), font-alegreya (reading/display). wght 200–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -963,12 +1347,22 @@
         ],
         "useWhen": "Body text and instructional flows under a condensed or serif display face; services that explain a lot.",
         "avoidWhen": "Oversized neutral headlines when the brand has distinctive lettering to draw on.",
-        "summary": "body + ui font (link /fonts/source-sans-3.css: Source Sans 3, wght)",
+        "summary": "open humanist sans for body and ui (link /fonts/source-sans-3.css)",
         "font": {
           "family": "Source Sans 3",
           "roles": [
             "body",
             "ui"
+          ],
+          "character": "open humanist sans",
+          "characterWords": [
+            "humanist",
+            "open",
+            "plain"
+          ],
+          "pairsWith": [
+            "font-barlow-condensed",
+            "font-alegreya"
           ],
           "stylesheet": "/fonts/source-sans-3.css",
           "stack": "\"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1013,12 +1407,12 @@
       "name": "font-outfit",
       "type": "registry:item",
       "title": "Font: Outfit",
-      "description": "A clean geometric sans with round forms, for studios, education and simple products. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
+      "description": "A clean geometric sans with round forms, for studios, education and simple products. Pair with IBM Plex Mono. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 31.5 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 100–900; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/outfit-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-ibm-plex-mono (data/label). wght 100–900; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/outfit@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/outfit-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1032,12 +1426,21 @@
         ],
         "useWhen": "Studios, schools and products with simple forms; headings and navigation in one geometric voice.",
         "avoidWhen": "Long reading that relies on italics, since it has none; traditional or institutional voices.",
-        "summary": "display + ui font (link /fonts/outfit.css: Outfit, wght)",
+        "summary": "quiet geometric sans for display and ui (link /fonts/outfit.css)",
         "font": {
           "family": "Outfit",
           "roles": [
             "display",
             "ui"
+          ],
+          "character": "quiet geometric sans",
+          "characterWords": [
+            "geometric",
+            "quiet",
+            "clean"
+          ],
+          "pairsWith": [
+            "font-ibm-plex-mono"
           ],
           "stylesheet": "/fonts/outfit.css",
           "stack": "\"Outfit\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1087,7 +1490,7 @@
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-label: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 200–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/atkinson-hyperlegible-next-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 200–800; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/atkinson-hyperlegible-next@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/atkinson-hyperlegible-next-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1101,13 +1504,19 @@
         ],
         "useWhen": "Health, wayfinding, public services and accessibility-led sites; appointment times, codes and error messages.",
         "avoidWhen": "As a substitute for adequate size and contrast; luxury or expressive display.",
-        "summary": "body + ui + data font (link /fonts/atkinson-hyperlegible-next.css: Atkinson Hyperlegible Next, wght)",
+        "summary": "legibility-first humanist sans for body and ui and data (link /fonts/atkinson-hyperlegible-next.css)",
         "font": {
           "family": "Atkinson Hyperlegible Next",
           "roles": [
             "body",
             "ui",
             "data"
+          ],
+          "character": "legibility-first humanist sans",
+          "characterWords": [
+            "legible",
+            "humanist",
+            "practical"
           ],
           "stylesheet": "/fonts/atkinson-hyperlegible-next.css",
           "stack": "\"Atkinson Hyperlegible Next\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1158,7 +1567,7 @@
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/bricolage-grotesque.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; --font-body: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } opsz 12–96, wght 200–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/bricolage-grotesque-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/bricolage-grotesque.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } opsz 12–96, wght 200–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/bricolage-grotesque-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1171,12 +1580,18 @@
         ],
         "useWhen": "A single-family identity for community, food or education when its quirky large forms earn their place.",
         "avoidWhen": "Making it the automatic pick for every local business; luxury, legal or finance sites that need restraint.",
-        "summary": "display + body font (link /fonts/bricolage-grotesque.css: Bricolage Grotesque, opsz+wght)",
+        "summary": "friendly optical grotesk for display and body (link /fonts/bricolage-grotesque.css)",
         "font": {
           "family": "Bricolage Grotesque",
           "roles": [
             "display",
             "body"
+          ],
+          "character": "friendly optical grotesk",
+          "characterWords": [
+            "warm",
+            "quirky",
+            "optical"
           ],
           "stylesheet": "/fonts/bricolage-grotesque.css",
           "stack": "\"Bricolage Grotesque\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1232,7 +1647,7 @@
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; --font-body: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400/700; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/zilla-slab@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/zilla-slab-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/zilla-slab.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } static 400/700; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/zilla-slab@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/zilla-slab-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1246,12 +1661,18 @@
         ],
         "useWhen": "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
         "avoidWhen": "Narrow price columns at heavy weights; sleek tech or luxury voices.",
-        "summary": "display + reading font (link /fonts/zilla-slab.css: Zilla Slab, 400/700)",
+        "summary": "sturdy print slab for display and reading (link /fonts/zilla-slab.css)",
         "font": {
           "family": "Zilla Slab",
           "roles": [
             "display",
             "reading"
+          ],
+          "character": "sturdy print slab",
+          "characterWords": [
+            "sturdy",
+            "printed",
+            "slab"
           ],
           "stylesheet": "/fonts/zilla-slab.css",
           "stack": "\"Zilla Slab\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -1291,12 +1712,12 @@
       "name": "font-climate-crisis",
       "type": "registry:item",
       "title": "Font: Climate Crisis",
-      "description": "A poster face whose YEAR axis melts the letters from 1979 to 2050. YEAR 1979–2050; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 48.9 KiB.",
+      "description": "A poster face whose YEAR axis melts the letters from 1979 to 2050. Pair with Public Sans. YEAR 1979–2050; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 48.9 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/climate-crisis.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Climate Crisis\", Impact, \"Arial Black\", ui-sans-serif, system-ui, sans-serif; } YEAR 1979–2050; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/climate-crisis@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/climate-crisis-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/climate-crisis.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Climate Crisis\", Impact, \"Arial Black\", ui-sans-serif, system-ui, sans-serif; } Companion fonts by role: font-public-sans (ui/body). YEAR 1979–2050; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/climate-crisis@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/climate-crisis-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1309,11 +1730,20 @@
         ],
         "useWhen": "A campaign or event headline where the changing letterform carries the story.",
         "avoidWhen": "Navigation, body copy, labels and decorative axis animation with no story behind it.",
-        "summary": "display font (link /fonts/climate-crisis.css: Climate Crisis, YEAR)",
+        "summary": "heavy deforming poster face for display (link /fonts/climate-crisis.css)",
         "font": {
           "family": "Climate Crisis",
           "roles": [
             "display"
+          ],
+          "character": "heavy deforming poster face",
+          "characterWords": [
+            "heavy",
+            "distorted",
+            "poster"
+          ],
+          "pairsWith": [
+            "font-public-sans"
           ],
           "stylesheet": "/fonts/climate-crisis.css",
           "stack": "\"Climate Crisis\", Impact, \"Arial Black\", ui-sans-serif, system-ui, sans-serif",
@@ -1357,12 +1787,12 @@
       "name": "font-koulen",
       "type": "registry:item",
       "title": "Font: Koulen",
-      "description": "A condensed poster face for Khmer and Latin headlines. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
+      "description": "A condensed poster face for Khmer and Latin headlines. Pair with Public Sans. static 400; upright; Latin + Khmer. Self-hosted, OFL-1.1; Latin faces 8.2 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif; } static 400; upright; Latin + Khmer. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/koulen@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/koulen-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif; } Companion fonts by role: font-public-sans (ui/body). static 400; upright; Latin + Khmer. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/koulen@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/koulen-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1375,11 +1805,20 @@
         ],
         "useWhen": "Short event or venue headlines, and Khmer-language sites that need a display face.",
         "avoidWhen": "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
-        "summary": "display font (link /fonts/koulen.css: Koulen, 400)",
+        "summary": "condensed Khmer poster face for display (link /fonts/koulen.css)",
         "font": {
           "family": "Koulen",
           "roles": [
             "display"
+          ],
+          "character": "condensed Khmer poster face",
+          "characterWords": [
+            "condensed",
+            "stiff",
+            "poster"
+          ],
+          "pairsWith": [
+            "font-public-sans"
           ],
           "stylesheet": "/fonts/koulen.css",
           "stack": "\"Koulen\", \"Noto Sans Khmer\", \"Khmer OS\", Impact, ui-sans-serif, system-ui, sans-serif",
@@ -1416,12 +1855,12 @@
       "name": "font-instrument-sans",
       "type": "registry:item",
       "title": "Font: Instrument Sans",
-      "description": "A crisp grotesk for text and UI; pairing-editorial's body face. wght 400–700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 29.4 KiB.",
+      "description": "A crisp grotesk for text and UI; pairing-editorial's body face. Pair with Instrument Serif. wght 400–700; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 29.4 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 400–700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-sans-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/instrument-sans.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-instrument-serif (display). wght 400–700; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/instrument-sans-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1434,12 +1873,21 @@
         ],
         "useWhen": "Body and UI text under Instrument Serif or another high-contrast display face.",
         "avoidWhen": "Text that needs italics, since this cut has none; a signature display role.",
-        "summary": "body + ui font (link /fonts/instrument-sans.css: Instrument Sans, wght)",
+        "summary": "crisp neutral grotesk for body and ui (link /fonts/instrument-sans.css)",
         "font": {
           "family": "Instrument Sans",
           "roles": [
             "body",
             "ui"
+          ],
+          "character": "crisp neutral grotesk",
+          "characterWords": [
+            "crisp",
+            "neutral",
+            "editorial"
+          ],
+          "pairsWith": [
+            "font-instrument-serif"
           ],
           "stylesheet": "/fonts/instrument-sans.css",
           "stack": "\"Instrument Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1483,12 +1931,12 @@
       "name": "font-funnel-display",
       "type": "registry:item",
       "title": "Font: Funnel Display",
-      "description": "The display half of the Funnel superfamily: compact, confident headings; pairing-product's display face. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.3 KiB.",
+      "description": "The display half of the Funnel superfamily: compact, confident headings; pairing-product's display face. Pair with Funnel Sans. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.3 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-display.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Funnel Display\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 300–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/funnel-display@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/funnel-display-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-display.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Funnel Display\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-funnel-sans (body/ui). wght 300–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/funnel-display@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/funnel-display-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1501,11 +1949,20 @@
         ],
         "useWhen": "Software, tools and services that want precise, confident headings, usually over Funnel Sans.",
         "avoidWhen": "Warm, handmade or literary brands, where it reads cold; body copy.",
-        "summary": "display font (link /fonts/funnel-display.css: Funnel Display, wght)",
+        "summary": "compact product display sans for display (link /fonts/funnel-display.css)",
         "font": {
           "family": "Funnel Display",
           "roles": [
             "display"
+          ],
+          "character": "compact product display sans",
+          "characterWords": [
+            "compact",
+            "confident",
+            "product"
+          ],
+          "pairsWith": [
+            "font-funnel-sans"
           ],
           "stylesheet": "/fonts/funnel-display.css",
           "stack": "\"Funnel Display\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1550,12 +2007,12 @@
       "name": "font-funnel-sans",
       "type": "registry:item",
       "title": "Font: Funnel Sans",
-      "description": "The text half of the Funnel superfamily; pairing-product's body face. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.0 KiB.",
+      "description": "The text half of the Funnel superfamily; pairing-product's body face. Pair with Funnel Display. wght 300–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 17.0 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-sans.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-body: \"Funnel Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } wght 300–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/funnel-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/funnel-sans-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/funnel-sans.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Funnel Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-funnel-display (display). wght 300–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/funnel-sans@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/funnel-sans-LICENSE.txt.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -1568,12 +2025,21 @@
         ],
         "useWhen": "Body and UI text for software and services, under Funnel Display.",
         "avoidWhen": "Text that needs italics, since this cut has none; warm or literary brands.",
-        "summary": "body + ui font (link /fonts/funnel-sans.css: Funnel Sans, wght)",
+        "summary": "plain product text sans for body and ui (link /fonts/funnel-sans.css)",
         "font": {
           "family": "Funnel Sans",
           "roles": [
             "body",
             "ui"
+          ],
+          "character": "plain product text sans",
+          "characterWords": [
+            "neutral",
+            "plain",
+            "product"
+          ],
+          "pairsWith": [
+            "font-funnel-display"
           ],
           "stylesheet": "/fonts/funnel-sans.css",
           "stack": "\"Funnel Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
@@ -1614,17 +2080,569 @@
       ]
     },
     {
+      "name": "font-fredoka",
+      "type": "registry:item",
+      "title": "Font: Fredoka",
+      "description": "Soft, rounded display lettering with pill-shaped terminals and a large x-height. Pair with Source Sans 3. wght 300–700; upright; Latin + Latin Extended + Hebrew. Self-hosted, OFL-1.1; Latin faces 29.0 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fredoka.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Fredoka\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-source-sans-3 (body/ui). wght 300–700; upright; Latin + Latin Extended + Hebrew. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/fredoka@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/fredoka-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "rounded",
+          "playful",
+          "friendly",
+          "display",
+          "food",
+          "children",
+          "hebrew"
+        ],
+        "useWhen": "Lunch counters, kids' activities and playful packaging-led shops with short headlines.",
+        "avoidWhen": "Instructional text, service forms and sober brands. Core alphabet gaps in Czech, Croatian, Hungarian, Polish, Romanian, Turkish, Vietnamese and Yoruba, plus Dutch acute IJ. Full CLDR 49 fallback locale IDs: agq, ak, ast, az, az-Latn, bas, blo, bm, br, bs, bs-Latn, cs, cy, dje, dsb, dua, dyo, ebu, ee, eo, ewo, ff, ff-Latn, fy, gaa, ha, haw, hr, hsb, hu, ig, jgo, kab, kam, kek, kgp, khq, ki, kkj, kok-Latn, ksf, ksh, ku, ku-Latn, kxv, kxv-Latn, lag, lg, lkt, lld, ln, lt, lu, lv, mas, mer, mg, mgo, mt, mua, naq, nl, nmg, nnh, nus, pcm, pl, prg, qu, quc, ro, scn, se, ses, shi-Latn, sk, sl, smn, sr-Latn, szl, tk, to, tr, twq, tzm, uz, uz-Latn, vai-Latn, vi, wae, wo, yav, yo, yrl.",
+        "summary": "bold rounded display sans for display (link /fonts/fredoka.css)",
+        "font": {
+          "family": "Fredoka",
+          "roles": [
+            "display"
+          ],
+          "character": "bold rounded display sans",
+          "characterWords": [
+            "rounded",
+            "playful",
+            "friendly"
+          ],
+          "pairsWith": [
+            "font-source-sans-3"
+          ],
+          "stylesheet": "/fonts/fredoka.css",
+          "stack": "\"Fredoka\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "300 700"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext",
+            "hebrew"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 300,
+              "default": 300,
+              "max": 700
+            }
+          ],
+          "faces": 3,
+          "latinBytes": 29732,
+          "totalBytes": 43160,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/fredoka@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/fredoka.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/fredoka.css"
+        }
+      ]
+    },
+    {
+      "name": "font-alegreya",
+      "type": "registry:item",
+      "title": "Font: Alegreya",
+      "description": "A calligraphic reading serif with angled strokes, a steady text rhythm and lively true italics. Pair with Source Sans 3. wght 400–900; upright and italic; Latin + Latin Extended + Vietnamese + Cyrillic + Greek. Self-hosted, OFL-1.1; Latin faces 85.9 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/alegreya.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Alegreya\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-source-sans-3 (body/ui). wght 400–900; upright and italic; Latin + Latin Extended + Vietnamese + Cyrillic + Greek. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/alegreya@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/alegreya-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "serif",
+          "reading",
+          "calligraphic",
+          "long-form",
+          "journal",
+          "vietnamese",
+          "cyrillic",
+          "greek"
+        ],
+        "useWhen": "Field journals, independent publications and narrative brands with substantial copy.",
+        "avoidWhen": "Utility-first pages, narrow labels and brands whose only text is a large, short title.",
+        "summary": "calligraphic reading serif for reading and display (link /fonts/alegreya.css)",
+        "font": {
+          "family": "Alegreya",
+          "roles": [
+            "reading",
+            "display"
+          ],
+          "character": "calligraphic reading serif",
+          "characterWords": [
+            "calligraphic",
+            "literary",
+            "warm"
+          ],
+          "pairsWith": [
+            "font-source-sans-3"
+          ],
+          "stylesheet": "/fonts/alegreya.css",
+          "stack": "\"Alegreya\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-body",
+            "--font-display"
+          ],
+          "weights": [
+            "400 900"
+          ],
+          "styles": [
+            "normal",
+            "italic"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext",
+            "vietnamese",
+            "cyrillic",
+            "greek"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 400,
+              "default": 400,
+              "max": 900
+            }
+          ],
+          "faces": 10,
+          "latinBytes": 87932,
+          "totalBytes": 267504,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/alegreya@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/alegreya.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/alegreya.css"
+        }
+      ]
+    },
+    {
+      "name": "font-unbounded",
+      "type": "registry:item",
+      "title": "Font: Unbounded",
+      "description": "An extra-wide, squared display sans with a heavy stance and a distinctive low crossbar. Pair with Source Sans 3. static 700; upright; Latin + Latin Extended + Vietnamese + Cyrillic. Self-hosted, OFL-1.1; Latin faces 20.6 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/unbounded.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Unbounded\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-source-sans-3 (body/ui). static 700; upright; Latin + Latin Extended + Vietnamese + Cyrillic. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/unbounded@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/unbounded-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "wide",
+          "extended",
+          "wordmark",
+          "display",
+          "sport",
+          "signage",
+          "vietnamese",
+          "cyrillic"
+        ],
+        "useWhen": "Sports, workshops and venues with a short name that can span a sign or banner.",
+        "avoidWhen": "Long headlines, narrow cards, navigation or multi-weight typography. This cut ships one weight.",
+        "summary": "extra-wide squared display sans for display (link /fonts/unbounded.css)",
+        "font": {
+          "family": "Unbounded",
+          "roles": [
+            "display"
+          ],
+          "character": "extra-wide squared display sans",
+          "characterWords": [
+            "extra wide",
+            "squared",
+            "heavy"
+          ],
+          "pairsWith": [
+            "font-source-sans-3"
+          ],
+          "stylesheet": "/fonts/unbounded.css",
+          "stack": "\"Unbounded\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "700"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext",
+            "vietnamese",
+            "cyrillic"
+          ],
+          "axes": [],
+          "faces": 4,
+          "latinBytes": 21092,
+          "totalBytes": 89956,
+          "license": "OFL-1.1",
+          "source": "@fontsource/unbounded@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/unbounded.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/unbounded.css"
+        }
+      ]
+    },
+    {
+      "name": "font-gloock",
+      "type": "registry:item",
+      "title": "Font: Gloock",
+      "description": "An inky high-contrast display serif with broad lowercase and sharp, sculpted joins. Pair with Instrument Sans. static 400; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 25.7 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/gloock.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Gloock\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-instrument-sans (body/ui). static 400; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource/gloock@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/gloock-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "serif",
+          "high contrast",
+          "display",
+          "fashion",
+          "dining",
+          "editorial"
+        ],
+        "useWhen": "Fine dining, fashion and cultural titles with room for a bold-looking single-weight headline.",
+        "avoidWhen": "Tiny type, long reading, dense signage, or headings that need actual bold or italic.",
+        "summary": "inky high-contrast display serif for display (link /fonts/gloock.css)",
+        "font": {
+          "family": "Gloock",
+          "roles": [
+            "display"
+          ],
+          "character": "inky high-contrast display serif",
+          "characterWords": [
+            "high contrast",
+            "inky",
+            "dramatic"
+          ],
+          "pairsWith": [
+            "font-instrument-sans"
+          ],
+          "stylesheet": "/fonts/gloock.css",
+          "stack": "\"Gloock\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "400"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [],
+          "faces": 2,
+          "latinBytes": 26356,
+          "totalBytes": 40920,
+          "license": "OFL-1.1",
+          "source": "@fontsource/gloock@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/gloock.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/gloock.css"
+        }
+      ]
+    },
+    {
+      "name": "font-big-shoulders",
+      "type": "registry:item",
+      "title": "Font: Big Shoulders",
+      "description": "Tall, tightly packed lettering with a variable optical size for short marquees and programme titles. Pair with Azeret Mono or Source Sans 3. wght 100–900, opsz 10–72; upright; Latin + Latin Extended + Vietnamese. Self-hosted, OFL-1.1; Latin faces 57.1 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/big-shoulders.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Big Shoulders\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif; } Companion fonts by role: font-azeret-mono (data/label), font-source-sans-3 (body/ui). wght 100–900, opsz 10–72; upright; Latin + Latin Extended + Vietnamese. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/big-shoulders@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/big-shoulders-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "condensed",
+          "poster",
+          "display",
+          "marquee",
+          "signage",
+          "optical size",
+          "vietnamese"
+        ],
+        "useWhen": "Cinema, gigs and events where the title must keep poster scale in a narrow column. Use normal-size text for descriptions.",
+        "avoidWhen": "Long reading and tiny visitor tasks. Use a separate face for dates, times and controls.",
+        "summary": "tall compact marquee sans for display and label (link /fonts/big-shoulders.css)",
+        "font": {
+          "family": "Big Shoulders",
+          "roles": [
+            "display",
+            "label"
+          ],
+          "character": "tall compact marquee sans",
+          "characterWords": [
+            "condensed",
+            "tall",
+            "punchy"
+          ],
+          "pairsWith": [
+            "font-azeret-mono",
+            "font-source-sans-3"
+          ],
+          "stylesheet": "/fonts/big-shoulders.css",
+          "stack": "\"Big Shoulders\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif",
+          "tokens": [
+            "--font-display",
+            "--font-label"
+          ],
+          "weights": [
+            "100 900"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext",
+            "vietnamese"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 100,
+              "max": 900
+            },
+            {
+              "tag": "opsz",
+              "min": 10,
+              "default": 72,
+              "max": 72
+            }
+          ],
+          "faces": 3,
+          "latinBytes": 58436,
+          "totalBytes": 118640,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/big-shoulders@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/big-shoulders.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/big-shoulders.css"
+        }
+      ]
+    },
+    {
+      "name": "font-azeret-mono",
+      "type": "registry:item",
+      "title": "Font: Azeret Mono",
+      "description": "Squared, mechanical monospace lettering with clear forms for equipment codes, room numbers and showtimes. Pair with Big Shoulders or Public Sans. wght 100–900; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 25.6 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/azeret-mono.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-label: \"Azeret Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace; } Companion fonts by role: font-big-shoulders (display/label), font-public-sans (ui/body). wght 100–900; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/azeret-mono@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/azeret-mono-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "mono",
+          "data",
+          "equipment",
+          "catalog",
+          "labels",
+          "industrial"
+        ],
+        "useWhen": "Inventory, venue schedules or equipment labels where identifiers should read like part of the brand.",
+        "avoidWhen": "Continuous copy, narrow labels with long names, and code pages requiring a true italic.",
+        "summary": "squared industrial label mono for data and label (link /fonts/azeret-mono.css)",
+        "font": {
+          "family": "Azeret Mono",
+          "roles": [
+            "data",
+            "label"
+          ],
+          "character": "squared industrial label mono",
+          "characterWords": [
+            "squared",
+            "mechanical",
+            "industrial"
+          ],
+          "pairsWith": [
+            "font-big-shoulders",
+            "font-public-sans"
+          ],
+          "stylesheet": "/fonts/azeret-mono.css",
+          "stack": "\"Azeret Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace",
+          "tokens": [
+            "--font-label"
+          ],
+          "weights": [
+            "100 900"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 100,
+              "default": 100,
+              "max": 900
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 26164,
+          "totalBytes": 41008,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/azeret-mono@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/azeret-mono.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/azeret-mono.css"
+        }
+      ]
+    },
+    {
+      "name": "font-biorhyme",
+      "type": "registry:item",
+      "title": "Font: BioRhyme",
+      "description": "A broad slab serif with geometric counters and a softer, printed-sign rhythm. Pair with Public Sans. wght 200–800; upright; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 30.0 KiB.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "foundation"
+      ],
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/biorhyme.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"BioRhyme\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-public-sans (ui/body). wght 200–800; upright; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/biorhyme@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/biorhyme-LICENSE.txt.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "typography",
+          "font",
+          "slab",
+          "serif",
+          "signage",
+          "display",
+          "print",
+          "retail"
+        ],
+        "useWhen": "Hardware counters, paint shops and makers with short printed-sign headlines or product names.",
+        "avoidWhen": "Long headings in tight columns, dense labels and extended reading with italic emphasis.",
+        "summary": "broad geometric signage slab for display (link /fonts/biorhyme.css)",
+        "font": {
+          "family": "BioRhyme",
+          "roles": [
+            "display"
+          ],
+          "character": "broad geometric signage slab",
+          "characterWords": [
+            "broad",
+            "geometric",
+            "slab"
+          ],
+          "pairsWith": [
+            "font-public-sans"
+          ],
+          "stylesheet": "/fonts/biorhyme.css",
+          "stack": "\"BioRhyme\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
+          "tokens": [
+            "--font-display"
+          ],
+          "weights": [
+            "200 800"
+          ],
+          "styles": [
+            "normal"
+          ],
+          "subsets": [
+            "latin",
+            "latin-ext"
+          ],
+          "axes": [
+            {
+              "tag": "wght",
+              "min": 200,
+              "default": 800,
+              "max": 800
+            }
+          ],
+          "faces": 2,
+          "latinBytes": 30672,
+          "totalBytes": 46868,
+          "license": "OFL-1.1",
+          "source": "@fontsource-variable/biorhyme@5.3.0"
+        }
+      },
+      "files": [
+        {
+          "path": "public/fonts/biorhyme.css",
+          "type": "registry:file",
+          "target": "~/public/fonts/biorhyme.css"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:item",
       "title": "Button",
-      "description": "A link or button with solid, outline and quiet variants that read accent, radius, action-weight, --action-border-color and --action-shadow tokens.",
+      "description": "A link or button with solid, outline and quiet variants that read accent, radius, action-weight, --action-border-color and --action-shadow tokens, plus optional action roles for shape, label face and case, press, a split trail glyph and the quiet arrow.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button.",
+      "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button. Brand character is set once in the theme, never per button: --radius-action (999px for pills, 0 for square; falls back to --radius-sm so cards keep their own shape), --font-action, --action-case and --action-tracking (e.g. uppercase, 0.06em), --action-border-color and --action-shadow (e.g. a hard 0.25rem 0.25rem 0 offset) with --action-press set to the same offset so the button settles into its shadow while pressed, --action-trail (e.g. \"→\" draws a split cell after solid and outline labels) and --action-icon (the quiet arrow, e.g. \"↗\" or \"›\"). A button is never shorter than a Field control at the same font size, so actions and fields in one row stay level. Disable a link with aria-disabled=\"true\" and no href. Four directions to copy into the theme's :root after its palette and type (whole pages at /actions): typographic: --field-bg: transparent; --field-frame: 0; --field-inset: 0px; --action-case: uppercase; --action-tracking: 0.09em; with --radius-sm: 0px. offset: --action-border-color: <ink>; --action-shadow: 0.25rem 0.25rem 0 <ink>; --action-press: 0.25rem 0.25rem; --font-action: <condensed face>; --action-case: uppercase; --action-tracking: 0.04em; --field-bg: #ffffff; with --radius-sm: 0px. soft: --radius-action: 999px; --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0; --action-press: 0 1px. service: --action-trail: \"→\"; --action-shadow: 0 2px 0 <dark accent>; --action-press: 0 2px; --field-bg: #ffffff; with --radius-sm: 0.25rem. See docs/actions-and-fields.md.",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "action",
           "cta",
@@ -1722,9 +2740,9 @@
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes.",
+      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes. The look comes from optional tokens set once in the theme: --field-bg, --radius-field (falls back to --radius-sm), --field-frame (1 a box, 0 only the bottom rule: an underlined field with --field-bg: transparent and --field-inset: 0px, or a filled one with a surface --field-bg) and --field-inset. Every look keeps one height. Field parts of the four directions: typographic --field-bg: transparent; --field-frame: 0; --field-inset: 0px. offset --field-bg: #ffffff on a square theme. soft --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0. service --field-bg: #ffffff. Write --field-inset with a unit (0px): it feeds calc(). Disabled controls are dashed with muted text. For a button joined to one input (newsletter, search, postcode) use input-group.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "form",
           "input",
@@ -1762,9 +2780,9 @@
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted.",
+      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted. Chips take the action shape (--radius-action, falling back to --radius-sm), so pill buttons make pill chips, and they match a Field control's height.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "form",
           "radio",
@@ -1799,7 +2817,7 @@
         "primitive"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
       "meta": {
@@ -1825,6 +2843,54 @@
           "path": "src/components/ui/FormStatus.astro",
           "type": "registry:file",
           "target": "~/src/components/ui/FormStatus.astro"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:item",
+      "title": "Input group",
+      "description": "One labelled input joined to its submit button, for a newsletter sign-up, a site or catalogue search, or a postcode or booking-code lookup: matching heights, a hint and an error, a magnifier for search, and a stacked layout in narrow columns.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.25"
+      ],
+      "docs": "Import from src/components/ui/InputGroup.astro inside the site's own <form>, which keeps its action and method (a search form uses method=\"get\" and role=\"search\"). Pass label, name and action (the button's words, naming what happens). type is text, email, search, tel, url or number; search adds a magnifier. variant solid or outline joins the button to the field's end; quiet sets a text action beside it, which suits underlined fields. hint and error render under the row, wired with aria-describedby; error sets aria-invalid. hideLabel keeps the label for screen readers only, when the action and placeholder already say what goes in. Other attributes (autocomplete, placeholder, inputmode, pattern) go to the input. The input reads the same field tokens as field (--field-bg, --radius-field, --field-frame, --field-inset) and the button is the site's Button, so action tokens carry. Under 22rem of width the button stacks under the field at full width.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "input",
+          "newsletter",
+          "subscribe",
+          "signup",
+          "sign up",
+          "email signup",
+          "waitlist",
+          "search",
+          "search bar",
+          "site search",
+          "lookup",
+          "postcode",
+          "postcode lookup",
+          "zip code",
+          "email capture",
+          "button",
+          "accessible"
+        ],
+        "useWhen": "One answer and one action: a newsletter or waitlist sign-up (subscribe), a site or catalogue search bar, or a postcode, order or booking-code lookup.",
+        "avoidWhen": "The form asks for more than one answer (use field rows and a Button), or search needs live suggestions and filters (use filter-collection).",
+        "placement": "inline",
+        "summary": "newsletter, search bar or postcode lookup: one input joined to its button (label, name, action, type?, variant?, hint?, error?, hideLabel?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/InputGroup.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/InputGroup.astro"
         }
       ]
     },
@@ -1951,6 +3017,139 @@
       ]
     },
     {
+      "name": "hours-scale",
+      "type": "registry:item",
+      "title": "Hours scale",
+      "description": "Opening hours drawn to scale: each day a row on one time axis, every opening a bar at its real hours, so closed days, late nights and daytime-only meals read at a glance. Each row states the same hours as text. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Import from src/components/ui/HoursScale.astro. days are in the owner's order: { day, spans?: [{ from, to, label?, time? }], note? }. from and to are 24-hour times (\"17:00\"); an end before the start runs past midnight. A day with no spans reads \"Closed\" (closedLabel), or its note. label names a kind of opening (\"Dinner\", \"Brunch\", \"Lane swim\"); kinds alternate between --hours-bar (the accent) and --hours-bar-alt (muted) in order of first appearance. Each row prints its hours as text, computed as \"5–10 pm\" or \"10 am–2 pm\" with the meridiem said once, or the owner's own time wording; that text is what screen readers, copy and no-CSS get, and the bars and axis are aria-hidden. axis { from, to } fixes the span; by default it runs an hour either side of the earliest opening and latest close. caption adds a line under the chart. --hours-kind and --hours-kind-alt colour the kind labels (inherit by default; check their contrast against the background). Wide containers: day, bar, hours in three columns (--hours-name-width 8rem, --hours-time-width 11rem). Under 36rem: the day and its hours on one line and the bar full width under them. Rules follow --color-rule. Only the hours the owner gave: never fill a missing day or an unknown close with a guess.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "technique",
+          "hours",
+          "opening hours",
+          "opening hours chart",
+          "schedule",
+          "timetable",
+          "week",
+          "open",
+          "closed",
+          "sessions",
+          "restaurant",
+          "café",
+          "pool",
+          "shop",
+          "no photos",
+          "diagram",
+          "chart",
+          "owner facts"
+        ],
+        "useWhen": "A place with weekly hours that differ by day or by kind (dinner and brunch, lane and public swims, a late night), where seeing the week's shape saves reading a table: restaurants, cafés, bakeries, pools, shops, clinics. Pairs with footer-colophon or facts for the plain-text hours elsewhere on the page.",
+        "avoidWhen": "Hours the owner didn't give (leave a day out or note it rather than guess), hours that change week to week or by season beyond a note, appointment-only services, or a single opening time that one line of text says better. Never invent a year, holiday hours or a last-orders time.",
+        "placement": "inline",
+        "summary": "weekly opening hours drawn to scale (days[{day,spans?[{from,to,label?}]}], axis?, caption?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/HoursScale.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HoursScale.astro"
+        }
+      ]
+    },
+    {
+      "name": "capacity-dots",
+      "type": "registry:item",
+      "title": "Capacity dots",
+      "description": "A room's capacity drawn one dot per seat, every room at the same scale so sizes compare honestly, or as one long table with a place per seat for a private dining room or supper club. Names and numbers are text beside the drawing. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Import from src/components/ui/CapacityDots.astro. rooms: [{ name, seats, note? }], seats a whole number from 1 to 2000 exactly as the owner gives it: exactly that many dots or places are drawn, never rounded or padded. note is one short fact in the owner's words (\"300 standing\"). arrangement=\"grid\" (default) draws one dot per seat in a landscape block; every room shares one column count and one pitch, so a 220-seat hall is drawn at the same dot size as an 80-seat room and visibly larger; rooms sit side by side and wrap. arrangement=\"table\" draws each room as one long table with a chair and place setting per seat (one at each end from six seats, the rest down the sides); rooms over 48 seats fall back to the grid. Each room's name and \"220 seated · 300 standing\" are text (unit sets the word), the drawing is aria-hidden, and a key reads \"Each dot is one seat.\" or \"One place per seat.\" (caption overrides). The shared pitch is at most --capacity-pitch (1rem) and shrinks so the largest room fits its container. Colours: --capacity-dot (text), --capacity-dot-alt (accent, every second room), --capacity-line, --capacity-paper (surface), --capacity-place (accent); room names take the display face, with --capacity-name-stretch and --capacity-name-transform for a condensed or capitalised brand. It is not a floor plan: never place rooms, doors or tables where the owner hasn't.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "technique",
+          "capacity",
+          "seats",
+          "seating",
+          "table plan",
+          "private dining",
+          "rooms",
+          "room hire",
+          "venue hire",
+          "rental",
+          "hall",
+          "meeting rooms",
+          "covers",
+          "no photos",
+          "diagram",
+          "owner facts"
+        ],
+        "useWhen": "A venue's stated capacities decide whether it suits someone: hall and room hire, meeting rooms, a private dining room, a supper club's one table. Two or more rooms compare at one scale; one room reads as a table of places.",
+        "avoidWhen": "Capacities the owner didn't give, approximate or 'up to' numbers you would have to guess, layouts implied as a floor plan, or more than about 2000 seats. Never add seats, standing room, or a table arrangement the owner didn't describe.",
+        "placement": "inline",
+        "summary": "room capacity drawn one dot or place per seat (rooms[{name,seats,note?}], arrangement?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/CapacityDots.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CapacityDots.astro"
+        }
+      ]
+    },
+    {
+      "name": "access-route",
+      "type": "registry:item",
+      "title": "Access route",
+      "description": "The step-free way in drawn as a route of stops from the street to a seat, each with a pictogram from one fixed drawn set and the owner's sentence beside it. A row in wide containers, a column on phones; never a floor plan or a distance. No JavaScript.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "technique"
+      ],
+      "docs": "Import from src/components/ui/AccessRoute.astro. steps are two to six stops in the order a visitor meets them: { icon, title, text }. icon is one of the drawn pictograms: park, bus, door (step-free entrance), ramp, lift, loop (hearing loop), toilet (accessible restroom), seat (wheelchair space or seating); anything else is refused at build, so no one invents a symbol. title is a short label (\"Enter\"), text the owner's fact as a sentence. note states a fact that applies throughout (\"Accessible restrooms on both floors.\"). The list is an ordered list named by label (\"Step-free route\"), so the order is announced; pictograms are aria-hidden and the text carries every fact. Wide (48rem container and up): stops in a row joined by a dotted line. Narrow: a column with the line running down. Colours: --route-tile (surface), --route-ink (text), --route-line and --route-title (accent); sizes --route-icon-size (4rem) and --route-icon-size-wide (5.5rem). It describes features in order; it is never a map, a floor plan, a distance or a promise the owner didn't make.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "technique",
+          "access",
+          "accessibility",
+          "accessibility route",
+          "step-free",
+          "wheelchair",
+          "hearing loop",
+          "lift",
+          "elevator",
+          "ramp",
+          "parking",
+          "getting here",
+          "visit",
+          "venue",
+          "no photos",
+          "diagram",
+          "pictogram",
+          "owner facts"
+        ],
+        "useWhen": "A venue or service whose visitors need to know before they come how to get in step-free and what is there when they arrive: halls, libraries, galleries, clinics, theatres. Every stop is a feature the owner stated.",
+        "avoidWhen": "Access the owner hasn't confirmed (never imply step-free, a lift or a loop), one fact that a sentence says better, or anything that needs a real map or plan. Never add distances, gradients, door widths or symbols for features the owner didn't give.",
+        "placement": "inline",
+        "summary": "step-free route as drawn stops (steps[{icon,title,text}], note?, label?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/AccessRoute.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/AccessRoute.astro"
+        }
+      ]
+    },
+    {
       "name": "cut-edges",
       "type": "registry:item",
       "title": "Cut edges",
@@ -1959,9 +3158,9 @@
       "categories": [
         "technique"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/cut-edges.css\"; (or import it once in your layout). Markup: <article class=\"cut ticket\"><div class=\"cut-stub\">…</div><div>…</div></article> for a ticket whose notches sit on the dashed tear line, or class=\"cut pinked\" / \"cut scalloped\" on any card. The mask cuts a decorative ::before paper layer, so text and focus rings are never cropped; ::after repeats it as a hard offset shadow. Knobs: --notch-x (tear line and stub width, 7rem), --notch-r (8-16px), --edge (6-14px), --cut-paper (--color-surface), --cut-shadow (transparent for none), --cut-offset (0 3px; keep it vertical). Keep padding larger than --notch-r or --edge. For a soft shadow set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. Notches mirror under :dir(rtl); under forced-colors the paper drops to a 1px CanvasText outline. Contrasting uses: a cinema ticket (--notch-x: 7rem; --notch-r: 12px), a tailor's pinked price list (--edge: 9px; --cut-offset: 0 2px), a bakery's scalloped pickup card (--edge: 12px).",
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/cut-edges.css\"; (or import it once in your layout). Markup: <article class=\"cut ticket\"><div class=\"cut-stub\">…</div><div>…</div></article> for a ticket whose notches sit on the dashed tear line, or class=\"cut pinked\" / \"cut scalloped\" on any card. The mask cuts a decorative ::before paper layer, so text and focus rings are never cropped; ::after repeats it as a hard offset shadow. Knobs: --notch-x (tear line and stub width, min(7rem, 32%): a share of the card, so 200% text never pushes the stub past a phone), --notch-r (8-16px), --edge (6-14px), --cut-paper (--color-surface), --cut-shadow (transparent for none), --cut-drop (the shadow's depth, 3px; the shadow's notches are cut wider by the drop, so no sliver of shadow shows inside a notch). --cut-offset still overrides the translate; keep it vertical and equal to --cut-drop. Keep padding larger than --notch-r or --edge. For a soft shadow set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. Notches mirror under :dir(rtl); under forced-colors the paper drops to a 1px CanvasText outline. Contrasting uses: a cinema ticket (--notch-r: 12px), a tailor's pinked price list (--edge: 9px; --cut-drop: 2px), a bakery's scalloped pickup card (--edge: 12px).",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "placement": "inline",
         "tags": [
           "technique",
@@ -2357,11 +3556,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "navigation",
           "floating",
@@ -2372,7 +3571,7 @@
         "useWhen": "The site has four to six destinations plus one primary action, and the page below has imagery or color the bar can float over.",
         "avoidWhen": "The site is a quiet single page, or the brand needs a large masthead. Use header-minimal or header-editorial instead.",
         "placement": "page-start",
-        "summary": "menu for 4–6 destinations and an action (brand, logo?, links?[{label,href,target?}], action?, sticky?)"
+        "summary": "sticky raised nav (brand, links?, action?)"
       },
       "files": [
         {
@@ -2386,35 +3585,104 @@
       "name": "header-editorial",
       "type": "registry:item",
       "title": "Editorial header",
-      "description": "A magazine masthead: a centered wordmark with tagline, a top line for an issue or place, and section links between double rules that wrap instead of hiding.",
+      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a native mobile directory.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
-      "docs": "Import from src/components/blocks/HeaderEditorial.astro.",
+      "docs": "Import HeaderEditorial.astro. Use layout=\"edition\" for a ruled issue line, left-aligned nameplate and a mobile directory. Pass the current issue through meta and the publication description through tagline. Pair with hero-contents for a browsable issue.",
       "meta": {
-        "version": "0.1.6",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "masthead",
           "editorial",
           "publication",
-          "centered",
-          "no javascript"
+          "magazine",
+          "issue edition",
+          "section directory"
         ],
-        "useWhen": "The site publishes writing or has distinct sections, and the name deserves to be the loudest thing at the top.",
-        "avoidWhen": "The site needs a primary action in the header more than a wordmark, or the name is long. Use header-floating or header-minimal.",
+        "useWhen": "A magazine or journal needs the current issue and its sections to be easy to find. Use edition for a dated issue with a mobile directory and the centered layout for a symmetrical nameplate with all sections visible.",
+        "avoidWhen": "The name is long or the visitor needs a task-led header. Use header-minimal or header-dock.",
         "placement": "page-start",
-        "summary": "publication masthead with room for a tagline (brand, logo?, tagline?, meta?, links?[{label,href,target?}], action?)"
+        "summary": "browse an issue (brand, layout?, meta?, links?)"
       },
       "files": [
         {
           "path": "src/components/blocks/HeaderEditorial.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/HeaderEditorial.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-studio",
+      "type": "registry:item",
+      "title": "Studio side index",
+      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a compact mobile menu.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "docs": "Import HeaderStudio.astro. Pair with hero-overlap when the opening can share a row. Put the banner and opening beside each other in a grid inside a container named studio-frame from 68rem. In full-width mode the work index is visible from 49rem. Use mark beside the CMS name and utility for the office location.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "portfolio",
+          "studio",
+          "architecture",
+          "practice",
+          "wordmark",
+          "index menu"
+        ],
+        "useWhen": "A portfolio needs a visible work index and a direct inquiry route while imagery or project material leads the opening. Use a side rail when the opening still has room.",
+        "avoidWhen": "The opening needs the whole desktop measure, or visitors have service tasks they must compare. Use header-minimal or header-dock.",
+        "placement": "page-start",
+        "summary": "browse work or inquire (brand, links?, action?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderStudio.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderStudio.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-photo-rail",
+      "type": "registry:item",
+      "title": "Photo wayfinding header",
+      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside a native menu.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "docs": "Import HeaderPhotoRail.astro. Pair with hero-landscape-plate when the crop has a clear area around its subject. Keep the banner outside main and let the hero image span the banner and opening-copy rows. Use mark beside the CMS name and utility for arrival or local context.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "floating",
+          "overlay",
+          "photography",
+          "hospitality",
+          "wordmark",
+          "popover menu"
+        ],
+        "useWhen": "A photo-led property or destination needs a visible way to explore and book over crops with mixed tones.",
+        "avoidWhen": "The image has no clear space around its subject, or the site needs many destinations visible at a glance. Use header-minimal or header-dock.",
+        "placement": "page-start",
+        "summary": "wayfinding and booking over a photo (brand, links?, action?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderPhotoRail.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderPhotoRail.astro"
         }
       ]
     },
@@ -2428,11 +3696,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
-        "version": "0.1.6",
+        "version": "0.1.7",
         "tags": [
           "navigation",
           "transparent",
@@ -2444,7 +3712,7 @@
         "useWhen": "The page opens with a full-bleed photograph or artwork that should start at the very top.",
         "avoidWhen": "The opening is text on a plain background, or the image is busy where the header sits. Use header-minimal or header-floating.",
         "placement": "page-start",
-        "summary": "nav over opening artwork (brand, logo?, links?[{label,href,target?}], action?, tone?, solidOnScroll?)"
+        "summary": "ink over quiet hero art (brand, links?, tone?)"
       },
       "files": [
         {
@@ -2464,11 +3732,11 @@
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeaderMinimal.astro. To compose a mark (an inline SVG, or an SVG beside the name), put it in the brand slot: <Fragment slot=\"brand\">…</Fragment>. brand still names the home link for screen readers. Below 44rem the brand and action share the first row and the links wrap onto the second. Use the opening’s tone (base, surface, inverse or accent) to share its surface; pass divider={false} for a continuous band.",
       "meta": {
-        "version": "0.1.7",
+        "version": "0.1.8",
         "tags": [
           "navigation",
           "minimal",
@@ -2478,7 +3746,7 @@
         "useWhen": "There are only a few destinations and every one should stay visible, especially on phones.",
         "avoidWhen": "There are more than five links, or the header should overlay imagery.",
         "placement": "page-start",
-        "summary": "default nav with a few visible links (brand, logo?, links?[{label,href,target?}], action?, tone?, divider?)"
+        "summary": "a few visible links (brand, links?, action?)"
       },
       "files": [
         {
@@ -2499,7 +3767,7 @@
       ],
       "docs": "Import from src/components/blocks/HeaderDock.astro. tasks are 2–5 { label, href, hint?, target?, primary? }; mark at most one primary, filled with the accent. status is a few short facts (today's hours, a seasonal exception, an address) joined into one line, or use the status slot for links. tone matches the opening: base, surface, inverse or accent. Nothing hides in a menu and no client JavaScript runs. Art direction: --sec-dock-label-face, --sec-dock-label-transform, --sec-dock-label-tracking, --sec-dock-brand-size, --sec-dock-cell-min.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "navigation",
           "tasks",
@@ -2512,13 +3780,122 @@
         "useWhen": "Visitors arrive to do one of a few concrete things — book, see prices, call, find hours — and a fact beside each link saves them a click, especially on phones.",
         "avoidWhen": "The site is a publication or portfolio with ordinary section links; use header-minimal or header-editorial. More than five destinations; use header-floating.",
         "placement": "page-start",
-        "summary": "Task header with scent, phone thumb dock (brand, tasks[{label,href,hint?}], status?)"
+        "summary": "task and status dock (brand, tasks[], status?)"
       },
       "files": [
         {
           "path": "src/components/blocks/HeaderDock.astro",
           "type": "registry:file",
           "target": "~/src/components/blocks/HeaderDock.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-counter",
+      "type": "registry:item",
+      "title": "Counter header",
+      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a sheet from the bottom edge.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.25"
+      ],
+      "docs": "Import from src/components/blocks/HeaderCounter.astro. phone is { label, href: \"tel:…\" }; hours are short facts (\"Tue–Fri 10–7\"), hoursNote one exception, address { label, href } to directions, action the one booking link. Links (2–5) sit in the bar from 66rem; below that they move into the sheet (a popover: Escape and the Close button dismiss it, no client JavaScript). sticky (default true) keeps Call and Book in reach while scrolling. In a hero's header slot (hero-letterboard, hero-poster-bill) it shares the opening. Art direction: --sec-counter-phone-size, --sec-counter-label-face. Composes with hero-letterboard and hero-poster-bill through their header slot; drop the opening's own hours strip, since the counter carries those facts and stays pinned. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-counter-brand-size, so a long name shrinks and wraps on balanced lines; --sec-counter-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-counter-brand-case, --sec-counter-brand-tracking, --sec-counter-brand-leading, --sec-counter-brand-weight and --sec-counter-mark-size set the lockup. The brand slot still replaces the whole lockup.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "service",
+          "phone",
+          "hours",
+          "booking",
+          "mobile",
+          "sticky",
+          "no javascript"
+        ],
+        "useWhen": "A local service where visitors call, book or check the hours before anything else — a repair shop, clinic, salon, trade — and those must stay one tap away on a phone.",
+        "avoidWhen": "There is no phone line or booking to promote; use header-minimal. Tasks need a line of scent each (prices, waits); use header-dock. A publication or portfolio; use header-editorial.",
+        "placement": "page-start",
+        "summary": "call/book bar for local services (brand, phone?, hours?, action?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderCounter.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderCounter.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-catalog",
+      "type": "registry:item",
+      "title": "Catalog header",
+      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments open as a grid of cells.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "docs": "Import from src/components/blocks/HeaderCatalog.astro. search is { action = \"/search\", name = \"q\", label, button }; label is the field's accessible name and placeholder, so make it specific (\"Search 1,214 prints by plant, bird or artist\"). departments are 3–8 { label, href, count? }; count is scent such as \"412\" or \"23 new\". basket stays in the bar at every width; links (up to 3) and note sit in a top line from 48rem and in the Browse sheet below it. Give menuId a unique value if a page has two headers (it also names the search field). Art direction: --sec-catalog-label-face, --sec-catalog-field-bg. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-catalog-brand-size, so a long name shrinks and wraps on balanced lines; --sec-catalog-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-catalog-brand-case, --sec-catalog-brand-tracking, --sec-catalog-brand-leading, --sec-catalog-brand-weight and --sec-catalog-mark-size set the lockup. The brand slot still replaces the whole lockup.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "shop",
+          "catalog",
+          "search",
+          "departments",
+          "mobile",
+          "no javascript"
+        ],
+        "useWhen": "A shop, archive or catalog with more items than anyone browses page by page, where most visitors arrive looking for something specific and the site has a real search route.",
+        "avoidWhen": "The site has no search results page; a field that goes nowhere is worse than none. Fewer than three departments; use header-minimal or header-floating.",
+        "placement": "page-start",
+        "summary": "shop search and departments (brand, search?, departments?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderCatalog.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderCatalog.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-week",
+      "type": "registry:item",
+      "title": "Week header",
+      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a sheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.25"
+      ],
+      "docs": "Import from src/components/blocks/HeaderWeek.astro. days are 3–7 { day, date, datetime?, title?, href?, current?, closed? }, in order; mark one current (aria-current=\"date\"), and leave href out of a closed day (title says why: \"Private hire\"). Titles show from 40rem and stay in each link's name below it. status is one line of house facts; action an optional Tickets or Membership link. Links sit in the bar from 64rem and in the sheet (a popover, no client JavaScript) below it. Regenerate the days from your programme each week. Art direction: --sec-week-date-size, --sec-week-label-face. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-week-brand-size, so a long name shrinks and wraps on balanced lines; --sec-week-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-week-brand-case, --sec-week-brand-tracking, --sec-week-brand-leading, --sec-week-brand-weight and --sec-week-mark-size set the lockup. The brand slot still replaces the whole lockup. Use it on inner and programme pages, where the rail is the way between nights and the day being viewed is marked by its href (aria-current=\"page\"). On a home page that opens with hero-poster-bill, keep the bill's own top line: the bill already prints the name and the week.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "events",
+          "programme",
+          "calendar",
+          "venue",
+          "mobile",
+          "no javascript"
+        ],
+        "useWhen": "Inner and programme pages of a venue, cinema, gallery or bar whose programme changes by the day, so visitors can step from tonight to any night this week from every page.",
+        "avoidWhen": "The home page opens with this week's bill (hero-poster-bill or hero-program); use that opening's own top line. The programme isn't updated weekly, or events are rare; use header-minimal with a What's on link.",
+        "placement": "page-start",
+        "summary": "venue inner pages: the week as nav (brand, days[{day,date,href?}])"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderWeek.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderWeek.astro"
         }
       ]
     },
@@ -2532,7 +3909,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroSplit.astro. Pass image, or use the media slot for a picture, video or SVG. The slot is also the natural home for original artwork drawn in SVG or CSS, a signature piece made for the site, when there is no photograph worth showing. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail. In the site theme, use --frame-border and --frame-shadow to style the artwork’s edge.",
       "meta": {
@@ -2564,7 +3941,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroImmersive.astro. It breaks out of a centered column and clips the page's horizontal overflow. align places the copy: start (low, the default), center (low and centered), top (high, for a subject in the lower half) or middle (centered on a 60% band, for a poster-like title). The strong scrim follows the placement, so white text keeps 4.5:1 over any image. caption sets one line about the picture (place, date, credit) on a small dark label in the far corner; in narrow containers it follows the copy. Set position and narrowPosition to keep the subject in frame.",
       "meta": {
@@ -2603,7 +3980,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroTypographic.astro. Set emphasis to a phrase that appears in title. layout=\"poster\" centers the lockup, sets the title across the width and frames it with meta (a dateline above, such as issue, dates and venue) and facts (below). tone fills a band (surface, inverse or accent) and insets the content rail; on inverse and accent the emphasis becomes an underline. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). The poster title is set at 1.24 so stacked accents (Polish, Vietnamese, Yoruba) clear the line above; posterLeading=\"tight\" sets a poster whose title has no stacked diacritics at --leading-tight, where those accents would touch.",
       "meta": {
@@ -2643,7 +4020,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroFrontDesk.astro. tasks are verb-phrase links in order of how often people need them, each with an optional effort line (\"Online, about 5 minutes\"). status states today in one line; statusKind open, closed or notice changes its mark. details sets two to four practical facts on a ruled strip; give a phone or map an href. actions hold one or two quieter routes (book, call) for visitors who aren't here for a listed task. tone fills a band. No client JavaScript. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2688,7 +4065,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroEditorial.astro. Pass one tall image (or the media slot) with caption and credit; ratio sets the frame (3 / 4 by default) and mediaSide which side it holds. notes become a colophon rail beside the body on wide screens and a ruled row under it on phones. kicker names the discipline or issue. Without media the title keeps the full spread. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2731,7 +4108,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroProgram.astro. sessions are the soonest few, each with day, date (and datetime for <time>), title, time, place, an optional tag such as \"Sold out\" and href; a linked row is one target. dates states the season's span in display type. more links the full programme (schedule or a listings page). tone fills a band; inverse suits a night venue. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -2775,11 +4152,11 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/price-board#v0.1.24"
+        "lambda-curry/astro-blocks/price-board#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroLetterboard.astro. title is the board's title and the page's h1 (headingLevel 2 when the page already has one). rows, notice, actions and aside pass to price-board: prices as the owner writes them, the exclusion every visitor must see, the first action solid. hours, season, address and phone fill the status strip; leave them out and the strip goes. Put your header in the header slot to set it between the strip and the board on the board's rail. Art direction: --hero-board-ground, --hero-board-ink, --hero-board-frame, --hero-board-notice, --hero-board-on-notice, --hero-board-face, --hero-board-title-size, --hero-board-name-size, --hero-board-figure-size, --hero-board-note-size, --hero-board-rail, --hero-board-strip-ground, --hero-board-strip-ink, --hero-board-strip-key.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "opening",
           "prices",
@@ -2852,8 +4229,8 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/index-register#v0.1.24",
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/index-register#v0.1.25",
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroRegister.astro. title is one sentence of what you do and the page's h1. step is { label?, text, figure?, action? }: the figure (\"$2,400\") is set large where it appears in text. register takes index-register's props (title, kicker, intro, columns, entries, illustrativeLabel) and renders it one heading level down, at the scale of an opening: a hard rule over a quiet label row, big names, quiet numerals, and on phones a small swatch beside each name. Mark swatches illustrative when they are not the work itself, and say so in register.intro. nameLabel labels the name column in the register's header row (default \"Project\"). The register's generated ids are render-local: correct within one response, but their order can change between builds, so pass register.id when you need a stable anchor. Art direction: --hero-register-rail, --hero-register-title-size, --hero-register-measure, --hero-register-step-rule, --hero-register-name-size, --hero-register-num-color, --hero-register-swatch (the swatch width at every size: 6.5rem on phones and the register's 9.5rem in the wide table when unset), plus index-register's --sec-register-* properties.",
       "meta": {
@@ -2893,7 +4270,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/contents-list#v0.1.24"
+        "lambda-curry/astro-blocks/contents-list#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroContents.astro. title is the page's h1; kicker a place or series line; lede who you are and how many works exist. entries pass to contents-list ({ title, href?, target?, byline?, context?, length?, quote?, text? }): never invent or paraphrase a quote, leave it empty instead. lengthLabel heads the lengths column on wide screens (\"Running time\", \"Distance\"); contentsTitle is the small label over the entries; footnote says where the rest lives. actions add links in the rail. Wide: the rail stays beside the contents (sticky) and quotes take a margin column; narrow: rail first, then the contents, lengths under each title. Art direction: --hero-contents-rail, --hero-contents-title-size, --hero-contents-entry-size, --hero-contents-quote-ink.",
       "meta": {
@@ -3080,7 +4457,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroOverlap.astro. title is the page's h1, best at four to eight words. facts are { label, value, figure? }; the first leads, and on phones the action follows it directly. image is one photograph of a material, surface or place (or use the media slot); caption says what it is, such as \"Illustrative photograph, not our building\". The ribbons are a generated copy of the headline behind it in the page colour, so every line stays readable where it crosses the photograph; set --hero-overlap-ribbon to transparent to drop them. Art direction: --hero-overlap-ribbon, --hero-overlap-title-size, --hero-overlap-title-measure, --hero-overlap-photo-position, --hero-overlap-phone-ratio, --hero-overlap-min-height, --hero-overlap-panel-ground, --hero-overlap-panel-rule, --hero-overlap-rail.",
       "meta": {
@@ -3157,7 +4534,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/seal#v0.1.24"
+        "lambda-curry/astro-blocks/seal#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroPosterBill.astro. name is the page's h1, printed one line wide and one word per line on phones; it is sized from its own length and --hero-bill-letter, and never drops below 1.25rem, so 200% text never makes it smaller; a name too long for one printed line keeps its phone size on wide screens and wraps (a word wider than the poster breaks). sessions are the next few nights, each { day, date, datetime?, time?, kicker?, title, text?, door?, doorNote?, href? }: a door with a doorNote is a filled sticker, one without is an outline (\"Free\"). strapline is the address and house rule in the label face; seal is the roundel (seal item rules: 3 to 44 characters round the ring; pass decorative when the strapline says the same). image is the photograph behind the top (printed in two inks with CSS only); leave it out for a printed band, or use the media slot. caption is a short honesty line for the photograph. Over a photograph every line of type sits on the poster's ground, solid under the glyphs and feathered only at the outer edge, and the top line and the bill are printed on solid ground, so text keeps the palette's own contrast over any image, crop or custom palette. On phones the seal keeps the first line's corner: the first word sits beside it when it fits and drops under it whole when it doesn't, at any text size; on wider screens it floats at the line's end under the name, the strapline and the bill's tag wrap beside it, and the bill starts on its foot. One container decides the switch, so exactly one seal shows at any width. Ids are unique per poster on the page. Generated ids are render-local: correct within one response, but their order can change between builds, so pass id when you need a stable anchor. strap and links draw the built-in top line (strap sits above the links on phones and beside them on wide screens); put your own header in the header slot instead. The poster keeps its own night palette whatever the theme; it takes the theme's fonts. Art direction: --hero-bill-ground, --hero-bill-ink, --hero-bill-accent, --hero-bill-print (offset shadow), --hero-bill-band (ground without a photo), --hero-bill-duo-light, --hero-bill-duo-dark, --hero-bill-photo-contrast, --hero-bill-photo-brightness, --hero-bill-photo-position, --hero-bill-photo-transform, --hero-bill-photo-position-wide, --hero-bill-photo-transform-wide, --hero-bill-photo-height, --hero-bill-photo-height-wide, --hero-bill-name-weight, --hero-bill-rail, --hero-bill-letter (the display face's average letter width in em, 0.74 by default, so names print whole in a wide face; a condensed face such as Bricolage Grotesque at 800 can set 0.5 to print larger).",
       "meta": {
@@ -3191,6 +4568,56 @@
       ]
     },
     {
+      "name": "hero-playbill",
+      "type": "registry:item",
+      "title": "Playbill hero",
+      "description": "A photo-free opening for what's on: the season set as a big condensed type lockup on a two-ink printed field, the next event as a takeable ticket with its one action, the following dates, and the door and access facts people check before they come.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/seal#v0.1.25",
+        "lambda-curry/astro-blocks/cut-edges#v0.1.25"
+      ],
+      "docs": "Import from src/components/blocks/HeroPlaybill.astro; it imports the cut-edges technique stylesheet itself. title is the lockup and the page's h1 (headingLevel 2 when another h1 leads the page): pass an array to set one line each, and accentLine (an index) to print the sentence's hinge in the second ink. next is the one event the ticket sells: { day, date, month, datetime?, title, time?, doors?, note?, price?, priceNote?, href?, action? (\"Tickets\"), target? }. Its href is the ticket's only action; leave href out for a free event that needs no booking and the ticket shows no button, rather than invent a link. then is the next two to four dates ({ when, datetime?, title, href? }), more routes to the full programme, facts is one or two short practical notes ({ title, text, link? }) for access, doors or parking, and seal is an optional roundel for one owner fact (seal item rules). Leave datetime out when the year is unknown rather than guess one. The header slot renders your own header on the field, above the lockup, so the field runs behind it; any header works. Wide (64rem container and up): the lockup owns the left, the ticket, dates and facts stack on the right and the seal stamps the corner. Phones: lockup, then the ticket, so the action is in the first screen, then the lede, dates and facts; the seal is hidden. The field keeps its own two inks whatever the theme and takes the theme's fonts; a width-axis display face such as Archivo prints the condensed lockup the default expects. The lockup is sized from its longest word and --hero-playbill-letter (the display face's average capital width in em, 0.7 by default so a stock wide face never breaks a word; Archivo at 62% can set 0.5 to print at full size), never under 1.25rem, so 200% text never makes it smaller. Art direction: --hero-playbill-letter, --hero-playbill-field, --hero-playbill-on-field, --hero-playbill-ink (second ink, accent line, fact rules, seal), --hero-playbill-paper, --hero-playbill-paper-ink, --hero-playbill-action, --hero-playbill-on-action, --hero-playbill-shadow (the ticket's drop), --hero-playbill-title-size, --hero-playbill-title-stretch (62%; 100% for a face without a width axis), --hero-playbill-title-weight, --hero-playbill-title-leading (the theme's --leading-tight by default; a condensed capitals face such as Archivo at 62% can set 0.86), --hero-playbill-title-transform (uppercase; none for sentence case), --hero-playbill-date-size (the stub's day of the month; lower it for a wide face so two digits fit the stub), --hero-playbill-rail. Check the field against on-field (4.5:1 for the lede and dates) and the second ink (3:1, display size only).",
+      "meta": {
+        "version": "0.1.0",
+        "placement": "page-start",
+        "tags": [
+          "opening",
+          "playbill",
+          "what's on",
+          "whats on",
+          "events",
+          "tickets",
+          "ticket",
+          "programme",
+          "program",
+          "season",
+          "listings",
+          "venue",
+          "community hall",
+          "cinema",
+          "folk club",
+          "library",
+          "no photos",
+          "photo-free",
+          "typographic"
+        ],
+        "useWhen": "A venue or community programme whose reason to visit is what's on next and which has no good photographs: a community hall, a small cinema, a folk club, a library's evening season. One ticketed or bookable next event, two to four dates after it, and a door or access fact people check before they come.",
+        "avoidWhen": "A strong photograph of the real place or night exists (hero-poster-bill, hero-immersive); a full timetable (schedule below the opening); a single one-off event (hero-typographic poster); a quiet brand where a loud printed field is off-key. Never invent a ticket link, a year or an access fact the owner did not give.",
+        "summary": "What's on, no photos: lockup and next-event ticket (title, next, then?, facts?, seal?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroPlaybill.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroPlaybill.astro"
+        }
+      ]
+    },
+    {
       "name": "hero-drawing-sheet",
       "type": "registry:item",
       "title": "Drawing sheet hero",
@@ -3200,7 +4627,7 @@
         "hero"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/HeroDrawingSheet.astro. title is the page's h1; actions are the solid first step and a quiet second link. image is the reference photograph (mirror flips it; position sets object-position); callouts are numbered in order, each { label, latin?, x, y, px, py } as percentages of the wide plate (33:16) for the tag and the pinned spot, with xs, ys, pxs, pys for the phone plate (3:2); keep the crop when you move them. Pins, tags and leaders use the photograph's own left-to-right coordinates, also on right-to-left pages. titleBlock is two to four short cells (studio, sheet, scale, date); facts is a ruled row under the sheet, and wide spans both columns on phones. Cells share the row by how much they say. note is the honesty label kept on the photograph. Wide containers (76rem) put the title panel in the plate's corner with boxed tags (a tag right of 66% reads toward the middle, and every tag wraps before the plate's edge); middle widths keep the long plate with numbered callouts and set the panel under it; phones stack a 3:2 plate, the named list, then the panel. Put your header in the header slot to share the sheet's rail. Art direction: --hero-sheet-line (annotation ink, the link color by default), --hero-sheet-rule, --hero-sheet-rule-strong, --hero-sheet-latin-face, --hero-sheet-stretch, --hero-sheet-title-size, --hero-sheet-title-weight, --hero-sheet-action-case, --hero-sheet-grid, --hero-sheet-saturate, --hero-sheet-ratio, --hero-sheet-ratio-wide, --hero-sheet-panel, --hero-sheet-pad, --hero-sheet-rail.",
       "meta": {
@@ -3341,7 +4768,7 @@
       ],
       "docs": "Import from src/components/blocks/OfferPath.astro. offer is { kicker?, title, price, priceNote?, includes?, action, fine? }; price as stated (\"$2,400\", \"Free\"). steps continue the route from step 2, each { title, text?, detail? } where detail is a time, fee or who. boundary says what the business doesn't take on. On wide screens the ticket stays in view while the route scrolls. It fills its parent. Art direction: --sec-offer-ticket, --sec-offer-ticket-ink, --sec-offer-step-ink.",
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "meta": {
         "version": "0.1.0",
@@ -3410,7 +4837,7 @@
         "features"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/FeaturesEditorial.astro. Pass note for a short practical line after the list, such as \"Parts extra; e-bikes by appointment.\" Children render there too, for richer markup. Leave both out and nothing is added. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
@@ -3448,8 +4875,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24",
-        "lambda-curry/astro-blocks/pager#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25",
+        "lambda-curry/astro-blocks/pager#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/Collection.astro. Use layout=\"cards\" when most items have an image, and give every card one, or none. layout=\"list\" leaves images out and puts dates in a rail. Pass date as an ISO string with a dateLabel for how it reads; it is never parsed. This block does not filter or sort: order items before passing them, or wrap the block in a GET form whose fields choose the items on the server. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`). layout=\"links\" lists top tasks in the visitor's words, each item a title (a verb phrase such as \"Pay my bill\"), one line of text naming what it covers, and an href; keep it to four to eight.",
       "meta": {
@@ -3493,8 +4920,8 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/breadcrumbs#v0.1.24",
-        "lambda-curry/astro-blocks/pager#v0.1.24"
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.25",
+        "lambda-curry/astro-blocks/pager#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/Article.astro and put the body in its default slot. With Markdown or MDX, pass render()'s headings straight through: const { Content, headings } = await render(entry); then <Article title={entry.data.title} headings={headings}><Content /></Article>. The two heading levels below the title form the contents: h2 and h3, or h3 and h4 at headingLevel={2}. Without headings there is none. The body is styled for paragraphs, h2 to h4, lists, blockquotes, figures, code, tables, rules and GFM footnotes. Anchors clear 6rem for a sticky header. Keep one h1 on the page: set headingLevel={2} when the page has its own. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -3744,7 +5171,7 @@
         "content"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/LocationsVisit.astro. locations hold { name, address: string[] (one line each), hours?: [{ days, time }], phone?, email?, directions? (a maps URL), href? (the location's own page), note? }. One location lays out as a wide card with its hours beside the address; two or more sit side by side when there's room. Call links dial the digits of phone. Labels (directionsLabel, callLabel, detailsLabel) are props for other languages. tone fills a band. It fills its parent, so render it inside your page's content column (on Site Boulder, the `.wrap`).",
       "meta": {
@@ -3825,7 +5252,7 @@
       ],
       "docs": "Import from src/components/blocks/PriceBoard.astro. rows are { name, price, note? } with the price as the owner writes it (\"from $120 per wheel\"); its first figure is set large and the words around it stay quiet. notice is what the business doesn't do or a condition every visitor must see. actions: the first is solid, the rest outline; aside sits beside them (\"Or just walk in.\"). surface board (default) or card. It fills its parent. Art direction: --sec-board-face, --sec-board-transform, --sec-board-tracking, --sec-board-weight, --sec-board-ground, --sec-board-ink, --sec-board-frame, --sec-board-notice.",
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "meta": {
         "version": "0.1.0",
@@ -3897,7 +5324,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterMinimal.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "footer",
           "minimal",
@@ -3906,7 +5333,7 @@
         "useWhen": "The site is small, and the footer only needs to answer where, when and who.",
         "avoidWhen": "The site has many pages that visitors look for at the bottom. Use footer-columns.",
         "placement": "page-end",
-        "summary": "default footer with a note and a few links (name, note?, links?[{label,href,target?}], credit?)"
+        "summary": "quiet footer: a note and a few links (name, note?, links?[{label,href,target?}], credit?)"
       },
       "files": [
         {
@@ -3926,7 +5353,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -3990,7 +5417,7 @@
         "footer"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.24"
+        "lambda-curry/astro-blocks/button#v0.1.25"
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
@@ -4103,7 +5530,7 @@
       ],
       "docs": "Import from src/components/blocks/FilterCollection.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Supports multiple combobox filters, detail dialogs, and SSR query fallback. For a shortlist/compare tray, pass an id and toggleLabel (e.g. toggleLabel=\"Save\") and pair with <CompareTray cards={false} for=\"your-id\" ... />—do not edit FilterCollection.astro to add a tray.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "filter",
           "search",
@@ -4144,7 +5571,7 @@
       ],
       "docs": "Import from src/components/blocks/CompareTray.astro. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. Use standalone with cards={true}, or pair with FilterCollection without duplicating cards: pass cards={false} and for=\"your-filter-collection-id\" alongside FilterCollection toggleLabel=\"Save\" (renders a detached fixed bottom bar only while items are selected).",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "compare",
           "shortlist",

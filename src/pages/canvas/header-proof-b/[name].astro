@@ -1,0 +1,69 @@
+---
+import Soundings from "../../../components/gallery/header-proofs/Soundings.astro";
+import SectionOffice from "../../../components/gallery/header-proofs/SectionOffice.astro";
+import NarrowsHouse from "../../../components/gallery/header-proofs/NarrowsHouse.astro";
+import "../../../styles/tokens.css";
+
+const pages = {
+  soundings: { page: Soundings, name: "Soundings", fonts: ["instrument-serif", "instrument-sans", "ibm-plex-mono"] },
+  "section-office": { page: SectionOffice, name: "Section Office", fonts: ["archivo", "ibm-plex-mono"] },
+  "narrows-house": { page: NarrowsHouse, name: "Narrows House", fonts: ["eb-garamond", "source-sans-3", "ibm-plex-mono"] },
+};
+const slug = Astro.params.name ?? "";
+if (!Object.hasOwn(pages, slug)) return new Response("Not found", { status: 404 });
+const entry = pages[slug as keyof typeof pages];
+const Proof = entry.page;
+const requested = Astro.url.searchParams.get("header");
+const header = requested === "before" || requested === "starter" ? requested : "after";
+const crop = Astro.url.searchParams.get("crop");
+const qualifiers = new URLSearchParams();
+if (requested) qualifiers.set("header", header);
+if (slug === "narrows-house" && (crop === "night" || crop === "woodland")) qualifiers.set("crop", crop);
+const homeHref = Astro.url.pathname + (qualifiers.size ? `?${qualifiers}` : "");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/gallery/favicon.svg" type="image/svg+xml" />
+    {entry.fonts.map((slug) => <link rel="stylesheet" href={`/fonts/${slug}.css`} />)}
+    <title>{entry.name}</title>
+  </head>
+  <body data-proof={slug} data-header={header}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Proof {header} {homeHref} />
+  </body>
+</html>
+
+<style is:global>
+  body[data-proof] {
+    margin: 0;
+    color: var(--color-text);
+    background: var(--color-bg);
+    font-family: var(--font-body);
+    overflow-wrap: anywhere;
+  }
+  body[data-proof] *,
+  body[data-proof] *::before,
+  body[data-proof] *::after {
+    box-sizing: border-box;
+  }
+  body[data-proof] .skip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 50;
+    padding: 0.75rem 1rem;
+    color: var(--color-bg);
+    background: var(--color-text);
+    translate: 0 -120%;
+  }
+  body[data-proof] .skip:focus-visible {
+    translate: 0 0;
+  }
+  body[data-proof] main:focus {
+    outline: none;
+  }
+</style>

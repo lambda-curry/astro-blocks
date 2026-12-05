@@ -1,0 +1,426 @@
+---
+import marquee from "../../styles/pairings/marquee.css?url";
+import tastingRoom from "../../styles/pairings/tasting-room.css?url";
+import mediaUrls from "../../data/gallery-media-urls.json";
+
+interface Props {
+  study: "vesper" | "splice" | "trestle" | "moss-zinc";
+  mode: "before" | "after";
+  sample: string | null;
+}
+
+const { study, mode, sample } = Astro.props;
+const brands = {
+  vesper: {
+    name: "Vesper",
+    faces: { before: ["instrument-serif", "instrument-sans"], after: ["gloock", "instrument-sans"] },
+    sets: ["Editorial", "Tasting Room"],
+    nav: [["#menu", "The menu"], ["#visit", "Visit"]],
+    photo: "/gallery/restaurant-06-window-table.jpg",
+    alt: "A table set with wine glasses by a tall window in a restaurant with exposed brick walls.",
+  },
+  splice: {
+    name: "Splice Cinema",
+    faces: { before: ["barlow-condensed", "ibm-plex-mono"], after: ["big-shoulders", "azeret-mono"] },
+    sets: ["Barlow Condensed and IBM Plex Mono", "Marquee"],
+    nav: [["#program", "Screenings"], ["#visit", "The cinema"]],
+    photo: "/gallery/kittiwake-moonlit-sea.jpg",
+    alt: "Moonlight breaking through fog onto a dark, rough sea.",
+  },
+  trestle: {
+    name: "Trestle Tool Library",
+    faces: { before: ["ibm-plex-mono"], after: ["azeret-mono"] },
+    sets: ["IBM Plex Mono", "Azeret Mono"],
+    nav: [["#inventory", "What’s in"], ["#borrow", "Borrowing"]],
+    photo: null,
+    alt: "",
+  },
+  "moss-zinc": {
+    name: "Moss & Zinc",
+    faces: { before: ["zilla-slab", "public-sans"], after: ["biorhyme", "public-sans"] },
+    sets: ["Zilla Slab", "BioRhyme"],
+    nav: [["#colours", "Colour rack"], ["#counter", "At the counter"]],
+    photo: null,
+    alt: "",
+  },
+} as const;
+const brand = brands[study];
+const media = mediaUrls.urls as Record<string, string>;
+const photo = brand.photo ? media[brand.photo] ?? brand.photo : null;
+const faceLabel = brand.sets[mode === "after" ? 1 : 0];
+const pairing = mode === "after" ? { vesper: tastingRoom, splice: marquee, trestle: null, "moss-zinc": null }[study] : null;
+const menus = [
+  ["First", "Cold cucumber, lovage and cultured cream"],
+  ["Second", "Hand-cut tagliatelle with smoked butter"],
+  ["Third", "Poached greengages, whey caramel"],
+];
+const program = [
+  ["18:40", "Low water", "Shorts · 38 min"],
+  ["19:30", "The last crossing", "Feature · 82 min"],
+  ["21:10", "Drift line", "Late short · 24 min"],
+];
+const equipment = [
+  ["TR-014", "Torque wrench set", "£4.50", "Ready"],
+  ["TR-068", "Cordless drill kit", "£7.00", "Ready"],
+  ["TR-112", "Work light", "£3.50", "Due Tue"],
+];
+const paint = [
+  { name: "Ultramarine", code: "MZ 07", base: "Exterior eggshell", colour: "#334adb" },
+  { name: "Quarry Lilac", code: "MZ 19", base: "Interior matt", colour: "#b3abdd" },
+  { name: "Furnace Orange", code: "MZ 28", base: "Exterior gloss", colour: "#f3a052" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/gallery/favicon.svg" type="image/svg+xml" />
+    <title>{brand.name} · Typography study</title>
+    {brand.faces[mode].map((name) => <link rel="stylesheet" href={"/fonts/" + name + ".css"} />)}
+  </head>
+  <body class:list={["type-range", study]} data-mode={mode} data-uses-pairing={pairing ? "" : undefined}>
+    {pairing && <link rel="stylesheet" href={pairing} />}
+    <a class="range-skip" href="#main">Skip to content</a>
+    <header class="range-mast range-shell">
+      <a class="range-name" href="#main">{brand.name}</a>
+      <nav aria-label={brand.name}>{brand.nav.map(([href, label]) => <a href={href}>{label}</a>)}</nav>
+    </header>
+
+    <main id="main" class="range-shell" tabindex="-1">
+      {study === "vesper" && (
+        <>
+          <section class="vesper-opening" aria-labelledby="opening">
+            <div>
+              <p class="range-meta">Dining room · Old Market</p>
+              <h1 id="opening">A table just before dark.</h1>
+              <p class="range-deck">A three-course dinner from the market, served as the light leaves the room.</p>
+              <a class="range-action" href="#menu">See the menu</a>
+            </div>
+            <figure><img src={photo!} alt={brand.alt} width="640" height="800" fetchpriority="high" /><figcaption>Window table · First seating at 18:00</figcaption></figure>
+          </section>
+          <section class="range-section range-split" id="menu" aria-labelledby="menu-title">
+            <div><p class="range-meta">Wednesday to Saturday</p><h2 id="menu-title">The evening menu</h2><p>Three courses · £54</p></div>
+            <ul class="range-list" role="list">
+              {menus.map(([course, dish]) => <li><span class="range-meta">{course}</span><strong>{dish}</strong></li>)}
+            </ul>
+          </section>
+          <section class="range-section range-visit" id="visit" aria-labelledby="visit-title">
+            <h2 id="visit-title">The dining room</h2>
+            <p>2 Wren Court, beneath the covered market. First seating at 18:00, last orders at 21:15.</p>
+          </section>
+        </>
+      )}
+      {study === "splice" && (
+        <>
+          <section class="splice-opening" aria-labelledby="opening">
+            <div class="splice-title">
+              <p class="range-meta">Saturday 5 December · Screen 01</p>
+              <h1 id="opening">After the tide turns</h1>
+              <p class="range-deck">Three films about people who stay when the shoreline shifts.</p>
+              <a class="range-action" href="#program">See showtimes</a>
+            </div>
+            <figure><img src={photo!} alt={brand.alt} width="650" height="650" fetchpriority="high" /><figcaption>Programme image · Offshore at night</figcaption></figure>
+          </section>
+          <section class="range-section range-split" id="program" aria-labelledby="program-title">
+            <div><p class="range-meta">Doors at 18:15</p><h2 id="program-title">Screen 01</h2></div>
+            <ul class="range-list" role="list">
+              {program.map(([time, film, duration]) => <li><time class="range-data" datetime={time}>{time}</time><div><strong>{film}</strong><p>{duration}</p></div></li>)}
+            </ul>
+          </section>
+          <section class="range-section range-visit" id="visit" aria-labelledby="visit-title">
+            <h2 id="visit-title">Find the booth.</h2>
+            <p>Walk along the arcade to 16 Ash Street. The level entrance is beside the ticket window.</p>
+          </section>
+        </>
+      )}
+      {study === "trestle" && (
+        <>
+          <section class="trestle-opening" aria-labelledby="opening">
+            <div class="trestle-identity">
+              <div>
+                <p class="range-meta">Neighbourhood equipment lending</p>
+                <h1 id="opening">Borrow tools for the weekend.</h1>
+              </div>
+              <aside class="trestle-ticket" aria-label="Featured equipment">
+                <p class="range-meta">Ready to borrow</p>
+                <p class="range-data trestle-code">{equipment[0][0]}</p>
+                <p>{equipment[0][1]} · {equipment[0][2]} per day</p>
+              </aside>
+            </div>
+            <div class="trestle-strip">
+              <p class="range-deck">Check the shelf, choose a return day, and collect from the counter.</p>
+              <a class="range-action" href="#inventory">Check the shelf</a>
+            </div>
+          </section>
+          <section class="range-section" id="inventory" aria-labelledby="inventory-title">
+            <h2 id="inventory-title">On the shelf</h2>
+            <ul class="trestle-list" role="list">
+              {equipment.map(([code, name, price, availability]) => <li><span class="range-data">{code}</span><strong>{name}</strong><span class="range-data">{price}<small> / day</small></span><span class="range-data">{availability}</span></li>)}
+            </ul>
+          </section>
+          <section class="range-section range-visit" id="borrow" aria-labelledby="borrow-title">
+            <h2 id="borrow-title">Plan a pickup.</h2>
+            <p>Bring your membership card to the library desk on Bell Street.</p>
+            <form action="#borrow">
+              <label for="pickup">Pickup day</label>
+              <div class="range-form">
+                <input type="hidden" name="mode" value={mode} />
+                <select id="pickup" required><option value="">Choose a day</option><option>Tuesday</option><option>Thursday</option><option>Saturday</option></select>
+                <button class="range-action" name="sample" value="pickup">Try a pickup</button>
+              </div>
+              {sample === "pickup" && <p role="status">Example complete. No pickup was booked.</p>}
+            </form>
+          </section>
+        </>
+      )}
+      {study === "moss-zinc" && (
+        <>
+          <section class="moss-opening" aria-labelledby="opening">
+            <div>
+              <p class="range-meta">Paint, pigment and tools</p>
+              <h1 id="opening">Good colour for hard use.</h1>
+              <p class="range-deck">Small-batch coatings for front doors, shop signs and the things you handle every day.</p>
+              <a class="range-action" href="#colours">See the colour rack</a>
+            </div>
+            <figure>
+              <div class="moss-plate" role="img" aria-label="Three painted samples in ultramarine, quarry lilac, and furnace orange">
+                {paint.map(({ colour }) => <span style={"--swatch:" + colour}></span>)}
+              </div>
+              <figcaption>Three finishes · Exterior eggshell, interior matt and exterior gloss</figcaption>
+            </figure>
+          </section>
+          <section class="range-section" id="colours" aria-labelledby="colour-title">
+            <h2 id="colour-title">At the colour rack</h2>
+            <ul class="moss-swatches" role="list">
+              {paint.map(({ name, code, base, colour }) => <li><span class="moss-chip" style={"--swatch:" + colour} aria-hidden="true"></span><strong>{name}</strong><p>{base}</p><p class="range-meta">{code}</p></li>)}
+            </ul>
+          </section>
+          <section class="range-section range-visit" id="counter" aria-labelledby="counter-title">
+            <h2 id="counter-title">Bring a sample.</h2>
+            <p>The counter is open Tuesday to Saturday, 09:00–17:00. Bring a chip of the surface and we’ll help you pick a finish.</p>
+          </section>
+        </>
+      )}
+    </main>
+
+    <footer class="range-shell range-mast range-footer">
+      <p>Typography study · {faceLabel}</p>
+      <nav aria-label="Typography comparison">
+        <a href={mode === "after" ? "?" : "?mode=after"}>View {mode === "after" ? "current" : "proposed"} type</a>
+        <a href="/typography">Back to catalog</a>
+      </nav>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  .type-range {
+    --range-display: system-ui, sans-serif;
+    --range-text: system-ui, sans-serif;
+    --range-mono: ui-monospace, monospace;
+    --range-weight: 650;
+    --range-leading: 1.1;
+    --range-tracking: -0.025em;
+    margin: 0;
+    color: var(--fg);
+    background: var(--bg);
+    font: 1rem / 1.55 var(--range-text);
+    font-synthesis: none;
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  .type-range *, .type-range *::before, .type-range *::after { box-sizing: border-box; }
+  .type-range :is(p, h1, h2, figure, ul) { margin: 0; }
+  .type-range :is(h1, h2) {
+    font-family: var(--range-display);
+    font-weight: var(--range-weight);
+    line-height: var(--range-leading);
+    letter-spacing: var(--range-tracking);
+    text-wrap: balance;
+  }
+  .type-range h2 { font-size: clamp(1.8rem, 4.8cqi, 4rem); }
+  .type-range a { color: inherit; }
+  .type-range :is(a, select, button) { min-block-size: 44px; min-inline-size: 44px; }
+  .type-range :is(a, select, button):focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+  .type-range img { inline-size: 100%; block-size: auto; display: block; object-fit: cover; }
+  .type-range figcaption, .range-footer { color: var(--muted); font-size: 0.875rem; }
+  .type-range figcaption { padding-block: 0.55rem; }
+  .range-shell { inline-size: min(100% - 2 * clamp(1.15rem, 5cqi, 4.5rem), 78rem); margin-inline: auto; }
+  .range-mast {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    padding-block: 0.4rem;
+    border-block-end: 1px solid var(--rule);
+  }
+  .range-mast nav { display: flex; flex-wrap: wrap; gap: 0 1.35rem; }
+  .range-mast a { display: inline-flex; align-items: center; text-underline-offset: 0.24em; }
+  .range-mast .range-name {
+    font: var(--range-weight) 1.4rem / 1.18 var(--range-display);
+    text-decoration: none;
+  }
+  .range-skip { position: absolute; z-index: 1; inset: 0.5rem auto auto 0.5rem; background: var(--bg); padding: 0.6rem; }
+  .range-skip:not(:focus) { clip-path: inset(50%); }
+  .range-footer { border-block-start: 1px solid var(--rule); border-block-end: 0; }
+  .range-meta { color: var(--muted); font-size: 0.86rem; font-weight: 650; letter-spacing: 0.075em; text-transform: uppercase; }
+  .range-data { font-family: var(--range-mono); font-variant-numeric: tabular-nums; }
+  .range-deck { font-size: clamp(1.04rem, 2.2cqi, 1.4rem); max-inline-size: 31rem; text-wrap: balance; }
+  .type-range .range-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding: 0.5rem 1rem;
+    color: var(--accent-text);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .range-action:hover { text-decoration: underline; text-underline-offset: 0.22em; }
+  .range-section { border-block-start: 1px solid var(--rule); padding-block: clamp(1.8rem, 5cqi, 4rem); }
+  .range-split { display: grid; gap: 1rem 3rem; }
+  .range-split h2, .range-visit h2 { margin-block-end: 0.6rem; }
+  .range-visit p { max-inline-size: 50ch; }
+  .range-list, .trestle-list, .moss-swatches { list-style: none; padding: 0; }
+  .range-list li {
+    display: grid;
+    grid-template-columns: minmax(min(5.4rem, 40%), auto) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.65rem 1.25rem;
+    padding-block: 0.7rem;
+    border-block-end: 1px solid var(--rule);
+  }
+  @container (min-width: 51rem) {
+    .range-split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
+
+  .type-range.vesper {
+    --bg: #f0eff3; --fg: #28162e; --muted: #51455d; --rule: #aa9fb5;
+    --accent: #503064; --accent-text: #fff;
+    --range-display: "Instrument Serif", Georgia, serif;
+    --range-text: "Instrument Sans", system-ui, sans-serif;
+    --range-weight: 400;
+  }
+  .vesper-opening, .moss-opening {
+    display: grid;
+    align-items: center;
+    gap: 1.4rem 4rem;
+    padding-block: clamp(1.6rem, 5cqi, 5rem);
+  }
+  .vesper-opening h1 { font-size: clamp(3rem, 8.5cqi, 8rem); margin-block: 0.1em 0.16em; }
+  .vesper-opening .range-action, .moss-opening .range-action { margin-block-start: 1rem; }
+  .vesper-opening img { aspect-ratio: 1.1; object-position: 55% 56%; }
+  .vesper .range-list strong { font-weight: 550; }
+  @container (min-width: 51rem) {
+    .vesper-opening { grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr); }
+    .vesper-opening img { aspect-ratio: 4 / 5; }
+  }
+
+  .type-range.splice {
+    --bg: #2b2038; --fg: #f3ecf9; --muted: #d5c4e2; --rule: #857396;
+    --accent: #dafa77; --accent-text: #22182c;
+    --range-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --range-mono: "IBM Plex Mono", ui-monospace, monospace;
+    --range-weight: 700;
+    color-scheme: dark;
+  }
+  .splice-opening {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+    align-items: stretch;
+    margin-block: clamp(1.5rem, 5cqi, 4.5rem);
+  }
+  .splice-title {
+    border-block: 1px solid var(--rule);
+    padding-block: 1.25rem;
+  }
+  .splice-opening h1 { font-size: clamp(3.25rem, 10cqi, 9rem); text-transform: uppercase; }
+  .splice-title .range-meta { color: var(--accent); }
+  .splice-title .range-deck { margin-block: 0.6rem 1.1rem; }
+  .splice-opening img { aspect-ratio: 1.5; }
+  .splice .range-list .range-data { font-weight: 500; color: var(--accent); }
+  @container (min-width: 51rem) {
+    .splice-opening { grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); }
+    .splice-opening img { aspect-ratio: 1.15; }
+  }
+
+  .type-range.trestle {
+    --bg: #e8f1f4; --fg: #152739; --muted: #405a68; --rule: #8ca4b0;
+    --accent: #713218; --accent-text: #fff;
+    --range-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .type-range.trestle[data-mode=after] { --range-mono: "Azeret Mono", ui-monospace, monospace; }
+  .trestle-opening { padding-block: clamp(1.7rem, 6cqi, 5.5rem) 2rem; }
+  .trestle-opening h1 { font-size: clamp(2.5rem, 7.3cqi, 7rem); max-inline-size: 15ch; }
+  .trestle-identity { display: grid; align-items: end; gap: 1.25rem 2rem; }
+  .trestle-ticket { border: 1px solid var(--rule); background: #d9e7ee; padding: 1rem; }
+  .trestle-code { color: var(--fg); font-size: clamp(1.8rem, 4.5cqi, 3.5rem); font-weight: 600; line-height: 1.18; }
+  .trestle-strip { margin-block-start: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.8rem 2rem; justify-content: space-between; align-items: center; }
+  .type-range .trestle-list { margin-block-start: 1rem; border-block-start: 1px solid var(--rule); }
+  .trestle-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.15rem 0.65rem;
+    padding-block: 0.8rem;
+    border-block-end: 1px solid var(--rule);
+  }
+  .trestle-list strong { order: -1; }
+  .trestle-list .range-data { color: var(--muted); font-weight: 500; }
+  .trestle-list .range-data:last-child { text-align: end; }
+  .trestle-list small { font: inherit; }
+  .trestle form { margin-block-start: 1rem; max-inline-size: 36rem; }
+  .trestle label { display: block; font-weight: 650; margin-block-end: 0.25rem; }
+  .range-form { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .range-form select { flex: 1 1 10rem; max-inline-size: 100%; color: var(--fg); background: var(--bg); border: 1px solid var(--fg); padding-inline: 0.6rem; font: inherit; }
+  @container (min-width: 49rem) {
+    .trestle-identity { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+    .trestle-list li { grid-template-columns: 7rem minmax(0, 1.5fr) minmax(8rem, 0.7fr) minmax(7rem, 0.5fr); }
+    .trestle-list strong { order: 0; }
+  }
+
+  .type-range.moss-zinc {
+    --bg: #eaeafa; --fg: #20234a; --muted: #494a70; --rule: #9093b6;
+    --accent: #2639a7; --accent-text: #fff;
+    --range-display: "Zilla Slab", Georgia, serif;
+    --range-text: "Public Sans", system-ui, sans-serif;
+    --range-weight: 700;
+  }
+  .type-range.moss-zinc[data-mode=after] { --range-display: "BioRhyme", Georgia, serif; --range-weight: 610; }
+  .moss-opening h1 { font-size: clamp(2.8rem, 7.1cqi, 7.2rem); margin-block: 0.15em 0.2em; }
+  .moss-plate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); aspect-ratio: 1.22; border: 1px solid var(--fg); gap: 1px; background: var(--fg); }
+  .moss-plate span, .moss-chip { background: var(--swatch); }
+  .type-range .moss-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin-block-start: 1.1rem; }
+  .moss-swatches li { border-block-end: 1px solid var(--rule); padding-block-end: 0.7rem; }
+  .moss-chip { display: block; block-size: 3.5rem; margin-block-end: 0.55rem; }
+  .moss-swatches strong { font: var(--range-weight) 1.45rem / 1.2 var(--range-display); }
+  @container (min-width: 51rem) {
+    .moss-opening > div {
+      display: grid;
+      align-items: end;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 0 4rem;
+    }
+    .moss-opening .range-meta { grid-column: 1 / -1; }
+    .moss-opening h1 { grid-row: span 2; }
+    .moss-opening .range-action { justify-self: start; }
+    .moss-plate { aspect-ratio: 4.4; }
+  }
+  .type-range[data-mode=after][data-uses-pairing] {
+    --range-display: var(--font-display, system-ui, sans-serif);
+    --range-text: var(--font-body, system-ui, sans-serif);
+    --range-mono: var(--font-label, ui-monospace, monospace);
+    --range-weight: var(--weight-display, 650);
+    --range-leading: var(--leading-display, 1.1);
+    --range-tracking: var(--tracking-display, -0.02em);
+  }
+</style>

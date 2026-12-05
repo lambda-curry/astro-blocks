@@ -1,0 +1,68 @@
+---
+// Unexpected brand, dark band: a fictional supper club with one long table. Aubergine ground, rose text, saffron places.
+import CapacityDots from "../../ui/CapacityDots.astro";
+---
+
+<link rel="stylesheet" href="/fonts/instrument-serif.css" />
+<section class="proof">
+  <div class="rail">
+    <div>
+      <h2>One table, every Friday</h2>
+      <p class="lede">Twenty-four strangers, one long table, a set menu. Book a single place or bring a friend.</p>
+      <a href="#book">Book a place</a>
+    </div>
+    <CapacityDots arrangement="table" unit="places" rooms={[{ name: "The long table", seats: 24, note: "Fridays from 7:30 pm" }]} />
+  </div>
+</section>
+
+<style>
+  .proof {
+    --color-bg: #2a1530;
+    --color-text: #f7e8ee;
+    --color-muted: #d9c2cc;
+    --color-accent: #f0a83a;
+    --color-surface: #3b2142;
+    --capacity-place: #f0a83a;
+    --font-display: "Instrument Serif", "Iowan Old Style", Palatino, serif;
+    container-type: inline-size;
+    padding-block: clamp(3rem, 7vw, 6rem);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .rail {
+    display: grid;
+    gap: 2.5rem;
+    inline-size: min(72rem, 100% - 2 * clamp(1.25rem, 4vw, 4rem));
+    margin-inline: auto;
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font: 400 clamp(2.4rem, 1.4rem + 4vw, 4.6rem) / 1.02 var(--font-display);
+  }
+  .lede {
+    margin: 0 0 1.25rem;
+    max-inline-size: 40ch;
+    color: var(--color-muted);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    background: var(--color-accent);
+    color: #2a1530;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-text);
+    outline-offset: 3px;
+  }
+  @container (min-width: 60rem) {
+    .rail {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+      align-items: center;
+      gap: 4rem;
+    }
+  }
+</style>

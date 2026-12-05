@@ -1,0 +1,161 @@
+/* Astro Blocks gallery — action and field studies. Gallery-only: four fictional brands, each written the way a site's
+   theme.css would be. [data-mode="after"] adds only the optional action and field roles from tokens.css; everything else
+   (palette, type, radius, action border and shadow) is what an author can already set today. */
+
+.actions-page {
+  margin: 0;
+  min-block-size: 100svh;
+}
+/* .actions-swatch renders one direction live inside another page, such as the /actions index. */
+.actions-page,
+.actions-swatch {
+  background: var(--color-bg, #ffffff);
+  color: var(--color-text, #1b1f22);
+  font: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)) / var(--leading-body, 1.6) var(--font-body, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+}
+.actions-page *,
+.actions-page *::before,
+.actions-page *::after,
+.actions-swatch *,
+.actions-swatch *::before,
+.actions-swatch *::after {
+  box-sizing: border-box;
+}
+.actions-page :is(h1, h2, h3) {
+  margin: 0 0 0.5em;
+  font-family: var(--font-display, system-ui, sans-serif);
+  font-weight: var(--weight-display, 650);
+  letter-spacing: var(--tracking-display, -0.022em);
+  line-height: var(--leading-display, 1.08);
+  text-wrap: balance;
+}
+.actions-page a {
+  color: var(--color-link, #1f4f5f);
+  text-underline-offset: 0.2em;
+}
+.actions-page :focus-visible {
+  outline: 3px solid var(--color-focus, #1f4f5f);
+  outline-offset: 3px;
+}
+.actions-page img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* Lantern Row Books: an independent bookshop and reading room. Editorial: serif display, square edges. */
+[data-brand="lantern"] {
+  --color-bg: #f4efe4;
+  --color-surface: #e9e1d1;
+  --color-text: #1e1a16;
+  --color-muted: #574e45;
+  --color-accent: #7c2216;
+  --color-on-accent: #ffffff;
+  --color-border: #8a7f72;
+  --color-link: #7c2216;
+  --color-focus: #7c2216;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --weight-display: 400;
+  --tracking-display: -0.01em;
+  --step-4: clamp(2.6rem, 1.6rem + 4vw, 5rem);
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+}
+/* Teenage Engineering's labels sit on thin underlines like form fields; Poster House underlines its titles so links read as links. */
+[data-brand="lantern"][data-mode="after"] {
+  --field-bg: transparent;
+  --field-frame: 0;
+  --field-inset: 0px;
+  --action-case: uppercase;
+  --action-tracking: 0.09em;
+  --action-icon: "→";
+  --weight-action: 600;
+}
+
+/* Spoke & Mallet: a community bike workshop. Workshop poster: condensed caps, black ink, hard edges. */
+[data-brand="spoke"] {
+  --color-bg: #f6f1e3;
+  --color-surface: #ebe2c8;
+  --color-text: #161412;
+  --color-muted: #4c463c;
+  --color-accent: #b02f1a;
+  --color-on-accent: #ffffff;
+  --color-border: #161412;
+  --color-link: #161412;
+  --color-focus: #1d4ed8;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Public Sans", system-ui, sans-serif;
+  --weight-display: 700;
+  --tracking-display: 0;
+  --step-4: clamp(2.8rem, 1.6rem + 5vw, 5.6rem);
+  --radius-sm: 0px;
+  --radius-lg: 0px;
+  --weight-action: 700;
+  --action-border-color: #161412;
+  --action-shadow: 0.25rem 0.25rem 0 #161412;
+}
+/* Gumroad's black-edged buttons sit on a hard shadow and drop into it when pressed. */
+[data-brand="spoke"][data-mode="after"] {
+  --font-action: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --action-case: uppercase;
+  --action-tracking: 0.04em;
+  --action-press: 0.25rem 0.25rem;
+  --field-bg: #ffffff;
+}
+
+/* Pierhouse Kitchen: a small seafood restaurant. The unexpected palette: squid-ink violet on oyster silver, taken from the
+   kitchen's own black pasta and shells rather than the usual sea blue. Soft, rounded shapes. */
+[data-brand="pierhouse"] {
+  --color-bg: #ecebe8;
+  --color-surface: #dedcd8;
+  --color-text: #1d1a2c;
+  --color-muted: #4f4b5f;
+  --color-accent: #5a2a86;
+  --color-on-accent: #ffffff;
+  --color-border: #8a8696;
+  --color-link: #5a2a86;
+  --color-focus: #5a2a86;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+  --weight-display: 500;
+  --tracking-display: -0.02em;
+  --radius-sm: 0.5rem;
+  --radius-lg: 1.25rem;
+}
+/* Fishwife routes shoppers with big pill buttons; Material 3's filled text field keeps a fill and a bottom indicator. */
+[data-brand="pierhouse"][data-mode="after"] {
+  --radius-action: 999px;
+  --radius-field: 0.75rem;
+  --field-bg: #e2dfe7;
+  --field-frame: 0;
+  --action-press: 0 1px;
+}
+
+/* Kirkstall Heating: a boiler and heating engineer. The cool palette: chalk ground, slate ink and one saturated ultramarine,
+   which reads as enamel signage rather than software blue. One sturdy grotesk, small radius. */
+[data-brand="kirkstall"] {
+  --color-bg: #eceeec;
+  --color-surface: #dfe3e3;
+  --color-text: #19222c;
+  --color-muted: #48525d;
+  --color-accent: #2b39c8;
+  --color-on-accent: #ffffff;
+  --color-border: #7b8590;
+  --color-link: #2b39c8;
+  --color-focus: #2b39c8;
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --weight-display: 700;
+  --tracking-display: -0.025em;
+  --radius-sm: 0.25rem;
+  --radius-lg: 0.5rem;
+}
+/* GOV.UK puts one search field first and its button sinks into a bottom edge when pressed. */
+[data-brand="kirkstall"][data-mode="after"] {
+  --action-trail: "→";
+  --action-shadow: 0 2px 0 #18208a;
+  --action-press: 0 2px;
+  --field-bg: #ffffff;
+}

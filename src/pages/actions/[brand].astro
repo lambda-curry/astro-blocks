@@ -1,0 +1,576 @@
+---
+// Action and field studies: one whole page per brand, then the same specimen board under each brand.
+// ?mode=before renders the same page as an author builds it today (palette, type and radius only, a Field and a Button side by side).
+import HeaderMinimal from "../../components/blocks/HeaderMinimal.astro";
+import FooterMinimal from "../../components/blocks/FooterMinimal.astro";
+import Button from "../../components/ui/Button.astro";
+import Field from "../../components/ui/Field.astro";
+import ChoiceGroup from "../../components/ui/ChoiceGroup.astro";
+import InputGroup from "../../components/ui/InputGroup.astro";
+import FilterCollection from "../../components/blocks/FilterCollection.astro";
+import CompareTray from "../../components/blocks/CompareTray.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+import "../../styles/tokens.css";
+import "../../styles/gallery-actions.css";
+
+type Brand = "lantern" | "spoke" | "pierhouse" | "kirkstall";
+const brands: Brand[] = ["lantern", "spoke", "pierhouse", "kirkstall"];
+const brand = brands.find((b) => b === Astro.params.brand);
+if (!brand) return new Response("Not found", { status: 404 });
+const after = Astro.url.searchParams.get("mode") !== "before";
+const mode = after ? "after" : "before";
+
+const fonts: Record<Brand, string[]> = {
+  lantern: ["instrument-serif", "instrument-sans"],
+  spoke: ["barlow-condensed", "public-sans"],
+  pierhouse: ["fraunces", "source-sans-3"],
+  kirkstall: ["archivo"],
+};
+const names: Record<Brand, string> = {
+  lantern: "Lantern Row Books",
+  spoke: "Spoke & Mallet",
+  pierhouse: "Pierhouse Kitchen",
+  kirkstall: "Kirkstall Heating",
+};
+const name = names[brand];
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const bikes = [
+  { id: "dawes", title: "Dawes Galaxy touring bike", meta: "£340 · 56cm frame", summary: "Steel tourer with new chain, cassette and bar tape. Racks front and back.", tags: ["Touring"], filters: { kind: "touring" }, facts: [{ label: "Gears", value: "27" }, { label: "Brakes", value: "Cantilever" }], specs: { price: "£340", size: "56cm", gears: "27", brakes: "Cantilever" } },
+  { id: "raleigh", title: "Raleigh Pioneer hybrid", meta: "£180 · 19in frame", summary: "Upright town bike with mudguards, a kickstand and fresh tyres.", tags: ["City"], filters: { kind: "city" }, facts: [{ label: "Gears", value: "21" }, { label: "Brakes", value: "V-brake" }], specs: { price: "£180", size: "19in", gears: "21", brakes: "V-brake" } },
+  { id: "kona", title: "Kona Unit single speed", meta: "£290 · M frame", summary: "Rigid mountain bike set up for gravel, with a new bottom bracket.", tags: ["Mountain"], filters: { kind: "mtb" }, facts: [{ label: "Gears", value: "1" }, { label: "Brakes", value: "Disc" }], specs: { price: "£290", size: "M", gears: "1", brakes: "Disc" } },
+];
+const timeOptions = ["18:00", "18:30", "19:00", "19:30", "20:30"].map((t) => ({ label: t, value: t }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{name} · actions and fields ({mode})</title>
+    {fonts[brand].map((f) => <link rel="stylesheet" href={`/fonts/${f}.css`} />)}
+  </head>
+  <body class="actions-page" data-brand={brand} data-mode={mode}>
+    {
+      brand === "lantern" && (
+        <HeaderMinimal
+          brand={name}
+          links={[
+            { label: "New in", href: "#new" },
+            { label: "Readings", href: "#readings" },
+            { label: "Visit", href: "#visit" },
+          ]}
+          action={{ label: "Order a book", href: "#order" }}
+        />
+      )
+    }
+    {
+      brand === "spoke" && (
+        <HeaderMinimal
+          brand={name}
+          links={[
+            { label: "Repairs", href: "#book" },
+            { label: "Drop-in", href: "#dropin" },
+            { label: "Courses", href: "#courses" },
+          ]}
+          action={{ label: "Book a repair", href: "#book" }}
+        />
+      )
+    }
+    {
+      brand === "pierhouse" && (
+        <HeaderMinimal
+          brand={name}
+          links={[
+            { label: "Menu", href: "#menu" },
+            { label: "Private dining", href: "#private" },
+            { label: "Find us", href: "#visit" },
+          ]}
+          action={{ label: "Book a table", href: "#book" }}
+        />
+      )
+    }
+    {
+      brand === "kirkstall" && (
+        <HeaderMinimal
+          brand={name}
+          links={[
+            { label: "Repairs", href: "#quote" },
+            { label: "Servicing", href: "#quote" },
+            { label: "New boilers", href: "#quote" },
+          ]}
+          action={{ label: "Get a quote", href: "#quote" }}
+        />
+      )
+    }
+
+    <main>
+      {/* Opening */}
+      <section class="opening">
+        <div class="opening-copy">
+          {brand === "lantern" && (
+            <>
+              <p class="kicker">14 Lantern Row · open till 9 on Thursdays</p>
+              <h1>New and secondhand books, chosen by people who read them</h1>
+              <p class="lede">Twelve thousand titles across two floors, a print room of natural history engravings, and a reading every second Thursday.</p>
+              <form class="opening-form" action="#results" method="get" role="search">
+                {after ? (
+                  <InputGroup label="Search the shelves" name="q" type="search" action="Search" placeholder="Title, author or ISBN" />
+                ) : (
+                  <div class="hand-row">
+                    <Field label="Search the shelves" name="q" placeholder="Title, author or ISBN" />
+                    <Button type="submit">Search</Button>
+                  </div>
+                )}
+              </form>
+              <div class="action-row">
+                <Button href="#order">Reserve a book</Button>
+                <Button href="#readings" variant="quiet">This month's readings</Button>
+              </div>
+            </>
+          )}
+          {brand === "spoke" && (
+            <>
+              <p class="kicker">Community bike workshop · Unit 3, Mill Yard</p>
+              <h1>Fix it with us, or we fix it for you</h1>
+              <p class="lede">Book a repair and collect it in three working days, or bring it to Tuesday drop-in and use our stands and tools with a mechanic beside you.</p>
+              <div class="action-row">
+                <Button href="#book" size="lg">Book a repair</Button>
+                <Button href="#dropin" variant="outline" size="lg">Drop-in hours</Button>
+              </div>
+            </>
+          )}
+          {brand === "pierhouse" && (
+            <>
+              <p class="kicker">Wednesday to Sunday · 6pm till late</p>
+              <h1>Dinner from the morning's catch</h1>
+              <p class="lede">Twenty-eight seats on the harbour wall. The menu changes with the boats, so we write it at four each afternoon.</p>
+              <div class="action-row">
+                <Button href="#book" size="lg">Book a table</Button>
+                <Button href="#menu" variant="quiet">See tonight's menu</Button>
+              </div>
+            </>
+          )}
+          {brand === "kirkstall" && (
+            <>
+              <p class="kicker">Gas Safe registered · 7 days, 7am to 10pm</p>
+              <h1>Boiler repairs and servicing across north Leeds</h1>
+              <p class="lede">A fixed £85 call-out covers the first hour. Most repairs are finished on the first visit because the van carries the common parts.</p>
+              <form class="opening-form" action="#quote" method="get">
+                {after ? (
+                  <InputGroup label="Your postcode" name="postcode" action="Check we cover you" autocomplete="postal-code" placeholder="LS7 3QE" hint="We cover LS6, LS7, LS8, LS16 and LS17." />
+                ) : (
+                  <div class="hand-row">
+                    <Field label="Your postcode" name="postcode" autocomplete="postal-code" placeholder="LS7 3QE" hint="We cover LS6, LS7, LS8, LS16 and LS17." />
+                    <Button type="submit">Check we cover you</Button>
+                  </div>
+                )}
+              </form>
+              <div class="action-row">
+                <Button href="tel:01134960123" variant="quiet">Boiler down? Call 0113 496 0123</Button>
+              </div>
+            </>
+          )}
+        </div>
+        {brand === "lantern" && (
+          <figure class="opening-media">
+            <img src={media("/gallery/cma-2025-108.jpg")} alt="Woodblock print of a small bird perched on a branch of split pomegranates." width="900" height="1200" />
+            <figcaption>From the print room: woodblock, about 1830.</figcaption>
+          </figure>
+        )}
+        {brand === "spoke" && (
+          <figure class="opening-media">
+            <img src={media("/gallery/cycle-05-hand-tools.jpg")} alt="Bicycle hand tools on grey fabric: crimping pliers, a T-handle chain tool, side cutters and more." width="1200" height="900" />
+          </figure>
+        )}
+        {brand === "pierhouse" && (
+          <figure class="opening-media">
+            <img src={media("/gallery/restaurant-05-dining-room.jpg")} alt="A restaurant dining room with blue banquettes, wooden tables and paper pendant lamps." width="1200" height="900" />
+          </figure>
+        )}
+        {brand === "kirkstall" && (
+          <aside class="opening-card" aria-label="Prices">
+            <p class="card-title">Fixed prices</p>
+            <dl>
+              <div><dt>Call-out, first hour</dt><dd>£85</dd></div>
+              <div><dt>Annual service</dt><dd>£79</dd></div>
+              <div><dt>Gas safety certificate</dt><dd>£65</dd></div>
+            </dl>
+          </aside>
+        )}
+      </section>
+
+      {/* A real form for this business */}
+      <section class="form-band" id={brand === "lantern" ? "order" : brand === "kirkstall" ? "quote" : "book"}>
+        <div class="form-intro">
+          {brand === "lantern" && (
+            <>
+              <h2>Order a book we don't have</h2>
+              <p>Most orders arrive in two to four days. We'll email when it's on the hold shelf.</p>
+            </>
+          )}
+          {brand === "spoke" && (
+            <>
+              <h2>Book a repair</h2>
+              <p>Drop the bike off any weekday morning. We'll call with a price before we start anything over £20.</p>
+            </>
+          )}
+          {brand === "pierhouse" && (
+            <>
+              <h2>Book a table</h2>
+              <p>We hold tables for fifteen minutes. For eight or more, call us and we'll set the long table.</p>
+            </>
+          )}
+          {brand === "kirkstall" && (
+            <>
+              <h2>Ask for a quote</h2>
+              <p>We reply the same working day with a fixed price or a time to look.</p>
+            </>
+          )}
+        </div>
+        <form class="booking" action="#" method="post">
+          {brand === "lantern" && (
+            <>
+              <div class="pair">
+                <Field label="Title" name="title" value="The Living Mountain" />
+                <Field label="Author" name="author" value="Nan Shepherd" />
+              </div>
+              <Field label="Email" name="email" type="email" autocomplete="email" hint="We only use it to tell you the book has arrived." />
+              <ChoiceGroup legend="How you'd like it" name="collect" options={[{ label: "Collect from the shop", value: "shop", checked: true }, { label: "Post it to me (£3.50)", value: "post" }]} />
+              <div class="action-row">
+                <Button type="submit">Place the order</Button>
+                <Button href="#new" variant="quiet">Browse new arrivals</Button>
+              </div>
+            </>
+          )}
+          {brand === "spoke" && (
+            <>
+              <ChoiceGroup legend="Your bike" name="bike" options={[{ label: "Road", value: "road" }, { label: "Mountain", value: "mtb", checked: true }, { label: "City or hybrid", value: "city" }, { label: "Cargo or e-bike", value: "cargo" }]} />
+              <div class="level">
+                <Field label="Service" name="service" type="select" options={[{ label: "Safety check, £25", value: "check" }, { label: "Full service, £70", value: "full", selected: true }, { label: "Wheel true, £20", value: "true" }]} />
+                <Field label="Drop-off day" name="day" type="date" value="2026-12-09" />
+                <Button type="submit">Book it</Button>
+              </div>
+              <div class="pair">
+                <Field label="Name" name="name" autocomplete="name" />
+                <Field label="Phone" name="phone" type="tel" autocomplete="tel" error="Enter a phone number so we can call with a price" />
+              </div>
+            </>
+          )}
+          {brand === "pierhouse" && (
+            <>
+              <div class="level">
+                <Field label="Date" name="date" type="date" value="2026-12-11" />
+                <Field label="Guests" name="guests" type="select" options={[{ label: "2 guests", value: "2", selected: true }, { label: "3 guests", value: "3" }, { label: "4 guests", value: "4" }, { label: "5 to 7 guests", value: "5" }]} />
+              </div>
+              <ChoiceGroup legend="Time" name="time" options={[...timeOptions.map((t) => ({ ...t, checked: t.value === "19:30" })), { label: "21:00 full", value: "21:00", disabled: true }]} hint="Times without a table are shown as full." />
+              <div class="pair">
+                <Field label="Name" name="name" autocomplete="name" />
+                <Field label="Email" name="email" type="email" autocomplete="email" />
+              </div>
+              <Field label="Anything we should know" name="notes" type="textarea" rows={3} hint="Allergies, a high chair, a birthday." />
+              <div class="action-row">
+                <Button type="submit" size="lg">Request this table</Button>
+                <Button href="tel:01632960412" variant="quiet">Call for groups over eight</Button>
+              </div>
+            </>
+          )}
+          {brand === "kirkstall" && (
+            <>
+              <ChoiceGroup legend="What needs doing" name="job" type="checkbox" options={[{ label: "Boiler repair", value: "repair", checked: true }, { label: "Annual service", value: "service" }, { label: "New boiler", value: "new" }, { label: "Radiators", value: "radiators" }]} />
+              <div class="level">
+                <Field label="Boiler make" name="make" type="select" options={[{ label: "Choose…", value: "" }, { label: "Worcester Bosch", value: "worcester", selected: true }, { label: "Vaillant", value: "vaillant" }, { label: "Ideal", value: "ideal" }, { label: "Not sure", value: "unknown" }]} />
+                <Field label="Postcode" name="postcode" autocomplete="postal-code" value="LS7 3QE" />
+                <Field label="Phone" name="phone" type="tel" autocomplete="tel" />
+              </div>
+              <Field label="What's happening" name="message" type="textarea" rows={3} hint="An error code from the display helps us bring the right part." />
+              <div class="action-row">
+                <Button type="submit">Send my enquiry</Button>
+                <Button href="tel:01134960123" variant="quiet">Emergency? Call now</Button>
+              </div>
+            </>
+          )}
+        </form>
+      </section>
+
+      {/* Interactive blocks carry the same control style: filter-collection and compare-tray. */}
+      {brand === "spoke" && (
+        <div class="shop">
+          <FilterCollection
+            id="bikes"
+            title="Workshop bikes for sale"
+            intro="Every bike is serviced, safety-checked and sold with three months of free adjustments."
+            searchLabel="Search bikes"
+            searchPlaceholder="Brand, frame size or type"
+            toggleLabel="Compare"
+            filters={[{ name: "kind", label: "Type", options: [{ value: "touring", label: "Touring" }, { value: "city", label: "City" }, { value: "mtb", label: "Mountain" }] }]}
+            items={bikes.map(({ specs, ...item }) => item)}
+          />
+          <CompareTray cards={false} for="bikes" title="Compare bikes" openLabel="Compare side by side" columns={[{ key: "price", label: "Price" }, { key: "size", label: "Frame" }, { key: "gears", label: "Gears" }, { key: "brakes", label: "Brakes" }]} items={bikes.map(({ id, title, specs }) => ({ id, title, specs }))} />
+        </div>
+      )}
+
+      {/* The same specimen board under every brand */}
+      <section class="board" aria-labelledby="board-title">
+        <h2 id="board-title">Actions and fields</h2>
+        <div class="board-grid">
+          <div class="cell">
+            <p class="cap">Actions</p>
+            <div class="action-row">
+              <Button data-shot="solid">Book now</Button>
+              <Button variant="outline" data-shot="outline">Details</Button>
+              <Button variant="quiet" data-shot="quiet">Read more</Button>
+            </div>
+            <div class="action-row">
+              <Button size="sm">Small</Button>
+              <Button size="lg">Large action</Button>
+              <Button disabled>Disabled</Button>
+            </div>
+          </div>
+          <div class="cell">
+            <p class="cap">Fields</p>
+            <Field label="Full name" name="board-name" hint="As it appears on your booking." data-shot="field" />
+            <Field label="Email" name="board-email" type="email" value="sam@" error="Enter an email address like name@example.com" />
+            <Field label="Reference" name="board-ref" value="Locked after booking" disabled />
+          </div>
+          <div class="cell">
+            <p class="cap">One level row</p>
+            <div class="level">
+              <Field label="Date" name="board-date" type="date" value="2026-12-12" />
+              <Field label="Size" name="board-size" type="select" options={[{ label: "Medium", value: "m" }]} hint="Fits 2 to 4." />
+              <Button type="button">Check</Button>
+            </div>
+            <ChoiceGroup legend="Choices" name="board-choice" options={[{ label: "Morning", value: "am", checked: true }, { label: "Afternoon", value: "pm" }, { label: "Evening", value: "eve", disabled: true }]} data-shot="chips" />
+          </div>
+          <div class="cell">
+            <p class="cap">Input and action</p>
+            {after ? (
+              <>
+                <InputGroup label="Newsletter" name="board-news" type="email" action="Subscribe" placeholder="you@example.com" hint="Monthly. Unsubscribe in one click." data-shot="group" />
+                <InputGroup label="Search" name="board-q" type="search" action="Search" variant="quiet" placeholder="Search the site" />
+              </>
+            ) : (
+              <>
+                <div class="hand-row">
+                  <Field label="Newsletter" name="board-news" type="email" placeholder="you@example.com" hint="Monthly. Unsubscribe in one click." />
+                  <Button type="submit">Subscribe</Button>
+                </div>
+                <div class="hand-row">
+                  <Field label="Search" name="board-q" placeholder="Search the site" />
+                  <Button type="submit" variant="quiet">Search</Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <FooterMinimal name={name} note={brand === "kirkstall" ? "Gas Safe 000000 · fictional study" : "A fictional business for an Astro Blocks study"} links={[{ label: "Contact", href: "#" }, { label: "Privacy", href: "#" }]} />
+  </body>
+</html>
+
+<style>
+  main {
+    container-type: inline-size;
+  }
+  .opening,
+  .form-band,
+  .shop,
+  .board {
+    inline-size: min(var(--width-content, 72rem), 100% - var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) * 2);
+    margin-inline: auto;
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+  .opening {
+    display: grid;
+    gap: var(--space-6, 2rem);
+    align-items: center;
+  }
+  .opening-copy {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+  .opening-copy > * {
+    margin: 0;
+  }
+  .opening h1 {
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+  }
+  .kicker {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  .lede {
+    max-inline-size: 52ch;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.45;
+  }
+  .opening-form {
+    inline-size: min(100%, 34rem);
+    margin: 0;
+  }
+  .opening-media {
+    margin: 0;
+  }
+  .opening-media img {
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg, 1rem);
+  }
+  [data-brand="lantern"] .opening-media img {
+    aspect-ratio: 3 / 4;
+    max-block-size: 34rem;
+    object-fit: contain;
+    background: var(--color-surface, #f3f4f1);
+  }
+  figcaption {
+    margin-block-start: var(--space-2, 0.5rem);
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .opening-card {
+    padding: var(--space-6, 2rem);
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-surface, #f3f4f1);
+  }
+  .card-title {
+    margin: 0 0 var(--space-3, 0.75rem);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+  }
+  dt,
+  dd {
+    margin: 0;
+  }
+  dd {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  /* A practical action group: the primary first, the secondary quieter; on narrow screens they stack, primary on top. */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem) var(--space-5, 1.5rem);
+  }
+  /* Today's hand-built row: a Field and a Button side by side, aligned at the bottom. */
+  .hand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+  }
+  .hand-row > :global(.field) {
+    flex: 1 1 12rem;
+  }
+  .form-band {
+    display: grid;
+    gap: var(--space-6, 2rem);
+    border-block-start: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  }
+  .form-intro > :global(*) {
+    margin: 0 0 var(--space-3, 0.75rem);
+  }
+  .form-intro h2 {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+  }
+  .form-intro p {
+    max-inline-size: 40ch;
+    color: var(--color-muted, #555c62);
+  }
+  .booking {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .pair {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+  }
+  /* A level row: each Field becomes a three-row subgrid (label, control, hint or error), so every control
+     and the button share one line whatever sits above or below them. */
+  .level {
+    display: grid;
+    gap: var(--space-5, 1.5rem) var(--space-4, 1rem);
+    align-items: start;
+  }
+  .level > :global(.ab-button) {
+    justify-self: start;
+  }
+  .board {
+    border-block-start: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  }
+  .board h2 {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+  }
+  .board-grid {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+  }
+  .cell {
+    container-type: inline-size;
+    display: grid;
+    align-content: start;
+    gap: var(--space-5, 1.5rem);
+    padding: var(--space-5, 1.5rem);
+    border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+    border-radius: var(--radius-lg, 1rem);
+  }
+  .cap {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  @container (min-width: 40rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .level {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+    }
+    .level > :global(.field) {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+    .level > :global(.ab-button) {
+      grid-row: 2;
+      align-self: stretch;
+      justify-self: stretch;
+    }
+  }
+  @container (min-width: 56rem) {
+    .opening {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-7, 3rem);
+    }
+    .form-band {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    }
+    .board-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

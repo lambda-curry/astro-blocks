@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pairing-lunch-counter",
+  "title": "Type pairing: Lunch Counter",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Rounded Fredoka headings over Source Sans 3 for lively hospitality, kids' activities and easy-to-scan menus.",
+  "registryDependencies": [
+    "lambda-curry/astro-blocks/font-fredoka#v0.1.25",
+    "lambda-curry/astro-blocks/font-source-sans-3#v0.1.25"
+  ],
+  "files": [
+    {
+      "path": "src/styles/pairings/lunch-counter.css",
+      "content": "/* Astro Blocks — pairing-lunch-counter — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Link /fonts/fredoka.css and /fonts/source-sans-3.css, then import after tokens.css.\n   Save the rounded face for headings. Menu entries and prices use the text face. */\n:root {\n  --font-display: \"Fredoka\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  --weight-display: 620;\n  --weight-action: 650;\n  --tracking-display: -0.018em;\n  --leading-display: 1.14;\n  --leading-tight: 1.14;\n  --step-4: clamp(2.25rem, 1.45rem + 3.7vw, 4.25rem);\n  --step-5: clamp(2.75rem, 1.65rem + 5.1vw, 6rem);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/pairings/lunch-counter.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "typography",
+      "pairing",
+      "rounded",
+      "display",
+      "friendly",
+      "menu",
+      "playful"
+    ],
+    "useWhen": "A playful food shop, market stall or kids' programme with short, round headlines and prices or steps visitors scan.",
+    "avoidWhen": "Long headings, professional services, or accented names outside Fredoka's covered glyphs. Check localized copy before using.",
+    "summary": "rounded display + plain menus (Fredoka / Source Sans 3)"
+  },
+  "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fredoka.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/lunch-counter.css\"; It sets only type tokens, so colors, space and shape stay yours. Use Fredoka 620 for display and Source Sans 3 for body, menus and controls, with tabular figures in prices. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+  "categories": [
+    "foundation"
+  ],
+  "type": "registry:item"
+}

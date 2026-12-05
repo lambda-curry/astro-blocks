@@ -1,0 +1,143 @@
+---
+// Original expert design (SBO-41 R14): Larkin Street Hall — header, exactly as built for the site. The name set wide like a lodge-hall sign, four destinations that stay
+// visible on every width (they wrap under the name on a phone instead of hiding in a menu), and Tickets.
+interface Props {
+  ticketsHref: string;
+}
+const { ticketsHref } = Astro.props;
+const links = [
+  { label: "What’s on", href: "#whats-on" },
+  { label: "Access", href: "#visit" },
+  { label: "Rent the hall", href: "#rent" },
+  { label: "Join & volunteer", href: "#join" },
+];
+---
+
+<header class="hh">
+  <div class="hh__inner lh-rail">
+    <a class="hh__brand" href="/sites/larkin-hall/">
+      <span class="hh__name">Larkin Street Hall</span>
+      <span class="hh__place">Decorah, Iowa · since 1911</span>
+    </a>
+    <nav class="hh__nav" aria-label="Primary">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="hh__tickets lh-btn lh-btn--paper" href={ticketsHref} target="_blank" rel="noopener noreferrer">
+      Tickets <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</header>
+
+<style>
+  .hh {
+    container-type: inline-size;
+    background: var(--lh-red);
+    color: #fff;
+    --color-focus: #fff;
+  }
+  .hh__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.75rem 0.25rem;
+    border-block-end: 2px solid color-mix(in oklab, #fff 55%, transparent);
+  }
+  .hh__brand {
+    flex: 1 1 11rem;
+    min-inline-size: 0;
+    display: grid;
+    align-content: center;
+    min-block-size: 44px;
+    text-decoration: none;
+  }
+  .hh__name {
+    font: 800 clamp(1.05rem, 0.85rem + 0.8vw, 1.3rem) / 1.05 var(--font-display);
+    font-stretch: 100%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .hh__place {
+    font: 600 0.7rem/1.3 var(--font-display);
+    font-stretch: 100%;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.92;
+  }
+  .hh__tickets {
+    grid-area: tickets;
+  }
+  .hh__nav {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .hh__nav ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid color-mix(in oklab, #fff 40%, transparent);
+  }
+  .hh__nav li:nth-child(odd) {
+    border-inline-end: 1px solid color-mix(in oklab, #fff 40%, transparent);
+  }
+  .hh__nav li:nth-child(n + 3) {
+    border-block-start: 1px solid color-mix(in oklab, #fff 40%, transparent);
+  }
+  .hh__nav a {
+    display: flex;
+    align-items: center;
+    min-block-size: 46px;
+    padding-inline: 0.6rem;
+    font: 700 0.86rem/1.15 var(--font-display);
+    font-stretch: 100%;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .hh__nav li:nth-child(odd) a {
+    padding-inline-start: 0;
+  }
+  .hh__nav a:hover {
+    text-decoration: underline;
+  }
+
+  @container (min-width: 30rem) {
+    .hh__name {
+      font-stretch: 125%;
+    }
+  }
+  @container (min-width: 62rem) {
+    .hh__inner {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand nav tickets";
+    }
+    .hh__brand {
+      grid-area: brand;
+    }
+    .hh__nav {
+      grid-area: nav;
+      gap: 2rem;
+      padding-block: 1rem;
+    }
+    .hh__nav ul {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.25rem 1.75rem;
+      border: 0;
+    }
+    .hh__nav li,
+    .hh__nav li:nth-child(n) {
+      border: 0;
+    }
+    .hh__nav a,
+    .hh__nav li:nth-child(odd) a {
+      padding-inline: 0.15rem;
+      font-size: 0.92rem;
+    }
+  }
+</style>

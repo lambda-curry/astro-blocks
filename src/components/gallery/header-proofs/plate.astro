@@ -1,0 +1,123 @@
+---
+// Header proof page: Plate & Margin, a fictional dealer in antique natural-history prints, using the CC0 Cleveland
+// Museum of Art plates in public/gallery. variant=new is header-catalog; control is header-floating, today's
+// nearest header for a shop with several departments and one action.
+import HeaderCatalog from "../../blocks/HeaderCatalog.astro";
+import HeaderFloating from "../../blocks/HeaderFloating.astro";
+import HeroEditorial from "../../blocks/HeroEditorial.astro";
+import Collection from "../../blocks/Collection.astro";
+import Facts from "../../blocks/Facts.astro";
+import FooterColumns from "../../blocks/FooterColumns.astro";
+
+interface Props {
+  variant: "new" | "nomark" | "long" | "control";
+}
+const { variant } = Astro.props;
+const catalog = variant !== "control";
+const brandName = variant === "long" ? "Plate & Margin Antiquarian Natural-History Prints" : "Plate & Margin";
+const departments = [
+  { label: "Botanical", href: "/prints/botanical", count: "412" },
+  { label: "Birds", href: "/prints/birds", count: "180" },
+  { label: "Shells & sea", href: "/prints/shells", count: "96" },
+  { label: "Insects", href: "/prints/insects", count: "74" },
+  { label: "Japanese woodblock", href: "/prints/woodblock", count: "61" },
+  { label: "New this week", href: "/prints/new", count: "23" },
+];
+const prints = [
+  { src: "/gallery/cma-2025-108.jpg", alt: "Woodblock print of a small bird perched on a branch of split pomegranates.", title: "Bird on a pomegranate branch", text: "Japanese woodblock, Edo period", meta: ["Woodblock", "$640"] },
+  { src: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", title: "Plums on a dark ground", text: "Hand-coloured aquatint", meta: ["Botanical", "$380"] },
+  { src: "/gallery/cma-1991-220.jpg", alt: "Etching of a ribbed, wavy-edged clam shell seen from above.", title: "Ribbed clam, from above", text: "Etching", meta: ["Shells & sea", "$220"] },
+  { src: "/gallery/cma-2006-120.jpg", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", title: "Moth, butterflies and beetles", text: "Etching, one sheet", meta: ["Insects", "$260"] },
+];
+---
+
+{
+  catalog ? (
+    <HeaderCatalog
+      brand={brandName}
+      style={`--sec-catalog-brand-size: 2.6rem; --sec-catalog-brand-weight: 500; --sec-catalog-brand-tracking: -0.015em; --sec-catalog-brand-leading: 0.95; ${variant === "long" ? "" : ""}--sec-catalog-mark-size: 3.25rem;`}
+      search={{ label: "Search 1,214 prints", button: "Search", action: "/search" }}
+      departments={departments}
+      basket={{ label: "Basket", href: "/basket" }}
+      links={[
+        { label: "Visit the shop", href: "/visit" },
+        { label: "Framing", href: "/framing" },
+      ]}
+      note="Every print is an original impression, described plate by plate. Ships flat in 2 days."
+    >
+      {variant !== "nomark" && (
+        <svg slot="mark" viewBox="0 0 48 56" width="48" height="56">
+          <rect x="1.5" y="1.5" width="45" height="53" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <rect x="6.5" y="6.5" width="35" height="43" fill="none" stroke="currentColor" stroke-width="0.75" />
+          <path d="M24 45 V15" stroke="#2b3f9e" stroke-width="1.6" fill="none" />
+          <path d="M24 31 C18 29.5 14.5 24.5 14.5 19 C20 20 24 24 24 31 Z M24 25 C30 23.5 33.5 18.5 33.5 13 C28 14 24 18 24 25 Z" fill="#2b3f9e" />
+        </svg>
+      )}
+    </HeaderCatalog>
+  ) : (
+    <HeaderFloating
+      brand="Plate & Margin"
+      sticky={false}
+      links={[
+        { label: "Botanical", href: "/prints/botanical" },
+        { label: "Birds", href: "/prints/birds" },
+        { label: "Shells & sea", href: "/prints/shells" },
+        { label: "Insects", href: "/prints/insects" },
+        { label: "Visit", href: "/visit" },
+      ]}
+      action={{ label: "Basket", href: "/basket" }}
+    />
+  )
+}
+<main>
+  <div class="frame">
+  <HeroEditorial
+    kicker="Antique natural-history prints · Hudson, New York"
+    title="Original plates, described as carefully as they were drawn"
+    lede="Engravings, aquatints and woodblocks from the seventeenth century on, each with its maker, its state and its condition written out before you buy."
+    actions={[
+      { label: "New this week", href: "/prints/new" },
+      { label: "How we grade a print", href: "/condition" },
+    ]}
+    image={{ src: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bud.", width: 1200, height: 1600 }}
+    caption="Red turban lily, hand-coloured stipple engraving."
+    credit="Cleveland Museum of Art, 2020.164. CC0."
+    notes={[
+      { label: "In stock", value: "1,214 prints" },
+      { label: "Framing", value: "In the shop, 10 days" },
+      { label: "Returns", value: "30 days, any reason" },
+    ]}
+  />
+  </div>
+  <Collection
+    title="New this week"
+    intro="Twenty-three prints came in from a single Ohio collection."
+    action={{ label: "All 23 new prints", href: "/prints/new" }}
+    ratio="4 / 5"
+    items={prints.map(({ src, alt, title, text, meta }) => ({ title, text, meta, href: "/prints/new", image: { src, alt, width: 1200, height: 1500 } }))}
+  />
+  <Facts
+    title="Buying from us"
+    tone="surface"
+    groups={[
+      { title: "Each listing", facts: [{ label: "Maker and date", value: "As far as the plate tells us" }, { label: "Condition", value: "Graded on our four-step scale" }, { label: "Sheet size", value: "In inches and centimetres" }] },
+      { title: "Delivery", facts: [{ label: "US", value: "Ships flat in 2 days" }, { label: "Framing", value: "Archival, made in the shop" }, { label: "Collection", value: "From 18 Warren Street, Hudson" }] },
+    ]}
+  />
+</main>
+<FooterColumns
+  name="Plate & Margin"
+  description="A fictional print dealer for the Astro Blocks header proofs. The plates are CC0 images from the Cleveland Museum of Art."
+  columns={[
+    { title: "Prints", links: departments.slice(0, 4).map(({ label, href }) => ({ label, href })) },
+    { title: "Shop", links: [{ label: "Visit the shop", href: "/visit" }, { label: "Framing", href: "/framing" }, { label: "Condition scale", href: "/condition" }] },
+  ]}
+/>
+
+<style>
+  .frame {
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+</style>

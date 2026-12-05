@@ -37,46 +37,84 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
 }
 
 <style>
+  /* Brand character comes from optional tokens, all unset by default (see tokens.css):
+     --radius-action (shape, falls back to --radius-sm), --font-action, --action-case and --action-tracking
+     (unset, they inherit), --action-press (how far an action moves while pressed), --action-trail (a glyph
+     in its own cell after a solid or outline label) and --action-icon (the quiet arrow). */
   .ab-button {
     --_bg: var(--color-accent, #1f4f5f);
     --_fg: var(--color-on-accent, #ffffff);
+    --_pad-y: 0.62em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5em;
     box-sizing: border-box;
-    min-block-size: 44px;
+    /* Never shorter than a Field control beside it: the same line height, padding and border at the same font size. */
+    min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
     min-inline-size: 44px;
-    padding: 0.62em 1.15em;
+    padding: var(--_pad-y) 1.15em;
     border: 1px solid var(--action-border-color, transparent);
-    border-radius: var(--radius-sm, 0.375rem);
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
     box-shadow: var(--action-shadow, none);
     background: var(--_bg);
     color: var(--_fg);
     font: inherit;
+    font-family: var(--font-action);
     /* A fixed size per size, so a button reads the same in a header, a hero and a footer. */
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     font-weight: var(--weight-action, 600);
+    letter-spacing: var(--action-tracking);
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
+    text-transform: var(--action-case);
     cursor: pointer;
     transition:
       background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
   .solid:hover {
     background: color-mix(in oklab, var(--_bg) 84%, #000);
   }
+  /* 60% of the text color keeps the outline at 3:1 or more against its background, so the edge reads as a control. */
   .outline {
     --_bg: transparent;
     --_fg: currentColor;
-    border-color: color-mix(in oklab, currentColor 40%, transparent);
+    border-color: color-mix(in oklab, currentColor 60%, transparent);
   }
   .outline:hover {
     border-color: currentColor;
     background: color-mix(in oklab, currentColor 7%, transparent);
+  }
+  /* Pressed: the action settles by --action-press and its shadow folds away, like a key going down. */
+  .ab-button:active {
+    translate: var(--action-press, 0 0);
+  }
+  .solid:active,
+  .outline:active {
+    box-shadow: none;
+  }
+  .solid:active {
+    background: color-mix(in oklab, var(--_bg) 72%, #000);
+  }
+  .outline:active {
+    background: color-mix(in oklab, currentColor 14%, transparent);
+  }
+  /* A split action: the trail glyph sits in its own full-height cell after the label. Unset, there is no cell. */
+  .solid::after,
+  .outline::after {
+    content: var(--action-trail, none);
+    content: var(--action-trail, none) / "";
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    margin-block: calc(var(--_pad-y) * -1);
+    margin-inline: 0.15em -0.35em;
+    padding-inline-start: 0.8em;
+    border-inline-start: 1px solid color-mix(in oklab, currentColor 50%, transparent);
   }
   .quiet {
     --_bg: transparent;
@@ -89,20 +127,25 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     text-underline-offset: 0.28em;
   }
   .quiet::after {
-    content: "→";
-    content: "→" / "";
+    content: var(--action-icon, "→");
+    content: var(--action-icon, "→") / "";
     transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
   .quiet:hover::after {
     translate: 0.2em 0;
   }
+  .quiet:active {
+    text-decoration-thickness: 2px;
+  }
   .sm {
-    padding: 0.5em 1em;
+    --_pad-y: 0.5em;
+    padding-inline: 1em;
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }
   .lg {
+    --_pad-y: 0.8em;
     min-block-size: 52px;
-    padding: 0.8em 1.45em;
+    padding-inline: 1.45em;
     font-size: calc(var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)) * 1.0625);
   }
   .quiet.sm,
@@ -113,8 +156,23 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 3px;
   }
-  button.ab-button:disabled {
-    opacity: 0.55;
+  /* Disabled: a dashed edge and muted text with no fill, like disabled fields and chips, so the label stays readable
+     (muted on the background is at least 4.5:1) while it plainly can't be pressed.
+     A link can't be disabled; give it aria-disabled="true" and drop its href. */
+  button.ab-button:disabled,
+  .ab-button[aria-disabled="true"] {
+    --_fg: var(--color-muted, #555c62);
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--color-muted, #555c62) 70%, transparent);
+    background: transparent;
+    color: var(--_fg);
+    box-shadow: none;
+    translate: none;
     cursor: not-allowed;
+  }
+  .quiet:disabled,
+  .quiet[aria-disabled="true"] {
+    border-color: transparent;
+    text-decoration-style: dotted;
   }
 </style>

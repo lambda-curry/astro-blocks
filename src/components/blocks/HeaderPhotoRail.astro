@@ -1,0 +1,377 @@
+---
+// Astro Blocks — header-photo-rail — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Link {
+  label: string;
+  href: string;
+  target?: string;
+}
+interface Props extends HTMLAttributes<"header"> {
+  /** Property or destination name, or the accessible name of a slotted logotype. */
+  brand: string;
+  homeHref?: string;
+  /** A complete logotype. For a symbol beside the live name, use the mark slot. */
+  logo?: { src: string; alt?: string; width?: number; height?: number };
+  /** Primary wayfinding destinations. Keep this list short so the photo has room. */
+  links?: Link[];
+  /** The primary action stays visible at every width. */
+  action?: Link;
+  /** Unique menu id when there is more than one photo rail on the page. */
+  menuId?: string;
+  menuLabel?: string;
+  closeLabel?: string;
+}
+
+const {
+  brand, homeHref = "/", logo, links = [], action, menuId = "photo-rail-menu",
+  menuLabel = "Explore", closeLabel = "Close", class: className, ...attrs
+} = Astro.props;
+const composed = Astro.slots.has("brand");
+const hasUtility = Astro.slots.has("utility");
+const opens = (target?: string) => target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {};
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const here = trim(Astro.url.pathname);
+const current = (href: string) => href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined;
+---
+
+<header {...attrs} class:list={["header-photo-rail", className]}>
+  <div class="rail">
+    <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
+      <slot name="brand">
+        {logo ? (
+          <img src={logo.src} alt={logo.alt || brand} width={logo.width} height={logo.height} />
+        ) : (
+          <>
+            {Astro.slots.has("mark") && <span class="mark" aria-hidden="true"><slot name="mark" /></span>}
+            <span>{brand}</span>
+          </>
+        )}
+      </slot>
+    </a>
+    {(links.length > 0 || action || hasUtility) && (
+      <div class="wayfinding">
+        {links.length > 0 && (
+          <nav aria-label={menuLabel}>
+            <ul class="primary">
+              {links.map(({ label, href, target }) => (
+                <li>
+                  <a href={href} {...opens(target)} aria-current={current(href)}>
+                    <span>{label}</span><span aria-hidden="true">{target === "_blank" ? "↗" : "→"}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <button class="trigger" type="button" popovertarget={menuId}>
+              <span>{menuLabel}</span><span class="menu-mark" aria-hidden="true"></span>
+            </button>
+            <div class="panel" id={menuId} popover>
+              <div class="panel-head">
+                <p aria-hidden="true">{menuLabel}</p>
+                <button type="button" popovertarget={menuId} popovertargetaction="hide" autofocus>{closeLabel}</button>
+              </div>
+              <ul>
+                {links.map(({ label, href, target }) => (
+                  <li>
+                    <a href={href} {...opens(target)} aria-current={current(href)}>
+                      <span>{label}</span><span aria-hidden="true">{target === "_blank" ? "↗" : "→"}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+        )}
+        {(hasUtility || action) && (
+          <div class="visit">
+            {hasUtility && <div class="utility"><slot name="utility" /></div>}
+            {action && <a class="action" href={action.href} {...opens(action.target)}>{action.label}</a>}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</header>
+
+<style>
+  .header-photo-rail {
+    --_gutter: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    --_paper: var(--color-bg, #ffffff);
+    --_ink: var(--color-text, #1b1f22);
+    --_edge: var(--radius-sm, 0.375rem);
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 28%, transparent));
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    position: relative;
+    z-index: 1;
+  }
+  .rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    align-items: start;
+    gap: 0.6rem clamp(0.6rem, 3cqi, 3rem);
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--_gutter));
+    margin-inline: auto;
+    padding-block: clamp(0.8rem, 2.15cqi, 1.9rem);
+  }
+  .brand,
+  button,
+  .primary a,
+  .action,
+  .panel a,
+  .utility :global(a) {
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.4em;
+    max-inline-size: 100%;
+    padding: 0.38em 0.5em;
+    border-radius: var(--_edge);
+    color: var(--color-inverse-text, #ffffff);
+    background: var(--color-inverse-bg, #1b1f22);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--header-photo-rail-brand-size, clamp(1.4rem, 1rem + 2.3cqi, 3.35rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: max(1.1, var(--leading-display, 1.08));
+    text-decoration: none;
+    text-wrap: balance;
+  }
+  .brand img,
+  .brand > :global(svg) {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 1.5em;
+    inline-size: auto;
+    block-size: auto;
+  }
+  .mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.05em;
+    block-size: 1.05em;
+  }
+  .mark :global(img),
+  .mark :global(svg) {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    inline-size: auto;
+    block-size: auto;
+  }
+  .wayfinding {
+    box-sizing: border-box;
+    --_inset: 0.375rem;
+    display: grid;
+    gap: 0.25rem;
+    inline-size: max-content;
+    max-inline-size: 43cqi;
+    padding: var(--_inset);
+    border-radius: calc(var(--_edge) + min(var(--_inset), var(--_edge) * 100));
+    color: var(--_ink);
+    background: var(--_paper);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.3;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .primary a,
+  .panel a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.45rem 0.35rem;
+    text-decoration: none;
+  }
+  .primary li + li,
+  .panel li {
+    border-block-start: 1px solid var(--_rule);
+  }
+  .trigger,
+  .action {
+    inline-size: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.55rem 0.65rem;
+    border: 0;
+    border-radius: var(--_edge);
+    font: inherit;
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+  .trigger {
+    display: none;
+    background: none;
+    cursor: pointer;
+  }
+  .menu-mark {
+    flex: none;
+    inline-size: 0.72em;
+    block-size: 0.56em;
+    border-block: 1px solid currentColor;
+  }
+  .visit {
+    min-inline-size: 0;
+  }
+  .utility {
+    display: none;
+    color: var(--color-muted, #555c62);
+  }
+  .utility :global(a) {
+    display: inline-flex;
+    align-items: center;
+    text-underline-offset: 0.25em;
+  }
+  .action {
+    display: flex;
+    justify-content: center;
+    color: var(--color-on-accent, #ffffff);
+    background: var(--color-accent, #1f4f5f);
+  }
+  .panel {
+    display: none;
+    color: var(--_ink);
+    background: var(--_paper);
+  }
+  .panel button {
+    border: 0;
+    padding-inline: 0.625rem;
+    background: none;
+    font: inherit;
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+  }
+  a:hover,
+  button:hover,
+  a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+  @container (min-width: 47rem) {
+    .rail {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(39cqi, 25rem));
+    }
+    .brand {
+      max-inline-size: min(100%, 33cqi);
+    }
+    .wayfinding {
+      --_inset: 0.75rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+      align-items: stretch;
+      gap: 0.65rem;
+      inline-size: 100%;
+      max-inline-size: none;
+      margin-block-start: clamp(1.35rem, 4cqi, 3.25rem);
+    }
+    .wayfinding > :only-child {
+      grid-column: 1 / -1;
+    }
+    .visit {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
+      padding-inline-start: 0.65rem;
+      border-inline-start: 1px solid var(--_rule);
+    }
+    .visit:only-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+    .utility {
+      display: block;
+      padding: 0.4rem 0.3rem;
+      line-height: 1.45;
+    }
+    .action {
+      margin-block-start: auto;
+    }
+  }
+  @supports selector(:popover-open) {
+    .primary {
+      display: none;
+    }
+    .trigger {
+      display: flex;
+    }
+    .panel:popover-open {
+      --_panel-inset: 0.75rem;
+      position: absolute;
+      inset: auto;
+      inset-block-start: min(57svh, 30rem);
+      inset-inline-end: var(--_gutter);
+      display: block;
+      box-sizing: border-box;
+      inline-size: min(100% - 2 * var(--_gutter), 26rem);
+      max-block-size: 43dvb;
+      overflow: auto;
+      margin: 0;
+      padding: var(--_panel-inset);
+      border: 1px solid currentColor;
+      border-radius: calc(var(--_edge) + min(var(--_panel-inset), var(--_edge) * 100));
+      box-shadow: 0 18px 40px rgb(0 0 0 / 0.26);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-block-end: 0.3rem;
+    }
+    .panel-head p {
+      margin: 0;
+      font-family: var(--font-display, system-ui, sans-serif);
+      font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+      font-weight: var(--weight-display, 650);
+      line-height: max(1.14, var(--leading-display, 1.08));
+    }
+    .panel li a {
+      font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    }
+    @container (min-width: 47rem) {
+      .primary {
+        display: block;
+      }
+      .trigger,
+      .panel:popover-open {
+        display: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  // A same-page link does not dismiss its popover by itself.
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (link?.target && link.target !== "_self") return;
+    const panel = link?.closest<HTMLElement>(".header-photo-rail .panel[popover]");
+    if (typeof panel?.hidePopover === "function") panel.hidePopover();
+  });
+  if (CSS.supports("selector(:popover-open)")) {
+    window.addEventListener("resize", () => {
+      for (const menu of document.querySelectorAll<HTMLElement>(".header-photo-rail .panel:popover-open")) {
+        if (getComputedStyle(menu).display === "none") menu.hidePopover();
+      }
+    });
+  }
+</script>

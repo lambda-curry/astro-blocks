@@ -3,7 +3,7 @@
   "name": "font-fraunces",
   "title": "Font: Fraunces",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
+  "description": "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings. Pair with Public Sans. opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 264.4 KiB.",
   "files": [
     {
       "path": "public/fonts/fraunces.css",
@@ -25,11 +25,20 @@
     ],
     "useWhen": "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
     "avoidWhen": "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
-    "summary": "display font (link /fonts/fraunces.css: Fraunces, opsz+wght+SOFT+WONK)",
+    "summary": "soft expressive display serif for display (link /fonts/fraunces.css)",
     "font": {
       "family": "Fraunces",
       "roles": [
         "display"
+      ],
+      "character": "soft expressive display serif",
+      "characterWords": [
+        "soft",
+        "quirky",
+        "old style"
+      ],
+      "pairsWith": [
+        "font-public-sans"
       ],
       "stylesheet": "/fonts/fraunces.css",
       "stack": "\"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif",
@@ -80,7 +89,7 @@
       "source": "@fontsource-variable/fraunces@5.3.0"
     }
   },
-  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fraunces.css\" /> Then give the family a job in src/styles/theme.css, after your tokens: :root { --font-display: \"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/fraunces-LICENSE.txt.",
+  "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fraunces.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-display: \"Fraunces\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-public-sans (ui/body). opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/fraunces@5.3.0/LICENSE as public/_astro/sbo-fonts/licenses/fraunces-LICENSE.txt.",
   "categories": [
     "foundation"
   ],

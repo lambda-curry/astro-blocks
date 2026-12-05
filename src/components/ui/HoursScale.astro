@@ -1,0 +1,264 @@
+---
+// Astro Blocks — hours-scale — MIT — https://github.com/lambda-curry/astro-blocks
+// Opening hours drawn to scale: each day is a row on one time axis and every opening is a bar at its real hours,
+// so "closed Monday", "late on Friday" or "brunch is a daytime meal" read at a glance. Every row also states the
+// same hours as text, which is what screen readers, no-CSS and copy-paste get; the bars and axis are decoration.
+import type { HTMLAttributes } from "astro/types";
+
+interface Span {
+  /** 24-hour start, as the owner keeps it: "17:00". */
+  from: string;
+  /** 24-hour end: "22:00". An end earlier than the start runs past midnight ("02:00" after "22:00"). */
+  to: string;
+  /** What the opening is, when a day has more than one kind: "Dinner", "Brunch", "Lane swim". */
+  label?: string;
+  /** The owner's own wording for the time, used instead of the computed "5–10 pm". */
+  time?: string;
+}
+interface Day {
+  /** The day as it should read: "Tuesday", "Tue", "Bank holidays". */
+  day: string;
+  /** The openings that day. None means closed. */
+  spans?: Span[];
+  /** Replaces "Closed" on a day with no spans, or adds a short line to an open day: "Kitchen closes 9:30". */
+  note?: string;
+}
+interface Props extends HTMLAttributes<"figure"> {
+  /** The days in the order the owner lists them. Only days and hours the owner gave: never fill a gap with a guess. */
+  days: Day[];
+  /** The axis span in 24-hour time. Defaults to an hour either side of the earliest opening and the latest close. */
+  axis?: { from?: string; to?: string };
+  /** A short caption under the chart: "Walk-ins welcome at the bar." */
+  caption?: string;
+  /** The word for a day with no openings. */
+  closedLabel?: string;
+}
+
+const { days, axis, caption, closedLabel = "Closed", class: className, ...attrs } = Astro.props;
+
+const toHours = (value: string) => {
+  const match = value.trim().match(/^(\d{1,2})(?::(\d{2}))?$/);
+  if (!match) throw new Error(`hours-scale: "${value}" is not a 24-hour time such as "17:00".`);
+  return Number(match[1]) + Number(match[2] ?? 0) / 60;
+};
+// Openings in decimal hours; an end at or before the start runs past midnight.
+const rows = days.map((d) => ({
+  ...d,
+  spans: (d.spans ?? []).map((s) => {
+    const a = toHours(s.from);
+    let b = toHours(s.to);
+    if (b <= a) b += 24;
+    return { ...s, a, b };
+  }),
+}));
+const all = rows.flatMap((r) => r.spans);
+const earliest = all.length ? Math.min(...all.map((s) => s.a)) : 9;
+const latest = all.length ? Math.max(...all.map((s) => s.b)) : 17;
+const from = axis?.from !== undefined ? toHours(axis.from) : Math.max(0, Math.floor(earliest) - 1);
+// An axis end at or before its start runs past midnight, like a span.
+const axisTo = axis?.to !== undefined ? toHours(axis.to) : undefined;
+const to = axisTo !== undefined ? Math.max(axisTo <= from ? axisTo + 24 : axisTo, from + 1) : Math.min(30, Math.ceil(latest) + 1);
+const span = to - from;
+const pct = (h: number) => `${(((Math.min(Math.max(h, from), to) - from) / span) * 100).toFixed(3)}%`;
+
+const clock = (h: number) => {
+  const hh = ((Math.floor(h) % 24) + 24) % 24;
+  const mm = Math.round((h - Math.floor(h)) * 60);
+  if (hh === 12 && mm === 0) return { t: "noon", m: "" };
+  if (hh === 0 && mm === 0) return { t: "midnight", m: "" };
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return { t: mm ? `${h12}:${String(mm).padStart(2, "0")}` : `${h12}`, m: hh < 12 ? "am" : "pm" };
+};
+// "5–10 pm", "10 am–2 pm", "noon–3 pm": the meridiem is said once when both ends share it.
+const range = (a: number, b: number) => {
+  const x = clock(a);
+  const y = clock(b);
+  const left = x.m && x.m === y.m ? x.t : [x.t, x.m].filter(Boolean).join(" ");
+  return `${left}–${[y.t, y.m].filter(Boolean).join(" ")}`;
+};
+// Kinds alternate between the bar and the alternate bar colour in order of first appearance.
+const kinds = [...new Set(all.map((s) => s.label ?? ""))];
+const kind = (label?: string) => kinds.indexOf(label ?? "") % 2;
+const step = span > 12 ? 3 : span > 6 ? 2 : 1;
+const ticks: { h: number; label: string }[] = [];
+for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
+  const c = clock(h);
+  ticks.push({ h, label: c.m ? `${c.t} ${c.m}` : c.t });
+}
+---
+
+<figure class:list={["hours-scale", className]} {...attrs}>
+  <div class="axis" aria-hidden="true">
+    {ticks.map((t) => <span style={`--x: ${pct(t.h)}`}>{t.label}</span>)}
+  </div>
+  <ol class="days" style={`--_hours: ${span}`}>
+    {
+      rows.map((r) => (
+        <li class:list={["day", { closed: r.spans.length === 0 }]}>
+          <span class="name">{r.day}</span>
+          <span class="track" aria-hidden="true">
+            {r.spans.map((s) => (
+              <span class:list={["bar", { alt: kind(s.label) === 1 }]} style={`--a: ${pct(s.a)}; --b: ${pct(s.b)}`} />
+            ))}
+          </span>
+          <span class="time">
+            {r.spans.length === 0
+              ? (r.note ?? closedLabel)
+              : r.spans.map((s, i) => (
+                  <>
+                    {i > 0 && <span class="sep">, </span>}
+                    <span class="open">
+                      {s.label && <span class:list={["kind", { alt: kind(s.label) === 1 }]}>{s.label} </span>}
+                      {s.time ?? range(s.a, s.b)}
+                    </span>
+                  </>
+                ))}
+            {r.spans.length > 0 && r.note && <span class="note"> {r.note}</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .hours-scale {
+    --_bar: var(--hours-bar, var(--color-accent, #1f4f5f));
+    --_bar-alt: var(--hours-bar-alt, var(--color-muted, #555c62));
+    --_rule: var(--color-rule, color-mix(in oklab, currentColor 20%, transparent));
+    --_label: var(--font-label, var(--font-body, system-ui, sans-serif));
+    container: hours-scale / inline-size;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .axis {
+    position: relative;
+    block-size: 1.5rem;
+    margin-inline: var(--hours-name-width, 8rem) var(--hours-time-width, 11rem);
+    font: 600 0.72rem/1 var(--_label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted, #555c62);
+  }
+  .axis span {
+    position: absolute;
+    inset-inline-start: var(--x);
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .axis span:first-child {
+    translate: 0 0;
+  }
+  .axis span:last-child:not(:first-child) {
+    translate: -100% 0;
+  }
+  .days {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .day {
+    display: grid;
+    grid-template-columns: var(--hours-name-width, 8rem) minmax(0, 1fr) var(--hours-time-width, 11rem);
+    align-items: center;
+    min-block-size: 3.25rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .name {
+    padding-inline-end: 0.75rem;
+    font: 650 0.85rem/1.25 var(--_label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .track {
+    position: relative;
+    block-size: 1.5rem;
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in oklab, currentColor 12%, transparent) 0 1px,
+      transparent 1px calc(100% / var(--_hours, 14))
+    );
+  }
+  .bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--a) calc(100% - var(--b));
+    border-radius: 999px;
+    background: var(--_bar);
+  }
+  .bar.alt {
+    background: var(--_bar-alt);
+  }
+  .closed .track::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    border-block-start: 1px dashed color-mix(in oklab, currentColor 40%, transparent);
+  }
+  .time {
+    padding-inline-start: 1rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  .kind {
+    color: var(--hours-kind, inherit);
+    font: 650 0.7rem/1.2 var(--_label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .kind.alt {
+    color: var(--hours-kind-alt, inherit);
+  }
+  .closed .time,
+  .note {
+    color: var(--color-muted, #555c62);
+  }
+  figcaption {
+    margin-block-start: 0.75rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--color-muted, #555c62);
+  }
+
+  /* Narrow: the day and its hours share a line, the bar runs full width under them, and the axis keeps every other tick. */
+  @container hours-scale (max-width: 36rem) {
+    .axis {
+      margin-inline: 0;
+    }
+    .axis span:nth-child(even) {
+      display: none;
+    }
+    .day {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: "name time" "track track";
+      row-gap: 0.45rem;
+      padding-block: 0.65rem;
+    }
+    .time {
+      text-align: end;
+    }
+    .name {
+      grid-area: name;
+    }
+    .track {
+      grid-area: track;
+      block-size: 0.85rem;
+    }
+    .time {
+      grid-area: time;
+      padding-inline-start: 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .bar {
+      background: CanvasText;
+    }
+    .bar.alt {
+      background: GrayText;
+    }
+  }
+</style>

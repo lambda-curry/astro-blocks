@@ -9,6 +9,9 @@ A style is one opt-in stylesheet that gives a whole site a direction: color, typ
 | `style-night-score` | Listening room: aubergine dark, warm text, peach accent, serif display, mono timings | EB Garamond, Source Sans 3, IBM Plex Mono | Archives, music, radio, theatre and program-led culture |
 | `style-poster-ink` | Notice board: pale lilac, deep violet, condensed capitals, hard offset shadows | Koulen (Barlow Condensed figures), Public Sans | Events, venues and hospitality with short real titles and dates |
 | `style-public-counter` | Service desk: pale mint, dark green ink, one legible face, amber edge under actions | Atkinson Hyperlegible Next | Clinics, councils, repair counters and other one-task services |
+| `style-harbour-signal` | Quayside notice at dusk: deep slate-teal, chalk text, one signal-yellow accent, slab display, mono times | Zilla Slab, Public Sans, JetBrains Mono | Ferries, boatyards, marine services, sailing and swim clubs, night markets |
+
+Each style also states its character in `meta.character` (mood words, temperature, scheme, measured contrast, best visitor jobs), copied into the catalog so an agent can shortlist by mood without rendering. Pick by the visitor's job and the brand's temperature, not by colour alone: four of the six are cool, two are dark. All six render on one identical page at `/actions/styles/<slug>` (`stock` for none).
 
 **Use one.** Install it through the registry:
 
@@ -44,6 +47,14 @@ That copies the style file and each of its `font-*` items' small font stylesheet
 **Checked.** Each style was rendered across the gallery at 390, 768, 1024 and 1440 pixels with long copy, open menus, keyboard focus and 44px targets, and its token pairs meet WCAG AA: `npm run shots -- --themes <slug> --widths 390,768,1024,1440 --interact --stress --contrast`. Re-run it after editing a style's colors.
 
 **Poster Ink's figures.** Koulen draws the figure 1 as a bare stroke, so a date like "11 June" reads as "II June". The style declares a digits-only face from the pinned Barlow Condensed 600 file and puts it first in `--font-display`; letters stay Koulen. The style depends on `font-barlow-condensed` and uses that item's exact URL, so the file is always installed. Site Boulder serves `/_astro/sbo-fonts/`; a standalone Astro site hydrates the pack like any `font-*` item (see [type-pairings.md](type-pairings.md)).
+
+## Audit, R14 (2026-12-05)
+
+All five styles and the stock tokens were rendered on one identical page, a community hall with a header, an opening, a programme, a hire form and a footer (`/actions/styles/<slug>`), at 1440 and 390 with 200% text: no overflow, small targets or console errors in any of them. What the renders showed:
+
+- **Three of the five are pale light grounds** (Drafting Table's ice blue, Exhibition White, Public Counter's mint) that read alike at a glance; they are told apart by type and accent, not by colour. That needs wording, not another style, so each style now carries `meta.character` and temperature and scheme words in its tags. Before, Site Boulder's registry search returned nothing for "cool palette" and Night Score, a warm style, for "cool dark"; now both reach the right styles.
+- **There was no cool dark direction.** Night Score is the only dark style and it is warm. `style-harbour-signal` fills that gap with an accent nothing else uses: deep slate-teal, chalk text and one signal yellow, for marine, timetable and outdoor jobs. It passes the same checks as the others (`npm run shots` at four widths with long copy, menus, focus and contrast: text 14.09:1, muted 9.51:1).
+- **Not added:** a second cool light style (Drafting Table, Poster Ink and Public Counter already cover it) and any palette system. A brand with its own colours keeps them: a style applies only where `data-style` names it.
 
 ## Deferred directions
 

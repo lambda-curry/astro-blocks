@@ -1,0 +1,29 @@
+---
+// Header proofs: one whole page per brand with a header from the R14 headers-a set (v=new) or today's nearest header
+// with the same content (v=control, and for some brands a second control). /canvas/header-proof/northgate?v=dock
+import Canvas from "../../../layouts/Canvas.astro";
+import fonts from "../../../data/originals/fonts.json";
+import Northgate from "../../../components/gallery/header-proofs/northgate.astro";
+import Plate from "../../../components/gallery/header-proofs/plate.astro";
+import Halfspeed from "../../../components/gallery/header-proofs/halfspeed.astro";
+
+const name = Astro.params.name ?? "";
+const pages: Record<string, { component: any; pack: string; fonts: string[]; variants: string[] }> = {
+  northgate: { component: Northgate, pack: "northgate", fonts: (fonts as Record<string, string[]>).cycle, variants: ["new", "nomark", "long", "control", "dock"] },
+  plate: { component: Plate, pack: "plate", fonts: ["eb-garamond", "public-sans"], variants: ["new", "nomark", "long", "control"] },
+  halfspeed: { component: Halfspeed, pack: "halfspeed", fonts: (fonts as Record<string, string[]>).halfspeed, variants: ["new", "nomark", "long", "minimal", "home"] },
+};
+const page = pages[name];
+if (!page) return new Response("Not found", { status: 404 });
+const requested = Astro.url.searchParams.get("v") ?? "new";
+const variant = page.variants.includes(requested) ? requested : "new";
+const packThemes = import.meta.glob<string>("../../../styles/originals/*.css", { query: "?url", import: "default", eager: true });
+const packCss = packThemes[`../../../styles/originals/${page.pack}.css`];
+const Page = page.component;
+---
+
+<Canvas title={`${name} header proof (${variant})`} theme={null}>
+  {page.fonts.map((slug) => <link rel="stylesheet" href={`/fonts/${slug}.css`} />)}
+  {packCss && <link rel="stylesheet" href={packCss} data-theme-pack={page.pack} />}
+  <Page variant={variant} />
+</Canvas>
