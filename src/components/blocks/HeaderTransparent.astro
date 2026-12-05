@@ -200,8 +200,9 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     outline: 3px solid currentColor;
     outline-offset: 2px;
   }
+  /* The action moves into the menu only when there is a menu (nav renders with links); without one it stays put. */
   @container (max-width: 29.999rem) {
-    .row > .action {
+    .row > nav ~ .action {
       display: none;
     }
     .links:popover-open .menu-action {

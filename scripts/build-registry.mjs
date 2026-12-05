@@ -141,7 +141,13 @@ function describeComponent(source) {
     ...node.members.map((member) => member.getText().replace(/\/\*\*[\s\S]*?\*\/\s*/g, "").replace(/;$/, "")),
   ];
   const types = Object.fromEntries(interfaces.filter(([name]) => named.has(name)).map(([name, node]) => [name, `{ ${membersOf(node).join("; ")} }`]));
-  const slots = [...new Set([...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"))];
+  // A slot is either rendered in place (<slot name="x" />) or rendered first through Astro.slots.render("x").
+  const slots = [
+    ...new Set([
+      ...[...source.matchAll(/<slot(?:\s+name="([\w-]+)")?/g)].map(([, slot]) => slot ?? "default"),
+      ...[...source.matchAll(/Astro\.slots\.render\(\s*["']([\w-]+)["']/g)].map(([, slot]) => slot),
+    ]),
+  ];
   return { props, ...(passthrough.length && { passthrough }), ...(Object.keys(types).length && { types }), slots, clientScript: /<script\b/.test(source) };
 }
 // The text inside a summary's last balanced parenthesised group, or undefined.

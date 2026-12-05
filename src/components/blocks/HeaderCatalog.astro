@@ -83,7 +83,7 @@ const hasTop = Boolean(note) || links.length > 0;
 <header {...attrs} class:list={["header-catalog", `tone-${tone}`, className]}>
   {
     hasTop && (
-      <div class="topline">
+      <div class:list={["topline", { "no-sheet": departments.length === 0 }]}>
         <div class="topline-row">
           {note && <p class="note">{note}</p>}
           {links.length > 0 && (
@@ -236,6 +236,10 @@ const hasTop = Boolean(note) || links.length > 0;
   .topline {
     display: none;
     border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  /* Phones carry the utility links in the Browse sheet; with no departments there is no sheet, so the line stays. */
+  .topline.no-sheet {
+    display: block;
   }
   .topline-row {
     display: flex;

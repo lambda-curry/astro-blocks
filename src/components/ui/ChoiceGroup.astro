@@ -42,7 +42,19 @@ const {
   "aria-describedby": describedBy,
   ...attrs
 } = Astro.props;
-const groupId = id ?? (name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "choices");
+// A name that is already a safe id is kept, so error links such as href="#size" stay predictable. Any other name
+// is cleaned and given a short hash of the original, so "order[size]" and "order-size" never share an id.
+const idFrom = (raw: string, fallback: string) => {
+  if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(raw)) return raw;
+  let hash = 2166136261;
+  for (const char of raw) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619);
+  const clean = raw.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
+  return `${clean}-${(hash >>> 0).toString(36)}`;
+};
+const groupId = id ?? idFrom(name, "choices");
+// A checked but disabled radio would satisfy `required` and then submit nothing, so in a live required group it
+// starts unchecked. A wholly disabled (display-only) group keeps its preselection.
+const lockedAnswer = (option: Choice) => type === "radio" && required && option.disabled && !attrs.disabled;
 const hintId = hint ? `${groupId}-hint` : undefined;
 const errorId = error ? `${groupId}-error` : undefined;
 ---
@@ -62,7 +74,7 @@ const errorId = error ? `${groupId}-error` : undefined;
             type={type}
             name={name}
             value={option.value}
-            checked={option.checked}
+            checked={option.checked && !lockedAnswer(option)}
             disabled={option.disabled}
             required={type === "radio" && required}
             form={attrs.form}

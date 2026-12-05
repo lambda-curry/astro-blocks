@@ -74,7 +74,9 @@ const composed = Astro.slots.has("brand");
 const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
 const hasMark = markHtml.length > 0;
 const hasCounter = Boolean(phone) || hours.length > 0;
-const hasSheet = links.length > 0 || hasCounter || Boolean(address);
+const hasSheet = links.length > 0 || hasCounter || Boolean(address) || Boolean(hoursNote);
+// The wide bar shows the links, phone, hours and action; the address and hours note live only in the sheet.
+const sheetOnly = Boolean(address) || Boolean(hoursNote);
 ---
 
 <header {...attrs} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
@@ -138,7 +140,7 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
     }
     {
       hasSheet && (
-        <button class="toggle" type="button" popovertarget={menuId}>
+        <button class:list={["toggle", { "sheet-only": sheetOnly }]} type="button" popovertarget={menuId}>
           <span class="bars" aria-hidden="true" />
           {menuLabel}
         </button>
@@ -632,7 +634,8 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
       display: none;
     }
   }
-  /* From 66rem: every link sits in the bar and the sheet button leaves. */
+  /* From 66rem: every link sits in the bar and the sheet button leaves, unless the sheet still holds the address
+     or the hours note, which the bar does not show. */
   @container (min-width: 66rem) {
     .bar {
       column-gap: var(--space-6, 2rem);
@@ -644,7 +647,7 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address);
       display: block;
       flex: 1 1 auto;
     }
-    .toggle {
+    .toggle:not(.sheet-only) {
       display: none;
     }
   }

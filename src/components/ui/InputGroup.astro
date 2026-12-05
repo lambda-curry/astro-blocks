@@ -46,7 +46,16 @@ const {
   "aria-describedby": describedBy,
   ...attrs
 } = Astro.props;
-const controlId = id ?? (name.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "input");
+// A name that is already a safe id is kept, so error links such as href="#email" stay predictable. Any other name
+// is cleaned and given a short hash of the original, so "billing[email]" and "billing-email" never share an id.
+const idFrom = (raw: string, fallback: string) => {
+  if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(raw)) return raw;
+  let hash = 2166136261;
+  for (const char of raw) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619);
+  const clean = raw.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
+  return `${clean}-${(hash >>> 0).toString(36)}`;
+};
+const controlId = id ?? idFrom(name, "input");
 const hintId = hint ? `${controlId}-hint` : undefined;
 const errorId = error ? `${controlId}-error` : undefined;
 ---
@@ -73,7 +82,7 @@ const errorId = error ? `${controlId}-error` : undefined;
       aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined}
       aria-invalid={error ? "true" : attrs["aria-invalid"]}
     />
-    <Button type="submit" variant={variant} disabled={attrs.disabled}>{action}</Button>
+    <Button type="submit" variant={variant} disabled={attrs.disabled} form={attrs.form}>{action}</Button>
   </div>
   {hint && <p class="hint" id={hintId}>{hint}</p>}
   {
@@ -139,7 +148,8 @@ const errorId = error ? `${controlId}-error` : undefined;
     color: var(--color-muted, #555c62);
     opacity: 1;
   }
-  .control:hover:not(:disabled) {
+  /* :where keeps hover at the focus and invalid rules' specificity, so those later rules keep their edge while hovered. */
+  .control:hover:where(:not(:disabled)) {
     --_edge: currentColor;
   }
   .control:focus-visible {
