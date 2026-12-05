@@ -63,3 +63,36 @@ Alegreya ships Latin, Latin Extended, Vietnamese, Cyrillic and Greek in upright 
 The three additions use the existing font pack and generated registry stylesheet mechanism. Installable token pairings make Lunch Counter and Field Journal convenient for repeatable two-role choices. Low Gear is a recipe. Wide display typography needs local control over the actual wordmark, so it stays a font choice inside each site's composition.
 
 Use a shape word alongside the role in discovery. For example, search for `rounded display`, `wide wordmark`, or `field journal`, then open the matching item for its companion and avoid guidance. In an eager palette with little space, group names once under display, reading, UI and data. Attach the shortest useful character cue to each name.
+
+## Expanded comparison
+
+The audit continued with four briefs whose type has to work in the opening and in the following menu, programme, inventory or colour rack. The current and proposed renders share copy, layout and palette.
+
+| Study | Current | Proposed | Transferable move |
+| --- | --- | --- | --- |
+| Vesper, a chalk and lilac dining room | Instrument Serif and Instrument Sans | Gloock and Instrument Sans through Tasting Room | Let one expressive title carry the room's atmosphere. Make price, menu and visit details easy to scan. [The River Café](https://www.rivercafe.co.uk/) |
+| Splice Cinema, aubergine with a lime ticket accent | Barlow Condensed and IBM Plex Mono | Big Shoulders and Azeret Mono through Marquee | Use the film title as poster material and keep the showtime independently aligned with the programme. [Metrograph](https://metrograph.com/nyc/) |
+| Trestle, ice blue and steel with a rust action | IBM Plex Mono | Azeret Mono for loan codes, daily prices and availability | Lead with what's ready, then make the collection procedure plain. [Library of Things](https://www.libraryofthings.co.uk/) |
+| Moss & Zinc, quarry lilac with ultramarine and furnace orange | Zilla Slab and Public Sans | BioRhyme for signage, Public Sans for finish and care | Give colours names, finish labels and equal-size samples rather than relying on colour alone. [Little Greene](https://www.littlegreene.com/paint/colour) |
+
+In Vesper, Gloock gave the headline sharper, fuller shapes than Instrument Serif while keeping usable hairlines on the phone. Bodoni Moda's optical cut produced unusually fine hairlines at poster size. Playfair Display and DM Serif Display were close visually and carry Reserved Font Names in the package notices. Gloock shipped as a single upright cut with Latin and Latin Extended.
+
+In Splice Cinema, Big Shoulders held the headline to two lines at the same desktop width where Barlow Condensed, Oswald and Familjen Grotesk took three or more. Syne's wider bold forms split words. Big Shoulders Display was similarly compact. The current Big Shoulders family gives the gallery and site the optical axis in one upright cut with Vietnamese coverage.
+
+Azeret Mono kept letters and amounts practical in Trestle and gave its equipment ticket a squarer, more mechanical voice. DM Mono and Chivo Mono were closer to conventional interface labels. Space Mono was more typographic and asked for more attention beside a dense shelf. One upright variable Azeret cut covers label and code weights. The existing JetBrains Mono remains the option when documentation needs italics.
+
+BioRhyme gave Moss & Zinc a broader painted-sign feel than Zilla Slab. Bitter was closer to a reading slab, and Rokkitt, Arvo and Bree Serif kept a more familiar shop sign silhouette. At 118% width, BioRhyme needed five lines in the desktop opening. The shipped weight cut keeps default width and uses one smaller file. Bree Serif has Reserved Font Names in its upstream notice.
+
+All four selected faces use the existing sha256-addressed WOFF2 mechanism. Tasting Room and Marquee are repeatable token choices. Trestle and Moss & Zinc illustrate a font for one role in the site's own composition.
+
+Fredoka’s shipped Latin and Latin Extended `cmap` tables and CSS ranges were checked against the CLDR 49 primary exemplars and locale uppercase for 184 non-regional locale IDs, including Hebrew. The exact 94 IDs with a primary-alphabet gap appear in the font’s `avoidWhen`. Chromium confirmed fallback for a failing token from each ID and rendered the tested English, French, Spanish, German and Hebrew examples in Fredoka. This is a coverage check for the specified exemplars. It says nothing about auxiliary marks or fluency. [CLDR 49](https://cldr.unicode.org/downloads/cldr-49)
+
+## Eager type list
+
+This proposed line covers all 26 installed IDs once in 494 UTF-8 bytes. Match role and character in the design-save materials response, using the catalog fields documented in the [type guide](type-pairings.md#catalog-fields-for-type-selection).
+
+~~~text
+OFL fonts: add font-<id>, link /fonts/<id>.css. Display: condensed barlow-condensed/koulen, tall big-shoulders, archivo, soft fraunces, inky gloock, instrument-serif/outfit/funnel-display/climate-crisis, rounded fredoka, wide unbounded, slab biorhyme | Reading: calligraphic alegreya, source-serif-4/eb-garamond/zilla-slab | UI: source-sans-3/public-sans/atkinson-hyperlegible-next/instrument-sans/funnel-sans, warm bricolage-grotesque | Data: ibm-plex-mono/jetbrains-mono, squared azeret-mono.
+~~~
+
+The pinned create-index code measures 9,955 bytes as-is. The grouped line and shorter opening and install copy use 9,643 of 9,728 bytes. Keeping pairing names in the first-view list and moving their descriptions to materials leaves 639 bytes on this branch. Measure the integrated registry before pinning it.

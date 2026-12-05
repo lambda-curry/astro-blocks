@@ -1,13 +1,15 @@
 ---
 import TypeStudy from "../../components/gallery/TypeStudy.astro";
+import TypeStudyRange from "../../components/gallery/TypeStudyRange.astro";
 import "../../styles/tokens.css";
 
 const study = Astro.params.study;
-if (study !== "little-ladle" && study !== "common-current" && study !== "low-gear") {
-  return Astro.redirect("/typography");
-}
 const mode = Astro.url.searchParams.get("mode") === "after" ? "after" : "before";
 const sample = Astro.url.searchParams.get("sample");
+const original = study === "little-ladle" || study === "common-current" || study === "low-gear";
+const expanded = study === "vesper" || study === "splice" || study === "trestle" || study === "moss-zinc";
+if (!original && !expanded) return Astro.redirect("/typography");
 ---
 
-<TypeStudy {study} {mode} {sample} />
+{original && <TypeStudy {study} {mode} {sample} />}
+{expanded && <TypeStudyRange {study} {mode} {sample} />}

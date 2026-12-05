@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pairing-marquee",
+  "title": "Type pairing: Marquee",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Tall Big Shoulders titles with squared Azeret Mono showtimes and system text.",
+  "registryDependencies": [
+    "lambda-curry/astro-blocks/font-big-shoulders#v0.1.24",
+    "lambda-curry/astro-blocks/font-azeret-mono#v0.1.24"
+  ],
+  "files": [
+    {
+      "path": "src/styles/pairings/marquee.css",
+      "content": "/* Astro Blocks — pairing-marquee — MIT — https://github.com/lambda-curry/astro-blocks */\n/* Link /fonts/big-shoulders.css and /fonts/azeret-mono.css, then import this sheet after tokens.css.\n   Big Shoulders gives short titles their poster scale. Azeret Mono sets dates and ticket data. */\n:root {\n  --font-display: \"Big Shoulders\", \"Arial Narrow\", \"Roboto Condensed\", ui-sans-serif, system-ui, sans-serif;\n  --font-body: system-ui, sans-serif;\n  --font-label: \"Azeret Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;\n  --weight-display: 760;\n  --weight-action: 650;\n  --tracking-display: -0.022em;\n  --leading-display: 1.12;\n  --leading-tight: 1.10;\n  --step-4: clamp(2.35rem, 1.35rem + 4.8vw, 5rem);\n  --step-5: clamp(3.05rem, 1.8rem + 6.2vw, 7.25rem);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/styles/pairings/marquee.css"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "typography",
+      "pairing",
+      "condensed",
+      "marquee",
+      "poster",
+      "events",
+      "showtimes",
+      "mono"
+    ],
+    "useWhen": "Film programmes, gigs, exhibitions and timed events with a poster title and a schedule visitors scan.",
+    "avoidWhen": "Reading-heavy pages and small poster type. Keep long lineup entries and buttons in the body face.",
+    "summary": "tall marquee + mono times (Big Shoulders / Azeret Mono)"
+  },
+  "docs": "Link /fonts/big-shoulders.css and /fonts/azeret-mono.css. Import marquee.css after tokens. Set short dates, tickets and aligned values in var(--font-label, monospace). Controls and descriptions use system text.",
+  "categories": [
+    "foundation"
+  ],
+  "type": "registry:item"
+}

@@ -1,6 +1,6 @@
 # Type: font catalog and pairings
 
-The catalog offers 22 self-hosted families and five optional token pairings. Blocks start on `system-ui`. [Typography](../src/pages/typography.astro) shows individual faces and three full-page comparisons. The [typography audit](typography-audit.md) records the baseline and the cuts considered for this set.
+The catalog offers 26 self-hosted families and seven optional token pairings. Blocks start on `system-ui`. [Typography](../src/pages/typography.astro) shows individual faces and seven full-page comparisons. The [typography audit](typography-audit.md) records the baseline and the cuts considered for this set.
 
 ## Font catalog
 
@@ -30,8 +30,12 @@ Each family is its own registry item, `font-<slug>`, that installs one small sty
 | `font-fredoka` | display | `wght` 300–700, upright | 29 KB |
 | `font-alegreya` | reading, display | `wght` 400–900, plus italic | 86 KB |
 | `font-unbounded` | display | static 700, upright | 21 KB |
+| `font-gloock` | display | static 400, upright | 26 KB |
+| `font-big-shoulders` | display, label | `wght` 100–900, `opsz` 10–72, upright | 57 KB |
+| `font-azeret-mono` | data, label | `wght` 100–900, upright | 26 KB |
+| `font-biorhyme` | display | `wght` 200–800, upright | 30 KB |
 
-Every family has Latin. Nearly all have a Latin Extended subset. Koulen adds Khmer, Fredoka adds Hebrew, Alegreya adds Vietnamese, Cyrillic and Greek, and Unbounded adds Vietnamese and Cyrillic. Subset names describe coverage areas. Check the glyphs in your copy, especially when setting names in Fredoka. The table totals the Latin cuts for each family, including italic when shipped. The catalog carries role, character, companion families, axes, styles, subsets and bytes, plus `useWhen` and `avoidWhen`.
+Every family has Latin. Nearly all have a Latin Extended subset. Koulen adds Khmer, Fredoka adds Hebrew, Alegreya adds Vietnamese, Cyrillic and Greek, and Unbounded adds Vietnamese and Cyrillic, and Big Shoulders adds Vietnamese. Subset names describe coverage areas. Check the glyphs in your copy. Fredoka’s `avoidWhen` lists the 94 CLDR 49 locale IDs with a primary-alphabet gap, including Czech, Polish, Romanian, Turkish, Vietnamese and Yoruba. Dutch acute IJ also falls back. The table totals the Latin cuts for each family, including italic when shipped. The catalog carries role, character, companion families, axes, styles, subsets and bytes, plus `useWhen` and `avoidWhen`.
 
 **Give each family a role.** Link the stylesheet in `<head>`, then give the family a job in `theme.css`:
 
@@ -46,6 +50,21 @@ Every family has Latin. Nearly all have a Latin Extended subset. Koulen adds Khm
 ```
 
 Assign each family one role (`--font-display`, `--font-body`, or `--font-label` for labels and aligned values). A third family needs a distinct job, such as mono for prices and specs.
+
+## Catalog fields for type selection
+
+| Path on a catalog item | Meaning |
+| --- | --- |
+| `name` | Install the exact `font-*` item ID. |
+| `font.roles` | Ordered roles from `display`, `body`, `reading`, `ui`, `label`, `data` and `code`. Prefer the first role when one cue is needed. Use `font.tokens` for the corresponding CSS token names. |
+| `font.character` | Human-facing description of the face's shape and voice. |
+| `font.characterWords` | Short, lower-case character terms for matching a brief. Entries can be a phrase such as `high contrast`. Filter by role before ranking these. |
+| `font.pairsWith` | Optional array of exact companion font item IDs. Look up each companion's roles and keep it only when it serves a distinct job. These are recommendations with independent installs. |
+| `useWhen` and `avoidWhen` | Fit guidance and exclusions. Read both before recommending a face, including locale and style limits. |
+| `font.subsets`, `font.styles` and `font.latinBytes` | Available subsets, upright and italic cuts, and the combined WOFF2 bytes for all Latin cuts. Actual requests depend on the page's copy. |
+| `font.stylesheet` | The local path to link in the page head after installation. |
+
+A `pairing-*` item carries `summary`, `useWhen`, `avoidWhen`, and exact family IDs in `dependencies`. The pairing stylesheet sets the role tokens. Type discovery can offer a brief's exact font and companion IDs after design is saved. A first-view list needs only short role groups and a few character cues.
 
 ## Recipes
 
@@ -71,6 +90,8 @@ Install a pairing when the site needs a type direction across multiple roles. Th
 | **Warm** | Bricolage Grotesque, 96pt optical cut, 200–800 | Bricolage Grotesque, text optical cut | `font-bricolage-grotesque`, [`warm.css`](../src/styles/pairings/warm.css) | Warm (`?theme=grove`) |
 | **Lunch Counter** | Fredoka 620 | Source Sans 3 | `font-fredoka`, `font-source-sans-3`, [`lunch-counter.css`](../src/styles/pairings/lunch-counter.css) | Little Ladle full page |
 | **Field Journal** | Alegreya 500 | Alegreya for prose, Source Sans 3 for labels and controls | `font-alegreya`, `font-source-sans-3`, [`field-journal.css`](../src/styles/pairings/field-journal.css) | Common Current full page |
+| **Tasting Room** | Gloock 400 | Instrument Sans | `font-gloock`, `font-instrument-sans`, [`tasting-room.css`](../src/styles/pairings/tasting-room.css) | Vesper full page |
+| **Marquee** | Big Shoulders 760 | System text with Azeret Mono for labels | `font-big-shoulders`, `font-azeret-mono`, [`marquee.css`](../src/styles/pairings/marquee.css) | Splice Cinema full page |
 
 ### Choosing one
 
@@ -83,11 +104,14 @@ Install a pairing when the site needs a type direction across multiple roles. Th
 - **Lunch Counter** fits playful food shops, markets and kids' programmes with a few short headings and structured details. Rounded Fredoka carries the opening and section names. Source Sans 3 carries prices, labels, body and forms. At a small size or in an unfamiliar script, check the actual headings and use the body face where it fits better.
 - **Field Journal** fits essays, field notes and small publications. Alegreya connects the headline to the article and brings a true italic to the prose. Set small navigation and form controls in `var(--font-label, system-ui, sans-serif)` for a clear second voice. Check each role in the site's language.
 
+- **Tasting Room** gives dinner menus, fashion pages and small cultural programmes a few high-contrast titles. Gloock's upright cut needs ample type size. Keep dense details in Instrument Sans.
+- **Marquee** fits short film, gig and exhibition titles when the poster needs a narrow column. Use `--font-label` for aligned times and asset IDs, and body type for synopses and actions.
+
 Use the brand's own fonts when they are established. For another direction, assign catalog families separately. Low Gear uses Unbounded 700 for the short wordmark and Source Sans 3 for the bench prices and request form.
 
 ### What each pairing sets
 
-Each pairing's token file (about 1 KB) sets type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Field Journal also sets `--font-label` for navigation and form controls. Colors, space and shape stay the site's own.
+Each pairing's token file (about 1 KB) sets type tokens only: `--font-display`, `--font-body`, `--weight-display`, `--weight-action`, `--tracking-display`, `--leading-display`, `--leading-tight` and the two largest steps. Field Journal sets `--font-label` for navigation and form controls. Marquee uses it for schedules, ticket data and room IDs. Colors, space and shape stay the site's own.
 
 **Leading follows the font.** Blocks set section headings at `--leading-display` and large multi-line titles (the three heroes, footer-cta, features-editorial) at `--leading-tight`, so a pairing can give its face the line spacing it needs. The rule a pairing must keep: its display face's descender-to-ascender span, times its `size-adjust` (set on the face in its `font-*` stylesheet), stays under both leadings, or a descender on one line can touch an ascender on the next. `qa/` checks for this with each glyph's bounds and on-screen position.
 
@@ -157,7 +181,7 @@ node scripts/build-fonts.mjs --check    # fail if any of those differs from the 
 node scripts/build-fonts.mjs --hydrate  # fill public/_astro/sbo-fonts/ for local dev and build
 ```
 
-- The spec at the top of [`scripts/build-fonts.mjs`](../scripts/build-fonts.mjs) sets the package, version, cuts, subsets, roles, character, companions, `useWhen` and `avoidWhen`. Edit there, never in the generated CSS or the `font-*` entries in `registry.json`. Axes, weight ranges and widths come from each file's `fvar` table.
+- The spec at the top of [`scripts/build-fonts.mjs`](../scripts/build-fonts.mjs) sets the package, version, cuts, subsets, roles, character, character words, companions, `useWhen` and `avoidWhen`. Edit there, never in the generated CSS or the `font-*` entries in `registry.json`. Axes, weight ranges and widths come from each file's `fvar` table.
 - `font-pack.json` is the lock. Bytes that differ from a recorded sha256 fail the build; to change a face, delete its entry.
 - `npm run registry` checks that every stylesheet URL names a face of the same family in the pack, that every pack face is used, and that no registry file embeds base64.
 - To add a family, add its spec, run the script and `npm run registry`, and give it a specimen in [`typography.astro`](../src/pages/typography.astro). For a pairing, declare the `font-*` dependencies and keep the installed file to type tokens. Preview it in a whole-page study or as a gallery theme with a matching `?url` import in [`Canvas.astro`](../src/layouts/Canvas.astro).

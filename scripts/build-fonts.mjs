@@ -42,6 +42,7 @@ const roleToken = { display: "--font-display", body: "--font-body", reading: "--
 const families = [
   {
     slug: "barlow-condensed",
+    characterWords: ["condensed", "plain", "industrial"],
     character: "condensed workshop grotesk",
     pairsWith: ["source-sans-3"],
     family: "Barlow Condensed",
@@ -58,6 +59,7 @@ const families = [
   },
   {
     slug: "archivo",
+    characterWords: ["industrial", "adjustable", "precise"],
     character: "industrial variable-width grotesk",
     pairsWith: ["ibm-plex-mono"],
     family: "Archivo",
@@ -74,6 +76,7 @@ const families = [
   },
   {
     slug: "fraunces",
+    characterWords: ["soft", "quirky", "old style"],
     character: "soft expressive display serif",
     pairsWith: ["public-sans"],
     family: "Fraunces",
@@ -90,6 +93,7 @@ const families = [
   },
   {
     slug: "instrument-serif",
+    characterWords: ["narrow", "high contrast", "elegant"],
     character: "narrow high-contrast serif",
     pairsWith: ["instrument-sans"],
     family: "Instrument Serif",
@@ -109,6 +113,7 @@ const families = [
   },
   {
     slug: "source-serif-4",
+    characterWords: ["sturdy", "editorial", "optical"],
     character: "sturdy optical reading serif",
     pairsWith: ["source-sans-3"],
     family: "Source Serif 4",
@@ -125,6 +130,7 @@ const families = [
   },
   {
     slug: "eb-garamond",
+    characterWords: ["classical", "archival", "literary"],
     character: "classical archival serif",
     pairsWith: ["public-sans"],
     family: "EB Garamond",
@@ -141,6 +147,7 @@ const families = [
   },
   {
     slug: "ibm-plex-mono",
+    characterWords: ["neutral", "technical", "precise"],
     character: "neutral technical mono",
     pairsWith: ["archivo", "outfit"],
     family: "IBM Plex Mono",
@@ -157,6 +164,7 @@ const families = [
   },
   {
     slug: "jetbrains-mono",
+    characterWords: ["technical", "clear", "code"],
     character: "code mono with distinct glyphs",
     pairsWith: ["funnel-sans"],
     family: "JetBrains Mono",
@@ -173,6 +181,7 @@ const families = [
   },
   {
     slug: "public-sans",
+    characterWords: ["plain", "civic", "neutral"],
     character: "quiet civic grotesk",
     pairsWith: ["fraunces", "eb-garamond"],
     family: "Public Sans",
@@ -189,6 +198,7 @@ const families = [
   },
   {
     slug: "source-sans-3",
+    characterWords: ["humanist", "open", "plain"],
     character: "open humanist sans",
     pairsWith: ["barlow-condensed", "alegreya"],
     family: "Source Sans 3",
@@ -205,6 +215,7 @@ const families = [
   },
   {
     slug: "outfit",
+    characterWords: ["geometric", "quiet", "clean"],
     character: "quiet geometric sans",
     pairsWith: ["ibm-plex-mono"],
     family: "Outfit",
@@ -221,6 +232,7 @@ const families = [
   },
   {
     slug: "atkinson-hyperlegible-next",
+    characterWords: ["legible", "humanist", "practical"],
     character: "legibility-first humanist sans",
     family: "Atkinson Hyperlegible Next",
     pkg: "@fontsource-variable/atkinson-hyperlegible-next",
@@ -236,6 +248,7 @@ const families = [
   },
   {
     slug: "bricolage-grotesque",
+    characterWords: ["warm", "quirky", "optical"],
     character: "friendly optical grotesk",
     family: "Bricolage Grotesque",
     pkg: "@fontsource-variable/bricolage-grotesque",
@@ -251,6 +264,7 @@ const families = [
   },
   {
     slug: "zilla-slab",
+    characterWords: ["sturdy", "printed", "slab"],
     character: "sturdy print slab",
     family: "Zilla Slab",
     pkg: "@fontsource/zilla-slab",
@@ -266,6 +280,7 @@ const families = [
   },
   {
     slug: "climate-crisis",
+    characterWords: ["heavy", "distorted", "poster"],
     character: "heavy deforming poster face",
     pairsWith: ["public-sans"],
     family: "Climate Crisis",
@@ -282,6 +297,7 @@ const families = [
   },
   {
     slug: "koulen",
+    characterWords: ["condensed", "stiff", "poster"],
     character: "condensed Khmer poster face",
     pairsWith: ["public-sans"],
     family: "Koulen",
@@ -298,6 +314,7 @@ const families = [
   },
   {
     slug: "instrument-sans",
+    characterWords: ["crisp", "neutral", "editorial"],
     character: "crisp neutral grotesk",
     pairsWith: ["instrument-serif"],
     family: "Instrument Sans",
@@ -314,6 +331,7 @@ const families = [
   },
   {
     slug: "funnel-display",
+    characterWords: ["compact", "confident", "product"],
     character: "compact product display sans",
     pairsWith: ["funnel-sans"],
     family: "Funnel Display",
@@ -332,6 +350,7 @@ const families = [
   },
   {
     slug: "funnel-sans",
+    characterWords: ["neutral", "plain", "product"],
     character: "plain product text sans",
     pairsWith: ["funnel-display"],
     family: "Funnel Sans",
@@ -348,6 +367,7 @@ const families = [
   },
   {
     slug: "fredoka",
+    characterWords: ["rounded", "playful", "friendly"],
     character: "bold rounded display sans",
     pairsWith: ["source-sans-3"],
     family: "Fredoka",
@@ -360,10 +380,11 @@ const families = [
     blurb: "Soft, rounded display lettering with pill-shaped terminals and a large x-height.",
     tags: ["rounded", "playful", "friendly", "display", "food", "children", "hebrew"],
     useWhen: "Lunch counters, kids' activities and playful packaging-led shops with short headlines.",
-    avoidWhen: "Instructional text, service forms, or a brand that needs a sober voice. The Latin Extended subset has gaps, so check the exact words and names.",
+    avoidWhen: "Instructional text, service forms and sober brands. Core alphabet gaps in Czech, Croatian, Hungarian, Polish, Romanian, Turkish, Vietnamese and Yoruba, plus Dutch acute IJ. Full CLDR 49 fallback locale IDs: agq, ak, ast, az, az-Latn, bas, blo, bm, br, bs, bs-Latn, cs, cy, dje, dsb, dua, dyo, ebu, ee, eo, ewo, ff, ff-Latn, fy, gaa, ha, haw, hr, hsb, hu, ig, jgo, kab, kam, kek, kgp, khq, ki, kkj, kok-Latn, ksf, ksh, ku, ku-Latn, kxv, kxv-Latn, lag, lg, lkt, lld, ln, lt, lu, lv, mas, mer, mg, mgo, mt, mua, naq, nl, nmg, nnh, nus, pcm, pl, prg, qu, quc, ro, scn, se, ses, shi-Latn, sk, sl, smn, sr-Latn, szl, tk, to, tr, twq, tzm, uz, uz-Latn, vai-Latn, vi, wae, wo, yav, yo, yrl.",
   },
   {
     slug: "alegreya",
+    characterWords: ["calligraphic", "literary", "warm"],
     character: "calligraphic reading serif",
     pairsWith: ["source-sans-3"],
     family: "Alegreya",
@@ -380,6 +401,7 @@ const families = [
   },
   {
     slug: "unbounded",
+    characterWords: ["extra wide", "squared", "heavy"],
     character: "extra-wide squared display sans",
     pairsWith: ["source-sans-3"],
     family: "Unbounded",
@@ -393,6 +415,74 @@ const families = [
     tags: ["wide", "extended", "wordmark", "display", "sport", "signage", "vietnamese", "cyrillic"],
     useWhen: "Sports, workshops and venues with a short name that can span a sign or banner.",
     avoidWhen: "Long headlines, narrow cards, navigation or multi-weight typography. This cut ships one weight.",
+  },
+  {
+    slug: "gloock",
+    character: "inky high-contrast display serif",
+    characterWords: ["high contrast", "inky", "dramatic"],
+    pairsWith: ["instrument-sans"],
+    family: "Gloock",
+    pkg: "@fontsource/gloock",
+    version: "5.3.0",
+    cuts: [{ file: "400", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display"],
+    stack: "serif",
+    blurb: "An inky high-contrast display serif with broad lowercase and sharp, sculpted joins.",
+    tags: ["serif", "high contrast", "display", "fashion", "dining", "editorial"],
+    useWhen: "Fine dining, fashion and cultural titles with room for a bold-looking single-weight headline.",
+    avoidWhen: "Tiny type, long reading, dense signage, or headings that need actual bold or italic.",
+  },
+  {
+    slug: "big-shoulders",
+    character: "tall compact marquee sans",
+    characterWords: ["condensed", "tall", "punchy"],
+    pairsWith: ["azeret-mono", "source-sans-3"],
+    family: "Big Shoulders",
+    pkg: "@fontsource-variable/big-shoulders",
+    version: "5.3.0",
+    cuts: [{ file: "opsz", style: "normal" }],
+    subsets: ["latin", "latin-ext", "vietnamese"],
+    roles: ["display", "label"],
+    stack: "condensed",
+    blurb: "Tall, tightly packed lettering with a variable optical size for short marquees and programme titles.",
+    tags: ["condensed", "poster", "display", "marquee", "signage", "optical size", "vietnamese"],
+    useWhen: "Cinema, gigs and events where the title must keep poster scale in a narrow column. Use normal-size text for descriptions.",
+    avoidWhen: "Long reading and tiny visitor tasks. Use a separate face for dates, times and controls.",
+  },
+  {
+    slug: "azeret-mono",
+    character: "squared industrial label mono",
+    characterWords: ["squared", "mechanical", "industrial"],
+    pairsWith: ["big-shoulders", "public-sans"],
+    family: "Azeret Mono",
+    pkg: "@fontsource-variable/azeret-mono",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["data", "label"],
+    stack: "mono",
+    blurb: "Squared, mechanical monospace lettering with clear forms for equipment codes, room numbers and showtimes.",
+    tags: ["mono", "data", "equipment", "catalog", "labels", "industrial"],
+    useWhen: "Inventory, venue schedules or equipment labels where identifiers should read like part of the brand.",
+    avoidWhen: "Continuous copy, narrow labels with long names, and code pages requiring a true italic.",
+  },
+  {
+    slug: "biorhyme",
+    character: "broad geometric signage slab",
+    characterWords: ["broad", "geometric", "slab"],
+    pairsWith: ["public-sans"],
+    family: "BioRhyme",
+    pkg: "@fontsource-variable/biorhyme",
+    version: "5.3.0",
+    cuts: [{ file: "wght", style: "normal" }],
+    subsets: ["latin", "latin-ext"],
+    roles: ["display"],
+    stack: "serif",
+    blurb: "A broad slab serif with geometric counters and a softer, printed-sign rhythm.",
+    tags: ["slab", "serif", "signage", "display", "print", "retail"],
+    useWhen: "Hardware counters, paint shops and makers with short printed-sign headlines or product names.",
+    avoidWhen: "Long headings in tight columns, dense labels and extended reading with italic emphasis.",
   },
 ];
 
@@ -592,6 +682,7 @@ async function buildFamily(spec) {
         family: spec.family,
         roles: spec.roles,
         character: spec.character,
+        characterWords: spec.characterWords,
         ...(companions.length && { pairsWith: companions.map(({ slug }) => `font-${slug}`) }),
         stylesheet: `/fonts/${spec.slug}.css`,
         stack,

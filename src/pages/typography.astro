@@ -8,6 +8,7 @@ type Font = {
   family: string;
   roles: string[];
   character: string;
+  characterWords: string[];
   pairsWith?: string[];
   stylesheet: string;
   stack: string;
@@ -60,12 +61,20 @@ const specimens: Record<string, Specimen> = {
   fredoka: { weight: 620, display: ["A little lunch", "goes a long way."], text: ["Three good things to eat, cooked ", "in a narrow kitchen", " on Alder Street. Lunch starts at half past eleven."], label: "Lunch window · Today", action: "See today’s menu", numbers: "Tagliatelle $14 · Open 11:30–15:00 · 0O 1Il", locales: [{ text: "ארוחת צהריים חמה", lang: "he", label: "Hebrew", dir: "rtl" }] },
   alegreya: { weight: 500, display: ["What the river leaves", "when it goes quiet"], text: ["We came to look for the silt line and found a string of ", "tiny crescent tracks", " running in the other direction. At the bank’s edge there were alder seeds and a flat green pebble."], label: "Dispatch 018 · 8 min read", action: "Read the dispatch", numbers: "5 December · Water level 1.28 m · 0O 1Il", locales: [{ text: "Hội chợ Ẩm thực Đường phố Việt", lang: "vi", label: "Vietnamese" }, { text: "Ο ποταμός και η πόλη", lang: "el", label: "Greek" }, { text: "Станция и веломастерская", lang: "ru", label: "Cyrillic" }] },
   unbounded: { weight: 700, display: ["Low Gear", "Cycles"], text: ["Everyday repairs for bikes that go everywhere. ", "Drop off from 08:30", " and we’ll call when your bike is ready."], label: "Independent workshop", action: "See bench prices", numbers: "Brake adjustment $38 · Tue–Sat 08:30–18:00 · 0O 1Il", locales: [{ text: "Hội chợ Ẩm thực Đường phố Việt", lang: "vi", label: "Vietnamese" }, { text: "Станция и веломастерская", lang: "ru", label: "Cyrillic" }] },
+  gloock: { weight: 400, display: ["A table just", "before dark."], text: ["A three-course dinner from the market, ", "served as the light leaves", " the dining room."], label: "Vesper · First seating", action: "See the menu", numbers: "Three courses £54 · 18:00–21:15 · 0O 1Il", locales: [{ text: "Éclat du soir · Lumière à table", lang: "fr", label: "French" }] },
+  "big-shoulders": { weight: 760, display: ["AFTER THE TIDE", "TURNS"], text: ["Three films about the people ", "who stay", " when the shoreline shifts."], label: "Screen 01 · Programme", action: "See showtimes", numbers: "18:40 shorts · 19:30 feature · Screen 01", locales: [{ text: "Đêm chiếu phim bên bờ biển", lang: "vi", label: "Vietnamese" }] },
+  "azeret-mono": { weight: 600, display: ["Borrow tools", "for the weekend."], text: ["Check the shelf, choose a return day, and ", "collect at the counter", " on Bell Street."], label: "Ready to borrow · TR-014", action: "Check the shelf", numbers: "TR-014 · £4.50/day · Tue 09:00 · 0O 1Il", locales: [{ text: "Łódź · Dvořák · Şişli", lang: "und", label: "Latin Extended sample" }] },
+  biorhyme: { weight: 610, display: ["Good colour", "for hard use."], text: ["Small-batch coatings for front doors, shop signs and ", "things you handle", " every day."], label: "Moss & Zinc · Paint counter", action: "See the colour rack", numbers: "Ultramarine MZ 07 · 750 ml · Tue–Sat 09:00–17:00", locales: [{ text: "Drzwi z Łodzi · Jarní barvy", lang: "und", label: "Latin Extended sample" }] },
 };
 const latinExt: Locale = { text: "Łódź · Dvořák · Şişli · Ōsaka · Grüße", lang: "und", label: "Latin Extended" };
 const studies = [
   { id: "little-ladle", name: "Little Ladle", goal: "Rounded lettering for a lunch menu", pairing: "pairing-lunch-counter", families: "Fredoka and Source Sans 3", face: "fredoka" },
   { id: "common-current", name: "Common Current", goal: "A serif for headlines and long reading", pairing: "pairing-field-journal", families: "Alegreya and Source Sans 3", face: "alegreya" },
   { id: "low-gear", name: "Low Gear Cycles", goal: "An extended face for a short wordmark", pairing: null, families: "Unbounded and Source Sans 3", face: "unbounded" },
+  { id: "vesper", name: "Vesper", goal: "High contrast on a dinner menu", pairing: "pairing-tasting-room", families: "Gloock and Instrument Sans", face: "gloock" },
+  { id: "splice", name: "Splice Cinema", goal: "A narrow headline at poster scale", pairing: "pairing-marquee", families: "Big Shoulders and Azeret Mono", face: "big-shoulders" },
+  { id: "trestle", name: "Trestle Tool Library", goal: "A mono for real equipment labels", pairing: null, families: "Azeret Mono and system text", face: "azeret-mono" },
+  { id: "moss-zinc", name: "Moss & Zinc", goal: "Geometric slab lettering for paint", pairing: null, families: "BioRhyme and Public Sans", face: "biorhyme" },
 ];
 
 // Recipes from docs/type-pairings.md: a family per job, shown together. Installable pairings come last.
