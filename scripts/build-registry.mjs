@@ -264,6 +264,16 @@ for (const item of registry.items) {
   const category = itemCategories[0];
   const placement = meta.placement ?? (category === "foundation" ? undefined : "section");
   if (placement && !placements.includes(placement)) fail(`${name}: meta.placement must be one of ${placements.join(", ")}`);
+  // A style's character is how an agent's shortlist tells styles apart without rendering them.
+  const character = meta.character;
+  if (name.startsWith("style-") && !character) fail(`${name}: a style needs meta.character (mood, temperature, scheme, contrast, jobs)`);
+  if (character) {
+    const words = (list) => Array.isArray(list) && list.length > 0 && list.every((word) => typeof word === "string" && word.trim());
+    if (!words(character.mood) || !words(character.jobs)) fail(`${name}: meta.character needs mood and jobs as non-empty lists of words`);
+    if (!["cool", "warm", "neutral"].includes(character.temperature)) fail(`${name}: meta.character.temperature must be cool, warm or neutral`);
+    if (!["light", "dark"].includes(character.scheme)) fail(`${name}: meta.character.scheme must be light or dark`);
+    if (typeof character.contrast !== "string" || !character.contrast.trim()) fail(`${name}: meta.character.contrast must state the measured text and muted ratios`);
+  }
 
   const files = [];
   const delivered = new Set([...closure(name)].flatMap((member) => items.get(member).files.map(({ target }) => target.replace(/^~\//, ""))));
@@ -325,6 +335,7 @@ for (const item of registry.items) {
     ...(meta.summary && { summary: meta.summary }),
     ...(placement && { placement }),
     ...(meta.font && { font: meta.font }),
+    ...(character && { character }),
     dependencies: dependencyNames(item).filter(Boolean),
     ...(npmDependencies.length && { npmDependencies }),
     files: files.map(({ target, bytes, sha256: hash }) => ({ target, bytes, sha256: hash })),

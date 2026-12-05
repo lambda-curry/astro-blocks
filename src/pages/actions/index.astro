@@ -34,7 +34,7 @@ const directions = [
     business: "Pierhouse Kitchen, a seafood restaurant",
     use: "Restaurants, cafés, wellness and care, family services.",
     source: { label: "Material 3 filled text field", href: "https://m3.material.io/components/text-fields/overview", move: "keeps a fill with a bottom indicator; Fishwife routes shoppers with big pill buttons" },
-    tokens: `--radius-action: 999px;\n--radius-field: 0.75rem;\n--field-bg: #ebe4d8;\n--field-frame: 0;\n--action-press: 0 1px;`,
+    tokens: `--radius-action: 999px;\n--radius-field: 0.75rem;\n--field-bg: #e2dfe7;\n--field-frame: 0;\n--action-press: 0 1px;`,
     with: "Give --field-bg a tint of your surface; the bottom rule keeps the field's 3:1 boundary.",
     fonts: ["fraunces", "source-sans-3"],
   },
@@ -44,7 +44,7 @@ const directions = [
     business: "Kirkstall Heating, a boiler engineer",
     use: "Trades, clinics, councils and utilities: one task first, many fields, fast scanning.",
     source: { label: "GOV.UK", href: "https://www.gov.uk/", move: "opens on one large search field, and its buttons sink into a darker bottom edge when pressed" },
-    tokens: `--action-trail: "→";\n--action-shadow: 0 2px 0 #062c5c;\n--action-press: 0 2px;\n--field-bg: #ffffff;`,
+    tokens: `--action-trail: "→";\n--action-shadow: 0 2px 0 #18208a;\n--action-press: 0 2px;\n--field-bg: #ffffff;`,
     with: "A small radius: --radius-sm: 0.25rem. Set the shadow to a dark shade of your accent.",
     fonts: ["archivo"],
   },
@@ -62,6 +62,14 @@ const directions = [
         Unset, they keep the stock look.
       </p>
       <p><a href="https://github.com/lambda-curry/astro-blocks/blob/main/docs/actions-and-fields.md">All the roles, recipes and contrast notes</a></p>
+      <nav class="styles" aria-label="Whole-site styles on one page">
+        <p>The whole-site styles on one identical page:</p>
+        <ul>
+          {[["stock", "No style"], ["drafting-table", "Drafting Table"], ["exhibition-white", "Exhibition White"], ["night-score", "Night Score"], ["poster-ink", "Poster Ink"], ["public-counter", "Public Counter"], ["harbour-signal", "Harbour Signal"]].map(([slug, label]) => (
+            <li><a href={`/actions/styles/${slug}`}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
     </header>
 
     {
@@ -117,6 +125,22 @@ const directions = [
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
     line-height: 1.45;
   }
+  .styles p {
+    margin: var(--space-4, 1rem) 0 0;
+  }
+  .styles ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5, 1.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .styles a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
   .direction {
     display: grid;
     gap: var(--space-5, 1.5rem);
@@ -153,8 +177,7 @@ const directions = [
     gap: 0 var(--space-5, 1.5rem);
   }
   .pages a,
-  .head a,
-  .source a {
+  .head > p > a {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;

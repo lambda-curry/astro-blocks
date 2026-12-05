@@ -113,6 +113,7 @@ export async function manifest() {
     "src/pages/technique-recipes/[study].astro",
     "src/pages/actions/index.astro",
     "src/pages/actions/[brand].astro",
+    "src/pages/actions/styles/[slug].astro",
     "src/pages/compositions.astro",
     "src/pages/[...example].astro",
     "src/pages/blocks/[name].astro",

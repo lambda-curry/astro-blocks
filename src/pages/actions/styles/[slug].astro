@@ -1,0 +1,195 @@
+---
+// One real page under each installable style, so the styles can be compared on identical content:
+// header, opening, a programme list, a form and a footer. /actions/styles/stock is the page with no style.
+import HeaderMinimal from "../../../components/blocks/HeaderMinimal.astro";
+import HeroSplit from "../../../components/blocks/HeroSplit.astro";
+import Schedule from "../../../components/blocks/Schedule.astro";
+import FooterColumns from "../../../components/blocks/FooterColumns.astro";
+import Button from "../../../components/ui/Button.astro";
+import Field from "../../../components/ui/Field.astro";
+import ChoiceGroup from "../../../components/ui/ChoiceGroup.astro";
+import InputGroup from "../../../components/ui/InputGroup.astro";
+import catalog from "../../../data/gallery-catalog.json";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+import "../../../styles/tokens.css";
+import "../../../styles/gallery-actions.css";
+import draftingTable from "../../../styles/site-styles/drafting-table.css?raw";
+import exhibitionWhite from "../../../styles/site-styles/exhibition-white.css?raw";
+import nightScore from "../../../styles/site-styles/night-score.css?raw";
+import posterInk from "../../../styles/site-styles/poster-ink.css?raw";
+import publicCounter from "../../../styles/site-styles/public-counter.css?raw";
+import harbourSignal from "../../../styles/site-styles/harbour-signal.css?raw";
+
+const styles: Record<string, string> = {
+  "drafting-table": draftingTable,
+  "exhibition-white": exhibitionWhite,
+  "night-score": nightScore,
+  "poster-ink": posterInk,
+  "public-counter": publicCounter,
+  "harbour-signal": harbourSignal,
+};
+const slug = Astro.params.slug ?? "";
+if (slug !== "stock" && !(slug in styles)) return new Response("Not found", { status: 404 });
+const style = slug === "stock" ? undefined : slug;
+// Link only the font families the style names, as the gallery canvas does.
+const byName = new Map(catalog.items.map((item) => [item.name, item as { dependencies?: string[]; font?: { stylesheet: string; family: string } }]));
+const fonts = style
+  ? (byName.get(`style-${style}`)?.dependencies ?? [])
+      .map((name) => byName.get(name)?.font)
+      .filter((font): font is { stylesheet: string; family: string } => Boolean(font) && styles[style].includes(`"${font!.family}"`))
+      .map((font) => font.stylesheet)
+  : [];
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+---
+
+<!doctype html>
+<html lang="en" data-style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Riverside Hall · {style ?? "stock"}</title>
+    {fonts.map((href) => <link rel="stylesheet" href={href} />)}
+    {style && <style is:inline set:html={styles[style]} />}
+  </head>
+  <body class="actions-page">
+    <HeaderMinimal
+      brand="Riverside Hall"
+      links={[
+        { label: "What's on", href: "#programme" },
+        { label: "Hire a room", href: "#hire" },
+        { label: "Visit", href: "#visit" },
+      ]}
+      action={{ label: "Book tickets", href: "#programme" }}
+    />
+    <main>
+      <div class="rail">
+      <HeroSplit
+        title="A working hall by the river: classes, concerts and rooms to hire"
+        lede="Run by volunteers since 1962. Most evenings there is something on, and the long room seats 120 for a wedding, a wake or a ceilidh."
+        actions={[
+          { label: "See what's on", href: "#programme" },
+          { label: "Hire the long room", href: "#hire", variant: "quiet" },
+        ]}
+        image={{ src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing trees." }}
+        ratio="4 / 3"
+      />
+      </div>
+      <div class="rail">
+      <Schedule
+        id="programme"
+        title="This week"
+        intro="Doors open 30 minutes before each start. Pay on the door or book ahead."
+        days={[
+          {
+            label: "Thursday 10 December",
+            date: "2026-12-10",
+            sessions: [
+              { time: "10:00", end: "11:30", title: "Chair yoga", place: "Long room", text: "Gentle, seated, all ages." },
+              { time: "14:00", end: "16:00", title: "Repair café", place: "Back room", tag: "Free" },
+              { time: "19:30", end: "22:00", title: "Folk session and open floor", place: "Long room", tag: "£6" },
+            ],
+          },
+          {
+            label: "Saturday 12 December",
+            date: "2026-12-12",
+            sessions: [
+              { time: "09:00", end: "13:00", title: "Winter makers' market", place: "Whole hall" },
+              { time: "19:00", end: "23:00", title: "Ceilidh with the Tollgate Band", place: "Long room", tag: "£12" },
+            ],
+          },
+        ]}
+      />
+      </div>
+      <section class="hire" id="hire" aria-labelledby="hire-title">
+        <div class="hire-intro">
+          <h2 id="hire-title">Hire a room</h2>
+          <p>From £18 an hour. Tell us the date and the kind of event and we'll reply within two working days.</p>
+        </div>
+        <form class="hire-form" action="#" method="post">
+          <ChoiceGroup legend="Room" name="room" options={[{ label: "Long room (120)", value: "long", checked: true }, { label: "Back room (30)", value: "back" }, { label: "Kitchen", value: "kitchen" }]} />
+          <div class="pair">
+            <Field label="Date" name="date" type="date" value="2027-02-13" />
+            <Field label="Event" name="event" type="select" options={[{ label: "Party or wedding", value: "party", selected: true }, { label: "Class or club", value: "class" }, { label: "Meeting", value: "meeting" }]} />
+          </div>
+          <div class="pair">
+            <Field label="Name" name="name" autocomplete="name" />
+            <Field label="Email" name="email" type="email" autocomplete="email" hint="We only use it to reply." />
+          </div>
+          <div class="row">
+            <Button type="submit">Send the enquiry</Button>
+            <Button href="tel:01632960555" variant="quiet">Or call 01632 960555</Button>
+          </div>
+        </form>
+        <form class="news" action="#" method="post">
+          <InputGroup label="The monthly programme by email" name="news" type="email" action="Subscribe" placeholder="you@example.com" />
+        </form>
+      </section>
+    </main>
+    <FooterColumns
+      name="Riverside Hall"
+      description="Mill Lane, by the footbridge. Step-free entrance on the river side. A fictional venue for an Astro Blocks style study."
+      columns={[
+        { title: "Visit", links: [{ label: "Getting here", href: "#visit" }, { label: "Access", href: "#visit" }] },
+        { title: "Hall", links: [{ label: "What's on", href: "#programme" }, { label: "Hire a room", href: "#hire" }, { label: "Volunteer", href: "#" }] },
+      ]}
+    />
+  </body>
+</html>
+
+<style>
+  /* hero-split and schedule at tone base sit in the page's content column, as a site's .wrap provides. */
+  .rail {
+    inline-size: min(var(--width-content, 72rem), 100% - var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) * 2);
+    margin-inline: auto;
+  }
+  .hire {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-6, 2rem);
+    inline-size: min(var(--width-content, 72rem), 100% - var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) * 2);
+    margin-inline: auto;
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+  .hire-intro h2 {
+    margin: 0 0 var(--space-3, 0.75rem);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+  }
+  .hire-intro p {
+    margin: 0;
+    max-inline-size: 42ch;
+    color: var(--color-muted, #555c62);
+  }
+  .hire-form {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+    margin: 0;
+  }
+  .pair {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3, 0.75rem) var(--space-5, 1.5rem);
+  }
+  .news {
+    margin: 0;
+    max-inline-size: 34rem;
+  }
+  @container (min-width: 40rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 56rem) {
+    .hire {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    }
+    .news {
+      grid-column: 2;
+    }
+  }
+</style>

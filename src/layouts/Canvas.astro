@@ -13,6 +13,7 @@ import exhibitionWhite from "../styles/site-styles/exhibition-white.css?raw";
 import nightScore from "../styles/site-styles/night-score.css?raw";
 import posterInk from "../styles/site-styles/poster-ink.css?raw";
 import publicCounter from "../styles/site-styles/public-counter.css?raw";
+import harbourSignal from "../styles/site-styles/harbour-signal.css?raw";
 
 interface Props {
   title: string;
@@ -26,7 +27,7 @@ const entry = galleryThemes.find(({ id }) => id === theme && id !== "default");
 // digits through its own @font-face, so that stylesheet would be an unused download.
 // A style is a whole installable look, so it replaces the gallery's demo palette instead of layering on one.
 const pairings: Record<string, string> = { editorial, product, warm };
-const styles: Record<string, string> = { "drafting-table": draftingTable, "exhibition-white": exhibitionWhite, "night-score": nightScore, "poster-ink": posterInk, "public-counter": publicCounter };
+const styles: Record<string, string> = { "drafting-table": draftingTable, "exhibition-white": exhibitionWhite, "night-score": nightScore, "poster-ink": posterInk, "public-counter": publicCounter, "harbour-signal": harbourSignal };
 const pairing = entry?.pairing;
 const style = entry?.style;
 const item = pairing ? `pairing-${pairing}` : style ? `style-${style}` : undefined;
