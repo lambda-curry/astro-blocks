@@ -1,25 +1,27 @@
 # Three page headers
 
-With the gallery running, open a proof at the path below. Each proof uses a fictional brand and approved gallery media. Add `?header=before` for the closest existing header, or `?header=starter` for the starter’s Minimal header. The page copy, theme and image sources are shared between each pair. Add `?opening=rebuilt` to Soundings or Section Office for the same brand with a v0.1.24 opening.
+Run the gallery and open these proofs. Add `?header=before` to compare the closest existing header. Each pair uses the same rebuilt opening, page copy, theme and approved media.
 
-| Visitor’s job | Index entry | Proof |
+| Visitor’s job | Header and opening | Proof route |
 | --- | --- | --- |
-| Identify the current issue and find its sections | `header-editorial`, `layout="edition"` | Soundings (`/canvas/header-proof/soundings`) |
-| Find a studio’s work or make an inquiry | `header-studio` | Section Office (`/canvas/header-proof/section-office`) |
-| Explore a photo-led place and find practical details | `header-photo-rail` | Narrows House (`/canvas/header-proof/narrows-house`) |
+| Browse an issue | Editorial’s edition layout with Hero Contents | `/canvas/header-proof/soundings` |
+| Find studio work or make an inquiry | Studio Side Index with Hero Overlap | `/canvas/header-proof/section-office` |
+| Find a place, get oriented and plan a stay | Photo Rail with Hero Landscape Plate | `/canvas/header-proof/narrows-house` |
 
-## Compose with the opening
+## Compose the page
 
-- **Edition.** Fill `brand`, `tagline` and `meta` from the publication’s identity and current issue. Give Subscribe one direct destination and put issue, archive and topic destinations in the directory. Follow with the title of the lead story or with `hero-contents` when the issue’s contents are the main material. A brand-sized `hero-fitted-name` would repeat the masthead. The centered Editorial layout keeps every section visible for small, browse-heavy publications.
-- **Studio.** Use the actual studio name, one line of discipline, and a short list of work, approach or contact destinations. Set the header and opening to the same width. An image-led `hero-overlap` can lead with a project or a proposition. A `hero-register` can carry a real catalog of projects. Keep the direct contact action distinct from the work index.
-- **Photo Rail.** Set the brand, Explore destinations and one action from the site identity. Put the header and hero copy in separate rows over one image spanning both. The visitor can keep the photograph between the two navigation surfaces. The Narrows House source keeps the header outside `main` and gives the image a minimum across both rows. A long brand or larger type can grow the header before the hero starts. When a hero owns an absolutely positioned header slot, compose in flow or verify its actual header height and headline clearance at 200% text.
+- **Edition.** Fill `brand`, `tagline` and `meta` from the publication’s identity and current issue. Set `layout="edition"` and supply section links and one subscription route. The desktop folio puts those links and the subscription on either side of the issue line. Phones keep the folio and move sections into a directory. Use Hero Contents to give the issue a title and a browsable table of contents.
+- **Studio.** Put the banner and Hero Overlap beside each other in a page frame with `container: studio-frame / inline-size`. From 68rem, Section Office gives the index a roughly 12–16rem rail and the opening the rest of the frame. Its lower work spread spans the page. The component also has a full-width composition with a visible index from 49rem. Use the `mark` slot for a symbol beside the live wordmark, and the `utility` slot for a location or contact detail.
+- **Photo Rail.** Keep the header outside `main` and share two grid rows with the hero’s photographic stage. In Narrows House the photo covers both rows and the title sits in the second. The outer frame supplies the width query so Hero Landscape Plate can share its row tracks. The booking action stays alongside the phone’s Explore button. Match the photo’s subject to the clear area between the sign and wayfinding panel. Check the open menu on short and tall phones, and tune the plate height and crop position in the page. Try `?crop=night` and `?crop=woodland` to see the marks over two other images.
 
-The v15 starter already passes the CMS-derived `brand`, `logo`, `links` and `action` from Base. Keep that data flow when replacing its rendered header. Preserve the skip link, main target and footer credit. These compositions use the existing Minimal footer as the page’s colophon.
+The v15 starter passes CMS-derived `brand`, `logo`, `links` and `action` from Base. Keep that data flow, the skip link, the main target and the footer credit. Use the `brand` slot for a complete lockup or the `mark` slot for a non-interactive symbol beside the CMS name. A site name supplied as text gives a usable wordmark on its own.
 
-All three menus use native popovers with a visible Close button. Browsers without popover support receive visible links. Same-page destination links work with JavaScript disabled. A native popover can stay open after fragment navigation. Escape or light dismissal closes it.
+Each phone menu uses a native popover for opening, focus, Escape and light dismissal. A small click listener dismisses the popover when visitors activate a menu link. With JavaScript disabled the same links navigate and the native close controls work.
+
+Section Office uses chalk, slate and ultramarine, and Narrows House uses sea-glass and dark water with copper on the booking action. These are site token settings. The installable blocks carry neutral token fallbacks.
 
 ## References
 
-- The Drift puts the current issue and routes to Issues, Latest and Subscribe within reach of the editorial opening. Soundings uses an original, left-aligned folio with a distinct issue line. [The Drift](https://www.thedriftmag.com/)
-- Norm Architects names its work disciplines directly and lets projects carry the opening. Section Office keeps a direct inquiry link and uses an index to gather the rest. [Norm Architects](https://normcph.com/)
-- Fogo Island Inn gives reservations a clear route alongside place-led photography and its destination menu. Narrows House puts the name and controls on independent solid surfaces, leaving the photograph visible between them. [Fogo Island Inn](https://fogoislandinn.ca/)
+- The Drift makes the current issue and its section routes easy to identify before the lead stories. Soundings pairs that editorial hierarchy with its own asymmetrical folio. [The Drift](https://www.thedriftmag.com/)
+- OFFICE Kersten Geers David Van Severen keeps its project index visible and makes it a principal route into the practice. Section Office gives a compact work index its own column beside the material study. [OFFICE project index](https://www.officekgdvs.com/projects)
+- Fogo Island Inn keeps the practical route to reservations beside its place-led photography. Narrows House makes arrival information and booking a separate, opaque panel opposite the property sign. [Fogo Island Inn](https://fogoislandinn.ca/)

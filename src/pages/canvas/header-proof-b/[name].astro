@@ -7,7 +7,7 @@ import "../../../styles/tokens.css";
 const pages = {
   soundings: { page: Soundings, name: "Soundings", fonts: ["instrument-serif", "instrument-sans", "ibm-plex-mono"] },
   "section-office": { page: SectionOffice, name: "Section Office", fonts: ["archivo", "ibm-plex-mono"] },
-  "narrows-house": { page: NarrowsHouse, name: "Narrows House", fonts: ["eb-garamond", "source-sans-3"] },
+  "narrows-house": { page: NarrowsHouse, name: "Narrows House", fonts: ["eb-garamond", "source-sans-3", "ibm-plex-mono"] },
 };
 const slug = Astro.params.name ?? "";
 if (!Object.hasOwn(pages, slug)) return new Response("Not found", { status: 404 });
@@ -15,10 +15,10 @@ const entry = pages[slug as keyof typeof pages];
 const Proof = entry.page;
 const requested = Astro.url.searchParams.get("header");
 const header = requested === "before" || requested === "starter" ? requested : "after";
-const rebuilt = slug !== "narrows-house" && Astro.url.searchParams.get("opening") === "rebuilt";
+const crop = Astro.url.searchParams.get("crop");
 const qualifiers = new URLSearchParams();
 if (requested) qualifiers.set("header", header);
-if (rebuilt) qualifiers.set("opening", "rebuilt");
+if (slug === "narrows-house" && (crop === "night" || crop === "woodland")) qualifiers.set("crop", crop);
 const homeHref = Astro.url.pathname + (qualifiers.size ? `?${qualifiers}` : "");
 ---
 
@@ -34,7 +34,7 @@ const homeHref = Astro.url.pathname + (qualifiers.size ? `?${qualifiers}` : "");
   </head>
   <body data-proof={slug} data-header={header}>
     <a class="skip" href="#main">Skip to content</a>
-    <Proof {header} {homeHref} {rebuilt} />
+    <Proof {header} {homeHref} />
   </body>
 </html>
 

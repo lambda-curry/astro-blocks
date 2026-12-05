@@ -1,6 +1,6 @@
 # Astro Blocks
 
-Polished website sections for Astro, distributed as source you own. Every block is a native `.astro` component with scoped CSS, typed props, and semantic design tokens; all 32 static blocks ship zero client JavaScript. Three optional interactive blocks (`detail-dialog`, `filter-collection`, `compare-tray`) load exact-pinned `@ui-sdk/web` scripts.
+Polished website sections for Astro, distributed as source you own. Every block is a native `.astro` component with scoped CSS, typed props, and semantic design tokens. Editorial’s edition layout, Studio Side Index and Photo Rail enhance native menus so a link dismisses the menu when activated. Three optional interactive content blocks (`detail-dialog`, `filter-collection`, `compare-tray`) load exact-pinned `@ui-sdk/web` scripts.
 
 Astro Blocks is a [shadcn](https://ui.shadcn.com/docs/registry)-compatible registry. Installing a block copies ordinary, editable files into your project. Nothing stays linked: no runtime package, no hidden updates. Change anything.
 

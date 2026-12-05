@@ -3571,7 +3571,7 @@
         "useWhen": "The site has four to six destinations plus one primary action, and the page below has imagery or color the bar can float over.",
         "avoidWhen": "The site is a quiet single page, or the brand needs a large masthead. Use header-minimal or header-editorial instead.",
         "placement": "page-start",
-        "summary": "sticky raised navigation (brand, links?, action?)"
+        "summary": "sticky raised nav (brand, links?, action?)"
       },
       "files": [
         {
@@ -3585,7 +3585,7 @@
       "name": "header-editorial",
       "type": "registry:item",
       "title": "Editorial header",
-      "description": "A publication masthead with a centered wordmark and visible sections, or an edition folio with an asymmetric nameplate and a native section directory.",
+      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a native mobile directory.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
@@ -3593,7 +3593,7 @@
       "registryDependencies": [
         "lambda-curry/astro-blocks/button#v0.1.24"
       ],
-      "docs": "Import from src/components/blocks/HeaderEditorial.astro. Set layout=\"edition\" for a ruled issue line and a section directory; pass the edition through meta. The default keeps every section visible.",
+      "docs": "Import HeaderEditorial.astro. Use layout=\"edition\" for a ruled issue line, left-aligned nameplate and a mobile directory. Pass the current issue through meta and the publication description through tagline. Pair with hero-contents for a browsable issue.",
       "meta": {
         "version": "0.2.0",
         "tags": [
@@ -3606,10 +3606,10 @@
           "section directory",
           "no javascript"
         ],
-        "useWhen": "The publication name deserves the largest type. Use edition for an issue or seasonal journal with a section directory; use the centered default when visitors need every section at a glance.",
+        "useWhen": "A magazine or journal needs the current issue and its sections to be easy to find. Use edition for a dated issue with a mobile directory and the centered layout for a symmetrical nameplate with all sections visible.",
         "avoidWhen": "The name is long or the visitor needs a task-led header. Use header-minimal or header-dock.",
         "placement": "page-start",
-        "summary": "find a magazine issue and its sections (brand, layout?, meta?, links?)"
+        "summary": "browse an issue (brand, layout?, meta?, links?)"
       },
       "files": [
         {
@@ -3622,13 +3622,13 @@
     {
       "name": "header-studio",
       "type": "registry:item",
-      "title": "Studio index header",
-      "description": "An asymmetric studio wordmark and discipline line, with a direct inquiry link and a typeset project index that opens at any width.",
+      "title": "Studio side index",
+      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a compact mobile menu.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
-      "docs": "Import from src/components/blocks/HeaderStudio.astro. Pass the site identity and menu from the layout. Add a short discipline line and only one inquiry action. Use the brand slot for an existing logotype.",
+      "docs": "Import HeaderStudio.astro. Pair with hero-overlap when the opening can share a row. Put the banner and opening beside each other in a grid inside a container named studio-frame from 68rem. In full-width mode the work index is visible from 49rem. Use mark beside the CMS name and utility for the office location.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -3640,10 +3640,10 @@
           "wordmark",
           "index menu"
         ],
-        "useWhen": "A small portfolio or studio wants its identity first, a direct contact route, and a project index that leaves the opening quiet.",
-        "avoidWhen": "Visitors need to compare categories or prices without a click, or the site needs a large issue masthead. Use header-minimal, header-dock or header-editorial.",
+        "useWhen": "A portfolio needs a visible work index and a direct inquiry route while imagery or project material leads the opening. Use a side rail when the opening still has room.",
+        "avoidWhen": "The opening needs the whole desktop measure, or visitors have service tasks they must compare. Use header-minimal or header-dock.",
         "placement": "page-start",
-        "summary": "find work or contact a studio (brand, links?, action?)"
+        "summary": "browse work or inquire (brand, links?, action?)"
       },
       "files": [
         {
@@ -3656,13 +3656,13 @@
     {
       "name": "header-photo-rail",
       "type": "registry:item",
-      "title": "Photo rail header",
-      "description": "A branded plaque and independent navigation controls over the shoulders of a photograph. Solid surfaces keep the logo, action and Explore panel legible over any crop.",
+      "title": "Photo wayfinding header",
+      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside a native menu.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
-      "docs": "Import from src/components/blocks/HeaderPhotoRail.astro. Put the header and hero copy in separate grid rows over one photo spanning both. Keep the header outside main; letting its row size naturally prevents an overlap when a long name wraps. On narrow widths the action moves into Explore.",
+      "docs": "Import HeaderPhotoRail.astro. Pair with hero-landscape-plate when the crop has a clear area around its subject. Keep the banner outside main and let the hero image span the banner and opening-copy rows. Use mark beside the CMS name and utility for arrival or local context.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -3674,10 +3674,10 @@
           "wordmark",
           "popover menu"
         ],
-        "useWhen": "A photo-led opening needs legible brand and navigation over mixed tones, with a clear stretch of image between them.",
-        "avoidWhen": "The opening is plain text, or every destination needs to remain visible. Use header-minimal or header-dock.",
+        "useWhen": "A photo-led property or destination needs a visible way to explore and book over crops with mixed tones.",
+        "avoidWhen": "The image has no clear space around its subject, or the site needs many destinations visible at a glance. Use header-minimal or header-dock.",
         "placement": "page-start",
-        "summary": "brand and nav over mixed-tone hero photos (brand, links?, action?)"
+        "summary": "wayfinding and booking over a photo (brand, links?, action?)"
       },
       "files": [
         {
@@ -3713,7 +3713,7 @@
         "useWhen": "The page opens with a full-bleed photograph or artwork that should start at the very top.",
         "avoidWhen": "The opening is text on a plain background, or the image is busy where the header sits. Use header-minimal or header-floating.",
         "placement": "page-start",
-        "summary": "nav in ink over quiet hero art (brand, links?, tone?)"
+        "summary": "ink over quiet hero art (brand, links?, tone?)"
       },
       "files": [
         {
@@ -3747,7 +3747,7 @@
         "useWhen": "There are only a few destinations and every one should stay visible, especially on phones.",
         "avoidWhen": "There are more than five links, or the header should overlay imagery.",
         "placement": "page-start",
-        "summary": "keep a few site links visible (brand, links?, action?)"
+        "summary": "a few visible links (brand, links?, action?)"
       },
       "files": [
         {
@@ -3781,7 +3781,7 @@
         "useWhen": "Visitors arrive to do one of a few concrete things — book, see prices, call, find hours — and a fact beside each link saves them a click, especially on phones.",
         "avoidWhen": "The site is a publication or portfolio with ordinary section links; use header-minimal or header-editorial. More than five destinations; use header-floating.",
         "placement": "page-start",
-        "summary": "scan tasks and current status (brand, tasks[], status?)"
+        "summary": "task and status dock (brand, tasks[], status?)"
       },
       "files": [
         {

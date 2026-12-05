@@ -2,13 +2,13 @@
 import HeaderPhotoRail from "../../blocks/HeaderPhotoRail.astro";
 import HeaderTransparent from "../../blocks/HeaderTransparent.astro";
 import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import HeroLandscapePlate from "../../blocks/HeroLandscapePlate.astro";
 import FooterMinimal from "../../blocks/FooterMinimal.astro";
 import media from "../../../data/gallery-media-urls.json";
 
 interface Props {
   header: "before" | "after" | "starter";
   homeHref: string;
-  rebuilt?: boolean;
 }
 
 const { header, homeHref } = Astro.props;
@@ -18,60 +18,101 @@ const links = [
   { label: "The shore", href: "#shore" },
   { label: "Getting here", href: "#arrival" },
 ];
-const action = { label: "Plan a stay", href: "#arrival" };
+const action = { label: "Plan a stay", href: "#stay" };
 const urls = media.urls as Record<string, string>;
-const sea = "/gallery/kittiwake-moonlit-sea.jpg";
 const shore = "/gallery/kittiwake-misty-shore.jpg";
+const night = "/gallery/kittiwake-moonlit-sea.jpg";
+const woodland = "/gallery/architecture-02-house-in-trees.jpg";
+const crops = {
+  shore: {
+    src: shore, alt: "Mist over a calm grey sea, with dark rocks at the edge of the shore.",
+    credit: "Photo: Gustavo Barral gusbahi, CC0.", position: "73% 52%", positionWide: "50% 56%",
+  },
+  night: {
+    src: night, alt: "Moonlight breaking through fog onto a dark, rough sea.",
+    credit: "Photo: Conrad Ziebland conradz, CC0.", position: "31% 0%", positionWide: "50% 0%",
+  },
+  woodland: {
+    src: woodland, alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.",
+    credit: "Photo: ColonelLight, CC0.", position: "52% 48%", positionWide: "50% 49%",
+  },
+};
+const choice = Astro.url.searchParams.get("crop");
+const crop = choice === "night" || choice === "woodland" ? choice : "shore";
+const { src, alt, credit, position, positionWide } = crops[crop];
 ---
 
-<div class:list={["opening", { starter: header === "starter" }]}>
-  <img
-    class="opening-photo"
-    src={urls[sea] ?? sea}
-    alt="Moonlight breaking through fog onto a dark, rough sea."
-    fetchpriority="high"
-  />
-  {
-    header === "after"
-      ? (
-        <HeaderPhotoRail {brand} {homeHref} {links} {action}>
-          <span slot="brand" class="logotype">{brand}</span>
-        </HeaderPhotoRail>
-      )
-      : header === "before"
-        ? <HeaderTransparent {brand} {homeHref} {links} {action} menuLabel="Explore" solidOnScroll={false} />
-        : <HeaderMinimal {brand} {homeHref} {links} {action} />
-  }
+<div class="photo-frame" data-crop={crop}>
+  {header === "after" ? (
+    <HeaderPhotoRail {brand} {homeHref} {links} {action}>
+      <span slot="mark" class="tidemark"></span>
+      <span slot="utility">Arrive before dusk</span>
+    </HeaderPhotoRail>
+  ) : header === "before" ? (
+    <HeaderTransparent {brand} {homeHref} {links} {action} menuLabel="Explore" solidOnScroll={false} />
+  ) : (
+    <HeaderMinimal {brand} {homeHref} {links} {action} />
+  )}
   <main id="main" tabindex="-1">
-    <section class="lead">
-      <div class="lead-copy">
-        <h1>The far side of quiet</h1>
-        <p>A house on the narrows, with the shore a short walk from the door.</p>
-        <a href="#house">Explore the house <span aria-hidden="true">↓</span></a>
-      </div>
-    </section>
-    <div class="below">
-      <p class="hero-credit wrap">Photo: Conrad Ziebland conradz, CC0. Illustrative stock photograph, not the business shown.</p>
+    <HeroLandscapePlate
+      class="property-opening"
+      title="Where the water turns"
+      lede="A quiet house on the narrows, with the water a short walk from the door."
+      image={{ src: urls[src] ?? src, alt }}
+      {position}
+      {positionWide}
+      tone="dark"
+      caption={credit + " Illustrative photograph."}
+      tasksLabel="Plan your visit"
+      tasks={[
+        { label: "Stay", text: "Get to know the house", href: "#house" },
+        { label: "Walk", text: "Follow the coast path", href: "#shore" },
+        { label: "Arrive", text: "Read the arrival guide", href: "#arrival" },
+      ]}
+    />
+    <div class="lower">
       <section class="house wrap" id="house">
-        <h2>At home by the water</h2>
-        <p>Come down for breakfast, read by the window, or take the path along the shore. The house is imagined as a place for long mornings and days planned around the tide.</p>
+        <div>
+          <p class="label">The house</p>
+          <h2>At home by the water</h2>
+        </div>
+        <p>Have breakfast by the window, read indoors when the rain comes in, or follow the path along the shore. Narrows House is imagined as a place for days planned around the tide.</p>
       </section>
       <section class="shore" id="shore">
         <div class="wrap shore-layout">
           <figure>
-            <img src={urls[shore] ?? shore} alt="Mist over a calm grey sea, with dark rocks at the edge of the shore." loading="lazy" />
-            <figcaption>Photo: Gustavo Barral gusbahi, CC0. Illustrative stock photograph, not the business shown.</figcaption>
+            <img src={urls[night] ?? night} alt="Moonlight breaking through fog onto a dark, rough sea." loading="lazy" />
+            <figcaption>Photo: Conrad Ziebland conradz, CC0. Illustrative photograph.</figcaption>
           </figure>
           <div>
+            <p class="label">The shore</p>
             <h2>Walk the narrows</h2>
-            <p>The sheltered shore is quiet early in the day. On the exposed side, the rocks stay wet well after the tide has gone out.</p>
+            <p>The sheltered side is quiet early in the day. Out on the headland, the rocks stay wet well after the tide has gone out.</p>
+            <p>Look at local conditions before leaving, and plan to come back ahead of dark.</p>
+          </div>
+        </div>
+      </section>
+      <section class="stay" id="stay">
+        <div class="stay-layout wrap">
+          <div>
+            <p class="label">Staying here</p>
+            <h2>Make time for the shore</h2>
+          </div>
+          <div>
+            <p>Set aside an afternoon for the sheltered path and check when there will be daylight for the drive in. Narrows House is a sample property, so this proof does not take reservations.</p>
+            <a href="#arrival">Read the arrival guide <span aria-hidden="true">↓</span></a>
           </div>
         </div>
       </section>
       <section class="arrival wrap" id="arrival">
-        <h2>Plan your arrival</h2>
-        <p>For a coastal stay, check the tide and local weather before setting out. Narrows House is a sample property, so stays aren’t bookable here.</p>
-        <a href="#shore">Read about the shore <span aria-hidden="true">↑</span></a>
+        <div>
+          <p class="label">Getting here</p>
+          <h2>Plan your arrival</h2>
+        </div>
+        <div>
+          <p>Before setting out, check the tide, local weather and walking conditions. Allow time to reach the coast in daylight.</p>
+          <a href="#shore">Read about the shore <span aria-hidden="true">↑</span></a>
+        </div>
       </section>
     </div>
   </main>
@@ -80,143 +121,130 @@ const shore = "/gallery/kittiwake-misty-shore.jpg";
 
 <style is:global>
   body[data-proof="narrows-house"] {
-    --color-bg: #e8eeec;
-    --color-surface: #d7e2df;
-    --color-text: #182d30;
-    --color-muted: #465e60;
-    --color-accent: #b9e0dc;
-    --color-on-accent: #122a2e;
-    --color-focus: #285e60;
-    --color-inverse-bg: #163135;
-    --color-inverse-text: #e8f2ee;
-    --color-rule: #8b9f9e;
+    --color-bg: #eaf1ee;
+    --color-surface: #d8e5df;
+    --color-text: #172e32;
+    --color-muted: #465c5d;
+    --color-accent: #a73927;
+    --color-on-accent: #fff8f1;
+    --color-link: #873524;
+    --color-focus: #8d382a;
+    --color-inverse-bg: #132a31;
+    --color-inverse-text: #f1f2e7;
+    --color-rule: #8e9f9b;
     --font-display: "EB Garamond", Georgia, serif;
     --font-body: "Source Sans 3", system-ui, sans-serif;
-    --weight-display: 500;
-    --tracking-display: -0.04em;
-    --leading-display: 1.1;
-    --leading-tight: 1.13;
-    --width-content: 76rem;
+    --font-label: "IBM Plex Mono", monospace;
+    --weight-display: 520;
+    --tracking-display: -0.03em;
+    --leading-display: 1.12;
+    --width-content: 79rem;
+    --width-wide: 79rem;
     --space-gutter: clamp(1.25rem, 4.25vw, 4rem);
-    --radius-sm: 0.25rem;
+    --radius-sm: 0.125rem;
+    --hero-plate-height: clamp(36rem, 74svh, 43rem);
+    --hero-plate-name-size: clamp(3.4rem, 4.8vw + 1.125rem, 6.8rem);
+    --hero-plate-filter: saturate(0.88);
+    --hero-plate-leading: 1.06;
   }
 </style>
 
 <style>
-  .opening {
-    position: relative;
-    isolation: isolate;
+  .photo-frame {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto auto auto auto;
   }
-  /* Header height never has to be estimated. One photo spans the header and opening-copy tracks. */
-  .opening-photo,
-  .opening::before {
-    grid-area: 1 / 1 / 3 / 2;
+  @media (width < 47rem) {
+    .photo-frame {
+      --hero-plate-height: clamp(25rem, 74svh, 39.5rem);
+    }
+    .photo-frame[data-crop="night"] {
+      --hero-plate-height: clamp(36rem, 74svh, 39.5rem);
+    }
   }
-  .opening-photo {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    z-index: -2;
-    object-fit: cover;
-    object-position: 53% 42%;
-    background: #132629;
-  }
-  .opening::before {
-    z-index: -1;
+  .photo-frame::before {
     content: "";
-    min-block-size: clamp(35rem, 76svh, 46rem);
-    background: linear-gradient(to bottom, rgb(7 19 23 / 0.32), transparent 35%);
+    grid-area: 1 / 1 / 3 / 2;
+    min-block-size: var(--hero-plate-height);
     pointer-events: none;
   }
-  .starter .opening-photo,
-  .starter::before {
-    grid-row-start: 2;
-  }
-  .opening > :global(header) {
+  .photo-frame > :global(header) {
     position: relative;
     inset: auto;
     grid-area: 1 / 1;
     align-self: start;
+    z-index: 3;
   }
+  /* One stage spans the banner and the title. The banner track lets a wrapping identity or menu
+     grow without requiring an assumed header height or placing the banner inside main. */
   main {
     display: grid;
-    grid-area: 2 / 1 / 4 / 2;
+    grid-area: 1 / 1 / 5 / 2;
     grid-template-rows: subgrid;
     min-inline-size: 0;
   }
-  .lead {
+  .property-opening.property-opening {
+    /* The page frame supplies the width query. The plate can then share its row tracks. */
+    container-type: normal;
     display: grid;
-    align-content: end;
-    padding-block-start: clamp(5rem, 13svh, 8rem);
-    color: #eff9f6;
+    grid-area: 1 / 1 / 4 / 2;
+    grid-template-rows: subgrid;
   }
-  .lead-copy {
+  .property-opening :global(.stage) {
+    grid-area: 1 / 1 / 3 / 2;
+    grid-template-rows: subgrid;
+  }
+  .property-opening :global(.stage::before) {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--_veil) 24%, transparent), transparent 29%),
+      linear-gradient(to top, var(--_veil), color-mix(in srgb, var(--_veil) 65%, transparent) 26%, transparent 54%);
+  }
+  .property-opening :global(.words) {
+    grid-area: 2 / 1;
+    justify-content: flex-end;
+    padding-block: clamp(3.5rem, 9svh, 5rem) clamp(2.75rem, 5vw, 4.5rem);
+  }
+  @media (width < 47rem) and (height < 40rem) {
+    .property-opening :global(.words) {
+      padding-block: 1.25rem 2.25rem;
+    }
+  }
+  @media (width < 47rem) and (height < 49rem) {
+    .photo-frame[data-crop="night"] .property-opening :global(.photo img) {
+      object-position: 26% 0%;
+    }
+  }
+  .property-opening :global(.lede) {
+    margin-block-start: 0.65rem;
+    padding-block-start: 0;
+  }
+  .property-opening :global(.index) {
+    grid-area: 3 / 1;
+  }
+  .lower {
+    grid-area: 4 / 1;
+  }
+  .tidemark {
+    display: block;
     position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.8rem;
-    padding-block: 1.25rem clamp(2.5rem, 5vw, 4.5rem);
-    padding-inline: var(--space-gutter);
-    text-align: center;
+    inline-size: 96%;
+    aspect-ratio: 1;
+    border: 0.035em solid currentColor;
+    border-radius: 50%;
   }
-  .lead-copy::before {
+  .tidemark::before,
+  .tidemark::after {
     position: absolute;
-    z-index: -1;
-    inset: -6rem 0 0;
     content: "";
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(5 17 20 / 0.7) 6rem,
-      rgb(5 17 20 / 0.86)
-    );
+    inset-inline: 16%;
+    block-size: 17%;
+    border-block-start: 0.05em solid currentColor;
+    border-radius: 50%;
+    rotate: -14deg;
   }
-  h1 {
-    max-inline-size: 20ch;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(3.6rem, 8.4vw, 8rem);
-    font-weight: var(--weight-display);
-    letter-spacing: var(--tracking-display);
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-  .lead-copy p {
-    max-inline-size: 44ch;
-    margin: 0;
-    font-size: clamp(1.125rem, 0.8rem + 1vw, 1.5rem);
-    line-height: 1.4;
-    text-wrap: balance;
-  }
-  .lead-copy a {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 44px;
-    margin-block-start: 0.75rem;
-    padding-inline: 0.8rem;
-    border: 1px solid currentColor;
-    border-radius: var(--radius-sm);
-    color: inherit;
-    text-underline-offset: 0.2em;
-  }
-  .lead-copy a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
-  .below {
-    background: var(--color-bg);
-  }
-  .logotype {
-    max-inline-size: 14ch;
-    margin-block: 0.06em;
-    line-height: 1.06;
-  }
+  .tidemark::before { inset-block-start: 41%; }
+  .tidemark::after { inset-block-start: 61%; }
   .wrap {
     inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
     margin-inline: auto;
@@ -224,26 +252,36 @@ const shore = "/gallery/kittiwake-misty-shore.jpg";
   h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(2.35rem, 5.4vw, 5.6rem);
+    font-size: clamp(2.55rem, 4.6vw, 5.3rem);
     font-weight: var(--weight-display);
     letter-spacing: var(--tracking-display);
-    line-height: 1.06;
+    line-height: 1.09;
+    text-wrap: balance;
   }
-  .house, .arrival, .shore {
-    padding-block: clamp(2rem, 5.5vw, 5.5rem);
+  .label {
+    margin: 0 0 0.55rem;
+    color: var(--color-link);
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
   }
-  .house p, .shore p, .arrival p {
-    max-inline-size: 44ch;
+  .house, .arrival, .shore, .stay {
+    padding-block: clamp(2.75rem, 5.5vw, 6rem);
+  }
+  .house > p, .shore p:not(.label), .arrival p:not(.label), .stay p:not(.label) {
+    max-inline-size: 46ch;
     margin-block: 0.75rem 0;
     font-size: clamp(1.125rem, 0.8rem + 0.9vw, 1.45rem);
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .house {
+  .house, .arrival, .stay-layout {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.75rem 2rem;
     align-items: center;
   }
-  .hero-credit, figcaption {
+  figcaption {
     margin-block: 0.65rem 0;
     color: var(--color-muted);
     font-size: 0.875rem;
@@ -256,37 +294,41 @@ const shore = "/gallery/kittiwake-misty-shore.jpg";
     align-items: center;
     gap: 1.25rem clamp(1.5rem, 5vw, 5rem);
   }
-  figure { margin: 0; }
+  figure {
+    margin: 0;
+  }
   figure img {
     display: block;
     inline-size: 100%;
     aspect-ratio: 3 / 2;
     object-fit: cover;
   }
-  .arrival a {
+  .stay {
+    color: var(--color-inverse-text);
+    background: var(--color-inverse-bg);
+  }
+  .stay .label {
+    color: var(--color-inverse-text);
+  }
+  .arrival a, .stay a {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     min-block-size: 44px;
     margin-block-start: 0.75rem;
-    color: inherit;
+    color: var(--color-link);
     text-underline-offset: 0.25em;
   }
-  .arrival a:focus-visible {
+  .stay a {
+    color: var(--color-inverse-text);
+  }
+  .arrival a:focus-visible, .stay a:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
-  @media (max-width: 40rem) {
-    .opening-photo {
-      object-position: 53% 36%;
-    }
-    .logotype {
-      max-inline-size: 8.5ch;
-    }
-  }
   @media (min-width: 48rem) {
-    .house {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    .house, .arrival, .stay-layout {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     }
     .shore-layout {
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);

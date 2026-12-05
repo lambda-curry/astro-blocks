@@ -18,7 +18,7 @@ interface Props extends HTMLAttributes<"header"> {
   tagline?: string;
   /** A short line at the top left, such as an issue, date or place. */
   meta?: string;
-  /** Sections. They wrap below the wordmark when centered and open in a directory in the edition layout. */
+  /** Sections. They wrap below the wordmark when centered and open in a directory on narrow editions. */
   links?: Link[];
   /** One action at the top right, such as Subscribe. */
   action?: Link;
@@ -50,6 +50,11 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
       <div class="folio">
         {links.length > 0 && (
           <nav class="directory" aria-label={navLabel}>
+            <ul class="edition-links">
+              {links.map(({ label, href, target }) => (
+                <li><a href={href} {...opens(target)} aria-current={isCurrent(href)}>{label}</a></li>
+              ))}
+            </ul>
             <button class="directory-trigger" type="button" popovertarget={menuId}>
               <span>{menuLabel}</span><span class="directory-mark" aria-hidden="true">+</span>
             </button>
@@ -232,6 +237,18 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     grid-column: 1;
     border: 0;
   }
+  .edition-links {
+    justify-content: flex-start;
+    gap: 0 0.75rem;
+    padding: 0;
+  }
+  .edition-links a {
+    min-inline-size: 44px;
+    padding-inline: 0.125rem;
+    font-family: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+  }
   .directory-trigger,
   .directory-head button,
   .edition-action {
@@ -259,7 +276,8 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     font-size: 1.4em;
     line-height: 1;
   }
-  .directory-head {
+  .directory-head,
+  .directory-sheet {
     display: none;
   }
   .edition-meta {
@@ -275,7 +293,8 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     grid-row: 1;
     align-items: center;
     justify-self: end;
-    padding-inline: 0.375rem;
+    padding-inline: 0.625rem;
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 9%, transparent);
     text-align: end;
     text-underline-offset: 0.25em;
     font-weight: var(--weight-action, 600);
@@ -305,7 +324,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   }
   @container (min-width: 46rem) {
     .edition .folio {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1.75fr);
     }
     .edition-meta {
       grid-column: 2;
@@ -324,12 +343,16 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     }
   }
   @supports selector(:popover-open) {
+    .edition-links {
+      display: none;
+    }
     .directory-trigger {
       display: inline-flex;
     }
     .directory-sheet:popover-open {
       position: absolute;
       inset: 3rem 0 auto;
+      display: block;
       box-sizing: border-box;
       inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
       max-block-size: 73dvb;
@@ -371,5 +394,33 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     .directory-sheet :focus-visible {
       outline-offset: -2px;
     }
+    @container (min-width: 46rem) {
+      .edition-links {
+        display: flex;
+      }
+      .directory-trigger,
+      .directory-sheet:popover-open {
+        display: none;
+      }
+    }
   }
 </style>
+
+<script>
+  // A fragment changes the current page without dismissing a native popover.
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (link?.target && link.target !== "_self") return;
+    const directory = link?.closest<HTMLElement>(".header-editorial .directory-sheet[popover]");
+    if (typeof directory?.hidePopover === "function") directory.hidePopover();
+  });
+  if (CSS.supports("selector(:popover-open)")) {
+    window.addEventListener("resize", () => {
+      for (const menu of document.querySelectorAll<HTMLElement>(".header-editorial .directory-sheet:popover-open")) {
+        if (getComputedStyle(menu).display === "none") menu.hidePopover();
+      }
+    });
+  }
+</script>

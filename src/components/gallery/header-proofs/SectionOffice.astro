@@ -8,216 +8,324 @@ import media from "../../../data/gallery-media-urls.json";
 interface Props {
   header: "before" | "after" | "starter";
   homeHref: string;
-  rebuilt?: boolean;
 }
 
-const { header, homeHref, rebuilt } = Astro.props;
+const { header, homeHref } = Astro.props;
 const brand = "Section Office";
 const discipline = "Architecture & interiors";
 const links = [
-  { label: "Material studies", href: "#studies" },
+  { label: "Work", href: "#studies" },
   { label: "Approach", href: "#approach" },
   { label: "Studio", href: "#studio" },
 ];
-const action = { label: "Inquiries", href: "#inquiries" };
+const action = { label: "Project inquiries", href: "#inquiries" };
 const urls = media.urls as Record<string, string>;
+const photographs = [
+  {
+    src: "/gallery/architecture-07-timber-cladding.jpg",
+    alt: "The inside corner of a wall clad in pale horizontal timber boards.",
+    credit: "W.carter, CC0.",
+    name: "A board turns the corner",
+    note: "Changing the board direction where walls meet makes the thickness of the lining visible.",
+  },
+  {
+    src: "/gallery/architecture-08-concrete-wall.jpg",
+    alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.",
+    credit: "Lance Anderson lanceanderson, CC0.",
+    name: "The marks a wall keeps",
+    note: "Tie holes and the grain of the formwork keep a record of how the concrete was put together.",
+  },
+  {
+    src: "/gallery/architecture-03-timber-kitchen.jpg",
+    alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.",
+    credit: "PhotoArch1, CC0.",
+    name: "Daylight through an opening",
+    note: "A low opening delivers light to the worktop and keeps the roof plane continuous.",
+  },
+];
 const stair = "/gallery/architecture-06-concrete-stair.jpg";
-const timber = "/gallery/architecture-07-timber-cladding.jpg";
-const concrete = "/gallery/architecture-08-concrete-wall.jpg";
-const lede = "Architecture and interiors for the rooms and buildings that are already there. Each project begins with a look at how the light comes in.";
-const stairImage = { src: urls[stair] ?? stair, alt: "A concrete stair with a black steel balustrade, edged by tropical planting." };
-const credit = "Reference photograph by Tanaphong Toochinda daen_2chinda, CC0.";
+const image = {
+  src: urls[stair] ?? stair,
+  alt: "A concrete stair with a black steel balustrade, edged by tropical planting.",
+};
 ---
 
-{
-  header === "after"
-    ? <HeaderStudio {brand} {homeHref} {discipline} {links} {action} />
-    : <HeaderMinimal {brand} {homeHref} {links} {action} />
-}
-<main id="main" tabindex="-1">
-  {rebuilt ? (
-    <HeroOverlap
-      class="rebuilt-hero"
-      title="Start with the light."
-      {lede}
-      image={stairImage}
-      caption={credit}
-      action={{ label: "See the material studies", href: "#studies" }}
-    />
-  ) : (
-    <section class="opening wrap" aria-labelledby="opening-title">
-      <div class="opening-copy">
-        <h1 id="opening-title">Start with<br class="wide-break" /> the light.</h1>
-        <p class="lede">{lede}</p>
-        <a class="work-link" href="#studies">See the material studies <span aria-hidden="true">↘</span></a>
+<div class="portfolio-frame">
+  <div class:list={["portfolio", { "with-index": header === "after" }]}>
+    {header === "after" ? (
+      <HeaderStudio {brand} {homeHref} {discipline} {links} {action}>
+        <span class="section-mark" slot="mark"></span>
+        <span slot="utility">Bristol, UK</span>
+      </HeaderStudio>
+    ) : (
+      <HeaderMinimal {brand} {homeHref} {links} {action} />
+    )}
+    <main id="main" tabindex="-1">
+      <div class="opening">
+        <HeroOverlap
+          title="Start with the light"
+          lede="Alterations and interiors for the buildings already here. We start by looking at where the light comes in and where it stops."
+          {image}
+          caption="Material reference. Tanaphong Toochinda daen_2chinda, CC0."
+          facts={[
+            { label: "Focus", value: "Daylight on the threshold" },
+            { label: "Materials", value: "Concrete and black steel" },
+          ]}
+          action={{ label: "See the studies", href: "#studies" }}
+        />
       </div>
-      <figure class="opening-image">
-        <img {...stairImage} fetchpriority="high" />
-        <figcaption>{credit}</figcaption>
-      </figure>
-    </section>
-  )}
-  <section class="studies wrap" id="studies">
-    <h2>Material studies</h2>
-    <div class="plates">
-      <figure>
-        <img src={urls[timber] ?? timber} alt="The inside corner of a wall clad in pale horizontal timber boards." loading="lazy" />
-        <figcaption><strong>Horizontal timber at a corner</strong><span>Reference photograph by W.carter, CC0.</span></figcaption>
-      </figure>
-      <figure>
-        <img src={urls[concrete] ?? concrete} alt="A board-formed concrete wall with tie holes, angled against a clear blue sky." loading="lazy" />
-        <figcaption><strong>Board marks in cast concrete</strong><span>Reference photograph by Lance Anderson lanceanderson, CC0.</span></figcaption>
-      </figure>
-    </div>
-  </section>
-  <div class="information wrap">
-    <section id="approach">
-      <h2>Approach</h2>
-      <p>Before drawing a new room, map the light in the old one. Keep the parts that carry it well and design the changes around them.</p>
-    </section>
-    <section id="studio">
-      <h2>Studio</h2>
-      <p>Section Office is an example studio for small residential briefs. The photographs on this page are reference studies.</p>
-    </section>
-    <section id="inquiries">
-      <h2>Inquiries</h2>
-      <p>A first project brief can be three lines. Tell us where it is, what you would like to change, and how you use the space today.</p>
-    </section>
+      <div class="lower">
+        <section class="lower-section" id="studies">
+          <div class="section-head">
+            <h2>Material studies</h2>
+            <p>Three details that change the experience of a room. These reference photographs are studies, not the studio’s projects.</p>
+          </div>
+          <div class="plates">
+            {photographs.map(({ src, alt, credit, name, note }) => (
+              <figure>
+                <img src={urls[src] ?? src} {alt} loading="lazy" />
+                <figcaption>
+                  <strong>{name}</strong>
+                  <p>{note}</p>
+                  <small>{credit}</small>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+        <section class="method lower-section" id="approach">
+          <div class="section-head">
+            <h2>The first drawing</h2>
+            <p>Before adding a wall or moving a door, we make a section through the room and draw a whole day of light on it.</p>
+          </div>
+          <dl>
+            <div><dt>Observe</dt><dd>Find the surfaces people touch and the places where daylight lands.</dd></div>
+            <div><dt>Retain</dt><dd>Start with what the building does well and decide which parts can stay.</dd></div>
+            <div><dt>Change</dt><dd>Draw the smallest alteration that gives the room the space or light it needs.</dd></div>
+          </dl>
+        </section>
+        <div class="office lower-section">
+          <section id="studio">
+            <h2>The studio</h2>
+            <p>Section Office is an example architecture practice for small residential briefs and the reuse of existing buildings.</p>
+          </section>
+          <section id="inquiries">
+            <h2>Project inquiries</h2>
+            <p>A first project brief can be three lines. Tell the studio where it is, what you would like to change, and how you use the space today.</p>
+            <a href="#approach">Read how a project starts <span aria-hidden="true">↑</span></a>
+          </section>
+        </div>
+      </div>
+    </main>
+    <FooterMinimal name={brand} note={discipline} links={[{ label: "Project inquiries", href: "#inquiries" }]} year={2026} />
   </div>
-</main>
-<FooterMinimal name={brand} note={discipline} links={[{ label: "Inquiries", href: "#inquiries" }]} year={2026} />
+</div>
 
 <style is:global>
   body[data-proof="section-office"] {
-    --color-bg: #f2f3ef;
-    --color-surface: #e0e2db;
-    --color-text: #21231e;
-    --color-muted: #4d5148;
-    --color-accent: #263b20;
-    --color-on-accent: #f4f9ed;
-    --color-inverse-bg: #232720;
-    --color-inverse-text: #f4f7ee;
-    --color-rule: #929789;
+    --color-bg: #edf1f2;
+    --color-surface: #d9e2e7;
+    --color-text: #192735;
+    --color-muted: #435665;
+    --color-accent: #243da0;
+    --color-on-accent: #f6f8ff;
+    --color-link: #253984;
+    --color-focus: #243da0;
+    --color-inverse-bg: #17293d;
+    --color-inverse-text: #f0f5fa;
+    --color-rule: #81939e;
     --font-display: "Archivo", system-ui, sans-serif;
     --font-body: "Archivo", system-ui, sans-serif;
     --font-label: "IBM Plex Mono", monospace;
-    --weight-display: 630;
-    --tracking-display: -0.065em;
-    --leading-display: 1.1;
-    --width-content: 90rem;
-    --space-gutter: clamp(1.25rem, 4vw, 4rem);
+    --weight-display: 640;
+    --tracking-display: -0.052em;
+    --leading-display: 1.12;
+    --width-wide: 90rem;
+    --width-content: 83rem;
+    --space-gutter: clamp(1.25rem, 3.5vw, 3.375rem);
     --radius-sm: 0px;
   }
 </style>
 
 <style>
-  .wrap {
-    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
-    margin-inline: auto;
+  .portfolio-frame {
+    container: studio-frame / inline-size;
   }
-  .rebuilt-hero {
-    padding-block: clamp(1.25rem, 3.3vw, 3rem);
+  .section-mark {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+  }
+  .section-mark::before,
+  .section-mark::after {
+    content: "";
+    position: absolute;
+    inline-size: 57%;
+    block-size: 50%;
+    border: 0.075em solid currentColor;
+  }
+  .section-mark::before {
+    inset: 19% auto auto 17%;
+    border-block-end: 0;
+    border-inline-end: 0;
+  }
+  .section-mark::after {
+    inset: auto 17% 19% auto;
+    border-block-start: 0;
+    border-inline-start: 0;
   }
   .opening {
-    display: grid;
-    gap: 1.5rem;
-    padding-block: clamp(1.25rem, 3.3vw, 3rem) clamp(2rem, 4.5vw, 4rem);
+    --hero-overlap-rail: 65rem;
+    --hero-overlap-title-size: clamp(2.65rem, 1.35rem + 5.3vw, 6.5rem);
+    --hero-overlap-title-measure: 11ch;
+    --hero-overlap-min-height: clamp(34rem, 75svh, 43.5rem);
+    --hero-overlap-panel-ground: var(--color-surface);
+    --hero-overlap-photo-position: 49% 48%;
+    padding-block: clamp(1rem, 2vw, 1.75rem);
   }
-  .opening h1, h2 {
+  .lower-section {
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-block: clamp(2.75rem, 5.5vw, 6rem);
+    border-block-start: 1px solid var(--color-rule);
+  }
+  h2 {
     margin: 0;
     font-family: var(--font-display);
+    font-size: clamp(2rem, 4.25vw, 4.25rem);
     font-weight: var(--weight-display);
     line-height: var(--leading-display);
     letter-spacing: var(--tracking-display);
-  }
-  .opening h1 {
-    max-inline-size: 13ch;
-    margin-block-start: clamp(0.5rem, 3vw, 3rem);
-    font-size: clamp(2.95rem, 7.3vw, 7.75rem);
-    line-height: 1.02;
     text-wrap: balance;
   }
-  h2 {
-    font-size: clamp(1.85rem, 3.6vw, 3.75rem);
-  }
-  .lede, .information p {
-    max-inline-size: 39ch;
-    font-size: clamp(1rem, 0.9rem + 0.65vw, 1.35rem);
+  p, dd {
+    max-inline-size: 46ch;
     line-height: 1.55;
   }
-  .work-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    min-block-size: 44px;
-    padding: 0.5rem 0.75rem;
-    color: #21231e;
-    background: #d7ea9f;
-    font-weight: 620;
-    text-underline-offset: 0.2em;
+  .section-head {
+    display: grid;
+    gap: 0.7rem 2rem;
+    margin-block-end: 1.75rem;
   }
-  a:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -3px;
+  .section-head p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .plates {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
   }
   figure {
     margin: 0;
+    border-block-end: 1px solid var(--color-rule);
   }
-  img {
+  figure img {
     display: block;
     inline-size: 100%;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
     background: var(--color-surface);
   }
-  .opening-image img {
-    aspect-ratio: 8 / 5;
-    object-position: 45% 56%;
-  }
   figcaption {
-    display: grid;
-    gap: 0.25rem;
-    margin-block-start: 0.55rem;
-    color: var(--color-muted);
-    font-family: var(--font-label);
-    font-size: 0.875rem;
-    line-height: 1.4;
+    padding-block: 0.7rem 1.1rem;
   }
   figcaption strong {
-    color: var(--color-text);
+    font-size: var(--step-1);
   }
-  .studies, .information {
-    padding-block: clamp(2rem, 5vw, 5rem);
+  figcaption p {
+    margin: 0.35rem 0 0.6rem;
+  }
+  figcaption small, dt {
+    color: var(--color-muted);
+    font-family: var(--font-label);
+    font-size: var(--step--1);
+  }
+  .method dl {
+    display: grid;
+    margin: 0;
+  }
+  .method dl > div {
+    display: grid;
+    grid-template-columns: minmax(4rem, 0.35fr) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 0.9rem 0;
     border-block-start: 1px solid var(--color-rule);
   }
-  .plates, .information {
+  dd {
+    margin: 0;
+  }
+  .office {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.25rem 2rem;
   }
-  .plates {
-    margin-block-start: 1.25rem;
+  .office a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    color: var(--color-link);
+    text-underline-offset: 0.2em;
   }
-  .wide-break { display: none; }
-  @media (min-width: 50rem) {
-    .wide-break { display: initial; }
-    .opening {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      align-items: start;
-      gap: clamp(1.5rem, 4vw, 4rem);
-    }
-    .opening-image {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .opening-copy {
-      grid-column: 2;
-      grid-row: 1;
+  .office a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  @media (min-width: 47rem) {
+    .section-head, .office {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     }
     .plates {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    }
-    .information {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .plates figure:nth-child(2) {
+      margin-block-start: 2rem;
+    }
+    .plates figure:nth-child(3) {
+      margin-block-start: 4rem;
+    }
+    .method dl {
+      max-inline-size: 54rem;
+      margin-inline-start: auto;
+    }
+  }
+  @container studio-frame (min-width: 68rem) {
+    .with-index {
+      display: grid;
+      grid-template-columns: minmax(11.5rem, min(17cqi, 15.5rem)) minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      column-gap: clamp(1rem, 2cqi, 2rem);
+      inline-size: min(var(--width-wide), 100% - 2 * var(--space-gutter));
+      margin-inline: auto;
+    }
+    .with-index > :global(header) {
+      grid-area: 1 / 1;
+      z-index: 2;
+      align-self: start;
+    }
+    .with-index > main {
+      display: grid;
+      grid-area: 1 / 1 / 3 / 3;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    .with-index .opening {
+      grid-area: 1 / 2;
+      --space-gutter: 0px;
+      border-inline-start: 1px solid var(--color-rule);
+      padding-inline-start: 1rem;
+    }
+    .with-index .lower {
+      grid-area: 2 / 1 / 3 / 3;
+    }
+    .with-index .lower-section {
+      inline-size: 100%;
+    }
+    .with-index > :global(footer) {
+      grid-area: 3 / 1 / 4 / 3;
     }
   }
 </style>
