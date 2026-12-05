@@ -41,8 +41,10 @@ const cols = Math.min(columns.length, 4);
 const hasImages = entries.some((entry) => entry.image);
 // A supplied id wins. Otherwise the title, in any script, plus this register's place among the registers on the page, so
 // every rendered register has its own heading id, even two with the same title and entries.
-const locals = Astro.locals as Record<string, unknown>;
-const instance = ((locals.astroBlocksIndexRegister as number | undefined) ?? 0) + 1;
+// Typed render-local counter (src/env.d.ts declares the App.Locals field); hosts without that
+// declaration get the same optional-number view from this local intersection, so ids are unchanged.
+const locals = Astro.locals as App.Locals & { astroBlocksIndexRegister?: number };
+const instance = (locals.astroBlocksIndexRegister ?? 0) + 1;
 locals.astroBlocksIndexRegister = instance;
 const slug = title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 const id = attrs.id ?? `register-${slug || "list"}-${instance}`;

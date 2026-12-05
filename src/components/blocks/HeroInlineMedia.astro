@@ -73,8 +73,10 @@ const external = (href: string) => /^https?:\/\//.test(href);
 // otherwise the words plus this hero's place among the inline-media heroes on the page keep every id unique.
 // Generated ids are render-local: correct within one response, but the order can change between builds, so pass id
 // when you need a stable anchor.
-const locals = Astro.locals as Record<string, unknown>;
-const instance = ((locals.astroBlocksHeroInlineMedia as number | undefined) ?? 0) + 1;
+// Typed render-local counter (src/env.d.ts declares the App.Locals field); hosts without that
+// declaration get the same optional-number view from this local intersection, so ids are unchanged.
+const locals = Astro.locals as App.Locals & { astroBlocksHeroInlineMedia?: number };
+const instance = (locals.astroBlocksHeroInlineMedia ?? 0) + 1;
 locals.astroBlocksHeroInlineMedia = instance;
 const slug = lines.map((line) => line.lead).join("-").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 32);
 const base = id ?? `inline-${slug || "lines"}-${instance}`;

@@ -98,8 +98,10 @@ const Sub = `h${headingLevel + 1}` as "h2" | "h3";
 const lines = Array.isArray(title) ? title : [title];
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // A supplied id wins; otherwise the title plus this playbill's place on the page, so two playbills label their own parts.
-const locals = Astro.locals as Record<string, unknown>;
-const instance = ((locals.astroBlocksHeroPlaybill as number | undefined) ?? 0) + 1;
+// Typed render-local counter (src/env.d.ts declares the App.Locals field); hosts without that
+// declaration get the same optional-number view from this local intersection, so ids are unchanged.
+const locals = Astro.locals as App.Locals & { astroBlocksHeroPlaybill?: number };
+const instance = (locals.astroBlocksHeroPlaybill ?? 0) + 1;
 locals.astroBlocksHeroPlaybill = instance;
 const slug = lines.join(" ").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40);
 const idBase = (attrs.id as string | undefined) ?? `playbill-${slug || "season"}-${instance}`;
