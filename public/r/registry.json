@@ -3589,6 +3589,115 @@
       ]
     },
     {
+      "name": "header-counter",
+      "type": "registry:item",
+      "title": "Counter header",
+      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a sheet from the bottom edge.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.24"
+      ],
+      "docs": "Import from src/components/blocks/HeaderCounter.astro. phone is { label, href: \"tel:…\" }; hours are short facts (\"Tue–Fri 10–7\"), hoursNote one exception, address { label, href } to directions, action the one booking link. Links (2–5) sit in the bar from 66rem; below that they move into the sheet (a popover: Escape and the Close button dismiss it, no client JavaScript). sticky (default true) keeps Call and Book in reach while scrolling. In a hero's header slot (hero-letterboard, hero-poster-bill) it shares the opening. Art direction: --sec-counter-brand-size, --sec-counter-phone-size, --sec-counter-label-face. Composes with hero-letterboard and hero-poster-bill through their header slot; drop the opening's own hours strip, since the counter carries those facts and stays pinned.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "service",
+          "phone",
+          "hours",
+          "booking",
+          "mobile",
+          "sticky",
+          "no javascript"
+        ],
+        "useWhen": "A local service where visitors call, book or check the hours before anything else — a repair shop, clinic, salon, trade — and those must stay one tap away on a phone.",
+        "avoidWhen": "There is no phone line or booking to promote; use header-minimal. Tasks need a line of scent each (prices, waits); use header-dock. A publication or portfolio; use header-editorial.",
+        "placement": "page-start",
+        "summary": "Call-or-book header for local services: phone and hours beside the name, Call/Book bar on phones (brand, phone?, hours?, action?, links?, address?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderCounter.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderCounter.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-catalog",
+      "type": "registry:item",
+      "title": "Catalog header",
+      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments open as a grid of cells.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "docs": "Import from src/components/blocks/HeaderCatalog.astro. search is { action = \"/search\", name = \"q\", label, button }; label is the field's accessible name and placeholder, so make it specific (\"Search 1,214 prints by plant, bird or artist\"). departments are 3–8 { label, href, count? }; count is scent such as \"412\" or \"23 new\". basket stays in the bar at every width; links (up to 3) and note sit in a top line from 48rem and in the Browse sheet below it. Give menuId a unique value if a page has two headers (it also names the search field). Art direction: --sec-catalog-brand-size, --sec-catalog-label-face, --sec-catalog-field-bg.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "shop",
+          "catalog",
+          "search",
+          "departments",
+          "mobile",
+          "no javascript"
+        ],
+        "useWhen": "A shop, archive or catalog with more items than anyone browses page by page, where most visitors arrive looking for something specific and the site has a real search route.",
+        "avoidWhen": "The site has no search results page; a field that goes nowhere is worse than none. Fewer than three departments; use header-minimal or header-floating.",
+        "placement": "page-start",
+        "summary": "Shop header for visitors who search: real search form, basket, departments with counts (brand, search?{label,action}, departments?, basket?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderCatalog.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderCatalog.astro"
+        }
+      ]
+    },
+    {
+      "name": "header-week",
+      "type": "registry:item",
+      "title": "Week header",
+      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a sheet.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "header"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.24"
+      ],
+      "docs": "Import from src/components/blocks/HeaderWeek.astro. days are 3–7 { day, date, datetime?, title?, href?, current?, closed? }, in order; mark one current (aria-current=\"date\"), and leave href out of a closed day (title says why: \"Private hire\"). Titles show from 40rem and stay in each link's name below it. status is one line of house facts; action an optional Tickets or Membership link. Links sit in the bar from 64rem and in the sheet (a popover, no client JavaScript) below it. Regenerate the days from your programme each week. Art direction: --sec-week-brand-size, --sec-week-date-size, --sec-week-label-face. Composes with hero-poster-bill through its header slot (leave the bill's strap and links out).",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "events",
+          "programme",
+          "calendar",
+          "venue",
+          "mobile",
+          "no javascript"
+        ],
+        "useWhen": "A venue, cinema, gallery or bar with a programme that changes by the day, where visitors arrive asking what's on tonight or this week.",
+        "avoidWhen": "The programme isn't updated every week; a stale rail is worse than none. Events are rare or seasonal; use header-minimal with a What's on link. A one-off festival with tracks; use schedule below an ordinary header.",
+        "placement": "page-start",
+        "summary": "What's-on header for venues: this week's days as the nav, tonight filled (brand, days[{day,date,title?,href?,current?,closed?}], links?, status?)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeaderWeek.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeaderWeek.astro"
+        }
+      ]
+    },
+    {
       "name": "hero-split",
       "type": "registry:item",
       "title": "Split hero",

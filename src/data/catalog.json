@@ -4140,6 +4140,414 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-dock#v0.1.24"
     },
     {
+      "name": "header-counter",
+      "title": "Counter header",
+      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a sheet from the bottom edge.",
+      "category": "header",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "service",
+        "phone",
+        "hours",
+        "booking",
+        "mobile",
+        "sticky",
+        "no javascript"
+      ],
+      "useWhen": "A local service where visitors call, book or check the hours before anything else — a repair shop, clinic, salon, trade — and those must stay one tap away on a phone.",
+      "avoidWhen": "There is no phone line or booking to promote; use header-minimal. Tasks need a line of scent each (prices, waits); use header-dock. A publication or portfolio; use header-editorial.",
+      "summary": "Call-or-book header for local services: phone and hours beside the name, Call/Book bar on phones (brand, phone?, hours?, action?, links?, address?)",
+      "placement": "page-start",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeaderCounter.astro",
+          "bytes": 18297,
+          "sha256": "9a29c44b8d87721e10da023ea0c98640cf6916d12b8a0e0f624c7281608c554e"
+        }
+      ],
+      "import": "../components/blocks/HeaderCounter.astro",
+      "props": [
+        {
+          "name": "brand",
+          "type": "string",
+          "required": true,
+          "description": "Site name; the home link's text, or its accessible name when the brand slot is used."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "descriptor",
+          "type": "string",
+          "required": false,
+          "description": "One line under the name: the trade and the place, \"Bike repair and used bikes · Northeast Minneapolis\"."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "Two to five page links. Wide screens show them in the bar; narrower ones move them into the sheet."
+        },
+        {
+          "name": "phone",
+          "type": "Link",
+          "required": false,
+          "description": "The number visitors call, set large beside the name: { label: \"(612) 555-0148\", href: \"tel:+16125550148\" }."
+        },
+        {
+          "name": "hours",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Opening hours as short facts, one per item: \"Tue–Fri 10–7\", \"Sat 9–5\", \"Closed Sun–Mon\"."
+        },
+        {
+          "name": "hoursNote",
+          "type": "string",
+          "required": false,
+          "description": "One exception to the hours, shown in the sheet: \"Nov–Mar, weekdays close at 6\"."
+        },
+        {
+          "name": "address",
+          "type": "Link",
+          "required": false,
+          "description": "The street address, linked to directions."
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "The one booking action, filled with the accent."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Match the opening's surface."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Keep the header pinned to the top while scrolling, so Call and Book stay in reach."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"counter-menu\"",
+          "description": "Unique id for the sheet when a page has two headers."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Menu\"",
+          "description": "The sheet button's text."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\"",
+          "description": "The sheet's close button text."
+        },
+        {
+          "name": "hoursLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Hours\"",
+          "description": "The hours heading in the sheet."
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Primary\""
+        }
+      ],
+      "passthrough": [
+        "header"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [
+        "brand"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeaderCounter from \"../components/blocks/HeaderCounter.astro\";\n---\n\n<HeaderCounter\n  brand=\"Northgate Cycle Works\"\n  descriptor=\"Bike repair & used bikes · Northeast Minneapolis\"\n  links={[\n    { label: \"Prices\", href: \"/prices\" },\n    { label: \"Used bikes\", href: \"/used\" },\n    { label: \"Visit\", href: \"/visit\" },\n  ]}\n  phone={{ label: \"(612) 555-0148\", href: \"tel:+16125550148\" }}\n  hours={[\"Tue–Fri 10–7\", \"Sat 9–5\", \"Closed Sun–Mon\"]}\n  hoursNote=\"November to March, weekdays close at 6 pm.\"\n  address={{ label: \"3318 Central Ave NE · Directions\", href: \"https://www.openstreetmap.org/search?query=3318%20Central%20Ave%20NE%20Minneapolis\" }}\n  action={{ label: \"Book a repair\", href: \"/book\" }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-counter#v0.1.24"
+    },
+    {
+      "name": "header-catalog",
+      "title": "Catalog header",
+      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments open as a grid of cells.",
+      "category": "header",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "shop",
+        "catalog",
+        "search",
+        "departments",
+        "mobile",
+        "no javascript"
+      ],
+      "useWhen": "A shop, archive or catalog with more items than anyone browses page by page, where most visitors arrive looking for something specific and the site has a real search route.",
+      "avoidWhen": "The site has no search results page; a field that goes nowhere is worse than none. Fewer than three departments; use header-minimal or header-floating.",
+      "summary": "Shop header for visitors who search: real search form, basket, departments with counts (brand, search?{label,action}, departments?, basket?)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeaderCatalog.astro",
+          "bytes": 17777,
+          "sha256": "8d2e54b7ccb468656690c652642332319936466853b51c03bbd4fcb8dbc1d8cb"
+        }
+      ],
+      "import": "../components/blocks/HeaderCatalog.astro",
+      "props": [
+        {
+          "name": "brand",
+          "type": "string",
+          "required": true,
+          "description": "Shop name; the home link's text, or its accessible name when the brand slot is used."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "search",
+          "type": "Search",
+          "required": false,
+          "default": "{}"
+        },
+        {
+          "name": "departments",
+          "type": "Department[]",
+          "required": false,
+          "default": "[]",
+          "description": "Three to eight departments with optional counts."
+        },
+        {
+          "name": "basket",
+          "type": "Link",
+          "required": false,
+          "description": "The basket or bag link. It stays in the bar at every width."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "Up to three small links in the top line: Visit the shop, Framing, Trade."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "One service line in the top line: delivery, returns, a shop address."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Match the opening's surface."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"catalog-menu\"",
+          "description": "Unique id for the department sheet and the search field when a page has two headers."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Browse\"",
+          "description": "The department sheet's button text."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Departments\"",
+          "description": "Names the department navigation for screen readers."
+        }
+      ],
+      "passthrough": [
+        "header"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string }",
+        "Department": "{ label: string; href: string; count?: string }",
+        "Search": "{ action?: string; name?: string; label?: string; button?: string }"
+      },
+      "slots": [
+        "brand"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeaderCatalog from \"../components/blocks/HeaderCatalog.astro\";\n---\n\n<HeaderCatalog\n  brand=\"Plate & Margin\"\n  search={{ label: \"Search 1,214 prints\", action: \"/search\" }}\n  departments={[\n    { label: \"Botanical\", href: \"/prints/botanical\", count: \"412\" },\n    { label: \"Birds\", href: \"/prints/birds\", count: \"180\" },\n    { label: \"Shells & sea\", href: \"/prints/shells\", count: \"96\" },\n    { label: \"Insects\", href: \"/prints/insects\", count: \"74\" },\n    { label: \"Japanese woodblock\", href: \"/prints/woodblock\", count: \"61\" },\n    { label: \"New this week\", href: \"/prints/new\", count: \"23\" },\n  ]}\n  basket={{ label: \"Basket\", href: \"/basket\" }}\n  links={[\n    { label: \"Visit the shop\", href: \"/visit\" },\n    { label: \"Framing\", href: \"/framing\" },\n  ]}\n  note=\"Every print is an original impression, described plate by plate. Ships flat in 2 days.\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-catalog#v0.1.24"
+    },
+    {
+      "name": "header-week",
+      "title": "Week header",
+      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a sheet.",
+      "category": "header",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "events",
+        "programme",
+        "calendar",
+        "venue",
+        "mobile",
+        "no javascript"
+      ],
+      "useWhen": "A venue, cinema, gallery or bar with a programme that changes by the day, where visitors arrive asking what's on tonight or this week.",
+      "avoidWhen": "The programme isn't updated every week; a stale rail is worse than none. Events are rare or seasonal; use header-minimal with a What's on link. A one-off festival with tracks; use schedule below an ordinary header.",
+      "summary": "What's-on header for venues: this week's days as the nav, tonight filled (brand, days[{day,date,title?,href?,current?,closed?}], links?, status?)",
+      "placement": "page-start",
+      "dependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeaderWeek.astro",
+          "bytes": 18476,
+          "sha256": "b8c3e937a069aa36c1d7afa06f9ebe64fbfc84dadadf441c06745872732edc4c"
+        }
+      ],
+      "import": "../components/blocks/HeaderWeek.astro",
+      "props": [
+        {
+          "name": "brand",
+          "type": "string",
+          "required": true,
+          "description": "Venue name; the home link's text, or its accessible name when the brand slot is used."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "strap",
+          "type": "string",
+          "required": false,
+          "description": "One line beside the name: what the place is. \"Listening bar & records\"."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "Two to five section links."
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "One action, such as Tickets or Membership. Leave out for a walk-in venue."
+        },
+        {
+          "name": "days",
+          "type": "Day[]",
+          "required": true,
+          "description": "Three to seven days, in order."
+        },
+        {
+          "name": "railLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"This week\"",
+          "description": "Names the rail for screen readers and heads it on wide screens: \"This week\"."
+        },
+        {
+          "name": "currentLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Tonight\"",
+          "description": "The label on the current day: \"Tonight\"."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "required": false,
+          "description": "One line of house facts: \"Bar Wed–Sun 6 pm–1 am · Walk-ins only\"."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Match the opening's surface."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"week-menu\"",
+          "description": "Unique id for the sheet when a page has two headers."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Menu\""
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Primary\""
+        }
+      ],
+      "passthrough": [
+        "header"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string }",
+        "Day": "{ day: string; date: string; datetime?: string; title?: string; href?: string; current?: boolean; closed?: boolean }"
+      },
+      "slots": [
+        "brand"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeaderWeek from \"../components/blocks/HeaderWeek.astro\";\n---\n\n<HeaderWeek\n  brand=\"Half Speed\"\n  strap=\"Listening bar & records\"\n  links={[\n    { label: \"Sessions\", href: \"/sessions\" },\n    { label: \"Sound\", href: \"/sound\" },\n    { label: \"Bins\", href: \"/bins\" },\n    { label: \"Visit\", href: \"/visit\" },\n  ]}\n  status=\"Bar Wed–Sun 6 pm–1 am · Walk-ins only\"\n  days={[\n    { day: \"Thu\", date: \"3\", datetime: \"2026-12-03\", title: \"Full Album Thursday\", href: \"/sessions/2026-12-03\", current: true },\n    { day: \"Fri\", date: \"4\", datetime: \"2026-12-04\", title: \"Selector: Sela Brassmoth\", href: \"/sessions/2026-12-04\" },\n    { day: \"Sat\", date: \"5\", datetime: \"2026-12-05\", title: \"Dub Night\", href: \"/sessions/2026-12-05\" },\n    { day: \"Sun\", date: \"6\", datetime: \"2026-12-06\", title: \"Quiet Sunday\", href: \"/sessions/2026-12-06\" },\n    { day: \"Mon\", date: \"7\", datetime: \"2026-12-07\", title: \"Private hire\", closed: true },\n    { day: \"Tue\", date: \"8\", datetime: \"2026-12-08\", title: \"Private hire\", closed: true },\n    { day: \"Wed\", date: \"9\", datetime: \"2026-12-09\", title: \"Bring a Record\", href: \"/sessions/2026-12-09\" },\n  ]}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-week#v0.1.24"
+    },
+    {
       "name": "hero-split",
       "title": "Split hero",
       "description": "Headline, lede and actions beside one framed image or artwork, stacking copy-first on narrow screens.",

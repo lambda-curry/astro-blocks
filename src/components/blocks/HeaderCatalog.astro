@@ -1,0 +1,590 @@
+---
+// Astro Blocks — header-catalog — MIT — https://github.com/lambda-curry/astro-blocks
+// A shop header where search is the widest thing in the bar: a real GET form that works without JavaScript, the
+// basket always in view, and a department row whose counts tell a browser how deep each shelf is. On phones the search
+// field keeps its own full-width row; the departments open as a grid of cells from a Browse button.
+import type { HTMLAttributes } from "astro/types";
+
+interface Link {
+  label: string;
+  href: string;
+  /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
+  target?: string;
+}
+interface Department {
+  label: string;
+  href: string;
+  /** Scent beside the name: how many, or what's new. "412", "23 new". */
+  count?: string;
+}
+interface Search {
+  /** Where the form submits, by GET. Defaults to "/search". */
+  action?: string;
+  /** The query parameter. Defaults to "q". */
+  name?: string;
+  /** The field's accessible label, also shown as its placeholder: "Search 1,214 prints". */
+  label?: string;
+  /** The submit button's text. */
+  button?: string;
+}
+interface Props extends HTMLAttributes<"header"> {
+  /** Shop name; the home link's text, or its accessible name when the brand slot is used. */
+  brand: string;
+  homeHref?: string;
+  search?: Search;
+  /** Three to eight departments with optional counts. */
+  departments?: Department[];
+  /** The basket or bag link. It stays in the bar at every width. */
+  basket?: Link;
+  /** Up to three small links in the top line: Visit the shop, Framing, Trade. */
+  links?: Link[];
+  /** One service line in the top line: delivery, returns, a shop address. */
+  note?: string;
+  /** Match the opening's surface. */
+  tone?: "base" | "surface" | "inverse";
+  /** Unique id for the department sheet and the search field when a page has two headers. */
+  menuId?: string;
+  /** The department sheet's button text. */
+  menuLabel?: string;
+  closeLabel?: string;
+  /** Names the department navigation for screen readers. */
+  navLabel?: string;
+}
+
+const {
+  brand,
+  homeHref = "/",
+  search = {},
+  departments = [],
+  basket,
+  links = [],
+  note,
+  tone = "base",
+  menuId = "catalog-menu",
+  menuLabel = "Browse",
+  closeLabel = "Close",
+  navLabel = "Departments",
+  class: className,
+  ...attrs
+} = Astro.props;
+const { action: searchAction = "/search", name: searchName = "q", label: searchLabel = "Search the shop", button: searchButton = "Search" } = search;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const here = trim(Astro.url.pathname);
+const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
+const composed = Astro.slots.has("brand");
+const fieldId = `${menuId}-q`;
+const hasTop = Boolean(note) || links.length > 0;
+---
+
+<header {...attrs} class:list={["header-catalog", `tone-${tone}`, className]}>
+  {
+    hasTop && (
+      <div class="topline">
+        <div class="topline-row">
+          {note && <p class="note">{note}</p>}
+          {links.length > 0 && (
+            <ul class="utility">
+              {links.map(({ label, href, target }) => (
+                <li>
+                  <a href={href} {...opens(target)} aria-current={current(href)}>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    )
+  }
+  <div class="bar">
+    <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
+      <slot name="brand">{brand}</slot>
+    </a>
+    <form class="search" role="search" action={searchAction} method="get">
+      <label class="visually-hidden" for={fieldId}>{searchLabel}</label>
+      <input id={fieldId} type="search" name={searchName} placeholder={searchLabel} enterkeyhint="search" />
+      <button type="submit">{searchButton}</button>
+    </form>
+    <div class="tools">
+      {
+        basket && (
+          <a class="basket" href={basket.href} {...opens(basket.target)} aria-current={current(basket.href)}>
+            {basket.label}
+          </a>
+        )
+      }
+      {
+        departments.length > 0 && (
+          <button class="toggle" type="button" popovertarget={menuId}>
+            {menuLabel}
+          </button>
+        )
+      }
+    </div>
+  </div>
+  {
+    departments.length > 0 && (
+      <nav class="departments" aria-label={navLabel}>
+        <ul>
+          {departments.map(({ label, href, count }) => (
+            <li>
+              <a href={href} aria-current={current(href)}>
+                <span class="dept">{label}</span>
+                {count && <span class="count">{count}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+  {
+    departments.length > 0 && (
+      <div class="sheet" id={menuId} popover>
+        <div class="sheet-head">
+          <p class="sheet-title">{menuLabel}</p>
+          <button class="close" type="button" popovertarget={menuId} popovertargetaction="hide">
+            {closeLabel}
+          </button>
+        </div>
+        <nav aria-label={navLabel}>
+          <ul class="cells">
+            {departments.map(({ label, href, count }) => (
+              <li>
+                <a href={href} aria-current={current(href)}>
+                  <span class="dept">{label}</span>
+                  {count && <span class="count">{count}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {links.length > 0 && (
+          <ul class="sheet-links">
+            {links.map(({ label, href, target }) => (
+              <li>
+                <a href={href} {...opens(target)}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {note && <p class="sheet-note">{note}</p>}
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .header-catalog {
+    /* Art-direction hooks. Leave unset to follow the tokens. */
+    --_brand-size: var(--sec-catalog-brand-size, var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)));
+    --_label-face: var(--sec-catalog-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
+    --_field-bg: var(--sec-catalog-field-bg, var(--color-bg, #ffffff));
+    --_ink: var(--color-text, #1b1f22);
+    --_band: var(--color-bg, #ffffff);
+    --_rule: var(--color-rule, color-mix(in oklab, var(--_ink) 20%, transparent));
+    --_soft: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    background: var(--_band);
+    color: var(--_ink);
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    --_field-bg: var(--sec-catalog-field-bg, color-mix(in oklab, var(--_ink) 8%, var(--_band)));
+    --color-focus: var(--_ink);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .topline-row,
+  .bar,
+  .departments ul {
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+
+  .topline {
+    display: none;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .topline-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .note {
+    margin: 0;
+    padding-block: 0.5rem;
+    color: var(--_soft);
+  }
+  .utility {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -0.625rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .utility a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.625rem;
+    color: inherit;
+    text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  }
+
+  /* Phones: name, basket and Browse on the first row; the search field takes the second row whole. */
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand tools"
+      "search search";
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.5rem 0.75rem;
+  }
+  .brand {
+    grid-area: brand;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--_brand-size);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-decoration: none;
+  }
+  .brand > :global(svg) {
+    display: block;
+    max-block-size: 2.75rem;
+    inline-size: auto;
+  }
+  .tools {
+    grid-area: tools;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* The field and its button share one outline, so they read as one control. */
+  .search {
+    grid-area: search;
+    display: flex;
+    min-inline-size: 0;
+    margin: 0;
+    border: var(--rule-weight, 1px) solid color-mix(in oklab, var(--_ink) 55%, var(--_band));
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--_field-bg);
+  }
+  .search:focus-within {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .search input {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 48px;
+    margin: 0;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    /* 16px or more, so phones don't zoom into the field. */
+    font-size: max(1rem, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)));
+    outline: none;
+    appearance: none;
+  }
+  .search input::placeholder {
+    color: var(--_soft);
+    opacity: 1;
+  }
+  .search button {
+    box-sizing: border-box;
+    flex: none;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    margin: 0.1875rem;
+    padding-inline: 1rem;
+    border: var(--rule-weight, 1px) solid var(--action-border-color, transparent);
+    border-radius: max(0px, calc(var(--radius-sm, 0.375rem) - 0.1875rem));
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    font: inherit;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    cursor: pointer;
+  }
+  .tone-inverse .search button {
+    background: var(--_ink);
+    color: var(--_band);
+  }
+  .search button:hover {
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 86%, var(--_ink));
+  }
+  .search button:focus-visible {
+    outline: 3px solid var(--_ink);
+    outline-offset: 1px;
+  }
+
+  .basket,
+  .toggle {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.625rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .basket:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .toggle {
+    border: var(--rule-weight, 1px) solid var(--_rule);
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+
+  .departments {
+    display: none;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .departments ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .departments a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+    min-block-size: 44px;
+    padding: 0.75rem 1.25rem 0.75rem 0;
+    color: inherit;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  .departments li + li a {
+    padding-inline-start: 1.25rem;
+    border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .dept {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+  }
+  .count {
+    font-family: var(--_label-face);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--_soft);
+  }
+  .departments a:hover .dept,
+  .departments a[aria-current="page"] .dept {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+
+  /* Browse: a drawer of department cells from the top, under the bar. */
+  .sheet {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) 1.5rem;
+    border: 0;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+  .sheet:popover-open {
+    position: fixed;
+    inset: 0 0 auto 0;
+    display: grid;
+    gap: var(--space-4, 1rem);
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: 100dvh;
+    overflow: auto;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  @starting-style {
+    .sheet:popover-open {
+      opacity: 0;
+      translate: 0 -1rem;
+    }
+  }
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 0.42);
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .sheet-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .close {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  .cells,
+  .sheet-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Two ruled columns of cells: the department large, its count under it. */
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+    border-inline-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+  }
+  .cells li {
+    display: flex;
+    border-inline-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
+  }
+  .cells a {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    inline-size: 100%;
+    min-block-size: 4rem;
+    padding: 0.625rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cells a:hover {
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, transparent);
+  }
+  .cells .dept {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.15;
+  }
+  .cells .count {
+    color: var(--color-muted, #555c62);
+  }
+  .sheet-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+  .sheet-links a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-weight: var(--weight-action, 600);
+    text-underline-offset: 0.25em;
+  }
+  .sheet-note {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .cells a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* From 48rem: one bar of name, search and tools; the departments get their own ruled row, and Browse leaves. */
+  @container (min-width: 48rem) {
+    .topline {
+      display: block;
+    }
+    .bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand search tools";
+      column-gap: var(--space-6, 2rem);
+      padding-block: 0.875rem;
+    }
+    .search {
+      max-inline-size: 44rem;
+      justify-self: center;
+      inline-size: 100%;
+    }
+    .departments {
+      display: block;
+    }
+    .toggle {
+      display: none;
+    }
+  }
+</style>

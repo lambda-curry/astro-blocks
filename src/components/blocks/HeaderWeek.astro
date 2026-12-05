@@ -1,0 +1,635 @@
+---
+// Astro Blocks — header-week — MIT — https://github.com/lambda-curry/astro-blocks
+// A programme header for venues: the name and section links over a rail of this week's days, each a link to that
+// day's listing with what's on, tonight filled. On phones every day still fits as a numbered cell under the name, and
+// the sections, the hours and the week's titles open in a sheet. No client JavaScript: the sheet is a popover.
+import type { HTMLAttributes } from "astro/types";
+import Button from "../ui/Button.astro";
+
+interface Link {
+  label: string;
+  href: string;
+  /** Where it opens, such as "_blank" for another tab, which also gets rel="noopener noreferrer". */
+  target?: string;
+}
+interface Day {
+  /** Short day name: "Thu". */
+  day: string;
+  /** The date as printed, short: "3", "Dec 3". */
+  date: string;
+  /** Machine-readable date for <time>: "2026-12-03". */
+  datetime?: string;
+  /** What's on, in a few words: "Full Album Thursday". For a closed day, why: "Private hire". */
+  title?: string;
+  /** That day's listing. Leave out for a closed day. */
+  href?: string;
+  /** Tonight, or the next open night: filled with the accent and labelled. At most one. */
+  current?: boolean;
+  /** No public programme: shown muted and not linked. */
+  closed?: boolean;
+}
+interface Props extends HTMLAttributes<"header"> {
+  /** Venue name; the home link's text, or its accessible name when the brand slot is used. */
+  brand: string;
+  homeHref?: string;
+  /** One line beside the name: what the place is. "Listening bar & records". */
+  strap?: string;
+  /** Two to five section links. */
+  links?: Link[];
+  /** One action, such as Tickets or Membership. Leave out for a walk-in venue. */
+  action?: Link;
+  /** Three to seven days, in order. */
+  days: Day[];
+  /** Names the rail for screen readers and heads it on wide screens: "This week". */
+  railLabel?: string;
+  /** The label on the current day: "Tonight". */
+  currentLabel?: string;
+  /** One line of house facts: "Bar Wed–Sun 6 pm–1 am · Walk-ins only". */
+  status?: string;
+  /** Match the opening's surface. */
+  tone?: "base" | "surface" | "inverse";
+  /** Unique id for the sheet when a page has two headers. */
+  menuId?: string;
+  menuLabel?: string;
+  closeLabel?: string;
+  navLabel?: string;
+}
+
+const {
+  brand,
+  homeHref = "/",
+  strap,
+  links = [],
+  action,
+  days,
+  railLabel = "This week",
+  currentLabel = "Tonight",
+  status,
+  tone = "base",
+  menuId = "week-menu",
+  menuLabel = "Menu",
+  closeLabel = "Close",
+  navLabel = "Primary",
+  class: className,
+  ...attrs
+} = Astro.props;
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const here = trim(Astro.url.pathname);
+const current = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
+const composed = Astro.slots.has("brand");
+const week = days.slice(0, 7);
+---
+
+<header {...attrs} class:list={["header-week", `tone-${tone}`, className]} style={`--_days: ${Math.max(week.length, 1)}`}>
+  <div class="bar">
+    <div class="identity">
+      <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
+        <slot name="brand">{brand}</slot>
+      </a>
+      {strap && <p class="strap">{strap}</p>}
+    </div>
+    {
+      links.length > 0 && (
+        <nav class="inline-nav" aria-label={navLabel}>
+          <ul>
+            {links.map(({ label, href, target }) => (
+              <li>
+                <a href={href} {...opens(target)} aria-current={current(href)}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    {status && <p class="status">{status}</p>}
+    {
+      action && (
+        <Button class="action" size="sm" href={action.href} {...opens(action.target)}>
+          {action.label}
+        </Button>
+      )
+    }
+    <button class="toggle" type="button" popovertarget={menuId}>
+      {menuLabel}
+    </button>
+  </div>
+  <nav class="rail" aria-label={railLabel}>
+    <p class="rail-label" aria-hidden="true">{railLabel}</p>
+    <ol>
+      {
+        week.map(({ day, date, datetime, title, href, current: tonight, closed }) => {
+          const inner = (
+            <Fragment>
+              <span class="when">
+                <span class="day">{day}</span>
+                <time class="date" datetime={datetime}>
+                  {date}
+                </time>
+              </span>
+              {tonight && <span class="tonight">{currentLabel}</span>}
+              {title && <span class="title">{title}</span>}
+            </Fragment>
+          );
+          return (
+            <li class:list={{ current: tonight, closed }}>
+              {href && !closed ? (
+                <a href={href} aria-current={tonight ? "date" : current(href)}>
+                  {inner}
+                </a>
+              ) : (
+                <span class="cell">{inner}</span>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </nav>
+  <div class="sheet" id={menuId} popover>
+    <div class="sheet-head">
+      <p class="sheet-name">{brand}</p>
+      <button class="close" type="button" popovertarget={menuId} popovertargetaction="hide">
+        {closeLabel}
+      </button>
+    </div>
+    {
+      links.length > 0 && (
+        <nav class="sheet-nav" aria-label={navLabel}>
+          <ul>
+            {links.map(({ label, href, target }) => (
+              <li>
+                <a href={href} {...opens(target)} aria-current={current(href)}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    {
+      action && (
+        <Button size="md" href={action.href} {...opens(action.target)}>
+          {action.label}
+        </Button>
+      )
+    }
+    <div class="sheet-week">
+      <p class="sheet-label">{railLabel}</p>
+      <ol>
+        {
+          week.map(({ day, date, title, href, current: tonight, closed }) => (
+            <li class:list={{ current: tonight, closed }}>
+              {href && !closed ? (
+                <a href={href}>
+                  <span class="sheet-when">
+                    {day} {date}
+                  </span>
+                  <span>
+                    {tonight && <strong>{currentLabel}: </strong>}
+                    {title}
+                  </span>
+                </a>
+              ) : (
+                <span class="sheet-row">
+                  <span class="sheet-when">
+                    {day} {date}
+                  </span>
+                  <span>{title}</span>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    {status && <p class="sheet-status">{status}</p>}
+  </div>
+</header>
+
+<style>
+  .header-week {
+    /* Art-direction hooks. Leave unset to follow the tokens. */
+    --_brand-size: var(--sec-week-brand-size, var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)));
+    --_date-size: var(--sec-week-date-size, var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)));
+    --_label-face: var(--sec-week-label-face, var(--font-label, var(--font-body, system-ui, sans-serif)));
+    --_ink: var(--color-text, #1b1f22);
+    --_band: var(--color-bg, #ffffff);
+    --_rule: var(--color-rule, color-mix(in oklab, var(--_ink) 22%, transparent));
+    --_soft: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .tone-surface {
+    --_band: var(--color-surface, #f3f4f1);
+  }
+  .tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    --color-focus: var(--_ink);
+  }
+
+  .bar,
+  .rail {
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.5rem;
+  }
+  .identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    min-inline-size: 0;
+  }
+  .brand {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--_brand-size);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-decoration: none;
+  }
+  .brand > :global(svg) {
+    display: block;
+    max-block-size: 3rem;
+    inline-size: auto;
+  }
+  .strap,
+  .status {
+    margin: 0;
+    font-family: var(--_label-face);
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    line-height: 1.3;
+    color: var(--_soft);
+  }
+  .strap {
+    display: none;
+  }
+  .inline-nav,
+  .status,
+  .action {
+    display: none;
+  }
+  .inline-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .inline-nav a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    color: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+  .inline-nav a:hover,
+  .inline-nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+  .toggle {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.875rem;
+    border: var(--rule-weight, 1px) solid var(--_rule);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    cursor: pointer;
+  }
+
+  /* The rail: one ruled cell per day. Phones keep only the day and its numeral; the titles stay in each link's name
+     and in the sheet. */
+  .rail {
+    display: grid;
+    border-block: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .rail-label {
+    display: none;
+  }
+  .rail ol {
+    display: grid;
+    grid-template-columns: repeat(var(--_days), minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rail li {
+    display: flex;
+    min-inline-size: 0;
+  }
+  .rail li + li {
+    border-inline-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+  .rail a,
+  .cell {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    padding: 0.5rem 0.25rem;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+  }
+  .when {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    line-height: 1;
+  }
+  .day {
+    font-family: var(--_label-face);
+    font-size: 0.75rem;
+    font-weight: var(--weight-action, 600);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .date {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--_date-size);
+    font-weight: var(--weight-display, 650);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .title,
+  .tonight {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rail a:hover {
+    background: color-mix(in oklab, var(--_ink) 8%, transparent);
+  }
+  .rail .current a,
+  .rail .current .cell {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .tone-inverse .rail .current a {
+    background: var(--_ink);
+    color: var(--_band);
+  }
+  .rail .closed .cell {
+    color: color-mix(in oklab, var(--_ink) 62%, var(--_band));
+    background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklab, var(--_ink) 7%, transparent) 6px 7px);
+  }
+
+  .sheet {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+  .sheet:popover-open {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-5, 1.5rem);
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    overflow: auto;
+    opacity: 1;
+    transition: opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  @starting-style {
+    .sheet:popover-open {
+      opacity: 0;
+    }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
+  }
+  .sheet-name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .close {
+    box-sizing: border-box;
+    flex: none;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  .sheet ul,
+  .sheet ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sheet-nav a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-block-size: 52px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 1.05;
+    text-decoration: none;
+  }
+  .sheet-label {
+    margin: 0 0 0.25rem;
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+    color: var(--color-muted, #555c62);
+  }
+  .sheet-week li {
+    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
+  }
+  .sheet-week a,
+  .sheet-row {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    min-block-size: 44px;
+    padding-block: 0.625rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .sheet-week .closed .sheet-row {
+    color: var(--color-muted, #555c62);
+  }
+  .sheet-week .current a {
+    color: var(--color-accent, #1f4f5f);
+  }
+  .sheet-when {
+    font-family: var(--_label-face);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sheet-status {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .rail a:focus-visible {
+    outline-offset: -4px;
+  }
+  .rail .current a:focus-visible {
+    outline-color: currentColor;
+  }
+
+  /* From 40rem: the strap joins the name and the rail shows each day's title. */
+  @container (min-width: 40rem) {
+    .strap {
+      display: block;
+    }
+    .rail a,
+    .cell {
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0.625rem 0.75rem 0.75rem;
+      text-align: start;
+    }
+    .when {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .title {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+      line-height: 1.25;
+    }
+    .tonight {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      font-family: var(--_label-face);
+      font-size: 0.75rem;
+      font-weight: var(--weight-action, 600);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+  /* From 64rem: the links and house facts sit in the bar, the Menu button leaves, and the rail gets its label column. */
+  @container (min-width: 64rem) {
+    .bar {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      column-gap: var(--space-6, 2rem);
+      padding-block: 0.75rem;
+    }
+    .inline-nav {
+      display: block;
+    }
+    .status {
+      display: block;
+      max-inline-size: 22rem;
+      text-align: end;
+    }
+    .action {
+      display: inline-flex;
+    }
+    .toggle {
+      display: none;
+    }
+    .rail {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+    .rail-label {
+      display: flex;
+      align-items: flex-start;
+      margin: 0;
+      padding: 0.75rem 0.75rem 0.75rem 0;
+      border-inline-end: var(--rule-weight, 1px) solid var(--_rule);
+      font-family: var(--_label-face);
+      font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+      font-weight: var(--weight-action, 600);
+      letter-spacing: var(--label-tracking, 0);
+      text-transform: var(--label-transform, none);
+    }
+    .rail a,
+    .cell {
+      min-block-size: 5.5rem;
+    }
+  }
+</style>
