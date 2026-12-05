@@ -14,7 +14,7 @@
       ],
       "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional.",
       "meta": {
-        "version": "0.1.6",
+        "version": "0.1.7",
         "tags": [
           "theme",
           "tokens",
@@ -146,7 +146,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/archivo.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/drafting-table.css\"; and set data-style=\"drafting-table\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "technical",
@@ -181,7 +181,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/outfit.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/exhibition-white.css\"; and set data-style=\"exhibition-white\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "gallery",
@@ -217,7 +217,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/eb-garamond.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> <link rel=\"stylesheet\" href=\"/fonts/ibm-plex-mono.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/night-score.css\"; and set data-style=\"night-score\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "dark",
@@ -253,7 +253,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/koulen.css\" /> <link rel=\"stylesheet\" href=\"/fonts/public-sans.css\" /> Barlow Condensed supplies only the digits, through the style's own @font-face, so its stylesheet needs no link. Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/poster-ink.css\"; and set data-style=\"poster-ink\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "poster",
@@ -289,7 +289,7 @@
       ],
       "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/atkinson-hyperlegible-next.css\" /> Then import the style once in your theme stylesheet, after tokens.css and after any pairing: @import \"./site-styles/public-counter.css\"; and set data-style=\"public-counter\" on <html> (the whole site) or on one wrapper element (a page or band). It sets only existing tokens (color, type, label, space, shape, rules, action edges and motion), so every block follows without edits, and :root[data-style] outranks a plain :root so import order cannot undo it. Edit the copied values to make it the brand's own. Install one style per site, and only the one you use. See docs/site-styles.md.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "style",
           "service",
@@ -1617,14 +1617,14 @@
       "name": "button",
       "type": "registry:item",
       "title": "Button",
-      "description": "A link or button with solid, outline and quiet variants that read accent, radius, action-weight, --action-border-color and --action-shadow tokens.",
+      "description": "A link or button with solid, outline and quiet variants that read accent, radius, action-weight, --action-border-color and --action-shadow tokens, plus optional action roles for shape, label face and case, press, a split trail glyph and the quiet arrow.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button.",
+      "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button. Brand character is set once in the theme, never per button: --radius-action (999px for pills, 0 for square; falls back to --radius-sm so cards keep their own shape), --font-action, --action-case and --action-tracking (e.g. uppercase, 0.06em), --action-border-color and --action-shadow (e.g. a hard 0.25rem 0.25rem 0 offset) with --action-press set to the same offset so the button settles into its shadow while pressed, --action-trail (e.g. \"→\" draws a split cell after solid and outline labels) and --action-icon (the quiet arrow, e.g. \"↗\" or \"›\"). A button is never shorter than a Field control at the same font size, so actions and fields in one row stay level. Disable a link with aria-disabled=\"true\" and no href. See docs/actions-and-fields.md for four complete action and field directions.",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "action",
           "cta",
@@ -1722,9 +1722,9 @@
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes.",
+      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes. The look comes from optional tokens set once in the theme: --field-bg, --radius-field (falls back to --radius-sm), --field-frame (1 a box, 0 only the bottom rule: an underlined field with --field-bg: transparent and --field-inset: 0, or a filled one with a surface --field-bg) and --field-inset. Every look keeps one height. For a button joined to one input (newsletter, search, postcode) use input-group.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "form",
           "input",
@@ -1762,9 +1762,9 @@
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted.",
+      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted. Chips take the action shape (--radius-action, falling back to --radius-sm), so pill buttons make pill chips, and they match a Field control's height.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "form",
           "radio",
@@ -1825,6 +1825,48 @@
           "path": "src/components/ui/FormStatus.astro",
           "type": "registry:file",
           "target": "~/src/components/ui/FormStatus.astro"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:item",
+      "title": "Input group",
+      "description": "One labelled input joined to its submit button, for a newsletter sign-up, a site or catalogue search, or a postcode or booking-code lookup: matching heights, a hint and an error, a magnifier for search, and a stacked layout in narrow columns.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.24"
+      ],
+      "docs": "Import from src/components/ui/InputGroup.astro inside the site's own <form>, which keeps its action and method (a search form uses method=\"get\" and role=\"search\"). Pass label, name and action (the button's words, naming what happens). type is text, email, search, tel, url or number; search adds a magnifier. variant solid or outline joins the button to the field's end; quiet sets a text action beside it, which suits underlined fields. hint and error render under the row, wired with aria-describedby; error sets aria-invalid. hideLabel keeps the label for screen readers only, when the action and placeholder already say what goes in. Other attributes (autocomplete, placeholder, inputmode, pattern) go to the input. The input reads the same field tokens as field (--field-bg, --radius-field, --field-frame, --field-inset) and the button is the site's Button, so action tokens carry. Under 22rem of width the button stacks under the field at full width.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "input",
+          "newsletter",
+          "signup",
+          "subscribe",
+          "search",
+          "search bar",
+          "lookup",
+          "postcode",
+          "email capture",
+          "button",
+          "accessible"
+        ],
+        "useWhen": "One answer and one action: a newsletter or waitlist sign-up, a site or catalogue search, a postcode, order or booking-code lookup.",
+        "avoidWhen": "The form asks for more than one answer (use field rows and a Button), or the search needs live suggestions and filters (use filter-collection).",
+        "placement": "inline",
+        "summary": "labelled input joined to its submit button (label, name, action, type?, variant?, hint?, error?, hideLabel?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/InputGroup.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/InputGroup.astro"
         }
       ]
     },

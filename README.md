@@ -33,7 +33,7 @@ import HeroSplit from "../components/blocks/HeroSplit.astro";
 | Features | `features-bento`, `features-editorial` |
 | Content | `collection`, `gallery`, `article`, `facts`, `schedule`, `compare`, `menu-list`, `price-board`, `index-register`, `contents-list`, `locations-visit`, `detail-dialog`, `filter-collection`, `compare-tray` |
 | Footers | `footer-minimal`, `footer-columns`, `footer-wordmark`, `footer-cta`, `footer-colophon` |
-| Forms | `field`, `choice-group`, `form-status` |
+| Forms | `field`, `choice-group`, `input-group`, `form-status` |
 | Foundation | `button`, `breadcrumbs`, `pager`, `tokens` |
 
 List, search or inspect them from the CLI:
