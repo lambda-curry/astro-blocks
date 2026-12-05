@@ -3910,7 +3910,7 @@
       ],
       "useWhen": "The site has four to six destinations plus one primary action, and the page below has imagery or color the bar can float over.",
       "avoidWhen": "The site is a quiet single page, or the brand needs a large masthead. Use header-minimal or header-editorial instead.",
-      "summary": "menu for 4–6 destinations and an action (brand, logo?, links?[{label,href,target?}], action?, sticky?)",
+      "summary": "sticky raised nav (brand, links?, action?)",
       "placement": "page-start",
       "dependencies": [
         "button"
@@ -3996,20 +3996,22 @@
     {
       "name": "header-editorial",
       "title": "Editorial header",
-      "description": "A magazine masthead: a centered wordmark with tagline, a top line for an issue or place, and section links between double rules that wrap instead of hiding.",
+      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a native mobile directory.",
       "category": "header",
-      "version": "0.1.6",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "masthead",
         "editorial",
         "publication",
-        "centered",
+        "magazine",
+        "issue edition",
+        "section directory",
         "no javascript"
       ],
-      "useWhen": "The site publishes writing or has distinct sections, and the name deserves to be the loudest thing at the top.",
-      "avoidWhen": "The site needs a primary action in the header more than a wordmark, or the name is long. Use header-floating or header-minimal.",
-      "summary": "publication masthead with room for a tagline (brand, logo?, tagline?, meta?, links?[{label,href,target?}], action?)",
+      "useWhen": "A magazine or journal needs the current issue and its sections to be easy to find. Use edition for a dated issue with a mobile directory and the centered layout for a symmetrical nameplate with all sections visible.",
+      "avoidWhen": "The name is long or the visitor needs a task-led header. Use header-minimal or header-dock.",
+      "summary": "browse an issue (brand, layout?, meta?, links?)",
       "placement": "page-start",
       "dependencies": [
         "button"
@@ -4017,8 +4019,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeaderEditorial.astro",
-          "bytes": 5335,
-          "sha256": "932693b47c63e72e013728933b85be8f397e97551aa74658c5f89e6392417fda"
+          "bytes": 13641,
+          "sha256": "185c856ff6c5f26aeec90861d9cd2e85dcce04a06b8efe681bc6351cbda454ba"
         }
       ],
       "import": "../components/blocks/HeaderEditorial.astro",
@@ -4057,13 +4059,39 @@
           "type": "Link[]",
           "required": false,
           "default": "[]",
-          "description": "Sections. They stay visible and wrap onto more lines on narrow screens."
+          "description": "Sections. They wrap below the wordmark when centered and open in a directory on narrow editions."
         },
         {
           "name": "action",
           "type": "Link",
           "required": false,
           "description": "One action at the top right, such as Subscribe."
+        },
+        {
+          "name": "layout",
+          "type": "\"centered\" | \"edition\"",
+          "required": false,
+          "default": "\"centered\"",
+          "description": "Edition sets the name and tagline on opposite ends of a folio, with a native section directory."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"edition-sections\"",
+          "description": "Unique id for an edition directory when the page contains multiple editorial headers."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "default": "navLabel"
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
         },
         {
           "name": "navLabel",
@@ -4080,9 +4108,205 @@
         "Link": "{ label: string; href: string; target?: string }"
       },
       "slots": [],
-      "clientScript": false,
-      "usage": "---\nimport HeaderEditorial from \"../components/blocks/HeaderEditorial.astro\";\n---\n\n<HeaderEditorial\n  brand=\"Kestrel Review\"\n  tagline=\"Essays, fiction and criticism from the Pacific Northwest\"\n  meta=\"Issue 42 · Autumn 2026\"\n  links={[\n    { label: \"Essays\", href: \"/essays\" },\n    { label: \"Fiction\", href: \"/fiction\" },\n    { label: \"Poetry\", href: \"/poetry\" },\n    { label: \"Interviews\", href: \"/interviews\" },\n    { label: \"Archive\", href: \"/archive\" },\n  ]}\n  action={{ label: \"Subscribe\", href: \"/subscribe\" }}\n/>\n",
+      "clientScript": true,
+      "usage": "---\nimport HeaderEditorial from \"../components/blocks/HeaderEditorial.astro\";\n---\n\n<HeaderEditorial\n  layout=\"edition\"\n  brand=\"Kestrel Review\"\n  tagline=\"Essays, fiction and criticism from the Pacific Northwest\"\n  meta=\"Issue 42 · Autumn 2026\"\n  links={[\n    { label: \"Essays\", href: \"/essays\" },\n    { label: \"Fiction\", href: \"/fiction\" },\n    { label: \"Poetry\", href: \"/poetry\" },\n    { label: \"Interviews\", href: \"/interviews\" },\n    { label: \"Archive\", href: \"/archive\" },\n  ]}\n  action={{ label: \"Subscribe\", href: \"/subscribe\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-editorial#v0.1.24"
+    },
+    {
+      "name": "header-studio",
+      "title": "Studio side index",
+      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a compact mobile menu.",
+      "category": "header",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "portfolio",
+        "studio",
+        "architecture",
+        "practice",
+        "wordmark",
+        "index menu"
+      ],
+      "useWhen": "A portfolio needs a visible work index and a direct inquiry route while imagery or project material leads the opening. Use a side rail when the opening still has room.",
+      "avoidWhen": "The opening needs the whole desktop measure, or visitors have service tasks they must compare. Use header-minimal or header-dock.",
+      "summary": "browse work or inquire (brand, links?, action?)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeaderStudio.astro",
+          "bytes": 11341,
+          "sha256": "d5a8686d8e9c820238f5bae01108919cdbb88f3be4b4ac4f953bc7c4d7175588"
+        }
+      ],
+      "import": "../components/blocks/HeaderStudio.astro",
+      "props": [
+        {
+          "name": "brand",
+          "type": "string",
+          "required": true,
+          "description": "Studio name, or the accessible name of a slotted wordmark."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "logo",
+          "type": "{ src: string; alt?: string; width?: number; height?: number }",
+          "required": false,
+          "description": "A complete studio logo. For a symbol beside the live name, use the mark slot."
+        },
+        {
+          "name": "discipline",
+          "type": "string",
+          "required": false,
+          "description": "The practice's discipline, such as \"Architecture & interiors\"."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "A short index of real studio and work destinations."
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "One direct route to the practice, such as project inquiries."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"studio-index\"",
+          "description": "Unique id when there is more than one studio index on the page."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Index\""
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        }
+      ],
+      "passthrough": [
+        "header"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [
+        "brand",
+        "mark",
+        "utility"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport HeaderStudio from \"../components/blocks/HeaderStudio.astro\";\n---\n\n<HeaderStudio\n  brand=\"Section Office\"\n  discipline=\"Architecture & interiors\"\n  links={[\n    { label: \"Material studies\", href: \"/work\" },\n    { label: \"Approach\", href: \"/approach\" },\n    { label: \"Studio\", href: \"/studio\" },\n  ]}\n  action={{ label: \"Inquiries\", href: \"/contact\" }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-studio#v0.1.24"
+    },
+    {
+      "name": "header-photo-rail",
+      "title": "Photo wayfinding header",
+      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside a native menu.",
+      "category": "header",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "floating",
+        "overlay",
+        "photography",
+        "hospitality",
+        "wordmark",
+        "popover menu"
+      ],
+      "useWhen": "A photo-led property or destination needs a visible way to explore and book over crops with mixed tones.",
+      "avoidWhen": "The image has no clear space around its subject, or the site needs many destinations visible at a glance. Use header-minimal or header-dock.",
+      "summary": "wayfinding and booking over a photo (brand, links?, action?)",
+      "placement": "page-start",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/blocks/HeaderPhotoRail.astro",
+          "bytes": 11263,
+          "sha256": "2d2fa477b9e0cb3819fa9288214cb95614f99344543abd6343bdd221859386d8"
+        }
+      ],
+      "import": "../components/blocks/HeaderPhotoRail.astro",
+      "props": [
+        {
+          "name": "brand",
+          "type": "string",
+          "required": true,
+          "description": "Property or destination name, or the accessible name of a slotted logotype."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "\"/\""
+        },
+        {
+          "name": "logo",
+          "type": "{ src: string; alt?: string; width?: number; height?: number }",
+          "required": false,
+          "description": "A complete logotype. For a symbol beside the live name, use the mark slot."
+        },
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "Primary wayfinding destinations. Keep this list short so the photo has room."
+        },
+        {
+          "name": "action",
+          "type": "Link",
+          "required": false,
+          "description": "The primary action stays visible at every width."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"photo-rail-menu\"",
+          "description": "Unique menu id when there is more than one photo rail on the page."
+        },
+        {
+          "name": "menuLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Explore\""
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        }
+      ],
+      "passthrough": [
+        "header"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string }"
+      },
+      "slots": [
+        "brand",
+        "mark",
+        "utility"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport HeaderPhotoRail from \"../components/blocks/HeaderPhotoRail.astro\";\n---\n\n<HeaderPhotoRail\n  brand=\"Narrows House\"\n  links={[\n    { label: \"The house\", href: \"/house\" },\n    { label: \"The shore\", href: \"/shore\" },\n    { label: \"Getting here\", href: \"/getting-here\" },\n  ]}\n  action={{ label: \"Plan a stay\", href: \"/stay\" }}\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-photo-rail#v0.1.24"
     },
     {
       "name": "header-transparent",
@@ -4100,7 +4324,7 @@
       ],
       "useWhen": "The page opens with a full-bleed photograph or artwork that should start at the very top.",
       "avoidWhen": "The opening is text on a plain background, or the image is busy where the header sits. Use header-minimal or header-floating.",
-      "summary": "nav over opening artwork (brand, logo?, links?[{label,href,target?}], action?, tone?, solidOnScroll?)",
+      "summary": "ink over quiet hero art (brand, links?, tone?)",
       "placement": "page-start",
       "dependencies": [
         "button"
@@ -4203,7 +4427,7 @@
       ],
       "useWhen": "There are only a few destinations and every one should stay visible, especially on phones.",
       "avoidWhen": "There are more than five links, or the header should overlay imagery.",
-      "summary": "quiet nav, every link visible (brand, logo?, links?[{label,href,target?}], action?, tone?, divider?)",
+      "summary": "a few visible links (brand, links?, action?)",
       "placement": "page-start",
       "dependencies": [
         "button"
@@ -4298,7 +4522,7 @@
       ],
       "useWhen": "Visitors arrive to do one of a few concrete things — book, see prices, call, find hours — and a fact beside each link saves them a click, especially on phones.",
       "avoidWhen": "The site is a publication or portfolio with ordinary section links; use header-minimal or header-editorial. More than five destinations; use header-floating.",
-      "summary": "Task header with scent, phone thumb dock (brand, tasks[{label,href,hint?}], status?)",
+      "summary": "task and status dock (brand, tasks[], status?)",
       "placement": "page-start",
       "dependencies": [],
       "files": [
