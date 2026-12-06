@@ -4,6 +4,7 @@
 import "../../../styles/tokens.css";
 import "../../../styles/gallery-base.css";
 import fonts from "../../../data/originals/fonts.json";
+import { originalThemeUrls } from "../../../styles/originals/urls";
 
 interface Props {
   id: string;
@@ -14,7 +15,6 @@ interface Props {
 }
 
 const { id, pack, title, block, extraFonts = [] } = Astro.props;
-const themes = import.meta.glob<string>("../../../styles/originals/*.css", { query: "?url", import: "default", eager: true });
 const links = [...new Set([...((fonts as Record<string, string[]>)[pack] ?? []), ...extraFonts])].map((slug) => `/fonts/${slug}.css`);
 ---
 
@@ -30,7 +30,7 @@ const links = [...new Set([...((fonts as Record<string, string[]>)[pack] ?? []),
   <body class="original-page">
     {/* After the bundled styles, so the pack theme wins over tokens.css. */}
     {links.map((href) => <link rel="stylesheet" href={href} />)}
-    <link rel="stylesheet" href={themes[`../../../styles/originals/${pack}.css`]} data-theme-pack={pack} />
+    <link rel="stylesheet" href={originalThemeUrls[pack]} data-theme-pack={pack} />
     <slot />
     <aside class="provenance" aria-label="About this page">
       <p>

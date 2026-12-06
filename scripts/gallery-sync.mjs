@@ -78,7 +78,13 @@ async function saveMediaMapRecord(path, record) {
 // Gallery-owned files. Blocks arrive through registry_add; the draft keeps its own Base and tokens.
 export async function manifest() {
   const list = async (directory, pattern) =>
-    (await readdir(join(root, directory)).catch(() => [])).filter((name) => pattern.test(name)).map((name) => `${directory}/${name}`);
+    (await readdir(join(root, directory)).catch(() => [])).filter((name) => pattern.test(name)).sort().map((name) => `${directory}/${name}`);
+  const listTree = async (directory, pattern) =>
+    (await readdir(join(root, directory), { recursive: true }).catch(() => []))
+      .map((name) => String(name).replaceAll("\\", "/"))
+      .filter((name) => pattern.test(name))
+      .sort()
+      .map((name) => `${directory}/${name}`);
   return [
     // Put the resolver in the first edit batch so a stale media object stops all gallery edits.
     galleryMediaUrls,
@@ -103,13 +109,14 @@ export async function manifest() {
     "src/components/SiteFooter.astro",
     ...(await list("src/components/gallery", /\.astro$/)),
     // The original expert openings and the hero proof pages, with the brand packs and themes they read.
-    ...(await list("src/components/gallery/originals", /\.astro$/)),
+    ...(await listTree("src/components/gallery/originals", /\.astro$/)),
     ...(await list("src/components/gallery/hero-proofs", /\.astro$/)),
     // The complete pages: one fictional business each, composed only from installed blocks.
     ...(await list("src/components/gallery/pages", /\.astro$/)),
     "src/data/gallery-pages.json",
     ...(await list("src/data/originals", /\.json$/)),
     ...(await list("src/styles/originals", /\.css$/)),
+    "src/styles/originals/urls.ts",
     ...(await list("src/components/examples", /\.astro$/)),
     ...(await list("src/components/examples/recipes", /\.astro$/)),
     "src/pages/index.astro",

@@ -6,6 +6,7 @@
 // with the same content. /canvas/hero-proof/hero-letterboard?brand=alt&theme=ink
 import Canvas from "../../../layouts/Canvas.astro";
 import fonts from "../../../data/originals/fonts.json";
+import { originalThemeUrls } from "../../../styles/originals/urls";
 
 const name = Astro.params.name ?? "";
 const requested = Astro.url.searchParams.get("brand") ?? "";
@@ -13,7 +14,6 @@ const brand = /^(alt\d*|control)$/.test(requested) ? requested : "original";
 const theme = Astro.url.searchParams.get("theme");
 const examples = import.meta.glob<{ default: any }>("../../../components/examples/hero-*.astro", { eager: true });
 const alts = import.meta.glob<{ default: any }>("../../../components/gallery/hero-proofs/*.astro", { eager: true });
-const packThemes = import.meta.glob<string>("../../../styles/originals/*.css", { query: "?url", import: "default", eager: true });
 const stage = brand === "original" && theme === "pack" ? examples[`../../../components/examples/${name}.stage.astro`] : undefined;
 const Example = brand === "original" ? (stage ?? examples[`../../../components/examples/${name}.astro`])?.default : alts[`../../../components/gallery/hero-proofs/${name}.${brand}.astro`]?.default;
 // Stages and proofs lay out their own header and <main> as siblings; a bare usage example gets its <main> here.
@@ -36,7 +36,7 @@ const packOf: Record<string, string> = {
   "hero-playbill": "larkin",
 };
 const pack = theme === "pack" && (brand === "original" || brand === "control") ? packOf[name] : undefined;
-const packCss = pack ? packThemes[`../../../styles/originals/${pack}.css`] : undefined;
+const packCss = pack ? originalThemeUrls[pack] : undefined;
 const packFonts = pack ? ((fonts as Record<string, string[]>)[pack] ?? []).map((slug) => `/fonts/${slug}.css`) : [];
 ---
 

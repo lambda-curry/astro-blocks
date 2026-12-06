@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, link, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -509,4 +509,37 @@ test("private byte verification redeems the existing grant on its exact draft or
   await writeFile(previewFile, "https://foreign.example/?access=fake.signed");
   await assert.rejects(openGalleryMediaReader(unusedTool, siteId, options, get), /signed Site Boulder draft link/);
   assert.equal(requested.length, 3);
+});
+
+test("BlockExample targets resolve every raster gallery photo through gallery-media-urls.json", async () => {
+  const blockExample = await readFile(join(repo, "src/components/gallery/BlockExample.astro"), "utf8");
+  const mediaManifest = JSON.parse(await readFile(join(repo, "gallery-media.json"), "utf8"));
+  const approvedPaths = new Set(mediaManifest.assets.map((asset) => asset.path));
+  const imports = [...blockExample.matchAll(/import\s+\w+\s+from\s+"(\.\.\/examples\/[^"]+)";/g)].map((match) => match[1]);
+  assert.ok(imports.includes("../examples/hero-poster-bill.stage.astro"), "BlockExample must use hero-poster-bill.stage.astro");
+  for (const rel of imports) {
+    const filePath = join(repo, "src/components/gallery", rel);
+    const content = await readFile(filePath, "utf8");
+    const rasters = [...content.matchAll(/\/gallery\/[^"'\s]+\.(?:jpg|jpeg|png|webp)/g)].map((match) => match[0]);
+    if (rasters.length === 0) continue;
+    assert.match(content, /gallery-media-urls\.json/, `${rel} must resolve raster gallery paths through gallery-media-urls.json`);
+    assert.match(content, /\?\?\s*path|revision\s*===\s*0\s*\?\s*path/, `${rel} must keep local fallback to the portable path`);
+    for (const raster of rasters) {
+      assert.ok(approvedPaths.has(raster), `${rel} references ${raster} which must be approved in gallery-media.json`);
+    }
+  }
+});
+
+test("gallery-sync manifest includes nested originals, hero-poster-bill stage, static theme URLs, and avoids unsupported glob queries", async () => {
+  const { manifest: galleryManifest, source } = await import("./gallery-sync.mjs");
+  const paths = await galleryManifest();
+  assert.ok(paths.includes("src/components/examples/hero-poster-bill.stage.astro"));
+  assert.ok(paths.includes("src/components/gallery/originals/larkin/HallHeader.astro"));
+  assert.ok(paths.includes("src/components/gallery/originals/larkin/Opening.astro"));
+  assert.ok(paths.includes("src/styles/originals/urls.ts"));
+  for (const path of paths) {
+    if (!/\.(astro|ts|js|mjs)$/.test(path)) continue;
+    const content = (await readFile(join(repo, source(path)), "utf8")).replace(/^\s*\/\/.*$/gm, "");
+    assert.doesNotMatch(content, /import\.meta\.glob[^;]*query\s*:/, `${path} must not use import.meta.glob(..., { query }) rejected by Site Boulder authored-source policy`);
+  }
 });
