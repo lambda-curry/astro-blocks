@@ -1,0 +1,115 @@
+---
+// Tidewater Oral History Project, a fictional volunteer archive, as one complete page. Art direction: a listening room
+// after dark. One of the two quotes the interviewees cleared opens the page on a single colour field; the stories follow
+// as a printed contents page, the evenings as a quiet programme, and the ask (record an interview) closes on a band
+// before the footer. The interviewees gave permission for audio and quotes only, so there are no photographs at all.
+import HeaderMinimal from "../../blocks/HeaderMinimal.astro";
+import HeroQuote from "../../blocks/HeroQuote.astro";
+import ContentsList from "../../blocks/ContentsList.astro";
+import Schedule from "../../blocks/Schedule.astro";
+import StepsNumbered from "../../blocks/StepsNumbered.astro";
+import FooterColophon from "../../blocks/FooterColophon.astro";
+
+const archive = "https://archive.tidewateroralhistory.example";
+const email = { label: "stories@tidewateroralhistory.example", href: "mailto:stories@tidewateroralhistory.example" };
+---
+
+<HeaderMinimal
+  brand="Tidewater Oral History Project"
+  links={[
+    { label: "Stories", href: "#stories" },
+    { label: "Evenings", href: "#evenings" },
+    { label: "Volunteer", href: "#volunteer" },
+    { label: "Archive", href: archive, target: "_blank" },
+  ]}
+  divider={false}
+/>
+<main class="tw">
+  <HeroQuote
+    quote={{ text: "When the Belle stopped running, the island got farther away.", by: "Tom Carreau", role: "ferry deckhand" }}
+    drift="farther away."
+    source={{ lead: "His interview:", label: "Last ferry crossing of the Annick Belle", href: archive, target: "_blank", meta: "1966 · 22 minutes" }}
+    title="Tidewater Oral History Project"
+    lede="We are an all-volunteer group recording stories from people who worked the docks, canneries and ferries around Port Annick, Maine."
+    details={[
+      { label: "Next listening evening", when: "Thu Feb 11, 6:30 pm", title: "Cannery Voices", href: "#evenings", note: "Port Annick Public Library, 12 Water St · Free" },
+      { title: "Listen in the archive", href: archive, target: "_blank", note: "41 recorded interviews so far" },
+    ]}
+  />
+
+  <div class="tw-rail tw-stories">
+    <ContentsList
+      id="stories"
+      title="Stories"
+      intro="Three of our 41 recorded interviews. Each title opens the full recording in the archive."
+      numerals="roman"
+      entries={[
+        { title: "Night shift at the sardine cannery", href: archive, target: "_blank", byline: "Ruth Ellery", context: "1958–1971", length: "38 minutes", quote: "You could smell the cannery from the church steps." },
+        { title: "Last ferry crossing of the Annick Belle", href: archive, target: "_blank", byline: "Tom Carreau, ferry deckhand", context: "1966", length: "22 minutes" },
+        { title: "Mending nets with my grandmother", href: archive, target: "_blank", byline: "Ana Sousa", context: "1950s", length: "27 minutes" },
+      ]}
+      footnote={{ label: "All 41 interviews in the archive", href: archive, target: "_blank", text: "Recordings are hosted there because they can't be embedded here." }}
+    />
+  </div>
+
+  <div class="tw-rail tw-evenings">
+    <Schedule
+      id="evenings"
+      title="Listening evenings"
+      intro="An hour of recordings, then tea and talk. All evenings are free, in the community room of Port Annick Public Library, 12 Water St."
+      days={[
+        {
+          label: "Thursday 11 February",
+          date: "2027-02-11",
+          sessions: [{ time: "18:30", end: "20:00", title: "Cannery Voices", place: "Community room", text: "Recordings from the sardine cannery, starting with Ruth Ellery's night shifts.", tag: "Free" }],
+        },
+        {
+          label: "Thursday 11 March",
+          date: "2027-03-11",
+          sessions: [{ time: "18:30", end: "20:00", title: "Ferries and Crossings", place: "Community room", text: "Recordings from the ferries, starting with Tom Carreau on the Annick Belle's last crossing.", tag: "Free" }],
+        },
+      ]}
+    />
+  </div>
+
+  <StepsNumbered
+    id="volunteer"
+    title="Record an interview"
+    intro="Most of the archive was recorded by neighbours who had never held a recorder before. Or tell us who we should record: the same email works for both."
+    tone="surface"
+    layout="track"
+    steps={[
+      { title: "Email us", text: "Say whether you want to record, or who we should talk to.", detail: "By email" },
+      { title: "One Saturday morning", text: "Training covers the recorder, the permission form and how to listen.", detail: "At the library" },
+      { title: "Record a story", text: "Your first interview is with a narrator you know or one we suggest.", detail: "About an hour" },
+    ]}
+  />
+</main>
+<FooterColophon
+  name="Tidewater Oral History Project"
+  signoff="Know someone we should record? Tell us."
+  columns={[
+    { title: "Write", lines: ["We have no phone line or office."], links: [email] },
+    { title: "Meet", lines: ["Port Annick Public Library", "Community room, 12 Water St"] },
+    { title: "Listen", links: [{ label: "The archive", href: archive, target: "_blank" }, { label: "Listening evenings", href: "#evenings" }] },
+  ]}
+  credit={{ label: "Built with Astro Blocks", href: "/" }}
+/>
+
+<style>
+  .tw-rail {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  /* A slow, even pace: the contents page gets the widest breath after the quote, the programme follows closer, as its
+     next page would in print. */
+  .tw-stories {
+    padding-block: var(--section-gap, clamp(3rem, 8vw, 7rem)) calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.5);
+  }
+  .tw-evenings {
+    padding-block-end: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.5);
+  }
+  .tw-stories > :global(.contents-list) {
+    max-inline-size: 56rem;
+  }
+</style>

@@ -1,0 +1,143 @@
+---
+// Open Plate, a fictional print shop for open-access museum prints, as one complete page. Art direction: a small
+// exhibition with a shop counter at the end. Two prints sit inside the opening line, the wall hangs six with museum
+// labels on a band of its own, and the counter pairs the price card with how a print is made, side by side, so the
+// page closes on the practical facts. The prints are CC0 Cleveland Museum of Art reproductions listed in
+// gallery-media.json. Each resolves through gallery-media-urls.json by its local path, like the gallery block's stage:
+// the hosted media URL once synced, the local file before any sync, and otherwise the registry's own plate drawings.
+import HeroInlineMedia from "../../blocks/HeroInlineMedia.astro";
+import Gallery from "../../blocks/Gallery.astro";
+import PriceBoard from "../../blocks/PriceBoard.astro";
+import StepsNumbered from "../../blocks/StepsNumbered.astro";
+import FooterColophon from "../../blocks/FooterColophon.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const resolve = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const shop = "https://shop.openplate.example";
+const prints = [
+  { path: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", size: "l" as const },
+  { path: "/gallery/cma-1991-219.jpg", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", size: "m" as const },
+  { path: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", size: "m" as const },
+  { path: "/gallery/cma-2006-120.jpg", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, caption: "A moth, three butterflies and two beetles", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "1646 · etching", credit: "Cleveland Museum of Art, 2006.120. CC0.", href: "https://clevelandart.org/art/2006.120", size: "m" as const },
+  { path: "/gallery/cma-2025-111.jpg", alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · multicolour woodblock print", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", size: "s" as const },
+  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple and line engraving", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", size: "m" as const },
+].map(({ path, ...print }) => ({ ...print, src: resolve(path) }));
+// The registry's own plate drawings (public/gallery/plate-*.svg, MIT), each with its own alt, label and credit.
+const drawings = [
+  { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250, caption: "Hart's-tongue fern", maker: "Odile Marsh (b. 1981)", detail: "2025 · linocut, two colours", credit: "Gallery art, MIT", href: `${shop}/prints/fern`, size: "l" as const },
+  { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: `${shop}/prints/shell`, size: "m" as const },
+  { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: `${shop}/prints/pear`, size: "m" as const },
+  { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: `${shop}/prints/moth`, size: "m" as const },
+  { src: "/gallery/plate-seedheads.svg", alt: "Three round seed heads on thin stems, drawn in black ink", width: 1000, height: 1080, caption: "Seed heads", maker: "Ruth Calder (b. 1990)", detail: "2024 · drypoint", credit: "Gallery art, MIT", href: `${shop}/prints/seed-heads`, size: "s" as const },
+  { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: `${shop}/prints/cornflowers`, size: "m" as const },
+];
+// Either every museum print resolves, or the page shows the drawings throughout (no mixed wall, no borrowed labels).
+const ready = prints.every((print) => print.src !== undefined);
+const wall = (ready ? prints.map((print) => ({ ...print, src: print.src as string })) : drawings).map((print) => ({ ...print, target: "_blank" as const }));
+const lily = wall[0];
+const plums = wall[2];
+---
+
+<main class="op">
+  <HeroInlineMedia
+    brand="Open Plate"
+    links={[
+      { label: "On the wall", href: "#wall" },
+      { label: "Sizes", href: "#sizes" },
+      { label: "How we print", href: "#process" },
+    ]}
+    action={{ label: "Shop prints", href: shop }}
+    lines={[
+      { lead: "Museum plates,", image: { src: lily.src, alt: lily.alt, width: lily.width, height: lily.height, position: "50% 30%", shape: "leaf" } },
+      { lead: "printed again", image: { src: plums.src, alt: plums.alt, width: plums.width, height: plums.height, position: "50% 40%", shape: "round" }, tail: "on cotton rag." },
+    ]}
+    caption={ready ? "Open-access prints, Cleveland Museum of Art, CC0" : "Gallery drawings, MIT"}
+    place="41 Foundry Lane, Providence, RI"
+    facts={["Thu–Sun 11 am–6 pm", "closed Mon–Wed"]}
+  />
+
+  <Gallery
+    id="wall"
+    title="On the wall this season"
+    intro={ready ? "Six plates from the Cleveland Museum of Art's open-access collection. Every label names the maker, the method and the museum's accession number." : "Six plates on the wall. Every label names the maker, the year and the method."}
+    layout="wall"
+    tone="surface"
+    counter="Plate"
+    items={wall}
+  />
+
+  <div class="op-counter">
+    <div class="op-card">
+      <PriceBoard
+        id="sizes"
+        title="Sizes and prices"
+        intro="Printed to order on 310 gsm cotton rag and posted flat within a week."
+        surface="card"
+        rows={[
+          { name: "Small", price: "$38", note: "8 × 10 in" },
+          { name: "Medium", price: "$64", note: "12 × 16 in" },
+          { name: "Large", price: "$110", note: "18 × 24 in" },
+          { name: "Framing", price: "from $85", note: "oak or black ash, glazed" },
+        ]}
+        notice="We print public-domain plates only, so we can't reproduce other artwork."
+        actions={[{ label: "Order a print", href: shop }]}
+        aside="Or collect it from the shop."
+      />
+    </div>
+    <div class="op-steps">
+      <StepsNumbered
+        id="process"
+        title="How a print is made"
+        layout="list"
+        steps={[
+          { title: "Start from the museum's file", text: "The largest open-access scan the museum publishes, never a copy of a copy.", detail: "Source" },
+          { title: "Proof on the final paper", text: "Colour is matched to the museum's reference before a sheet is printed.", detail: "Proof" },
+          { title: "Print and trim", text: "Pigment inks on cotton rag, trimmed with a margin for the label.", detail: "Print" },
+          { title: "Label the back", text: "Maker, method and accession number, so the plate can always be traced.", detail: "Label" },
+        ]}
+      />
+    </div>
+  </div>
+</main>
+<FooterColophon
+  name="Open Plate"
+  signoff="These plates belong to everyone. We just print them well."
+  tone="surface"
+  columns={[
+    { title: "Shop", lines: ["41 Foundry Lane", "Providence, RI 02903"] },
+    {
+      title: "Hours",
+      rows: [
+        { label: "Thu–Sun", value: "11 am–6 pm" },
+        { label: "Mon–Wed", value: "Closed" },
+      ],
+    },
+    { title: "Order", links: [{ label: "Shop prints online", href: shop }, { label: "hello@openplate.example", href: "mailto:hello@openplate.example" }] },
+    { title: "Sources", lines: [ready ? "Plates from the Cleveland Museum of Art open-access collection, released under CC0." : "Plate drawings from the Astro Blocks gallery, MIT."] },
+  ]}
+  credit={{ label: "Built with Astro Blocks", href: "/" }}
+/>
+
+<style>
+  .op-counter {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-7, 3rem) clamp(2rem, 6vw, 6rem);
+    align-items: start;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: var(--section-gap, clamp(3rem, 8vw, 7rem));
+  }
+  /* The steps block brings its own half section gap; the card sets the counter's top line. */
+  .op-steps > :global(.steps-numbered) {
+    padding-block-start: 0;
+  }
+</style>

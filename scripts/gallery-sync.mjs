@@ -104,6 +104,9 @@ export async function manifest() {
     // The original expert openings and the hero proof pages, with the brand packs and themes they read.
     ...(await list("src/components/gallery/originals", /\.astro$/)),
     ...(await list("src/components/gallery/hero-proofs", /\.astro$/)),
+    // The complete pages: one fictional business each, composed only from installed blocks.
+    ...(await list("src/components/gallery/pages", /\.astro$/)),
+    "src/data/gallery-pages.json",
     ...(await list("src/data/originals", /\.json$/)),
     ...(await list("src/styles/originals", /\.css$/)),
     ...(await list("src/components/examples", /\.astro$/)),
@@ -122,6 +125,8 @@ export async function manifest() {
     "src/pages/canvas/hero-proof/[name].astro",
     "src/pages/originals/index.astro",
     "src/pages/originals/[id].astro",
+    "src/pages/pages/index.astro",
+    "src/pages/pages/[id].astro",
     serviceGrammar,
     ...hosted,
     ...(await list("public/gallery", /\.svg$/)),

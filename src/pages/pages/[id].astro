@@ -1,0 +1,24 @@
+---
+// One complete page for a fictional business, composed only from installed registry blocks under one installable style
+// or gallery theme. ?theme= renders the same page under another style through the canvas layout, so every look is the
+// exact installable file the canvases use.
+import Canvas from "../../layouts/Canvas.astro";
+import PageNote from "../../components/gallery/pages/PageNote.astro";
+import pages from "../../data/gallery-pages.json";
+import themes from "../../data/gallery-themes.json";
+
+const modules = import.meta.glob<{ default: any }>("../../components/gallery/pages/*.astro", { eager: true });
+const id = Astro.params.id ?? "";
+const page = pages.find((entry) => entry.id === id);
+const Composition = modules[`../../components/gallery/pages/${id}.astro`]?.default;
+if (!page || !Composition) return new Response("Not found", { status: 404 });
+const asked = Astro.url.searchParams.get("theme");
+const theme = asked && themes.some((entry) => entry.id === asked) ? asked : page.theme;
+const note = { id: page.id, business: page.business, kind: page.kind, blocks: page.blocks, home: page.theme, current: theme, alternate: page.alternate };
+---
+
+<Canvas title={page.business} theme={theme}>
+  <PageNote placement="top" {...note} />
+  <Composition />
+  <PageNote placement="end" {...note} />
+</Canvas>

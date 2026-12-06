@@ -1,0 +1,130 @@
+---
+// Halden Roe Architects, a fictional two-partner practice, as one complete page under the gallery's existing Editorial
+// theme. Art direction: a practice folio. An edition masthead, one material photograph under the opening, then an index
+// of the three projects set as type (the practice's own photographs aren't cleared, so no stock photo stands beside a
+// project name), a short run of material studies labelled as stock, and the paid first step laid out as a route on a
+// band before the footer.
+import HeaderEditorial from "../../blocks/HeaderEditorial.astro";
+import HeroOverlap from "../../blocks/HeroOverlap.astro";
+import IndexRegister from "../../blocks/IndexRegister.astro";
+import Gallery from "../../blocks/Gallery.astro";
+import OfferPath from "../../blocks/OfferPath.astro";
+import FooterColophon from "../../blocks/FooterColophon.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const email = { label: "studio@haldenroe.example", href: "mailto:studio@haldenroe.example" };
+const credit = "Stock photograph, not our building.";
+---
+
+<HeaderEditorial
+  brand="Halden Roe Architects"
+  layout="edition"
+  meta="Portland, Oregon"
+  tagline="Houses, ADUs and small civic buildings"
+  links={[
+    { label: "Projects", href: "#projects" },
+    { label: "How we work", href: "#process" },
+    { label: "Studio", href: "#studio" },
+  ]}
+  action={{ label: "Email the studio", href: email.href }}
+  menuId="halden-sections"
+/>
+<main class="hr">
+  <HeroOverlap
+    title="Houses, additions, ADUs and small civic buildings."
+    lede="Mara Halden and Theo Roe, plus two staff, in Portland, Oregon. Licensed in Oregon and Washington."
+    facts={[
+      { label: "First step", value: "Paid feasibility study, $2,400 for most houses and ADUs", figure: "$2,400" },
+      { label: "Fees", value: "Usually 10–15% of construction cost" },
+      { label: "Studio", value: "2117 SE Division St, Portland, visits by appointment" },
+    ]}
+    action={{ label: "Ask for a feasibility study", href: email.href }}
+    image={{ src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183 }}
+    caption="Illustrative photograph, not a Halden Roe building."
+  />
+
+  <div class="hr-rail hr-index">
+    <IndexRegister
+      id="projects"
+      title="Projects"
+      kicker="3 projects · 2023–2026"
+      intro="A backyard unit, a library and a house on a hill. Photographs follow once our photographer's set is cleared."
+      columns={["Place", "Size", "Status"]}
+      entries={[
+        { title: "Alder Street ADU", text: "A backyard unit clad in cedar, with one big north window over the desk.", values: ["Portland, OR", "640 sq ft", "Completed 2024"] },
+        { title: "Kelso Community Library", text: "A branch library renovated and extended: we kept the 1962 brick shell and added a timber reading room.", values: ["Kelso, WA", "6,200 sq ft", "Completed 2023"] },
+        { title: "Ridge House", text: "A new house on a steep lot.", values: ["Hood River, OR", "2,100 sq ft", "In construction · 2026"] },
+      ]}
+    />
+  </div>
+
+  <div class="hr-rail hr-materials">
+    <Gallery
+      title="Materials we return to"
+      intro="Stock photographs for atmosphere only. None of them shows our work."
+      layout="grid"
+      ratio="1 / 1"
+      items={[
+        { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete", credit },
+        { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Timber lining", credit },
+        { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Daylight", credit },
+        { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Steel and concrete", credit },
+      ]}
+    />
+  </div>
+
+  <div class="hr-band">
+    <div class="hr-rail">
+      <OfferPath
+        id="process"
+        title="How a project starts"
+        intro="Every project begins with a paid feasibility study, so you know what your lot, budget and code allow before you commit to a design."
+        offer={{
+          kicker: "Step 1",
+          title: "Feasibility study",
+          price: "$2,400",
+          priceNote: "for most houses and ADUs",
+          includes: ["Zoning, code and site constraints", "What the budget can build", "A recommendation on whether to go ahead"],
+          action: { label: "Ask for a feasibility study", href: email.href },
+        }}
+        steps={[
+          { title: "Schematic design", text: "Plans and massing, revised with you until they fit." },
+          { title: "Permits and drawings", text: "Construction drawings and the permit set." },
+          { title: "Construction administration", text: "Site visits and answers for your builder until handover.", detail: "Fees usually 10–15% of construction cost" },
+        ]}
+        boundary="We don't do commercial interiors or developer spec housing."
+      />
+    </div>
+  </div>
+</main>
+<FooterColophon
+  id="studio"
+  name="Halden Roe Architects"
+  signoff="Tell us about the lot and what you hope to build."
+  columns={[
+    { title: "Studio", lines: ["2117 SE Division St", "Portland, OR 97202", "Visits by appointment"] },
+    { title: "Contact", links: [email, { label: "(503) 555-0182", href: "tel:+15035550182" }] },
+    { title: "Practice", lines: ["Mara Halden and Theo Roe, plus two staff", "Licensed in Oregon and Washington"] },
+  ]}
+  credit={{ label: "Built with Astro Blocks", href: "/" }}
+/>
+
+<style>
+  .hr-rail {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  /* Folio pacing: a full breath after the opening, the material studies tucked close under the index as its plates,
+     then the route on its own band. */
+  .hr-index {
+    padding-block: var(--section-gap, clamp(3rem, 8vw, 7rem)) 0;
+  }
+  .hr-materials {
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.25) calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.5);
+  }
+  .hr-band {
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.75);
+    background: var(--color-surface, #f4f4f2);
+  }
+</style>

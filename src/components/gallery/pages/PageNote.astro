@@ -1,0 +1,200 @@
+---
+// The honest caption on a composed gallery page: what the business is, which installed blocks build the page and which
+// style it runs under, with links to each block's page and the same page under every other style. The top line is
+// short; the full list sits after the site's footer, so the page reads as the site first.
+import themes from "../../../data/gallery-themes.json";
+
+interface Props {
+  placement: "top" | "end";
+  id: string;
+  business: string;
+  kind: string;
+  blocks: string[];
+  /** The style the page was art-directed for. */
+  home: string;
+  /** The style it renders under now. */
+  current: string;
+  alternate: string;
+}
+
+const { placement, id, business, kind, blocks, home, current, alternate } = Astro.props;
+const byId = new Map(themes.map((theme) => [theme.id, theme as { id: string; label: string; style?: string; pairing?: string; note: string }]));
+const theme = byId.get(current) ?? byId.get("default")!;
+const describe = (entry: { style?: string; pairing?: string }) =>
+  entry.style ? { item: `style-${entry.style}`, words: "installable style" } : entry.pairing ? { item: `pairing-${entry.pairing}`, words: "gallery theme on the installable pairing" } : undefined;
+const now = describe(theme);
+const href = (target: string) => (target === home ? `/pages/${id}` : `/pages/${id}?theme=${target}`);
+const others = themes.filter((entry) => entry.id !== current);
+---
+
+{
+  placement === "top" ? (
+    <aside class="page-note page-note-top" aria-label={`About the ${business} gallery page`}>
+      <p>
+        <a href="/pages">Astro Blocks gallery</a>
+        <span>
+          A fictional {kind}, built from {blocks.length} installed blocks under {theme.label}
+          {current !== home && <> (art-directed for {byId.get(home)?.label})</>}.
+        </span>
+        <a href="#page-note">Blocks and styles</a>
+      </p>
+    </aside>
+  ) : (
+    <aside class="page-note page-note-end" id="page-note" aria-labelledby="page-note-title">
+      <div class="inner">
+        <h2 id="page-note-title">How this page is built</h2>
+        <p>
+          Every section is an installed Astro Blocks item, used through its own props and slots: no new components and no
+          edits to block source. The business, its copy and its prices are fictional; photographs are illustrative.
+        </p>
+        <ol class="blocks" role="list">
+          {blocks.map((name) => (
+            <li>
+              <a href={`/blocks/${name}`}>{name}</a>
+            </li>
+          ))}
+        </ol>
+        <p class="theme-now">
+          Style: <strong>{theme.label}</strong>
+          {now ? (
+            <>
+              {" "}({now.words} <a href={`/r/${now.item}.json`}>{now.item}</a>)
+            </>
+          ) : (
+            <> (stock tokens, exactly what installs)</>
+          )}
+          . {theme.note}.
+        </p>
+        <nav class="switch" aria-label="View this page under another style">
+          <p class="switch-label">View under another style</p>
+          <ul role="list">
+            {current !== home && (
+              <li>
+                <a href={href(home)} class="home">
+                  {byId.get(home)?.label} (its own)
+                </a>
+              </li>
+            )}
+            {current === home && (
+              <li>
+                <a href={href(alternate)} class="home">
+                  {byId.get(alternate)?.label} (suggested)
+                </a>
+              </li>
+            )}
+            {others
+              .filter((entry) => entry.id !== home && !(current === home && entry.id === alternate))
+              .map((entry) => (
+                <li>
+                  <a href={href(entry.id)}>{entry.label}</a>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .page-note {
+    overflow-wrap: anywhere;
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .page-note a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .page-note a:focus-visible {
+    outline: 2px solid var(--color-focus, currentColor);
+    outline-offset: 2px;
+  }
+  .page-note-top {
+    background: var(--color-text, #111111);
+    color: var(--color-bg, #ffffff);
+    font-size: var(--step--1, 0.875rem);
+    line-height: 1.4;
+  }
+  .page-note-top a:focus-visible {
+    outline-color: var(--color-bg, #ffffff);
+  }
+  .page-note-top p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin: 0 auto;
+  }
+  .page-note-top a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-weight: var(--weight-action, 600);
+  }
+  .page-note-top span {
+    flex: 1 1 24rem;
+    padding-block: 0.5rem;
+  }
+  .page-note-end {
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text, #111111) 20%, transparent);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #111111);
+  }
+  .inner {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: var(--space-7, 3rem);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, 1.5rem);
+    line-height: 1.15;
+  }
+  .inner > p {
+    max-inline-size: 62ch;
+    margin: 0.75rem 0 0;
+    color: var(--color-muted, #555555);
+  }
+  .inner > .theme-now {
+    color: var(--color-text, #111111);
+  }
+  .blocks,
+  .switch ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blocks a,
+  .switch a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.875rem;
+    border: 1px solid color-mix(in oklab, var(--color-text, #111111) 30%, transparent);
+    border-radius: var(--radius-sm, 0.25rem);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: var(--step--1, 0.875rem);
+    text-decoration: none;
+  }
+  .blocks a:hover,
+  .switch a:hover {
+    border-color: currentColor;
+  }
+  .switch {
+    margin-block-start: 1.75rem;
+  }
+  .switch-label {
+    margin: 0;
+    font-weight: var(--weight-action, 600);
+  }
+  .switch .home {
+    background: var(--color-text, #111111);
+    color: var(--color-bg, #ffffff);
+  }
+</style>

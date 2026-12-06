@@ -1,0 +1,167 @@
+---
+// Northgate Cycle Works, a fictional repair shop, as one complete page. Art direction: a service counter. The dock keeps
+// the shop's tasks one tap away, the price board is the opening at sign scale, and each section after it answers one
+// question asked at the counter, from the busiest (used bikes) to the seasonal (storage), before a row of bench
+// photographs slows the page down ahead of the footer. Photographs are CC0 stock, captioned as not the shop.
+import HeaderDock from "../../blocks/HeaderDock.astro";
+import HeroLetterboard from "../../blocks/HeroLetterboard.astro";
+import Facts from "../../blocks/Facts.astro";
+import OfferPath from "../../blocks/OfferPath.astro";
+import Gallery from "../../blocks/Gallery.astro";
+import FooterColophon from "../../blocks/FooterColophon.astro";
+import galleryMedia from "../../../data/gallery-media-urls.json";
+
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const book = "https://book.northgatecycle.example";
+const phone = { label: "(612) 555-0148", href: "tel:+16125550148" };
+const credit = "Illustrative photograph, not our shop.";
+---
+
+<HeaderDock
+  brand="Northgate Cycle Works"
+  status={["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "Closed Sun–Mon", "3318 Central Ave NE"]}
+  tasks={[
+    { label: "Book a repair", hint: "Online, or just walk in", href: book, primary: true },
+    { label: "Prices", hint: "Flat fix to overhaul", href: "#prices" },
+    { label: "Used bikes", hint: "$250–$700, 60-day warranty", href: "#used" },
+    { label: "Visit", hint: "Central Ave NE", href: "#visit" },
+  ]}
+/>
+<main class="ng">
+  <HeroLetterboard
+    id="prices"
+    title="Repairs & prices"
+    intro="Most tune-ups are done in 2–3 days; in April and May it can be a week."
+    rows={[
+      { name: "Flat fix", price: "$15 plus tube", note: "usually while you wait" },
+      { name: "Basic tune-up", price: "$85", note: "brakes, gears, wheel true, safety check" },
+      { name: "Full overhaul", price: "$220", note: "everything stripped, cleaned and rebuilt" },
+      { name: "Wheel build", price: "from $120 per wheel" },
+      { name: "Winter storage", price: "$60 for November–March", note: "includes a spring tune-up" },
+    ]}
+    notice="We don't work on e-bike motors or batteries."
+    actions={[
+      { label: "Book a repair online", href: book },
+      { label: `Call ${phone.label}`, href: phone.href },
+    ]}
+    aside="Or just walk in."
+  />
+
+  <div class="ng-rail ng-used">
+    <Facts
+      id="used"
+      title="Used bikes"
+      intro="We fix up and sell 10–15 used bikes a month. The list changes every week, so it lives on its own page."
+      variant="sheet"
+      groups={[
+        {
+          facts: [
+            { label: "Prices", value: "$250–$700" },
+            { label: "Warranty", value: "60 days on every bike" },
+            { label: "Checked", value: "Brakes, gears, wheels and a safety check" },
+            { label: "This week's list", value: "northgatecycle.example/used", href: "https://northgatecycle.example/used" },
+          ],
+        },
+      ]}
+    >
+      <figure slot="media" class="ng-used-photo">
+        <img src={media("/gallery/cycle-02-shop-bicycle.jpg")} alt="A silver bicycle with pale tyres and a front basket on a display stand in a showroom." width="1600" height="1411" loading="lazy" decoding="async" />
+        <figcaption>{credit}</figcaption>
+      </figure>
+    </Facts>
+  </div>
+
+  <div class="ng-band">
+    <div class="ng-rail">
+      <OfferPath
+        id="storage"
+        title="Winter storage"
+        intro="From November to March we close at 6 pm on weekdays, and the back room fills with bikes waiting out the snow."
+        offer={{
+          kicker: "Book by November 30",
+          title: "Store it and ride out in spring",
+          price: "$60",
+          priceNote: "for November–March",
+          includes: ["Kept indoors, off the floor", "A basic tune-up in March", "Tyres pumped and chain oiled on collection"],
+          action: { label: "Book winter storage", href: book },
+          fine: "Pay when you collect it.",
+        }}
+        steps={[
+          { title: "Drop it off", text: "Any opening hour in November. Bring lights and bags home.", detail: "Nov" },
+          { title: "Spring tune-up", text: "Brakes, gears, wheel true and a safety check before it leaves.", detail: "Mar" },
+          { title: "Collect it", text: "We text you when it's ready.", detail: "Apr" },
+        ]}
+        boundary="We can't store e-bikes or batteries."
+      />
+    </div>
+  </div>
+
+  <div class="ng-bench">
+    <Gallery
+      title="At the bench"
+      intro="Stock photographs of the work, not of our shop or staff."
+      layout="grid"
+      ratio="4 / 3"
+      items={[
+        { src: media("/gallery/cycle-03-cassette.jpg"), alt: "Close-up of a bicycle rear cassette and derailleur on a red frame.", width: 1600, height: 1067, caption: "Gears", credit },
+        { src: media("/gallery/cycle-05-hand-tools.jpg"), alt: "Bicycle hand tools on grey fabric: crimping pliers, a T-handle chain tool, side cutters and cable cutters.", width: 1600, height: 1221, caption: "Cable work", credit },
+        { src: media("/gallery/cycle-04-wheel-spokes.jpg"), alt: "Close-up of a bicycle front hub and spokes against a warm orange background.", width: 1600, height: 1067, caption: "Wheel builds", credit },
+        { src: media("/gallery/cycle-06-chain-pliers.jpg"), alt: "Chain pliers and two chain master links on a grey surface.", width: 1600, height: 1200, caption: "Chains", credit },
+      ]}
+    />
+  </div>
+</main>
+<FooterColophon
+  id="visit"
+  name="Northgate Cycle Works"
+  signoff="Book online or just walk in."
+  columns={[
+    { title: "Visit", lines: ["3318 Central Ave NE", "Minneapolis, MN 55418"], links: [phone] },
+    {
+      title: "Hours",
+      rows: [
+        { label: "Tue–Fri", value: "10 am–7 pm" },
+        { label: "Sat", value: "9 am–5 pm" },
+        { label: "Sun–Mon", value: "Closed" },
+        { label: "Nov–Mar", value: "Weekdays until 6 pm" },
+      ],
+    },
+    { title: "Book", links: [{ label: "Book a repair online", href: book }, { label: "This week's used bikes", href: "https://northgatecycle.example/used" }] },
+  ]}
+  credit={{ label: "Built with Astro Blocks", href: "/" }}
+/>
+
+<style>
+  .ng {
+    display: flow-root;
+  }
+  .ng-rail {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  /* The board is dense; the ledger after it gets a full breath, then the storage offer sits on its own band. */
+  .ng-used {
+    padding-block: var(--section-gap, clamp(3rem, 8vw, 7rem)) calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.75);
+  }
+  .ng-used-photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .ng-used-photo figcaption {
+    padding: 0.5rem 0.75rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .ng-band {
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.75);
+    background: var(--color-surface, #f4f4f2);
+  }
+  .ng-bench {
+    padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.5) calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) * 0.25);
+  }
+  .ng-bench > :global(.gallery) {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+</style>
