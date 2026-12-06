@@ -4,7 +4,7 @@
 import "../../../styles/tokens.css";
 import "../../../styles/gallery-base.css";
 import fonts from "../../../data/originals/fonts.json";
-import { originalThemeUrls } from "../../../styles/originals/urls";
+import OriginalThemeLink from "../OriginalThemeLink.astro";
 
 interface Props {
   id: string;
@@ -30,7 +30,7 @@ const links = [...new Set([...((fonts as Record<string, string[]>)[pack] ?? []),
   <body class="original-page">
     {/* After the bundled styles, so the pack theme wins over tokens.css. */}
     {links.map((href) => <link rel="stylesheet" href={href} />)}
-    <link rel="stylesheet" href={originalThemeUrls[pack]} data-theme-pack={pack} />
+    <OriginalThemeLink pack={pack} />
     <slot />
     <aside class="provenance" aria-label="About this page">
       <p>

@@ -5,8 +5,8 @@
 // brand=alt|alt2 loads src/components/gallery/hero-proofs/<name>.<brand>.astro; brand=control is today's nearest block
 // with the same content. /canvas/hero-proof/hero-letterboard?brand=alt&theme=ink
 import Canvas from "../../../layouts/Canvas.astro";
+import OriginalThemeLink from "../../../components/gallery/OriginalThemeLink.astro";
 import fonts from "../../../data/originals/fonts.json";
-import { originalThemeUrls } from "../../../styles/originals/urls";
 
 const name = Astro.params.name ?? "";
 const requested = Astro.url.searchParams.get("brand") ?? "";
@@ -36,13 +36,12 @@ const packOf: Record<string, string> = {
   "hero-playbill": "larkin",
 };
 const pack = theme === "pack" && (brand === "original" || brand === "control") ? packOf[name] : undefined;
-const packCss = pack ? originalThemeUrls[pack] : undefined;
 const packFonts = pack ? ((fonts as Record<string, string[]>)[pack] ?? []).map((slug) => `/fonts/${slug}.css`) : [];
 ---
 
 <Canvas title={`${name} proof`} theme={pack ? null : theme}>
   {packFonts.map((href) => <link rel="stylesheet" href={href} />)}
-  {packCss && <link rel="stylesheet" href={packCss} data-theme-pack={pack} />}
+  <OriginalThemeLink pack={pack} />
   {
     bare ? (
       <main>

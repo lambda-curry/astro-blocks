@@ -540,14 +540,17 @@ test("BlockExample targets resolve every raster gallery photo through gallery-me
   }
 });
 
-test("gallery-sync manifest includes nested originals, hero-poster-bill stage, static theme URLs, and avoids unsupported glob queries", async () => {
+test("gallery-sync manifest includes nested originals, hero-poster-bill stage, static theme link component, authorable paths only, and avoids unsupported glob queries", async () => {
   const { manifest: galleryManifest, source } = await import("./gallery-sync.mjs");
   const paths = await galleryManifest();
+  const authorablePath =
+    /^(?:DESIGN\.md|src\/(?:pages\/.+\.(?:astro|md)|layouts\/.+\.astro|components\/.+\.astro|styles\/.+\.css|data\/.+\.(?:json|md))|public\/.+\.(?:svg|txt|css|webmanifest))$/;
   assert.ok(paths.includes("src/components/examples/hero-poster-bill.stage.astro"));
   assert.ok(paths.includes("src/components/gallery/originals/larkin/HallHeader.astro"));
   assert.ok(paths.includes("src/components/gallery/originals/larkin/Opening.astro"));
-  assert.ok(paths.includes("src/styles/originals/urls.ts"));
+  assert.ok(paths.includes("src/components/gallery/OriginalThemeLink.astro"));
   for (const path of paths) {
+    assert.match(path, authorablePath, `${path} must stay within Site Boulder's authorable path set`);
     if (!/\.(astro|ts|js|mjs)$/.test(path)) continue;
     const content = (await readFile(join(repo, source(path)), "utf8")).replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(content, /import\.meta\.glob[^;]*query\s*:/, `${path} must not use import.meta.glob(..., { query }) rejected by Site Boulder authored-source policy`);
@@ -556,11 +559,11 @@ test("gallery-sync manifest includes nested originals, hero-poster-bill stage, s
     .filter((name) => name.endsWith(".css"))
     .map((name) => name.slice(0, -4))
     .sort();
-  const urlsSource = await readFile(join(repo, "src/styles/originals/urls.ts"), "utf8");
-  const importedPacks = [...urlsSource.matchAll(/import\s+\w+\s+from\s+"\.\/([a-z0-9-]+)\.css\?url";/g)].map((m) => m[1]).sort();
-  const mapBlock = urlsSource.match(/export const originalThemeUrls[^=]*=\s*\{([\s\S]*?)\};/);
-  assert.ok(mapBlock, "src/styles/originals/urls.ts must export originalThemeUrls object");
+  const linkSource = await readFile(join(repo, "src/components/gallery/OriginalThemeLink.astro"), "utf8");
+  const importedPacks = [...linkSource.matchAll(/import\s+\w+\s+from\s+"\.\.\/\.\.\/styles\/originals\/([a-z0-9-]+)\.css\?url";/g)].map((m) => m[1]).sort();
+  const mapBlock = linkSource.match(/const originalThemeUrls[^=]*=\s*\{([\s\S]*?)\};/);
+  assert.ok(mapBlock, "OriginalThemeLink.astro must define originalThemeUrls object");
   const mappedPacks = [...mapBlock[1].matchAll(/^\s*(?:"([a-z0-9-]+)"\s*:|([a-z0-9-]+)\s*(?::|,))/gm)].map((m) => m[1] ?? m[2]).sort();
-  assert.deepEqual(importedPacks, cssPacks, "src/styles/originals/urls.ts must import every src/styles/originals/*.css file");
+  assert.deepEqual(importedPacks, cssPacks, "OriginalThemeLink.astro must import every src/styles/originals/*.css file");
   assert.deepEqual(mappedPacks, cssPacks, "originalThemeUrls keys must match every src/styles/originals/*.css basename");
 });

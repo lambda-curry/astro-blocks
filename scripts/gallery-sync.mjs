@@ -116,7 +116,6 @@ export async function manifest() {
     "src/data/gallery-pages.json",
     ...(await list("src/data/originals", /\.json$/)),
     ...(await list("src/styles/originals", /\.css$/)),
-    "src/styles/originals/urls.ts",
     ...(await list("src/components/examples", /\.astro$/)),
     ...(await list("src/components/examples/recipes", /\.astro$/)),
     "src/pages/index.astro",
