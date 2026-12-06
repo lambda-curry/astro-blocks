@@ -1,0 +1,168 @@
+---
+// Complete pages for fictional businesses, each composed only from installed registry blocks under one installable
+// style or gallery theme, live at desktop and phone width. Reference pages, not installable items.
+import Base from "../../layouts/Base.astro";
+import Frame from "../../components/gallery/Frame.astro";
+import pages from "../../data/gallery-pages.json";
+import themes from "../../data/gallery-themes.json";
+
+const label = (id: string) => themes.find((theme) => theme.id === id)?.label ?? id;
+const item = (id: string) => {
+  const theme = themes.find((entry) => entry.id === id) as { style?: string; pairing?: string } | undefined;
+  return theme?.style ? `style-${theme.style}` : theme?.pairing ? `pairing-${theme.pairing}` : undefined;
+};
+---
+
+<Base title="Pages" description="Complete pages for fictional businesses, built only from installed Astro Blocks under one style each.">
+  <div class="pages">
+    <header class="head">
+      <h1>Pages</h1>
+      <p class="lede">
+        Each page is a whole small-business site front page: header, opening, sections and footer, composed only from
+        installed blocks through their own props and slots, and art-directed as one page under one style. Open any page
+        under another style to see the same blocks take a different look from the exact installable files.
+      </p>
+      <p class="note">Every business is fictional. Photographs are CC0 stock or open-access museum prints, labelled where they appear.</p>
+    </header>
+    <ol class="list" role="list">
+      {
+        pages.map((page) => (
+          <li class="entry">
+            <div class="shots">
+              <a class="shot desktop" href={`/pages/${page.id}`} aria-hidden="true" tabindex="-1">
+                <Frame src={`/pages/${page.id}`} title={`${page.business}, desktop`} device="desktop" height={900} thumbnail lazy />
+              </a>
+              <a class="shot phone" href={`/pages/${page.id}`} aria-hidden="true" tabindex="-1">
+                <Frame src={`/pages/${page.id}`} title={`${page.business}, phone`} device="phone" height={844} thumbnail lazy />
+              </a>
+            </div>
+            <div class="about">
+              <h2>
+                <a href={`/pages/${page.id}`}>{page.business}</a>
+              </h2>
+              <p class="kind">
+                A fictional {page.kind}, under {label(page.theme)}
+                {item(page.theme) && (
+                  <>
+                    {" "}(<a href={`/blocks/${item(page.theme)}`}>{item(page.theme)}</a>)
+                  </>
+                )}
+              </p>
+              <p>{page.thesis}</p>
+              <ul class="blocks" role="list" aria-label={`Blocks on the ${page.business} page`}>
+                {page.blocks.map((name) => (
+                  <li>
+                    <a href={`/blocks/${name}`}>{name}</a>
+                  </li>
+                ))}
+              </ul>
+              <p class="alt">
+                <a href={`/pages/${page.id}?theme=${page.alternate}`}>See it under {label(page.alternate)}</a>
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .pages {
+    padding-block: var(--space-7, 3rem) var(--section-gap, 6rem);
+  }
+  .head {
+    max-inline-size: 48rem;
+    margin-block-end: var(--space-7, 3rem);
+  }
+  .head h1 {
+    margin: 0;
+    font-size: var(--step-4, 2.6rem);
+    line-height: var(--leading-display, 1.08);
+  }
+  .lede {
+    margin: 1rem 0 0;
+    font-size: var(--step-1, 1.25rem);
+    line-height: 1.5;
+  }
+  .note {
+    margin: 0.75rem 0 0;
+    color: var(--color-muted);
+  }
+  .list {
+    display: grid;
+    gap: var(--space-8, 4rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .entry {
+    display: grid;
+    gap: var(--space-5, 1.5rem) var(--space-7, 3rem);
+    padding-block-start: var(--space-6, 2rem);
+    border-block-start: 1px solid var(--color-rule, #ccc);
+  }
+  @media (min-width: 64rem) {
+    .entry {
+      grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+      align-items: start;
+    }
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.34fr);
+    gap: var(--space-4, 1rem);
+    align-items: start;
+  }
+  .shot {
+    display: block;
+    border: 1px solid var(--color-rule, #ccc);
+  }
+  .about h2 {
+    margin: 0;
+    font-size: var(--step-2, 1.5rem);
+  }
+  .about h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+  }
+  .about p {
+    margin: 0.5rem 0 0;
+    line-height: 1.5;
+  }
+  .kind {
+    color: var(--color-muted);
+    font-size: var(--step--1, 0.95rem);
+  }
+  .kind a,
+  .alt a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+  .blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blocks a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-rule, #ccc);
+    border-radius: 999px;
+    color: var(--color-text);
+    font-size: var(--step--1, 0.9rem);
+    text-decoration: none;
+  }
+  .blocks a:hover {
+    border-color: var(--color-text);
+  }
+</style>
