@@ -58,7 +58,7 @@ const others = themes.filter((entry) => entry.id !== current);
           Style: <strong>{theme.label}</strong>
           {now ? (
             <>
-              {" "}({now.words} <a href={`/blocks/${now.item}`}>{now.item}</a>)
+              {" "}({now.words} <a href={`/r/${now.item}.json`}>{now.item}</a>)
             </>
           ) : (
             <> (stock tokens, exactly what installs)</>
@@ -83,7 +83,7 @@ const others = themes.filter((entry) => entry.id !== current);
               </li>
             )}
             {others
-              .filter((entry) => entry.id !== home && entry.id !== alternate)
+              .filter((entry) => entry.id !== home && !(current === home && entry.id === alternate))
               .map((entry) => (
                 <li>
                   <a href={href(entry.id)}>{entry.label}</a>
