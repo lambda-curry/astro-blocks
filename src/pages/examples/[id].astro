@@ -1,0 +1,227 @@
+---
+// One named example: what catalog.examples tells an agent (read from the same generated entry), the live canvas
+// rendered from the exact source file, and that file's usage as Site Boulder's registry_view returns it.
+import Base from "../../layouts/Base.astro";
+import CodeBlock from "../../components/gallery/CodeBlock.astro";
+import ExampleUsage from "../../components/gallery/ExampleUsage.astro";
+import Frame from "../../components/gallery/Frame.astro";
+import catalog from "../../data/gallery-catalog.json";
+import examples from "../../data/gallery-examples.json";
+import themes from "../../data/gallery-themes.json";
+
+const index = examples.findIndex(({ id }) => id === Astro.params.id);
+if (index === -1) return new Response("Not found", { status: 404 });
+const example = examples[index];
+const requested = Astro.url.searchParams.get("theme") ?? "default";
+const theme = example.preview.themes.includes(requested) ? requested : "default";
+const canvas = `${example.preview.canvasRoute}?theme=${theme}`;
+const themeLabel = (id: string) => themes.find((entry) => entry.id === id)?.label ?? id;
+const titleOf = (name: string) => catalog.items.find((item) => item.name === name)?.title ?? name;
+const install = `npx shadcn@latest add ${example.dependencies.map((name) => `${catalog.repository}/${name}#v${catalog.version}`).join(" ")}`;
+const previous = examples[(index - 1 + examples.length) % examples.length];
+const next = examples[(index + 1) % examples.length];
+const height = example.section === "page-start" ? 900 : 820;
+---
+
+<Base title={example.title} description={example.description}>
+  <div class="detail">
+    <header class="head">
+      <p class="kind">{example.dependencies.length > 1 ? "Cross-block example" : "Block example"} · <code>{example.sourceRef}</code></p>
+      <h1>{example.title}</h1>
+      <p class="lede">{example.description}</p>
+      <dl class="judgment">
+        <div><dt>Visitor job</dt><dd>{example.visitorJob}</dd></div>
+        <div><dt>Visual intent</dt><dd>{example.visualIntent.join(", ")}</dd></div>
+        <div><dt>Use when</dt><dd>{example.useWhen}</dd></div>
+        <div><dt>Avoid when</dt><dd>{example.avoidWhen}</dd></div>
+        <div><dt>Assets</dt><dd>{example.assets.requiresPhotos ? "Needs photos. " : "No photos needed. "}Accepts {example.assets.accepts.join(", ")}.</dd></div>
+        <div><dt>Placement</dt><dd>{example.section}, rail {example.rail}. {example.placement}</dd></div>
+        <div><dt>Responsive</dt><dd>{example.responsiveNotes}</dd></div>
+        <div><dt>Composes with</dt><dd>{example.pairsWith.map(titleOf).join(", ")}</dd></div>
+      </dl>
+    </header>
+
+    <section class="previews" aria-labelledby="preview-title">
+      <div class="bar">
+        <h2 id="preview-title">Live preview</h2>
+        <nav class="themes" aria-label="Preview theme">
+          {example.preview.themes.map((id) => <a href={`?theme=${id}`} aria-current={id === theme ? "true" : undefined}>{themeLabel(id)}</a>)}
+        </nav>
+        <a class="open" href={canvas} target="_blank" rel="noopener">Open full page <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="frames">
+        <figure>
+          <Frame src={canvas} title={`${example.title} at desktop width`} device="desktop" height={height} />
+          <figcaption>Desktop, 1280px</figcaption>
+        </figure>
+        <figure>
+          <Frame src={canvas} title={`${example.title} at phone width`} device="phone" height={844} />
+          <figcaption>Phone, 390px</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="usage" aria-labelledby="customize-title">
+      <h2 id="customize-title">Customize</h2>
+      <ul class="knobs">{example.customize.map((knob) => <li>{knob}</li>)}</ul>
+      <h2>Install its dependencies</h2>
+      <CodeBlock code={install} label="Any Astro project" />
+      <p class="note">In a Site Boulder site, <code>registry_add</code> {example.dependencies.map((name) => <code>{name}</code>)}, then paste the usage into a page and edit it there: it is ordinary markup, props and scoped CSS.</p>
+      <h2>Usage</h2>
+      <p class="note">The exact file the preview renders (<code>{example.sourcePath}</code>), imports rewritten for <code>src/pages/</code>. sha256 <code>{example.sourceSha256.slice(0, 12)}</code>, {example.bytes} bytes.</p>
+      <ExampleUsage id={example.id} />
+    </section>
+
+    <nav class="pager" aria-label="More examples">
+      <a href={`/examples/${previous.id}`} rel="prev"><span>Previous</span>{previous.title}</a>
+      <a href={`/examples/${next.id}`} rel="next"><span>Next</span>{next.title}</a>
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 4rem);
+    padding-block: clamp(1.5rem, 4vw, 2.5rem) 0;
+  }
+  .kind {
+    margin: 0 0 0.5rem;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    overflow-wrap: anywhere;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: var(--step-5);
+    line-height: 1;
+  }
+  .lede {
+    max-inline-size: 52ch;
+    margin: 1rem 0 0;
+    color: var(--color-muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .judgment {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 2rem 0 0;
+  }
+  .judgment div {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 25%, transparent);
+  }
+  .judgment dt {
+    font-weight: var(--weight-action);
+  }
+  .judgment dd {
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--step-2);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-block-end: 1.25rem;
+  }
+  .bar h2 {
+    margin-inline-end: auto;
+  }
+  .themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .themes a,
+  .open {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+    color: var(--color-text);
+    font-weight: var(--weight-action);
+    text-underline-offset: 0.25em;
+  }
+  .themes a[aria-current] {
+    outline: 2px solid currentColor;
+    text-decoration: none;
+  }
+  .frames {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .frames figure {
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .frames figcaption {
+    margin-block-start: 0.625rem;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    text-align: center;
+  }
+  @media (min-width: 64rem) {
+    .frames {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+    }
+  }
+  .usage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+  .usage h2:not(:first-child) {
+    margin-block-start: 1.5rem;
+  }
+  .knobs {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    color: var(--color-muted);
+  }
+  .note {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  code {
+    font: 0.875em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .note code + code::before {
+    content: ", ";
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  }
+  .pager a {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.75rem 0;
+    color: var(--color-text);
+    font-size: var(--step-1);
+    font-weight: var(--weight-display);
+    text-decoration: none;
+  }
+  .pager a[rel="next"] {
+    text-align: end;
+  }
+  .pager span {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-weight: var(--weight-action);
+  }
+</style>

@@ -7,6 +7,7 @@ import CodeBlock from "../components/gallery/CodeBlock.astro";
 import ThemePicker from "../components/gallery/ThemePicker.astro";
 import SearchField from "../components/gallery/SearchField.astro";
 import catalog from "../data/gallery-catalog.json";
+import examples from "../data/gallery-examples.json";
 import themes from "../data/gallery-themes.json";
 
 const requested = Astro.url.searchParams.get("theme");
@@ -120,6 +121,15 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
       which blocks and which style it uses, and opens under every other style.
     </p>
     <a href="/pages">See the pages</a>
+  </section>
+
+  <section class="page-band" aria-labelledby="examples-title">
+    <h2 id="examples-title">Examples</h2>
+    <p>
+      Runnable compositions of several blocks, with live previews, the exact usage source, and when to use or avoid them.
+      Each one is a ready starting point for a common visitor job, to adapt rather than copy.
+    </p>
+    {examples.map((example) => <a href={example.preview.galleryRoute}>{example.title}</a>)}
   </section>
 
   <section class="page-band" aria-labelledby="type-title">
