@@ -211,13 +211,15 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     }
   }
   /* Scrolled, the floating bar settles: a firmer surface and a deeper shadow, so it stays legible over any section. */
-  @supports (animation-timeline: scroll()) {
-    .sticky .bar {
-      animation-name: header-floating-settle;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root);
-      animation-range: 0 10rem;
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .sticky .bar {
+        animation-name: header-floating-settle;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 10rem;
+      }
     }
   }
   @keyframes header-floating-settle {

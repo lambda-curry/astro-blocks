@@ -74,7 +74,11 @@ const isCurrent = (link: Link) =>
   link.current || (link.href.startsWith("/") && !link.href.startsWith("//") && trim(link.href.split(/[?#]/)[0]) === here && !link.href.includes("#")) ? "page" : undefined;
 const hasFooter = Boolean(action) || Astro.slots.has("footer");
 // Without JavaScript every destination the sheet holds shows once in a plain row.
-const fallback: Link[] = [...links, ...fallbackLinks, ...(action && fallbackAction ? [action] : [])];
+const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
+  ...links.map((link) => ({ ...link, kind: "link" as const })),
+  ...fallbackLinks.map((link) => ({ ...link, kind: "extra" as const })),
+  ...(action && fallbackAction ? [{ ...action, kind: "action" as const }] : []),
+];
 ---
 
 <div {...attrs} class:list={["nav-drawer", `side-${side}`, className]}>
@@ -143,7 +147,7 @@ const fallback: Link[] = [...links, ...fallbackLinks, ...(action && fallbackActi
     fallback.length > 0 && (
       <ul class="nd-fallback" aria-label={navLabel}>
         {fallback.map((link) => (
-          <li>
+          <li class={`nd-fallback-${link.kind}`}>
             <a href={link.href} {...opens(link.target)} aria-current={isCurrent(link)}>
               {link.label}
             </a>
@@ -193,20 +197,51 @@ const fallback: Link[] = [...links, ...fallbackLinks, ...(action && fallbackActi
     const box = button.getBoundingClientRect();
     return box.width === 0 && box.height === 0;
   };
+  const watched = new Set<Element>();
+  const dropWatch = (button: Element) => {
+    if (!watched.delete(button)) return;
+    watch.unobserve(button);
+    if (watched.size === 0) removals.disconnect();
+  };
   const watch = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       const drawer = target.closest<Drawer>("ui-drawer");
-      if (drawer?.open && hidden(target)) drawer.open = false;
+      if (!target.isConnected || !drawer?.open) {
+        dropWatch(target);
+        continue;
+      }
+      if (hidden(target)) drawer.open = false;
     }
   });
+  const removals = new MutationObserver(() => {
+    for (const button of [...watched]) if (!button.isConnected) dropWatch(button);
+  });
+  const syncWatch = (drawer: Drawer | null) => {
+    const button = drawer?.querySelector(".nd-trigger");
+    if (!button) return;
+    if (drawer?.open && button.isConnected) {
+      if (watched.size === 0) removals.observe(document.documentElement, { childList: true, subtree: true });
+      if (!watched.has(button)) {
+        watched.add(button);
+        watch.observe(button);
+      }
+    } else {
+      dropWatch(button);
+    }
+  };
   document.addEventListener(
     "openchange",
     (event) => {
       const drawer = event.target instanceof Element ? event.target.closest<Drawer>(".nav-drawer ui-drawer") : null;
-      const button = drawer?.querySelector(".nd-trigger");
-      if (!button) return;
-      if ((event as CustomEvent<{ value: boolean }>).detail?.value) watch.observe(button);
-      else watch.unobserve(button);
+      if (drawer) queueMicrotask(() => syncWatch(drawer));
+    },
+    true,
+  );
+  document.addEventListener(
+    "openchangecomplete",
+    (event) => {
+      const drawer = event.target instanceof Element ? event.target.closest<Drawer>(".nav-drawer ui-drawer") : null;
+      if (drawer) syncWatch(drawer);
     },
     true,
   );
