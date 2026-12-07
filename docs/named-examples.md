@@ -25,7 +25,8 @@ request.
 - An example may import only files its dependency closure installs, and every listed dependency must be imported.
 - Every `--token` named in `customize` must be set in the source, and every `--ex-*` knob the source sets must be named.
 - `pairsWith` names must be registry items. Preview themes must be gallery themes.
-- `assets.requiresPhotos: false` forbids image loads: `<img>`, `<picture>`, SVG `<image>` and CSS `url()` photos. Links are fine.
+- `assets.requiresPhotos: false` forbids image loads: `<img>`, `<picture>`, SVG `<image>`, `poster`, and CSS `url()` or
+  `image-set()` photos (any remote URL or raster file). Links are fine.
 - Usage stays under 24 KiB.
 - `--check` fails when the catalog no longer matches the source, so a gallery preview and the usage an agent receives
   cannot drift apart.

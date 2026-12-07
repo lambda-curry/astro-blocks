@@ -455,7 +455,7 @@ const namedExamples = exampleSpecs.flatMap((spec) => {
   for (const token of named) if (!new RegExp(`^\\s*${token}\\s*:`, "m").test(source)) fail(`${label}: customize names ${token}, which ${sourcePath} never sets`);
   for (const [, token] of source.matchAll(/^\s*(--ex-[\w-]+)\s*:/gm)) if (!named.has(token)) fail(`${label}: sets ${token} but customize doesn't list it`);
   // Image loads only (local or remote): a plain link to another site is not a photo.
-  const loadsImage = /<img\b|<image\b|<picture\b|url\(\s*["']?[^)"']+\.(?:jpe?g|png|webp|avif|gif)\b/i.test(source);
+  const loadsImage = /<img\b|<image\b|<picture\b|\bposter\s*=|url\(\s*(?:["']|&quot;)?(?:https?:|[^)"']+\.(?:jpe?g|png|webp|avif|gif)\b)|image-set\(\s*(?:["']|&quot;)?(?:https?:|url\()/i.test(source);
   if (!spec.assets?.requiresPhotos && loadsImage) fail(`${label}: says it needs no photos but loads an image`);
   const usage = toExampleUsage(source);
   const bytes = Buffer.byteLength(usage);
