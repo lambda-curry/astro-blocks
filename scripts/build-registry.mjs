@@ -404,7 +404,7 @@ for (const [path, slug] of stylesheets) {
 // Named examples (examples.json): runnable compositions of registry items, one model whether they adapt one block or
 // combine several. The file the gallery renders is the usage agents receive, with only its import depth rewritten,
 // and sourceRef pins that exact text, so a catalog that drifts from its source fails --check.
-const exampleRewrites = [['from "../../blocks/', 'from "../components/blocks/'], ['from "../../ui/', 'from "../components/ui/']];
+const exampleRewrites = ["\"", "'"].flatMap((quote) => [[`from ${quote}../../blocks/`, `from ${quote}../components/blocks/`], [`from ${quote}../../ui/`, `from ${quote}../components/ui/`]]);
 const toExampleUsage = (source) => exampleRewrites.reduce((text, [from, to]) => text.replaceAll(from, to), source);
 // Site Boulder's registry_view returns example source up to 48 KiB; a multi-section recipe stays well under it.
 const maxExampleBytes = 24 * 1024;
@@ -437,7 +437,7 @@ const namedExamples = exampleSpecs.flatMap((spec) => {
   // The usage may import only what installing its dependencies delivers, and every dependency must be imported.
   const delivered = new Set(dependencies.flatMap((dependency) => [...closure(dependency)]).flatMap((member) => items.get(member).files.map(({ target }) => target.replace(/^~\//, ""))));
   const imported = new Set();
-  for (const [, specifier] of source.matchAll(/^import\s+(?:[\s\S]*?\sfrom\s+)?["']([^"']+)["'];?$/gm)) {
+  for (const [, specifier] of source.matchAll(/^import\s+(?:[\s\S]*?\sfrom\s+)?["']([^"']+)["'];?\s*(?:\/\/.*)?$/gm)) {
     if (!specifier.startsWith("../../")) {
       fail(`${label}: imports ${specifier}; an example imports only registry files`);
       continue;
@@ -454,7 +454,8 @@ const namedExamples = exampleSpecs.flatMap((spec) => {
   const named = new Set(customize.flatMap((entry) => entry.match(/^(--[\w-]+):/)?.[1] ?? []));
   for (const token of named) if (!new RegExp(`^\\s*${token}\\s*:`, "m").test(source)) fail(`${label}: customize names ${token}, which ${sourcePath} never sets`);
   for (const [, token] of source.matchAll(/^\s*(--ex-[\w-]+)\s*:/gm)) if (!named.has(token)) fail(`${label}: sets ${token} but customize doesn't list it`);
-  if (!spec.assets?.requiresPhotos && (/<img\b/.test(source) || /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(source))) fail(`${label}: says it needs no photos but loads an image or remote URL`);
+  const loadsImage = /<img\b|<image\b|url\(\s*["']?[^)"']+\.(?:jpe?g|png|webp|avif|gif)\b/i.test(source) || /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(source);
+  if (!spec.assets?.requiresPhotos && loadsImage) fail(`${label}: says it needs no photos but loads an image or remote URL`);
   const usage = toExampleUsage(source);
   const bytes = Buffer.byteLength(usage);
   if (bytes > maxExampleBytes) fail(`${label}: usage is ${bytes} bytes; keep examples under ${maxExampleBytes}`);

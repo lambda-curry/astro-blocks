@@ -11,7 +11,7 @@ interface Props {
 const sources: Record<string, string> = {
   "workshop-services-recipe": source0,
 };
-const rewrites: [string, string][] = [["from \"../../blocks/","from \"../components/blocks/"],["from \"../../ui/","from \"../components/ui/"]];
+const rewrites: [string, string][] = [["from \"../../blocks/","from \"../components/blocks/"],["from \"../../ui/","from \"../components/ui/"],["from '../../blocks/","from '../components/blocks/"],["from '../../ui/","from '../components/ui/"]];
 const source = sources[Astro.props.id];
 const usage = source && rewrites.reduce((text, [from, to]) => text.replaceAll(from, to), source);
 ---
