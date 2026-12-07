@@ -44,7 +44,7 @@ const dark = name === "transparent";
   {name === "photo-rail" && <HeaderPhotoRail brand="Narrows House" links={links} action={{ label: "Plan a stay", href: "#visit" }} />}
   {name === "counter" && <HeaderCounter brand="Northgate Cycle Works" links={links} phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }} hours={["Tue–Fri 10–7", "Sat 9–5"]} hoursNote="Closed Sun–Mon." action={{ label: "Book a repair", href: "#visit" }} />}
   {name === "catalog" && <HeaderCatalog brand="Plate & Margin" departments={links.map((link, index) => ({ ...link, count: String(40 + index * 37) }))} basket={{ label: "Basket", href: "#visit" }} links={[{ label: "Framing", href: "#hours" }]} />}
-  {name === "week" && <HeaderWeek brand="Half Speed" strap="Listening bar & records" links={links} days={days} status="Bar Wed–Sun 6 pm–1 am" />}
+  {name === "week" && <HeaderWeek brand="Half Speed" strap="Listening bar & records" links={links} days={days} status="Bar Wed–Sun 6 pm–1 am" action={{ label: "Tickets", href: "#visit" }} />}
   {
     name === "custom" && (
       <header class="custom-bar">

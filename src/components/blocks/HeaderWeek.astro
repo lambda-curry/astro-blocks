@@ -309,9 +309,10 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
   .strap {
     display: none;
   }
+  /* Scoped one level deeper than Button's own display rule, so the bar's action stays hidden on phones in any bundle order. */
   .inline-nav,
   .status,
-  .action {
+  .bar > .action {
     display: none;
   }
   .inline-nav ul {
@@ -570,7 +571,7 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
       max-inline-size: 22rem;
       text-align: end;
     }
-    .action {
+    .bar > .action {
       display: inline-flex;
     }
     .bar > .drawer {

@@ -231,7 +231,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
   .header-counter:not(.tone-base):not(.tone-surface) {
     --color-focus: var(--_ink);
   }
-  .tone-accent .action {
+  .tone-accent .bar > .action {
     --color-accent: var(--_fill);
     --color-on-accent: var(--_on-fill);
   }
@@ -310,9 +310,10 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     color: var(--_soft);
   }
 
+  /* Scoped one level deeper than Button's own display rule, so the bar's action stays hidden on phones in any bundle order. */
   .inline-nav,
   .counter,
-  .action {
+  .bar > .action {
     display: none;
   }
   .inline-nav ul {
@@ -505,7 +506,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     .counter {
       display: block;
     }
-    .action {
+    .bar > .action {
       display: inline-flex;
     }
     .callbar {
@@ -514,16 +515,16 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
   }
   /* From 66rem: every link sits in the bar and the sheet button leaves, unless the sheet still holds the address
      or the hours note, which the bar does not show. */
+  /* The links take a 12rem share when the row is laid out and grow into the rest, wrapping inside their own box, so
+     a long link list never pushes the Menu button onto a second row; with large text the row still wraps. */
   @container (min-width: 66rem) {
-    .bar {
-      column-gap: var(--space-6, 2rem);
-    }
     .brand {
       margin-inline-end: 0;
     }
     .inline-nav {
       display: block;
-      flex: 1 1 auto;
+      flex: 1 1 12rem;
+      min-inline-size: 0;
     }
     .bar > .drawer:not(.sheet-only) {
       display: none;
