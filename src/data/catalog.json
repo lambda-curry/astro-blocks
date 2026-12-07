@@ -2533,6 +2533,132 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/breadcrumbs#v0.1.28"
     },
     {
+      "name": "nav-drawer",
+      "title": "Nav drawer",
+      "description": "A site menu as an animated side sheet on @ui-sdk/web's drawer: focus trap and return, scroll lock, Escape, scrim and swipe dismissal, links that close it, reduced-motion fade and a no-JavaScript link row.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "navigation",
+        "drawer",
+        "side menu",
+        "mobile menu",
+        "sheet",
+        "overlay",
+        "interactive",
+        "ui-sdk"
+      ],
+      "useWhen": "A header or site shell needs its links behind one menu button on narrow screens, or a custom header should share the registry headers' drawer instead of inventing its own menu.",
+      "avoidWhen": "Every link fits in the bar on a phone; keep them visible with header-minimal or header-dock. Don't use it for filters, carts or forms inside a page; it is the site's navigation.",
+      "summary": "site menu as an animated side drawer (links[{label,href,hint?}], action?, side?, title?)",
+      "placement": "inline",
+      "dependencies": [
+        "button"
+      ],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/ui/NavDrawer.astro",
+          "bytes": 19610,
+          "sha256": "bb5d26c9272a0406d7f3dcfc1debb268884e732d97716c3099214f6529f25c59"
+        }
+      ],
+      "import": "../components/ui/NavDrawer.astro",
+      "props": [
+        {
+          "name": "links",
+          "type": "Link[]",
+          "required": false,
+          "default": "[]",
+          "description": "The menu's links."
+        },
+        {
+          "name": "action",
+          "type": "{ label: string; href: string; target?: string }",
+          "required": false,
+          "description": "One primary action, pinned under the links."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": "\"Menu\"",
+          "description": "The sheet's heading, read as the dialog's name."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A line under the heading, such as the hours or the current issue."
+        },
+        {
+          "name": "side",
+          "type": "\"end\" | \"start\" | \"right\" | \"left\" | \"bottom\"",
+          "required": false,
+          "default": "\"end\"",
+          "description": "The edge it slides from. \"end\" follows the writing direction; \"bottom\" rises where a thumb is."
+        },
+        {
+          "name": "wideSide",
+          "type": "\"end\" | \"start\" | \"right\" | \"left\" | \"bottom\"",
+          "required": false,
+          "description": "The edge it slides from when the window is at least 40rem wide, such as \"end\" for a phone sheet that becomes a side panel."
+        },
+        {
+          "name": "triggerLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Menu\"",
+          "description": "The menu button's text."
+        },
+        {
+          "name": "iconOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show only the icon on the menu button; the label stays its accessible name."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\""
+        },
+        {
+          "name": "navLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Primary\"",
+          "description": "Names the sheet's navigation for screen readers."
+        },
+        {
+          "name": "menuId",
+          "type": "string",
+          "required": false,
+          "default": "\"nav-drawer\"",
+          "description": "Unique per page when a page has two drawers."
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "Link": "{ label: string; href: string; target?: string; hint?: string; current?: boolean }"
+      },
+      "slots": [
+        "trigger",
+        "header",
+        "default",
+        "footer"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport NavDrawer from \"../components/ui/NavDrawer.astro\";\n---\n\n<header class=\"site-bar\">\n  <a class=\"site-name\" href=\"/\">Larkspur Ceramics</a>\n  <NavDrawer\n    title=\"Larkspur Ceramics\"\n    description=\"Studio open Thu–Sun, 11–5\"\n    links={[\n      { label: \"Shop\", href: \"/shop\", hint: \"Tableware and one-offs\" },\n      { label: \"Classes\", href: \"/classes\", hint: \"Wheel and handbuilding, six weeks\" },\n      { label: \"Firing service\", href: \"/firing\" },\n      { label: \"Visit the studio\", href: \"#visit\" },\n    ]}\n    action={{ label: \"Book a class\", href: \"/classes#book\" }}\n  />\n</header>\n\n<style>\n  .site-bar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1rem;\n    padding: 0.75rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem));\n    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 14%, transparent);\n  }\n  .site-name {\n    display: inline-flex;\n    align-items: center;\n    min-block-size: 44px;\n    color: inherit;\n    font-family: var(--font-display, system-ui, sans-serif);\n    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));\n    font-weight: var(--weight-display, 650);\n    text-decoration: none;\n  }\n</style>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/nav-drawer#v0.1.28"
+    },
+    {
       "name": "pager",
       "title": "Pager",
       "description": "Pagination two ways: numbered pages with previous and next, first, last and the current page's neighbours, narrowing to \"Page 4 of 12\"; or a sequence that names the previous and next page, for chapters, lessons and docs.",
@@ -3898,28 +4024,29 @@
     {
       "name": "header-floating",
       "title": "Floating header",
-      "description": "A detached, rounded navigation bar that floats below the top edge with a translucent surface and a native popover menu on narrow screens.",
+      "description": "A detached, rounded navigation bar that floats below the top edge with a translucent surface and a nav-drawer side sheet on narrow screens; scrolled, the bar settles onto a firmer surface.",
       "category": "header",
-      "version": "0.1.7",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "floating",
         "sticky",
         "translucent",
-        "popover menu"
+        "side drawer"
       ],
       "useWhen": "The site has four to six destinations plus one primary action, and the page below has imagery or color the bar can float over.",
       "avoidWhen": "The site is a quiet single page, or the brand needs a large masthead. Use header-minimal or header-editorial instead.",
       "summary": "sticky raised nav (brand, links?, action?)",
       "placement": "page-start",
       "dependencies": [
-        "button"
+        "button",
+        "nav-drawer"
       ],
       "files": [
         {
           "target": "src/components/blocks/HeaderFloating.astro",
-          "bytes": 8878,
-          "sha256": "7790e6e4d9ccecae6d5d8628b092e367c3116670d1dc47c3e2d62a7cecb5180d"
+          "bytes": 7964,
+          "sha256": "bf882a4aab06346ea3ef0018c3c1af658e1e1e5afd9394719d6a28cc4731e8a5"
         }
       ],
       "import": "../components/blocks/HeaderFloating.astro",
@@ -3951,7 +4078,7 @@
           "name": "action",
           "type": "Link",
           "required": false,
-          "description": "One primary action. It sits in the bar and moves into the menu on the narrowest screens."
+          "description": "One primary action. It sits in the bar and leads the menu sheet; on the narrowest screens it lives only in the sheet."
         },
         {
           "name": "sticky",
@@ -3965,7 +4092,7 @@
           "type": "string",
           "required": false,
           "default": "\"site-menu\"",
-          "description": "Unique id for the narrow-screen menu when a page has two headers."
+          "description": "Unique id for the narrow-screen menu sheet when a page has two headers."
         },
         {
           "name": "menuLabel",
@@ -3996,9 +4123,9 @@
     {
       "name": "header-editorial",
       "title": "Editorial header",
-      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a native mobile directory.",
+      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a nav-drawer directory on phones.",
       "category": "header",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "tags": [
         "navigation",
         "masthead",
@@ -4013,13 +4140,14 @@
       "summary": "browse an issue (brand, layout?, meta?, links?)",
       "placement": "page-start",
       "dependencies": [
-        "button"
+        "button",
+        "nav-drawer"
       ],
       "files": [
         {
           "target": "src/components/blocks/HeaderEditorial.astro",
-          "bytes": 13641,
-          "sha256": "185c856ff6c5f26aeec90861d9cd2e85dcce04a06b8efe681bc6351cbda454ba"
+          "bytes": 10435,
+          "sha256": "c89d732d6e9abb58007e625dccbc49921c7e28247ce554fcd43285f717199432"
         }
       ],
       "import": "../components/blocks/HeaderEditorial.astro",
@@ -4107,16 +4235,16 @@
         "Link": "{ label: string; href: string; target?: string }"
       },
       "slots": [],
-      "clientScript": true,
+      "clientScript": false,
       "usage": "---\nimport HeaderEditorial from \"../components/blocks/HeaderEditorial.astro\";\n---\n\n<HeaderEditorial\n  layout=\"edition\"\n  brand=\"Kestrel Review\"\n  tagline=\"Essays, fiction and criticism from the Pacific Northwest\"\n  meta=\"Issue 42 · Autumn 2026\"\n  links={[\n    { label: \"Essays\", href: \"/essays\" },\n    { label: \"Fiction\", href: \"/fiction\" },\n    { label: \"Poetry\", href: \"/poetry\" },\n    { label: \"Interviews\", href: \"/interviews\" },\n    { label: \"Archive\", href: \"/archive\" },\n  ]}\n  action={{ label: \"Subscribe\", href: \"/subscribe\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-editorial#v0.1.28"
     },
     {
       "name": "header-studio",
       "title": "Studio side index",
-      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a compact mobile menu.",
+      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a dark nav-drawer index on narrow screens.",
       "category": "header",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "portfolio",
@@ -4130,12 +4258,14 @@
       "avoidWhen": "The opening needs the whole desktop measure, or visitors have service tasks they must compare. Use header-minimal or header-dock.",
       "summary": "browse work or inquire (brand, links?, action?)",
       "placement": "page-start",
-      "dependencies": [],
+      "dependencies": [
+        "nav-drawer"
+      ],
       "files": [
         {
           "target": "src/components/blocks/HeaderStudio.astro",
-          "bytes": 11341,
-          "sha256": "d5a8686d8e9c820238f5bae01108919cdbb88f3be4b4ac4f953bc7c4d7175588"
+          "bytes": 9365,
+          "sha256": "69d6defb1d49a83a9bd1aa86e18107341482cf22e0f02b7a6cf7ec12188ba721"
         }
       ],
       "import": "../components/blocks/HeaderStudio.astro",
@@ -4208,16 +4338,16 @@
         "mark",
         "utility"
       ],
-      "clientScript": true,
+      "clientScript": false,
       "usage": "---\nimport HeaderStudio from \"../components/blocks/HeaderStudio.astro\";\n---\n\n<HeaderStudio\n  brand=\"Section Office\"\n  discipline=\"Architecture & interiors\"\n  links={[\n    { label: \"Material studies\", href: \"/work\" },\n    { label: \"Approach\", href: \"/approach\" },\n    { label: \"Studio\", href: \"/studio\" },\n  ]}\n  action={{ label: \"Inquiries\", href: \"/contact\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-studio#v0.1.28"
     },
     {
       "name": "header-photo-rail",
       "title": "Photo wayfinding header",
-      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside a native menu.",
+      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside an Explore button that opens a nav-drawer side sheet.",
       "category": "header",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "floating",
@@ -4225,18 +4355,20 @@
         "photography",
         "hospitality",
         "wordmark",
-        "popover menu"
+        "side drawer"
       ],
       "useWhen": "A photo-led property or destination needs a visible way to explore and book over crops with mixed tones.",
       "avoidWhen": "The image has no clear space around its subject, or the site needs many destinations visible at a glance. Use header-minimal or header-dock.",
       "summary": "wayfinding and booking over a photo (brand, links?, action?)",
       "placement": "page-start",
-      "dependencies": [],
+      "dependencies": [
+        "nav-drawer"
+      ],
       "files": [
         {
           "target": "src/components/blocks/HeaderPhotoRail.astro",
-          "bytes": 11263,
-          "sha256": "2d2fa477b9e0cb3819fa9288214cb95614f99344543abd6343bdd221859386d8"
+          "bytes": 9010,
+          "sha256": "a763f6d333d9fb5221810052b45905a77333117b91fd7bc1e11dd72ee098276d"
         }
       ],
       "import": "../components/blocks/HeaderPhotoRail.astro",
@@ -4303,22 +4435,22 @@
         "mark",
         "utility"
       ],
-      "clientScript": true,
+      "clientScript": false,
       "usage": "---\nimport HeaderPhotoRail from \"../components/blocks/HeaderPhotoRail.astro\";\n---\n\n<HeaderPhotoRail\n  brand=\"Narrows House\"\n  links={[\n    { label: \"The house\", href: \"/house\" },\n    { label: \"The shore\", href: \"/shore\" },\n    { label: \"Getting here\", href: \"/getting-here\" },\n  ]}\n  action={{ label: \"Plan a stay\", href: \"/stay\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/header-photo-rail#v0.1.28"
     },
     {
       "name": "header-transparent",
       "title": "Transparent header",
-      "description": "A header that overlays the opening image in light or dark ink, with a native popover menu on narrow screens and, where supported, a solid surface that fades in while scrolling.",
+      "description": "A header that overlays the opening image in light or dark ink, with a nav-drawer side sheet on narrow screens and, where supported, a solid surface that fades in while scrolling.",
       "category": "header",
-      "version": "0.1.8",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "transparent",
         "overlay",
         "immersive",
-        "popover menu",
+        "side drawer",
         "photography"
       ],
       "useWhen": "The page opens with a full-bleed photograph or artwork that should start at the very top.",
@@ -4326,13 +4458,14 @@
       "summary": "ink over quiet hero art (brand, links?, tone?)",
       "placement": "page-start",
       "dependencies": [
-        "button"
+        "button",
+        "nav-drawer"
       ],
       "files": [
         {
           "target": "src/components/blocks/HeaderTransparent.astro",
-          "bytes": 8791,
-          "sha256": "f0d4b501038923d1092637a9f8498768e76d871d597a6a520ae42ee5729c38f0"
+          "bytes": 7354,
+          "sha256": "4f12e74d2142289789808daceb0e2f5a78a34d7cb8fa3d8afddc65ed4ce3c1c7"
         }
       ],
       "import": "../components/blocks/HeaderTransparent.astro",
@@ -4589,9 +4722,9 @@
     {
       "name": "header-counter",
       "title": "Counter header",
-      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a sheet from the bottom edge.",
+      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a nav-drawer sheet from the bottom edge that becomes a side panel from 40rem.",
       "category": "header",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "service",
@@ -4600,20 +4733,21 @@
         "booking",
         "mobile",
         "sticky",
-        "no javascript"
+        "bottom sheet"
       ],
       "useWhen": "A local service where visitors call, book or check the hours before anything else — a repair shop, clinic, salon, trade — and those must stay one tap away on a phone.",
       "avoidWhen": "There is no phone line or booking to promote; use header-minimal. Tasks need a line of scent each (prices, waits); use header-dock. A publication or portfolio; use header-editorial.",
       "summary": "call/book bar for local services (brand, phone?, hours?, action?)",
       "placement": "page-start",
       "dependencies": [
-        "button"
+        "button",
+        "nav-drawer"
       ],
       "files": [
         {
           "target": "src/components/blocks/HeaderCounter.astro",
-          "bytes": 21520,
-          "sha256": "43ec5e6f9243011a7f0213e29a3b7e5d4fae8b783d987a037a9c69de1fa684a7"
+          "bytes": 17205,
+          "sha256": "7f0fd942ec504d4c3afa5c7483ae37d702ec9e23363f7c989d793749f05e3007"
         }
       ],
       "import": "../components/blocks/HeaderCounter.astro",
@@ -4740,9 +4874,9 @@
     {
       "name": "header-catalog",
       "title": "Catalog header",
-      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments open as a grid of cells.",
+      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments and their counts open in a nav-drawer side sheet.",
       "category": "header",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "shop",
@@ -4750,18 +4884,20 @@
         "search",
         "departments",
         "mobile",
-        "no javascript"
+        "side drawer"
       ],
       "useWhen": "A shop, archive or catalog with more items than anyone browses page by page, where most visitors arrive looking for something specific and the site has a real search route.",
       "avoidWhen": "The site has no search results page; a field that goes nowhere is worse than none. Fewer than three departments; use header-minimal or header-floating.",
       "summary": "shop search and departments (brand, search?, departments?)",
       "placement": "page-start",
-      "dependencies": [],
+      "dependencies": [
+        "nav-drawer"
+      ],
       "files": [
         {
           "target": "src/components/blocks/HeaderCatalog.astro",
-          "bytes": 20603,
-          "sha256": "5b846a71812757b8c54aa39bf92b776b532afb5c09d41cfb2f4f6807fd12f530"
+          "bytes": 17206,
+          "sha256": "657087ce4726db43af643f6d95822283414610a74a1c1cdb7251401ccad22b55"
         }
       ],
       "import": "../components/blocks/HeaderCatalog.astro",
@@ -4864,9 +5000,9 @@
     {
       "name": "header-week",
       "title": "Week header",
-      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a sheet.",
+      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a nav-drawer side sheet.",
       "category": "header",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "tags": [
         "navigation",
         "events",
@@ -4874,20 +5010,21 @@
         "calendar",
         "venue",
         "mobile",
-        "no javascript"
+        "side drawer"
       ],
       "useWhen": "Inner and programme pages of a venue, cinema, gallery or bar whose programme changes by the day, so visitors can step from tonight to any night this week from every page.",
       "avoidWhen": "The home page opens with this week's bill (hero-poster-bill or hero-program); use that opening's own top line. The programme isn't updated weekly, or events are rare; use header-minimal with a What's on link.",
       "summary": "venue inner pages: the week as nav (brand, days[{day,date,href?}])",
       "placement": "page-start",
       "dependencies": [
-        "button"
+        "button",
+        "nav-drawer"
       ],
       "files": [
         {
           "target": "src/components/blocks/HeaderWeek.astro",
-          "bytes": 21496,
-          "sha256": "8c9faf3d07acbaa254582e119508ead29a5460ed4c28fe3bf18b99e20b0aa7bf"
+          "bytes": 18850,
+          "sha256": "3e9f16c6527e63b34115bf2522f5e33fab469f14150089d2f0fd4c25d52ba172"
         }
       ],
       "import": "../components/blocks/HeaderWeek.astro",

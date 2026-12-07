@@ -1,0 +1,39 @@
+---
+import NavDrawer from "../ui/NavDrawer.astro";
+---
+
+<header class="site-bar">
+  <a class="site-name" href="/">Larkspur Ceramics</a>
+  <NavDrawer
+    title="Larkspur Ceramics"
+    description="Studio open Thu–Sun, 11–5"
+    links={[
+      { label: "Shop", href: "/shop", hint: "Tableware and one-offs" },
+      { label: "Classes", href: "/classes", hint: "Wheel and handbuilding, six weeks" },
+      { label: "Firing service", href: "/firing" },
+      { label: "Visit the studio", href: "#visit" },
+    ]}
+    action={{ label: "Book a class", href: "/classes#book" }}
+  />
+</header>
+
+<style>
+  .site-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 14%, transparent);
+  }
+  .site-name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    text-decoration: none;
+  }
+</style>

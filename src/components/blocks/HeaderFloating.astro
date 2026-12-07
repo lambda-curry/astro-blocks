@@ -2,6 +2,7 @@
 // Astro Blocks — header-floating — MIT — https://github.com/lambda-curry/astro-blocks
 import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
+import NavDrawer from "../ui/NavDrawer.astro";
 
 interface Link {
   label: string;
@@ -15,11 +16,11 @@ interface Props extends HTMLAttributes<"header"> {
   homeHref?: string;
   logo?: { src: string; alt?: string; width?: number; height?: number };
   links?: Link[];
-  /** One primary action. It sits in the bar and moves into the menu on the narrowest screens. */
+  /** One primary action. It sits in the bar and leads the menu sheet; on the narrowest screens it lives only in the sheet. */
   action?: Link;
   /** Keep the bar pinned below the top edge while scrolling. */
   sticky?: boolean;
-  /** Unique id for the narrow-screen menu when a page has two headers. */
+  /** Unique id for the narrow-screen menu sheet when a page has two headers. */
   menuId?: string;
   /** The narrow-screen menu button's text. */
   menuLabel?: string;
@@ -42,11 +43,8 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     </a>
     {
       links.length > 0 && (
-        <nav aria-label={navLabel}>
-          <button class="toggle" type="button" popovertarget={menuId}>
-            {menuLabel}
-          </button>
-          <ul class="links" id={menuId} popover>
+        <nav class="inline-nav" aria-label={navLabel}>
+          <ul class="links">
             {links.map(({ label, href, target }) => (
               <li>
                 <a class="nav-link" href={href} {...opens(target)} aria-current={isCurrent(href)}>
@@ -54,16 +52,12 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
                 </a>
               </li>
             ))}
-            {action && (
-              <li class="menu-action">
-                <Button href={action.href} {...opens(action.target)}>{action.label}</Button>
-              </li>
-            )}
           </ul>
         </nav>
       )
     }
     {action && <Button class="action" size="sm" href={action.href} {...opens(action.target)}>{action.label}</Button>}
+    {links.length > 0 && <NavDrawer class="drawer" menuId={menuId} title={brand} triggerLabel={menuLabel} navLabel={navLabel} links={links} action={action} />}
   </div>
 </header>
 
@@ -74,7 +68,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     position: relative;
     z-index: 30;
     padding: 0.75rem clamp(0.75rem, 2.5vw, 1.5rem);
-    /* One geometry for the bar, its menu panel and every control in them. Each control sits the same
+    /* One geometry for the bar and every control in it. Each control sits the same
        inset from the surface edge, and its radius is at least that inset, so the curves read as nested
        rather than as a sharp box in a soft one, and at most half the 44px control height, so a pill theme
        gets true stadiums instead of a capsule menu. The surface radius is the control radius plus the
@@ -126,24 +120,14 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     max-block-size: 2rem;
     inline-size: auto;
   }
-  nav {
-    display: flex;
-    align-items: center;
-  }
-  /* A quiet tinted control, not a second bordered box inside the bar. */
-  .toggle {
-    min-block-size: 44px;
-    padding-inline: 1rem;
-    border: 0;
-    border-radius: var(--_control-radius);
-    background: color-mix(in oklab, currentColor 8%, transparent);
-    color: inherit;
-    font: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
-    cursor: pointer;
+  .inline-nav {
+    display: none;
   }
   .links {
+    display: flex;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
     list-style: none;
   }
   .nav-link {
@@ -155,79 +139,45 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     color: color-mix(in oklab, currentColor 78%, transparent);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     text-decoration: none;
+    transition: background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
   .nav-link:hover,
   .nav-link[aria-current="page"] {
     color: inherit;
   }
-  /* Hover fills the link's nested shape, so links, toggle and action read as one set of controls. */
+  /* Hover fills the link's nested shape, so links, menu button and action read as one set of controls. */
   .nav-link:hover {
     background: color-mix(in oklab, currentColor 7%, transparent);
   }
   .nav-link[aria-current="page"] {
+    font-weight: var(--weight-action, 600);
     text-decoration: underline;
     text-decoration-color: var(--color-accent, #1f4f5f);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.45em;
   }
-  .links:popover-open {
-    position: fixed;
-    /* Aligned to the bar's edges, one inset below it. */
-    inset: calc(0.75rem + 2.75rem + 3 * var(--_inset) + 3px) clamp(0.75rem, 2.5vw, 1.5rem) auto;
-    display: grid;
-    gap: 0.125rem;
-    inline-size: auto;
-    margin: 0;
-    padding: var(--_inset);
-    border: 1px solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 12%, transparent));
-    border-radius: var(--_surface-radius);
-    background: var(--color-bg, #ffffff);
-    color: var(--color-text, #1b1f22);
-    box-shadow: 0 24px 60px -18px rgb(0 0 0 / 0.35);
-    opacity: 1;
-    translate: 0 0;
-    transition:
-      opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
-      translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
-  }
-  @starting-style {
-    .links:popover-open {
-      opacity: 0;
-      translate: 0 -0.5rem;
-    }
-  }
-  .links:popover-open .nav-link {
-    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
-    padding-inline: 1rem;
-  }
-  .links::backdrop {
-    background: transparent;
-  }
-  .menu-action {
-    display: none;
+  /* The menu button is a quiet tinted control in the bar's geometry, not a second bordered box inside it. */
+  .bar > .drawer {
+    --nav-drawer-trigger-border: transparent;
+    --nav-drawer-trigger-bg: color-mix(in oklab, currentColor 8%, transparent);
+    --nav-drawer-trigger-radius: var(--_control-radius);
   }
   /* Scoped one level deeper than Button's own rule, so the header's radius wins in any bundle order. */
-  .bar > .action,
-  .links .menu-action > :global(*) {
+  .bar > .action {
     border-radius: var(--_control-radius);
   }
   .action {
     white-space: nowrap;
   }
-  /* The action moves into the menu only when there is a menu (nav renders with links); without one it stays put. */
+  /* On the narrowest bars the action lives only in the menu sheet; without a menu it stays put and may wrap. */
   @container (max-width: 29.999rem) {
-    .bar > nav ~ .action {
+    .bar > .action:has(~ .drawer) {
       display: none;
     }
-    /* A standalone action may wrap, so a long label stays inside the bar. */
     .bar > .action {
       min-inline-size: 0;
       white-space: normal;
       text-align: center;
-    }
-    .links:popover-open .menu-action {
-      display: grid;
-      margin-block-start: 0.5rem;
     }
   }
   :focus-visible {
@@ -238,21 +188,30 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     .bar {
       gap: 0.5rem 1.5rem;
     }
-    .toggle {
+    .inline-nav {
+      display: flex;
+      align-items: center;
+    }
+    .bar > .drawer {
       display: none;
     }
-    .links {
-      position: static;
-      display: flex;
-      gap: 0.125rem;
-      inline-size: auto;
-      block-size: auto;
-      margin: 0;
-      padding: 0;
-      overflow: visible;
-      border: 0;
-      background: none;
-      color: inherit;
+  }
+  /* Scrolled, the floating bar settles: a firmer surface and a deeper shadow, so it stays legible over any section. */
+  @supports (animation-timeline: scroll()) {
+    .sticky .bar {
+      animation-name: header-floating-settle;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0 10rem;
+    }
+  }
+  @keyframes header-floating-settle {
+    to {
+      background: color-mix(in oklab, var(--color-bg, #ffffff) 95%, transparent);
+      box-shadow:
+        0 1px 2px rgb(0 0 0 / 0.06),
+        0 18px 40px -20px rgb(0 0 0 / 0.42);
     }
   }
 </style>

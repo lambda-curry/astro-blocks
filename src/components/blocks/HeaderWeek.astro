@@ -2,9 +2,10 @@
 // Astro Blocks — header-week — MIT — https://github.com/lambda-curry/astro-blocks
 // A programme header for venues: the name and section links over a rail of this week's days, each a link to that
 // day's listing with what's on, tonight filled. On phones every day still fits as a numbered cell under the name, and
-// the sections, the hours and the week's titles open in a sheet. No client JavaScript: the sheet is a popover.
+// the sections, the hours and the week's titles open in a nav-drawer sheet.
 import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
+import NavDrawer from "../ui/NavDrawer.astro";
 
 interface Link {
   label: string;
@@ -131,9 +132,38 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
         </Button>
       )
     }
-    <button class="toggle" type="button" popovertarget={menuId}>
-      {menuLabel}
-    </button>
+    <NavDrawer class="drawer" menuId={menuId} title={brand} description={strap} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action}>
+      <div class="sheet-week">
+        <p class="sheet-label">{railLabel}</p>
+        <ol>
+          {
+            week.map(({ day, date, title, href, current: tonight, closed }) => (
+              <li class:list={{ current: tonight, closed }}>
+                {href && !closed ? (
+                  <a href={href}>
+                    <span class="sheet-when">
+                      {day} {date}
+                    </span>
+                    <span>
+                      {tonight && <strong>{currentLabel}: </strong>}
+                      {title}
+                    </span>
+                  </a>
+                ) : (
+                  <span class="sheet-row">
+                    <span class="sheet-when">
+                      {day} {date}
+                    </span>
+                    <span>{title}</span>
+                  </span>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      {status && <p class="sheet-status">{status}</p>}
+    </NavDrawer>
   </div>
   <nav class="rail" aria-label={railLabel}>
     <p class="rail-label" aria-hidden="true">{railLabel}</p>
@@ -167,66 +197,6 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
       }
     </ol>
   </nav>
-  <div class="sheet" id={menuId} popover>
-    <div class="sheet-head">
-      <p class="sheet-name">{brand}</p>
-      <button class="close" type="button" popovertarget={menuId} popovertargetaction="hide">
-        {closeLabel}
-      </button>
-    </div>
-    {
-      links.length > 0 && (
-        <nav class="sheet-nav" aria-label={navLabel}>
-          <ul>
-            {links.map(({ label, href, target }) => (
-              <li>
-                <a href={href} {...opens(target)} aria-current={current(href)}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )
-    }
-    {
-      action && (
-        <Button size="md" href={action.href} {...opens(action.target)}>
-          {action.label}
-        </Button>
-      )
-    }
-    <div class="sheet-week">
-      <p class="sheet-label">{railLabel}</p>
-      <ol>
-        {
-          week.map(({ day, date, title, href, current: tonight, closed }) => (
-            <li class:list={{ current: tonight, closed }}>
-              {href && !closed ? (
-                <a href={href}>
-                  <span class="sheet-when">
-                    {day} {date}
-                  </span>
-                  <span>
-                    {tonight && <strong>{currentLabel}: </strong>}
-                    {title}
-                  </span>
-                </a>
-              ) : (
-                <span class="sheet-row">
-                  <span class="sheet-when">
-                    {day} {date}
-                  </span>
-                  <span>{title}</span>
-                </span>
-              )}
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-    {status && <p class="sheet-status">{status}</p>}
-  </div>
 </header>
 
 <style>
@@ -368,22 +338,20 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     text-decoration-thickness: 2px;
     text-underline-offset: 0.45em;
   }
-  .toggle {
-    box-sizing: border-box;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    padding-inline: 0.875rem;
-    border: var(--rule-weight, 1px) solid var(--_rule);
-    border-radius: var(--radius-sm, 0.375rem);
-    background: transparent;
-    color: inherit;
-    font: inherit;
+  /* The Menu button keeps the bar's ruled label look. */
+  .bar > .drawer {
+    --nav-drawer-trigger-border: var(--_rule);
+    --nav-drawer-trigger-radius: var(--radius-sm, 0.375rem);
+  }
+  .bar > .drawer :global(.nd-trigger) {
+    border-width: var(--rule-weight, 1px);
     font-family: var(--_label-face);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
     letter-spacing: var(--label-tracking, 0);
     text-transform: var(--label-transform, none);
-    cursor: pointer;
+  }
+  /* The sheet sits on the page's own colours, not the header band's, so the focus ring resets from a band's light ink. */
+  .bar > .drawer :global(.nd-panel) {
+    --color-focus: var(--color-text, #1b1f22);
   }
 
   /* The rail: one ruled cell per day. Phones keep only the day and its numeral; the titles stay in each link's name
@@ -479,83 +447,11 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
 
   /* The sheet sits on the page's own colours, not the header band's: links read in the page text and the focus ring
      resets from a band's light ink to the page text, so both hold contrast on the sheet. */
-  .sheet {
-    --color-focus: var(--color-text, #1b1f22);
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) calc(1.5rem + env(safe-area-inset-bottom, 0px));
-    border: 0;
-    background: var(--color-bg, #ffffff);
-    color: var(--color-text, #1b1f22);
-  }
-  .sheet:popover-open {
-    position: fixed;
-    inset: 0;
-    display: grid;
-    align-content: start;
-    gap: var(--space-5, 1.5rem);
-    inline-size: 100%;
-    max-inline-size: none;
-    block-size: 100dvh;
-    max-block-size: none;
-    overflow: auto;
-    opacity: 1;
-    transition: opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
-  }
-  @starting-style {
-    .sheet:popover-open {
-      opacity: 0;
-    }
-  }
-  .sheet-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
-  }
-  .sheet-name {
-    margin: 0;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
-  }
-  .close {
-    box-sizing: border-box;
-    flex: none;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    padding-inline: 0.75rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-    cursor: pointer;
-  }
-  .sheet ul,
-  .sheet ol {
+  /* The week under the sheet's links: one ruled row per day, tonight underlined, closed days muted. */
+  .sheet-week ol {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .sheet-nav a {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    min-block-size: 52px;
-    color: inherit;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: 1.05;
-    text-decoration: none;
   }
   .sheet-label {
     margin: 0 0 0.25rem;
@@ -677,7 +573,7 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     .action {
       display: inline-flex;
     }
-    .toggle {
+    .bar > .drawer {
       display: none;
     }
     .rail {
