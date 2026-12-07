@@ -141,7 +141,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     }
     {
       hasSheet && (
-        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={menuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action}>
+        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={menuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} fallbackLinks={address ? [address] : []}>
           {(hours.length > 0 || hoursNote) && (
             <div class="sheet-hours">
               <p class="sheet-label">{hoursLabel}</p>

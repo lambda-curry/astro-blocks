@@ -40,9 +40,9 @@ const dark = name === "transparent";
   {name === "floating" && <HeaderFloating brand="Fernhill Studio" links={links} action={action} />}
   {name === "transparent" && <HeaderTransparent brand="Dunewalk" links={links} action={action} />}
   {name === "editorial" && <HeaderEditorial brand="Kestrel Review" layout="edition" meta="Issue 42 · Autumn 2026" links={links} action={{ label: "Subscribe", href: "#visit" }} />}
-  {name === "studio" && <HeaderStudio brand="Section Office" discipline="Architecture & interiors" links={links} action={{ label: "Inquiries", href: "#visit" }} />}
-  {name === "photo-rail" && <HeaderPhotoRail brand="Narrows House" links={links} action={{ label: "Plan a stay", href: "#visit" }} />}
-  {name === "counter" && <HeaderCounter brand="Northgate Cycle Works" links={links} phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }} hours={["Tue–Fri 10–7", "Sat 9–5"]} hoursNote="Closed Sun–Mon." action={{ label: "Book a repair", href: "#visit" }} />}
+  {name === "studio" && <HeaderStudio brand="Section Office" discipline="Architecture & interiors" links={links} action={{ label: "Inquiries", href: "#visit" }}><a slot="utility" href="#hours">Studio hours</a></HeaderStudio>}
+  {name === "photo-rail" && <HeaderPhotoRail brand="Narrows House" links={links} action={{ label: "Plan a stay", href: "#visit" }}><a slot="utility" href="#hours">Getting here</a></HeaderPhotoRail>}
+  {name === "counter" && <HeaderCounter brand="Northgate Cycle Works" links={links} phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }} hours={["Tue–Fri 10–7", "Sat 9–5"]} hoursNote="Closed Sun–Mon." address={{ label: "3318 Central Ave NE · Directions", href: "#visit" }} action={{ label: "Book a repair", href: "#visit" }} />}
   {name === "catalog" && <HeaderCatalog brand="Plate & Margin" departments={links.map((link, index) => ({ ...link, count: String(40 + index * 37) }))} basket={{ label: "Basket", href: "#visit" }} links={[{ label: "Framing", href: "#hours" }]} />}
   {name === "week" && <HeaderWeek brand="Half Speed" strap="Listening bar & records" links={links} days={days} status="Bar Wed–Sun 6 pm–1 am" action={{ label: "Tickets", href: "#visit" }} />}
   {
@@ -73,6 +73,7 @@ const dark = name === "transparent";
 <style>
   .custom-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;

@@ -43,6 +43,10 @@ interface Props extends HTMLAttributes<"div"> {
   navLabel?: string;
   /** Unique per page when a page has two drawers. */
   menuId?: string;
+  /** Show the action in the no-JavaScript link row. Turn it off when the page already shows the same action elsewhere. */
+  fallbackAction?: boolean;
+  /** Links that otherwise live only in the sheet's slots, such as an address, added to the no-JavaScript link row. */
+  fallbackLinks?: Link[];
 }
 
 const {
@@ -57,6 +61,8 @@ const {
   closeLabel = "Close",
   navLabel = "Primary",
   menuId = "nav-drawer",
+  fallbackAction = true,
+  fallbackLinks = [],
   class: className,
   ...attrs
 } = Astro.props;
@@ -67,6 +73,8 @@ const here = trim(Astro.url.pathname);
 const isCurrent = (link: Link) =>
   link.current || (link.href.startsWith("/") && !link.href.startsWith("//") && trim(link.href.split(/[?#]/)[0]) === here && !link.href.includes("#")) ? "page" : undefined;
 const hasFooter = Boolean(action) || Astro.slots.has("footer");
+// Without JavaScript every destination the sheet holds shows once in a plain row.
+const fallback: Link[] = [...links, ...fallbackLinks, ...(action && fallbackAction ? [action] : [])];
 ---
 
 <div {...attrs} class:list={["nav-drawer", `side-${side}`, className]}>
@@ -132,9 +140,9 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
     </ui-drawer-content>
   </ui-drawer>
   {
-    links.length > 0 && (
+    fallback.length > 0 && (
       <ul class="nd-fallback" aria-label={navLabel}>
-        {links.map((link) => (
+        {fallback.map((link) => (
           <li>
             <a href={link.href} {...opens(link.target)} aria-current={isCurrent(link)}>
               {link.label}
@@ -164,7 +172,12 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
     if (!drawer || !content) return;
     const url = new URL(link.href, location.href);
     if (url.hash && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) {
-      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      // A malformed escape such as "#50%off" still navigates natively; it only skips the focus hand-off.
+      let id = url.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {}
+      const target = document.getElementById(id);
       if (target) {
         if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) target.setAttribute("tabindex", "-1");
         content.finalFocus = target;
@@ -174,15 +187,33 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
     drawer.open = false;
   });
 
-  // A sheet whose menu button the layout hides (the window widened past the narrow layout) closes, so the page
-  // never stays inert behind a sheet nobody can see. A page restored from the back-forward cache opens closed.
-  const closeHidden = (all: boolean) => {
-    for (const drawer of document.querySelectorAll<Drawer>(".nav-drawer ui-drawer")) {
-      const button = drawer.querySelector(".nd-trigger");
-      if (drawer.open && (all || !button || button.getClientRects().length === 0)) drawer.open = false;
-    }
+  // While a sheet is open its menu button is watched: when the layout hides it (a window or a container widened past
+  // the narrow layout), the sheet closes, so the page never stays inert and scroll-locked behind a sheet nobody can see.
+  const hidden = (button: Element) => {
+    const box = button.getBoundingClientRect();
+    return box.width === 0 && box.height === 0;
   };
-  window.addEventListener("resize", () => closeHidden(false));
+  const watch = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const drawer = target.closest<Drawer>("ui-drawer");
+      if (drawer?.open && hidden(target)) drawer.open = false;
+    }
+  });
+  document.addEventListener(
+    "openchange",
+    (event) => {
+      const drawer = event.target instanceof Element ? event.target.closest<Drawer>(".nav-drawer ui-drawer") : null;
+      const button = drawer?.querySelector(".nd-trigger");
+      if (!button) return;
+      if ((event as CustomEvent<{ value: boolean }>).detail?.value) watch.observe(button);
+      else watch.unobserve(button);
+    },
+    true,
+  );
+  // A page restored from the back-forward cache opens with its sheets closed.
+  const closeAll = () => {
+    for (const drawer of document.querySelectorAll<Drawer>(".nav-drawer ui-drawer")) if (drawer.open) drawer.open = false;
+  };
 
   // A drawer with a wide side switches edges at 40rem; an open one finishes on the edge it opened from.
   const wide = matchMedia("(min-width: 40rem)");
@@ -195,7 +226,7 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
   placeSides();
   wide.addEventListener("change", placeSides);
   document.addEventListener("openchangecomplete", placeSides, true);
-  window.addEventListener("pageshow", (event) => event.persisted && closeHidden(true));
+  window.addEventListener("pageshow", (event) => event.persisted && closeAll());
 </script>
 
 <style>
@@ -322,29 +353,24 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
     white-space: normal;
     outline: none;
   }
+  /* data-side is the physical edge the sheet came from ("end" resolved for the writing direction), so the rule and
+     the rounded corners go on the physical edge that faces the page, in left-to-right and right-to-left alike. */
   .nd-panel[data-side="right"] {
-    border-inline-start-width: 1px;
-    border-start-start-radius: var(--_sheet-radius);
-    border-end-start-radius: var(--_sheet-radius);
+    border-left-width: 1px;
+    border-top-left-radius: var(--_sheet-radius);
+    border-bottom-left-radius: var(--_sheet-radius);
   }
   .nd-panel[data-side="left"] {
-    border-inline-end-width: 1px;
-    border-start-end-radius: var(--_sheet-radius);
-    border-end-end-radius: var(--_sheet-radius);
-  }
-  /* Physical sides in a right-to-left page, where the drawer reports the edge it actually came from. */
-  :global([dir="rtl"]) .nd-panel[data-side="right"] {
-    border-width: 0 1px 0 0;
-  }
-  :global([dir="rtl"]) .nd-panel[data-side="left"] {
-    border-width: 0 0 0 1px;
+    border-right-width: 1px;
+    border-top-right-radius: var(--_sheet-radius);
+    border-bottom-right-radius: var(--_sheet-radius);
   }
   .nd-panel[data-side="bottom"] {
     inline-size: 100%;
     max-block-size: min(88dvh, 100%);
-    border-block-start-width: 1px;
-    border-start-start-radius: var(--_sheet-radius);
-    border-start-end-radius: var(--_sheet-radius);
+    border-top-width: 1px;
+    border-top-left-radius: var(--_sheet-radius);
+    border-top-right-radius: var(--_sheet-radius);
   }
   .nd-panel:not([data-side="bottom"]) .nd-grip {
     display: none;
@@ -421,11 +447,13 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
   }
 
   /* Tall menus, short phones and 200% text scroll here; the heading and the action stay put. */
+  /* Its scroll chains into the sheet, which contains it, so scrolling past the last link reaches a pinned action that
+     huge text pushed below the screen, and never the page behind. */
   .nd-scroll {
     flex: 1 1 auto;
     min-block-size: min(14rem, 50dvh);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: auto;
     padding: var(--space-2, 0.5rem) var(--_inset) var(--_inset);
     padding-inline-end: max(var(--_inset), env(safe-area-inset-right));
   }
@@ -526,7 +554,8 @@ const hasFooter = Boolean(action) || Astro.slots.has("footer");
     outline-offset: -3px;
   }
 
-  /* Without JavaScript the menu button can't open anything, so the links show as a plain row instead. */
+  /* Without JavaScript the menu button can't open anything, so the links, any fallback links and the action show as a
+     plain row instead. */
   .nd-fallback {
     display: none;
   }

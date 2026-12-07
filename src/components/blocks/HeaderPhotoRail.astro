@@ -66,7 +66,7 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
           </nav>
         )}
         {links.length > 0 && (
-          <NavDrawer class="drawer" menuId={menuId} title={menuLabel} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action}>
+          <NavDrawer class="drawer" menuId={menuId} title={menuLabel} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action} fallbackAction={false}>
             <Fragment slot="trigger"><span>{menuLabel}</span><span class="menu-mark" aria-hidden="true"></span></Fragment>
             {hasUtility && <div class="sheet-utility" slot="footer"><slot name="utility" /></div>}
           </NavDrawer>
@@ -288,6 +288,12 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
     }
     .action {
       margin-block-start: auto;
+    }
+  }
+  /* Without JavaScript the sheet can't open, so the utility line it carries on phones shows in the panel. */
+  @media (scripting: none) {
+    .utility {
+      display: block;
     }
   }
   @container (min-width: 47rem) {

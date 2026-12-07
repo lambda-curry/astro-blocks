@@ -70,7 +70,7 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
       </nav>
     )}
     {links.length > 0 && (
-      <NavDrawer class="drawer" menuId={menuId} title={menuLabel} description={discipline} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action}>
+      <NavDrawer class="drawer" menuId={menuId} title={menuLabel} description={discipline} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action} fallbackAction={false}>
         <Fragment slot="trigger"><span>{menuLabel}</span><span class="sign" aria-hidden="true">+</span></Fragment>
       </NavDrawer>
     )}
@@ -299,6 +299,12 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
       display: grid;
       justify-items: start;
       gap: 0.6rem;
+    }
+  }
+  /* Without JavaScript the index can't open, so its links stack in a narrow column beside the name instead. */
+  @media (scripting: none) {
+    .studio > .drawer {
+      max-inline-size: 45cqi;
     }
   }
 </style>

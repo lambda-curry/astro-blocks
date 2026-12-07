@@ -59,7 +59,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
           </nav>
         )}
         {links.length > 0 && (
-          <NavDrawer class="drawer" menuId={menuId} title={navLabel} description={meta} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action}>
+          <NavDrawer class="drawer" menuId={menuId} title={navLabel} description={meta} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false}>
             <Fragment slot="trigger"><span>{menuLabel}</span><span class="directory-mark" aria-hidden="true">+</span></Fragment>
           </NavDrawer>
         )}

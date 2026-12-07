@@ -58,7 +58,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
       )
     }
     {action && <Button class="action" size="sm" variant="outline" href={action.href} {...opens(action.target)}>{action.label}</Button>}
-    {links.length > 0 && <NavDrawer class="drawer" menuId={menuId} title={brand} triggerLabel={menuLabel} navLabel={navLabel} links={links} action={action} />}
+    {links.length > 0 && <NavDrawer class="drawer" menuId={menuId} title={brand} triggerLabel={menuLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} />}
   </div>
 </header>
 
@@ -181,6 +181,20 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     }
     .row > .drawer {
       display: none;
+    }
+  }
+  /* Without JavaScript the sheet can't open: the bar keeps its action beside the name and the plain link row wraps
+     onto its own line under them. */
+  @media (scripting: none) {
+    .row {
+      flex-wrap: wrap;
+    }
+    .row > .action:has(~ .drawer) {
+      display: inline-flex;
+    }
+    .row > .drawer {
+      flex-basis: 100%;
+      justify-content: flex-start;
     }
   }
   @supports (animation-timeline: scroll()) {

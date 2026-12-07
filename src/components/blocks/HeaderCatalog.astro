@@ -540,4 +540,15 @@ const hasTop = Boolean(note) || links.length > 0;
       display: none;
     }
   }
+  /* Without JavaScript the Browse sheet can't open, so phones keep the top line with the utility links and note, and
+     the basket and departments take their own row under the name. */
+  @media (scripting: none) {
+    .topline {
+      display: block;
+    }
+    .tools {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+    }
+  }
 </style>

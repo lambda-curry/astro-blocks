@@ -132,7 +132,7 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
         </Button>
       )
     }
-    <NavDrawer class="drawer" menuId={menuId} title={brand} description={strap} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action}>
+    <NavDrawer class="drawer" menuId={menuId} title={brand} description={strap} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false}>
       <div class="sheet-week">
         <p class="sheet-label">{railLabel}</p>
         <ol>
@@ -595,6 +595,12 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     .rail a,
     .cell {
       min-block-size: 5.5rem;
+    }
+  }
+  /* Without JavaScript the sheet can't open, so the bar keeps its action beside the plain link row. */
+  @media (scripting: none) {
+    .bar > .action {
+      display: inline-flex;
     }
   }
 </style>
