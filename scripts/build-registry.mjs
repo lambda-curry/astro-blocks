@@ -454,8 +454,9 @@ const namedExamples = exampleSpecs.flatMap((spec) => {
   const named = new Set(customize.flatMap((entry) => entry.match(/^(--[\w-]+):/)?.[1] ?? []));
   for (const token of named) if (!new RegExp(`^\\s*${token}\\s*:`, "m").test(source)) fail(`${label}: customize names ${token}, which ${sourcePath} never sets`);
   for (const [, token] of source.matchAll(/^\s*(--ex-[\w-]+)\s*:/gm)) if (!named.has(token)) fail(`${label}: sets ${token} but customize doesn't list it`);
-  const loadsImage = /<img\b|<image\b|url\(\s*["']?[^)"']+\.(?:jpe?g|png|webp|avif|gif)\b/i.test(source) || /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(source);
-  if (!spec.assets?.requiresPhotos && loadsImage) fail(`${label}: says it needs no photos but loads an image or remote URL`);
+  // Image loads only (local or remote): a plain link to another site is not a photo.
+  const loadsImage = /<img\b|<image\b|<picture\b|url\(\s*["']?[^)"']+\.(?:jpe?g|png|webp|avif|gif)\b/i.test(source);
+  if (!spec.assets?.requiresPhotos && loadsImage) fail(`${label}: says it needs no photos but loads an image`);
   const usage = toExampleUsage(source);
   const bytes = Buffer.byteLength(usage);
   if (bytes > maxExampleBytes) fail(`${label}: usage is ${bytes} bytes; keep examples under ${maxExampleBytes}`);
