@@ -409,6 +409,24 @@ const toExampleUsage = (source) => exampleRewrites.reduce((text, [from, to]) => 
 // Site Boulder's registry_view returns example source up to 48 KiB; a multi-section recipe stays well under it.
 const maxExampleBytes = 24 * 1024;
 const previewThemes = new Set(JSON.parse(read("src/data/gallery-themes.json")).map(({ id }) => id));
+// A photo-free example draws with inline SVG and CSS. It loads a photo if it has an <img> or <picture>, a poster
+// attribute, or any image resource (in SVG <image>, <source>, url() or an image-set() candidate) that is remote,
+// a raster file or a non-SVG data URI. Links (<a href>), url(#gradient) and data:image/svg+xml diagrams are fine.
+const isPhotoResource = (resource) => {
+  const value = resource.trim().replace(/^&quot;|&quot;$/g, "");
+  return value.startsWith("{") || /^(?:https?:)?\/\//i.test(value) || /\.(?:jpe?g|png|webp|avif|gif|heic)(?:[?#\s]|$)/i.test(value) || /^data:image\/(?!svg\+xml)/i.test(value);
+};
+function loadsPhoto(source) {
+  if (/<(?:img|picture)\b/i.test(source) || /<[a-z][^<>]*\sposter\s*=/i.test(source)) return true;
+  const resources = [
+    ...[...source.matchAll(/<(?:image|source)\b[^<>]*>/gi)].flatMap(([tag]) =>
+      [...tag.matchAll(/\s(?:src|srcset|href|xlink:href)\s*=\s*(?:"([^"]*)"|'([^']*)'|(\{[^}]*\}))/gi)].flatMap(([, a, b, c]) => (a ?? b ?? c).split(",").map((entry) => entry.trim().split(/\s+/)[0])),
+    ),
+    ...[...source.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|&quot;(.*?)&quot;|([^)]*))\s*\)/gi)].map(([, a, b, c, d]) => a ?? b ?? c ?? d),
+    ...[...source.matchAll(/image-set\(([^;{}]*)/gi)].flatMap(([, list]) => [...list.matchAll(/"([^"]*)"|'([^']*)'|&quot;(.*?)&quot;/g)].map(([, a, b, c]) => a ?? b ?? c)),
+  ];
+  return resources.some(isPhotoResource);
+}
 const exampleSpecs = existsSync(join(root, "examples.json")) ? JSON.parse(read("examples.json")).examples : [];
 const exampleIds = new Set();
 const namedExamples = exampleSpecs.flatMap((spec) => {
@@ -454,9 +472,7 @@ const namedExamples = exampleSpecs.flatMap((spec) => {
   const named = new Set(customize.flatMap((entry) => entry.match(/^(--[\w-]+):/)?.[1] ?? []));
   for (const token of named) if (!new RegExp(`^\\s*${token}\\s*:`, "m").test(source)) fail(`${label}: customize names ${token}, which ${sourcePath} never sets`);
   for (const [, token] of source.matchAll(/^\s*(--ex-[\w-]+)\s*:/gm)) if (!named.has(token)) fail(`${label}: sets ${token} but customize doesn't list it`);
-  // Image loads only (local or remote): a plain link to another site is not a photo.
-  const loadsImage = /<img\b|<image\b|<picture\b|\bposter\s*=|url\(\s*(?:["']|&quot;)?(?:https?:|[^)"']+\.(?:jpe?g|png|webp|avif|gif)\b)|image-set\(\s*(?:["']|&quot;)?(?:https?:|url\()/i.test(source);
-  if (!spec.assets?.requiresPhotos && loadsImage) fail(`${label}: says it needs no photos but loads an image`);
+  if (!spec.assets?.requiresPhotos && loadsPhoto(source)) fail(`${label}: says it needs no photos but loads an image`);
   const usage = toExampleUsage(source);
   const bytes = Buffer.byteLength(usage);
   if (bytes > maxExampleBytes) fail(`${label}: usage is ${bytes} bytes; keep examples under ${maxExampleBytes}`);
