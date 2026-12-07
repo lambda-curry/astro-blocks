@@ -1,10 +1,11 @@
 # Named examples
 
-A named example is a runnable composition of registry items, offered as an optional starting point. It is not
+A named example is a runnable composition of registry items: a ready starting point for a common visitor job. It is not
 installable itself: you install its `dependencies`, paste its usage into a page, and edit the markup, props and scoped
 CSS there. The first one is `workshop-services-recipe`, which uses `annotated-figure`, `button`, `choice-group` and
-`field`. It is for a request-led service business (a repair shop, studio or trade) with a few services. Its avoid rule
-says when not to use it, for example a come-or-call clinic with no request.
+`field`. Its visitor job is "choose a service → prefilled request", for a request-led service business (a repair shop,
+studio or trade) with a few services. Its avoid rule says when not to use it, for example a come-or-call clinic with no
+request.
 
 ## Files
 
