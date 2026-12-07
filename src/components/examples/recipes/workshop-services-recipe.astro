@@ -1,0 +1,508 @@
+---
+// Example: workshop-services-recipe — a service shop's page from opening to request: three surfaces (choice, diagnosis, work order) in one visual language.
+// Sample copy: from the Cyclewise Repair brief. No prices, hours, address or booking system are claimed; the request is a note to copy.
+import AnnotatedFigure from "../../ui/AnnotatedFigure.astro";
+import Button from "../../ui/Button.astro";
+import ChoiceGroup from "../../ui/ChoiceGroup.astro";
+import Field from "../../ui/Field.astro";
+
+// Each ticket explains its service in place, visibly (what it covers, what to mention): that is the page's service explainer.
+const services = [
+  { value: "flat", name: "Flat repair", line: "The tire is flat or keeps going soft.", covers: "A puncture, a slow leak, or a tire that's soft again after a few days.", mention: "front or rear, how fast it goes down, and whether you rode over something sharp." },
+  { value: "tuneup", name: "Tune-up", line: "It still rides, but shifting, braking or sounds are off.", covers: "Gears that hesitate, brakes that feel soft, a noisy chain, parts that have worked loose.", mention: "what you notice, when it happens and which part it seems to come from." },
+  { value: "safety", name: "Safety inspection", line: "Not sure it's safe to ride? It gets checked over, part by part.", covers: "A bike that has been stored, borrowed or bought used, or anything that worries you.", mention: "how long since it was last ridden, and anything that worried you." },
+];
+// Each part names the exact spot on the drawing it refers to (`at`) and where its number sits in clear space (`marker`),
+// both in the drawing's own 400 × 240 units; a leader joins them. If you redraw the object, move each `at` onto its part.
+const parts = [
+  { value: "tires", label: "Tires and tubes", at: [70, 105], marker: [40, 48] },
+  { value: "brakes", label: "Brakes", at: [281, 103], marker: [352, 72] },
+  { value: "drivetrain", label: "Chain and gears", at: [129, 164], marker: [129, 222] },
+  { value: "steering", label: "Handlebars and steering", at: [296, 40], marker: [242, 18] },
+  { value: "saddle", label: "Saddle and seat post", at: [140, 52], marker: [126, 16] },
+  { value: "pedals", label: "Pedals and cranks", at: [184, 190], marker: [218, 224] },
+];
+const percent = ([x, y]: number[]) => ({ x: x / 4, y: y / 2.4 });
+const whens = [
+  { value: "always", label: "All the time" },
+  { value: "braking", label: "When braking" },
+  { value: "shifting", label: "When shifting" },
+  { value: "pedaling", label: "Pedaling hard or uphill" },
+  { value: "bumps", label: "Over bumps" },
+  { value: "parked", label: "After it's been parked" },
+];
+// Each symptom names the service that usually fits, the part to look at and when it shows up; one tap fills in all three.
+const symptoms = [
+  { said: "Tire is soft or keeps going flat", service: "flat", part: "tires", when: "parked" },
+  { said: "Squeal, grind or a weak squeeze", service: "safety", part: "brakes", when: "braking" },
+  { said: "Gears skip, slip or won't change", service: "tuneup", part: "drivetrain", when: "shifting" },
+  { said: "Clicking or creaking", service: "tuneup", part: "pedals", when: "pedaling" },
+  { said: "Handlebars feel loose", service: "safety", part: "steering", when: "bumps" },
+  { said: "Saddle slips or tilts", service: "tuneup", part: "saddle", when: "bumps" },
+];
+const label = (list: { value: string; label: string }[], value: string) => list.find((entry) => entry.value === value)?.label ?? "";
+const serviceLabels = services.map(({ value, name }) => ({ value, label: name }));
+const prefill = (service?: string, part?: string, when?: string) => `?${new URLSearchParams({ ...(service && { service }), ...(part && { part }), ...(when && { when }) })}#request`;
+const mark = "M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M12 36l4-4M32 16l4-4";
+---
+
+<section class="workshop-services" aria-labelledby="shop-question">
+  <div class="opening">
+    <div class="rail">
+      <p class="shop">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="5" /><path d={mark} /></svg>
+        <span class="shop-name">Cyclewise Repair</span>
+        <span class="shop-promise">A two-person bicycle workshop for neighbors who ride.</span>
+      </p>
+      <h1 class="question" id="shop-question">What does your bike need?</h1>
+      <ol class="services" role="list">
+        {services.map((service, index) => (
+          <li class="ticket">
+            <a class="service" href={prefill(service.value)}>
+              <span class="stub" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span class="service-name">{service.name}</span>
+              <span class="service-line">{service.line}</span>
+              <span class="service-go" aria-hidden="true">Request</span>
+            </a>
+            <p class="covers"><span class="covers-label">Covers</span> {service.covers} <span class="covers-label">Mention</span> {service.mention}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <div class="chart">
+    <div class="rail chart-grid">
+      <div>
+        <h2 class="section-title" id="notice-title">Not sure? Start with what you notice</h2>
+        <p class="section-lede">Each line fills in the likely service, the part and when it happens. Change anything after.</p>
+        <ul class="symptoms" role="list" aria-labelledby="notice-title">
+          {symptoms.map((symptom) => (
+            <li>
+              <a class="symptom" href={prefill(symptom.service, symptom.part, symptom.when)}>
+                <span class="said">{symptom.said}</span>
+                <span class="maps">{label(serviceLabels, symptom.service)} · {label(parts, symptom.part)} · {label(whens, symptom.when)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <AnnotatedFigure
+        class="parts"
+        layout="below"
+        keyLabel="Parts of a bike"
+        caption="Tap a number to add that part to your request."
+        markers={parts.map((part) => ({ ...percent(part.marker), point: percent(part.at), label: part.label, href: prefill(undefined, part.value) }))}
+      >
+        <svg viewBox="0 0 400 240" role="img" aria-label="Line drawing of a bicycle with its main parts numbered.">
+          <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="88" cy="164" r="62" /><circle cx="312" cy="164" r="62" />
+            <path d="M88 164 L170 164 L270 84 L150 84 Z M170 164 L140 52 M270 84 L312 164 M262 52 L296 40 M270 84 L262 52" />
+            <path d="M118 52 h44" stroke-width="10" />
+            <circle cx="170" cy="164" r="16" /><circle cx="88" cy="164" r="9" />
+            <path d="M170 164 L184 190 M174 190 h20 M273 99 l15 7" />
+          </g>
+        </svg>
+      </AnnotatedFigure>
+    </div>
+  </div>
+
+  <div class="rail">
+    <form class="order" id="request" aria-labelledby="request-title" data-request>
+      <div class="order-head">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="5" /><path d={mark} /></svg>
+        <h2 class="section-title" id="request-title" tabindex="-1">Your request note</h2>
+        <span class="order-tag" aria-hidden="true">Work order</span>
+      </div>
+      <p class="request-status" role="status" data-request-status></p>
+      <ChoiceGroup legend="Which service?" name="service" required options={serviceLabels} />
+      <Field label="Which part is it?" name="part" type="select" hint="The numbered drawing shows each part. Front or rear helps too." options={[{ label: "Not sure / the whole bike", value: "" }, ...parts.map(({ label, value }) => ({ label, value }))]} />
+      <ChoiceGroup legend="When does it happen?" name="when" type="checkbox" hint="Choose all that apply. When it happens is often the best clue." options={whens} />
+      <Field label="What's it like?" name="details" type="textarea" rows={3} hint="A sound, a feeling, or what you saw. Your own words are fine." />
+      <Field label="Your bike" name="bike" hint="For example: blue city bike, 8 gears." />
+      <Button type="submit">Make my request note</Button>
+      <div class="note" hidden data-note>
+        <pre aria-label="Your request note" data-note-text></pre>
+        <Button type="button" variant="outline" data-copy>Copy note</Button>
+      </div>
+      <p class="order-foot">This page doesn't send anything. Keep the note for when you talk to us.</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(".workshop-services")) {
+    const form = root.querySelector<HTMLFormElement>("[data-request]")!;
+    const status = root.querySelector<HTMLElement>("[data-request-status]")!;
+    const fields = form.elements as unknown as Record<string, RadioNodeList & HTMLSelectElement>;
+    const labelFor = (input: Element | null) => input?.closest("label")?.textContent?.trim() ?? "";
+    const pick = (name: string, value: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    const apply = (params: URLSearchParams) => {
+      const added: string[] = [];
+      const service = pick("service", params.get("service") ?? "");
+      if (service) {
+        service.checked = true;
+        added.push(labelFor(service));
+      }
+      if (params.has("part")) {
+        fields.part.value = params.get("part") ?? "";
+        const part = fields.part.selectedOptions[0];
+        if (part?.value) added.push(part.textContent ?? "");
+      }
+      for (const value of (params.get("when") ?? "").split(",").filter(Boolean)) {
+        const when = pick("when", value);
+        if (when) {
+          when.checked = true;
+          added.push(labelFor(when).toLowerCase());
+        }
+      }
+      status.textContent = added.length ? `Added to your request: ${added.join(", ")}.` : "";
+      return added.length > 0;
+    };
+    apply(new URLSearchParams(location.search));
+    root.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="?"]');
+      if (!link || !root.contains(link)) return;
+      event.preventDefault();
+      const url = new URL(link.href);
+      if (apply(url.searchParams)) history.replaceState(null, "", `${url.search}#request`);
+      root.querySelector<HTMLElement>("#request-title")?.focus();
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const when = [...form.querySelectorAll('input[name="when"]:checked')].map(labelFor);
+      const lines = [
+        `Service: ${labelFor(form.querySelector('input[name="service"]:checked'))}`,
+        `Part: ${fields.part.selectedOptions[0]?.textContent ?? ""}`,
+        when.length ? `When: ${when.join(", ")}` : "",
+        fields.details.value.trim() ? `What it's like: ${fields.details.value.trim()}` : "",
+        fields.bike.value.trim() ? `Bike: ${fields.bike.value.trim()}` : "",
+      ].filter(Boolean);
+      root.querySelector<HTMLElement>("[data-note-text]")!.textContent = lines.join("\n");
+      root.querySelector<HTMLElement>("[data-note]")!.hidden = false;
+      status.textContent = "Your request note is ready below.";
+    });
+    root.querySelector("[data-copy]")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(root.querySelector("[data-note-text]")?.textContent ?? "");
+        status.textContent = "Note copied.";
+      } catch {
+        status.textContent = "Couldn't copy automatically. Select the note and copy it.";
+      }
+    });
+  }
+</script>
+
+<style>
+  /* Brand knobs. One language across three surfaces: the opening (stock), the diagnosis (chart) and the request (sheet),
+     joined by ink rules, a label face for numbers and tags, and one stamp color used sparingly. */
+  .workshop-services {
+    --ex-shop-stock: var(--color-bg, #ffffff);
+    --ex-shop-chart: var(--color-surface, #f3f4f1);
+    --ex-shop-sheet: color-mix(in oklab, var(--color-bg, #ffffff) 70%, #ffffff);
+    --ex-shop-ink: var(--color-text, #1b1f22);
+    --ex-shop-stamp: var(--color-accent, #1f4f5f);
+    --ex-shop-stamp-ink: var(--color-on-accent, #ffffff);
+    --ex-shop-label-face: var(--font-label, ui-monospace, "SF Mono", Menlo, monospace);
+    --ex-shop-question-size: clamp(2.25rem, 1.4rem + 4.2vw, 5.5rem);
+    --ex-shop-radius: var(--radius-sm, 0.375rem);
+    --marker-bg: var(--ex-shop-ink);
+    --marker-ink: var(--ex-shop-sheet);
+    /* A fixed 44px touch target; the key beside the drawing carries the same numbers at text size. */
+    --marker-size: 44px;
+    color: var(--ex-shop-ink);
+    overflow-wrap: anywhere;
+  }
+  .rail {
+    box-sizing: border-box;
+    inline-size: min(100%, var(--width-content, 72rem));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+  }
+  .mark {
+    flex: none;
+    inline-size: 2.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .stub,
+  .maps,
+  .order-tag,
+  .covers-label {
+    font-family: var(--ex-shop-label-face);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  /* Opening: the shop's line, the page's question set large, and the services as ticket stubs. */
+  .opening {
+    padding-block: clamp(0.75rem, 2.5vw, 2rem) clamp(2rem, 5vw, 4rem);
+    background: var(--ex-shop-stock);
+    border-block-end: 3px solid var(--ex-shop-ink);
+  }
+  .shop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+  }
+  .shop-name {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, 1.25rem);
+    font-weight: var(--weight-display, 750);
+  }
+  .shop-promise {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .question {
+    margin: clamp(0.75rem, 3vw, 2.5rem) 0 clamp(1rem, 3vw, 2.25rem);
+    max-inline-size: 14ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--ex-shop-question-size);
+    font-weight: var(--weight-display, 800);
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .services,
+  .symptoms {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .service {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    column-gap: 0.875rem;
+    align-items: center;
+    padding-inline-end: 0.75rem;
+    border: 2px solid var(--ex-shop-ink);
+    border-radius: var(--ex-shop-radius);
+    background: var(--ex-shop-sheet);
+    color: inherit;
+    text-decoration: none;
+  }
+  .stub {
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    border-inline-end: 2px dashed var(--ex-shop-ink);
+    background: var(--ex-shop-stamp);
+    color: var(--ex-shop-stamp-ink);
+    font-size: var(--step-1, 1.25rem);
+    font-weight: 700;
+  }
+  .service-name {
+    padding-block-start: 0.625rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, 1.25rem);
+    font-weight: var(--weight-display, 750);
+    line-height: 1.1;
+  }
+  .service-line {
+    grid-column: 2;
+    padding-block-end: 0.625rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+    line-height: 1.3;
+  }
+  .service-go {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--ex-shop-radius);
+    background: var(--ex-shop-stamp);
+    color: var(--ex-shop-stamp-ink);
+    font-weight: var(--weight-action, 600);
+  }
+  .service:hover {
+    background: var(--ex-shop-chart);
+  }
+  .service:focus-visible,
+  .symptom:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+  .covers {
+    max-inline-size: 60ch;
+    margin: 0.5rem 0 0;
+    padding-inline: 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+    line-height: 1.45;
+  }
+  .covers-label {
+    color: var(--ex-shop-ink);
+    font-size: 0.75em;
+    font-weight: 700;
+  }
+  /* Diagnosis: a chart surface ruled like graph paper; symptoms as ruled rows that show what each fills in. */
+  .chart {
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+    background-color: var(--ex-shop-chart);
+    background-image: linear-gradient(color-mix(in oklab, var(--ex-shop-ink) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--ex-shop-ink) 7%, transparent) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+    border-block-end: 3px solid var(--ex-shop-ink);
+  }
+  .chart-grid {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 750);
+    line-height: 1.05;
+  }
+  .section-title:focus {
+    outline: none;
+  }
+  .section-title:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .section-lede {
+    margin: 0.5rem 0 1.25rem;
+    color: var(--color-muted, #555c62);
+  }
+  .symptoms {
+    gap: 0;
+    border-block-start: 2px solid var(--ex-shop-ink);
+  }
+  .symptom {
+    display: grid;
+    gap: 0.125rem;
+    min-block-size: 2.75rem;
+    padding-block: 0.625rem;
+    padding-inline-end: 2rem;
+    position: relative;
+    border-block-end: 1px solid color-mix(in oklab, var(--ex-shop-ink) 35%, transparent);
+    color: inherit;
+    text-decoration: none;
+  }
+  .symptom::after {
+    content: "→" / "";
+    position: absolute;
+    inset-inline-end: 0.25rem;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    color: var(--ex-shop-stamp);
+    font-weight: 700;
+  }
+  .said {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, 1.2rem);
+    font-weight: var(--weight-display, 650);
+    line-height: 1.2;
+  }
+  .maps {
+    color: var(--color-muted, #555c62);
+    font-size: 0.75rem;
+  }
+  .symptom:hover .said {
+    text-decoration: underline;
+    text-decoration-color: var(--ex-shop-stamp);
+    text-decoration-thickness: 3px;
+  }
+  .workshop-services :global(.parts svg) {
+    color: var(--ex-shop-ink);
+  }
+  /* Request: a work-order sheet, framed in ink with a header strip, unlike the cards and rows above. */
+  .order {
+    display: grid;
+    gap: var(--space-5, 1.5rem);
+    max-inline-size: 46rem;
+    margin-block: clamp(2rem, 5vw, 4.5rem) var(--section-gap, 4rem);
+    margin-inline: auto;
+    padding: 0 clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem);
+    border: 2px solid var(--ex-shop-ink);
+    border-radius: var(--ex-shop-radius);
+    background: var(--ex-shop-sheet);
+    box-shadow: 0.5rem 0.5rem 0 var(--ex-shop-ink);
+    scroll-margin-block-start: var(--sticky-top, 1rem);
+  }
+  .order-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-inline: calc(-1 * clamp(1.25rem, 3vw, 2.25rem));
+    padding: 0.875rem clamp(1.25rem, 3vw, 2.25rem);
+    background: var(--ex-shop-ink);
+    color: var(--ex-shop-sheet);
+  }
+  .order-head .section-title {
+    font-size: var(--step-2, 1.75rem);
+  }
+  .order-tag {
+    margin-inline-start: auto;
+    padding: 0.25rem 0.5rem;
+    background: var(--ex-shop-stamp);
+    color: var(--ex-shop-stamp-ink);
+    font-size: 0.75rem;
+  }
+  .request-status:empty {
+    display: none;
+  }
+  .request-status {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 4px solid var(--ex-shop-stamp);
+    background: var(--ex-shop-chart);
+    font-weight: var(--weight-action, 600);
+  }
+  .note:not([hidden]) {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  .note pre {
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed var(--ex-shop-ink);
+    font-family: var(--ex-shop-label-face);
+    white-space: pre-wrap;
+  }
+  .order-foot {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+  @media (min-width: 62rem) {
+    .services {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .ticket {
+      display: grid;
+      grid-template-rows: 1fr auto;
+    }
+    .service {
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+    }
+    .stub {
+      grid-row: 1 / span 3;
+    }
+    .service-go {
+      grid-column: 2;
+      grid-row: auto;
+      justify-self: start;
+      align-self: start;
+      margin-block-end: 0.75rem;
+    }
+    .chart-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+    }
+  }
+</style>

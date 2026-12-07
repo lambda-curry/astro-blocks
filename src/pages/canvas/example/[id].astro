@@ -1,0 +1,34 @@
+---
+// Renders one named example from its exact source, as a site would place it, for the gallery's frames.
+// ?theme= takes one of the example's preview themes (a gallery theme id); without it the canvas is Stock.
+import Canvas from "../../../layouts/Canvas.astro";
+import ExampleRecipe from "../../../components/gallery/ExampleRecipe.astro";
+import examples from "../../../data/gallery-examples.json";
+
+const example = examples.find((entry) => entry.id === Astro.params.id);
+if (!example) return new Response("Not found", { status: 404 });
+const requested = Astro.url.searchParams.get("theme") ?? "default";
+const theme = example.preview.themes.includes(requested) ? requested : "default";
+---
+
+<Canvas title={example.title} theme={theme}>
+  {
+    example.rail === "own" ? (
+      <main>
+        <ExampleRecipe id={example.id} />
+      </main>
+    ) : (
+      <main class="canvas-shell">
+        <ExampleRecipe id={example.id} />
+      </main>
+    )
+  }
+</Canvas>
+
+<style>
+  .canvas-shell {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+</style>

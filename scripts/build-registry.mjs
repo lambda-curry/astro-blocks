@@ -401,7 +401,79 @@ for (const [path, slug] of stylesheets) {
   for (const face of packFaces.values()) if (face.slug === slug && !used.has(face.sha256)) fail(`${path}: never loads pack face ${face.file}`);
 }
 
-const output = `${JSON.stringify({ name: registry.name, version, repository, items: catalog }, null, 2)}\n`;
+// Named examples (examples.json): runnable compositions of registry items, one model whether they adapt one block or
+// combine several. The file the gallery renders is the usage agents receive, with only its import depth rewritten,
+// and sourceRef pins that exact text, so a catalog that drifts from its source fails --check.
+const exampleRewrites = [['from "../../blocks/', 'from "../components/blocks/'], ['from "../../ui/', 'from "../components/ui/']];
+const toExampleUsage = (source) => exampleRewrites.reduce((text, [from, to]) => text.replaceAll(from, to), source);
+// Site Boulder's registry_view returns example source up to 48 KiB; a multi-section recipe stays well under it.
+const maxExampleBytes = 24 * 1024;
+const previewThemes = new Set(JSON.parse(read("src/data/gallery-themes.json")).map(({ id }) => id));
+const exampleSpecs = existsSync(join(root, "examples.json")) ? JSON.parse(read("examples.json")).examples : [];
+const exampleIds = new Set();
+const namedExamples = exampleSpecs.flatMap((spec) => {
+  const { id, dependencies = [], customize = [], pairsWith = [], themes = [] } = spec;
+  const label = `example ${id}`;
+  if (!/^[a-z][a-z0-9-]*$/.test(id ?? "")) fail(`${label}: ids are kebab-case`);
+  if (exampleIds.has(id)) fail(`${label}: duplicate id`);
+  if (items.has(id)) fail(`${label}: an example id must not reuse an item name`);
+  exampleIds.add(id);
+  for (const field of ["title", "description", "visitorJob", "useWhen", "avoidWhen", "placement", "responsiveNotes"])
+    if (typeof spec[field] !== "string" || !spec[field].trim()) fail(`${label}: needs ${field}`);
+  for (const field of ["visualIntent", "tags", "customize", "dependencies", "pairsWith", "themes"])
+    if (!Array.isArray(spec[field]) || !spec[field].length) fail(`${label}: ${field} must be a non-empty list`);
+  if (!placements.includes(spec.section)) fail(`${label}: section must be one of ${placements.join(", ")}`);
+  if (!["column", "own"].includes(spec.rail)) fail(`${label}: rail must be column or own`);
+  if (typeof spec.assets?.requiresPhotos !== "boolean" || !Array.isArray(spec.assets?.accepts)) fail(`${label}: assets needs requiresPhotos and accepts`);
+  for (const theme of themes) if (!previewThemes.has(theme)) fail(`${label}: preview theme ${theme} is not a gallery theme`);
+  for (const name of pairsWith) if (!items.has(name)) fail(`${label}: pairsWith ${name} is not a registry item`);
+  const sourcePath = `src/components/examples/recipes/${id}.astro`;
+  if (!existsSync(join(root, sourcePath))) {
+    fail(`${label}: add its source at ${sourcePath}`);
+    return [];
+  }
+  const source = read(sourcePath);
+  if (!source.startsWith(`---\n// Example: ${id} — `)) fail(`${label}: ${sourcePath} must start with "// Example: ${id} — <what it is>"`);
+  // The usage may import only what installing its dependencies delivers, and every dependency must be imported.
+  const delivered = new Set(dependencies.flatMap((dependency) => [...closure(dependency)]).flatMap((member) => items.get(member).files.map(({ target }) => target.replace(/^~\//, ""))));
+  const imported = new Set();
+  for (const [, specifier] of source.matchAll(/^import\s+(?:[\s\S]*?\sfrom\s+)?["']([^"']+)["'];?$/gm)) {
+    if (!specifier.startsWith("../../")) {
+      fail(`${label}: imports ${specifier}; an example imports only registry files`);
+      continue;
+    }
+    const target = normalize(posix.join(posix.dirname(sourcePath), specifier)).split("\\").join("/");
+    if (!delivered.has(target)) fail(`${label}: imports ${target}, which installing ${dependencies.join(", ")} does not deliver`);
+    for (const dependency of dependencies) if (items.get(dependency)?.files.some(({ path }) => path === target)) imported.add(dependency);
+  }
+  for (const dependency of dependencies) {
+    if (!items.has(dependency)) fail(`${label}: dependency ${dependency} is not a registry item`);
+    else if (!imported.has(dependency)) fail(`${label}: lists ${dependency} but never imports it`);
+  }
+  // Customize knobs are real: every custom property it names is set in the source, and every --ex- knob the source sets is named.
+  const named = new Set(customize.flatMap((entry) => entry.match(/^(--[\w-]+):/)?.[1] ?? []));
+  for (const token of named) if (!new RegExp(`^\\s*${token}\\s*:`, "m").test(source)) fail(`${label}: customize names ${token}, which ${sourcePath} never sets`);
+  for (const [, token] of source.matchAll(/^\s*(--ex-[\w-]+)\s*:/gm)) if (!named.has(token)) fail(`${label}: sets ${token} but customize doesn't list it`);
+  if (!spec.assets?.requiresPhotos && (/<img\b/.test(source) || /https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(source))) fail(`${label}: says it needs no photos but loads an image or remote URL`);
+  const usage = toExampleUsage(source);
+  const bytes = Buffer.byteLength(usage);
+  if (bytes > maxExampleBytes) fail(`${label}: usage is ${bytes} bytes; keep examples under ${maxExampleBytes}`);
+  const sourceSha256 = sha256(usage);
+  const { id: _id, themes: _themes, ...described } = spec;
+  return [{
+    id,
+    ...described,
+    sourceRef: `${registry.name}@${version}#example/${id}@${sourceSha256.slice(0, 12)}`,
+    sourcePath,
+    sourceSha256,
+    fileSha256: sha256(source),
+    bytes,
+    usage,
+    preview: { galleryRoute: `/examples/${id}`, canvasRoute: `/canvas/example/${id}`, themes, viewports: ["1440x900", "390x844"] },
+  }];
+});
+
+const output = `${JSON.stringify({ name: registry.name, version, repository, items: catalog, examples: namedExamples }, null, 2)}\n`;
 
 // Site Boulder's draft preview compiles pages without Vite's import.meta.glob, so the gallery reaches
 // examples and installed sources through explicit imports generated from the registry.
@@ -449,6 +521,7 @@ const demoSources = [
   ...examples.filter(({ path }) => path.endsWith(".stage.astro")).map(({ path }) => read(path)),
   read("src/pages/compositions.astro"),
   read("src/pages/techniques.astro"),
+  ...namedExamples.map(({ usage }) => usage),
 ];
 const siteHref = /(?:^|[\s,{])["']?href["']?\s*[:=]\s*(?:{\s*)?(["'`])(\/(?!\/)[^\s"'`{}\\]*)\1/g;
 const exampleDestinations = [...new Set(demoSources.flatMap((source) =>
@@ -457,9 +530,13 @@ const exampleDestinations = [...new Set(demoSources.flatMap((source) =>
     .filter((path) => path && !/^\/(?:blocks|canvas|compositions|techniques|typography)(?:\/|$)/.test(path)),
 ))].sort();
 const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"exampleDestinations":${JSON.stringify(exampleDestinations)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
+// Named examples' descriptions for the gallery, without usage (pages read the source itself), in their own file so
+// gallery-catalog.json stays under the sync's per-file limit.
+const galleryExamples = `[\n${namedExamples.map(({ usage: _usage, ...example }) => JSON.stringify(example)).join(",\n")}\n]\n`;
 const generated = {
   "src/data/gallery-catalog.json": galleryCatalog,
   "src/data/gallery-props.json": galleryProps,
+  "src/data/gallery-examples.json": galleryExamples,
   "src/components/gallery/BlockExample.astro": [
     "---",
     generatedNote,
@@ -496,6 +573,47 @@ const generated = {
     "---",
     "",
     "{Astro.props.targets.map((target) => sources[target] && <CodeBlock code={sources[target]} label={target} collapsed />)}",
+    "",
+  ].join("\n"),
+  "src/components/gallery/ExampleRecipe.astro": [
+    "---",
+    generatedNote,
+    "// Renders one named example from its exact source file, the file its usage is derived from.",
+    ...namedExamples.map(({ id, sourcePath }) => `import ${pascal(id)} from "${fromGallery(sourcePath)}";`),
+    "",
+    "interface Props {",
+    "  id: string;",
+    "}",
+    "",
+    "const examples: Record<string, (props: Record<string, never>) => unknown> = {",
+    ...namedExamples.map(({ id }) => `  "${id}": ${pascal(id)},`),
+    "};",
+    "const Example = examples[Astro.props.id];",
+    "---",
+    "",
+    "{Example && <Example />}",
+    "",
+  ].join("\n"),
+  "src/components/gallery/ExampleUsage.astro": [
+    "---",
+    generatedNote,
+    "// Each named example's usage: its source read as text, imports rewritten for a file in src/pages/, exactly as catalog.examples carries it.",
+    'import CodeBlock from "./CodeBlock.astro";',
+    ...namedExamples.map(({ sourcePath }, index) => `import source${index} from "${fromGallery(sourcePath)}?raw";`),
+    "",
+    "interface Props {",
+    "  id: string;",
+    "}",
+    "",
+    "const sources: Record<string, string> = {",
+    ...namedExamples.map(({ id }, index) => `  "${id}": source${index},`),
+    "};",
+    `const rewrites: [string, string][] = ${JSON.stringify(exampleRewrites)};`,
+    "const source = sources[Astro.props.id];",
+    "const usage = source && rewrites.reduce((text, [from, to]) => text.replaceAll(from, to), source);",
+    "---",
+    "",
+    '{usage && <CodeBlock code={usage} label="src/pages/index.astro" />}',
     "",
   ].join("\n"),
   "src/components/gallery/BlockUsage.astro": [
