@@ -1,6 +1,7 @@
 ---
 // Astro Blocks — header-studio — MIT — https://github.com/lambda-curry/astro-blocks
 import type { HTMLAttributes } from "astro/types";
+import NavDrawer from "../ui/NavDrawer.astro";
 
 interface Link {
   label: string;
@@ -66,25 +67,12 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
             </li>
           ))}
         </ul>
-        <button class="trigger" type="button" popovertarget={menuId}>
-          <span>{menuLabel}</span><span class="sign" aria-hidden="true">+</span>
-        </button>
-        <div class="index" id={menuId} popover>
-          <div class="panel-head">
-            <span aria-hidden="true">{menuLabel}</span>
-            <button type="button" popovertarget={menuId} popovertargetaction="hide" autofocus>{closeLabel}</button>
-          </div>
-          <ul>
-            {links.map(({ label, href, target }) => (
-              <li>
-                <a href={href} {...opens(target)} aria-current={current(href)}>
-                  <span>{label}</span><span aria-hidden="true">{target === "_blank" ? "↗" : "→"}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
       </nav>
+    )}
+    {links.length > 0 && (
+      <NavDrawer class="drawer" menuId={menuId} title={menuLabel} description={discipline} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action} fallbackAction={false}>
+        <Fragment slot="trigger"><span>{menuLabel}</span><span class="sign" aria-hidden="true">+</span></Fragment>
+      </NavDrawer>
     )}
     {(hasUtility || action) && (
       <div class="service">
@@ -126,7 +114,6 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
     min-inline-size: 0;
   }
   .brand,
-  button,
   nav a,
   .inquire,
   .utility :global(a) {
@@ -181,6 +168,7 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
     margin: 0.2rem 0 0;
   }
   nav {
+    display: var(--_inline-links, none);
     grid-area: nav;
     align-self: start;
   }
@@ -213,29 +201,32 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     font-weight: var(--weight-action, 600);
   }
-  button {
-    border: 0;
-    padding-inline: 0.5rem;
-    background: none;
-    font: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
-    cursor: pointer;
-    overflow-wrap: anywhere;
+  /* Narrow layouts: the work index opens as a dark sheet behind a bare "Index +" underlined in the brand's ink. */
+  .studio > .drawer {
+    display: var(--_mobile-menu, flex);
+    grid-area: nav;
+    align-self: start;
+    --nav-drawer-trigger-border: transparent;
+    --nav-drawer-trigger-bg: transparent;
+    --nav-drawer-trigger-radius: 0;
+    --nav-drawer-bg: var(--color-inverse-bg, #1b1f22);
+    --nav-drawer-text: var(--color-inverse-text, #ffffff);
+    --nav-drawer-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 74%, transparent);
+    --nav-drawer-current: currentColor;
   }
-  .trigger {
-    display: none;
-    align-items: center;
+  .studio > .drawer :global(.nd-trigger) {
     gap: 0.4em;
     max-inline-size: 32cqi;
-    border-block-end: 1px solid currentColor;
+    padding-inline: 0.5rem;
+    box-shadow: inset 0 -1px currentColor;
+  }
+  .studio > .drawer :global(.nd-panel) {
+    --color-focus: var(--color-inverse-text, #ffffff);
+    --color-rule: color-mix(in oklab, var(--color-inverse-text, #ffffff) 22%, transparent);
   }
   .sign {
     font-size: 1.45em;
     line-height: 1;
-  }
-  .index {
-    display: none;
   }
   .service {
     grid-area: service;
@@ -310,63 +301,11 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
       gap: 0.6rem;
     }
   }
-  @supports selector(:popover-open) {
-    .primary {
-      display: var(--_inline-links, none);
-    }
-    .trigger {
-      display: var(--_mobile-menu, inline-flex);
-    }
-    .index:popover-open {
-      position: absolute;
-      inset: 5.5rem var(--_gutter) auto auto;
-      box-sizing: border-box;
-      display: var(--_mobile-menu, block);
-      inline-size: min(100% - 2 * var(--_gutter), 30rem);
-      max-block-size: min(70dvb, 32rem);
-      overflow: auto;
-      margin: 0;
-      padding: 0.75rem;
-      border: 1px solid currentColor;
-      color: var(--color-inverse-text, #ffffff);
-      background: var(--color-inverse-bg, #1b1f22);
-      box-shadow: 0 18px 36px rgb(0 0 0 / 0.18);
-    }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-block-end: 0.4rem;
-    }
-    .index li {
-      border-block-start: 1px solid color-mix(in oklab, currentColor 38%, transparent);
-    }
-    .index li a {
-      padding: 0.6rem 0.3rem;
-      font-family: var(--font-display, system-ui, sans-serif);
-      font-size: clamp(1.45rem, 4vw, 2rem);
-      font-weight: var(--weight-display, 650);
-      line-height: max(1.15, var(--leading-display, 1.08));
+  /* Without JavaScript the index can't open, so its links stack in a narrow column beside the name instead. */
+  @media (scripting: none) {
+    .studio > .drawer {
+      max-inline-size: 45cqi;
     }
   }
 </style>
 
-<script>
-  // A same-page link does not dismiss its popover by itself.
-  document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!(event.target instanceof Element)) return;
-    const link = event.target.closest<HTMLAnchorElement>("a[href]");
-    if (link?.target && link.target !== "_self") return;
-    const index = link?.closest<HTMLElement>(".header-studio .index[popover]");
-    if (typeof index?.hidePopover === "function") index.hidePopover();
-  });
-  if (CSS.supports("selector(:popover-open)")) {
-    window.addEventListener("resize", () => {
-      for (const menu of document.querySelectorAll<HTMLElement>(".header-studio .index:popover-open")) {
-        if (getComputedStyle(menu).display === "none") menu.hidePopover();
-      }
-    });
-  }
-</script>

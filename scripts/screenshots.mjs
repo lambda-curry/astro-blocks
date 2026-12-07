@@ -3,7 +3,7 @@
 //          [--widths 390,1440] [--sheet] [--interact] [--stress] [--contrast] [--viewport] [names...]
 //   --widths    viewport widths to render; 390,768,1024,1440 covers the tablet steps, 320 is 1280px at 400% zoom
 //   --sheet     one contact sheet per item (themes × widths) to look at
-//   --interact  at 390px: open and close popover menus; at every width: keyboard focus is visible, targets are 44px
+//   --interact  at 390px: open and close popover and nav-drawer menus; at every width: keyboard focus is visible, targets are 44px
 //   --stress    long real-world copy, a pasted URL and images that fail to load, then overflow, touching and clipped display text are checked and captured
 //   Every capture first waits for the images it shows to decode (scrolling a full page so lazy images load), and
 //   fails an image that never decodes. Display text (text in an h1–h3, and any text set at 28px or more) fails when
@@ -427,6 +427,20 @@ for (const viewport of widths) {
           shots.set(`${name}|${theme}|menu`, menuPath);
           await page.keyboard.press("Escape");
           if (await page.evaluate(() => Boolean(document.querySelector(":popover-open")))) problems.push(`${label}: Escape did not close the menu`);
+        }
+        // nav-drawer menus (@ui-sdk/web drawer): the first visible menu button opens a modal sheet that Escape closes.
+        const drawerButton = viewport.width === 390 ? await page.$(".nav-drawer .nd-trigger:visible") : null;
+        if (drawerButton) {
+          await drawerButton.click();
+          await page.waitForTimeout(700);
+          const open = await page.evaluate(() => Boolean(document.querySelector("ui-drawer-content[data-open]")));
+          if (!open) problems.push(`${label}: drawer did not open`);
+          const menuPath = `${out}/${slug(name)}-${theme}-390-menu.png`;
+          await page.screenshot({ path: menuPath });
+          shots.set(`${name}|${theme}|menu`, menuPath);
+          await page.keyboard.press("Escape");
+          await page.waitForTimeout(700);
+          if (await page.evaluate(() => Boolean(document.querySelector("ui-drawer-content[data-open]")))) problems.push(`${label}: Escape did not close the drawer`);
         }
       }
 

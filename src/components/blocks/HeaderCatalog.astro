@@ -2,8 +2,9 @@
 // Astro Blocks — header-catalog — MIT — https://github.com/lambda-curry/astro-blocks
 // A shop header where search is the widest thing in the bar: a real GET form that works without JavaScript, the
 // basket always in view, and a department row whose counts tell a browser how deep each shelf is. On phones the search
-// field keeps its own full-width row; the departments open as a grid of cells from a Browse button.
+// field keeps its own full-width row; the departments, each with its count, open in a nav-drawer from a Browse button.
 import type { HTMLAttributes } from "astro/types";
+import NavDrawer from "../ui/NavDrawer.astro";
 
 interface Link {
   label: string;
@@ -133,9 +134,29 @@ const hasTop = Boolean(note) || links.length > 0;
       }
       {
         departments.length > 0 && (
-          <button class="toggle" type="button" popovertarget={menuId}>
-            {menuLabel}
-          </button>
+          <NavDrawer
+            class="drawer"
+            menuId={menuId}
+            title={menuLabel}
+            triggerLabel={menuLabel}
+            closeLabel={closeLabel}
+            navLabel={navLabel}
+            links={departments.map(({ label, href, count }) => ({ label, href, hint: count }))}
+          >
+            <Fragment slot="trigger">{menuLabel}</Fragment>
+            {links.length > 0 && (
+              <ul class="sheet-links">
+                {links.map(({ label, href, target }) => (
+                  <li>
+                    <a href={href} {...opens(target)}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {note && <p class="sheet-note">{note}</p>}
+          </NavDrawer>
         )
       }
     </div>
@@ -154,42 +175,6 @@ const hasTop = Boolean(note) || links.length > 0;
           ))}
         </ul>
       </nav>
-    )
-  }
-  {
-    departments.length > 0 && (
-      <div class="sheet" id={menuId} popover>
-        <div class="sheet-head">
-          <p class="sheet-title">{menuLabel}</p>
-          <button class="close" type="button" popovertarget={menuId} popovertargetaction="hide">
-            {closeLabel}
-          </button>
-        </div>
-        <nav aria-label={navLabel}>
-          <ul class="cells">
-            {departments.map(({ label, href, count }) => (
-              <li>
-                <a href={href} aria-current={current(href)}>
-                  <span class="dept">{label}</span>
-                  {count && <span class="count">{count}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {links.length > 0 && (
-          <ul class="sheet-links">
-            {links.map(({ label, href, target }) => (
-              <li>
-                <a href={href} {...opens(target)}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {note && <p class="sheet-note">{note}</p>}
-      </div>
     )
   }
 </header>
@@ -419,8 +404,7 @@ const hasTop = Boolean(note) || links.length > 0;
     outline-offset: 1px;
   }
 
-  .basket,
-  .toggle {
+  .basket {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -443,9 +427,21 @@ const hasTop = Boolean(note) || links.length > 0;
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
-  .toggle {
-    border: var(--rule-weight, 1px) solid var(--_rule);
-    border-radius: var(--radius-sm, 0.375rem);
+  /* The Browse button keeps the bar's ruled label look. */
+  .tools > .drawer {
+    --nav-drawer-trigger-border: var(--_rule);
+    --nav-drawer-trigger-radius: var(--radius-sm, 0.375rem);
+  }
+  .tools > .drawer :global(.nd-trigger) {
+    padding-inline: 0.625rem;
+    border-width: var(--rule-weight, 1px);
+    font-family: var(--_label-face);
+    letter-spacing: var(--label-tracking, 0);
+    text-transform: var(--label-transform, none);
+  }
+  /* The sheet sits on the page's own colours, not the header band's, so the focus ring resets from a band's light ink. */
+  .tools > .drawer :global(.nd-panel) {
+    --color-focus: var(--color-text, #1b1f22);
   }
 
   .departments {
@@ -491,115 +487,11 @@ const hasTop = Boolean(note) || links.length > 0;
     text-underline-offset: 0.35em;
   }
 
-  /* Browse: a drawer of department cells from the top, under the bar. */
-  /* The sheet sits on the page's own colours, not the header band's: links read in the page text and the focus ring
-     resets from a band's light ink to the page text, so both hold contrast on the sheet. */
-  .sheet {
-    --color-focus: var(--color-text, #1b1f22);
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) 1.5rem;
-    border: 0;
-    background: var(--color-bg, #ffffff);
-    color: var(--color-text, #1b1f22);
-  }
-  .sheet:popover-open {
-    position: fixed;
-    inset: 0 0 auto 0;
-    display: grid;
-    gap: var(--space-4, 1rem);
-    inline-size: 100%;
-    max-inline-size: none;
-    max-block-size: 100dvh;
-    overflow: auto;
-    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
-    opacity: 1;
-    translate: 0 0;
-    transition:
-      opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
-      translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
-  }
-  @starting-style {
-    .sheet:popover-open {
-      opacity: 0;
-      translate: 0 -1rem;
-    }
-  }
-  .sheet::backdrop {
-    background: rgb(0 0 0 / 0.42);
-  }
-  .sheet-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .sheet-title {
-    margin: 0;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-  }
-  .close {
-    box-sizing: border-box;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    padding-inline: 0.75rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-    cursor: pointer;
-  }
-  .cells,
+  /* Under the departments in the sheet: the shop's own links and its note. */
   .sheet-links {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  /* Two ruled columns of cells: the department large, its count under it. */
-  .cells {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
-    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-    border-inline-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-  }
-  .cells li {
-    display: flex;
-    border-inline-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-  }
-  .cells a {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.2rem;
-    inline-size: 100%;
-    min-block-size: 4rem;
-    padding: 0.625rem 0.75rem;
-    color: inherit;
-    text-decoration: none;
-  }
-  .cells a:hover {
-    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, transparent);
-  }
-  .cells .dept {
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
-    font-weight: var(--weight-display, 650);
-    line-height: 1.15;
-  }
-  .cells .count {
-    color: var(--color-muted, #555c62);
-  }
-  .sheet-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0 1rem;
@@ -623,9 +515,6 @@ const hasTop = Boolean(note) || links.length > 0;
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
-  .cells a:focus-visible {
-    outline-offset: -3px;
-  }
 
   /* From 48rem: one bar of name, search and tools; the departments get their own ruled row, and Browse leaves. */
   @container (min-width: 48rem) {
@@ -647,8 +536,19 @@ const hasTop = Boolean(note) || links.length > 0;
     .departments {
       display: block;
     }
-    .toggle {
+    .tools > .drawer {
       display: none;
+    }
+  }
+  /* Without JavaScript the Browse sheet can't open, so phones keep the top line with the utility links and note, and
+     the basket and departments take their own row under the name. */
+  @media (scripting: none) {
+    .topline {
+      display: block;
+    }
+    .tools {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
     }
   }
 </style>

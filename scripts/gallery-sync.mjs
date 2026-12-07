@@ -127,6 +127,7 @@ export async function manifest() {
     "src/pages/canvas/example/[id].astro",
     "src/pages/examples/[id].astro",
     "src/pages/canvas/hero-proof/[name].astro",
+    "src/pages/canvas/header-drawers/[name].astro",
     "src/pages/originals/index.astro",
     "src/pages/originals/[id].astro",
     "src/pages/pages/index.astro",

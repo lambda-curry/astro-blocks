@@ -16,9 +16,14 @@ Run the gallery and open these proofs. Add `?header=before` to compare the close
 
 The v15 starter passes CMS-derived `brand`, `logo`, `links` and `action` from Base. Keep that data flow, the skip link, the main target and the footer credit. Use the `brand` slot for a complete lockup or the `mark` slot for a non-interactive symbol beside the CMS name. A site name supplied as text gives a usable wordmark on its own.
 
-Each phone menu uses a native popover for opening, focus, Escape and light dismissal. A small click listener dismisses the popover when visitors activate a menu link. With JavaScript disabled the same links navigate and the native close controls work.
+Every phone menu is the shared `nav-drawer` primitive on `@ui-sdk/web/drawer`, a modal side sheet with a scrim. It traps focus and returns it to the menu button. It locks the page's scroll and closes on Escape, the scrim, a swipe toward its edge or any link inside it. A same-page `#anchor` closes the sheet, scrolls to the target and gives it focus. With reduced motion the sheet fades in place. Without JavaScript the same links show as a plain row. Each header keeps its action and utility links visible, and the row adds any sheet-only link such as Counter's address (`fallbackLinks`), so every destination shows once. Each header keeps its own button (Edition's "Sections +", Studio's "Index +", Photo Rail's full-width Explore row) through `--nav-drawer-trigger-*` and the `trigger` slot. Studio's sheet stays dark and Counter's still rises from the bottom on phones.
+
 
 Section Office uses chalk, slate and ultramarine, and Narrows House uses sea-glass and dark water with copper on the booking action. These are site token settings. The installable blocks carry neutral token fallbacks.
+
+## A custom header
+
+An agent-authored header reuses the same menu rather than building a second one. Install `nav-drawer`, then place `<NavDrawer links={…} action={…} title={brand} />` where the narrow-screen menu button goes. Hide it with the container query that shows the header's inline links, the way `HeaderFloating.astro` does with `.bar > .drawer`. Extra sheet content (hours, a phone number, the week) goes in the default slot and a pinned utility line in `footer`. If the header paints a band that recolors `--color-focus`, reset it on `:global(.nd-panel)`. `/canvas/header-drawers/<header>` shows every header over a scrolling page with route links, anchors and the current page marked. Add `?theme=` to see it in a gallery theme.
 
 ## References
 

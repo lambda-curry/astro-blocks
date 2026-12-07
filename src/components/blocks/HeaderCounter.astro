@@ -2,9 +2,10 @@
 // Astro Blocks — header-counter — MIT — https://github.com/lambda-curry/astro-blocks
 // A service header built like a shop counter: the name, the phone number set as its peer with the hours under it, and
 // one booking action. On phones Call and Book stay in a split bar under the name, and the links, hours and address open
-// in a sheet from the bottom edge, where a thumb is. No client JavaScript: the sheet is a popover.
+// in a nav-drawer sheet from the bottom edge, where a thumb is, which becomes a side panel on wider screens.
 import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
+import NavDrawer from "../ui/NavDrawer.astro";
 
 interface Link {
   label: string;
@@ -140,10 +141,37 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     }
     {
       hasSheet && (
-        <button class:list={["toggle", { "sheet-only": sheetOnly }]} type="button" popovertarget={menuId}>
-          <span class="bars" aria-hidden="true" />
-          {menuLabel}
-        </button>
+        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={menuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} fallbackLinks={address ? [address] : []}>
+          {(hours.length > 0 || hoursNote) && (
+            <div class="sheet-hours">
+              <p class="sheet-label">{hoursLabel}</p>
+              <ul>
+                {hours.map((fact) => (
+                  <li>{fact}</li>
+                ))}
+              </ul>
+              {hoursNote && <p class="note">{hoursNote}</p>}
+            </div>
+          )}
+          {(address || phone) && (
+            <ul class="sheet-contact">
+              {phone && (
+                <li>
+                  <a href={phone.href} {...opens(phone.target)}>
+                    {phone.label}
+                  </a>
+                </li>
+              )}
+              {address && (
+                <li>
+                  <a href={address.href} {...opens(address.target)}>
+                    {address.label}
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
+        </NavDrawer>
       )
     }
   </div>
@@ -159,60 +187,6 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
           <a class="book" href={action.href} {...opens(action.target)}>
             {action.label}
           </a>
-        )}
-      </div>
-    )
-  }
-  {
-    hasSheet && (
-      <div class="sheet" id={menuId} popover>
-        <div class="sheet-head">
-          <p class="sheet-name">{brand}</p>
-          <button class="close" type="button" popovertarget={menuId} popovertargetaction="hide">
-            {closeLabel}
-          </button>
-        </div>
-        {links.length > 0 && (
-          <nav class="sheet-nav" aria-label={navLabel}>
-            <ul>
-              {links.map(({ label, href, target }) => (
-                <li>
-                  <a href={href} {...opens(target)} aria-current={current(href)}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        {(hours.length > 0 || hoursNote) && (
-          <div class="sheet-hours">
-            <p class="sheet-label">{hoursLabel}</p>
-            <ul>
-              {hours.map((fact) => (
-                <li>{fact}</li>
-              ))}
-            </ul>
-            {hoursNote && <p class="note">{hoursNote}</p>}
-          </div>
-        )}
-        {(address || phone) && (
-          <ul class="sheet-contact">
-            {phone && (
-              <li>
-                <a href={phone.href} {...opens(phone.target)}>
-                  {phone.label}
-                </a>
-              </li>
-            )}
-            {address && (
-              <li>
-                <a href={address.href} {...opens(address.target)}>
-                  {address.label}
-                </a>
-              </li>
-            )}
-          </ul>
         )}
       </div>
     )
@@ -257,7 +231,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
   .header-counter:not(.tone-base):not(.tone-surface) {
     --color-focus: var(--_ink);
   }
-  .tone-accent .action {
+  .tone-accent .bar > .action {
     --color-accent: var(--_fill);
     --color-on-accent: var(--_on-fill);
   }
@@ -336,9 +310,10 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     color: var(--_soft);
   }
 
+  /* Scoped one level deeper than Button's own display rule, so the bar's action stays hidden on phones in any bundle order. */
   .inline-nav,
   .counter,
-  .action {
+  .bar > .action {
     display: none;
   }
   .inline-nav ul {
@@ -408,29 +383,19 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     white-space: nowrap;
   }
 
-  .toggle {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    padding-inline: 0.75rem;
-    border: var(--rule-weight, 1px) solid var(--_rule);
-    border-radius: var(--radius-sm, 0.375rem);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-family: var(--_label-face);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
-    cursor: pointer;
+  /* The menu button keeps the bar's ruled, labelled look. */
+  .bar > .drawer {
+    --nav-drawer-trigger-border: var(--_rule);
+    --nav-drawer-trigger-radius: var(--radius-sm, 0.375rem);
   }
-  .bars {
-    inline-size: 1rem;
-    block-size: 0.625rem;
-    border-block: 2px solid currentColor;
-    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  .bar > .drawer :global(.nd-trigger) {
+    padding-inline: 0.75rem;
+    border-width: var(--rule-weight, 1px);
+    font-family: var(--_label-face);
+  }
+  /* The sheet sits on the page's own colours, not the header band's, so the focus ring resets from a band's light ink. */
+  .bar > .drawer :global(.nd-panel) {
+    --color-focus: var(--color-text, #1b1f22);
   }
 
   /* Phones: Call and Book split one full-width bar under the name. */
@@ -474,98 +439,12 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     background: color-mix(in oklab, var(--_fill) 86%, var(--_ink));
   }
 
-  /* The sheet: from the bottom edge on phones, a side panel from the end edge on wider screens. */
-  /* The sheet sits on the page's own colours, not the header band's: links read in the page text and the focus ring
-     resets from a band's light ink to the page text, so both hold contrast on the sheet. */
-  .sheet {
-    --color-focus: var(--color-text, #1b1f22);
-    --_sheet-pad: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0.5rem var(--_sheet-pad) calc(1.5rem + env(safe-area-inset-bottom, 0px));
-    border: 0;
-    background: var(--color-bg, #ffffff);
-    color: var(--color-text, #1b1f22);
-  }
-  .sheet:popover-open {
-    position: fixed;
-    inset: auto 0 0 0;
-    display: grid;
-    gap: var(--space-5, 1.5rem);
-    inline-size: 100%;
-    max-inline-size: none;
-    max-block-size: min(88dvh, 44rem);
-    overflow: auto;
-    border-block-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-    border-start-start-radius: var(--radius-lg, 1rem);
-    border-start-end-radius: var(--radius-lg, 1rem);
-    box-shadow: 0 -24px 60px -24px rgb(0 0 0 / 0.45);
-    translate: 0 0;
-    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
-  }
-  @starting-style {
-    .sheet:popover-open {
-      translate: 0 2rem;
-    }
-  }
-  .sheet::backdrop {
-    background: rgb(0 0 0 / 0.42);
-  }
-  .sheet-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-  }
-  .sheet-name {
-    margin: 0;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
-  }
-  .close {
-    box-sizing: border-box;
-    flex: none;
-    min-block-size: 44px;
-    min-inline-size: 44px;
-    padding-inline: 0.75rem;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-weight: var(--weight-action, 600);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-    cursor: pointer;
-  }
-  .sheet ul {
+  /* The sheet's own content under its links: the hours and the ways to reach the counter. */
+  .sheet-hours ul,
+  .sheet-contact {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .sheet-nav a {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    min-block-size: 52px;
-    border-block-end: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-    color: inherit;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: 1.1;
-    text-decoration: none;
-  }
-  .sheet-nav a[aria-current="page"] {
-    text-decoration: underline;
-    text-decoration-color: var(--color-accent, #1f4f5f);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.2em;
   }
   .sheet-label {
     margin: 0 0 0.375rem;
@@ -627,7 +506,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     .counter {
       display: block;
     }
-    .action {
+    .bar > .action {
       display: inline-flex;
     }
     .callbar {
@@ -636,37 +515,22 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
   }
   /* From 66rem: every link sits in the bar and the sheet button leaves, unless the sheet still holds the address
      or the hours note, which the bar does not show. */
+  /* The links take a 12rem share when the row is laid out and grow into the rest, wrapping inside their own box, so
+     a long link list never pushes the Menu button onto a second row; with large text the row still wraps. */
   @container (min-width: 66rem) {
-    .bar {
-      column-gap: var(--space-6, 2rem);
-    }
     .brand {
       margin-inline-end: 0;
     }
     .inline-nav {
       display: block;
-      flex: 1 1 auto;
+      flex: 1 1 12rem;
+      min-inline-size: 0;
     }
-    .toggle:not(.sheet-only) {
+    .bar > .drawer:not(.sheet-only) {
       display: none;
     }
-  }
-  @media (min-width: 40rem) {
-    .sheet:popover-open {
-      inset: 0 0 0 auto;
-      inline-size: min(26rem, 100%);
-      max-block-size: none;
-      block-size: 100dvh;
-      align-content: start;
-      border-block-start: 0;
-      border-inline-start: var(--rule-weight, 1px) solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 20%, transparent));
-      border-radius: 0;
-      padding-block-start: 1rem;
-    }
-    @starting-style {
-      .sheet:popover-open {
-        translate: 2rem 0;
-      }
+    .bar > .drawer.sheet-only :global(.nd-fallback-link) {
+      display: none;
     }
   }
 </style>

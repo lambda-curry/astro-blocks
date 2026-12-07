@@ -1,0 +1,126 @@
+---
+// Header drawer specimens: each nav-drawer header over a scrolling page, with route links between the specimens, two
+// same-page anchors and the current page marked, so the closed bar, the open sheet and real navigation can be inspected
+// at any width. ?theme= takes a gallery theme id.
+import Canvas from "../../../layouts/Canvas.astro";
+import NavDrawer from "../../../components/ui/NavDrawer.astro";
+import HeaderFloating from "../../../components/blocks/HeaderFloating.astro";
+import HeaderTransparent from "../../../components/blocks/HeaderTransparent.astro";
+import HeaderEditorial from "../../../components/blocks/HeaderEditorial.astro";
+import HeaderStudio from "../../../components/blocks/HeaderStudio.astro";
+import HeaderPhotoRail from "../../../components/blocks/HeaderPhotoRail.astro";
+import HeaderCounter from "../../../components/blocks/HeaderCounter.astro";
+import HeaderCatalog from "../../../components/blocks/HeaderCatalog.astro";
+import HeaderWeek from "../../../components/blocks/HeaderWeek.astro";
+
+const names = ["floating", "transparent", "editorial", "studio", "photo-rail", "counter", "catalog", "week", "custom"];
+const name = Astro.params.name ?? "";
+if (!names.includes(name)) return new Response("Not found", { status: 404 });
+const theme = Astro.url.searchParams.get("theme");
+const route = (to: string) => `/canvas/header-drawers/${to}${theme ? `?theme=${theme}` : ""}`;
+const next = names[(names.indexOf(name) + 1) % names.length];
+const links = [
+  { label: "This page", href: route(name) },
+  { label: "Visit", href: "#visit" },
+  { label: "Hours", href: "#hours" },
+  { label: `Next: ${next}`, href: route(next) },
+];
+const action = { label: "Book a visit", href: "#visit" };
+const days = [
+  { day: "Thu", date: "3", title: "Full Album Thursday", href: route(name), current: true },
+  { day: "Fri", date: "4", title: "Selector night", href: "#hours" },
+  { day: "Sat", date: "5", title: "Dub Night", href: "#hours" },
+  { day: "Sun", date: "6", title: "Quiet Sunday", href: "#hours" },
+  { day: "Mon", date: "7", title: "Private hire", closed: true },
+];
+const dark = name === "transparent";
+---
+
+<Canvas title={`Header drawer: ${name}`} theme={theme}>
+  {name === "floating" && <HeaderFloating brand="Fernhill Studio" links={links} action={action} />}
+  {name === "transparent" && <HeaderTransparent brand="Dunewalk" links={links} action={action} />}
+  {name === "editorial" && <HeaderEditorial brand="Kestrel Review" layout="edition" meta="Issue 42 · Autumn 2026" links={links} action={{ label: "Subscribe", href: "#visit" }} />}
+  {name === "studio" && <HeaderStudio brand="Section Office" discipline="Architecture & interiors" links={links} action={{ label: "Inquiries", href: "#visit" }}><a slot="utility" href="#hours">Studio hours</a></HeaderStudio>}
+  {name === "photo-rail" && <HeaderPhotoRail brand="Narrows House" links={links} action={{ label: "Plan a stay", href: "#visit" }}><a slot="utility" href="#hours">Getting here</a></HeaderPhotoRail>}
+  {name === "counter" && <HeaderCounter brand="Northgate Cycle Works" links={links} phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }} hours={["Tue–Fri 10–7", "Sat 9–5"]} hoursNote="Closed Sun–Mon." address={{ label: "3318 Central Ave NE · Directions", href: "#visit" }} action={{ label: "Book a repair", href: "#visit" }} />}
+  {name === "catalog" && <HeaderCatalog brand="Plate & Margin" departments={links.map((link, index) => ({ ...link, count: String(40 + index * 37) }))} basket={{ label: "Basket", href: "#visit" }} links={[{ label: "Framing", href: "#hours" }]} />}
+  {name === "week" && <HeaderWeek brand="Half Speed" strap="Listening bar & records" links={links} days={days} status="Bar Wed–Sun 6 pm–1 am" action={{ label: "Tickets", href: "#visit" }} />}
+  {
+    name === "custom" && (
+      <header class="custom-bar">
+        <a class="custom-name" href={route(name)}>Larkspur Ceramics</a>
+        <NavDrawer title="Larkspur Ceramics" description="Studio open Thu–Sun, 11–5" links={links} action={action} />
+      </header>
+    )
+  }
+  <main class:list={["specimen", { dark }]}>
+    <section class="opening">
+      <p class="eyebrow">Header drawer specimen · {name}</p>
+      <h1>Open the menu, then follow a link</h1>
+      <p>Visit and Hours scroll this page to their sections; This page is the current page; Next loads the next specimen.</p>
+    </section>
+    <section id="visit" class="stop">
+      <h2>Visit</h2>
+      <p>3318 Central Ave NE. Street parking on the side road, a bike rack at the door.</p>
+    </section>
+    <section id="hours" class="stop">
+      <h2>Hours</h2>
+      <p>Thursday to Sunday, 11 am to 5 pm. Closed on public holidays.</p>
+    </section>
+  </main>
+</Canvas>
+
+<style>
+  .custom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 14%, transparent);
+  }
+  .custom-name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    text-decoration: none;
+  }
+  .specimen {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  .dark .opening {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+    padding-block-start: 8rem;
+    background: linear-gradient(#1d2430, #6b4a43);
+    color: #ffffff;
+  }
+  .opening {
+    padding-block: clamp(2rem, 6vw, 5rem);
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  h1 {
+    margin-block: 0.5rem 1rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    line-height: max(1.1, var(--leading-display, 1.08));
+  }
+  .stop {
+    min-block-size: 110vh;
+    padding-block-start: var(--space-7, 3rem);
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 18%, transparent);
+    scroll-margin-block-start: var(--sticky-top, 6rem);
+  }
+  .stop:focus {
+    outline: none;
+  }
+</style>

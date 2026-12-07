@@ -2696,6 +2696,48 @@
       ]
     },
     {
+      "name": "nav-drawer",
+      "type": "registry:item",
+      "title": "Nav drawer",
+      "description": "A site menu as an animated side sheet on @ui-sdk/web's drawer: focus trap and return, scroll lock, Escape, scrim and swipe dismissal, links that close it, reduced-motion fade and a no-JavaScript link row.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/button#v0.1.28"
+      ],
+      "docs": "Import from src/components/ui/NavDrawer.astro and place it where a header's narrow-screen menu button goes; hide it with a container query where the header shows its links inline. Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23. The sheet and scrim render hidden until the drawer upgrades them.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "navigation",
+          "drawer",
+          "side menu",
+          "mobile menu",
+          "sheet",
+          "overlay",
+          "interactive",
+          "ui-sdk"
+        ],
+        "useWhen": "A header or site shell needs its links behind one menu button on narrow screens, or a custom header should share the registry headers' drawer instead of inventing its own menu.",
+        "avoidWhen": "Every link fits in the bar on a phone; keep them visible with header-minimal or header-dock. Don't use it for filters, carts or forms inside a page; it is the site's navigation.",
+        "placement": "inline",
+        "summary": "site menu as an animated side drawer (links[{label,href,hint?}], action?, side?, title?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/NavDrawer.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/NavDrawer.astro"
+        }
+      ]
+    },
+    {
       "name": "pager",
       "type": "registry:item",
       "title": "Pager",
@@ -3550,23 +3592,24 @@
       "name": "header-floating",
       "type": "registry:item",
       "title": "Floating header",
-      "description": "A detached, rounded navigation bar that floats below the top edge with a translucent surface and a native popover menu on narrow screens.",
+      "description": "A detached, rounded navigation bar that floats below the top edge with a translucent surface and a nav-drawer side sheet on narrow screens; scrolled, the bar settles onto a firmer surface.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.28"
+        "lambda-curry/astro-blocks/button#v0.1.28",
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
       ],
-      "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu uses the HTML popover attribute and needs no JavaScript.",
+      "docs": "Import from src/components/blocks/HeaderFloating.astro. The narrow-screen menu is nav-drawer: a side sheet that traps focus, locks the page's scroll and closes on Escape, the scrim, a swipe or any link, with the action pinned under the links.",
       "meta": {
-        "version": "0.1.7",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "floating",
           "sticky",
           "translucent",
-          "popover menu"
+          "side drawer"
         ],
         "useWhen": "The site has four to six destinations plus one primary action, and the page below has imagery or color the bar can float over.",
         "avoidWhen": "The site is a quiet single page, or the brand needs a large masthead. Use header-minimal or header-editorial instead.",
@@ -3585,17 +3628,18 @@
       "name": "header-editorial",
       "type": "registry:item",
       "title": "Editorial header",
-      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a native mobile directory.",
+      "description": "A centered masthead or an asymmetric edition folio with an issue line, visible desktop sections and a nav-drawer directory on phones.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.28"
+        "lambda-curry/astro-blocks/button#v0.1.28",
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
       ],
-      "docs": "Import HeaderEditorial.astro. Use layout=\"edition\" for a ruled issue line, left-aligned nameplate and a mobile directory. Pass the current issue through meta and the publication description through tagline. Pair with hero-contents for a browsable issue.",
+      "docs": "Import HeaderEditorial.astro. Use layout=\"edition\" for a ruled issue line, left-aligned nameplate and a nav-drawer directory of sections on phones, titled by navLabel with the issue line under it. Pass the current issue through meta and the publication description through tagline. Pair with hero-contents for a browsable issue.",
       "meta": {
-        "version": "0.2.0",
+        "version": "0.3.0",
         "tags": [
           "navigation",
           "masthead",
@@ -3622,14 +3666,17 @@
       "name": "header-studio",
       "type": "registry:item",
       "title": "Studio side index",
-      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a compact mobile menu.",
+      "description": "A portfolio identity and visible desktop work index beside the opening, with a direct inquiry route and a dark nav-drawer index on narrow screens.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
+      ],
       "docs": "Import HeaderStudio.astro. Pair with hero-overlap when the opening can share a row. Put the banner and opening beside each other in a grid inside a container named studio-frame from 68rem. In full-width mode the work index is visible from 49rem. Use mark beside the CMS name and utility for the office location.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "portfolio",
@@ -3656,14 +3703,17 @@
       "name": "header-photo-rail",
       "type": "registry:item",
       "title": "Photo wayfinding header",
-      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside a native menu.",
+      "description": "An identity sign and detached wayfinding panel over one hero photo. Desktop destinations and the booking action remain visible, and the phone keeps the action beside an Explore button that opens a nav-drawer side sheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
+      ],
       "docs": "Import HeaderPhotoRail.astro. Pair with hero-landscape-plate when the crop has a clear area around its subject. Keep the banner outside main and let the hero image span the banner and opening-copy rows. Use mark beside the CMS name and utility for arrival or local context.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "floating",
@@ -3671,7 +3721,7 @@
           "photography",
           "hospitality",
           "wordmark",
-          "popover menu"
+          "side drawer"
         ],
         "useWhen": "A photo-led property or destination needs a visible way to explore and book over crops with mixed tones.",
         "avoidWhen": "The image has no clear space around its subject, or the site needs many destinations visible at a glance. Use header-minimal or header-dock.",
@@ -3690,23 +3740,24 @@
       "name": "header-transparent",
       "type": "registry:item",
       "title": "Transparent header",
-      "description": "A header that overlays the opening image in light or dark ink, with a native popover menu on narrow screens and, where supported, a solid surface that fades in while scrolling.",
+      "description": "A header that overlays the opening image in light or dark ink, with a nav-drawer side sheet on narrow screens and, where supported, a solid surface that fades in while scrolling.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.28"
+        "lambda-curry/astro-blocks/button#v0.1.28",
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
       ],
       "docs": "Import from src/components/blocks/HeaderTransparent.astro and put a full-bleed opening such as hero-immersive directly after it.",
       "meta": {
-        "version": "0.1.8",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "transparent",
           "overlay",
           "immersive",
-          "popover menu",
+          "side drawer",
           "photography"
         ],
         "useWhen": "The page opens with a full-bleed photograph or artwork that should start at the very top.",
@@ -3794,17 +3845,18 @@
       "name": "header-counter",
       "type": "registry:item",
       "title": "Counter header",
-      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a sheet from the bottom edge.",
+      "description": "A service header built like a shop counter: the name with a one-line descriptor, the phone number set large as its peer with the hours under it, and one booking action. On phones Call and Book split a bar under the name, and links, hours and the address open in a nav-drawer sheet from the bottom edge that becomes a side panel from 40rem.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.28"
+        "lambda-curry/astro-blocks/button#v0.1.28",
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
       ],
-      "docs": "Import from src/components/blocks/HeaderCounter.astro. phone is { label, href: \"tel:…\" }; hours are short facts (\"Tue–Fri 10–7\"), hoursNote one exception, address { label, href } to directions, action the one booking link. Links (2–5) sit in the bar from 66rem; below that they move into the sheet (a popover: Escape and the Close button dismiss it, no client JavaScript). sticky (default true) keeps Call and Book in reach while scrolling. In a hero's header slot (hero-letterboard, hero-poster-bill) it shares the opening. Art direction: --sec-counter-phone-size, --sec-counter-label-face. Composes with hero-letterboard and hero-poster-bill through their header slot; drop the opening's own hours strip, since the counter carries those facts and stays pinned. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-counter-brand-size, so a long name shrinks and wraps on balanced lines; --sec-counter-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-counter-brand-case, --sec-counter-brand-tracking, --sec-counter-brand-leading, --sec-counter-brand-weight and --sec-counter-mark-size set the lockup. The brand slot still replaces the whole lockup.",
+      "docs": "Import from src/components/blocks/HeaderCounter.astro. phone is { label, href: \"tel:…\" }; hours are short facts (\"Tue–Fri 10–7\"), hoursNote one exception, address { label, href } to directions, action the one booking link. Links (2–5) sit in the bar from 66rem; below that they move into the sheet (nav-drawer: Escape, the scrim, a swipe or the Close button dismiss it, with Book pinned under the links). sticky (default true) keeps Call and Book in reach while scrolling. In a hero's header slot (hero-letterboard, hero-poster-bill) it shares the opening. Art direction: --sec-counter-phone-size, --sec-counter-label-face. Composes with hero-letterboard and hero-poster-bill through their header slot; drop the opening's own hours strip, since the counter carries those facts and stays pinned. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-counter-brand-size, so a long name shrinks and wraps on balanced lines; --sec-counter-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-counter-brand-case, --sec-counter-brand-tracking, --sec-counter-brand-leading, --sec-counter-brand-weight and --sec-counter-mark-size set the lockup. The brand slot still replaces the whole lockup.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "service",
@@ -3813,7 +3865,7 @@
           "booking",
           "mobile",
           "sticky",
-          "no javascript"
+          "bottom sheet"
         ],
         "useWhen": "A local service where visitors call, book or check the hours before anything else — a repair shop, clinic, salon, trade — and those must stay one tap away on a phone.",
         "avoidWhen": "There is no phone line or booking to promote; use header-minimal. Tasks need a line of scent each (prices, waits); use header-dock. A publication or portfolio; use header-editorial.",
@@ -3832,14 +3884,17 @@
       "name": "header-catalog",
       "type": "registry:item",
       "title": "Catalog header",
-      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments open as a grid of cells.",
+      "description": "A shop header where search is the widest thing in the bar: a real GET search form that works without JavaScript, the basket always in view, and a department row with counts. On phones the field keeps its own full-width row and the departments and their counts open in a nav-drawer side sheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
+      ],
       "docs": "Import from src/components/blocks/HeaderCatalog.astro. search is { action = \"/search\", name = \"q\", label, button }; label is the field's accessible name and placeholder, so make it specific (\"Search 1,214 prints by plant, bird or artist\"). departments are 3–8 { label, href, count? }; count is scent such as \"412\" or \"23 new\". basket stays in the bar at every width; links (up to 3) and note sit in a top line from 48rem and in the Browse sheet below it. Give menuId a unique value if a page has two headers (it also names the search field). Art direction: --sec-catalog-label-face, --sec-catalog-field-bg. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-catalog-brand-size, so a long name shrinks and wraps on balanced lines; --sec-catalog-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-catalog-brand-case, --sec-catalog-brand-tracking, --sec-catalog-brand-leading, --sec-catalog-brand-weight and --sec-catalog-mark-size set the lockup. The brand slot still replaces the whole lockup.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "shop",
@@ -3847,7 +3902,7 @@
           "search",
           "departments",
           "mobile",
-          "no javascript"
+          "side drawer"
         ],
         "useWhen": "A shop, archive or catalog with more items than anyone browses page by page, where most visitors arrive looking for something specific and the site has a real search route.",
         "avoidWhen": "The site has no search results page; a field that goes nowhere is worse than none. Fewer than three departments; use header-minimal or header-floating.",
@@ -3866,17 +3921,18 @@
       "name": "header-week",
       "type": "registry:item",
       "title": "Week header",
-      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a sheet.",
+      "description": "A programme header for venues: the name and section links over a rail of this week's days, each linked to that day's listing with what's on, tonight filled and closed days shown honestly. On phones all seven days still fit as numbered cells, and the sections, hours and titles open in a nav-drawer side sheet.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "header"
       ],
       "registryDependencies": [
-        "lambda-curry/astro-blocks/button#v0.1.28"
+        "lambda-curry/astro-blocks/button#v0.1.28",
+        "lambda-curry/astro-blocks/nav-drawer#v0.1.28"
       ],
-      "docs": "Import from src/components/blocks/HeaderWeek.astro. days are 3–7 { day, date, datetime?, title?, href?, current?, closed? }, in order; mark one current (aria-current=\"date\"), and leave href out of a closed day (title says why: \"Private hire\"). Titles show from 40rem and stay in each link's name below it. status is one line of house facts; action an optional Tickets or Membership link. Links sit in the bar from 64rem and in the sheet (a popover, no client JavaScript) below it. Regenerate the days from your programme each week. Art direction: --sec-week-date-size, --sec-week-label-face. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-week-brand-size, so a long name shrinks and wraps on balanced lines; --sec-week-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-week-brand-case, --sec-week-brand-tracking, --sec-week-brand-leading, --sec-week-brand-weight and --sec-week-mark-size set the lockup. The brand slot still replaces the whole lockup. Use it on inner and programme pages, where the rail is the way between nights and the day being viewed is marked by its href (aria-current=\"page\"). On a home page that opens with hero-poster-bill, keep the bill's own top line: the bill already prints the name and the week.",
+      "docs": "Import from src/components/blocks/HeaderWeek.astro. days are 3–7 { day, date, datetime?, title?, href?, current?, closed? }, in order; mark one current (aria-current=\"date\"), and leave href out of a closed day (title says why: \"Private hire\"). Titles show from 40rem and stay in each link's name below it. status is one line of house facts; action an optional Tickets or Membership link. Links sit in the bar from 64rem and in the sheet (nav-drawer, with the week's titles under the links) below it. Regenerate the days from your programme each week. Art direction: --sec-week-date-size, --sec-week-label-face. Identity: put a logo or mark (an inline SVG or img) in the mark slot, <svg slot=\"mark\">…</svg>; it sits beside the typographic wordmark, which is the fallback when there is no mark. The wordmark scales with the header between a phone size and --sec-week-brand-size, so a long name shrinks and wraps on balanced lines; --sec-week-brand-measure (in em, at least as wide as the longest word, such as 6em) stacks a name you know on purpose (leave it unset when the name comes from a CMS and may change), and --sec-week-brand-case, --sec-week-brand-tracking, --sec-week-brand-leading, --sec-week-brand-weight and --sec-week-mark-size set the lockup. The brand slot still replaces the whole lockup. Use it on inner and programme pages, where the rail is the way between nights and the day being viewed is marked by its href (aria-current=\"page\"). On a home page that opens with hero-poster-bill, keep the bill's own top line: the bill already prints the name and the week.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.2.0",
         "tags": [
           "navigation",
           "events",
@@ -3884,7 +3940,7 @@
           "calendar",
           "venue",
           "mobile",
-          "no javascript"
+          "side drawer"
         ],
         "useWhen": "Inner and programme pages of a venue, cinema, gallery or bar whose programme changes by the day, so visitors can step from tonight to any night this week from every page.",
         "avoidWhen": "The home page opens with this week's bill (hero-poster-bill or hero-program); use that opening's own top line. The programme isn't updated weekly, or events are rare; use header-minimal with a What's on link.",
