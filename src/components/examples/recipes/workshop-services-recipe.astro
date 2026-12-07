@@ -9,7 +9,7 @@ import Field from "../../ui/Field.astro";
 // Each ticket explains its service in place, visibly (what it covers, what to mention): that is the page's service explainer.
 const services = [
   { value: "flat", name: "Flat repair", line: "The tire is flat or keeps going soft.", covers: "A puncture, a slow leak, or a tire that's soft again after a few days.", mention: "front or rear, how fast it goes down, and whether you rode over something sharp." },
-  { value: "tuneup", name: "Tune-up", line: "It still rides, but shifting, braking or sounds are off.", covers: "Gears that hesitate, a noisy chain, parts that have worked loose or need adjusting.", mention: "what you notice, when it happens and which part it seems to come from." },
+  { value: "tuneup", name: "Tune-up", line: "It still rides, but shifting or sounds are off.", covers: "Gears that hesitate, a noisy chain, parts that have worked loose or need adjusting.", mention: "what you notice, when it happens and which part it seems to come from." },
   { value: "safety", name: "Safety inspection", line: "Not sure it's safe to ride? It gets checked over, part by part.", covers: "A bike that has been stored, borrowed or bought used, or anything that worries you.", mention: "how long since it was last ridden, and anything that worried you." },
 ];
 // Each part names the exact spot on the drawing it refers to (`at`) and where its number sits in clear space (`marker`),
@@ -171,7 +171,16 @@ const mark = "M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M12 36l4-4M32 16
       if (!link || !root.contains(link)) return;
       event.preventDefault();
       const url = new URL(link.href);
-      if (apply(url.searchParams)) history.replaceState(null, "", `${url.search}#request`);
+      if (apply(url.searchParams)) {
+        // Replace only the parameters this action sets; anything else in the address (such as a theme) stays.
+        const next = new URL(location.href);
+        for (const key of ["service", "part", "when"].filter((key) => url.searchParams.has(key))) {
+          next.searchParams.delete(key);
+          for (const value of url.searchParams.getAll(key)) next.searchParams.append(key, value);
+        }
+        next.hash = "request";
+        history.replaceState(null, "", next);
+      }
       root.querySelector<HTMLElement>("#request-title")?.focus();
     });
     form.addEventListener("submit", (event) => {
@@ -460,8 +469,13 @@ const mark = "M24 7v6M24 35v6M7 24h6M35 24h6M12 12l4 4M32 32l4 4M12 36l4-4M32 16
   }
   /* Empty, it stays in the accessibility tree (so its first message is announced) but takes no space. */
   .request-status:empty {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
     padding: 0;
     border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .request-status {
     margin: 0;

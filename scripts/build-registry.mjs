@@ -437,7 +437,7 @@ const namedExamples = exampleSpecs.flatMap((spec) => {
   // The usage may import only what installing its dependencies delivers, and every dependency must be imported.
   const delivered = new Set(dependencies.flatMap((dependency) => [...closure(dependency)]).flatMap((member) => items.get(member).files.map(({ target }) => target.replace(/^~\//, ""))));
   const imported = new Set();
-  for (const [, specifier] of source.matchAll(/^import\s+(?:[\s\S]*?\sfrom\s+)?["']([^"']+)["'];?\s*(?:\/\/.*)?$/gm)) {
+  for (const [, specifier] of source.matchAll(/^import\s+(?:[\s\S]*?\sfrom\s+)?["']([^"']+)["'];?\s*(?:\/\/.*|\/\*.*\*\/\s*)?$/gm)) {
     if (!specifier.startsWith("../../")) {
       fail(`${label}: imports ${specifier}; an example imports only registry files`);
       continue;
