@@ -12,9 +12,9 @@
       "categories": [
         "foundation"
       ],
-      "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional.",
+      "docs": "Import src/styles/tokens.css once in your layout, then override the roles in your own theme (including --action-border-color and --action-shadow for button character). Blocks fall back to the same values, so this item is optional. Also declares optional --action-outline-color (outline button and choice border color), --field-label-font, --field-label-case, --field-label-tracking and --status-radius.",
       "meta": {
-        "version": "0.1.7",
+        "version": "0.1.8",
         "tags": [
           "theme",
           "tokens",
@@ -2640,9 +2640,9 @@
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button. Brand character is set once in the theme, never per button: --radius-action (999px for pills, 0 for square; falls back to --radius-sm so cards keep their own shape), --font-action, --action-case and --action-tracking (e.g. uppercase, 0.06em), --action-border-color and --action-shadow (e.g. a hard 0.25rem 0.25rem 0 offset) with --action-press set to the same offset so the button settles into its shadow while pressed, --action-trail (e.g. \"→\" draws a split cell after solid and outline labels) and --action-icon (the quiet arrow, e.g. \"↗\" or \"›\"). A button is never shorter than a Field control at the same font size, so actions and fields in one row stay level. Disable a link with aria-disabled=\"true\" and no href. Four directions to copy into the theme's :root after its palette and type (whole pages at /actions): typographic: --field-bg: transparent; --field-frame: 0; --field-inset: 0px; --action-case: uppercase; --action-tracking: 0.09em; with --radius-sm: 0px. offset: --action-border-color: <ink>; --action-shadow: 0.25rem 0.25rem 0 <ink>; --action-press: 0.25rem 0.25rem; --font-action: <condensed face>; --action-case: uppercase; --action-tracking: 0.04em; --field-bg: #ffffff; with --radius-sm: 0px. soft: --radius-action: 999px; --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0; --action-press: 0 1px. service: --action-trail: \"→\"; --action-shadow: 0 2px 0 <dark accent>; --action-press: 0 2px; --field-bg: #ffffff; with --radius-sm: 0.25rem. See docs/actions-and-fields.md.",
+      "docs": "Import from src/components/ui/Button.astro. Pass href for a link; omit it for a button. Brand character is set once in the theme, never per button: --radius-action (999px for pills, 0 for square; falls back to --radius-sm so cards keep their own shape), --font-action, --action-case and --action-tracking (e.g. uppercase, 0.06em), --action-border-color and --action-shadow (e.g. a hard 0.25rem 0.25rem 0 offset) with --action-press set to the same offset so the button settles into its shadow while pressed, --action-trail (e.g. \"→\" draws a split cell after solid and outline labels) and --action-icon (the quiet arrow, e.g. \"↗\" or \"›\"). A button is never shorter than a Field control at the same font size, so actions and fields in one row stay level. Disable a link with aria-disabled=\"true\" and no href. Four directions to copy into the theme's :root after its palette and type (whole pages at /actions): typographic: --field-bg: transparent; --field-frame: 0; --field-inset: 0px; --action-case: uppercase; --action-tracking: 0.09em; with --radius-sm: 0px. offset: --action-border-color: <ink>; --action-shadow: 0.25rem 0.25rem 0 <ink>; --action-press: 0.25rem 0.25rem; --font-action: <condensed face>; --action-case: uppercase; --action-tracking: 0.04em; --field-bg: #ffffff; with --radius-sm: 0px. soft: --radius-action: 999px; --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0; --action-press: 0 1px. service: --action-trail: \"→\"; --action-shadow: 0 2px 0 <dark accent>; --action-press: 0 2px; --field-bg: #ffffff; with --radius-sm: 0.25rem. See docs/actions-and-fields.md. Optional --action-outline-color styles outline buttons without giving framed solid buttons a border when --action-border-color is transparent. Supports aria-pressed=\"true\" toggle states across all variants and luminance-safe dark-accent hover/active states.",
       "meta": {
-        "version": "0.1.6",
+        "version": "0.1.7",
         "tags": [
           "action",
           "cta",
@@ -2777,14 +2777,14 @@
       "name": "field",
       "type": "registry:item",
       "title": "Field",
-      "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint, an error and a 44px control that never stretches to match a taller neighbour.",
+      "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint (below by default, or hintPosition=\"above\"), optional prefix/suffix unit slot, optionalLabel cue, structural left error bar, and a 44px control that never stretches to match a taller neighbour.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes. The look comes from optional tokens set once in the theme: --field-bg, --radius-field (falls back to --radius-sm), --field-frame (1 a box, 0 only the bottom rule: an underlined field with --field-bg: transparent and --field-inset: 0px, or a filled one with a surface --field-bg) and --field-inset. Every look keeps one height. Field parts of the four directions: typographic --field-bg: transparent; --field-frame: 0; --field-inset: 0px. offset --field-bg: #ffffff on a square theme. soft --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0. service --field-bg: #ffffff. Write --field-inset with a unit (0px): it feeds calc(). Disabled controls are dashed with muted text. For a button joined to one input (newsletter, search, postcode) use input-group.",
+      "docs": "Import from src/components/ui/Field.astro inside the site's own <form>, which keeps its action and method. Pass label and name; type picks the control (default text). Other attributes, such as autocomplete, placeholder, inputmode, min, max and pattern, go to the control; class goes to the field. The id defaults to one derived from name, so an error summary can link to #name. hint and error render under the control, wired with aria-describedby; error also sets aria-invalid and reads \"Error:\" first (errorLabel). When the form comes back with errors, pass value so the visitor's answers stay. Fields don't stretch: two side by side in a grid keep the same control height and top when one has a hint or an error. Controls read --color-bg, --color-text and --radius-sm; errors read an optional --color-error, which falls back to a red mixed with the text color for at least 4.5:1 in light and dark themes. The look comes from optional tokens set once in the theme: --field-bg, --radius-field (falls back to --radius-sm), --field-frame (1 a box, 0 only the bottom rule: an underlined field with --field-bg: transparent and --field-inset: 0px, or a filled one with a surface --field-bg) and --field-inset. Every look keeps one height. Field parts of the four directions: typographic --field-bg: transparent; --field-frame: 0; --field-inset: 0px. offset --field-bg: #ffffff on a square theme. soft --radius-field: 0.75rem; --field-bg: <a tint of the surface>; --field-frame: 0. service --field-bg: #ffffff. Write --field-inset with a unit (0px): it feeds calc(). Disabled controls are dashed with muted text. For a button joined to one input (newsletter, search, postcode) use input-group. Optional prefix or suffix renders an inline unit/currency cell inside the field frame; optionalLabel marks optional fields next to the label; hintPosition=\"above\" places the hint between the label and control (default \"below\" preserves side-by-side grid alignment). Optional --field-label-font, --field-label-case and --field-label-tracking let themes style labels without touching inputs.",
       "meta": {
-        "version": "0.1.2",
+        "version": "0.1.3",
         "tags": [
           "form",
           "input",
@@ -2803,7 +2803,7 @@
         "useWhen": "A site collects a few answers through its own form: a contact, booking or enquiry request, a sign-up or a quote.",
         "avoidWhen": "The form is long and multi-step, needs inputs this doesn't cover (file upload, a range, a rich editor), or a hosted form service already renders its own fields. Use choice-group for a short set of options instead of a select.",
         "placement": "inline",
-        "summary": "labelled input, textarea or select (label, name, type?, hint?, error?, required?, options?)"
+        "summary": "labelled input, textarea or select (label, name, type?, prefix?, suffix?, hint?, hintPosition?, optionalLabel?, error?, required?, options?)"
       },
       "files": [
         {
@@ -2817,14 +2817,14 @@
       "name": "choice-group",
       "type": "registry:item",
       "title": "Choice group",
-      "description": "A fieldset of radio or checkbox options as selectable chips: native inputs kept focusable but out of sight, one filled state per chip, a visible focus ring and 44px targets that wrap in narrow containers.",
+      "description": "Radio or checkbox options as chips, a vertical list with descriptions, or structured tiles, with real radio/checkbox indicators, native keyboard navigation and 44px targets.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "primitive"
       ],
-      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render under the options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted. Chips take the action shape (--radius-action, falling back to --radius-sm), so pill buttons make pill chips, and they match a Field control's height.",
+      "docs": "Import from src/components/ui/ChoiceGroup.astro inside the site's own <form>. Pass legend, name and options as { label, value, checked?, disabled? }; type is radio (pick one, the default) or checkbox (pick any). The legend names the group; hint and error render between the legend and options and are wired to the fieldset with aria-describedby, and error marks each input aria-invalid. required asks for one radio before submitting; checkboxes can't require at least one without script, so check that on the server. The fieldset's id defaults to one derived from name, so an error summary can link to #name. A checked chip fills with the accent (checkboxes also draw a check); disabled chips are dashed and muted. Chips take the action shape (--radius-action, falling back to --radius-sm), so pill buttons make pill chips, and they match a Field control's height. layout defaults to \"chips\" and also supports \"list\" (vertical rows with radio/checkbox indicators and optional per-option hint/meta) and \"tiles\" (structured cards). Options accept { label, value, hint?, meta?, checked?, disabled? }. Optional optionalLabel marks optional groups. Unchecked option borders read optional --action-outline-color before falling back to a muted text mix.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "form",
           "radio",
@@ -2839,7 +2839,7 @@
         "useWhen": "Visitors pick from two to about seven short options that are worth seeing at once: how to reply, a time of day, a topic, a size.",
         "avoidWhen": "There are many options or long ones; use a select (field) or a list. Don't use it for a single yes/no agreement, which reads better as one plain checkbox with its sentence.",
         "placement": "inline",
-        "summary": "radio or checkbox chip group (legend, name, options, type?, hint?, error?, required?)"
+        "summary": "radio or checkbox group: chips, list or tiles (legend, name, options[{label,value,hint?,meta?}], type?, layout?, optionalLabel?, hint?, error?)"
       },
       "files": [
         {
@@ -2861,9 +2861,9 @@
       "registryDependencies": [
         "lambda-curry/astro-blocks/button#v0.1.29"
       ],
-      "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column.",
+      "docs": "Import from src/components/ui/FormStatus.astro. state=\"sent\": render it instead of the form, never above an emptied one; it has role=\"status\", the theme's surface, an accent check, the title, text, next (an ordered list under nextLabel) and an optional action link. state=\"invalid\": render it above the form and render the form with the submitted values and each field's error; it has role=\"alert\", tabindex=\"-1\" and an error-colored border, and errors links to each field's id, such as { label: \"Enter an email address\", href: \"#email\" }. Give it an id and point the form's action at it (action=\"/contact#form-errors\") so the browser moves focus to the summary when the page returns. headingLevel is 2 or 3. It fills its parent's width, so place it in the form's column. Both state=\"sent\" and state=\"invalid\" are focusable (tabindex=\"-1\") with a 4px leading accent/error bar and 44px jump links; reads optional --status-radius (falling back to --radius-sm) and --color-success.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "form",
           "success",
@@ -2900,9 +2900,9 @@
       "registryDependencies": [
         "lambda-curry/astro-blocks/button#v0.1.29"
       ],
-      "docs": "Import from src/components/ui/InputGroup.astro inside the site's own <form>, which keeps its action and method (a search form uses method=\"get\" and role=\"search\"). Pass label, name and action (the button's words, naming what happens). type is text, email, search, tel, url or number; search adds a magnifier. variant solid or outline joins the button to the field's end; quiet sets a text action beside it, which suits underlined fields. hint and error render under the row, wired with aria-describedby; error sets aria-invalid. hideLabel keeps the label for screen readers only, when the action and placeholder already say what goes in. Other attributes (autocomplete, placeholder, inputmode, pattern) go to the input. The input reads the same field tokens as field (--field-bg, --radius-field, --field-frame, --field-inset) and the button is the site's Button, so action tokens carry. Under 22rem of width the button stacks under the field at full width.",
+      "docs": "Import from src/components/ui/InputGroup.astro inside the site's own <form>, which keeps its action and method (a search form uses method=\"get\" and role=\"search\"). Pass label, name and action (the button's words, naming what happens). type is text, email, search, tel, url or number; search adds a magnifier. variant solid or outline joins the button to the field's end; quiet sets a text action beside it, which suits underlined fields. hint and error render under the row, wired with aria-describedby; error sets aria-invalid. hideLabel keeps the label for screen readers only, when the action and placeholder already say what goes in. Other attributes (autocomplete, placeholder, inputmode, pattern) go to the input. The input reads the same field tokens as field (--field-bg, --radius-field, --field-frame, --field-inset) and the button is the site's Button, so action tokens carry. Under 26rem of width the button stacks under the field at full width. Solid and outline variants share one unified --action-shadow frame and stack cleanly below 26rem so long action labels never squeeze the input.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "form",
           "input",

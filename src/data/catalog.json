@@ -8,7 +8,7 @@
       "title": "Semantic tokens",
       "description": "The color, type, space, shape and motion custom properties every block reads, with neutral defaults.",
       "category": "foundation",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "tags": [
         "theme",
         "tokens",
@@ -20,8 +20,8 @@
       "files": [
         {
           "target": "src/styles/tokens.css",
-          "bytes": 4222,
-          "sha256": "f1af679157b38537272475dcf143bfd2b59fd4a2344e23e2045693ff87c1afc5"
+          "bytes": 4409,
+          "sha256": "e66c6c62af658bece2424f565e2c8b6acdd6002d58413d04f51ae41b51f6dc33"
         }
       ],
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/tokens#v0.1.29"
@@ -2423,7 +2423,7 @@
       "title": "Button",
       "description": "A link or button with solid, outline and quiet variants that read accent, radius, action-weight, --action-border-color and --action-shadow tokens, plus optional action roles for shape, label face and case, press, a split trail glyph and the quiet arrow.",
       "category": "primitive",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "tags": [
         "action",
         "cta",
@@ -2437,8 +2437,8 @@
       "files": [
         {
           "target": "src/components/ui/Button.astro",
-          "bytes": 6546,
-          "sha256": "0584d70e229fc87995378173db35bc63d81bb8a1f46d79ddaefd038331b38c89"
+          "bytes": 7263,
+          "sha256": "3f72883ade6a79827fade5c8eb32dc71b5ee5487608ac9db94ec4d44ab1fab07"
         }
       ],
       "import": "../components/ui/Button.astro",
@@ -2782,9 +2782,9 @@
     {
       "name": "field",
       "title": "Field",
-      "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint, an error and a 44px control that never stretches to match a taller neighbour.",
+      "description": "One labelled native control: text, email, tel, url, number, date, textarea or select, with a hint (below by default, or hintPosition=\"above\"), optional prefix/suffix unit slot, optionalLabel cue, structural left error bar, and a 44px control that never stretches to match a taller neighbour.",
       "category": "primitive",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "tags": [
         "form",
         "input",
@@ -2802,14 +2802,14 @@
       ],
       "useWhen": "A site collects a few answers through its own form: a contact, booking or enquiry request, a sign-up or a quote.",
       "avoidWhen": "The form is long and multi-step, needs inputs this doesn't cover (file upload, a range, a rich editor), or a hosted form service already renders its own fields. Use choice-group for a short set of options instead of a select.",
-      "summary": "labelled input, textarea or select (label, name, type?, hint?, error?, required?, options?)",
+      "summary": "labelled input, textarea or select (label, name, type?, prefix?, suffix?, hint?, hintPosition?, optionalLabel?, error?, required?, options?)",
       "placement": "inline",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/ui/Field.astro",
-          "bytes": 8552,
-          "sha256": "bd74f7b2b31e4dcb16b971ae98cf9b5a26452ced80fdca9447450f66243b37a0"
+          "bytes": 10812,
+          "sha256": "c90c8d607df5aa38cbcca0ad34beb955338ff603b9e07ee2de4eeb024d51eb00"
         }
       ],
       "import": "../components/ui/Field.astro",
@@ -2837,7 +2837,14 @@
           "name": "hint",
           "type": "string",
           "required": false,
-          "description": "Guidance under the control, such as a format or what the answer is used for."
+          "description": "Guidance for the field, such as a format or what the answer is used for."
+        },
+        {
+          "name": "hintPosition",
+          "type": "\"below\" | \"above\"",
+          "required": false,
+          "default": "\"below\"",
+          "description": "Where to place hint: below keeps side-by-side controls top-aligned (default); above reads before typing."
         },
         {
           "name": "error",
@@ -2848,6 +2855,23 @@
         {
           "name": "required",
           "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "optionalLabel",
+          "type": "string",
+          "required": false,
+          "description": "Visible optional cue, translated by the caller."
+        },
+        {
+          "name": "prefix",
+          "type": "string",
+          "required": false,
+          "description": "Unit or currency next to a single-line input."
+        },
+        {
+          "name": "suffix",
+          "type": "string",
           "required": false
         },
         {
@@ -2898,9 +2922,9 @@
     {
       "name": "choice-group",
       "title": "Choice group",
-      "description": "A fieldset of radio or checkbox options as selectable chips: native inputs kept focusable but out of sight, one filled state per chip, a visible focus ring and 44px targets that wrap in narrow containers.",
+      "description": "Radio or checkbox options as chips, a vertical list with descriptions, or structured tiles, with real radio/checkbox indicators, native keyboard navigation and 44px targets.",
       "category": "primitive",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "form",
         "radio",
@@ -2914,14 +2938,14 @@
       ],
       "useWhen": "Visitors pick from two to about seven short options that are worth seeing at once: how to reply, a time of day, a topic, a size.",
       "avoidWhen": "There are many options or long ones; use a select (field) or a list. Don't use it for a single yes/no agreement, which reads better as one plain checkbox with its sentence.",
-      "summary": "radio or checkbox chip group (legend, name, options, type?, hint?, error?, required?)",
+      "summary": "radio or checkbox group: chips, list or tiles (legend, name, options[{label,value,hint?,meta?}], type?, layout?, optionalLabel?, hint?, error?)",
       "placement": "inline",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/ui/ChoiceGroup.astro",
-          "bytes": 7756,
-          "sha256": "a7deb779c270bea2a2b9afda648e7b19157e8f62b8f95bc9bb631859d56d77c5"
+          "bytes": 12575,
+          "sha256": "0538cd5d496364ce65e4e093e08057675c9d58563b666298c102b623337878ab"
         }
       ],
       "import": "../components/ui/ChoiceGroup.astro",
@@ -2951,10 +2975,23 @@
           "description": "radio: pick one. checkbox: pick any."
         },
         {
+          "name": "layout",
+          "type": "\"chips\" | \"list\" | \"tiles\"",
+          "required": false,
+          "default": "\"chips\"",
+          "description": "Chips wrap; list uses full-width rows; tiles place choices in equal-height cards."
+        },
+        {
+          "name": "optionalLabel",
+          "type": "string",
+          "required": false,
+          "description": "Visible optional cue, translated by the caller."
+        },
+        {
           "name": "hint",
           "type": "string",
           "required": false,
-          "description": "Guidance under the options, such as \"Choose all that apply\"."
+          "description": "Guidance for the group, such as \"Choose all that apply\"."
         },
         {
           "name": "error",
@@ -2986,7 +3023,7 @@
         "fieldset"
       ],
       "types": {
-        "Choice": "{ label: string; value: string; checked?: boolean; disabled?: boolean }"
+        "Choice": "{ label: string; value: string; hint?: string; meta?: string; checked?: boolean; disabled?: boolean }"
       },
       "slots": [],
       "clientScript": false,
@@ -2998,7 +3035,7 @@
       "title": "Form status",
       "description": "The outcome of a submission: a calm receipt that replaces the form once it is sent, with what happens next; or an error summary above a form that keeps its answers, linking to each field to fix.",
       "category": "primitive",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "form",
         "success",
@@ -3020,8 +3057,8 @@
       "files": [
         {
           "target": "src/components/ui/FormStatus.astro",
-          "bytes": 5805,
-          "sha256": "f22a97143a23fe02307a24366acc3b3a05290f0226bd4e7cd7ac98c8cd855347"
+          "bytes": 6216,
+          "sha256": "539a716e7821640a8ec22aafe7bebc052f9a0c53d2c833e2fbd54e185d48fccb"
         }
       ],
       "import": "../components/ui/FormStatus.astro",
@@ -3094,7 +3131,7 @@
       "title": "Input group",
       "description": "One labelled input joined to its submit button, for a newsletter sign-up, a site or catalogue search, or a postcode or booking-code lookup: matching heights, a hint and an error, a magnifier for search, and a stacked layout in narrow columns.",
       "category": "primitive",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "tags": [
         "form",
         "input",
@@ -3125,8 +3162,8 @@
       "files": [
         {
           "target": "src/components/ui/InputGroup.astro",
-          "bytes": 8806,
-          "sha256": "36140df38fae49b9775874f58d3dd0e3b6ef67acc98868c0271aeb892a65fd7b"
+          "bytes": 10559,
+          "sha256": "971f9591a23b39129c49c049b5aba7d2c4f2c0fc6551cc0ef060631b84cc5b38"
         }
       ],
       "import": "../components/ui/InputGroup.astro",

@@ -5,6 +5,8 @@ import type { HTMLAttributes } from "astro/types";
 interface Choice {
   label: string;
   value: string;
+  hint?: string;
+  meta?: string;
   checked?: boolean;
   disabled?: boolean;
 }
@@ -16,7 +18,11 @@ interface Props extends Omit<HTMLAttributes<"fieldset">, "id"> {
   options: Choice[];
   /** radio: pick one. checkbox: pick any. */
   type?: "radio" | "checkbox";
-  /** Guidance under the options, such as "Choose all that apply". */
+  /** Chips wrap; list uses full-width rows; tiles place choices in equal-height cards. */
+  layout?: "chips" | "list" | "tiles";
+  /** Visible optional cue, translated by the caller. */
+  optionalLabel?: string;
+  /** Guidance for the group, such as "Choose all that apply". */
   hint?: string;
   /** The error message for this group. */
   error?: string;
@@ -33,6 +39,8 @@ const {
   name,
   options,
   type = "radio",
+  layout = "chips",
+  optionalLabel,
   hint,
   error,
   required,
@@ -57,34 +65,16 @@ const groupId = id ?? idFrom(name, "choices");
 const lockedAnswer = (option: Choice) => type === "radio" && required && option.disabled && !attrs.disabled;
 const hintId = hint ? `${groupId}-hint` : undefined;
 const errorId = error ? `${groupId}-error` : undefined;
+const description = [describedBy, hintId, errorId];
 ---
 
 <fieldset
   {...attrs}
   id={groupId}
-  class:list={["choice-group", type, { invalid: error }, className]}
-  aria-describedby={[describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined}
+  class:list={["choice-group", type, layout, { invalid: error }, className]}
+  aria-describedby={description.filter(Boolean).join(" ") || undefined}
 >
-  <legend>{legend}</legend>
-  <div class="options">
-    {
-      options.map((option) => (
-        <label class="option">
-          <input
-            type={type}
-            name={name}
-            value={option.value}
-            checked={option.checked && !lockedAnswer(option)}
-            disabled={option.disabled}
-            required={type === "radio" && required}
-            form={attrs.form}
-            aria-invalid={error ? "true" : undefined}
-          />
-          <span class="text">{option.label}</span>
-        </label>
-      ))
-    }
-  </div>
+  <legend>{legend}{!required && optionalLabel && <span class="optional"> {optionalLabel}</span>}</legend>
   {hint && <p class="hint" id={hintId}>{hint}</p>}
   {
     error && (
@@ -94,11 +84,44 @@ const errorId = error ? `${groupId}-error` : undefined;
       </p>
     )
   }
+  <div class="options">
+    {
+      options.map((option, i) => {
+        const optionId = `${groupId}-opt-${i}`;
+        const labelId = `${optionId}-label`;
+        const optionHintId = option.hint ? `${optionId}-hint` : undefined;
+        const metaId = option.meta ? `${optionId}-meta` : undefined;
+        return (
+          <label class="option">
+            <input
+              id={optionId}
+              type={type}
+              name={name}
+              value={option.value}
+              checked={option.checked && !lockedAnswer(option)}
+              disabled={option.disabled}
+              required={type === "radio" && required}
+              form={attrs.form}
+              aria-invalid={error ? "true" : undefined}
+              aria-labelledby={labelId}
+              aria-describedby={[optionHintId, metaId].filter(Boolean).join(" ") || undefined}
+            />
+            <span class="indicator" aria-hidden="true"></span>
+            <span class="copy">
+              <span class="text" id={labelId}>{option.label}</span>
+              {option.hint && <span class="option-hint" id={optionHintId}>{option.hint}</span>}
+            </span>
+            {option.meta && <span class="meta" id={metaId}>{option.meta}</span>}
+          </label>
+        );
+      })
+    }
+  </div>
 </fieldset>
 
 <style>
   .choice-group {
-    --_line: color-mix(in oklab, currentColor 55%, var(--color-bg, #ffffff));
+    --_line: color-mix(in oklab, currentColor 50%, transparent);
     --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
     overflow-wrap: anywhere;
     display: flex;
@@ -111,19 +134,45 @@ const errorId = error ? `${groupId}-error` : undefined;
     border: 0;
     color: var(--color-text, #1b1f22);
   }
+  @supports (color: light-dark(red, pink)) {
+    .choice-group {
+      --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    }
+  }
+  .choice-group.invalid {
+    border-inline-start: 3px solid var(--_error);
+    padding-inline-start: 0.75rem;
+  }
   legend {
+    font-family: var(--field-label-font);
+    letter-spacing: var(--field-label-tracking);
+    text-transform: var(--field-label-case);
     margin-block-end: 0.5rem;
     padding: 0;
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
     line-height: 1.35;
   }
+  .optional {
+    color: var(--color-muted, #555c62);
+    font-weight: 400;
+  }
   .options {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  /* One indicator per option: the fill. The native input stays in the page, focusable but clipped from view. */
+  .list .options,
+  .tiles .options {
+    display: grid;
+  }
+  .list .options {
+    gap: 0.35rem;
+  }
+  .tiles .options {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    grid-auto-rows: 1fr;
+  }
   .option {
     position: relative;
     display: inline-flex;
@@ -135,17 +184,82 @@ const errorId = error ? `${groupId}-error` : undefined;
     min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
     min-inline-size: 44px;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--_line);
+    border: 1px solid var(--action-outline-color, var(--_line));
     /* Chips are choices a visitor presses, so they take the action shape: pill actions make pill chips. */
     border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
-    background: var(--color-bg, #ffffff);
+    background: var(--field-bg, var(--color-bg, #ffffff));
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     line-height: 1.3;
     cursor: pointer;
     transition:
       background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
-      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  :is(.chips, .tiles) .option {
+    box-shadow: var(--action-shadow, none);
+  }
+  :is(.chips, .tiles) .option:has(:disabled) {
+    box-shadow: none;
+  }
+  :is(.chips, .tiles) .option:active:where(:not(:has(:disabled))) {
+    box-shadow: none;
+    translate: var(--action-press, 0 0);
+  }
+  .chips .text {
+    font-family: var(--font-action);
+    letter-spacing: var(--action-tracking);
+    text-transform: var(--action-case);
+  }
+  .list .option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(28%);
+    align-items: start;
+    gap: 0.65em;
+    border-color: transparent;
+    border-radius: var(--radius-field, var(--radius-sm, 0.375rem));
+    padding-inline: 0.65rem;
+  }
+  .tiles .option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    align-content: start;
+    gap: 0.55em 0.65em;
+    padding: 0.85rem;
+    border-radius: min(var(--radius-action, var(--radius-sm, 0.375rem)), 0.75rem);
+  }
+  .tiles .option:not(:has(.meta)) {
+    grid-template-rows: 1fr;
+  }
+  .tiles .meta {
+    grid-column: 2;
+    align-self: end;
+  }
+  .list .meta {
+    text-align: end;
+  }
+  .copy {
+    min-inline-size: 0;
+    display: grid;
+    gap: 0.2em;
+  }
+  :is(.list, .tiles) .text {
+    font-weight: var(--weight-action, 600);
+  }
+  .option-hint,
+  .meta {
+    font-size: 0.87em;
+    line-height: 1.4;
+    color: var(--color-muted, #555c62);
+  }
+  .meta {
+    text-wrap: balance;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-action, 600);
   }
   input {
     position: absolute;
@@ -158,31 +272,72 @@ const errorId = error ? `${groupId}-error` : undefined;
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .option:hover:not(:has(:disabled)) {
-    border-color: currentColor;
-    background: color-mix(in oklab, currentColor 6%, var(--color-bg, #ffffff));
+  .option:hover:where(:not(:has(:disabled))) {
+    border-color: var(--action-outline-color, currentColor);
+    background: color-mix(in oklab, currentColor 6%, var(--field-bg, var(--color-bg, #ffffff)));
   }
-  .option:has(:checked) {
-    border-color: var(--color-accent, #1f4f5f);
+  :is(.chips, .tiles) .option:has(:checked) {
+    border-color: var(--action-outline-color, var(--color-accent, #1f4f5f));
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
   }
-  .option:has(:checked):hover {
-    border-color: var(--color-accent, #1f4f5f);
-    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 88%, var(--color-on-accent, #ffffff));
+  :is(.chips, .tiles) .option:has(:checked):hover:where(:not(:has(:disabled))) {
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 94%, var(--color-on-accent, #ffffff));
   }
-  /* Checkboxes add a drawn check while checked, so a pick-any group reads differently from a pick-one. */
-  .checkbox .option:has(:checked)::before {
-    content: "";
+  :is(.chips, .tiles) .option:has(:checked):where(:not(:has(:disabled))) :is(.option-hint, .meta) {
+    color: inherit;
+  }
+  .list .option:has(:checked) {
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 8%, var(--field-bg, var(--color-bg, #ffffff)));
+  }
+  .indicator {
+    display: grid;
+    place-items: center;
     flex: none;
     box-sizing: border-box;
-    inline-size: 0.4em;
-    block-size: 0.75em;
-    margin-block-start: -0.2em;
-    margin-inline-start: 0.1em;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 2px solid currentColor;
+    border-radius: 0.16rem;
+  }
+  .radio .indicator {
+    border-radius: 50%;
+  }
+  .list .option:has(:checked) .indicator {
+    color: var(--color-accent, #1f4f5f);
+  }
+  .indicator::after {
+    content: "";
+    opacity: 0;
+  }
+  input:checked + .indicator::after {
+    opacity: 1;
+  }
+  .radio .indicator::after {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 0.25rem solid currentColor;
+    border-radius: 50%;
+  }
+  .checkbox .indicator::after {
+    inline-size: 0.4rem;
+    block-size: 0.72rem;
+    margin-block-start: -0.15rem;
     border-block-end: 2px solid currentColor;
     border-inline-end: 2px solid currentColor;
     rotate: 45deg;
+  }
+  .chips.radio .indicator {
+    display: none;
+  }
+  .chips.checkbox .indicator {
+    inline-size: 1em;
+    block-size: 1em;
+    border-width: 1px;
+  }
+  .chips.checkbox .indicator::after {
+    inline-size: 0.34em;
+    block-size: 0.62em;
   }
   .option:has(:focus-visible) {
     outline: 3px solid var(--color-focus, #1f4f5f);
@@ -194,19 +349,25 @@ const errorId = error ? `${groupId}-error` : undefined;
     cursor: not-allowed;
   }
   /* Checked but disabled: a soft accent tint with full-strength text, so the fixed answer stays legible. */
-  .option:has(:checked:disabled) {
+  :is(.chips, .tiles, .list) .option:has(:checked:disabled) {
     border-color: var(--color-accent, #1f4f5f);
-    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 14%, var(--color-bg, #ffffff));
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 14%, var(--field-bg, var(--color-bg, #ffffff)));
     color: var(--color-text, #1b1f22);
   }
   /* Forced colors drop the fill, so a checked chip shows a heavier border instead; the padding gives back its width. */
   @media (forced-colors: active) {
-    .option:has(:checked) {
+    .chips .option:has(:checked) {
       border: 3px solid Highlight;
       padding: calc(0.5rem - 2px) calc(1rem - 2px);
     }
+    :is(.tiles, .list) .option:has(:checked) .indicator {
+      color: Highlight;
+    }
+    .option:has(:disabled) .indicator {
+      color: GrayText;
+    }
   }
-  .invalid .option:not(:has(:checked, :disabled)) {
+  .invalid:not(.list) .option:where(:not(:has(:checked, :disabled))) {
     border-color: var(--_error);
   }
   .hint,
