@@ -92,7 +92,7 @@ const description = [describedBy, hintId, errorId];
         const optionHintId = option.hint ? `${optionId}-hint` : undefined;
         const metaId = option.meta ? `${optionId}-meta` : undefined;
         return (
-          <label class="option" for={optionId}>
+          <label class="option">
             <input
               id={optionId}
               type={type}
@@ -104,7 +104,7 @@ const description = [describedBy, hintId, errorId];
               form={attrs.form}
               aria-invalid={error ? "true" : undefined}
               aria-labelledby={labelId}
-              aria-describedby={[optionHintId, metaId, ...description].filter(Boolean).join(" ") || undefined}
+              aria-describedby={[optionHintId, metaId].filter(Boolean).join(" ") || undefined}
             />
             <span class="indicator" aria-hidden="true"></span>
             <span class="copy">
@@ -122,7 +122,7 @@ const description = [describedBy, hintId, errorId];
 <style>
   .choice-group {
     --_line: color-mix(in oklab, currentColor 50%, transparent);
-    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
     overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
@@ -133,6 +133,11 @@ const description = [describedBy, hintId, errorId];
     padding: 0;
     border: 0;
     color: var(--color-text, #1b1f22);
+  }
+  @supports (color: light-dark(red, pink)) {
+    .choice-group {
+      --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    }
   }
   .choice-group.invalid {
     border-inline-start: 3px solid var(--_error);
@@ -179,7 +184,7 @@ const description = [describedBy, hintId, errorId];
     min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
     min-inline-size: 44px;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--action-border-color, var(--_line));
+    border: 1px solid var(--action-outline-color, var(--_line));
     /* Chips are choices a visitor presses, so they take the action shape: pill actions make pill chips. */
     border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
     background: var(--field-bg, var(--color-bg, #ffffff));
@@ -268,11 +273,11 @@ const description = [describedBy, hintId, errorId];
     white-space: nowrap;
   }
   .option:hover:where(:not(:has(:disabled))) {
-    border-color: var(--action-border-color, currentColor);
+    border-color: var(--action-outline-color, currentColor);
     background: color-mix(in oklab, currentColor 6%, var(--field-bg, var(--color-bg, #ffffff)));
   }
   :is(.chips, .tiles) .option:has(:checked) {
-    border-color: var(--action-border-color, var(--color-accent, #1f4f5f));
+    border-color: var(--action-outline-color, var(--color-accent, #1f4f5f));
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
   }

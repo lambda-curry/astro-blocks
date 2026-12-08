@@ -6,7 +6,8 @@ A brand's buttons and inputs carry as much character as its type. Set them once 
 | --- | --- | --- |
 | `--radius-action` | Button and choice-chip shape, apart from cards and media. `999px` for pills, `0px` for square. | `--radius-sm` |
 | `--font-action`, `--action-case`, `--action-tracking` | The action label's face, case and letter spacing. | inherited |
-| `--action-border-color`, `--action-shadow` | A 1px edge and a shadow (existing roles). | none |
+| `--action-border-color`, `--action-shadow` | A 1px solid-button edge and a shadow (existing roles). | `transparent` / `none` |
+| `--action-outline-color` | Explicit edge color for outline buttons and `ChoiceGroup` chips/tiles (separate from `--action-border-color` so themes setting `transparent` keep visible edges). | mixed ink |
 | `--action-press` | How far an action moves while pressed; its shadow folds away. Match an offset shadow so it settles into it. | `0 0` |
 | `--action-trail` | A glyph in its own full-height cell after solid and outline labels: a split action. | none |
 | `--action-icon` | The quiet text action's glyph. | `"→"` |
@@ -14,6 +15,10 @@ A brand's buttons and inputs carry as much character as its type. Set them once 
 | `--radius-field` | Field shape. | `--radius-sm` |
 | `--field-frame` | `1` draws a box; `0` keeps only the bottom rule, for underlined and filled fields. | `1` |
 | `--field-inset` | The text's inline padding; `0px` for a bare underline (write the unit: it feeds calc()). | `0.75rem` |
+| `--field-label-font`, `--field-label-case`, `--field-label-tracking` | Optional label and legend face, case and letter spacing. | inherited |
+| `--status-radius` | Corner radius for `FormStatus` receipts and error summaries. | `--radius-sm` |
+
+`ChoiceGroup` also supports `layout="chips" | "list" | "tiles"` (`chips` default), per-option `hint` and `meta` lines, and `optionalLabel`. `Field` supports optional `prefix`/`suffix` unit slots, `optionalLabel`, and `hintPosition="below" | "above"` (`below` default to keep side-by-side controls top-aligned).
 
 None of them changes a height. Fields, chips and buttons share one line height, padding and 1px border at the same font size, and a button is never shorter than a field beside it, so adjacent controls stay level in every direction. Focus stays a 3px ring in `--color-focus`; an unframed field also doubles its bottom rule while focused.
 

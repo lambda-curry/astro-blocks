@@ -14,8 +14,10 @@ interface Props extends Omit<HTMLAttributes<"input">, "type" | "name" | "id" | "
   name: string;
   /** The native control to render. textarea and select render those elements; the rest are input types. */
   type?: "text" | "email" | "tel" | "url" | "number" | "date" | "textarea" | "select";
-  /** Guidance above the control, such as a format or what the answer is used for. */
+  /** Guidance for the field, such as a format or what the answer is used for. */
   hint?: string;
+  /** Where to place hint: below keeps side-by-side controls top-aligned (default); above reads before typing. */
+  hintPosition?: "below" | "above";
   /** The error message for this field. Marks the control invalid and announces the message with it. */
   error?: string;
   required?: boolean;
@@ -41,6 +43,7 @@ const {
   name,
   type = "text",
   hint,
+  hintPosition = "below",
   error,
   required,
   optionalLabel,
@@ -84,7 +87,7 @@ const control = {
 
 <div class:list={["field", { invalid: error }, className]}>
   <label for={controlId}>{label}{!required && optionalLabel && <span class="optional"> {optionalLabel}</span>}</label>
-  {hint && <p class="hint" id={hintId}>{hint}</p>}
+  {hint && hintPosition === "above" && <p class="hint" id={hintId}>{hint}</p>}
   {
     type === "textarea" ? (
       <textarea {...(control as HTMLAttributes<"textarea">)} rows={rows}>{value}</textarea>
@@ -108,6 +111,7 @@ const control = {
       <input {...control} type={type} value={value} />
     )
   }
+  {hint && hintPosition === "below" && <p class="hint" id={hintId}>{hint}</p>}
   {
     error && (
       <p class="error" id={errorId}>
@@ -126,7 +130,7 @@ const control = {
      same 1px border box, so heights match a Button and each other whatever the brand picks. */
   .field {
     --_line: color-mix(in oklab, currentColor 50%, transparent);
-    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
     overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
@@ -134,6 +138,11 @@ const control = {
     gap: 0.5rem;
     min-inline-size: 0;
     color: var(--color-text, #1b1f22);
+  }
+  @supports (color: light-dark(red, pink)) {
+    .field {
+      --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    }
   }
   .field.invalid {
     border-inline-start: 3px solid var(--_error);

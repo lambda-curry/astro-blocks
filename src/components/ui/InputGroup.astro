@@ -100,7 +100,7 @@ const errorId = error ? `${controlId}-error` : undefined;
      and the button is the site's Button, so the row carries the brand's action tokens too. */
   .input-group {
     --_line: color-mix(in oklab, currentColor 50%, transparent);
-    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
     overflow-wrap: anywhere;
     container-type: inline-size;
     display: flex;
@@ -108,6 +108,11 @@ const errorId = error ? `${controlId}-error` : undefined;
     gap: 0.5rem;
     min-inline-size: 0;
     color: var(--color-text, #1b1f22);
+  }
+  @supports (color: light-dark(red, pink)) {
+    .input-group {
+      --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    }
   }
   label {
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));

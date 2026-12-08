@@ -94,10 +94,10 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
   .outline {
     --_bg: transparent;
     --_fg: currentColor;
-    border-color: var(--action-border-color, color-mix(in oklab, currentColor 60%, transparent));
+    border-color: var(--action-outline-color, color-mix(in oklab, currentColor 60%, transparent));
   }
   .outline:hover {
-    border-color: var(--action-border-color, currentColor);
+    border-color: var(--action-outline-color, currentColor);
     background: color-mix(in oklab, currentColor 7%, transparent);
   }
   /* Pressed: the action settles by --action-press and its shadow folds away, like a key going down. */

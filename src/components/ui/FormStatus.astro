@@ -74,12 +74,17 @@ const sent = state === "sent";
 
 <style>
   .form-status {
-    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
     overflow-wrap: anywhere;
     container-type: inline-size;
     box-sizing: border-box;
     border-radius: var(--status-radius, var(--radius-sm, 0.375rem));
     color: var(--color-text, #1b1f22);
+  }
+  @supports (color: light-dark(red, pink)) {
+    .form-status {
+      --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    }
   }
   .sent {
     border-inline-start: 4px solid var(--color-success, var(--color-accent, #1f4f5f));
