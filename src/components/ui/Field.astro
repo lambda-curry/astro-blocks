@@ -194,9 +194,10 @@ const control = {
       border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
-  /* One height for every single-line control: a date or select beside a text input lines up exactly. */
+  /* One height for every single-line control: a date, select or affixed input beside a text input lines up exactly. */
   input.control,
-  select.control {
+  select.control,
+  .control.affixed {
     block-size: max(44px, calc(1lh + 1.2rem + 2px));
   }
   .affixed {
@@ -207,10 +208,10 @@ const control = {
   }
   .value {
     flex: 1 1 0;
+    box-sizing: border-box;
     min-inline-size: min(44px, 50%);
-    min-block-size: max(44px, calc(1lh + 1.2rem));
-    margin-block: -1px;
-    padding: 0.6rem 0;
+    block-size: 100%;
+    padding: 0;
     border: 0;
     background: transparent;
     color: inherit;
@@ -220,9 +221,9 @@ const control = {
   }
   .unit {
     max-inline-size: 38%;
-    padding-block: 0.25rem;
     color: var(--color-muted, #555c62);
     font-size: 0.9em;
+    line-height: 1;
   }
   :is(.control, .value)::placeholder {
     color: var(--color-muted, #555c62);

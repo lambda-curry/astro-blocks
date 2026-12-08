@@ -49,7 +49,7 @@ These are compositions of the primitives. Copy the CSS; nothing to install.
   .level > .ab-button { grid-row: 2; align-self: stretch; }
   ```
   Below about 40rem, drop the three rules after the first, so the fields stack and the button follows them.
-- **One answer, one action** (newsletter, search, postcode, booking code): use `input-group`, not a Field and a Button side by side. It joins the button to the field, keeps them one height whatever their fonts, wires the hint and error to the input, and stacks under 22rem.
+- **One answer, one action** (newsletter, search, postcode, booking code): use `input-group`, not a Field and a Button side by side. It joins the button to the field, keeps them one height whatever their fonts, wires the hint and error to the input, and stacks under 26rem.
 
 ## What is a token, what is a component
 
