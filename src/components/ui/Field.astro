@@ -14,11 +14,16 @@ interface Props extends Omit<HTMLAttributes<"input">, "type" | "name" | "id" | "
   name: string;
   /** The native control to render. textarea and select render those elements; the rest are input types. */
   type?: "text" | "email" | "tel" | "url" | "number" | "date" | "textarea" | "select";
-  /** Guidance under the control, such as a format or what the answer is used for. */
+  /** Guidance above the control, such as a format or what the answer is used for. */
   hint?: string;
   /** The error message for this field. Marks the control invalid and announces the message with it. */
   error?: string;
   required?: boolean;
+  /** Visible optional cue, translated by the caller. */
+  optionalLabel?: string;
+  /** Unit or currency next to a single-line input. */
+  prefix?: string;
+  suffix?: string;
   /** The current value, such as what the visitor submitted when the form comes back with errors. A select selects the matching option. */
   value?: string;
   /** A select's options. Start with { label: "Choose…", value: "" } when no answer should be preselected. */
@@ -38,6 +43,9 @@ const {
   hint,
   error,
   required,
+  optionalLabel,
+  prefix,
+  suffix,
   value,
   options = [],
   rows = 4,
@@ -59,20 +67,24 @@ const idFrom = (raw: string, fallback: string) => {
 const controlId = id ?? idFrom(name, "field");
 const hintId = hint ? `${controlId}-hint` : undefined;
 const errorId = error ? `${controlId}-error` : undefined;
+const affixed = Boolean((prefix || suffix) && type !== "textarea" && type !== "select");
+const prefixId = affixed && prefix ? `${controlId}-prefix` : undefined;
+const suffixId = affixed && suffix ? `${controlId}-suffix` : undefined;
 const control = {
   ...attrs,
   id: controlId,
   name,
   required,
-  class: "control",
-  "aria-describedby": [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined,
+  class: affixed ? "value" : "control",
+  "aria-describedby": [describedBy, hintId, prefixId, suffixId, errorId].filter(Boolean).join(" ") || undefined,
   // An error forces the invalid state; otherwise a caller's own aria-invalid stands.
   "aria-invalid": error ? ("true" as const) : attrs["aria-invalid"],
 };
 ---
 
 <div class:list={["field", { invalid: error }, className]}>
-  <label for={controlId}>{label}</label>
+  <label for={controlId}>{label}{!required && optionalLabel && <span class="optional"> {optionalLabel}</span>}</label>
+  {hint && <p class="hint" id={hintId}>{hint}</p>}
   {
     type === "textarea" ? (
       <textarea {...(control as HTMLAttributes<"textarea">)} rows={rows}>{value}</textarea>
@@ -86,11 +98,16 @@ const control = {
           ))}
         </select>
       </span>
+    ) : affixed ? (
+      <span class="control affixed">
+        {prefix && <span class="unit" id={prefixId}>{prefix}</span>}
+        <input {...control} type={type} value={value} />
+        {suffix && <span class="unit" id={suffixId}>{suffix}</span>}
+      </span>
     ) : (
       <input {...control} type={type} value={value} />
     )
   }
-  {hint && <p class="hint" id={hintId}>{hint}</p>}
   {
     error && (
       <p class="error" id={errorId}>
@@ -108,8 +125,8 @@ const control = {
      and filled fields) and --field-inset (the text's inline padding, 0px for a bare underline: write the unit, it feeds calc()). Every look keeps the
      same 1px border box, so heights match a Button and each other whatever the brand picks. */
   .field {
-    --_line: color-mix(in oklab, currentColor 55%, var(--color-bg, #ffffff));
-    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    --_line: color-mix(in oklab, currentColor 50%, transparent);
+    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
     overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
@@ -118,10 +135,21 @@ const control = {
     min-inline-size: 0;
     color: var(--color-text, #1b1f22);
   }
+  .field.invalid {
+    border-inline-start: 3px solid var(--_error);
+    padding-inline-start: 0.75rem;
+  }
   label {
+    font-family: var(--field-label-font);
+    letter-spacing: var(--field-label-tracking);
+    text-transform: var(--field-label-case);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
     line-height: 1.35;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--color-muted, #555c62);
   }
   .control,
   .select {
@@ -138,6 +166,7 @@ const control = {
     --_radius: var(--radius-field, var(--radius-sm, 0.375rem));
     display: block;
     box-sizing: border-box;
+    min-inline-size: 0;
     inline-size: 100%;
     min-block-size: 44px;
     margin: 0;
@@ -161,23 +190,48 @@ const control = {
   select.control {
     block-size: max(44px, calc(1lh + 1.2rem + 2px));
   }
-  .control::placeholder {
+  .affixed {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    padding-block: 0;
+  }
+  .value {
+    flex: 1 1 0;
+    min-inline-size: min(44px, 50%);
+    min-block-size: max(44px, calc(1lh + 1.2rem));
+    margin-block: -1px;
+    padding: 0.6rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    outline: none;
+  }
+  .unit {
+    max-inline-size: 38%;
+    padding-block: 0.25rem;
+    color: var(--color-muted, #555c62);
+    font-size: 0.9em;
+  }
+  :is(.control, .value)::placeholder {
     color: var(--color-muted, #555c62);
     opacity: 1;
   }
   /* :where keeps hover at the focus and invalid rules' specificity, so those later rules keep their edge while hovered. */
-  .control:hover:where(:not(:disabled)) {
+  .control:hover:where(:not(:disabled, :has(:disabled))) {
     --_edge: currentColor;
   }
   /* The bottom rule doubles while the field is focused, so an unframed field still shows where typing goes. */
-  .control:focus-visible {
+  .control:is(:focus-visible, :has(.value:focus-visible)) {
     --_edge: var(--color-focus, #1f4f5f);
     box-shadow: inset 0 -1px 0 var(--_edge);
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
   /* Dashed and muted rather than faded, so a disabled value stays readable. */
-  .control:disabled {
+  .control:is(:disabled, :has(.value:disabled)) {
     border-style: dashed;
     color: var(--color-muted, #555c62);
     -webkit-text-fill-color: currentColor;
@@ -222,7 +276,7 @@ const control = {
   }
   /* A server error, or the browser's own check once the visitor has interacted. */
   .invalid .control,
-  .control:user-invalid {
+  .control:is(:user-invalid, :has(.value:user-invalid)) {
     --_edge: var(--_error);
     box-shadow:
       inset 0 -1px 0 var(--_edge),

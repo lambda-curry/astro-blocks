@@ -99,8 +99,8 @@ const errorId = error ? `${controlId}-error` : undefined;
   /* The input reads the same optional field tokens as Field (--field-bg, --radius-field, --field-frame, --field-inset)
      and the button is the site's Button, so the row carries the brand's action tokens too. */
   .input-group {
-    --_line: color-mix(in oklab, currentColor 55%, var(--color-bg, #ffffff));
-    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    --_line: color-mix(in oklab, currentColor 50%, transparent);
+    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
     overflow-wrap: anywhere;
     container-type: inline-size;
     display: flex;
@@ -120,6 +120,23 @@ const errorId = error ? `${controlId}-error` : undefined;
     display: flex;
     align-items: stretch;
   }
+  .input-group:not(.quiet) .row {
+    border-start-start-radius: var(--radius-field, var(--radius-sm, 0.375rem));
+    border-end-start-radius: calc(var(--radius-field, var(--radius-sm, 0.375rem)) * var(--field-frame, 1));
+    border-start-end-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    border-end-end-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    box-shadow: var(--action-shadow, none);
+    transition:
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .input-group:not(.quiet) .row:has(> :global(.ab-button:active:not(:disabled))) {
+    box-shadow: none;
+    translate: var(--action-press, 0 0);
+  }
+  .input-group:not(.quiet) .row:has(> :global(.ab-button:disabled)) {
+    box-shadow: none;
+  }
   .control {
     --_edge: var(--_line);
     --_side: color-mix(in oklab, var(--_edge) calc(var(--field-frame, 1) * 100%), transparent);
@@ -127,7 +144,7 @@ const errorId = error ? `${controlId}-error` : undefined;
     flex: 1 1 10rem;
     box-sizing: border-box;
     min-inline-size: 0;
-    block-size: max(44px, calc(1lh + 1.2rem + 2px));
+    min-block-size: max(44px, calc(1lh + 1.2rem + 2px));
     margin: 0;
     padding: 0.6rem var(--field-inset, 0.75rem);
     border: 1px solid;
@@ -175,12 +192,18 @@ const errorId = error ? `${controlId}-error` : undefined;
   }
   /* Joined: the button takes the field's end, sharing its edge. */
   .row > :global(.ab-button) {
-    flex: none;
-    min-block-size: 0;
+    flex: 0 1 auto;
+    max-inline-size: 58%;
+  }
+  .input-group:not(.quiet) .row > :global(.ab-button) {
+    margin-inline-start: -1px;
+    box-shadow: none;
+    translate: none;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
-  .row > :global(.ab-button:focus-visible) {
+  .row > :global(.ab-button:focus-visible),
+  .row > .control:focus-visible {
     z-index: 1;
   }
   .quiet .control {
@@ -217,7 +240,12 @@ const errorId = error ? `${controlId}-error` : undefined;
     font-weight: var(--weight-action, 600);
   }
   /* Narrow columns stack the button under the field at full width, each with its whole shape back. */
-  @container (max-width: 22rem) {
+  @container (max-width: 26rem) {
+    .input-group:not(.quiet) .row,
+    .input-group:not(.quiet) .row:has(> :global(.ab-button:active:not(:disabled))) {
+      box-shadow: none;
+      translate: none;
+    }
     .row {
       flex-direction: column;
       gap: 0.5rem;
@@ -233,9 +261,18 @@ const errorId = error ? `${controlId}-error` : undefined;
     .icon {
       inset-block-start: calc(max(44px, calc(1.4 * max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem))) + 1.2rem + 2px)) / 2);
     }
-    .row > :global(.ab-button) {
+    .row > :global(.ab-button),
+    .input-group:not(.quiet) .row > :global(.ab-button) {
+      margin-inline-start: 0;
+      max-inline-size: 100%;
       min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
       border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    }
+    .input-group:not(.quiet) .row > :global(.ab-button:not(:disabled, :active)) {
+      box-shadow: var(--action-shadow, none);
+    }
+    .input-group:not(.quiet) .row > :global(.ab-button:active:not(:disabled)) {
+      translate: var(--action-press, 0 0);
     }
     .row > :global(.quiet) {
       align-self: start;

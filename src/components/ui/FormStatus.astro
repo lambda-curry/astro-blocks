@@ -30,7 +30,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
 const sent = state === "sent";
 ---
 
-<div {...attrs} class:list={["form-status", state, className]} role={sent ? "status" : "alert"} tabindex={sent ? undefined : -1}>
+<div {...attrs} class:list={["form-status", state, className]} role={sent ? "status" : "alert"} tabindex={-1}>
   <div class="inner">
     {sent && <span class="mark" aria-hidden="true" />}
     <div class="body">
@@ -74,21 +74,23 @@ const sent = state === "sent";
 
 <style>
   .form-status {
-    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
     overflow-wrap: anywhere;
     container-type: inline-size;
     box-sizing: border-box;
-    border-radius: var(--radius-lg, 1rem);
+    border-radius: var(--status-radius, var(--radius-sm, 0.375rem));
     color: var(--color-text, #1b1f22);
   }
   .sent {
+    border-inline-start: 4px solid var(--color-success, var(--color-accent, #1f4f5f));
     background: var(--color-surface, #f3f4f1);
   }
   .invalid {
-    border: 2px solid var(--_error);
+    border: 1px solid var(--_error);
+    border-inline-start-width: 4px;
     background: var(--color-bg, #ffffff);
   }
-  .invalid:focus {
+  .form-status:focus {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 3px;
   }
@@ -117,8 +119,8 @@ const sent = state === "sent";
     inline-size: 0.75rem;
     block-size: 1.375rem;
     margin-block-start: -0.375rem;
-    border-block-end: 3px solid var(--color-accent, #1f4f5f);
-    border-inline-end: 3px solid var(--color-accent, #1f4f5f);
+    border-block-end: 3px solid var(--color-success, var(--color-accent, #1f4f5f));
+    border-inline-end: 3px solid var(--color-success, var(--color-accent, #1f4f5f));
     rotate: 45deg;
   }
   .title {
@@ -180,6 +182,8 @@ const sent = state === "sent";
     align-items: center;
     box-sizing: border-box;
     min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
     color: var(--_error);
     font-weight: var(--weight-action, 600);
     text-decoration: underline;

@@ -69,16 +69,17 @@
      (width stays 1px for height parity with inputs) and a shadow. Leave the shadow none, or match
      the brand's other edges: a subtle elevation, or a crisp offset where the brand already prints hard edges.
      On an inverse band, set both again there, e.g. in var(--color-inverse-text). */
-  --action-border-color: transparent;
   --action-shadow: none;
   /* Optional action and field roles, unset by default so every Button, Field, ChoiceGroup and InputGroup keeps its stock look.
      Actions: --radius-action (button and chip shape apart from cards, e.g. 999px for pills; falls back to --radius-sm),
      --font-action, --action-case and --action-tracking (label face, case and spacing; unset, they inherit),
+     --action-border-color (solid, outline, chip and tile edge),
      --action-press (how far an action moves while pressed, e.g. 0.2rem 0.2rem to settle into an offset --action-shadow),
      --action-trail (a glyph in its own cell after solid and outline labels, e.g. "→") and --action-icon (the quiet arrow).
      Fields: --field-bg (fill), --radius-field (falls back to --radius-sm), --field-frame (1 draws a box, 0 keeps only the
      bottom rule, for underlined or filled fields) and --field-inset (the text's inline padding, 0px for a bare underline: write the unit, it feeds calc()).
-     Heights never change with these, so adjacent fields, chips and actions stay level. See docs/actions-and-fields.md. */
+     --field-label-font, --field-label-case and --field-label-tracking style labels and legends.
+     --status-radius overrides the small radius on receipts and summaries. See docs/actions-and-fields.md. */
   --duration: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
