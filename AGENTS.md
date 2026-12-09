@@ -54,6 +54,14 @@ npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/
 
 Release: set `version` in `package.json`, update every `#v…` ref (registry.json dependencies and the README's commands) and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
 
+Release checklist (site-only gallery sync follows the platform pin; record gallery status separately if blocked):
+1. **Tagged source:** merge release PR and push tag `v<version>`.
+2. **Pinned registry verified:** merge and deploy Site Boulder's `sync-astro-blocks.mjs --ref v<version>` pin and confirm live MCP serves that version.
+3. **Sync gallery draft at same tag:** run `gallery-sync.mjs` (`--dry-run` preflight, then sync with approved media) from the exact `v<version>` checkout.
+4. **Preview/QA:** check hosted `check_site` and `preview_site`, then verify desktop/mobile content, changed components, typography, and approved assets.
+5. **Authorized gallery publish:** publish the verified gallery preview through authorized owner/operator access (never bypass publish scope; hand off ready preview + evidence if owner connector action is required).
+6. **Live verification:** confirm the public version marker and rendered content on the live gallery URL, and confirm the prior last-good rollback release ID in the authorized release interface.
+
 ## Testing
 
 - Before adding a check, answer four questions:
