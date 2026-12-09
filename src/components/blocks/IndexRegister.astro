@@ -6,6 +6,18 @@
 // and run the facts underneath as labelled pairs.
 import type { HTMLAttributes } from "astro/types";
 
+interface Quote {
+  /** Their words about this entry, verbatim and given with permission. Never paraphrase or write one. */
+  text: string;
+  /** The person's name as they agreed to be credited. */
+  by: string;
+  /** How they know this entry: "Editor, Tidewater Almanac" or "Student, autumn wheel course". */
+  role: string;
+  /** When they said it, as shown: "October 2026". */
+  date?: string;
+  /** A machine-readable date for `date`, such as "2026-10". */
+  datetime?: string;
+}
 interface Entry {
   title: string;
   href?: string;
@@ -18,6 +30,8 @@ interface Entry {
   image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean };
   /** Overrides the running number, such as "A-07" or "Plate 12". Longer than four characters, it is set smaller. */
   number?: string;
+  /** Words from someone this entry was made for or with, only where the owner supplied them. */
+  quote?: Quote;
 }
 interface Props extends HTMLAttributes<"section"> {
   title: string;
@@ -94,6 +108,22 @@ const styleText = (value: unknown) =>
               )}
             </Item>
             {entry.text && <p class="text">{entry.text}</p>}
+            {entry.quote && (
+              <figure class="quote">
+                <blockquote>
+                  <p>“{entry.quote.text}”</p>
+                </blockquote>
+                <figcaption>
+                  <span class="quote-by">{entry.quote.by}</span>, {entry.quote.role}
+                  {entry.quote.date && (
+                    <>
+                      {" · "}
+                      {entry.quote.datetime ? <time datetime={entry.quote.datetime}>{entry.quote.date}</time> : entry.quote.date}
+                    </>
+                  )}
+                </figcaption>
+              </figure>
+            )}
           </div>
           {cols > 0 && (
             <dl class="facts">
@@ -213,6 +243,13 @@ const styleText = (value: unknown) =>
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "num" "main" "facts" "swatch";
   }
+  /* Below 17rem (e.g. 200% text on phones or a narrow nested rail), stack the numeral so titles and quotes keep the full width. */
+  @container (max-width: 17rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "num" "main" "facts" "swatch";
+    }
+  }
   .main {
     grid-area: main;
   }
@@ -257,6 +294,36 @@ const styleText = (value: unknown) =>
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     line-height: var(--leading-body, 1.6);
     color: var(--color-muted, #555c62);
+  }
+  /* The quote sits above the row's link overlay, so its words can be selected and a click on them doesn't navigate. */
+  .quote {
+    position: relative;
+    /* Not a swatch: undo the swatch figure's fixed width. */
+    inline-size: auto;
+    max-inline-size: 46ch;
+    margin: 1rem 0 0;
+    padding-inline-start: 1rem;
+    border-inline-start: calc(var(--rule-weight, 1px) * 2) solid var(--sec-register-quote-rule, var(--color-accent, #1f4f5f));
+  }
+  .quote blockquote {
+    margin: 0;
+  }
+  .quote p {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .quote figcaption {
+    margin-block-start: 0.5rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+  }
+  .quote-by {
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
   }
   .facts {
     grid-area: facts;

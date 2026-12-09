@@ -11,6 +11,8 @@ interface Link {
 interface Props extends HTMLAttributes<"footer"> {
   /** A short name. It is set across the full width, so names over about 16 characters get small. */
   name: string;
+  /** The full registered name for the copyright line, when it differs from the short name set large. */
+  legalName?: string;
   links?: Link[];
   note?: string;
   /** A small credit link kept in the bottom row, such as the site builder's. */
@@ -23,7 +25,7 @@ interface Props extends HTMLAttributes<"footer"> {
   navLabel?: string;
 }
 
-const { name, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1, navLabel = "Footer", style, class: className, ...attrs } = Astro.props;
+const { name, legalName, links = [], note, credit, year = new Date().getFullYear(), tone = "inverse", fit = 1, navLabel = "Footer", style, class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // Approximate advance widths of a bold grotesque, in thousandths of an em. They give a starting size safely under
@@ -72,7 +74,7 @@ const styleText = (value: unknown) =>
       <span class="measure">{name}</span>
     </p>
     <div class="bottom">
-      <p>© {year} {name}</p>
+      <p>© {year} {legalName ?? name}</p>
       {
         credit && (
           <p class="credit">

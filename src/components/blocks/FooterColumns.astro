@@ -11,6 +11,8 @@ interface Link {
 }
 interface Props extends HTMLAttributes<"footer"> {
   name: string;
+  /** The full registered name for the copyright line, when it differs from the name shown as the home link. */
+  legalName?: string;
   homeHref?: string;
   /** One or two sentences about the organization. */
   description?: string;
@@ -25,7 +27,7 @@ interface Props extends HTMLAttributes<"footer"> {
   tone?: "surface" | "plain";
 }
 
-const { name, homeHref = "/", description, action, columns, legal = [], credit, year = new Date().getFullYear(), tone = "surface", class: className, ...attrs } = Astro.props;
+const { name, legalName, homeHref = "/", description, action, columns, legal = [], credit, year = new Date().getFullYear(), tone = "surface", class: className, ...attrs } = Astro.props;
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
@@ -44,7 +46,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
           )
         }
       </div>
-      <div class="columns">
+      <div class:list={["columns", { pairs: columns.length === 4 }]}>
         {
           columns.map((column) => (
             <nav aria-label={column.title}>
@@ -62,7 +64,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
       </div>
     </div>
     <div class="bottom">
-      <p>© {year} {name}</p>
+      <p>© {year} {legalName ?? name}</p>
       {
         legal.length > 0 && (
           <ul class="legal">
@@ -129,8 +131,12 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   }
   .columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 2rem 1.5rem;
+  }
+  /* Four groups sit two by two (one per row when two don't fit), never three and one left alone. */
+  .pairs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12rem, (100% - 1.5rem) / 2)), 1fr));
   }
   .column-title {
     margin: 0 0 0.5rem;

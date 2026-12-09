@@ -69,7 +69,7 @@ const parts = summary
       {
         parts.map((part) => {
           const content = (
-            <div class:list={["groups", { key: part.key }]}>
+            <div class:list={["groups", { key: part.key, pairs: variant === "ledger" && !part.key && part.groups.length === 4 }]}>
               {part.groups.map((group) => (
                 <div class="group">
                   {group.title && <GroupHeading class="group-title">{group.title}</GroupHeading>}
@@ -139,9 +139,11 @@ const parts = summary
     background: var(--_band);
     color: var(--_ink);
   }
+  /* A band's rules come from its own ink: a site-wide --color-rule is set for the page's polarity and vanishes on a dark band. */
   .tone-inverse,
   .tone-accent {
     --color-muted: var(--_ink);
+    --_rule: color-mix(in oklab, var(--_ink) 28%, transparent);
   }
   .inner {
     display: grid;
@@ -367,6 +369,10 @@ const parts = summary
   .variant-ledger .groups:not(.key) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     gap: clamp(1.5rem, 3cqi, 2.5rem);
+  }
+  /* Four ledger groups sit two by two (one per row when narrow), never three and one left alone. */
+  .variant-ledger .groups.pairs:not(.key) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, (100% - clamp(1.5rem, 3cqi, 2.5rem)) / 2)), 1fr));
   }
   /* Give values the full group width until both the label and a contact address have room. */
   @container (min-width: 34rem) {

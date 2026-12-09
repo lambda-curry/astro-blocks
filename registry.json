@@ -4418,7 +4418,7 @@
           "statement"
         ],
         "useWhen": "The owner has one real, attributable sentence that says more than any picture: an interviewee, a founder, a student, a reader. Photo-free sites, archives, schools and small cultural organisations.",
-        "avoidWhen": "There is no real quote with permission to use it; never write one. Several short reviews belong in a section further down. Practical first visits (hours, prices) should lead with hero-front-desk or hero-letterboard.",
+        "avoidWhen": "There is no real quote with permission to use it; never write one. Short quotes about specific jobs belong with those jobs, as an index-register entry's quote. Practical first visits (hours, prices) should lead with hero-front-desk or hero-letterboard.",
         "placement": "page-start",
         "summary": "One verbatim quote as the poster, h1 in its foot row (quote, title, details)"
       },
@@ -5067,7 +5067,7 @@
       ],
       "docs": "Import from src/components/blocks/Facts.astro. Pass groups of { label, value } facts; add href, datetime or note per fact. variant=\"sheet\" puts the media slot beside the record, variant=\"ledger\" sets the groups as columns. summaryCount shows that many facts first and keeps the whole record in a native <details>. With tone=\"base\", place it inside the page’s content column. For surface, inverse or accent, place it in a full-width parent; the block provides the content rail.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "details",
           "specifications",
@@ -5084,8 +5084,8 @@
           "location",
           "contact details"
         ],
-        "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
-        "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
+        "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or for what a small business can check: its equipment, materials and their source, who does the work and their qualifications, what a service includes and doesn't. Use a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
+        "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence. Never fill it with figures the owner didn't give.",
         "placement": "section",
         "summary": "record, specs, hours or contact details (title?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, tone?, media slot)"
       },
@@ -5339,14 +5339,14 @@
       "name": "index-register",
       "type": "registry:item",
       "title": "Index register",
-      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs.",
+      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs. An entry can carry one attributed quote from the person it was made for.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "content"
       ],
       "docs": "Import from src/components/blocks/IndexRegister.astro. columns names two to four facts; each entry's values follow the same order (an empty value shows a dash). Optional per-entry image is a small swatch; set illustrative: true when it is not a picture of that exact thing and illustrativeLabel says so beside it. The whole row is one link when href is set. kicker sits beside the title (\"3 projects\"). It fills its parent. Generated ids are render-local: correct within one response, but their order can change between builds, so pass id when you need a stable anchor. Art direction: --sec-register-num-size, --sec-register-num-face, --sec-register-num-weight, --sec-register-num-color, --sec-register-swatch.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "portfolio",
           "projects",
@@ -5356,10 +5356,10 @@
           "schedule of works",
           "directory"
         ],
-        "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a list of properties or works — and those facts recur across every entry.",
+        "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a log of finished jobs, editions or firings — and those facts recur across every entry. Attach a quote only where the owner supplied one, verbatim, named, with the person's relation to that entry.",
         "avoidWhen": "Items are sold on a picture; use collection cards or gallery. Facts differ entry to entry; use collection list. Visitors filter many items; use filter-collection.",
         "placement": "section",
-        "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?}])"
+        "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?,quote?}])"
       },
       "files": [
         {
@@ -5413,7 +5413,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterColumns.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
-        "version": "0.1.3",
+        "version": "0.1.4",
         "tags": [
           "footer",
           "columns",
@@ -5422,7 +5422,7 @@
         "useWhen": "The site has enough pages that a footer sitemap genuinely helps visitors.",
         "avoidWhen": "There are fewer than six links in total. Use footer-minimal.",
         "placement": "page-end",
-        "summary": "footer sitemap (name, columns[{title,links[{label,href,target?}]}], description?, action?, legal?, credit?)"
+        "summary": "footer sitemap (name, legalName?, columns[{title,links[{label,href,target?}]}], description?, action?, legal?, credit?)"
       },
       "files": [
         {
@@ -5443,7 +5443,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterWordmark.astro. Use a short name; tune fit if the face is unusually wide.",
       "meta": {
-        "version": "0.1.4",
+        "version": "0.1.5",
         "tags": [
           "footer",
           "wordmark",
@@ -5453,7 +5453,7 @@
         "useWhen": "The name is short and the rest of the site is quiet, so the footer can be the one expressive brand moment.",
         "avoidWhen": "The header already shows a large wordmark, or the name runs past about sixteen characters. A repeated giant wordmark reads as filler.",
         "placement": "page-end",
-        "summary": "expressive brand name at the close (name, note?, links?[{label,href,target?}], credit?, tone?)"
+        "summary": "expressive brand name at the close (name, legalName?, note?, links?[{label,href,target?}], credit?, tone?)"
       },
       "files": [
         {
@@ -5477,7 +5477,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterCta.astro. In a Site Boulder site, render it from SiteFooter.astro and pass the existing credit link.",
       "meta": {
-        "version": "0.1.5",
+        "version": "0.1.6",
         "tags": [
           "footer",
           "call to action",
@@ -5509,7 +5509,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterColophon.astro. columns are 2–4 { title, lines?, rows?, links? }: lines for an address or a note, rows for hours as label/value pairs, links set large for a phone number, email or directions. signoff is one closing sentence. links and credit sit in the bottom row. tone defaults to inverse; base draws a strong top rule. Art direction: --sec-colophon-signoff-size.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "footer",
           "visit",

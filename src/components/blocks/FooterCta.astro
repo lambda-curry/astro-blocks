@@ -89,10 +89,14 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   .tone-accent {
     --_band: var(--color-accent, #1f4f5f);
     --_ink: var(--color-on-accent, #ffffff);
+    /* An accent pair is often chosen right at 4.5:1, so any fade of the ink fails it. */
+    --_muted: var(--_ink);
   }
+  /* The page's rule and outline colors are set for the light page; unset, they fall back to the band's ink. */
   .tone-inverse,
   .tone-accent {
     --color-focus: var(--_ink);
+    --color-rule: initial;
     background: var(--_band);
     color: var(--_ink);
   }
@@ -102,6 +106,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
   .tone-accent .actions {
     --color-accent: var(--_ink);
     --color-on-accent: var(--_band);
+    --action-outline-color: initial;
   }
   .tone-surface {
     background: var(--color-surface, #f3f4f1);
