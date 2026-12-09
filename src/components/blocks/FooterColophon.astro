@@ -38,10 +38,10 @@ const { name, signoff, columns, links = [], credit, year = new Date().getFullYea
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
 
-<footer {...attrs} class:list={["footer-colophon", `tone-${tone}`, className]} style={`--_cols: ${Math.min(Math.max(columns.length, 1), 4)}`}>
+<footer {...attrs} class:list={["footer-colophon", `tone-${tone}`, className]}>
   <div class="inner">
     {signoff && <p class="signoff">{signoff}</p>}
-    <div class="columns">
+    <div class="columns" style={`--_cols: ${Math.min(Math.max(columns.length, 1), 4)}`}>
       {
         columns.map((column) => (
           <section class="col" aria-label={column.title}>
@@ -133,6 +133,10 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     margin-inline: auto;
     padding-block: clamp(3rem, 8cqi, 6.5rem) 1.5rem;
+  }
+  /* An accent pair is often chosen right at 4.5:1, so any mix toward the band fails it. Use the full ink. */
+  .tone-accent .inner {
+    --_muted: var(--_ink);
   }
   .signoff {
     max-inline-size: 22ch;
@@ -236,14 +240,14 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     color: inherit;
     text-underline-offset: 0.2em;
   }
-  .credit {
-    margin-inline-start: auto;
-  }
   :focus-visible {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
   @container (min-width: 40rem) {
+    .credit {
+      margin-inline-start: auto;
+    }
     .columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 2rem;

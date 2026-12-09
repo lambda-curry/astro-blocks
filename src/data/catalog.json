@@ -6429,7 +6429,7 @@
         "statement"
       ],
       "useWhen": "The owner has one real, attributable sentence that says more than any picture: an interviewee, a founder, a student, a reader. Photo-free sites, archives, schools and small cultural organisations.",
-      "avoidWhen": "There is no real quote with permission to use it; never write one. Several short reviews belong in a section further down. Practical first visits (hours, prices) should lead with hero-front-desk or hero-letterboard.",
+      "avoidWhen": "There is no real quote with permission to use it; never write one. Short quotes about specific jobs belong with those jobs, as an index-register entry's quote. Practical first visits (hours, prices) should lead with hero-front-desk or hero-letterboard.",
       "summary": "One verbatim quote as the poster, h1 in its foot row (quote, title, details)",
       "placement": "page-start",
       "dependencies": [],
@@ -8122,7 +8122,7 @@
       "title": "Facts",
       "description": "A detail or spec sheet: labelled values in titled groups, beside the object's image or as ruled columns, with an optional short summary and the full record under All details.",
       "category": "content",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "details",
         "specifications",
@@ -8139,16 +8139,16 @@
         "location",
         "contact details"
       ],
-      "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
-      "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence.",
+      "useWhen": "Visitors need one record or a quick reference. Use a sheet for an object or specification, or for what a small business can check: its equipment, materials and their source, who does the work and their qualifications, what a service includes and doesn't. Use a ledger band for visit, hours and contact details. Add summaryCount to lead with key facts.",
+      "avoidWhen": "The facts are really selling points that need a sentence each; use features-editorial. Comparing several things side by side needs a real table. Fewer than three facts read better as a sentence. Never fill it with figures the owner didn't give.",
       "summary": "record, specs, hours or contact details (title?, groups[{title?,facts[{label,value,href?,datetime?,note?}]}], variant?, tone?, media slot)",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/Facts.astro",
-          "bytes": 14330,
-          "sha256": "0b8b8c5b963f4f05e3e4207f79ff4102ac47745538cea399d6b7bd4fbd6d47f9"
+          "bytes": 14867,
+          "sha256": "9d15bb82fa28f3b035bf47bba8b1307d4a25f7e99b36fab015bb39a4ae60c35d"
         }
       ],
       "import": "../components/blocks/Facts.astro",
@@ -8857,9 +8857,9 @@
     {
       "name": "index-register",
       "title": "Index register",
-      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs.",
+      "description": "A numbered register of things compared by their facts — projects by place, size and status, prints by maker, date and museum number — set like a drawing schedule: a large numeral, the name and one sentence, then aligned columns; phones run the facts as labelled pairs. An entry can carry one attributed quote from the person it was made for.",
       "category": "content",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "tags": [
         "portfolio",
         "projects",
@@ -8869,16 +8869,16 @@
         "schedule of works",
         "directory"
       ],
-      "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a list of properties or works — and those facts recur across every entry.",
+      "useWhen": "A short set of real things whose facts are the reason to choose — a practice's projects, a catalogue, a log of finished jobs, editions or firings — and those facts recur across every entry. Attach a quote only where the owner supplied one, verbatim, named, with the person's relation to that entry.",
       "avoidWhen": "Items are sold on a picture; use collection cards or gallery. Facts differ entry to entry; use collection list. Visitors filter many items; use filter-collection.",
-      "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?}])",
+      "summary": "Numbered register by aligned facts (title, columns?, entries[{title,text?,values?,quote?}])",
       "placement": "section",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/IndexRegister.astro",
-          "bytes": 14472,
-          "sha256": "ec617c5e1a19594d4ae2dadbc07744fecf9aa6cbe1f86e6eb45c5eb98c7e4369"
+          "bytes": 16984,
+          "sha256": "8ec46085a5c889480a0661b9ada456baafcae35cbce3197741066e2f3ea34b43"
         }
       ],
       "import": "../components/blocks/IndexRegister.astro",
@@ -8929,7 +8929,8 @@
         "section"
       ],
       "types": {
-        "Entry": "{ title: string; href?: string; target?: \"_self\" | \"_blank\"; text?: string; values?: string[]; image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean }; number?: string }"
+        "Quote": "{ text: string; by: string; role: string; date?: string; datetime?: string }",
+        "Entry": "{ title: string; href?: string; target?: \"_self\" | \"_blank\"; text?: string; values?: string[]; image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean }; number?: string; quote?: Quote }"
       },
       "slots": [
         "default"
@@ -9017,7 +9018,7 @@
       "title": "Column footer",
       "description": "A brand block with description and action beside titled link columns, over a bottom bar for copyright, legal links and a credit.",
       "category": "footer",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "tags": [
         "footer",
         "columns",
@@ -9025,7 +9026,7 @@
       ],
       "useWhen": "The site has enough pages that a footer sitemap genuinely helps visitors.",
       "avoidWhen": "There are fewer than six links in total. Use footer-minimal.",
-      "summary": "footer sitemap (name, columns[{title,links[{label,href,target?}]}], description?, action?, legal?, credit?)",
+      "summary": "footer sitemap (name, legalName?, columns[{title,links[{label,href,target?}]}], description?, action?, legal?, credit?)",
       "placement": "page-end",
       "dependencies": [
         "button"
@@ -9033,8 +9034,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterColumns.astro",
-          "bytes": 5554,
-          "sha256": "eed29fedf06e4af77e8274bb04088401d6741e42ef6931a9c32788bf0b662dad"
+          "bytes": 5971,
+          "sha256": "e782db8fa69a0b3e3cb29b0103063cad7bfe769d4dd4c71789a8f5c91f19ba01"
         }
       ],
       "import": "../components/blocks/FooterColumns.astro",
@@ -9043,6 +9044,12 @@
           "name": "name",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "legalName",
+          "type": "string",
+          "required": false,
+          "description": "The full registered name for the copyright line, when it differs from the name shown as the home link."
         },
         {
           "name": "homeHref",
@@ -9109,7 +9116,7 @@
       "title": "Wordmark footer",
       "description": "Footer links and a note above the site name set across the full width, sized from its length, with an inverse or plain tone.",
       "category": "footer",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "tags": [
         "footer",
         "wordmark",
@@ -9118,14 +9125,14 @@
       ],
       "useWhen": "The name is short and the rest of the site is quiet, so the footer can be the one expressive brand moment.",
       "avoidWhen": "The header already shows a large wordmark, or the name runs past about sixteen characters. A repeated giant wordmark reads as filler.",
-      "summary": "expressive brand name at the close (name, note?, links?[{label,href,target?}], credit?, tone?)",
+      "summary": "expressive brand name at the close (name, legalName?, note?, links?[{label,href,target?}], credit?, tone?)",
       "placement": "page-end",
       "dependencies": [],
       "files": [
         {
           "target": "src/components/blocks/FooterWordmark.astro",
-          "bytes": 7084,
-          "sha256": "aa5c5e283a2b9f6973404628df3eef5ca7e31567a1b3e0e0d18517b966fbe6db"
+          "bytes": 7235,
+          "sha256": "e8d96c8e3a35013c48695f196400b79d9f751f4f4c737e9de8686537f856d5c8"
         }
       ],
       "import": "../components/blocks/FooterWordmark.astro",
@@ -9135,6 +9142,12 @@
           "type": "string",
           "required": true,
           "description": "A short name. It is set across the full width, so names over about 16 characters get small."
+        },
+        {
+          "name": "legalName",
+          "type": "string",
+          "required": false,
+          "description": "The full registered name for the copyright line, when it differs from the short name set large."
         },
         {
           "name": "links",
@@ -9196,7 +9209,7 @@
       "title": "Call-to-action footer",
       "description": "A closing band with one invitation and up to two actions, merged with a compact footer row, in inverse, accent or surface tone.",
       "category": "footer",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "tags": [
         "footer",
         "call to action",
@@ -9214,8 +9227,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterCta.astro",
-          "bytes": 5286,
-          "sha256": "ff7d1c5aeb91e31bd71cf59f7ada359b795a91cdfde73eced2be09f111be69cd"
+          "bytes": 5583,
+          "sha256": "c5f469fc90434a14c38107ba50adcb2fb0e6b650864584b43c5d1a4acb51a7de"
         }
       ],
       "import": "../components/blocks/FooterCta.astro",
@@ -9291,7 +9304,7 @@
       "title": "Colophon footer",
       "description": "A footer that ends on the facts people scroll down for — where, when, how to reach you — with a sign-off line in the display face, then ruled Visit, Hours and Contact columns set large enough to read at a glance, then the small print.",
       "category": "footer",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "footer",
         "visit",
@@ -9309,8 +9322,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterColophon.astro",
-          "bytes": 7659,
-          "sha256": "f6e2f22daaaa3a8456dd1eef3878db5b4d6b203ef4967d1bf90e2ee3611258c9"
+          "bytes": 7830,
+          "sha256": "e4a1cbde537d01d40b16d5dbe0fbb2c8c6880345cab58204d1872913c33f7ee2"
         }
       ],
       "import": "../components/blocks/FooterColophon.astro",
