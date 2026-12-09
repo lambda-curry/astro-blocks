@@ -60,7 +60,7 @@ Release checklist (site-only gallery sync follows the platform pin; record galle
 3. **Sync gallery draft at same tag:** run `gallery-sync.mjs` (`--dry-run` preflight, then sync with approved media) from the exact `v<version>` checkout.
 4. **Preview/QA:** check hosted `check_site` and `preview_site`, then verify desktop/mobile content, changed components, typography, and approved assets.
 5. **Authorized gallery publish:** publish the verified gallery preview through authorized owner/operator access (never bypass publish scope; hand off ready preview + evidence if owner connector action is required).
-6. **Live verification:** confirm the public version marker, rendered content, and rollback release ID on the live gallery URL.
+6. **Live verification:** confirm the public version marker and rendered content on the live gallery URL, and confirm the prior last-good rollback release ID in the authorized release interface.
 
 ## Testing
 
