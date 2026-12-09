@@ -76,15 +76,23 @@ async function saveMediaMapRecord(path, record) {
 }
 
 // Gallery-owned files. Blocks arrive through registry_add; the draft keeps its own Base and tokens.
-export async function manifest() {
+export async function manifest(baseRoot = root) {
   const list = async (directory, pattern) =>
-    (await readdir(join(root, directory)).catch(() => [])).filter((name) => pattern.test(name)).sort().map((name) => `${directory}/${name}`);
-  const listTree = async (directory, pattern) =>
-    (await readdir(join(root, directory), { recursive: true }).catch(() => []))
-      .map((name) => String(name).replaceAll("\\", "/"))
-      .filter((name) => pattern.test(name))
-      .sort()
-      .map((name) => `${directory}/${name}`);
+    (await readdir(join(baseRoot, directory)).catch(() => [])).filter((name) => pattern.test(name)).sort().map((name) => `${directory}/${name}`);
+  const listTree = async (directory, pattern) => {
+    const found = [];
+    const walk = async (relDir) => {
+      const entries = await readdir(join(baseRoot, relDir), { withFileTypes: true }).catch(() => []);
+      for (const entry of entries) {
+        if (entry.isSymbolicLink()) continue;
+        const relPath = `${relDir}/${entry.name}`;
+        if (entry.isDirectory()) await walk(relPath);
+        else if (entry.isFile() && pattern.test(relPath.slice(directory.length + 1))) found.push(relPath);
+      }
+    };
+    await walk(directory);
+    return found.sort();
+  };
   return [
     // Put the resolver in the first edit batch so a stale media object stops all gallery edits.
     galleryMediaUrls,

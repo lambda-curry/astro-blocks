@@ -567,3 +567,45 @@ test("gallery-sync manifest includes nested originals, hero-poster-bill stage, s
   assert.deepEqual(importedPacks, cssPacks, "OriginalThemeLink.astro must import every src/styles/originals/*.css file");
   assert.deepEqual(mappedPacks, cssPacks, "originalThemeUrls keys must match every src/styles/originals/*.css basename");
 });
+
+test("gallery-sync manifest skips symlinked directories/files and directories named *.astro", async () => {
+  const { manifest: galleryManifest } = await import("./gallery-sync.mjs");
+  const base = await mkdtemp(join(tmpdir(), "astro-blocks-manifest-"));
+  const outside = await mkdtemp(join(tmpdir(), "astro-blocks-outside-"));
+  try {
+    await writeFile(join(outside, "Outside.astro"), "<p>outside</p>\n");
+    await mkdir(join(base, "src/components/gallery/originals/larkin"), { recursive: true });
+    await writeFile(join(base, "src/components/gallery/originals/showcase-larkin.astro"), "<p>top</p>\n");
+    await writeFile(join(base, "src/components/gallery/originals/larkin/Opening.astro"), "<p>nested</p>\n");
+    await mkdir(join(base, "src/components/gallery/originals/Fake.astro"), { recursive: true });
+    await writeFile(join(base, "src/components/gallery/originals/Fake.astro/Nested.astro"), "<p>dir-named-astro</p>\n");
+    await symlink(outside, join(base, "src/components/gallery/originals/alias"));
+    await symlink(join(outside, "Outside.astro"), join(base, "src/components/gallery/originals/Linked.astro"));
+    const paths = await galleryManifest(base);
+    assert.ok(paths.includes("src/components/gallery/originals/showcase-larkin.astro"));
+    assert.ok(paths.includes("src/components/gallery/originals/larkin/Opening.astro"));
+    assert.ok(paths.includes("src/components/gallery/originals/Fake.astro/Nested.astro"));
+    assert.ok(!paths.includes("src/components/gallery/originals/Fake.astro"), "directory named *.astro must not be emitted as a file");
+    assert.ok(!paths.some((p) => p.includes("alias/") || p.endsWith("Outside.astro") || p.endsWith("Linked.astro")), "symlinked directories and files must be skipped");
+  } finally {
+    await rm(base, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("hero-poster-bill.stage.astro resolves hosted media URL when mapped and falls back when empty", async () => {
+  const ts = (await import("typescript")).default;
+  const stageSource = await readFile(join(repo, "src/components/examples/hero-poster-bill.stage.astro"), "utf8");
+  const frontmatter = stageSource.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+  assert.ok(frontmatter, "hero-poster-bill.stage.astro must have frontmatter");
+  const srcExpr = stageSource.match(/image=\{\{[\s\S]*?\bsrc:\s*([^,\n]+)/)?.[1]?.trim();
+  assert.ok(srcExpr, "hero-poster-bill.stage.astro must pass image.src");
+  const executableBody = frontmatter.replace(/^\s*import\s+.*$/gm, "");
+  const js = ts.transpileModule(`${executableBody}\nreturn (${srcExpr});`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const evalSrc = new Function("galleryMedia", js);
+  const mapped = hostedUrl(1);
+  assert.equal(evalSrc({ revision: 2, urls: { "/gallery/halfspeed-stylus.jpg": mapped } }), mapped);
+  assert.equal(evalSrc({ revision: 0, urls: {} }), "/gallery/halfspeed-stylus.jpg");
+});
