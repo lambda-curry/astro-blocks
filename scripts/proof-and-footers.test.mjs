@@ -13,11 +13,15 @@ test("SBO-84 Facts: rescopes --_rule on dark bands and balances 4-group ledgers 
   assert.match(src, /\.variant-ledger \.groups\.pairs:not\(\.key\)\s*\{[^}]*\(100% - clamp\(/s);
 });
 
-test("SBO-84 IndexRegister: optional attributed entry.quote requires by+role, uses figcaption outside blockquote, and stacks numeral below 17rem", () => {
+test("SBO-84 IndexRegister: optional attributed entry.quote requires by+role, uses figcaption outside blockquote, avoids swatch figure bleed, and stacks numeral below 17rem", () => {
   const src = read("src/components/blocks/IndexRegister.astro");
   assert.match(src, /interface Quote\s*\{[^}]*text:\s*string;[^}]*by:\s*string;[^}]*role:\s*string;[^}]*date\?:\s*string;[^}]*datetime\?:\s*string;/s);
   assert.match(src, /<figure class="quote">\s*<blockquote>\s*<p>“\{entry\.quote\.text\}”<\/p>\s*<\/blockquote>\s*<figcaption>/s);
-  assert.match(src, /\.quote\s*\{[^}]*position:\s*relative;[^}]*inline-size:\s*auto;/s);
+  assert.match(src, /\.quote\s*\{[^}]*position:\s*relative;[^}]*box-sizing:\s*border-box;[^}]*inline-size:\s*auto;/s);
+  assert.doesNotMatch(src, /\.index-register:not\(\.late\)\s+figure\s*\{/);
+  assert.doesNotMatch(src, /\.late\s+figure\s*\{/);
+  assert.match(src, /\.index-register:not\(\.late\)\s+\.swatch\s+figure\s*\{/);
+  assert.match(src, /\.late\s+\.swatch\s+figure\s*\{/);
   assert.match(src, /@container\s*\(max-width:\s*17rem\)\s*\{\s*\.row\s*\{[^}]*grid-template-areas:\s*"num"\s*"main"\s*"facts"\s*"swatch"/s);
 });
 
@@ -33,11 +37,11 @@ test("SBO-84 manifest routing: facts names credentials/equipment/scope, index-re
   assert.match(hq.meta.avoidWhen, /index-register/i);
 });
 
-test("SBO-85 FooterCta: full band ink on accent tone and resets light-page rule/outline tokens on bands", () => {
+test("SBO-85 FooterCta: full band ink on accent tone, resets light-page rule token, and uses full band ink for outline button border", () => {
   const src = read("src/components/blocks/FooterCta.astro");
   assert.match(src, /\.tone-accent\s*\{[^}]*--_muted:\s*var\(--_ink\)/s);
   assert.match(src, /\.tone-inverse,\s*\.tone-accent\s*\{[^}]*--color-rule:\s*initial;/s);
-  assert.match(src, /\.tone-inverse \.actions,\s*\.tone-accent \.actions\s*\{[^}]*--action-outline-color:\s*initial;/s);
+  assert.match(src, /\.tone-inverse \.actions,\s*\.tone-accent \.actions\s*\{[^}]*--action-outline-color:\s*var\(--_ink\);/s);
 });
 
 test("SBO-85 FooterColumns: supports optional legalName, pairs 4 groups 2x2, and keeps 12rem min track for phone readability", () => {

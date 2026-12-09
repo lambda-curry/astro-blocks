@@ -298,7 +298,7 @@ const styleText = (value: unknown) =>
   /* The quote sits above the row's link overlay, so its words can be selected and a click on them doesn't navigate. */
   .quote {
     position: relative;
-    /* Not a swatch: undo the swatch figure's fixed width. */
+    box-sizing: border-box;
     inline-size: auto;
     max-inline-size: 46ch;
     margin: 1rem 0 0;
@@ -351,12 +351,12 @@ const styleText = (value: unknown) =>
   .swatch:empty {
     display: none;
   }
-  figure {
+  .swatch figure {
     position: relative;
     margin: 0;
     inline-size: min(100%, 14rem);
   }
-  figure img {
+  .swatch figure img {
     display: block;
     inline-size: 100%;
     block-size: auto;
@@ -439,7 +439,7 @@ const styleText = (value: unknown) =>
       .index-register:not(.late) .swatch {
         grid-column: -2;
       }
-      .index-register:not(.late) figure {
+      .index-register:not(.late) .swatch figure {
         inline-size: 100%;
       }
     }
@@ -494,7 +494,7 @@ const styleText = (value: unknown) =>
       .late .swatch {
         grid-column: -2;
       }
-      .late figure {
+      .late .swatch figure {
         inline-size: 100%;
       }
     }
