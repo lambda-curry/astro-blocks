@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cp, link, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -509,4 +509,103 @@ test("private byte verification redeems the existing grant on its exact draft or
   await writeFile(previewFile, "https://foreign.example/?access=fake.signed");
   await assert.rejects(openGalleryMediaReader(unusedTool, siteId, options, get), /signed Site Boulder draft link/);
   assert.equal(requested.length, 3);
+});
+
+test("BlockExample targets resolve every raster gallery photo through gallery-media-urls.json", async () => {
+  const blockExample = await readFile(join(repo, "src/components/gallery/BlockExample.astro"), "utf8");
+  const mediaManifest = JSON.parse(await readFile(join(repo, "gallery-media.json"), "utf8"));
+  const approvedPaths = new Set(mediaManifest.assets.map((asset) => asset.path));
+  const imports = [...blockExample.matchAll(/import\s+\w+\s+from\s+"(\.\.\/examples\/[^"]+)";/g)].map((match) => match[1]);
+  assert.ok(imports.includes("../examples/hero-poster-bill.stage.astro"), "BlockExample must use hero-poster-bill.stage.astro");
+  for (const rel of imports) {
+    const filePath = join(repo, "src/components/gallery", rel);
+    const content = await readFile(filePath, "utf8");
+    const stripped = content.replace(/^\s*\/\/.*$/gm, "");
+    const rasters = [...stripped.matchAll(/\/gallery\/[^"'\s]+\.(?:jpg|jpeg|png|webp)/g)].map((match) => match[0]);
+    if (rasters.length === 0) continue;
+    assert.match(stripped, /gallery-media-urls\.json/, `${rel} must resolve raster gallery paths through gallery-media-urls.json`);
+    assert.match(stripped, /\?\?\s*path|revision\s*===\s*0\s*\?\s*path/, `${rel} must keep local fallback to the portable path`);
+    assert.doesNotMatch(stripped, /\bsrc\s*[:=]\s*["']\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)["']/, `${rel} must not pass raw raster /gallery/ literals directly to src`);
+    const resolvedLiterals = [
+      ...stripped.matchAll(/media\(\s*["'](\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp))["']\s*\)/g),
+      ...stripped.matchAll(/\{\s*path:\s*["'](\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp))["']/g),
+    ].map((match) => match[1]);
+    assert.equal(resolvedLiterals.length, rasters.length, `${rel} has raster /gallery/ literal(s) not wrapped by media(...) or resolved path records`);
+    if (stripped.includes("{ path:")) {
+      assert.match(stripped, /src:\s*resolve\(path\)/, `${rel} path records must pass through resolve(path)`);
+    }
+    for (const raster of rasters) {
+      assert.ok(approvedPaths.has(raster), `${rel} references ${raster} which must be approved in gallery-media.json`);
+    }
+  }
+});
+
+test("gallery-sync manifest includes nested originals, hero-poster-bill stage, static theme link component, authorable paths only, and avoids unsupported glob queries", async () => {
+  const { manifest: galleryManifest, source } = await import("./gallery-sync.mjs");
+  const paths = await galleryManifest();
+  const authorablePath =
+    /^(?:DESIGN\.md|src\/(?:pages\/.+\.(?:astro|md)|layouts\/.+\.astro|components\/.+\.astro|styles\/.+\.css|data\/.+\.(?:json|md))|public\/.+\.(?:svg|txt|css|webmanifest))$/;
+  assert.ok(paths.includes("src/components/examples/hero-poster-bill.stage.astro"));
+  assert.ok(paths.includes("src/components/gallery/originals/larkin/HallHeader.astro"));
+  assert.ok(paths.includes("src/components/gallery/originals/larkin/Opening.astro"));
+  assert.ok(paths.includes("src/components/gallery/OriginalThemeLink.astro"));
+  for (const path of paths) {
+    assert.match(path, authorablePath, `${path} must stay within Site Boulder's authorable path set`);
+    if (!/\.(astro|ts|js|mjs)$/.test(path)) continue;
+    const content = (await readFile(join(repo, source(path)), "utf8")).replace(/^\s*\/\/.*$/gm, "");
+    assert.doesNotMatch(content, /import\.meta\.glob[^;]*query\s*:/, `${path} must not use import.meta.glob(..., { query }) rejected by Site Boulder authored-source policy`);
+  }
+  const cssPacks = (await readdir(join(repo, "src/styles/originals")))
+    .filter((name) => name.endsWith(".css"))
+    .map((name) => name.slice(0, -4))
+    .sort();
+  const linkSource = await readFile(join(repo, "src/components/gallery/OriginalThemeLink.astro"), "utf8");
+  const importedPacks = [...linkSource.matchAll(/import\s+\w+\s+from\s+"\.\.\/\.\.\/styles\/originals\/([a-z0-9-]+)\.css\?url";/g)].map((m) => m[1]).sort();
+  const mapBlock = linkSource.match(/const originalThemeUrls[^=]*=\s*\{([\s\S]*?)\};/);
+  assert.ok(mapBlock, "OriginalThemeLink.astro must define originalThemeUrls object");
+  const mappedPacks = [...mapBlock[1].matchAll(/^\s*(?:"([a-z0-9-]+)"\s*:|([a-z0-9-]+)\s*(?::|,))/gm)].map((m) => m[1] ?? m[2]).sort();
+  assert.deepEqual(importedPacks, cssPacks, "OriginalThemeLink.astro must import every src/styles/originals/*.css file");
+  assert.deepEqual(mappedPacks, cssPacks, "originalThemeUrls keys must match every src/styles/originals/*.css basename");
+});
+
+test("gallery-sync manifest skips symlinked directories/files and directories named *.astro", async () => {
+  const { manifest: galleryManifest } = await import("./gallery-sync.mjs");
+  const base = await mkdtemp(join(tmpdir(), "astro-blocks-manifest-"));
+  const outside = await mkdtemp(join(tmpdir(), "astro-blocks-outside-"));
+  try {
+    await writeFile(join(outside, "Outside.astro"), "<p>outside</p>\n");
+    await mkdir(join(base, "src/components/gallery/originals/larkin"), { recursive: true });
+    await writeFile(join(base, "src/components/gallery/originals/showcase-larkin.astro"), "<p>top</p>\n");
+    await writeFile(join(base, "src/components/gallery/originals/larkin/Opening.astro"), "<p>nested</p>\n");
+    await mkdir(join(base, "src/components/gallery/originals/Fake.astro"), { recursive: true });
+    await writeFile(join(base, "src/components/gallery/originals/Fake.astro/Nested.astro"), "<p>dir-named-astro</p>\n");
+    await symlink(outside, join(base, "src/components/gallery/originals/alias"));
+    await symlink(join(outside, "Outside.astro"), join(base, "src/components/gallery/originals/Linked.astro"));
+    const paths = await galleryManifest(base);
+    assert.ok(paths.includes("src/components/gallery/originals/showcase-larkin.astro"));
+    assert.ok(paths.includes("src/components/gallery/originals/larkin/Opening.astro"));
+    assert.ok(paths.includes("src/components/gallery/originals/Fake.astro/Nested.astro"));
+    assert.ok(!paths.includes("src/components/gallery/originals/Fake.astro"), "directory named *.astro must not be emitted as a file");
+    assert.ok(!paths.some((p) => p.includes("alias/") || p.endsWith("Outside.astro") || p.endsWith("Linked.astro")), "symlinked directories and files must be skipped");
+  } finally {
+    await rm(base, { recursive: true, force: true });
+    await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test("hero-poster-bill.stage.astro resolves hosted media URL when mapped and falls back when empty", async () => {
+  const ts = (await import("typescript")).default;
+  const stageSource = await readFile(join(repo, "src/components/examples/hero-poster-bill.stage.astro"), "utf8");
+  const frontmatter = stageSource.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+  assert.ok(frontmatter, "hero-poster-bill.stage.astro must have frontmatter");
+  const srcExpr = stageSource.match(/image=\{\{[\s\S]*?\bsrc:\s*([^,\n]+)/)?.[1]?.trim();
+  assert.ok(srcExpr, "hero-poster-bill.stage.astro must pass image.src");
+  const executableBody = frontmatter.replace(/^\s*import\s+.*$/gm, "");
+  const js = ts.transpileModule(`${executableBody}\nreturn (${srcExpr});`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+  const evalSrc = new Function("galleryMedia", js);
+  const mapped = hostedUrl(1);
+  assert.equal(evalSrc({ revision: 2, urls: { "/gallery/halfspeed-stylus.jpg": mapped } }), mapped);
+  assert.equal(evalSrc({ revision: 0, urls: {} }), "/gallery/halfspeed-stylus.jpg");
 });

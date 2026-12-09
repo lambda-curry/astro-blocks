@@ -1,0 +1,38 @@
+---
+// Static ?url imports for the original brand-pack stylesheets.
+// Placed in src/components/gallery/ (an .astro component) rather than a .ts helper so
+// every file synced by gallery-sync.mjs stays within Site Boulder's authorable path set
+// while avoiding import.meta.glob(..., { query: "?url" }).
+import architecture from "../../styles/originals/architecture.css?url";
+import cycle from "../../styles/originals/cycle.css?url";
+import halfspeed from "../../styles/originals/halfspeed.css?url";
+import kittiwake from "../../styles/originals/kittiwake.css?url";
+import larkin from "../../styles/originals/larkin.css?url";
+import northgate from "../../styles/originals/northgate.css?url";
+import oralhistory from "../../styles/originals/oralhistory.css?url";
+import plate from "../../styles/originals/plate.css?url";
+import restaurant from "../../styles/originals/restaurant.css?url";
+import tallgrass from "../../styles/originals/tallgrass.css?url";
+
+const originalThemeUrls: Record<string, string> = {
+  architecture,
+  cycle,
+  halfspeed,
+  kittiwake,
+  larkin,
+  northgate,
+  oralhistory,
+  plate,
+  restaurant,
+  tallgrass,
+};
+
+interface Props {
+  pack?: string;
+}
+
+const { pack } = Astro.props;
+const href = pack ? originalThemeUrls[pack] : undefined;
+---
+
+{href && <link rel="stylesheet" href={href} data-theme-pack={pack} />}
