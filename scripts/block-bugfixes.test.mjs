@@ -676,7 +676,7 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
   }
 });
 
-test("HeroLandscapePlate removes glyph halos and glowing lede boxes, uses cubic-eased image veils, mirrors in RTL, and prevents header/caption collisions", async () => {
+test("HeroLandscapePlate removes glyph halos and glowing lede boxes, uses cubic-eased image veils, mirrors in RTL, keeps low-specificity overrides, and prevents header/caption collisions", async () => {
   const src = await readFile(join(ROOT, "src/components/blocks/HeroLandscapePlate.astro"), "utf8");
   const css = extractStyleBlock(src);
 
@@ -684,9 +684,9 @@ test("HeroLandscapePlate removes glyph halos and glowing lede boxes, uses cubic-
   assert.doesNotMatch(css, /box-shadow:/, "HeroLandscapePlate must not draw blurred glowing lede boxes");
   assert.doesNotMatch(css, /\.over::after/, "HeroLandscapePlate must not stack an absolute header feather over the title");
   assert.doesNotMatch(src, /class="ink"/, "HeroLandscapePlate must render plain typography without .ink halo spans");
-  assert.match(css, /\.hero-landscape-plate:dir\(rtl\)\s*\{\s*--_scrim-x:\s*84%;\s*\}/, "wide bottom-start radial veil must mirror horizontally in RTL");
-  assert.match(css, /:where\(\.has-lede,\s*\.has-caption\)\s+\.stage::before/, "bottom veil selector must stay low-specificity via :where() so caller overrides still win");
-  assert.match(css, /:where\(\.has-lede\)\s+\.stage::before\s*\{[\s\S]*?radial-gradient\(/, "wide lede veil uses localized cubic-eased radial gradient");
+  assert.match(css, /\.hero-landscape-plate:dir\(rtl\)\s*\{\s*--_scrim-x:\s*84%;\s*\}/, "wide radial veils must mirror horizontally in RTL");
+  assert.doesNotMatch(css, /\.has-(?:lede|caption)[^{]*\.stage::before/, "stage::before must stay a single low-specificity selector so caller overrides (e.g. NarrowsHouse) win");
+  assert.match(css, /\.has-lede\s*\{[\s\S]*?--_wide-foot-veil:\s*radial-gradient\(/, "wide lede veil uses localized cubic-eased radial gradient via custom property");
   assert.match(css, /\.has-header\s+\.stage\s*\{\s*grid-template-rows:\s*auto\s+1fr;\s*\}/, "slotted header stays in flow above .words");
 
   const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-hero-plate-test-")));
@@ -752,6 +752,36 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
     <div id="no-lede-case">
       <HeroLandscapePlate title="Quiet Headland" tasks={[]} />
     </div>
+    <div id="long-caption-no-lede">
+      <HeroLandscapePlate
+        title="Quiet Headland"
+        tasks={[]}
+        caption="Photograph credit and extended archival licensing notice describing the coastal headland view captured during an early morning coastal survey, reproduced under CC0 public domain dedication for illustrative staging without implying ownership of the pictured headland or shoreline."
+      />
+    </div>
+    <div id="long-copy-wide">
+      <HeroLandscapePlate
+        title="North Atlantic Headland"
+        lede="Nine rooms and a dining room on a cold North Atlantic headland with morning sea fog, granite paths down to the slipway, and evening suppers cooked from the day boats."
+        tasks={[{ label: "Rooms", text: "Nine rooms", href: "#rooms" }]}
+        caption="Photograph: Gustavo Barral gusbahi, CC0 public domain illustrative coastal shoreline study."
+      />
+    </div>
+    <div id="caller-override">
+      <HeroLandscapePlate
+        class="custom-plate"
+        title="Where the water turns"
+        lede="A quiet house on the narrows."
+        tone="dark"
+        caption="Photo: Gustavo Barral gusbahi, CC0."
+        tasks={[{ label: "Stay", text: "Get to know the house", href: "#house" }]}
+      />
+    </div>
+    <style>
+      .custom-plate :global(.stage::before) {
+        background: linear-gradient(to bottom, rgb(12 34 56 / 0.25), transparent 30%);
+      }
+    </style>
   </body>
 </html>
 `,
@@ -761,18 +791,23 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
     const browser = await chromium.launch({ channel: "chrome", args: ["--disable-features=OverlayScrollbar"] });
     try {
       const fileUrl = `file://${join(dir, "dist/index.html")}`;
-      for (const [label, w, scale] of [
-        ["1440", 1440, 1],
-        ["1280", 1280, 1],
-        ["390", 390, 1],
-        ["320", 320, 1],
-        ["1440@200%", 1440, 2],
-        ["390@200%", 390, 2],
+      for (const [label, w, scale, textOnly] of [
+        ["1440", 1440, 1, false],
+        ["1280", 1280, 1, false],
+        ["1000@200%-text-only", 1000, 2, true],
+        ["390", 390, 1, false],
+        ["320", 320, 1, false],
+        ["1440@200%", 1440, 2, false],
+        ["390@200%", 390, 2, false],
       ]) {
         const page = await browser.newPage({ viewport: { width: w, height: 900 } });
         await page.goto(fileUrl, { waitUntil: "load" });
         if (scale !== 1) {
-          await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+          await page.addStyleTag({
+            content: textOnly
+              ? `#long-copy-wide .lede, #long-copy-wide .caption, #long-caption-no-lede .caption { font-size: 200% !important; }`
+              : `html { font-size: ${scale * 100}% !important; }`,
+          });
           await page.waitForTimeout(50);
         }
         const audit = await page.evaluate(() => {
@@ -788,6 +823,8 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
             const nameStyle = getComputedStyle(name);
             const ledeStyle = lede ? getComputedStyle(lede) : null;
             const stageBefore = getComputedStyle(stage, "::before").backgroundImage;
+            const sRect = stage.getBoundingClientRect();
+            const cRect = caption?.getBoundingClientRect();
             return {
               nameTextShadow: nameStyle.textShadow,
               ledeBg: ledeStyle?.backgroundColor ?? null,
@@ -795,7 +832,8 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
               stageBefore,
               headerNameOverlap: overlaps(over?.getBoundingClientRect(), name?.getBoundingClientRect()),
               nameLedeOverlap: overlaps(name?.getBoundingClientRect(), lede?.getBoundingClientRect()),
-              ledeCaptionOverlap: overlaps(lede?.getBoundingClientRect(), caption?.getBoundingClientRect()),
+              ledeCaptionOverlap: overlaps(lede?.getBoundingClientRect(), cRect),
+              captionClipped: cRect ? cRect.top < sRect.top - 1 || cRect.bottom > sRect.bottom + 1 : false,
             };
           };
           return {
@@ -803,21 +841,27 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
             light: inspect("light-case"),
             dark: inspect("dark-case"),
             noLede: inspect("no-lede-case"),
+            longCapNoLede: inspect("long-caption-no-lede"),
+            longCopyWide: inspect("long-copy-wide"),
+            callerOverride: inspect("caller-override"),
           };
         });
         await page.close();
 
         assert.equal(audit.overflow, 0, `${label}: expected 0px horizontal overflow (got ${audit.overflow})`);
-        for (const [k, res] of [["light", audit.light], ["dark", audit.dark]]) {
+        for (const [k, res] of [["light", audit.light], ["dark", audit.dark], ["longCopyWide", audit.longCopyWide]]) {
           assert.equal(res.nameTextShadow, "none", `${label} ${k}: headline must have no text-shadow halo`);
           assert.equal(res.ledeBoxShadow, "none", `${label} ${k}: lede must have no glowing box-shadow`);
           assert.equal(res.ledeBg, "rgba(0, 0, 0, 0)", `${label} ${k}: lede must have transparent background`);
           assert.equal(res.headerNameOverlap, false, `${label} ${k}: header must not overlap headline`);
           assert.equal(res.nameLedeOverlap, false, `${label} ${k}: headline must not overlap lede`);
           assert.equal(res.ledeCaptionOverlap, false, `${label} ${k}: lede must not overlap caption`);
+          assert.equal(res.captionClipped, false, `${label} ${k}: caption must not clip outside stage`);
           assert.match(res.stageBefore, /gradient\(/, `${label} ${k}: .stage::before must render image-level gradient veil`);
         }
-        assert.doesNotMatch(audit.noLede.stageBefore, /radial-gradient\(/, `${label} no-lede: omitted lede must not paint bottom radial veil`);
+        assert.equal(audit.longCapNoLede.captionClipped, false, `${label}: long caption with omitted lede must stay inside stage without clipping`);
+        assert.doesNotMatch(audit.noLede.stageBefore, /at \d+% 92%/, `${label} no-lede: omitted lede must not paint bottom lede radial veil`);
+        assert.match(audit.callerOverride.stageBefore, /^linear-gradient\(.*rgba?\(12,\s*34,\s*56/, `${label}: caller .stage::before override (NarrowsHouse pattern) must win over component veil`);
       }
     } finally {
       await browser.close();

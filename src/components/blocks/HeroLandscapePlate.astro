@@ -112,6 +112,8 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     --_rail: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     --_rule: var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
     --_scrim-x: 16%;
+    --_foot-veil: none;
+    --_wide-foot-veil: none;
     container-type: inline-size;
     overflow-wrap: anywhere;
     background: var(--_veil);
@@ -131,6 +133,35 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     --color-bg: var(--color-inverse-bg, #1b1f22);
     color-scheme: dark;
   }
+  .has-lede,
+  .has-caption {
+    --_foot-veil: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--_veil) 98%, transparent) 0%,
+      color-mix(in oklab, var(--_veil) 95%, transparent) 14%,
+      color-mix(in oklab, var(--_veil) 86%, transparent) 24%,
+      color-mix(in oklab, var(--_veil) 68%, transparent) 33%,
+      color-mix(in oklab, var(--_veil) 42%, transparent) 42%,
+      color-mix(in oklab, var(--_veil) 19%, transparent) 50%,
+      color-mix(in oklab, var(--_veil) 6%, transparent) 57%,
+      color-mix(in oklab, var(--_veil) 1%, transparent) 62%,
+      transparent 67%
+    );
+  }
+  .has-lede {
+    --_wide-foot-veil: radial-gradient(
+      ellipse 58% 64% at var(--_scrim-x) 92%,
+      color-mix(in oklab, var(--_veil) 92%, transparent) 0%,
+      color-mix(in oklab, var(--_veil) 88%, transparent) 26%,
+      color-mix(in oklab, var(--_veil) 76%, transparent) 44%,
+      color-mix(in oklab, var(--_veil) 56%, transparent) 59%,
+      color-mix(in oklab, var(--_veil) 33%, transparent) 72%,
+      color-mix(in oklab, var(--_veil) 14%, transparent) 83%,
+      color-mix(in oklab, var(--_veil) 4%, transparent) 91%,
+      color-mix(in oklab, var(--_veil) 0.8%, transparent) 96%,
+      transparent 100%
+    );
+  }
   .stage {
     position: relative;
     isolation: isolate;
@@ -141,40 +172,17 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
   .has-header .stage {
     grid-template-rows: auto 1fr;
   }
-  /* Image-level cubic-eased veil: dissolves smoothly from the top sky (and bottom mist when lede/caption sit
-     at the foot) into the page ground with no glyph halos, opaque card edges, or hard gradient steps. */
+  /* Image-level cubic-eased veil: dissolves smoothly from the top sky (and bottom mist via --_foot-veil when
+     lede/caption sit at the foot) into the page ground with no glyph halos, opaque card edges, or hard gradient
+     steps. Kept on the single .stage::before selector so caller overrides (.property-opening .stage::before) win. */
   .stage::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--_veil) 94%, transparent) 0%,
-      color-mix(in oklab, var(--_veil) 90%, transparent) 16%,
-      color-mix(in oklab, var(--_veil) 82%, transparent) 28%,
-      color-mix(in oklab, var(--_veil) 64%, transparent) 39%,
-      color-mix(in oklab, var(--_veil) 38%, transparent) 49%,
-      color-mix(in oklab, var(--_veil) 16%, transparent) 58%,
-      color-mix(in oklab, var(--_veil) 4%, transparent) 65%,
-      transparent 71%
-    );
-  }
-  :where(.has-lede, .has-caption) .stage::before {
     background:
-      linear-gradient(
-        to top,
-        color-mix(in oklab, var(--_veil) 98%, transparent) 0%,
-        color-mix(in oklab, var(--_veil) 95%, transparent) 14%,
-        color-mix(in oklab, var(--_veil) 86%, transparent) 24%,
-        color-mix(in oklab, var(--_veil) 68%, transparent) 33%,
-        color-mix(in oklab, var(--_veil) 42%, transparent) 42%,
-        color-mix(in oklab, var(--_veil) 19%, transparent) 50%,
-        color-mix(in oklab, var(--_veil) 6%, transparent) 57%,
-        color-mix(in oklab, var(--_veil) 1%, transparent) 62%,
-        transparent 67%
-      ),
+      var(--_foot-veil),
       linear-gradient(
         to bottom,
         color-mix(in oklab, var(--_veil) 94%, transparent) 0%,
@@ -308,8 +316,8 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       transition: none;
     }
   }
-  /* The disclosure stays in-flow on narrow plates (so wrapped captions or 200% text never collide with the lede),
-     and pins in the lower far corner on wide plates where the lede sits on the start side. */
+  /* The disclosure stays in-flow at every width so long copy, omitted ledes, and 200% text-only zoom never
+     overlap the lede or clip above the stage; on wide plates it aligns cleanly to the lower far corner. */
   .caption {
     margin: auto 0 0;
     padding-block-start: 0.75rem;
@@ -326,33 +334,17 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     .stage {
       min-block-size: var(--hero-plate-height, clamp(34rem, calc(100svh - 7.5rem), 58rem));
     }
-    .stage::before,
-    :where(.has-lede, .has-caption) .stage::before {
-      background: linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--_veil) 94%, transparent) 0%,
-        color-mix(in oklab, var(--_veil) 90%, transparent) 14%,
-        color-mix(in oklab, var(--_veil) 82%, transparent) 26%,
-        color-mix(in oklab, var(--_veil) 66%, transparent) 36%,
-        color-mix(in oklab, var(--_veil) 44%, transparent) 46%,
-        color-mix(in oklab, var(--_veil) 22%, transparent) 55%,
-        color-mix(in oklab, var(--_veil) 7%, transparent) 63%,
-        color-mix(in oklab, var(--_veil) 1.2%, transparent) 70%,
-        transparent 75%
-      );
-    }
-    :where(.has-lede) .stage::before {
+    .stage::before {
       background:
+        var(--_wide-foot-veil),
         radial-gradient(
-          ellipse 58% 64% at var(--_scrim-x) 92%,
-          color-mix(in oklab, var(--_veil) 92%, transparent) 0%,
-          color-mix(in oklab, var(--_veil) 88%, transparent) 26%,
-          color-mix(in oklab, var(--_veil) 76%, transparent) 44%,
-          color-mix(in oklab, var(--_veil) 56%, transparent) 59%,
-          color-mix(in oklab, var(--_veil) 33%, transparent) 72%,
-          color-mix(in oklab, var(--_veil) 14%, transparent) 83%,
-          color-mix(in oklab, var(--_veil) 4%, transparent) 91%,
-          color-mix(in oklab, var(--_veil) 0.8%, transparent) 96%,
+          ellipse 68% 54% at var(--_scrim-x) 26%,
+          color-mix(in oklab, var(--_veil) 78%, transparent) 0%,
+          color-mix(in oklab, var(--_veil) 70%, transparent) 28%,
+          color-mix(in oklab, var(--_veil) 54%, transparent) 48%,
+          color-mix(in oklab, var(--_veil) 32%, transparent) 66%,
+          color-mix(in oklab, var(--_veil) 14%, transparent) 80%,
+          color-mix(in oklab, var(--_veil) 3.5%, transparent) 91%,
           transparent 100%
         ),
         linear-gradient(
@@ -376,6 +368,9 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     .words {
       padding-block: var(--hero-plate-top, 2.5rem) 2.75rem;
     }
+    .has-caption .words {
+      padding-block-end: 0.85rem;
+    }
     .has-header .words {
       padding-block-start: var(--hero-plate-top, clamp(0.75rem, 2.2svh, 1.5rem));
     }
@@ -383,14 +378,15 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       max-inline-size: 26ch;
     }
     .caption {
-      position: absolute;
-      z-index: 2;
-      inset-block-end: 0.85rem;
-      inset-inline-end: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
-      max-inline-size: min(26rem, 42%);
-      margin: 0;
+      align-self: flex-end;
+      box-sizing: border-box;
+      max-inline-size: min(26rem, 100%);
+      margin: auto 0 0;
       padding: 0.2rem 0.55rem;
       background: var(--_veil);
+    }
+    .lede + .caption {
+      margin-block-start: 0.75rem;
     }
     .tail {
       display: inline;
