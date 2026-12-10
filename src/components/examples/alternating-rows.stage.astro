@@ -16,8 +16,8 @@ const resolve = (path: string) => {
 };
 
 const photos = [
-  { path: "/gallery/architecture-01-bright-living-room.jpg", key: "design", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000 },
-  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "build", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067 },
+  { path: "/gallery/architecture-01-bright-living-room.jpg", key: "design", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, credit: "Photo: HermiaHK, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "build", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
 ].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
 const photosReady = photos.every((item) => item.src !== undefined);
 const photo = Object.fromEntries(photos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
@@ -26,9 +26,7 @@ const photo = Object.fromEntries(photos.map(({ key, src, ...rest }) => [key, { .
 <AlternatingRows
   numbered
   title="How a Fernhill project runs"
-  intro={photosReady
-    ? "Three phases, each with a clear handover, so you always know what comes next. Illustrative CC0 photographs (HermiaHK, ColonelLight), not Fernhill buildings."
-    : "Three phases, each with a clear handover, so you always know what comes next."}
+  intro="Three phases, each with a clear handover, so you always know what comes next."
   rows={[
     {
       title: "Survey and brief",
@@ -38,7 +36,9 @@ const photo = Object.fromEntries(photos.map(({ key, src, ...rest }) => [key, { .
     },
     {
       title: "Design",
-      text: "Drawings and a light study for every main room, revised with you until the plan feels obvious.",
+      text: photosReady
+        ? `Drawings and a light study for every main room, revised with you until the plan feels obvious. ${photo.design.credit}`
+        : "Drawings and a light study for every main room, revised with you until the plan feels obvious. Gallery art, MIT.",
       image: photosReady
         ? { src: photo.design.src, alt: photo.design.alt, width: photo.design.width, height: photo.design.height }
         : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
@@ -46,7 +46,9 @@ const photo = Object.fromEntries(photos.map(({ key, src, ...rest }) => [key, { .
     },
     {
       title: "Build",
-      text: "We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day.",
+      text: photosReady
+        ? `We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day. ${photo.build.credit}`
+        : "We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day. Gallery art, MIT.",
       image: photosReady
         ? { src: photo.build.src, alt: photo.build.alt, width: photo.build.width, height: photo.build.height }
         : { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 },

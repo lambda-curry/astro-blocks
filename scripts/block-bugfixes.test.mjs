@@ -206,12 +206,16 @@ test("Collection balances card columns (1-12+) without stretching single cards, 
 
   assert.match(src, /const cardColumns = n === 1 \? 2 : columns;/, "single cards must cap at 2 columns instead of full page width");
   assert.match(src, /cards && `--_columns: \$\{cardColumns\}`/, "layout='cards' must pass balanced --_columns");
-  assert.match(css, /\.layout-cards \.items\s*\{[\s\S]*?var\(--_columns,\s*4\)/, "layout='cards' grid must consume balanced --_columns");
+  assert.match(css, /\.layout-cards \.items\s*\{[\s\S]*?--_cols:\s*var\(--_columns,\s*4\);[\s\S]*?min\(100%,\s*15rem\)/, "layout='cards' grid must consume balanced --_columns with 15rem min-track");
+  assert.match(css, /@container\s*\(max-width:\s*64\.999rem\)\s*\{\s*\.layout-cards\.even-quad \.items\s*\{\s*--_cols:\s*2;\s*\}\s*\}/, "four-multiple card sets step 4 -> 2 -> 1 without 3+1 at medium container widths");
   assert.match(css, /\.meta-clip\s*\{[\s\S]*?overflow-x:\s*clip;/, "horizontal meta lists clip wrapped leading dots");
   assert.match(css, /\.meta-clip \.meta li::before\s*\{[\s\S]*?position:\s*absolute;/, "meta separator stays inside the clipped item gutter");
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied collection.astro usage must stay self-contained");
   assert.match(stage, /gallery-media-urls\.json/);
   assert.match(stage, /photosReady/);
+  assert.match(stage, /Photo: ColonelLight, CC0\. Illustrative stock photograph, not the business shown\./);
+  assert.match(stage, /Photo: Tanaphong Toochinda daen_2chinda, CC0\. Illustrative stock photograph, not the business shown\./);
+  assert.match(stage, /Photo: PhotoArch1, CC0\. Illustrative stock photograph, not the business shown\./);
 });
 
 test("AlternatingRows alternates media rows across text-only pauses, guards empty rows, adds pale media edge, and scales figures accessibly", async () => {
@@ -222,10 +226,14 @@ test("AlternatingRows alternates media rows across text-only pauses, guards empt
 
   assert.match(css, /\.media::after\s*\{[\s\S]*?box-shadow:\s*inset 0 0 0 1px/, "pale media frames keep a 1px inset edge");
   assert.match(css, /\.figure-value\s*\{[\s\S]*?font-size:\s*clamp\(1\.75rem,\s*0\.75rem \+ 7cqi,\s*6rem\)/, "figure clamp stays container-safe while honoring user text scaling");
-  assert.match(css, /\.row \.text\s*\{[\s\S]*?border-block-start:\s*1px solid/, "text-only rows preserve the top hairline divider");
+  const beforeContainer = css.slice(0, css.indexOf("@container (min-width: 48rem)"));
+  assert.match(beforeContainer, /\.row\.text-only \.text\s*\{[\s\S]*?border-block-start:\s*1px solid/, "text-only rows preserve the 1px top hairline on narrow/mobile containers");
+  assert.match(css, /\.row \.text\s*\{[\s\S]*?border-block-start:\s*1px solid/, "wide rows preserve the top hairline divider");
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied alternating-rows.astro usage must stay self-contained");
   assert.match(stage, /gallery-media-urls\.json/);
   assert.match(stage, /photosReady/);
+  assert.match(stage, /Photo: HermiaHK, CC0\. Illustrative stock photograph, not the business shown\./);
+  assert.match(stage, /Photo: ColonelLight, CC0\. Illustrative stock photograph, not the business shown\./);
 
   // Real Astro render proof: empty rows=[], leading/repeated/middle/trailing text-only pauses in both start directions
   const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-rows-test-")));

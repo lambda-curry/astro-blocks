@@ -16,9 +16,9 @@ const resolve = (path: string) => {
 };
 
 const projectPhotos = [
-  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "weir", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0" },
-  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "linden", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda daen_2chinda, CC0" },
-  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "alder", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, credit: "Photo: PhotoArch1, CC0" },
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "weir", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "linden", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "alder", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, credit: "Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown." },
 ].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
 const photosReady = projectPhotos.every((item) => item.src !== undefined);
 const photo = Object.fromEntries(projectPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
@@ -92,7 +92,9 @@ const cards = photosReady
 
 <Collection
   title="Selected works"
-  intro="Three completed projects in a balanced 16:10 card grid — illustrative CC0 photographs, not the practice shown."
+  intro={photosReady
+    ? "Three completed projects in a balanced 16:10 card grid — illustrative stock photographs, not the practice shown."
+    : "Three completed projects in a balanced 16:10 card grid."}
   ratio="16 / 10"
   action={{ label: "All projects", href: "/work" }}
   items={cards}

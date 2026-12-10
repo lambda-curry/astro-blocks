@@ -37,9 +37,9 @@ const cma = Object.fromEntries(cmaPhotos.map(({ key, src, ...rest }) => [key, { 
 
 const archCards = archReady
   ? [
-      { title: "Weir Cottage", text: "Blockwork pavilion set among tall gum trees.", href: "/work/weir-cottage", image: arch.house, label: "Residence", dateLabel: "2024", meta: ["Photo: ColonelLight, CC0"] },
-      { title: "Linden Street Library", text: "Precast concrete stair and planted reading yard.", href: "/work/linden-library", image: arch.stair, label: "Civic", dateLabel: "2025", meta: ["Photo: Tanaphong Toochinda daen_2chinda, CC0"] },
-      { title: "Alder Hill House", text: "Timber-lined dining room facing wooded hills.", href: "/work/light-study", image: arch.dining, label: "Residence", dateLabel: "2026", meta: ["Photo: PhotoArch1, CC0"] },
+      { title: "Weir Cottage", text: "Blockwork pavilion set among tall gum trees.", href: "/work/weir-cottage", image: arch.house, label: "Residence", dateLabel: "2024", meta: ["Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."] },
+      { title: "Linden Street Library", text: "Precast concrete stair and planted reading yard.", href: "/work/linden-library", image: arch.stair, label: "Civic", dateLabel: "2025", meta: ["Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown."] },
+      { title: "Alder Hill House", text: "Timber-lined dining room facing wooded hills.", href: "/work/light-study", image: arch.dining, label: "Residence", dateLabel: "2026", meta: ["Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."] },
     ]
   : [
       { title: "Weir Cottage", text: "Open grazing site surveyed before the first drawing.", href: "/work/weir-cottage", image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 }, label: "Residence", dateLabel: "2024", meta: ["Gallery art, MIT"] },
@@ -49,10 +49,10 @@ const archCards = archReady
 
 const museumCards = cmaReady
   ? [
-      { title: "Turban lily", text: "Hand-coloured stipple engraving, 1802–16.", href: "https://clevelandart.org/art/2020.164", image: cma.lily, label: "Cabinet I", meta: ["CMA 2020.164 CC0"] },
-      { title: "Blue passion-flower", text: "Nocturnal aquatint and stipple, 1799–1807.", href: "https://clevelandart.org/art/1939.293", image: cma.passion, label: "Cabinet II", meta: ["CMA 1939.293 CC0"] },
-      { title: "Orchard plums", text: "Dark-ground aquatint folio plate, 1806.", href: "https://clevelandart.org/art/1955.310", image: cma.plums, label: "Cabinet III", meta: ["CMA 1955.310 CC0"] },
-      { title: "Antwerp insect sheet", text: "Copperplate study from life, 1646.", href: "https://clevelandart.org/art/2006.120", image: cma.moths, label: "Cabinet IV", meta: ["CMA 2006.120 CC0"] },
+      { title: "Turban lily", text: "Hand-coloured stipple engraving, 1802–16.", href: "https://clevelandart.org/art/2020.164", image: cma.lily, label: "Cabinet I", meta: ["Cleveland Museum of Art, 2020.164. CC0."] },
+      { title: "Blue passion-flower", text: "Nocturnal aquatint and stipple, 1799–1807.", href: "https://clevelandart.org/art/1939.293", image: cma.passion, label: "Cabinet II", meta: ["Cleveland Museum of Art, 1939.293. CC0."] },
+      { title: "Orchard plums", text: "Dark-ground aquatint folio plate, 1806.", href: "https://clevelandart.org/art/1955.310", image: cma.plums, label: "Cabinet III", meta: ["Cleveland Museum of Art, 1955.310. CC0."] },
+      { title: "Antwerp insect sheet", text: "Copperplate study from life, 1646.", href: "https://clevelandart.org/art/2006.120", image: cma.moths, label: "Cabinet IV", meta: ["Cleveland Museum of Art, 2006.120. CC0."] },
     ]
   : [
       { title: "Hart's-tongue fern", text: "Two-colour linocut on cream rag, 2025.", href: "/prints/fern", image: { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 }, label: "Cabinet I", meta: ["Gallery art, MIT"] },
@@ -102,8 +102,10 @@ const wallPlates = cmaReady
           headingLevel={3}
           rows={[
             {
-              title: "One continuous material through linked rooms",
-              text: "Running the same horizontal timber lining from kitchen wall to dining alcove lets a modest house feel generous and quiet. Notice how the 1px top hairline sits flush with the top of the frame.",
+              title: archReady ? "One continuous material through linked rooms" : "One continuous frame through linked rooms",
+              text: archReady
+                ? "Running the same horizontal timber lining from kitchen wall to dining alcove lets a modest house feel generous and quiet. Notice how the 1px top hairline sits flush with the top of the frame. Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."
+                : "A quiet north-facing reading room anchored by one tall arched window and a long oak table. Notice how the 1px top hairline sits flush with the top of the frame. Gallery art, MIT.",
               image: archReady
                 ? arch.kitchen
                 : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
@@ -180,8 +182,10 @@ const wallPlates = cmaReady
           headingLevel={3}
           rows={[
             {
-              title: "Hand-coloured stipple impressions on cotton rag",
-              text: "Acid-free cotton rag preserves the plate mark and keeps pigments stable under low gallery lux; the 1px inset hairline keeps pale paper edges crisp against cream grounds.",
+              title: cmaReady ? "Hand-coloured stipple impressions on cotton rag" : "Two-colour botanical linocut on cream rag",
+              text: cmaReady
+                ? "Acid-free cotton rag preserves the plate mark and keeps pigments stable under low gallery lux; the 1px inset hairline keeps pale paper edges crisp against cream grounds. Cleveland Museum of Art, 2020.164. CC0."
+                : "Cream rag paper keeps the fern frond crisp; the 1px inset hairline holds pale paper edges cleanly against light grounds. Gallery art, MIT.",
               image: cmaReady
                 ? cma.lily
                 : { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 },
@@ -192,8 +196,10 @@ const wallPlates = cmaReady
               text: "A text-only row holds the same top hairline without breaking the alternating rhythm of framed plates around it.",
             },
             {
-              title: "Unframed white-sheet insect etchings",
-              text: "Hollar’s 1646 study sits on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail.",
+              title: cmaReady ? "Unframed white-sheet insect etchings" : "Hand-coloured emperor moth study",
+              text: cmaReady
+                ? "Hollar’s 1646 study sits on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail. Cleveland Museum of Art, 2006.120. CC0."
+                : "An open-winged moth study on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail. Gallery art, MIT.",
               image: cmaReady
                 ? cma.moths
                 : { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050 },
@@ -280,6 +286,7 @@ const wallPlates = cmaReady
     border: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     border-radius: var(--radius-lg, 0.75rem);
     overflow: hidden;
+    font-family: var(--font-body, system-ui, sans-serif);
     --section-gap: clamp(2rem, 4vw, 3.25rem);
   }
   .stage-inner {
