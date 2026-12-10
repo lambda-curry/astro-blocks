@@ -127,37 +127,41 @@ const defaultLook = !themeParam || themeParam === "default";
 
         <ul class="grid" role="list">
           {
-            tiles.map((tile) => (
-              <li class:list={["tile", `size-${tile.size ?? "default"}`, `tone-${tile.tone ?? "surface"}`, { linked: tile.href, "has-image": tile.image, figure: !tile.text && !tile.image }]}>
-                <div class="tile-body">
-                  {tile.label && <p class="tile-label">{tile.label}</p>}
-                  <h3 class="tile-title">
-                    {tile.href ? (
-                      <a href={tile.href}>
-                        {tile.title}
-                        <span class="go" aria-hidden="true"> ↗</span>
-                      </a>
-                    ) : (
-                      tile.title
-                    )}
-                  </h3>
-                  {tile.text && <p class="tile-text">{tile.text}</p>}
-                </div>
-                {tile.image && (
-                  <div class="tile-media">
-                    <img
-                      src={tile.image.src}
-                      alt={tile.image.alt}
-                      width={tile.image.width}
-                      height={tile.image.height}
-                      loading="lazy"
-                      decoding="async"
-                      style={tile.image.position ? `object-position:${tile.image.position}` : undefined}
-                    />
+            tiles.map((tile) => {
+              const isFigure = !tile.text && !tile.image;
+              const isTextFigure = isFigure && /[A-Za-z]/.test(tile.title);
+              return (
+                <li class:list={["tile", `size-${tile.size ?? "default"}`, `tone-${tile.tone ?? "surface"}`, { linked: tile.href, "has-image": tile.image, figure: isFigure, "figure-text": isTextFigure }]}>
+                  <div class="tile-body">
+                    {tile.label && <p class="tile-label">{tile.label}</p>}
+                    <h3 class="tile-title">
+                      {tile.href ? (
+                        <a href={tile.href}>
+                          {tile.title}
+                          <span class="go" aria-hidden="true"> ↗</span>
+                        </a>
+                      ) : (
+                        tile.title
+                      )}
+                    </h3>
+                    {tile.text && <p class="tile-text">{tile.text}</p>}
                   </div>
-                )}
-              </li>
-            ))
+                  {tile.image && (
+                    <div class="tile-media">
+                      <img
+                        src={tile.image.src}
+                        alt={tile.image.alt}
+                        width={tile.image.width}
+                        height={tile.image.height}
+                        loading="lazy"
+                        decoding="async"
+                        style={tile.image.position ? `object-position:${tile.image.position}` : undefined}
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })
           }
         </ul>
       </section>
@@ -351,7 +355,7 @@ const defaultLook = !themeParam || themeParam === "default";
   .tile-title {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: clamp(1.1rem, min(var(--step-2, 1.5rem), 2.1cqi), 1.85rem);
+    font-size: clamp(1.35rem, min(var(--step-2, 1.65rem), 6.8cqi), 2rem);
     font-weight: var(--weight-display, 800);
     letter-spacing: var(--tracking-display, 0);
     line-height: 1.04;
@@ -382,15 +386,20 @@ const defaultLook = !themeParam || themeParam === "default";
     justify-content: space-between;
   }
   .figure .tile-title {
-    font-size: clamp(1.75rem, 3.6cqi, 3.5rem);
+    font-size: clamp(2.25rem, 10.5cqi, 3.5rem);
     line-height: 0.92;
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: -0.02em;
     overflow-wrap: normal;
   }
   :global(:root:not([data-theme]):not([data-style])) .figure .tile-title {
-    font-size: clamp(4rem, 12cqi, 9rem);
-    line-height: 0.82;
+    font-size: clamp(4rem, 10cqi, 8.25rem);
+    line-height: 0.84;
+  }
+  /* Word figures keep strong display presence in Big Shoulders without clipping in fallback sans if WOFF2 is blocked. */
+  :global(:root:not([data-theme]):not([data-style])) .figure-text .tile-title {
+    font-size: clamp(2.75rem, 5.2cqi, 4.75rem);
+    line-height: 0.9;
   }
   .tile-media {
     margin: 1rem calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
@@ -456,6 +465,12 @@ const defaultLook = !themeParam || themeParam === "default";
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .tile-title {
+      font-size: clamp(1.25rem, min(var(--step-2, 1.65rem), 4.2cqi), 1.95rem);
+    }
+    .figure .tile-title {
+      font-size: clamp(2rem, 6.2cqi, 3.5rem);
+    }
     .tile:not(.has-image):not(.figure) {
       justify-content: space-between;
     }
@@ -479,6 +494,12 @@ const defaultLook = !themeParam || themeParam === "default";
     .grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-auto-rows: minmax(15rem, auto);
+    }
+    .tile-title {
+      font-size: clamp(1.1rem, min(var(--step-2, 1.5rem), 2.1cqi), 1.85rem);
+    }
+    .figure .tile-title {
+      font-size: clamp(1.75rem, 3.6cqi, 3.5rem);
     }
     .size-default:last-child {
       grid-column: auto;

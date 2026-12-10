@@ -1210,7 +1210,15 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
           const tileBg = getComputedStyle(tile).backgroundColor;
           const mediaPos = getComputedStyle(tile.querySelector(".tile-media")).position;
           const bodyPad = parseFloat(getComputedStyle(tile.querySelector(".tile-body")).paddingLeft);
-          const figureSize = parseFloat(getComputedStyle(document.querySelector("#northbank .figure .tile-title")).fontSize);
+          const figureTiles = [...document.querySelectorAll("#northbank .figure")].map((f) => {
+            const title = f.querySelector(".tile-title");
+            return {
+              text: title.textContent?.trim(),
+              fontSize: parseFloat(getComputedStyle(title).fontSize),
+              clippedX: title.scrollWidth - title.clientWidth,
+            };
+          });
+          const figureSize = figureTiles[0]?.fontSize ?? 0;
           const largeTitleSize = parseFloat(getComputedStyle(tile.querySelector(".tile-title")).fontSize);
           const brokenWords = [];
           for (const el of document.querySelectorAll("#calder :is(h1, h2, h3, .title, .flagship-title), #northbank :is(h2, h3, .mark, .title, .tile-title)")) {
@@ -1240,6 +1248,7 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
             focusContrast: ratio(after.outlineColor, tileBg),
             mediaPos,
             bodyPad,
+            figureTiles,
             figureSize,
             largeTitleSize,
             brokenWords,
@@ -1251,8 +1260,11 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
         assert.ok(focusAudit.focusContrast >= 3, `${mode.name}: focus outline contrast (${focusAudit.focusContrast.toFixed(2)}:1) must be >= 3:1 against accent fill`);
         assert.equal(focusAudit.mediaPos, "absolute", `${mode.name} at 1440px: Northbank photo media must stay full-bleed absolute behind caption`);
         assert.ok(focusAudit.bodyPad >= 16, `${mode.name} at 1440px: Northbank photo caption must retain interior padding (got ${focusAudit.bodyPad}px)`);
+        for (const ft of focusAudit.figureTiles) {
+          assert.ok(ft.clippedX <= 1, `${mode.name}: figure "${ft.text}" must not clip horizontally inside its tile (overflow=${ft.clippedX}px)`);
+        }
         if (mode.name === "default") {
-          assert.ok(focusAudit.figureSize >= 120, `Stock Northbank figure numeral must stay oversized at 1440px (got ${focusAudit.figureSize}px)`);
+          assert.ok(focusAudit.figureSize >= 120, `Stock Northbank numeric figure must stay oversized at 1440px (got ${focusAudit.figureSize}px)`);
           assert.ok(focusAudit.largeTitleSize >= 50, `Stock Northbank large tile title must stay at display scale at 1440px (got ${focusAudit.largeTitleSize}px)`);
         }
         assert.deepEqual(focusAudit.brokenWords, [], `${mode.name} at 1440px must not split words mid-word in stage headings`);
