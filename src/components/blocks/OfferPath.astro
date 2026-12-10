@@ -40,26 +40,6 @@ const Item = `h${headingLevel + 1}` as "h3" | "h4";
 const opens = (target?: "_self" | "_blank") => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// Per-request set allocates unique final heading IDs even across colliding slugs
-// ("Site visit", "Site visit", "Site visit 2", empty/symbol-only titles, or id="offer")
-// using a `__N` suffix that cannot match any `[a-z0-9-]` slug or shadow kebab-case
-// caller section anchors (e.g. a later `<OfferPath id="offer-site-visit-2">`),
-// while leaving explicit section `id` attributes untouched and first-occurrence IDs unchanged.
-const seenKey = Symbol.for("astro-blocks.offer-path.ids");
-const slug = offer.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "step";
-const sectionId = attrs.id ? String(attrs.id) : "";
-const baseOfferId = `${sectionId || "offer"}-${slug}`;
-let offerId = baseOfferId;
-if (typeof Astro.request === "object" && Astro.request !== null) {
-  const host = Astro.request as unknown as Record<symbol, Set<string> | undefined>;
-  const used = host[seenKey] ?? (host[seenKey] = new Set<string>());
-  if (sectionId) used.add(sectionId);
-  let suffix = 2;
-  while (used.has(offerId)) {
-    offerId = `${baseOfferId}__${suffix++}`;
-  }
-  used.add(offerId);
-}
 ---
 
 <section {...attrs} class:list={["offer-path", className]}>
@@ -68,9 +48,9 @@ if (typeof Astro.request === "object" && Astro.request !== null) {
     {intro && <p class="intro">{intro}</p>}
   </div>
   <div class="layout">
-    <article class="ticket" aria-labelledby={offerId}>
+    <article class="ticket" aria-label={offer.title || undefined}>
       <p class="kicker"><span class="dot" aria-hidden="true">01</span>{offer.kicker ?? "Start here"}</p>
-      <Item class="offer-title" id={offerId}>{offer.title}</Item>
+      <Item class="offer-title">{offer.title}</Item>
       <p class="price">
         <span class="figure">{offer.price}</span>
         {offer.priceNote && <span class="price-note">{offer.priceNote}</span>}

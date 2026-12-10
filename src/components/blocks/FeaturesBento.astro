@@ -161,16 +161,16 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
       flex: 1 0 auto;
       aspect-ratio: 4 / 5;
     }
-    /* Span two tablet rows only for bounded 3-tile odd-parity runs ([tall, 1col, 1col] or [1col, tall, 1col])
-       between full-width barriers (start/end/large/wide) so even runs (e.g. 2 or 4 single-column tiles) never open a hole. */
+    /* Span two tablet rows only for bounded 3-tile odd-parity runs between full-width barriers
+       (start/end/large/wide), matching at most one tall tile per run so even runs and adjacent talls never open a hole. */
     .size-tall:first-child:has(+ .tile:not(.size-large):not(.size-wide) + .tile:not(.size-large):not(.size-wide):last-child),
     .size-tall:first-child:has(+ .tile:not(.size-large):not(.size-wide) + .tile:not(.size-large):not(.size-wide) + :is(.size-large, .size-wide)),
     :is(.size-large, .size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + .tile:not(.size-large):not(.size-wide):last-child),
     :is(.size-large, .size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + .tile:not(.size-large):not(.size-wide) + :is(.size-large, .size-wide)),
-    .tile:first-child:not(.size-large):not(.size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide):last-child),
-    .tile:first-child:not(.size-large):not(.size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + :is(.size-large, .size-wide)),
-    :is(.size-large, .size-wide) + .tile:not(.size-large):not(.size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide):last-child),
-    :is(.size-large, .size-wide) + .tile:not(.size-large):not(.size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + :is(.size-large, .size-wide)) {
+    .size-default:first-child + .size-tall:has(+ .tile:not(.size-large):not(.size-wide):last-child),
+    .size-default:first-child + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + :is(.size-large, .size-wide)),
+    :is(.size-large, .size-wide) + .size-default + .size-tall:has(+ .tile:not(.size-large):not(.size-wide):last-child),
+    :is(.size-large, .size-wide) + .size-default + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + :is(.size-large, .size-wide)) {
       grid-row: span 2;
     }
   }

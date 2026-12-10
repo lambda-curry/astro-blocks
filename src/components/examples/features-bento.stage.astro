@@ -245,7 +245,9 @@ const defaultLook = !themeParam || themeParam === "default";
     margin-inline-start: auto;
   }
   .mark {
-    display: block;
+    display: flex;
+    align-items: flex-end;
+    min-block-size: 44px;
     color: inherit;
     text-decoration: none;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -308,7 +310,6 @@ const defaultLook = !themeParam || themeParam === "default";
   .tile {
     --_pad: clamp(1.1rem, 2.2cqi, 1.75rem);
     --_muted: color-mix(in oklab, currentColor 78%, transparent);
-    container-type: inline-size;
     position: relative;
     isolation: isolate;
     display: flex;
@@ -350,7 +351,7 @@ const defaultLook = !themeParam || themeParam === "default";
   .tile-title {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: clamp(1.15rem, min(var(--step-2, 1.65rem), 9cqi), 2rem);
+    font-size: clamp(1.1rem, min(var(--step-2, 1.5rem), 2.1cqi), 1.85rem);
     font-weight: var(--weight-display, 800);
     letter-spacing: var(--tracking-display, 0);
     line-height: 1.04;
@@ -381,7 +382,7 @@ const defaultLook = !themeParam || themeParam === "default";
     justify-content: space-between;
   }
   .figure .tile-title {
-    font-size: clamp(1.75rem, 14cqi, 3.75rem);
+    font-size: clamp(1.75rem, 3.6cqi, 3.5rem);
     line-height: 0.92;
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: -0.02em;
@@ -509,7 +510,7 @@ const defaultLook = !themeParam || themeParam === "default";
       max-inline-size: min(30rem, 62%);
     }
     .size-large .tile-title {
-      font-size: clamp(1.4rem, min(var(--step-3, 2.25rem), 7cqi), 2.5rem);
+      font-size: clamp(1.35rem, min(var(--step-3, 2.2rem), 3.1cqi), 2.4rem);
     }
     :global(:root:not([data-theme]):not([data-style])) .size-large .tile-title {
       font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
@@ -529,7 +530,7 @@ const defaultLook = !themeParam || themeParam === "default";
       grid-column: 1 / -1;
     }
     .size-wide:not(.has-image) .tile-title {
-      font-size: clamp(1.35rem, min(var(--step-3, 2.25rem), 6cqi), 2.25rem);
+      font-size: clamp(1.35rem, min(var(--step-3, 2.2rem), 2.8cqi), 2.2rem);
     }
     :global(:root:not([data-theme]):not([data-style])) .size-wide:not(.has-image) .tile-title {
       font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
