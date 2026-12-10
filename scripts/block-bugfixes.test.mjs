@@ -118,17 +118,16 @@ test("type-lockup protects highlight contrast, explicit --mark-color, forced-col
   );
   assert.match(css, /@media\s*\(forced-colors:\s*active\)[\s\S]*?\.mark-highlight[\s\S]*?text-decoration:\s*underline/, "forced-colors underline fallback must stay intact");
 
+  assert.match(css, /@property\s+--_lockup-hang-pad\s*\{[\s\S]*?syntax:\s*"<length>"[\s\S]*?inherits:\s*true[\s\S]*?initial-value:\s*0px/, "registered <length> custom property resolves parent hang padding to pixels before inheritance");
+
   const lockupHang = rulesMatching(css, /^\.lockup:has\(\.lockup-hang\)$/)[0];
   assert.ok(lockupHang, "expected .lockup:has(.lockup-hang) rule so words and credit share the reserved hang gutter");
-  assert.match(lockupHang.body, /padding-inline-start:\s*var\(--lockup-hang-width,\s*0\.35em\)/);
+  assert.match(lockupHang.body, /--_lockup-hang-pad:\s*var\(--lockup-hang-width,\s*0\.35em\)/);
+  assert.match(lockupHang.body, /padding-inline-start:\s*var\(--_lockup-hang-pad\)/);
 
   const hang = rulesMatching(css, /^\.lockup-hang$/)[0];
   assert.ok(hang);
-  assert.match(hang.body, /padding-inline-start:\s*var\(--lockup-hang-width,\s*0\.35em\)/);
-
-  const nestedHang = rulesMatching(css, /^\.lockup\s+\.lockup-hang$/)[0];
-  assert.ok(nestedHang);
-  assert.match(nestedHang.body, /padding-inline-start:\s*0\s*;/);
+  assert.match(hang.body, /padding-inline-start:\s*max\(0px,\s*calc\(var\(--lockup-hang-width,\s*0\.35em\)\s*-\s*var\(--_lockup-hang-pad\)\)\)/);
 
   const hangMark = rulesMatching(css, /^\.lockup-hang\s+\.lockup-hang-mark$/)[0];
   assert.ok(hangMark);
@@ -143,11 +142,13 @@ test("Gallery prevents mosaic crush without inflating short-caption leads or col
 
   const mosaicWide = css.slice(css.indexOf("@container (min-inline-size: 56rem)"));
   assert.match(mosaicWide, /grid-auto-rows:\s*minmax\(var\(--_row\),\s*auto\)/, "mosaic rows must grow with dense captions");
-  assert.match(mosaicWide, /grid-template-rows:\s*minmax\(calc\(var\(--_row\)\s*\*\s*0\.72\),\s*1fr\)\s*auto/, "mosaic figures must enforce a minimum image track height");
-  assert.match(mosaicWide, /\.layout-mosaic\s+\.pair-figures\s*\{[\s\S]*?grid-template-rows:\s*minmax\(calc\(var\(--_row\)\s*\*\s*0\.72\),\s*1fr\)\s*auto;[\s\S]*?row-gap:\s*0\s*;[\s\S]*?align-items:\s*stretch\s*;/, "mosaic pair figures must share image/caption tracks with zero row-gap and stretch cleanly");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.figures\s*>\s*\.figure\s*\{[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column;/, "single mosaic figures use a capped flex column so a dense-caption sibling never inflates a neighboring lead");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.figures\s*>\s*\.figure\s*>\s*:is\(img,\s*\.image-link\)\s*\{[\s\S]*?min-block-size:\s*calc\(var\(--_row\)\s*\*\s*0\.72\);[\s\S]*?max-block-size:\s*calc\(var\(--_span,\s*1\)\s*\*\s*var\(--_row\)\s*\+\s*\(var\(--_span,\s*1\)\s*-\s*1\)\s*\*\s*var\(--_row-gap\)\);/, "single mosaic images stay uncrushed while capped to their natural span height");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.pair,\s*\.layout-mosaic\s+\.pair-figures\s*\{[\s\S]*?grid-template-rows:\s*minmax\(calc\(var\(--_row\)\s*\*\s*0\.72\),\s*1fr\)\s*auto;/, "mosaic pair containers enforce a minimum image track height");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.pair-figures\s*\{[\s\S]*?row-gap:\s*0\s*;[\s\S]*?align-items:\s*stretch\s*;/, "mosaic pair figures share image/caption tracks with zero row-gap and stretch cleanly");
   assert.match(mosaicWide, /\.layout-mosaic\s+\.pair-figures\s*>\s*\.figure\s*\{[\s\S]*?grid-row:\s*span\s+2;[\s\S]*?grid-template-rows:\s*subgrid\s*;/, "mosaic pair children must subgrid their image and caption rows so uneven captions keep both images equal height");
-  assert.match(mosaicWide, /\.layout-mosaic\s+\.image-link\s*\{\s*block-size:\s*100%;\s*\}/, "linked mosaic images must stretch to fill their image track");
-  assert.match(mosaicWide, /\.layout-mosaic\s+img\s*\{[\s\S]*?aspect-ratio:\s*auto;[\s\S]*?block-size:\s*0;[\s\S]*?min-block-size:\s*100%;/, "mosaic images must keep intrinsic auto aspect without inflating short-caption rows");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.pair-figures\s+\.image-link\s*\{\s*block-size:\s*100%;\s*\}/, "linked mosaic pair images must stretch to fill their image track");
+  assert.match(mosaicWide, /\.layout-mosaic\s+img\s*\{[\s\S]*?aspect-ratio:\s*auto;[\s\S]*?block-size:\s*0;[\s\S]*?min-block-size:\s*100%;/, "mosaic pair images must keep intrinsic auto aspect without inflating short-caption rows");
 
   const wallFigures = rulesMatching(css, /^\.layout-wall\s+\.figures$/)[0];
   assert.ok(wallFigures);

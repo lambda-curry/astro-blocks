@@ -91,21 +91,28 @@
 }
 
 /* Hang a display quote's opening mark while keeping the words, subsequent lines and credit aligned.
-   Wrap only the opening mark in .lockup-hang-mark and set --lockup-hang-width on .lockup (or on a standalone
-   .lockup-hang) for the chosen typeface. Padding reserves the inline-start hang width so words and credit stay aligned
-   and narrow containers never clip the opening mark. */
+   Wrap only the opening mark in .lockup-hang-mark and set --lockup-hang-width on .lockup (or on .lockup-hang
+   directly) for the chosen typeface. Registering --_lockup-hang-pad as a <length> resolves the parent's reserved
+   padding to pixels before inheritance, so a child .lockup-hang with a larger font-size or custom --lockup-hang-width
+   adds only the exact remaining clearance and never clips. */
+@property --_lockup-hang-pad {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 .lockup:has(.lockup-hang) {
   font-size: var(--lockup-size, var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)));
-  padding-inline-start: var(--lockup-hang-width, 0.35em);
+  --_lockup-hang-pad: var(--lockup-hang-width, 0.35em);
+  padding-inline-start: var(--_lockup-hang-pad);
 }
 .lockup.is-centered:has(.lockup-hang) {
-  padding-inline-end: var(--lockup-hang-width, 0.35em);
+  padding-inline-end: var(--_lockup-hang-pad);
 }
 .lockup-hang {
-  padding-inline-start: var(--lockup-hang-width, 0.35em);
+  padding-inline-start: max(0px, calc(var(--lockup-hang-width, 0.35em) - var(--_lockup-hang-pad)));
 }
-.lockup .lockup-hang {
-  padding-inline-start: 0;
+.lockup.is-centered .lockup-hang {
+  padding-inline-end: max(0px, calc(var(--lockup-hang-width, 0.35em) - var(--_lockup-hang-pad)));
 }
 .lockup-hang .lockup-hang-mark {
   display: inline;

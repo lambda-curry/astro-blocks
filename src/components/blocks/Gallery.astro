@@ -404,9 +404,10 @@ const region =
      leaves holes and figures stay in reading order. Every image is cropped to its cell; captions sit under it. */
   .layout-mosaic .figures {
     --_row: clamp(9rem, 17cqi, 15rem);
+    --_row-gap: clamp(1.25rem, 3cqi, 2rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.25rem, 3cqi, 2rem) clamp(1rem, 2.4cqi, 1.5rem);
+    gap: var(--_row-gap) clamp(1rem, 2.4cqi, 1.5rem);
   }
   .layout-mosaic img {
     aspect-ratio: 4 / 3;
@@ -435,15 +436,18 @@ const region =
       grid-auto-rows: minmax(var(--_row), auto);
     }
     .layout-mosaic .figures > * {
+      --_span: 1;
       grid-column: span 2;
       grid-row: span 1;
     }
     .layout-mosaic .figures > [data-mosaic-wide="lead"] {
+      --_span: 2;
       grid-column: span 4;
       grid-row: span 2;
     }
     /* A run that stops mid-rhythm closes its last row instead of leaving a gap. */
     .layout-mosaic .figures > [data-mosaic-wide="tall"] {
+      --_span: 2;
       grid-row: span 2;
     }
     .layout-mosaic .figures > [data-mosaic-wide="wide"] {
@@ -451,10 +455,25 @@ const region =
     }
     .layout-mosaic .figures > [data-mosaic-wide="full"],
     .layout-mosaic .figures > .pair {
+      --_span: 2;
       grid-column: 1 / -1;
       grid-row: span 2;
     }
-    .layout-mosaic .figure,
+    /* Single mosaic tiles use a capped flex column so a dense-caption neighbor expanding a shared row
+       cannot inflate a short-caption lead's image past its natural span height. */
+    .layout-mosaic .figures > .figure {
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+    }
+    .layout-mosaic .figures > .figure > :is(img, .image-link) {
+      flex: 1 1 0;
+      min-block-size: calc(var(--_row) * 0.72);
+      max-block-size: calc(var(--_span, 1) * var(--_row) + (var(--_span, 1) - 1) * var(--_row-gap));
+    }
+    .layout-mosaic .figures > .figure > .image-link > img {
+      block-size: 100%;
+    }
     .layout-mosaic .pair,
     .layout-mosaic .pair-figures {
       display: grid;
@@ -462,21 +481,26 @@ const region =
       min-block-size: 0;
     }
     .layout-mosaic .pair-figures {
-      grid-template-rows: minmax(calc(var(--_row) * 0.72), 1fr) auto;
       row-gap: 0;
       align-items: stretch;
     }
     .layout-mosaic .pair-figures > .figure {
+      display: grid;
       grid-row: span 2;
       grid-template-rows: subgrid;
+      min-block-size: 0;
     }
-    .layout-mosaic .image-link {
+    .layout-mosaic .pair-figures .image-link {
       block-size: 100%;
     }
     .layout-mosaic img {
       aspect-ratio: auto;
       block-size: 0;
       min-block-size: 100%;
+    }
+    .layout-mosaic .figures > .figure > img {
+      block-size: auto;
+      min-block-size: calc(var(--_row) * 0.72);
     }
   }
   /* A linked caption makes its whole figure the target; the overlay is anchored to the linked figure itself. */
