@@ -157,4 +157,22 @@ test("Gallery prevents mosaic crush without inflating short-caption leads or col
   const wallImg = rulesMatching(css, /^\.layout-wall\s+img$/)[0];
   assert.ok(wallImg);
   assert.match(wallImg.body, /aspect-ratio:\s*var\(--_aspect,\s*4\s*\/\s*3\)/, "wall images without explicit dimensions must match the 4/3 flex-basis fallback");
+
+  const wallBandLabel = rulesMatching(css, /^\.layout-wall:is\(\.tone-inverse,\s*\.tone-accent\)\s+figcaption$/)[0];
+  assert.ok(wallBandLabel, "inverse/accent wall labels must override the default accent border rule");
+  assert.match(
+    wallBandLabel.body,
+    /border-inline-start-color:\s*var\(--sec-wall-label-rule,\s*color-mix\(in oklab,\s*var\(--_wink\)\s*72%,\s*var\(--_wground\)\)\)/,
+    "inverse/accent wall label rule must use contrast-safe band ink while preserving explicit --sec-wall-label-rule overrides",
+  );
+});
+
+test("Gallery public example and stage use approved CC0 photography instead of inline SVG placeholders", async () => {
+  const example = await readFile(join(ROOT, "src/components/examples/gallery.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/gallery.stage.astro"), "utf8");
+  assert.doesNotMatch(example, /data:image\/svg\+xml/, "gallery.astro should use real approved photography instead of inline SVG cartoons");
+  assert.match(example, /\/gallery\/architecture-02-house-in-trees\.jpg/);
+  assert.match(example, /\/gallery\/cma-2020-164\.jpg/);
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /tone="inverse"/);
 });
