@@ -35,13 +35,22 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
       </div>
     )
   }
-  <ul class="grid">
+  <ul class="grid" role="list">
     {
       items.map((tile) => (
         <li class:list={["tile", `size-${tile.size ?? "default"}`, `tone-${tile.tone ?? "surface"}`, { linked: tile.href, "has-image": tile.image }]}>
           <div class="tile-body">
             {tile.label && <p class="tile-label">{tile.label}</p>}
-            <TileHeading class="tile-title">{tile.href ? <a href={tile.href}>{tile.title}</a> : tile.title}</TileHeading>
+            <TileHeading class="tile-title">
+              {tile.href ? (
+                <a href={tile.href}>
+                  <span>{tile.title}</span>
+                  <span class="tile-arrow" aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                tile.title
+              )}
+            </TileHeading>
             {tile.text && <p class="tile-text">{tile.text}</p>}
           </div>
           {tile.image && (
@@ -95,57 +104,87 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.25rem;
     min-block-size: 8rem;
     overflow: clip;
     padding: var(--_pad);
     border-radius: var(--radius-lg, 1rem);
-    background: var(--color-surface, #f3f4f1);
-    box-shadow: inset 0 0 0 1px var(--color-rule, color-mix(in oklab, currentColor 7%, transparent));
+    background-color: var(--color-surface, #f3f4f1);
+    box-shadow: inset 0 0 0 1px var(--color-rule, color-mix(in oklab, currentColor 10%, transparent));
+    transition: box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
-  /* Text sits at the bottom of a tile; a label holds the top, so a short tile reads as one composed card. */
+  .tile.linked:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 34%, transparent);
+  }
   .tile-body {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: flex-start;
+  }
+  .tile:not(:has(.tile-text)):not(.has-image) {
+    min-block-size: auto;
   }
   .has-image .tile-body {
     flex: 0 0 auto;
   }
   .tone-accent {
     --_muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 82%, transparent);
-    background: var(--color-accent, #1f4f5f);
+    background-color: var(--color-accent, #1f4f5f);
     box-shadow: none;
     color: var(--color-on-accent, #ffffff);
   }
-  .tone-outline {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  .tone-accent.linked:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-on-accent, #ffffff) 45%, transparent);
   }
-  /* The picture runs off the tile's bottom and side edges, anchored at its top, so a crop reads as intended. */
+  .tone-outline {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-rule, color-mix(in oklab, currentColor 20%, transparent));
+  }
   .tile-media {
-    flex: 1 1 10rem;
-    min-block-size: 10rem;
+    flex: 1 1 11rem;
+    min-block-size: 11rem;
     margin: 0 calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
   }
   .size-large .tile-media {
     flex: 1 0 auto;
     aspect-ratio: 16 / 10;
   }
+  @container (max-width: 35.999rem) {
+    .size-tall .tile-media {
+      flex: 1 0 auto;
+      aspect-ratio: 1 / 1;
+    }
+  }
+  @container (min-width: 36rem) and (max-width: 59.999rem) {
+    .size-tall .tile-media {
+      flex: 1 0 auto;
+      aspect-ratio: 4 / 5;
+    }
+  }
   .tile-media img {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
-    object-position: 50% 0;
+    object-position: var(--tile-image-position, center);
   }
   .tile-label {
-    margin: 0 0 auto;
-    padding-block-end: 1rem;
+    margin: 0 0 0.6rem;
     color: var(--_muted);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-weight: var(--weight-action, 600);
+  }
+  .size-large:not(.has-image) .tile-body {
+    justify-content: space-between;
+  }
+  .size-large:not(.has-image) .tile-label {
+    margin-block-end: auto;
+    padding-block-end: 1.5rem;
+  }
+  .size-large:not(.has-image) .tile-title {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    max-inline-size: 18ch;
   }
   .tile-title {
     margin: 0;
@@ -166,15 +205,25 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     inset: 0;
     border-radius: var(--radius-lg, 1rem);
   }
+  .tile-arrow {
+    display: inline-block;
+    margin-inline-start: 0.25em;
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.82em;
+    opacity: 0.72;
+    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)), opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
   .linked:hover .tile-title a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  .linked:hover .tile-arrow {
+    opacity: 1;
+    translate: 0.15rem -0.15rem;
+  }
   .tile-title a:focus-visible {
     outline: none;
   }
-  /* The tile clips its overflow, so the ring sits just inside its edge. On an accent tile it takes the on-accent
-     color, because the default focus color can match the tile. */
   .tile-title a:focus-visible::after {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: -3px;
@@ -188,16 +237,12 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     color: var(--_muted);
     text-wrap: pretty;
   }
-  /* Tile titles stay at least one step below the section heading (step-3), so the section reads first. A figure
-     (a title with no text) is data rather than a heading, and keeps step-3. */
   .size-large .tile-title {
     font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
   }
-  .tile:not(:has(.tile-text)) .tile-title {
+  /* Stat figure blowup applies only to textless, image-free data tiles — never photo tiles. */
+  .tile:not(:has(.tile-text)):not(.has-image) .tile-title {
     font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
-  }
-  /* A figure (a title with no text) uses lining, tabular numerals so stats align across tiles. */
-  .tile:not(:has(.tile-text)) .tile-title {
     font-variant-numeric: lining-nums tabular-nums;
     line-height: var(--leading-tight, 1);
   }
@@ -212,12 +257,14 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     .size-wide {
       grid-column: span 2;
     }
+    .size-tall {
+      grid-row: span 2;
+    }
   }
   @container (min-width: 60rem) {
     .grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-auto-rows: minmax(13rem, auto);
-      grid-auto-flow: dense;
     }
     .size-large {
       grid-row: span 2;
@@ -225,8 +272,6 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     .size-tall {
       grid-row: span 2;
     }
-    /* A spanning tile of words holds its title at the top and its text at the bottom, like a stat tile's
-       label and figure, so the space between reads as composed rather than empty. */
     :is(.size-wide, .size-large):not(.has-image):not(:has(.tile-label)) .tile-body {
       justify-content: space-between;
       gap: 1.5rem;

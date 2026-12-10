@@ -870,3 +870,172 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Wave 3b: FeaturesEditorial, OfferPath, and FeaturesBento source invariants, duplicate OfferPath IDs, and stage contracts", async () => {
+  const feSrc = await readFile(join(ROOT, "src/components/blocks/FeaturesEditorial.astro"), "utf8");
+  const opSrc = await readFile(join(ROOT, "src/components/blocks/OfferPath.astro"), "utf8");
+  const fbSrc = await readFile(join(ROOT, "src/components/blocks/FeaturesBento.astro"), "utf8");
+  const feStage = await readFile(join(ROOT, "src/components/examples/features-editorial.stage.astro"), "utf8");
+  const fbStage = await readFile(join(ROOT, "src/components/examples/features-bento.stage.astro"), "utf8");
+
+  // WebKit list-semantics markup guards (role="list" alongside list-style: none)
+  assert.match(feSrc, /<ul class="items" role="list">/);
+  assert.match(fbSrc, /<ul class="grid" role="list">/);
+  // FeaturesEditorial dark/accent band & color-field compatibility
+  assert.match(feSrc, /background-color:\s*var\(--_band\)/);
+  assert.match(feSrc, /\.tone-inverse > \*,\s*\.tone-accent > \*[\s\S]*--color-accent:\s*var\(--_ink\)/);
+  assert.match(feSrc, /\.note :global\(\.ab-button\.outline\)/);
+  assert.match(feSrc, /@media \(min-height:\s*36rem\)/);
+  // OfferPath: boundary under .route-col, no opaque notch pseudo-elements, non-sticky ordinary flow
+  assert.match(opSrc, /<div class="route-col">[\s\S]*<\/ol>\s*\{boundary && <p class="boundary">\{boundary\}<\/p>\}/);
+  assert.doesNotMatch(opSrc, /\.act::before|\.act::after/);
+  assert.doesNotMatch(opSrc, /position:\s*sticky/);
+  assert.match(opSrc, /--sec-offer-action-bg/);
+  assert.match(opSrc, /tabular-nums lining-nums/);
+  // FeaturesBento: stat-size scoped away from photo tiles, no dense auto-flow, inline arrow, tightened body
+  assert.match(fbSrc, /\.tile:not\(:has\(\.tile-text\)\):not\(\.has-image\) \.tile-title/);
+  assert.doesNotMatch(fbSrc, /grid-auto-flow:\s*dense/);
+  assert.match(fbSrc, /class="tile-arrow"/);
+  assert.match(fbSrc, /justify-content:\s*flex-start/);
+  // Stages clearly labeled as customized local edits, no nested <main>, and gallery media resolver wired
+  assert.match(feStage, /Customized local edit of installed/);
+  assert.doesNotMatch(feStage, /<main[\s>]/);
+  assert.match(fbStage, /Customized local edit of installed/);
+  assert.doesNotMatch(fbStage, /<main[\s>]/);
+  assert.match(fbStage, /gallery-media-urls\.json/);
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "ab-wave3b-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    for (const f of ["FeaturesEditorial.astro", "OfferPath.astro", "FeaturesBento.astro"]) {
+      await copyFile(join(ROOT, "src/components/blocks", f), join(dir, "src/components/blocks", f));
+    }
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await writeFile(join(dir, "astro.config.mjs"), "export default { output: 'static' };\n");
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import FeaturesEditorial from "../components/blocks/FeaturesEditorial.astro";
+import OfferPath from "../components/blocks/OfferPath.astro";
+import FeaturesBento from "../components/blocks/FeaturesBento.astro";
+import Button from "../components/ui/Button.astro";
+const svgImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Crect width='800' height='600' fill='%23334455'/%3E%3C/svg%3E";
+---
+<html lang="en">
+  <body style="margin:0">
+    <div id="fe-dark">
+      <FeaturesEditorial
+        tone="inverse"
+        title="Mastering rooms"
+        intro="Pick your chain."
+        items={[
+          { title: "Half-speed cut", label: "$480 / side · 4 days", href: "#cut", text: "Cut at 16.6 RPM." },
+          { title: "Tape bake", label: "$140 / reel", text: "Studer A800 transfer." },
+        ]}
+        note="Rush slots add 25%."
+      >
+        <Button href="#prep" variant="outline">Prep sheet</Button>
+        <Button href="#book" variant="solid">Book slot</Button>
+      </FeaturesEditorial>
+    </div>
+    <div id="op-first">
+      <OfferPath
+        title="First path"
+        offer={{ title: "Site visit", price: "$350", includes: ["Walkthrough", "Notes", "Sketch", "Summary"], action: { label: "Book", href: "#a" }, fine: "Credited." }}
+        steps={[{ title: "Design", detail: "2 weeks" }]}
+        boundary="No tree surgery."
+      />
+    </div>
+    <div id="op-second">
+      <OfferPath
+        title="Second path"
+        offer={{ title: "Site visit", price: "$450", includes: ["Inspection", "Report"], action: { label: "Book", href: "#b" } }}
+        steps={[{ title: "Permit", detail: "2 weeks" }]}
+      />
+    </div>
+    <div id="op-explicit">
+      <OfferPath
+        id="garden"
+        title="Explicit ID path"
+        offer={{ title: "Site visit", price: "$350", action: { label: "Book", href: "#c" } }}
+        steps={[{ title: "Build", detail: "3 weeks" }]}
+      />
+    </div>
+    <div id="fb-check">
+      <FeaturesBento
+        title="Spec grid"
+        items={[
+          { title: "Lead photo tile", size: "large", href: "#lead", image: { src: svgImg, alt: "Sample", width: 800, height: 600 } },
+          { label: "Metric", title: "192 kHz", tone: "accent" },
+          { label: "Battery", title: "19 hr", tone: "outline" },
+          { title: "Wide tile", text: "Serviceable switches.", size: "wide" },
+        ]}
+      />
+    </div>
+  </body>
+</html>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    assert.match(html, /id="offer-site-visit"/);
+    assert.match(html, /id="offer-site-visit-2"/);
+    assert.match(html, /id="garden-site-visit"/);
+
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({ channel: "chrome", args: ["--disable-features=OverlayScrollbar"] });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 760 } });
+      await page.goto(`file://${join(dir, "dist/index.html")}`, { waitUntil: "load" });
+      const res = await page.evaluate(() => {
+        const op1Ticket = document.querySelector("#op-first .ticket");
+        const op2Ticket = document.querySelector("#op-second .ticket");
+        const op3Ticket = document.querySelector("#op-explicit .ticket");
+        const op1Heading = document.querySelector("#op-first .offer-title");
+        const op2Heading = document.querySelector("#op-second .offer-title");
+        const op3Heading = document.querySelector("#op-explicit .offer-title");
+        const op1BoundaryInRouteCol = Boolean(document.querySelector("#op-first .route-col .boundary"));
+        const feUlRole = document.querySelector("#fe-dark ul.items")?.getAttribute("role");
+        const fbUlRole = document.querySelector("#fb-check ul.grid")?.getAttribute("role");
+        const photoTitleSize = parseFloat(getComputedStyle(document.querySelector("#fb-check .has-image .tile-title")).fontSize);
+        const statTitleSize = parseFloat(getComputedStyle(document.querySelector("#fb-check .tone-accent .tile-title")).fontSize);
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          id1: op1Heading?.id,
+          lb1: op1Ticket?.getAttribute("aria-labelledby"),
+          id2: op2Heading?.id,
+          lb2: op2Ticket?.getAttribute("aria-labelledby"),
+          id3: op3Heading?.id,
+          lb3: op3Ticket?.getAttribute("aria-labelledby"),
+          ticketPos: getComputedStyle(op1Ticket).position,
+          op1BoundaryInRouteCol,
+          feUlRole,
+          fbUlRole,
+          photoTitleSize,
+          statTitleSize,
+        };
+      });
+      await page.close();
+      assert.equal(res.overflow, 0);
+      assert.equal(res.id1, "offer-site-visit");
+      assert.equal(res.lb1, "offer-site-visit");
+      assert.equal(res.id2, "offer-site-visit-2");
+      assert.equal(res.lb2, "offer-site-visit-2");
+      assert.notEqual(res.id1, res.id2);
+      assert.equal(res.id3, "garden-site-visit");
+      assert.equal(res.lb3, "garden-site-visit");
+      assert.notEqual(res.ticketPos, "sticky", "OfferPath ticket must stay in ordinary flow to avoid tall-ticket clipping");
+      assert.equal(res.op1BoundaryInRouteCol, true);
+      assert.equal(res.feUlRole, "list");
+      assert.equal(res.fbUlRole, "list");
+      assert.ok(res.statTitleSize > res.photoTitleSize, `Stat title (${res.statTitleSize}px) should stay larger than textless photo title (${res.photoTitleSize}px)`);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
