@@ -1,0 +1,560 @@
+---
+// Preview stage for FeaturesBento: faithfully ports Northbank Wheelworks — a customized local edit of
+// installed FeaturesBento.astro styled as a high-contrast poster grid using existing approved CC0 cycle
+// photographs resolved through src/data/gallery-media-urls.json with truthful MIT SVG fallback.
+// Portable features-bento.astro stays minimal and self-contained; no new shared props or registry variants.
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const wheelFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1067'%3E%3Crect width='1600' height='1067' fill='%23b56a2c'/%3E%3Ccircle cx='860' cy='500' r='440' fill='none' stroke='%2315192b' stroke-width='18'/%3E%3Ccircle cx='860' cy='500' r='82' fill='%2315192b'/%3E%3Cg stroke='%2315192b' stroke-width='5' opacity='.65'%3E%3Cline x1='860' y1='60' x2='860' y2='940'/%3E%3Cline x1='420' y1='500' x2='1300' y2='500'/%3E%3Cline x1='549' y1='189' x2='1171' y2='811'/%3E%3Cline x1='1171' y1='189' x2='549' y2='811'/%3E%3C/g%3E%3C/svg%3E";
+const cassetteFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1067'%3E%3Crect width='1600' height='1067' fill='%23d4d8dd'/%3E%3Ccircle cx='660' cy='530' r='320' fill='none' stroke='%2315192b' stroke-width='26' stroke-dasharray='26 14'/%3E%3Ccircle cx='660' cy='530' r='220' fill='none' stroke='%2315192b' stroke-width='22' stroke-dasharray='22 12'/%3E%3Ccircle cx='660' cy='530' r='115' fill='%2315192b'/%3E%3C/svg%3E";
+
+const wheelSrc = media("/gallery/cycle-04-wheel-spokes.jpg");
+const cassetteSrc = media("/gallery/cycle-03-cassette.jpg");
+const wheelReady = wheelSrc !== undefined;
+const cassetteReady = cassetteSrc !== undefined;
+const creditLine =
+  wheelReady && cassetteReady
+    ? "Photos: Pietro De Grandi, Wayne Bishop (CC0). Illustrative stock, not the shop shown."
+    : !wheelReady && !cassetteReady
+      ? "Gallery art, MIT."
+      : [
+          wheelReady ? "Wheel photo: Pietro De Grandi (CC0, illustrative stock)." : "Wheel art: Gallery art, MIT.",
+          cassetteReady ? "Drivetrain photo: Wayne Bishop (CC0, illustrative stock)." : "Drivetrain art: Gallery art, MIT.",
+        ].join(" ");
+
+interface LocalTile {
+  title: string;
+  text?: string;
+  label?: string;
+  image?: { src: string; alt: string; width?: number; height?: number; position?: string };
+  size?: "default" | "large" | "wide" | "tall";
+  tone?: "surface" | "accent" | "outline" | "ink";
+  href?: string;
+}
+
+const tiles: LocalTile[] = [
+  {
+    size: "large",
+    tone: "accent",
+    label: "Our trade since 1998",
+    title: "Hand-built wheels",
+    text: "Every wheel is laced, tensioned and trued by one mechanic, then stress-relieved twice before it leaves the stand.",
+    href: "/wheels",
+    image: {
+      src: wheelSrc ?? wheelFallback,
+      alt: wheelReady ? "Close-up of a bicycle front hub and spokes against a warm orange background" : "",
+      width: 1600,
+      height: 1067,
+      position: "50% 40%",
+    },
+  },
+  { tone: "ink", label: "Wheels built last year", title: "412" },
+  { tone: "accent", label: "Most repairs back", title: "Next day" },
+  {
+    size: "tall",
+    label: "From $95",
+    title: "Drivetrain overhaul",
+    text: "Stripped, cleaned and measured for wear. We show you the numbers before replacing anything.",
+    href: "/drivetrain",
+    image: {
+      src: cassetteSrc ?? cassetteFallback,
+      alt: cassetteReady ? "Close-up of a bicycle rear cassette and derailleur on a red frame" : "",
+      width: 1600,
+      height: 1067,
+      position: "38% 50%",
+    },
+  },
+  {
+    label: "Thursdays 6–9 · $10",
+    title: "Fix-it night",
+    text: "Our stands, our tools, a mechanic beside you.",
+    href: "/fix-it-night",
+  },
+  {
+    size: "wide",
+    tone: "outline",
+    label: "No booking · 10 minutes",
+    title: "Free safety check while you wait",
+    text: "Brakes, tyres, bolts and quick-releases. If it's fine, we'll say so and send you on your way.",
+  },
+  { tone: "ink", label: "Open", title: "Tue–Sat 8–6", text: "Late till 9 on Thursdays." },
+];
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/big-shoulders.css" />
+      <link rel="stylesheet" href="/fonts/funnel-sans.css" />
+    </>
+  )
+}
+
+<div class="bento-stage">
+  <div class="stage-bleed stage-sheet">
+    <p class="stage-note" role="note">
+      <strong>Customized local edit of installed <code>FeaturesBento.astro</code></strong> — poster grid with ink rules, edge-to-edge photos, and display numerals adapted directly in site source. Minimal stock usage stays in the Usage snippet.
+    </p>
+
+    <header class="mast">
+      <p class="strap">
+        <span>Bicycle repair &amp; wheel building</span>
+        <span>41 Northbank Road</span>
+        <span>Open Tue–Sat 8–6</span>
+        <a href="tel:+15550147731">(555) 014-7731</a>
+      </p>
+      <a class="mark" href="#northbank-bento">Northbank Wheelworks</a>
+    </header>
+
+    <div class="wrap">
+      <section class="features-bento" id="northbank-bento" aria-labelledby="northbank-title">
+        <div class="intro">
+          <h2 class="title" id="northbank-title">What we're known for</h2>
+          <p>A two-stand workshop by the river since 1998, run by the two mechanics who build the wheels.</p>
+        </div>
+
+        <ul class="grid" role="list">
+          {
+            tiles.map((tile) => {
+              const isFigure = !tile.text && !tile.image;
+              const isTextFigure = isFigure && /[A-Za-z]/.test(tile.title);
+              return (
+                <li class:list={["tile", `size-${tile.size ?? "default"}`, `tone-${tile.tone ?? "surface"}`, { linked: tile.href, "has-image": tile.image, figure: isFigure, "figure-text": isTextFigure }]}>
+                  <div class="tile-body">
+                    {tile.label && <p class="tile-label">{tile.label}</p>}
+                    <h3 class="tile-title">
+                      {tile.href ? (
+                        <a href={tile.href}>
+                          {tile.title}
+                          <span class="go" aria-hidden="true"> ↗</span>
+                        </a>
+                      ) : (
+                        tile.title
+                      )}
+                    </h3>
+                    {tile.text && <p class="tile-text">{tile.text}</p>}
+                  </div>
+                  {tile.image && (
+                    <div class="tile-media">
+                      <img
+                        src={tile.image.src}
+                        alt={tile.image.alt}
+                        width={tile.image.width}
+                        height={tile.image.height}
+                        loading="lazy"
+                        decoding="async"
+                        style={tile.image.position ? `object-position:${tile.image.position}` : undefined}
+                      />
+                    </div>
+                  )}
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <p>Northbank Wheelworks · 41 Northbank Road · We don't service e-bike motors or repair carbon frames, but we'll tell you who does.</p>
+      <p class="credit">{creditLine}</p>
+    </footer>
+  </div>
+</div>
+
+<style>
+  :global(body.canvas:has(.bento-stage)) {
+    container-type: inline-size;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  /* Default specimen art direction: Northbank Wheelworks poster grid in Big Shoulders + Funnel Sans.
+     Yields cleanly when the gallery visitor selects another theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .bento-stage {
+    --font-display: "Big Shoulders", "Arial Narrow", sans-serif;
+    --font-body: "Funnel Sans", system-ui, sans-serif;
+    --font-label: "Funnel Sans", system-ui, sans-serif;
+    --color-bg: #f2ede2;
+    --color-text: #15192b;
+    --color-muted: #3d4152;
+    --color-surface: #e6dfcf;
+    --color-accent: #e8602d;
+    --color-on-accent: #15192b;
+    --color-focus: #15192b;
+    --bento-ink: #15192b;
+    --weight-display: 800;
+    --tracking-display: 0;
+    --width-content: 86rem;
+  }
+  .stage-sheet {
+    background: var(--color-bg, #f2ede2);
+    color: var(--color-text, #15192b);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.65rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 86rem)) / 2);
+    background: color-mix(in oklab, var(--color-text, #15192b) 6%, var(--color-bg, #f2ede2));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #15192b) 20%, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-muted, #3d4152);
+  }
+  .stage-note strong {
+    color: var(--color-text, #15192b);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  .wrap,
+  .mast,
+  .foot {
+    inline-size: min(var(--width-content, 86rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  .mast {
+    container-type: inline-size;
+    padding-block: 1.25rem 0;
+  }
+  .strap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .strap a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    margin-inline-start: auto;
+  }
+  .mark {
+    display: flex;
+    align-items: flex-end;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: 900;
+    font-size: clamp(1.75rem, 6.2cqi, 5rem);
+    line-height: 0.92;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    padding-block-end: 0.75rem;
+    border-block-end: 6px solid var(--color-text, #15192b);
+  }
+  :global(:root:not([data-theme]):not([data-style])) .mark {
+    font-size: clamp(2.15rem, 11.4cqi, 10.5rem);
+    line-height: 0.86;
+  }
+  .features-bento {
+    --_ink: var(--bento-ink, var(--color-text, #15192b));
+    --_gap: var(--bento-gap, 3px);
+    overflow-wrap: break-word;
+    container-type: inline-size;
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    color: var(--color-text, #15192b);
+  }
+  .intro {
+    display: grid;
+    gap: 1rem 3rem;
+    margin-block-end: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2rem, min(var(--step-5, 4rem), 8.5cqi), 4.5rem);
+    font-weight: var(--weight-display, 800);
+    letter-spacing: var(--tracking-display, 0);
+    line-height: 0.94;
+    text-transform: uppercase;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .title {
+    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    line-height: 0.9;
+  }
+  .intro p {
+    margin: 0;
+    max-inline-size: 40ch;
+    font-size: var(--step-1, 1.25rem);
+    line-height: 1.4;
+    color: var(--color-muted, #3d4152);
+    align-self: end;
+  }
+  .grid {
+    display: grid;
+    gap: var(--_gap);
+    margin: 0;
+    padding: var(--_gap);
+    list-style: none;
+    background: var(--_ink);
+  }
+  .tile {
+    --_pad: clamp(1.1rem, 2.2cqi, 1.75rem);
+    --_muted: color-mix(in oklab, currentColor 78%, transparent);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 9rem;
+    overflow: clip;
+    padding: var(--_pad);
+    background: var(--color-surface, #e6dfcf);
+  }
+  .tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .tone-accent {
+    --_muted: currentColor;
+    --color-focus: var(--color-on-accent, #15192b);
+    background: var(--color-accent, #e8602d);
+    color: var(--color-on-accent, #15192b);
+  }
+  .tone-ink {
+    --color-focus: var(--color-bg, #f2ede2);
+    background: var(--_ink);
+    color: var(--color-bg, #f2ede2);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-bg, #f2ede2) 25%, transparent);
+  }
+  .tone-outline {
+    background: var(--color-bg, #f2ede2);
+  }
+  .tile-label {
+    order: -1;
+    margin: 0;
+    font-family: var(--font-label, inherit);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tile-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.35rem, min(var(--step-2, 1.65rem), 6.8cqi), 2rem);
+    font-weight: var(--weight-display, 800);
+    letter-spacing: var(--tracking-display, 0);
+    line-height: 1.04;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .tile-title {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    line-height: 0.95;
+  }
+  .tile-text {
+    margin: 0.25rem 0 0;
+    max-inline-size: 40ch;
+    color: var(--_muted);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .go {
+    font-size: 0.6em;
+    vertical-align: 0.4em;
+  }
+  .figure {
+    justify-content: space-between;
+  }
+  .figure .tile-body {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .figure .tile-title {
+    font-size: clamp(2.25rem, 10.5cqi, 3.5rem);
+    line-height: 0.92;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -0.02em;
+    overflow-wrap: normal;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .figure .tile-title {
+    font-size: clamp(4rem, 10cqi, 8.25rem);
+    line-height: 0.84;
+  }
+  /* Word figures keep strong display presence in Big Shoulders without clipping in fallback sans if WOFF2 is blocked. */
+  :global(:root:not([data-theme]):not([data-style])) .figure-text .tile-title {
+    font-size: clamp(2.75rem, 5.2cqi, 4.75rem);
+    line-height: 0.9;
+  }
+  .tile-media {
+    margin: 1rem calc(-1 * var(--_pad)) calc(-1 * var(--_pad));
+    aspect-ratio: 3 / 2;
+  }
+  .tile-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .tile-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .tile-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .linked:hover .tile-title a {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+  }
+  .tile-title a:focus-visible {
+    outline: none;
+  }
+  .tile-title a:focus-visible::after {
+    outline: 4px solid var(--color-focus, #15192b);
+    outline-offset: -4px;
+  }
+  .has-image .tile-title a:focus-visible::after {
+    outline: 3px solid var(--color-focus, #15192b);
+    outline-offset: -6px;
+    box-shadow: inset 0 0 0 3px var(--color-bg, #f2ede2);
+  }
+  .tone-accent.has-image .tile-title a:focus-visible::after {
+    outline-color: var(--color-on-accent, #15192b);
+    box-shadow: inset 0 0 0 3px var(--color-accent, #e8602d);
+  }
+  .foot {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1.5rem 3rem;
+    border-block-start: 6px solid var(--color-text, #15192b);
+    font-size: 0.95rem;
+  }
+  .foot p {
+    margin: 0;
+  }
+  .credit {
+    color: var(--color-muted, #3d4152);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 40rem) {
+    .strap a {
+      margin-inline-start: 0;
+    }
+  }
+  @container (min-width: 36rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tile-title {
+      font-size: clamp(1.25rem, min(var(--step-2, 1.65rem), 4.2cqi), 1.95rem);
+    }
+    .figure .tile-title {
+      font-size: clamp(2rem, 6.2cqi, 3.5rem);
+    }
+    .tile:not(.has-image):not(.figure) {
+      justify-content: space-between;
+    }
+    .tile:not(.has-image):not(.figure) .tile-body {
+      flex: 1;
+    }
+    .tile:not(.has-image):not(.figure) .tile-label {
+      margin-block-end: auto;
+      padding-block-end: 1rem;
+    }
+    .size-large,
+    .size-wide,
+    .size-default:last-child {
+      grid-column: span 2;
+    }
+    .intro {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+  }
+  @container (min-width: 60rem) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(15rem, auto);
+    }
+    .tile-title {
+      font-size: clamp(1.1rem, min(var(--step-2, 1.5rem), 2.1cqi), 1.85rem);
+    }
+    .figure .tile-title {
+      font-size: clamp(1.75rem, 3.6cqi, 3.5rem);
+    }
+    .size-default:last-child {
+      grid-column: auto;
+    }
+    .size-large,
+    .size-tall {
+      grid-row: span 2;
+    }
+    .has-image {
+      justify-content: flex-end;
+      padding: 0;
+    }
+    .has-image .tile-media {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      margin: 0;
+      aspect-ratio: auto;
+    }
+    .has-image .tile-body {
+      margin: 0;
+      padding: var(--_pad);
+      background: inherit;
+    }
+    .size-large.has-image .tile-body {
+      max-inline-size: min(34rem, 78%);
+    }
+    :global(:root:not([data-theme]):not([data-style])) .size-large.has-image .tile-body {
+      max-inline-size: min(30rem, 62%);
+    }
+    .size-large .tile-title {
+      font-size: clamp(1.35rem, min(var(--step-3, 2.2rem), 3.1cqi), 2.4rem);
+    }
+    :global(:root:not([data-theme]):not([data-style])) .size-large .tile-title {
+      font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    }
+    .size-wide:not(.has-image) {
+      flex-direction: row;
+      align-items: end;
+    }
+    .size-wide:not(.has-image) .tile-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: end;
+      column-gap: 2rem;
+      inline-size: 100%;
+    }
+    .size-wide:not(.has-image) .tile-label {
+      grid-column: 1 / -1;
+    }
+    .size-wide:not(.has-image) .tile-title {
+      font-size: clamp(1.35rem, min(var(--step-3, 2.2rem), 2.8cqi), 2.2rem);
+    }
+    :global(:root:not([data-theme]):not([data-style])) .size-wide:not(.has-image) .tile-title {
+      font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    }
+  }
+</style>
