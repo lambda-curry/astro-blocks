@@ -407,7 +407,8 @@ test("MenuList keeps short dietary tag clusters together on one line, preserves 
   assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.leader\s*\{\s*display:\s*none;/);
   assert.match(css, /\.tags\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?max-inline-size:\s*100%;/);
   const canvasSrc = await readFile(join(ROOT, "src/layouts/Canvas.astro"), "utf8");
-  assert.match(canvasSrc, /body\.canvas\s*\{\s*container-type:\s*inline-size;\s*\}/, "Canvas body must establish inline-size containment so cqw stage bleeds never overflow with classic scrollbars");
+  assert.doesNotMatch(canvasSrc, /container-type:\s*inline-size/, "Canvas body must not set global containment (preserves position: fixed on /canvas/header-transparent)");
+  assert.match(stage, /:global\(body\.canvas:has\(\.menu-stage\)\)\s*\{\s*container-type:\s*inline-size;\s*\}/, "menu-list stage scopes inline-size containment to its own canvas so cqw bleeds never overflow with classic scrollbars");
   const galleryCat = JSON.parse(await readFile(join(ROOT, "src/data/gallery-catalog.json"), "utf8"));
   assert.equal(galleryCat.exampleDestinations.some((d) => d.startsWith("/fonts/") || /\.css$/i.test(d)), false, "exampleDestinations must not include font stylesheets");
   assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable menu-list.astro usage must stay minimal");
@@ -585,6 +586,7 @@ test("PriceBoard preserves intact ranges/free figures, surface=card ink token, s
   assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.price\s*>\s*\.quiet:last-child:not\(:first-child\)\s*\{\s*text-align:\s*start;/);
   assert.match(css, /\.head:has\(\.intro\)/);
   assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable price-board.astro usage must stay minimal");
+  assert.match(stage, /:global\(body\.canvas:has\(\.board-stage\)\)\s*\{\s*container-type:\s*inline-size;\s*\}/, "price-board stage scopes inline-size containment to its own canvas so cqw bleeds never overflow with classic scrollbars");
   assert.match(stage, /Bench rates/);
   assert.match(stage, /Workroom rates/);
   assert.match(stage, /Hawthorne Arcade/);
@@ -612,10 +614,12 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     { name: "Decimal range", price: "$85–120.50" },
     { name: "Sentence period range", price: "$85–120. Installation included" },
     { name: "Comma qualifier range", price: "$85–120, parts extra" },
+    { name: "Comma qualifier single", price: "$85, parts extra" },
     { name: "Colon qualifier range", price: "$85–120: parts included" },
     { name: "In-total qualifier range", price: "$85–120 in total" },
     { name: "Prose qualifier range", price: "$85–120 includes installation" },
     { name: "Short hourly range", price: "$85–120 / hr" },
+    { name: "Spaced hourly range", price: "$85 – 120 / hr" },
     { name: "Feasibility study", price: "$3,400–$4,800" },
     { name: "Wheel build", price: "from $95 per wheel" },
     { name: "Safety check", price: "Free" },
@@ -646,12 +650,12 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
     assert.deepEqual(
       figures,
-      ["$85–$120", "$85–120", "$85–120", "$85–120.50", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "€1.250,50", "1.250,50 €", "€1.250,50–€1.800,00", "1.250,50 €–1.800,00 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
+      ["$85–$120", "$85–120", "$85–120", "$85–120.50", "$85–120", "$85–120", "$85", "$85–120", "$85–120", "$85–120", "$85–120", "$85 – 120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "€1.250,50", "1.250,50 €", "€1.250,50–€1.800,00", "1.250,50 €–1.800,00 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
       "first price expression (range, prefix/suffix currency, or Free) must stay intact inside .figure without absorbing durations",
     );
-    assert.match(html, /\. Installation included/, "sentence period after range must remain in quiet tail");
-    assert.match(html, /, parts extra/, "comma-delimited qualifier after range must remain in quiet tail");
-    assert.match(html, /: parts included/, "colon-delimited qualifier after range must remain quiet tail");
+    assert.match(html, /\$85–120<\/span><span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*>\.<\/span><\/span>\s*<span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*> Installation included<\/span>/, "sentence period after range must stay attached to figure without flex gap while prose remains in quiet tail");
+    assert.match(html, /\$85<\/span><span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*>,<\/span><\/span>\s*<span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*> parts extra<\/span>/, "comma after price must stay attached to figure without flex gap while prose remains in quiet tail");
+    assert.match(html, /\$85–120<\/span><span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*>:<\/span><\/span>\s*<span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*> parts included<\/span>/, "colon after range must stay attached to figure without flex gap while prose remains in quiet tail");
     assert.match(html, /in total/, "in-total qualifier after range must remain quiet tail");
     assert.match(html, /includes installation/, "prose qualifier after range must remain quiet tail");
     assert.match(html, /with a \$50 purchase/, "purchase condition after Free must remain quiet tail");
