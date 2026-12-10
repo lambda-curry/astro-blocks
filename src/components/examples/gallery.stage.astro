@@ -1,9 +1,13 @@
 ---
-// Preview stage for Gallery: resolves every approved CC0 photograph and CMA museum print in gallery-media.json
-// through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path before any sync
-// at revision 0, and checked-in MIT SVGs in public/gallery/ if a hosted draft has not synced media yet).
+// Preview stage for Gallery: displays approved CC0 architecture photographs and Cleveland Museum of Art prints
+// listed in gallery-media.json, resolving each through src/data/gallery-media-urls.json (hosted media URL once
+// the sync has uploaded it, local /gallery/ path before any sync at revision 0, and checked-in MIT SVGs with
+// truthful alt text, captions, and credits if a hosted draft has not synced media yet).
+import type { ComponentProps } from "astro/types";
 import Gallery from "../blocks/Gallery.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
+
+type Items = ComponentProps<typeof Gallery>["items"];
 
 const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
 const mapping = resolver?.urls;
@@ -13,16 +17,121 @@ const resolve = (path: string) => {
   if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
   return urls && resolver?.revision === 0 ? path : undefined;
 };
-const svgFallback: Record<string, string> = {
-  "architecture-01-bright-living-room": "/gallery/atelier.svg",
-  "architecture-02-house-in-trees": "/gallery/hero-plate.svg",
-  "architecture-03-timber-kitchen": "/gallery/field.svg",
-  "architecture-04-timber-dining-room": "/gallery/dune.svg",
-  "architecture-06-concrete-stair": "/gallery/tide.svg",
-  "architecture-07-timber-cladding": "/gallery/field.svg",
-  "architecture-08-concrete-wall": "/gallery/dune.svg",
+
+const archRecords = [
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "house", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0." },
+  { path: "/gallery/architecture-01-bright-living-room.jpg", key: "living", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, credit: "Photo: HermiaHK, CC0." },
+  { path: "/gallery/architecture-03-timber-kitchen.jpg", key: "kitchen", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067 },
+  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "dining", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068 },
+  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "stair", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda, CC0." },
+  { path: "/gallery/architecture-07-timber-cladding.jpg", key: "timber", alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, credit: "Photo: W.carter, CC0." },
+  { path: "/gallery/architecture-08-concrete-wall.jpg", key: "concrete", alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, credit: "Photo: Lance Anderson, CC0." },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const archReady = archRecords.every((item) => item.src !== undefined);
+const arch = Object.fromEntries(archRecords.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
+const svgStudies = {
+  field: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900, credit: "Gallery art, MIT" },
+  atelier: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500, credit: "Gallery art, MIT" },
+  dune: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000, credit: "Gallery art, MIT" },
+  tide: { src: "/gallery/tide.svg", alt: "A sailboat on calm water at dusk", width: 1600, height: 1000, credit: "Gallery art, MIT" },
 };
-const media = (path: string) => resolve(path) ?? svgFallback[path.replace(/^\/gallery\/|\.jpg$/g, "")] ?? "/gallery/hero-plate.svg";
+
+const sequenceItems: Items = archReady
+  ? [
+      { ...arch.house, caption: "Blockwork pavilion set among tall gum trees.", credit: "Photo: ColonelLight, CC0. Illustrative stock photograph.", href: "/work/weir-cottage" },
+      { ...arch.living, caption: "Living room behind full-height sheer curtains.", credit: "Photo: HermiaHK, CC0. Illustrative stock photograph.", href: "/work/light-study" },
+      {
+        pair: [
+          { ...arch.kitchen, caption: "Kitchen wall and wood stove." },
+          { ...arch.dining, caption: "Dining table looking toward wooded hills." },
+        ],
+        caption: "Paired timber-lined interior rooms across the same floor.",
+      },
+      { ...arch.stair, caption: "Precast stair and blackened steel balustrade.", credit: "Photo: Tanaphong Toochinda, CC0. Illustrative stock photograph.", href: "/work/linden-library" },
+      { ...arch.timber, caption: "Pale horizontal timber cladding return.", credit: "Photo: W.carter, CC0. Illustrative stock photograph." },
+    ]
+  : [
+      { ...svgStudies.field, caption: "Site boundary across four hectares of open grazing.", href: "/work/weir-cottage" },
+      { ...svgStudies.atelier, caption: "Finished reading room with a tall arched window.", href: "/work/light-study" },
+      {
+        pair: [
+          { src: svgStudies.dune.src, alt: svgStudies.dune.alt, width: 1600, height: 1000, caption: "West dunes at dusk." },
+          { src: svgStudies.tide.src, alt: svgStudies.tide.alt, width: 1600, height: 1000, caption: "Estuary tide at slack water." },
+        ],
+        caption: "Paired coastal studies across the same headland.",
+      },
+      { ...svgStudies.dune, caption: "Layered coastal dunes under a low sun.", href: "/work/linden-library" },
+      { ...svgStudies.tide, caption: "Calm channel view from the boat slip." },
+    ];
+
+const mosaicItems: Items = archReady
+  ? [
+      { ...arch.house, caption: "Approach from the gravel drive.", href: "#museum-wall" },
+      { ...arch.living, caption: "South living room." },
+      { ...arch.stair, caption: "Garden stair." },
+      {
+        pair: [
+          { ...arch.kitchen, caption: "Timber kitchen." },
+          { ...arch.dining, caption: "Timber dining room." },
+        ],
+        caption: "Continuous timber lining linking kitchen and dining table.",
+      },
+      { ...arch.timber, caption: "Horizontal timber corner." },
+      { ...arch.concrete, caption: "Board-formed concrete wall with tie holes." },
+    ]
+  : [
+      { ...svgStudies.field, caption: "Red barn on the upper pasture.", href: "#museum-wall" },
+      { ...svgStudies.atelier, caption: "North window and work table." },
+      { ...svgStudies.tide, caption: "Sailboat crossing the estuary." },
+      {
+        pair: [
+          { src: svgStudies.field.src, alt: svgStudies.field.alt, width: 1200, height: 900, caption: "Site before building." },
+          { src: svgStudies.atelier.src, alt: svgStudies.atelier.alt, width: 1200, height: 1500, caption: "Reading room after completion." },
+        ],
+        caption: "Paired landscape and interior views from the archive.",
+      },
+      { ...svgStudies.dune, caption: "Evening light across the dunes." },
+      { ...svgStudies.tide, caption: "Low tide along the outer channel." },
+    ];
+
+const gridItems: Items = archReady
+  ? [
+      { ...arch.timber, caption: "Timber cladding return", href: "/work/light-study" },
+      { ...arch.concrete, caption: "Board-formed concrete", href: "/work/linden-library" },
+      {
+        pair: [
+          { ...arch.kitchen, caption: "Kitchen" },
+          { ...arch.dining, caption: "Dining" },
+        ],
+        caption: "Interior elevations cropped to a shared 4:3 frame.",
+      },
+    ]
+  : [
+      { ...svgStudies.field, caption: "Upper meadow", href: "/work/light-study" },
+      { ...svgStudies.dune, caption: "Coastal ridge", href: "/work/linden-library" },
+      {
+        pair: [
+          { src: svgStudies.atelier.src, alt: svgStudies.atelier.alt, width: 1200, height: 1500, caption: "Reading room" },
+          { src: svgStudies.tide.src, alt: svgStudies.tide.alt, width: 1600, height: 1000, caption: "Estuary" },
+        ],
+        caption: "Paired gallery illustrations cropped to a shared 4:3 frame.",
+      },
+    ];
+
+const railItems: Items = archReady
+  ? [
+      { ...arch.living, caption: "Daylight filtered through sheer curtains." },
+      { ...arch.stair, caption: "Concrete stair and steel rail." },
+      { ...arch.timber, caption: "Timber board junction." },
+      { ...arch.concrete, caption: "Board-formed concrete." },
+    ]
+  : [
+      { ...svgStudies.atelier, caption: "Reading room and arched window." },
+      { ...svgStudies.field, caption: "Open fields toward the red barn." },
+      { ...svgStudies.dune, caption: "Layered dunes under evening light." },
+      { ...svgStudies.tide, caption: "Calm channel water at dusk." },
+    ];
 
 const prints = [
   { path: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank" as const, size: "l" as const },
@@ -52,28 +161,18 @@ const darkPrintsReady = darkPrints.every((print) => print.src !== undefined);
 
 const darkPlates = [
   { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear", size: "m" as const },
-  { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: "/prints/moth", size: "m" as const },
   { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell", size: "m" as const },
+  { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "m" as const },
 ];
 ---
 
 <Gallery
-  title="Rooms and material studies"
-  intro="Six illustrative CC0 architectural views sequenced from exterior approach through interior timber rooms to material junctions."
+  title={archReady ? "Rooms and material studies" : "Site and room studies"}
+  intro={archReady
+    ? "Six illustrative CC0 architectural views sequenced from exterior approach through interior timber rooms to material junctions."
+    : "Six gallery studies sequenced from site approach through interior rooms to coastal horizons."}
   counter
-  items={[
-    { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, caption: "Blockwork pavilion set among tall gum trees.", credit: "Photo: ColonelLight, CC0. Illustrative stock photograph.", href: "/work/weir-cottage" },
-    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Living room behind full-height sheer curtains.", credit: "Photo: HermiaHK, CC0. Illustrative stock photograph.", href: "/work/light-study" },
-    {
-      pair: [
-        { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Kitchen wall and wood stove." },
-        { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Dining table looking toward wooded hills." },
-      ],
-      caption: "Paired timber-lined interior rooms across the same floor.",
-    },
-    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Precast stair and blackened steel balustrade.", credit: "Photo: Tanaphong Toochinda, CC0. Illustrative stock photograph.", href: "/work/linden-library" },
-    { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Pale horizontal timber cladding return.", credit: "Photo: W.carter, CC0. Illustrative stock photograph." },
-  ]}
+  items={sequenceItems}
 />
 
 <Gallery
@@ -82,49 +181,21 @@ const darkPlates = [
   intro="Editorial mosaic with a lead frame, a full-row pair resetting the rhythm, and a closing two-up spread."
   layout="mosaic"
   counter
-  items={[
-    { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, caption: "Approach from the gravel drive.", credit: "Photo: ColonelLight, CC0.", href: "#museum-wall" },
-    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "South living room.", credit: "Photo: HermiaHK, CC0." },
-    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Garden stair.", credit: "Photo: Tanaphong Toochinda, CC0." },
-    {
-      pair: [
-        { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Timber kitchen." },
-        { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Timber dining room." },
-      ],
-      caption: "Continuous timber lining linking kitchen and dining table.",
-    },
-    { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Horizontal timber corner.", credit: "Photo: W.carter, CC0." },
-    { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete wall with tie holes.", credit: "Photo: Lance Anderson, CC0." },
-  ]}
+  items={mosaicItems}
 />
 
 <Gallery
   title="Contact sheet"
   layout="grid"
   ratio="4 / 3"
-  items={[
-    { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Timber cladding return", credit: "Photo: W.carter, CC0.", href: "/work/light-study" },
-    { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete", credit: "Photo: Lance Anderson, CC0.", href: "/work/linden-library" },
-    {
-      pair: [
-        { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Kitchen" },
-        { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Dining" },
-      ],
-      caption: "Interior elevations cropped to a shared 4:3 frame.",
-    },
-  ]}
+  items={gridItems}
 />
 
 <Gallery
-  title="On-site details"
+  title={archReady ? "On-site details" : "Field studies"}
   layout="rail"
   counter
-  items={[
-    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Daylight filtered through sheer curtains.", credit: "Photo: HermiaHK, CC0." },
-    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Concrete stair and steel rail.", credit: "Photo: Tanaphong Toochinda, CC0." },
-    { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Timber board junction.", credit: "Photo: W.carter, CC0." },
-    { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete.", credit: "Photo: Lance Anderson, CC0." },
-  ]}
+  items={railItems}
 />
 
 {

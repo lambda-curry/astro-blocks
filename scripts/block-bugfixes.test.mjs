@@ -167,19 +167,33 @@ test("Gallery prevents mosaic crush without inflating short-caption leads or col
   );
 });
 
-test("Gallery public example and stage use approved CC0 photography with hosted SVG fallback and keep /prints/* destinations", async () => {
+test("Gallery usage stays self-contained while live stage uses approved CC0 photography with truthful SVG fallback and keeps all destinations", async () => {
   const example = await readFile(join(ROOT, "src/components/examples/gallery.astro"), "utf8");
   const stage = await readFile(join(ROOT, "src/components/examples/gallery.stage.astro"), "utf8");
   const galleryCatalog = JSON.parse(await readFile(join(ROOT, "src/data/gallery-catalog.json"), "utf8"));
-  assert.doesNotMatch(example, /data:image\/svg\+xml/, "gallery.astro should use real approved photography instead of inline SVG cartoons");
-  assert.match(example, /\/gallery\/architecture-02-house-in-trees\.jpg/);
-  assert.match(example, /\/gallery\/cma-2020-164\.jpg/);
-  assert.match(example, /href:\s*"\/work\/weir-cottage"/);
+  assert.doesNotMatch(example, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied gallery.astro usage must stay self-contained without external raster paths");
+  assert.doesNotMatch(stage, /data:image\/svg\+xml/, "live gallery.stage.astro specimen should not render inline SVG cartoons");
+  assert.match(stage, /\/gallery\/architecture-02-house-in-trees\.jpg/);
+  assert.match(stage, /\/gallery\/cma-2020-164\.jpg/);
   assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /archReady/);
   assert.match(stage, /printsReady/);
   assert.match(stage, /darkPrintsReady/);
   assert.match(stage, /tone="inverse"/);
-  for (const route of ["/prints/fern", "/prints/shell", "/prints/seed-heads", "/prints/cornflowers", "/prints/pear", "/prints/moth", "/work/weir-cottage", "/work/linden-library", "/work/light-study"]) {
+  for (const route of [
+    "/prints/fern",
+    "/prints/shell",
+    "/prints/seed-heads",
+    "/prints/cornflowers",
+    "/prints/pear",
+    "/prints/moth",
+    "/shop/harbour-vase",
+    "/shop/breakfast-bowls",
+    "/shop/storage-jar",
+    "/work/weir-cottage",
+    "/work/linden-library",
+    "/work/light-study",
+  ]) {
     assert.ok(galleryCatalog.exampleDestinations.includes(route), `gallery-catalog.json must retain ${route}`);
   }
 });

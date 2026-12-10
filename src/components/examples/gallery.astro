@@ -1,92 +1,73 @@
 ---
 import Gallery from "../blocks/Gallery.astro";
-// Illustrative CC0 photographs and museum open-access plates from public/gallery/ (see gallery-media.json).
-// Replace with the owner's own images and factual alt text in a real site.
+// Placeholder art, inlined as data: URLs so this example renders in any project. A strict Content-Security-Policy needs
+// img-src data: for it; better, replace it with your own images.
+const kiln = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 1000%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffd27a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0823c%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%221600%22 height=%221000%22 fill=%22%232b2622%22/%3E%3Crect x=%22520%22 y=%22160%22 width=%22560%22 height=%22620%22 rx=%2224%22 fill=%22%234a3f37%22/%3E%3Crect x=%22580%22 y=%22230%22 width=%22440%22 height=%22470%22 rx=%2212%22 fill=%22%23e0823c%22/%3E%3Crect x=%22580%22 y=%22230%22 width=%22440%22 height=%22470%22 rx=%2212%22 fill=%22url(%23g)%22/%3E%3Cg fill=%22%237a3f22%22%3E%3Cpath d=%22M640 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3Cpath d=%22M760 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3Cpath d=%22M880 690c0-90 20-150 40-170c20 20 40 80 40 170z%22/%3E%3C/g%3E%3Crect x=%22560%22 y=%22440%22 width=%22480%22 height=%2214%22 fill=%22%235a4a3e%22/%3E%3Crect y=%22780%22 width=%221600%22 height=%22220%22 fill=%22%233a332d%22/%3E%3C/svg%3E";
+const vase = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1300%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221300%22 fill=%22%23e7e2d6%22/%3E%3Crect y=%22980%22 width=%22900%22 height=%22320%22 fill=%22%23d2cbbb%22/%3E%3Cpath d=%22M370 300c-20 80 40 120 40 200s-120 180-110 330c8 120 80 170 150 170s142-50 150-170c10-150-110-250-110-330s60-120 40-200z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M360 300h180%22 stroke=%22%232c4250%22 stroke-width=%2216%22/%3E%3Cpath d=%22M330 760c90 30 150 30 240 0%22 stroke=%22%23e7e2d6%22 stroke-width=%226%22 opacity=%22.5%22 fill=%22none%22/%3E%3C/svg%3E";
+const raw = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%23c4b69c%22 stroke-width=%2210%22/%3E%3C/svg%3E";
+const glazed = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 900 1100%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%22900%22 height=%221100%22 fill=%22%23ebe6dc%22/%3E%3Crect y=%22820%22 width=%22900%22 height=%22280%22 fill=%22%23d8d1c3%22/%3E%3Cpath d=%22M300 380c0 60 30 90 30 160s-60 140-60 230c0 70 70 110 180 110s180-40 180-110c0-90-60-160-60-230s30-100 30-160z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M300 380h300%22 stroke=%22%2345634f%22 stroke-width=%2210%22/%3E%3Cpath d=%22M290 660c60 40 260 40 320 0v60c-60 40-260 40-320 0z%22 fill=%22%23c98a3c%22 opacity=%22.85%22/%3E%3C/svg%3E";
+const studio = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 900%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221600%22 height=%22900%22 fill=%22%23efe9de%22/%3E%3Crect x=%22980%22 y=%22120%22 width=%22460%22 height=%22420%22 fill=%22%23cfdfe0%22/%3E%3Cpath d=%22M1210 120v420M980 330h460%22 stroke=%22%23efe9de%22 stroke-width=%2214%22/%3E%3Crect x=%22120%22 y=%22300%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Crect x=%22120%22 y=%22470%22 width=%22620%22 height=%2216%22 fill=%22%237a6650%22/%3E%3Cpath d=%22M170 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%233e5a6b%22/%3E%3Cpath d=%22M280 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cpath d=%22M390 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%238a5a3c%22/%3E%3Cpath d=%22M500 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%235d7f6e%22/%3E%3Cpath d=%22M610 300c0-50 14-80 30-90 16 10 30 40 30 90z%22 fill=%22%23d9cdb8%22/%3E%3Cellipse cx=%22200%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22320%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22440%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%233e5a6b%22/%3E%3Cellipse cx=%22560%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23c98a3c%22/%3E%3Cellipse cx=%22680%22 cy=%22455%22 rx=%2244%22 ry=%2216%22 fill=%22%23efe6d4%22/%3E%3Crect y=%22700%22 width=%221600%22 height=%22200%22 fill=%22%23c7b79c%22/%3E%3Ccircle cx=%221180%22 cy=%22700%22 r=%22120%22 fill=%22%236e5b48%22/%3E%3Cellipse cx=%221180%22 cy=%22600%22 rx=%2290%22 ry=%2222%22 fill=%22%23a08a6e%22/%3E%3C/svg%3E";
+const bowls = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 1200%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect width=%221200%22 height=%221200%22 fill=%22%23cdd3c8%22/%3E%3Crect y=%22760%22 width=%221200%22 height=%22440%22 fill=%22%23b5bdb0%22/%3E%3Cpath d=%22M220 620h360c0 140-80 220-180 220s-180-80-180-220z%22 fill=%22%23efe6d4%22/%3E%3Cellipse cx=%22400%22 cy=%22620%22 rx=%22180%22 ry=%2234%22 fill=%22%23d9c9a8%22/%3E%3Cpath d=%22M640 680h340c0 120-76 190-170 190s-170-70-170-190z%22 fill=%22%238a5a3c%22/%3E%3Cellipse cx=%22810%22 cy=%22680%22 rx=%22170%22 ry=%2230%22 fill=%22%236d4630%22/%3E%3C/svg%3E";
 ---
 
 <Gallery
-  title="Rooms and material studies"
-  intro="Six illustrative CC0 architectural views sequenced from exterior approach through interior timber rooms to material junctions."
+  title="Autumn firing"
+  intro="Six pieces from the October kiln, from the first throw to the last glaze test."
   counter
   items={[
-    { src: "/gallery/architecture-02-house-in-trees.jpg", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, caption: "Blockwork pavilion set among tall gum trees.", credit: "Photo: ColonelLight, CC0. Illustrative stock photograph.", href: "/work/weir-cottage" },
-    { src: "/gallery/architecture-01-bright-living-room.jpg", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Living room behind full-height sheer curtains.", credit: "Photo: HermiaHK, CC0. Illustrative stock photograph.", href: "/work/light-study" },
+    { src: kiln, alt: "The kiln open and glowing orange, three pots on the top shelf", width: 1600, height: 1000, caption: "Third firing, cone 6, opened at dawn.", credit: "Photo: Odile Marsh" },
+    { src: vase, alt: "A tall blue-grey vase with a narrow neck", width: 900, height: 1300, caption: "Harbour vase, 42 cm." },
     {
       pair: [
-        { src: "/gallery/architecture-03-timber-kitchen.jpg", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Kitchen wall and wood stove." },
-        { src: "/gallery/architecture-04-timber-dining-room.jpg", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Dining table looking toward wooded hills." },
+        { src: raw, alt: "An unglazed jar in pale bisque clay", width: 900, height: 1100, caption: "Before: bisque, unglazed." },
+        { src: glazed, alt: "The same jar glazed sea green with an amber band", width: 900, height: 1100, caption: "After: celadon with an iron band." },
       ],
-      caption: "Paired timber-lined interior rooms across the same floor.",
+      caption: "The same jar either side of the glaze firing.",
     },
-    { src: "/gallery/architecture-06-concrete-stair.jpg", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Precast stair and blackened steel balustrade.", credit: "Photo: Tanaphong Toochinda, CC0. Illustrative stock photograph.", href: "/work/linden-library" },
-    { src: "/gallery/architecture-07-timber-cladding.jpg", alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Pale horizontal timber cladding return.", credit: "Photo: W.carter, CC0. Illustrative stock photograph." },
+    { src: bowls, alt: "Two bowls on a grey table, one cream and one brown", width: 1200, height: 1200, caption: "Breakfast bowls in oat and iron." },
+    { src: studio, alt: "Shelves of drying pots beside a window and a wheel", width: 1600, height: 900, caption: "The studio on Lantern Street.", credit: "Photo: Odile Marsh" },
   ]}
 />
 
 <Gallery
-  id="material-studies"
-  title="Archive spread"
-  intro="Editorial mosaic with a lead frame, a full-row pair resetting the rhythm, and a closing two-up spread."
-  layout="mosaic"
-  counter
-  items={[
-    { src: "/gallery/architecture-02-house-in-trees.jpg", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, caption: "Approach from the gravel drive.", credit: "Photo: ColonelLight, CC0.", href: "#museum-wall" },
-    { src: "/gallery/architecture-01-bright-living-room.jpg", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "South living room.", credit: "Photo: HermiaHK, CC0." },
-    { src: "/gallery/architecture-06-concrete-stair.jpg", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Garden stair.", credit: "Photo: Tanaphong Toochinda, CC0." },
-    {
-      pair: [
-        { src: "/gallery/architecture-03-timber-kitchen.jpg", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Timber kitchen." },
-        { src: "/gallery/architecture-04-timber-dining-room.jpg", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Timber dining room." },
-      ],
-      caption: "Continuous timber lining linking kitchen and dining table.",
-    },
-    { src: "/gallery/architecture-07-timber-cladding.jpg", alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Horizontal timber corner.", credit: "Photo: W.carter, CC0." },
-    { src: "/gallery/architecture-08-concrete-wall.jpg", alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete wall with tie holes.", credit: "Photo: Lance Anderson, CC0." },
-  ]}
-/>
-
-<Gallery
-  title="Contact sheet"
+  title="On the shelf this month"
   layout="grid"
   ratio="4 / 3"
   items={[
-    { src: "/gallery/architecture-07-timber-cladding.jpg", alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Timber cladding return", credit: "Photo: W.carter, CC0.", href: "/work/light-study" },
-    { src: "/gallery/architecture-08-concrete-wall.jpg", alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete", credit: "Photo: Lance Anderson, CC0.", href: "/work/linden-library" },
+    { src: vase, alt: "A tall blue-grey vase with a narrow neck", width: 900, height: 1300, caption: "Harbour vase, £140" },
+    { src: bowls, alt: "Two bowls on a grey table, one cream and one brown", width: 1200, height: 1200, caption: "Breakfast bowls, £38 each" },
     {
       pair: [
-        { src: "/gallery/architecture-03-timber-kitchen.jpg", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Kitchen" },
-        { src: "/gallery/architecture-04-timber-dining-room.jpg", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Dining" },
+        { src: raw, alt: "An unglazed jar in pale bisque clay", width: 900, height: 1100, caption: "Bisque" },
+        { src: glazed, alt: "The same jar glazed sea green with an amber band", width: 900, height: 1100, caption: "Glazed" },
       ],
-      caption: "Interior elevations cropped to a shared 4:3 frame.",
+      caption: "Storage jar, £64, glazed to order.",
     },
   ]}
 />
 
 <Gallery
-  title="On-site details"
+  title="The studio"
   layout="rail"
   counter
   items={[
-    { src: "/gallery/architecture-01-bright-living-room.jpg", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Daylight filtered through sheer curtains.", credit: "Photo: HermiaHK, CC0." },
-    { src: "/gallery/architecture-06-concrete-stair.jpg", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Concrete stair and steel rail.", credit: "Photo: Tanaphong Toochinda, CC0." },
-    { src: "/gallery/architecture-07-timber-cladding.jpg", alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Timber board junction.", credit: "Photo: W.carter, CC0." },
-    { src: "/gallery/architecture-08-concrete-wall.jpg", alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete.", credit: "Photo: Lance Anderson, CC0." },
+    { src: studio, alt: "Shelves of drying pots beside a window and a wheel", width: 1600, height: 900, caption: "Drying shelves by the north window." },
+    { src: kiln, alt: "The kiln open and glowing orange, three pots on the top shelf", width: 1600, height: 1000, caption: "The kiln on firing day." },
+    { src: vase, alt: "A tall blue-grey vase with a narrow neck", width: 900, height: 1300, caption: "A finished Harbour vase." },
   ]}
 />
 
 <Gallery
-  id="museum-wall"
-  title="This season's prints"
-  intro="Six open-access Cleveland Museum of Art plates with mixed portrait and landscape ratios, hung with maker, medium, and accession labels."
+  title="On the studio wall"
+  intro="Pieces from this year's firings, hung with the maker and the clay beside each."
   layout="wall"
   tone="surface"
-  counter="Plate"
+  counter="Piece"
   items={[
-    { src: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank", size: "l" },
-    { src: "/gallery/cma-1991-219.jpg", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank", size: "m" },
-    { src: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank", size: "m" },
-    { src: "/gallery/cma-2006-120.jpg", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, caption: "A moth, three butterflies and two beetles", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "1646 · etching", credit: "Cleveland Museum of Art, 2006.120. CC0.", href: "https://clevelandart.org/art/2006.120", target: "_blank", size: "m" },
-    { src: "/gallery/cma-2025-111.jpg", alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · Multicolor woodblock print; ink and five colors on paper", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", target: "_blank", size: "s" },
-    { src: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank", size: "m" },
+    { src: vase, alt: "A tall blue-grey vase with a narrow neck", width: 900, height: 1300, caption: "Harbour vase", maker: "Odile Marsh", detail: "2026 · stoneware, celadon", credit: "Edition of 12", href: "/shop/harbour-vase", size: "l" },
+    { src: studio, alt: "Shelves of drying pots beside a window and a wheel", width: 1600, height: 900, caption: "Drying shelves", maker: "Lantern Street studio", detail: "October, before the bisque firing" },
+    { src: bowls, alt: "Two bowls on a grey table, one cream and one brown", width: 1200, height: 1200, caption: "Breakfast bowls", maker: "Odile Marsh", detail: "2026 · oat and iron glazes", href: "/shop/breakfast-bowls", size: "s" },
+    { src: kiln, alt: "The kiln open and glowing orange, three pots on the top shelf", width: 1600, height: 1000, caption: "Third firing", maker: "Lantern Street studio", detail: "Cone 6, opened at dawn" },
+    { src: glazed, alt: "A jar glazed sea green with an amber band", width: 900, height: 1100, caption: "Storage jar", maker: "Odile Marsh", detail: "2026 · celadon with an iron band", href: "/shop/storage-jar" },
   ]}
 />
