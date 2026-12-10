@@ -40,18 +40,23 @@ const Item = `h${headingLevel + 1}` as "h3" | "h4";
 const opens = (target?: "_self" | "_blank") => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// Per-request counter prevents duplicate default heading IDs when two un-ided OfferPath blocks
-// share the same offer title on one page, while preserving explicit `id` prefixes verbatim.
-const seenKey = Symbol.for("astro-blocks.offer-path.seen");
+// Per-request set allocates unique final heading IDs even across colliding slugs
+// ("Site visit", "Site visit", "Site visit 2", empty/symbol-only titles, or id="offer")
+// while leaving explicit section `id` attributes untouched and first-occurrence IDs backward-compatible.
+const seenKey = Symbol.for("astro-blocks.offer-path.ids");
 const slug = offer.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "step";
-const baseOfferId = `${attrs.id ?? "offer"}-${slug}`;
+const sectionId = attrs.id ? String(attrs.id) : "";
+const baseOfferId = `${sectionId || "offer"}-${slug}`;
 let offerId = baseOfferId;
-if (!attrs.id && typeof Astro.request === "object" && Astro.request !== null) {
-  const host = Astro.request as unknown as Record<symbol, Map<string, number> | undefined>;
-  const counts = host[seenKey] ?? (host[seenKey] = new Map<string, number>());
-  const count = (counts.get(baseOfferId) ?? 0) + 1;
-  counts.set(baseOfferId, count);
-  if (count > 1) offerId = `${baseOfferId}-${count}`;
+if (typeof Astro.request === "object" && Astro.request !== null) {
+  const host = Astro.request as unknown as Record<symbol, Set<string> | undefined>;
+  const used = host[seenKey] ?? (host[seenKey] = new Set<string>());
+  if (sectionId) used.add(sectionId);
+  let suffix = 2;
+  while (used.has(offerId)) {
+    offerId = `${baseOfferId}-${suffix++}`;
+  }
+  used.add(offerId);
 }
 ---
 

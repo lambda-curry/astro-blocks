@@ -161,6 +161,13 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
       flex: 1 0 auto;
       aspect-ratio: 4 / 5;
     }
+    /* Span two tablet rows only when adjacent 1-column tiles fill the companion track without leaving a hole. */
+    .size-tall:first-child:has(+ .tile:not(.size-large):not(.size-wide) + .tile:not(.size-large):not(.size-wide)),
+    :is(.size-large, .size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide) + .tile:not(.size-large):not(.size-wide)),
+    .tile:first-child:not(.size-large):not(.size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide)),
+    :is(.size-large, .size-wide) + .tile:not(.size-large):not(.size-wide) + .size-tall:has(+ .tile:not(.size-large):not(.size-wide)) {
+      grid-row: span 2;
+    }
   }
   .tile-media img {
     display: block;
@@ -181,10 +188,6 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
   .size-large:not(.has-image) .tile-label {
     margin-block-end: auto;
     padding-block-end: 1.5rem;
-  }
-  .size-large:not(.has-image) .tile-title {
-    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
-    max-inline-size: 18ch;
   }
   .tile-title {
     margin: 0;
@@ -256,9 +259,6 @@ const TileHeading = `h${headingLevel + 1}` as "h3" | "h4";
     .size-large,
     .size-wide {
       grid-column: span 2;
-    }
-    .size-tall {
-      grid-row: span 2;
     }
   }
   @container (min-width: 60rem) {

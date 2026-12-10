@@ -111,8 +111,8 @@ const defaultLook = !themeParam || themeParam === "default";
           <div class="directory">
             {
               groups.map((group) => (
-                <section class="group" aria-label={group.name || undefined}>
-                  {group.name && <p class="group-name">{group.name}</p>}
+                <div class="group">
+                  {group.name && <h2 class="group-name">{group.name}</h2>}
                   <ul class="items" role="list">
                     {group.items.map((item) => (
                       <li class:list={["item", { linked: item.href }]}>
@@ -129,7 +129,7 @@ const defaultLook = !themeParam || themeParam === "default";
                       </li>
                     ))}
                   </ul>
-                </section>
+                </div>
               ))
             }
           </div>

@@ -198,22 +198,29 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
   }
   @container (min-width: 34rem) {
     .item-head {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(min(14rem, 52%), 1fr) fit-content(44%) auto;
       gap: 0.25rem 1rem;
+    }
+    .item:not(.linked) .item-head {
+      grid-template-columns: minmax(min(14rem, 52%), 1fr) fit-content(44%);
+    }
+    .item:not(:has(.item-label)) .item-head {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
     .item-label {
       grid-column: 2;
       grid-row: 1;
+      justify-self: end;
       margin: 0;
       text-align: end;
-      white-space: nowrap;
-    }
-    .item:not(.linked) .item-label {
-      grid-column: 2 / -1;
+      text-wrap: balance;
     }
     .item-arrow {
       grid-column: 3;
       grid-row: 1;
+    }
+    .item:not(:has(.item-label)) .item-arrow {
+      grid-column: 2;
     }
   }
   .item-text {
