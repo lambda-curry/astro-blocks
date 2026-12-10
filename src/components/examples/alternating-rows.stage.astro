@@ -1,0 +1,57 @@
+---
+// Preview stage for AlternatingRows: renders approved CC0 architecture photographs from gallery-media.json
+// resolved through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path
+// at revision 0, and checked-in MIT SVGs with truthful alt text if a hosted draft has not synced media yet).
+// The portable copied usage snippet in alternating-rows.astro stays self-contained.
+import AlternatingRows from "../blocks/AlternatingRows.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const resolve = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const photos = [
+  { path: "/gallery/architecture-01-bright-living-room.jpg", key: "design", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, credit: "Photo: HermiaHK, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "build", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const photosReady = photos.every((item) => item.src !== undefined);
+const photo = Object.fromEntries(photos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+---
+
+<AlternatingRows
+  numbered
+  title="How a Fernhill project runs"
+  intro="Three phases, each with a clear handover, so you always know what comes next."
+  rows={[
+    {
+      title: "Survey and brief",
+      text: "We spend a morning and an evening in the space before drawing anything, recording where the light falls and how you use each room.",
+      figure: "2 visits",
+      figureLabel: "before the first sketch",
+    },
+    {
+      title: "Design",
+      text: photosReady
+        ? `Drawings and a light study for every main room, revised with you until the plan feels obvious. ${photo.design.credit}`
+        : "Drawings and a light study for every main room, revised with you until the plan feels obvious. Gallery art, MIT.",
+      image: photosReady
+        ? { src: photo.design.src, alt: photo.design.alt, width: photo.design.width, height: photo.design.height }
+        : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
+      link: { label: "See a finished study", href: "/work/light-study" },
+    },
+    {
+      title: "Build",
+      text: photosReady
+        ? `We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day. ${photo.build.credit}`
+        : "We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day. Gallery art, MIT.",
+      image: photosReady
+        ? { src: photo.build.src, alt: photo.build.alt, width: photo.build.width, height: photo.build.height }
+        : { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 },
+    },
+  ]}
+/>
