@@ -197,3 +197,101 @@ test("Gallery usage stays self-contained while live stage uses approved CC0 phot
     assert.ok(galleryCatalog.exampleDestinations.includes(route), `gallery-catalog.json must retain ${route}`);
   }
 });
+
+test("Collection balances card columns (1-12+) without stretching single cards, clips wrapped meta separators, and keeps usage self-contained", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/Collection.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/collection.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/collection.stage.astro"), "utf8");
+
+  assert.match(src, /const cardColumns = n === 1 \? 2 : columns;/, "single cards must cap at 2 columns instead of full page width");
+  assert.match(src, /cards && `--_columns: \$\{cardColumns\}`/, "layout='cards' must pass balanced --_columns");
+  assert.match(css, /\.layout-cards \.items\s*\{[\s\S]*?var\(--_columns,\s*4\)/, "layout='cards' grid must consume balanced --_columns");
+  assert.match(css, /\.meta-clip\s*\{[\s\S]*?overflow-x:\s*clip;/, "horizontal meta lists clip wrapped leading dots");
+  assert.match(css, /\.meta-clip \.meta li::before\s*\{[\s\S]*?position:\s*absolute;/, "meta separator stays inside the clipped item gutter");
+  assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied collection.astro usage must stay self-contained");
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /photosReady/);
+});
+
+test("AlternatingRows alternates media rows across text-only pauses, guards empty rows, adds pale media edge, and scales figures accessibly", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/AlternatingRows.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/alternating-rows.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/alternating-rows.stage.astro"), "utf8");
+
+  assert.match(css, /\.media::after\s*\{[\s\S]*?box-shadow:\s*inset 0 0 0 1px/, "pale media frames keep a 1px inset edge");
+  assert.match(css, /\.figure-value\s*\{[\s\S]*?font-size:\s*clamp\(1\.75rem,\s*0\.75rem \+ 7cqi,\s*6rem\)/, "figure clamp stays container-safe while honoring user text scaling");
+  assert.match(css, /\.row \.text\s*\{[\s\S]*?border-block-start:\s*1px solid/, "text-only rows preserve the top hairline divider");
+  assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied alternating-rows.astro usage must stay self-contained");
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /photosReady/);
+
+  // Real Astro render proof: empty rows=[], leading/repeated/middle/trailing text-only pauses in both start directions
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-rows-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/AlternatingRows.astro"), join(dir, "src/components/blocks/AlternatingRows.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import AlternatingRows from "../components/blocks/AlternatingRows.astro";
+const rows = [
+  { title: "Lead pause", text: "Leading text-only." },
+  { title: "Media A", text: "First media.", figure: "01" },
+  { title: "Pause B", text: "Repeated pause 1." },
+  { title: "Pause C", text: "Repeated pause 2." },
+  { title: "Media D", text: "Second media.", figure: "02" },
+  { title: "Media E", text: "Third media.", figure: "03" },
+  { title: "Tail pause", text: "Trailing text-only." },
+];
+---
+<div id="empty"><AlternatingRows title="Empty" rows={[]} /></div>
+<div id="start-media"><AlternatingRows start="media" rows={rows} /></div>
+<div id="start-text"><AlternatingRows start="text" rows={rows} /></div>
+`,
+    );
+    await build({ root: dir, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    const emptyBlock = html.match(/<div id="empty">([\s\S]*?)<\/section><\/div>/)?.[1] ?? "";
+    assert.ok(emptyBlock.includes("Empty"), "expected rendered #empty section");
+    assert.doesNotMatch(emptyBlock, /<div\b[^>]*class="[^"]*\brows\b/, "empty AlternatingRows must omit orphan <div class='rows'>");
+
+    const extractFlips = (id) => {
+      const seg = html.match(new RegExp(`<div id="${id}">([\\s\\S]*?)<\\/section><\\/div>`))?.[1] ?? "";
+      return [...seg.matchAll(/<article[^>]*class="([^"]+)"/g)].map((m) => ({
+        textOnly: /\btext-only\b/.test(m[1]),
+        flip: /\bflip\b/.test(m[1]),
+      }));
+    };
+    const sm = extractFlips("start-media");
+    assert.deepEqual(
+      sm.map((r) => (r.textOnly ? "T" : r.flip ? "R" : "L")),
+      ["T", "L", "T", "T", "R", "L", "T"],
+      "start='media' must alternate L -> R -> L across leading, repeated, and trailing text-only rows",
+    );
+    const st = extractFlips("start-text");
+    assert.deepEqual(
+      st.map((r) => (r.textOnly ? "T" : r.flip ? "R" : "L")),
+      ["T", "R", "T", "T", "L", "R", "T"],
+      "start='text' must alternate R -> L -> R across leading, repeated, and trailing text-only rows",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("Concepts & Techniques integrates three gallery-only composition essays into /techniques without adding registry items", async () => {
+  const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
+  const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
+  const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
+  assert.equal(reg.items.length, 118, "gallery-only Concepts must not add installable registry items");
+  assert.match(tech, /CompositionConcepts/);
+  assert.match(tech, /id="together"/);
+  assert.match(concepts, /id="concept-continuity"/);
+  assert.match(concepts, /id="concept-rhythm"/);
+  assert.match(concepts, /id="concept-alignment"/);
+  assert.match(concepts, /gallery-media-urls\.json/);
+});

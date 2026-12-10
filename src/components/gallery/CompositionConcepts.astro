@@ -1,0 +1,353 @@
+---
+// Gallery-only visual essays demonstrating three transferable composition concepts using existing editable blocks.
+// Not an installable registry item or template system; every raster resolves via src/data/gallery-media-urls.json
+// with truthful MIT SVG fallbacks for un-uploaded drafts.
+import AlternatingRows from "../blocks/AlternatingRows.astro";
+import Collection from "../blocks/Collection.astro";
+import Gallery from "../blocks/Gallery.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const resolve = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const archPhotos = [
+  { path: "/gallery/architecture-03-timber-kitchen.jpg", key: "kitchen", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067 },
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "house", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067 },
+  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "stair", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065 },
+  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "dining", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068 },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const archReady = archPhotos.every((item) => item.src !== undefined);
+const arch = Object.fromEntries(archPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
+const cmaPhotos = [
+  { path: "/gallery/cma-2020-164.jpg", key: "lily", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900 },
+  { path: "/gallery/cma-1939-293.jpg", key: "passion", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900 },
+  { path: "/gallery/cma-1955-310.jpg", key: "plums", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893 },
+  { path: "/gallery/cma-2006-120.jpg", key: "moths", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893 },
+  { path: "/gallery/cma-1991-219.jpg", key: "shell", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893 },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const cmaReady = cmaPhotos.every((item) => item.src !== undefined);
+const cma = Object.fromEntries(cmaPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
+const archCards = archReady
+  ? [
+      { title: "Weir Cottage", text: "Blockwork pavilion set among tall gum trees.", href: "/work/weir-cottage", image: arch.house, label: "Residence", dateLabel: "2024", meta: ["Photo: ColonelLight, CC0"] },
+      { title: "Linden Street Library", text: "Precast concrete stair and planted reading yard.", href: "/work/linden-library", image: arch.stair, label: "Civic", dateLabel: "2025", meta: ["Photo: Tanaphong Toochinda daen_2chinda, CC0"] },
+      { title: "Alder Hill House", text: "Timber-lined dining room facing wooded hills.", href: "/work/light-study", image: arch.dining, label: "Residence", dateLabel: "2026", meta: ["Photo: PhotoArch1, CC0"] },
+    ]
+  : [
+      { title: "Weir Cottage", text: "Open grazing site surveyed before the first drawing.", href: "/work/weir-cottage", image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 }, label: "Residence", dateLabel: "2024", meta: ["Gallery art, MIT"] },
+      { title: "Linden Street Library", text: "Reading room built around one tall arched window.", href: "/work/linden-library", image: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }, label: "Civic", dateLabel: "2025", meta: ["Gallery art, MIT"] },
+      { title: "Headland Study", text: "Coastal ridge study under low evening light.", href: "/work/light-study", image: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }, label: "Study", dateLabel: "2026", meta: ["Gallery art, MIT"] },
+    ];
+
+const museumCards = cmaReady
+  ? [
+      { title: "Turban lily", text: "Hand-coloured stipple engraving, 1802–16.", href: "https://clevelandart.org/art/2020.164", image: cma.lily, label: "Cabinet I", meta: ["CMA 2020.164 CC0"] },
+      { title: "Blue passion-flower", text: "Nocturnal aquatint and stipple, 1799–1807.", href: "https://clevelandart.org/art/1939.293", image: cma.passion, label: "Cabinet II", meta: ["CMA 1939.293 CC0"] },
+      { title: "Orchard plums", text: "Dark-ground aquatint folio plate, 1806.", href: "https://clevelandart.org/art/1955.310", image: cma.plums, label: "Cabinet III", meta: ["CMA 1955.310 CC0"] },
+      { title: "Antwerp insect sheet", text: "Copperplate study from life, 1646.", href: "https://clevelandart.org/art/2006.120", image: cma.moths, label: "Cabinet IV", meta: ["CMA 2006.120 CC0"] },
+    ]
+  : [
+      { title: "Hart's-tongue fern", text: "Two-colour linocut on cream rag, 2025.", href: "/prints/fern", image: { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 }, label: "Cabinet I", meta: ["Gallery art, MIT"] },
+      { title: "Cone shell", text: "Etching and aquatint on grey paper, 2024.", href: "/prints/shell", image: { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000 }, label: "Cabinet II", meta: ["Gallery art, MIT"] },
+      { title: "Pear, late September", text: "Reduction linocut on near-black ground, 2025.", href: "/prints/pear", image: { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100 }, label: "Cabinet III", meta: ["Gallery art, MIT"] },
+      { title: "Emperor moth", text: "Hand-coloured etching, 2023.", href: "/prints/moth", image: { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050 }, label: "Cabinet IV", meta: ["Gallery art, MIT"] },
+    ];
+
+const wallPlates = cmaReady
+  ? [
+      { src: cma.lily.src, alt: cma.lily.alt, width: cma.lily.width, height: cma.lily.height, caption: "Turban lily", maker: "De Gouy (1670–1830)", detail: "1802–16 · stipple engraving", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank" as const, size: "m" as const },
+      { src: cma.shell.src, alt: cma.shell.alt, width: cma.shell.width, height: cma.shell.height, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (1607–1677)", detail: "c. 1640s · etching", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank" as const, size: "m" as const },
+      { src: cma.plums.src, alt: cma.plums.alt, width: cma.plums.width, height: cma.plums.height, caption: "Plums", maker: "George Brookshaw (1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank" as const, size: "m" as const },
+    ]
+  : [
+      { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear", size: "m" as const },
+      { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell", size: "m" as const },
+      { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "m" as const },
+    ];
+---
+
+<section class="concepts" id="concepts" aria-labelledby="concepts-title">
+  <header class="concepts-head">
+    <p class="concepts-kicker">Composition concepts · gallery essays</p>
+    <h2 id="concepts-title">How neighboring blocks work together</h2>
+    <p class="concepts-intro">
+      Techniques below are small visual devices you can install. Concepts are transferable relationships between neighboring sections — nothing new to install, no template lock-in, just existing editable blocks sharing a rail, a rule grammar, and a deliberate shift in density.
+    </p>
+  </header>
+
+  <article class="concept-essay" id="concept-continuity" aria-labelledby="concept-continuity-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 01</p>
+      <h3 id="concept-continuity-title">Section continuity — shared rail, hairline grammar &amp; proportion</h3>
+      <p>
+        Two different blocks read as one publication when they hold the same horizontal measure, hairline rule color (<code>--color-rule</code>), and image ratio (<code>16 / 10</code>) across a quiet base-to-surface band transition.
+      </p>
+      <p class="concept-links">
+        Editable blocks: <a href="/blocks/alternating-rows"><code>alternating-rows</code></a> + <a href="/blocks/collection"><code>collection</code></a>
+      </p>
+    </div>
+    <div class="concept-stage concept-arch">
+      <div class="stage-inner">
+        <AlternatingRows
+          start="text"
+          ratio="16 / 10"
+          headingLevel={3}
+          rows={[
+            {
+              title: "One continuous material through linked rooms",
+              text: "Running the same horizontal timber lining from kitchen wall to dining alcove lets a modest house feel generous and quiet. Notice how the 1px top hairline sits flush with the top of the frame.",
+              image: archReady
+                ? arch.kitchen
+                : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
+              link: { label: "Browse selected works", href: "/work" },
+            },
+          ]}
+        />
+      </div>
+      <div class="stage-surface">
+        <div class="stage-inner">
+          <Collection
+            title="Built from the same drawings"
+            ratio="16 / 10"
+            headingLevel={3}
+            action={{ label: "Full project register", href: "/work" }}
+            items={archCards}
+          />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="concept-essay" id="concept-rhythm" aria-labelledby="concept-rhythm-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 02</p>
+      <h3 id="concept-rhythm-title">Visual rhythm — shift density and polarity instead of repeating grids</h3>
+      <p>
+        Instead of stacking identical card grids down a page, pair a visual 4-up portrait shelf (<code>layout="cards"</code>, <code>ratio="3 / 4"</code>) with a sparse dark-band ruled index (<code>layout="list"</code>) where undated metadata shifts into the left rail using ordinary CSS custom properties.
+      </p>
+      <p class="concept-links">
+        Editable block: <a href="/blocks/collection"><code>collection</code></a> (<code>cards</code> → inverse <code>list</code>)
+      </p>
+    </div>
+    <div class="concept-stage concept-museum">
+      <div class="stage-inner">
+        <Collection
+          title="Current cabinets"
+          ratio="3 / 4"
+          headingLevel={3}
+          items={museumCards}
+        />
+      </div>
+      <div class="stage-inverse">
+        <div class="stage-inner">
+          <Collection
+            title="Unframed study boxes"
+            layout="list"
+            headingLevel={3}
+            items={[
+              { title: "Seventeenth-century Bohemian shell and insect etchings", text: "Forty-two loose impressions with watermark tracings.", href: "/prints/shells", label: "Box 04", meta: ["42 plates", "1640–1675", "Shelf A-12"] },
+              { title: "English aquatint fruit and flora folios", text: "Hand-coloured subscription plates including trial states before lettering.", href: "/prints/botanical", label: "Box 11", meta: ["28 plates", "1799–1818", "Shelf B-04"] },
+            ]}
+          />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="concept-essay" id="concept-alignment" aria-labelledby="concept-alignment-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 03</p>
+      <h3 id="concept-alignment-title">Editorial grids &amp; shared alignment — asymmetric narrative into picture rail</h3>
+      <p>
+        <code>AlternatingRows</code> sets text under a <code>1px</code> rule level with its <code>7fr</code> media edge (preserving alternation across text-only editorial pauses); <code>Gallery</code> (<code>layout="wall"</code>) picks up that exact top-aligned rail discipline for side-by-side plate comparison.
+      </p>
+      <p class="concept-links">
+        Editable blocks: <a href="/blocks/alternating-rows"><code>alternating-rows</code></a> → <a href="/blocks/gallery"><code>gallery</code></a>
+      </p>
+    </div>
+    <div class="concept-stage concept-archive">
+      <div class="stage-inner">
+        <AlternatingRows
+          ratio="4 / 5"
+          headingLevel={3}
+          rows={[
+            {
+              title: "Hand-coloured stipple impressions on cotton rag",
+              text: "Acid-free cotton rag preserves the plate mark and keeps pigments stable under low gallery lux; the 1px inset hairline keeps pale paper edges crisp against cream grounds.",
+              image: cmaReady
+                ? cma.lily
+                : { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 },
+              link: { label: "Inspect plate record", href: cmaReady ? "https://clevelandart.org/art/2020.164" : "/prints/fern" },
+            },
+            {
+              title: "Editorial pause — conservation handling note",
+              text: "A text-only row holds the same top hairline without breaking the alternating rhythm of framed plates around it.",
+            },
+            {
+              title: "Unframed white-sheet insect etchings",
+              text: "Hollar’s 1646 study sits on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail.",
+              image: cmaReady
+                ? cma.moths
+                : { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050 },
+              link: { label: "Inspect plate record", href: cmaReady ? "https://clevelandart.org/art/2006.120" : "/prints/moth" },
+            },
+          ]}
+        />
+      </div>
+      <Gallery
+        title="Hanging rail continuation"
+        layout="wall"
+        tone="surface"
+        counter="Plate"
+        headingLevel={3}
+        items={wallPlates}
+      />
+    </div>
+  </article>
+</section>
+
+<style>
+  .concepts {
+    margin-block-end: clamp(3.5rem, 8vw, 6rem);
+    padding-block-end: clamp(2.5rem, 6vw, 4rem);
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .concepts-head {
+    max-inline-size: 48rem;
+    margin-block-end: clamp(2rem, 5vw, 3rem);
+  }
+  .concepts-kicker,
+  .concept-num {
+    margin: 0 0 0.4rem;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted, #555c62);
+  }
+  .concepts-head h2 {
+    margin: 0;
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+  }
+  .concepts-intro {
+    margin: 0.85rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, 1.0625rem);
+    line-height: 1.55;
+  }
+  .concept-essay {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: clamp(2.5rem, 6vw, 4rem);
+  }
+  .concept-copy {
+    max-inline-size: 54rem;
+  }
+  .concept-copy h3 {
+    margin: 0;
+    font-size: var(--step-2, clamp(1.35rem, 1.15rem + 0.9vw, 1.85rem));
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .concept-copy p {
+    margin: 0.6rem 0 0;
+    color: var(--color-muted, #555c62);
+    line-height: 1.55;
+  }
+  .concept-links {
+    font-size: 0.9375rem;
+    color: var(--color-text, #1b1f22);
+  }
+  .concept-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    font-weight: 600;
+    text-underline-offset: 0.22em;
+  }
+  .concept-stage {
+    border: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    border-radius: var(--radius-lg, 0.75rem);
+    overflow: hidden;
+    --section-gap: clamp(2rem, 4vw, 3.25rem);
+  }
+  .stage-inner {
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  .concept-arch {
+    --color-bg: #f6f5f1;
+    --color-surface: #eceae2;
+    --color-text: #171c20;
+    --color-muted: #4c545b;
+    --color-accent: #1d4b4f;
+    --color-link: #184247;
+    --color-focus: #1d4b4f;
+    --color-rule: color-mix(in oklab, currentColor 18%, transparent);
+    --font-display: "Public Sans", system-ui, sans-serif;
+    --font-body: "Public Sans", system-ui, sans-serif;
+    --radius-sm: 2px;
+    --radius-lg: 4px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .stage-surface {
+    background: var(--color-surface);
+  }
+  .concept-museum {
+    --color-bg: #f4efe6;
+    --color-surface: #e9e1d2;
+    --color-text: #1b1715;
+    --color-muted: #584f46;
+    --color-accent: #7a2c22;
+    --color-link: #6e261d;
+    --color-focus: #7a2c22;
+    --color-rule: color-mix(in oklab, currentColor 20%, transparent);
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Source Sans 3", system-ui, sans-serif;
+    --weight-display: 500;
+    --radius-sm: 2px;
+    --radius-lg: 2px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .stage-inverse {
+    --color-bg: #171614;
+    --color-surface: #25231f;
+    --color-text: #f3ede2;
+    --color-muted: #c2b8aa;
+    --color-accent: #e2b89b;
+    --color-link: #e2b89b;
+    --color-focus: #e2b89b;
+    --color-rule: color-mix(in oklab, currentColor 22%, transparent);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .concept-archive {
+    --color-bg: #faf8f4;
+    --color-surface: #eee9de;
+    --color-text: #15191d;
+    --color-muted: #50575e;
+    --color-accent: #234a3c;
+    --color-link: #1d4033;
+    --color-focus: #234a3c;
+    --color-rule: color-mix(in oklab, currentColor 18%, transparent);
+    --font-display: "Source Serif 4", Georgia, serif;
+    --font-body: "Public Sans", system-ui, sans-serif;
+    --weight-display: 500;
+    --radius-sm: 2px;
+    --radius-lg: 2px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+</style>

@@ -37,6 +37,14 @@ const styleText = (value: unknown) =>
         .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
         .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
         .join("; ");
+// Alternate media sides across rows that carry media so an inserted text-only row never breaks the visual cadence.
+let mediaIndex = 0;
+const renderedRows = rows.map((row, index) => {
+  const hasMedia = Boolean(row.image || row.figure);
+  const flip = hasMedia && ((start === "media" && mediaIndex % 2 === 1) || (start === "text" && mediaIndex % 2 === 0));
+  if (hasMedia) mediaIndex++;
+  return { row, index, hasMedia, flip };
+});
 ---
 
 <section {...attrs} class:list={["alternating-rows", `start-${start}`, className]} style={[styleText(style), `--_ratio: ${ratio}`].filter(Boolean).join("; ")}>
@@ -48,40 +56,44 @@ const styleText = (value: unknown) =>
       </div>
     )
   }
-  <div class="rows">
-    {
-      rows.map((row, index) => (
-        <article class:list={["row", { "text-only": !row.image && !row.figure }]}>
-          {row.image ? (
-            <div class="media">
-              <img src={row.image.src} alt={row.image.alt} width={row.image.width} height={row.image.height} loading="lazy" decoding="async" />
-            </div>
-          ) : (
-            row.figure && (
-              <div class="media figure">
-                <p class="figure-value">
-                  {row.figure}
-                  {row.figureLabel && <span class="figure-label">{row.figureLabel}</span>}
-                </p>
+  {
+    renderedRows.length > 0 && (
+      <div class="rows">
+        {
+          renderedRows.map(({ row, index, hasMedia, flip }) => (
+            <article class:list={["row", { "text-only": !hasMedia, flip }]}>
+              {row.image ? (
+                <div class="media">
+                  <img src={row.image.src} alt={row.image.alt} width={row.image.width} height={row.image.height} loading="lazy" decoding="async" />
+                </div>
+              ) : (
+                row.figure && (
+                  <div class="media figure">
+                    <p class="figure-value">
+                      {row.figure}
+                      {row.figureLabel && <span class="figure-label">{row.figureLabel}</span>}
+                    </p>
+                  </div>
+                )
+              )}
+              <div class="text">
+                <RowHeading class="row-title">
+                  {numbered && <span class="row-number">{String(index + 1).padStart(2, "0")}</span>}
+                  {row.title}
+                </RowHeading>
+                <p class="row-text">{row.text}</p>
+                {row.link && (
+                  <a class="row-link" href={row.link.href}>
+                    {row.link.label}
+                  </a>
+                )}
               </div>
-            )
-          )}
-          <div class="text">
-            <RowHeading class="row-title">
-              {numbered && <span class="row-number">{String(index + 1).padStart(2, "0")}</span>}
-              {row.title}
-            </RowHeading>
-            <p class="row-text">{row.text}</p>
-            {row.link && (
-              <a class="row-link" href={row.link.href}>
-                {row.link.label}
-              </a>
-            )}
-          </div>
-        </article>
-      ))
-    }
-  </div>
+            </article>
+          ))
+        }
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -120,10 +132,19 @@ const styleText = (value: unknown) =>
     align-items: center;
   }
   .media {
+    position: relative;
     overflow: clip;
     aspect-ratio: var(--_ratio, 4 / 3);
     border-radius: var(--radius-lg, 1rem);
     background: var(--color-surface, #f3f4f1);
+  }
+  .media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent);
+    pointer-events: none;
   }
   .media img {
     display: block;
@@ -144,7 +165,7 @@ const styleText = (value: unknown) =>
     margin: 0;
     color: var(--color-accent, #1f4f5f);
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: clamp(2.75rem, 1rem + 7cqi, 6rem);
+    font-size: clamp(1.75rem, 0.75rem + 7cqi, 6rem);
     font-variant-numeric: lining-nums;
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
@@ -211,16 +232,14 @@ const styleText = (value: unknown) =>
       align-items: start;
       gap: clamp(2rem, 5cqi, 4.5rem);
     }
-    .row:not(.text-only) .text {
+    .row .text {
       padding-block-start: 1.25rem;
       border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
     }
-    .start-media .row:nth-child(even) .media,
-    .start-text .row:nth-child(odd) .media {
+    .row.flip .media {
       order: 2;
     }
-    .start-media .row:nth-child(even):not(.text-only),
-    .start-text .row:nth-child(odd):not(.text-only) {
+    .row.flip:not(.text-only) {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
   }

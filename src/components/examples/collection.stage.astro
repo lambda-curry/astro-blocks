@@ -1,0 +1,144 @@
+---
+// Preview stage for Collection: renders approved CC0 architecture photographs from gallery-media.json
+// resolved through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path
+// at revision 0, and checked-in MIT SVGs with truthful alt text and credits on an un-uploaded draft).
+// The portable copied usage snippet in collection.astro stays self-contained.
+import Collection from "../blocks/Collection.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const resolve = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const projectPhotos = [
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "weir", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0" },
+  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "linden", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda daen_2chinda, CC0" },
+  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "alder", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, credit: "Photo: PhotoArch1, CC0" },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const photosReady = projectPhotos.every((item) => item.src !== undefined);
+const photo = Object.fromEntries(projectPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
+const cards = photosReady
+  ? [
+      {
+        title: "Weir Cottage",
+        text: "Pale blockwork pavilion set back among tall gums with a deep gravel arrival court and sheltered south veranda.",
+        href: "/work/weir-cottage",
+        image: { src: photo.weir.src, alt: photo.weir.alt, width: photo.weir.width, height: photo.weir.height },
+        label: "Residence",
+        date: "2024",
+        dateLabel: "Completed 2024",
+        meta: ["Ashford", "1,850 sq ft", photo.weir.credit],
+      },
+      {
+        title: "Linden Street Library",
+        text: "A branch library reading room opened onto a planted courtyard with precast concrete stairs and blackened steel rails.",
+        href: "/work/linden-library",
+        image: { src: photo.linden.src, alt: photo.linden.alt, width: photo.linden.width, height: photo.linden.height },
+        label: "Civic",
+        date: "2025",
+        dateLabel: "Completed 2025",
+        meta: ["Eastside", "5,400 sq ft", photo.linden.credit],
+      },
+      {
+        title: "Alder Hill House",
+        text: "Continuous timber wall lining links kitchen, wood stove, and a long dining table facing wooded hills.",
+        href: "/work/light-study",
+        image: { src: photo.alder.src, alt: photo.alder.alt, width: photo.alder.width, height: photo.alder.height },
+        label: "Residence",
+        date: "2026",
+        dateLabel: "Completed 2026",
+        meta: ["Hood River", "2,100 sq ft", photo.alder.credit],
+      },
+    ]
+  : [
+      {
+        title: "Weir Cottage",
+        text: "Four hectares of grazing land on the village edge surveyed before the first drawing.",
+        href: "/work/weir-cottage",
+        image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 },
+        label: "Residence",
+        date: "2024",
+        dateLabel: "Completed 2024",
+        meta: ["Ashford", "Gallery art, MIT"],
+      },
+      {
+        title: "Linden Street Library",
+        text: "A quiet north-facing reading room built around one tall arched window and a long oak table.",
+        href: "/work/linden-library",
+        image: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
+        label: "Civic",
+        date: "2025",
+        dateLabel: "Completed 2025",
+        meta: ["Eastside", "Gallery art, MIT"],
+      },
+      {
+        title: "Estuary Headland Study",
+        text: "Coastal ridge and evening light elevations prepared ahead of site planning.",
+        href: "/work/light-study",
+        image: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 },
+        label: "Study",
+        date: "2026",
+        dateLabel: "Completed 2026",
+        meta: ["Coast", "Gallery art, MIT"],
+      },
+    ];
+---
+
+<Collection
+  title="Selected works"
+  intro="Three completed projects in a balanced 16:10 card grid — illustrative CC0 photographs, not the practice shown."
+  ratio="16 / 10"
+  action={{ label: "All projects", href: "/work" }}
+  items={cards}
+/>
+
+<Collection
+  title="From the journal"
+  layout="list"
+  action={{ label: "Journal archive", href: "/journal" }}
+  items={[
+    {
+      title: "Repairing a book at home: what to try and when to stop",
+      text: "Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.",
+      href: "/journal/home-repair",
+      date: "2026-11-18",
+      dateLabel: "18 November 2026",
+      label: "Guide",
+      meta: ["Conservation", "9 min read"],
+    },
+    {
+      title: "Why we stopped using archival tape",
+      text: "A product sold as safe for decades, and the yellow stains it left on half our pamphlets.",
+      href: "/journal/archival-tape",
+      date: "2026-10-30",
+      dateLabel: "30 October 2026",
+      meta: ["Conservation", "6 min read"],
+    },
+    {
+      title: "A year of the flood letters",
+      text: "Four hundred letters dried, flattened and catalogued, and the families who came to read them.",
+      href: "/journal/flood-letters-year",
+      date: "2026-09-12",
+      dateLabel: "12 September 2026",
+      label: "Collection",
+      meta: ["Archive", "12 min read"],
+    },
+  ]}
+/>
+
+<Collection
+  title="How can we help?"
+  layout="links"
+  items={[
+    { title: "Renew or reserve a book", text: "Renew loans, place holds and see what's due.", href: "/account/loans" },
+    { title: "Book a reading room seat", text: "Two-hour slots, rare books on request.", href: "/visit/reading-room" },
+    { title: "Ask about a donation", text: "Letters, papers and bindings we can take in.", href: "/collections/donate" },
+    { title: "Opening hours and access", text: "Step-free entrance, lockers and quiet rooms.", href: "/visit" },
+  ]}
+/>
