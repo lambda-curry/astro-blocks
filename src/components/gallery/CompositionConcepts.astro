@@ -613,7 +613,7 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
       <p class="concept-num">Concept 07</p>
       <h3 id="concept-numbers-title">Numbers as typography — keep figures, units &amp; exclusions legible on one rail</h3>
       <p>
-        Visitor confidence in a rate schedule comes from three typographic moves: lining tabular figures aligned on a shared vertical rail, quiet qualifiers and units that keep price ranges intact (<code>$85–$120</code> stays one whole figure rather than a large <code>$85</code> with a faint tail), and plain-spoken exclusions placed where a visitor cannot miss them. The same <code>price-board</code> markup shifts from a black-grooved workshop board with a high-visibility exclusion strip to a warm-linen tailoring card with a calm policy line purely through font face, case, weight, and surface tokens.
+        Visitor confidence in a rate schedule comes from three typographic moves: lining tabular figures aligned inside a shared right-hand price column, quiet qualifiers and units that keep price ranges intact (<code>$85–$120</code> stays one whole figure rather than a large <code>$85</code> with a faint tail), and plain-spoken exclusions placed where a visitor cannot miss them. The same <code>price-board</code> markup shifts from a black-grooved workshop board with a high-visibility exclusion strip to a warm-linen tailoring card with a calm policy line purely through font face, case, weight, and surface tokens.
       </p>
       <p class="concept-links">
         Editable block: <a href="/blocks/price-board"><code>price-board</code></a> · Tokens: <code>--sec-board-face</code>, <code>--sec-board-transform</code>, <code>--sec-board-ground</code>, <code>--sec-board-notice</code>
@@ -1278,9 +1278,9 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
     background: #f8f4ec;
     color: #1e1714;
   }
-  /* Gallery essay sits inside /techniques's 72rem column; keep all three dinner categories on one broadsheet row on desktop with >21rem per column so dotted leaders stay visible. */
+  /* Gallery essay sits inside /techniques's 72rem column; keep all three dinner categories on one broadsheet row on desktop with >21rem per column so dotted leaders stay visible regardless of stylesheet order. */
   @media (min-width: 66rem) {
-    .concept-menu-light :global(.is-multi .groups) {
+    .concept-density-band .concept-menu-light :global(.menu-list.is-multi > .groups) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: start;
       column-gap: 1.5rem;
