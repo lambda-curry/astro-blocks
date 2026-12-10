@@ -812,7 +812,7 @@ import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
         }
         const audit = await page.evaluate(() => {
           const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-          const overlaps = (a, b) => a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+          const overlaps = (a, b) => Boolean(a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1);
           const inspect = (id) => {
             const root = document.getElementById(id);
             const over = root.querySelector(".over");
