@@ -432,7 +432,7 @@ const region =
   @container (min-inline-size: 56rem) {
     .layout-mosaic .figures {
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-auto-rows: var(--_row);
+      grid-auto-rows: minmax(var(--_row), auto);
     }
     .layout-mosaic .figures > * {
       grid-column: span 2;
@@ -458,16 +458,25 @@ const region =
     .layout-mosaic .pair,
     .layout-mosaic .pair-figures {
       display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-rows: minmax(calc(var(--_row) * 0.72), 1fr) auto;
       min-block-size: 0;
     }
     .layout-mosaic .pair-figures {
-      grid-template-rows: minmax(0, 1fr);
+      grid-template-rows: minmax(calc(var(--_row) * 0.72), 1fr) auto;
+      row-gap: 0;
+      align-items: stretch;
+    }
+    .layout-mosaic .pair-figures > .figure {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+    .layout-mosaic .image-link {
+      block-size: 100%;
     }
     .layout-mosaic img {
       aspect-ratio: auto;
-      block-size: 100%;
-      min-block-size: 0;
+      block-size: 0;
+      min-block-size: 100%;
     }
   }
   /* A linked caption makes its whole figure the target; the overlay is anchored to the linked figure itself. */
@@ -533,7 +542,7 @@ const region =
   .layout-wall .figures {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-items: end;
+    align-items: start;
     gap: 2.5rem 1rem;
   }
   .layout-wall .figures > :is(.size-l, .pair) {
@@ -562,7 +571,7 @@ const region =
     outline: var(--frame-border, none);
   }
   .layout-wall img {
-    aspect-ratio: var(--_aspect, auto);
+    aspect-ratio: var(--_aspect, 4 / 3);
     object-fit: cover;
     border-radius: 0;
     outline: 0;

@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { copyFile, mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { build } from "astro";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function extractStyleBlock(source) {
+  const match = source.match(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/);
+  assert.ok(match, "expected a <style> block");
+  return match[1];
+}
+
+function rulesMatching(css, selectorPattern) {
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const out = [];
+  const re = /([^{}@]+)\{([^{}]*)\}/g;
+  let m;
+  while ((m = re.exec(stripped))) {
+    const selector = m[1].trim();
+    if (selectorPattern.test(selector)) out.push({ selector, body: m[2] });
+  }
+  return out;
+}
+
+test("Collection omits orphan <ul class=\"items\"> when items is empty and renders it when populated", async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-collection-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/Collection.astro"), join(dir, "src/components/blocks/Collection.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Pager.astro"), join(dir, "src/components/ui/Pager.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import Collection from "../components/blocks/Collection.astro";
+---
+<article id="empty"><Collection title="Empty" layout="list" items={[]} /></article>
+<article id="populated"><Collection title="Populated" layout="list" items={[{ title: "First entry", href: "/first", date: "2026-10-01" }]} /></article>
+`,
+    );
+    await build({ root: dir, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    const emptyBlock = html.match(/<article id="empty">([\s\S]*?)<\/article>/);
+    const populatedBlock = html.match(/<article id="populated">([\s\S]*?)<\/article>/);
+    assert.ok(emptyBlock, "expected rendered #empty wrapper");
+    assert.ok(populatedBlock, "expected rendered #populated wrapper");
+    assert.doesNotMatch(emptyBlock[1], /<ul\b[^>]*class="[^"]*\bitems\b/, "empty Collection must not emit an orphan <ul class='items'>");
+    assert.match(populatedBlock[1], /<ul\b[^>]*class="[^"]*\bitems\b/, "populated Collection must render <ul class='items'>");
+    assert.match(populatedBlock[1], /First entry/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("Article keeps default 68ch measure, hyphenated anywhere-wrapping titles, and unclipped wrapped bylines without leading dots", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/Article.astro"), "utf8");
+  const css = extractStyleBlock(src);
+
+  assert.match(css, /--_measure:\s*var\(--width-text,\s*68ch\)/, "default --width-text fallback must remain 68ch");
+  assert.match(rulesMatching(css, /^\.article$/)[0].body, /overflow-wrap:\s*anywhere/);
+
+  const titleRules = rulesMatching(css, /^\.title$/);
+  assert.ok(titleRules.length > 0, "expected .title rule");
+  assert.match(titleRules[0].body, /hyphens:\s*auto/);
+  assert.doesNotMatch(titleRules[0].body, /overflow-wrap:\s*break-word/, ".title must inherit overflow-wrap: anywhere for min-content grid safety");
+
+  const bylineRules = rulesMatching(css, /^\.byline$/);
+  assert.ok(bylineRules.length > 0, "expected .byline rule");
+  assert.match(bylineRules[0].body, /overflow-x:\s*clip/, ".byline clips the shifted leading-row dot rail");
+
+  const bylineItemRules = rulesMatching(css, /^\.byline-items\s*>\s*\*$/);
+  assert.ok(bylineItemRules.length > 0, "expected .byline-items > * rule");
+  assert.match(bylineItemRules[0].body, /padding-inline-start:\s*1\.5em/, "each fact reserves its separator slot so wrapped lines never clip");
+  assert.match(bylineItemRules[0].body, /box-sizing:\s*border-box/);
+  assert.match(bylineItemRules[0].body, /max-inline-size:\s*100%/);
+
+  const sepRules = rulesMatching(css, /^\.byline-items\s*>\s*\*::before$/);
+  assert.ok(sepRules.length > 0, "expected .byline-items > *::before rule");
+  assert.match(sepRules[0].body, /position:\s*absolute/);
+  assert.match(sepRules[0].body, /inset-inline-start:\s*0/);
+});
+
+test("type-lockup protects highlight contrast, explicit --mark-color, forced-colors, centered rule fit, and hanging quotes", async () => {
+  const css = await readFile(join(ROOT, "src/styles/techniques/type-lockup.css"), "utf8");
+
+  const lockup = rulesMatching(css, /^\.lockup$/)[0];
+  assert.ok(lockup);
+  assert.match(lockup.body, /inline-size:\s*fit-content/);
+  assert.match(lockup.body, /max-inline-size:\s*100%/);
+
+  const lockupChildren = rulesMatching(css, /^\.lockup\s*>\s*\*$/)[0];
+  assert.ok(lockupChildren);
+  assert.match(lockupChildren.body, /min-inline-size:\s*0/);
+  assert.match(lockupChildren.body, /max-inline-size:\s*100%/);
+
+  const centered = rulesMatching(css, /^\.lockup\.is-centered$/)[0];
+  assert.ok(centered);
+  assert.match(centered.body, /margin-inline:\s*auto/);
+
+  const display = rulesMatching(css, /^\.lockup-display$/)[0];
+  assert.ok(display);
+  assert.match(display.body, /overflow-wrap:\s*anywhere/);
+  assert.match(display.body, /hyphens:\s*auto/);
+
+  const highlight = rulesMatching(css, /^\.mark-highlight$/)[0];
+  assert.ok(highlight);
+  assert.match(
+    highlight.body,
+    /var\(--mark-color,\s*color-mix\(in oklab,\s*var\(--color-accent,\s*#1f4f5f\)\s*22%,\s*transparent\)\)/,
+    "default highlight band must dilute --color-accent while preserving explicit --mark-color overrides",
+  );
+  assert.match(css, /@media\s*\(forced-colors:\s*active\)[\s\S]*?\.mark-highlight[\s\S]*?text-decoration:\s*underline/, "forced-colors underline fallback must stay intact");
+
+  const lockupHang = rulesMatching(css, /^\.lockup:has\(\.lockup-hang\)$/)[0];
+  assert.ok(lockupHang, "expected .lockup:has(.lockup-hang) rule so words and credit share the reserved hang gutter");
+  assert.match(lockupHang.body, /padding-inline-start:\s*var\(--lockup-hang-width,\s*0\.35em\)/);
+
+  const hang = rulesMatching(css, /^\.lockup-hang$/)[0];
+  assert.ok(hang);
+  assert.match(hang.body, /padding-inline-start:\s*var\(--lockup-hang-width,\s*0\.35em\)/);
+
+  const nestedHang = rulesMatching(css, /^\.lockup\s+\.lockup-hang$/)[0];
+  assert.ok(nestedHang);
+  assert.match(nestedHang.body, /padding-inline-start:\s*0\s*;/);
+
+  const hangMark = rulesMatching(css, /^\.lockup-hang\s+\.lockup-hang-mark$/)[0];
+  assert.ok(hangMark);
+  assert.match(hangMark.body, /display:\s*inline\s*;/, "opening quote stays inline (not inline-block) so narrow lockups never orphan it on its own line");
+
+  assert.match(css, /@supports\s*\(text-box-trim:\s*trim-start\)[\s\S]*?\.lockup-display\.lockup-hang[\s\S]*?text-box-trim:\s*trim-start/, "hanging display quotes must preserve bottom descender clearance above the credit rule");
+});
+
+test("Gallery prevents mosaic crush without inflating short-caption leads or collapsing pairs, and aligns wall mats on the top rail", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/Gallery.astro"), "utf8");
+  const css = extractStyleBlock(src);
+
+  const mosaicWide = css.slice(css.indexOf("@container (min-inline-size: 56rem)"));
+  assert.match(mosaicWide, /grid-auto-rows:\s*minmax\(var\(--_row\),\s*auto\)/, "mosaic rows must grow with dense captions");
+  assert.match(mosaicWide, /grid-template-rows:\s*minmax\(calc\(var\(--_row\)\s*\*\s*0\.72\),\s*1fr\)\s*auto/, "mosaic figures must enforce a minimum image track height");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.pair-figures\s*\{[\s\S]*?grid-template-rows:\s*minmax\(calc\(var\(--_row\)\s*\*\s*0\.72\),\s*1fr\)\s*auto;[\s\S]*?row-gap:\s*0\s*;[\s\S]*?align-items:\s*stretch\s*;/, "mosaic pair figures must share image/caption tracks with zero row-gap and stretch cleanly");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.pair-figures\s*>\s*\.figure\s*\{[\s\S]*?grid-row:\s*span\s+2;[\s\S]*?grid-template-rows:\s*subgrid\s*;/, "mosaic pair children must subgrid their image and caption rows so uneven captions keep both images equal height");
+  assert.match(mosaicWide, /\.layout-mosaic\s+\.image-link\s*\{\s*block-size:\s*100%;\s*\}/, "linked mosaic images must stretch to fill their image track");
+  assert.match(mosaicWide, /\.layout-mosaic\s+img\s*\{[\s\S]*?aspect-ratio:\s*auto;[\s\S]*?block-size:\s*0;[\s\S]*?min-block-size:\s*100%;/, "mosaic images must keep intrinsic auto aspect without inflating short-caption rows");
+
+  const wallFigures = rulesMatching(css, /^\.layout-wall\s+\.figures$/)[0];
+  assert.ok(wallFigures);
+  assert.match(wallFigures.body, /align-items:\s*start/, "wall mats must align along the top hanging rail at tablet widths");
+
+  const wallImg = rulesMatching(css, /^\.layout-wall\s+img$/)[0];
+  assert.ok(wallImg);
+  assert.match(wallImg.body, /aspect-ratio:\s*var\(--_aspect,\s*4\s*\/\s*3\)/, "wall images without explicit dimensions must match the 4/3 flex-basis fallback");
+});

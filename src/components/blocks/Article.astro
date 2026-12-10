@@ -251,6 +251,7 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: var(--leading-tight, 1);
+    hyphens: auto;
     text-wrap: balance;
   }
   .dek {
@@ -261,7 +262,7 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
     text-wrap: pretty;
   }
   .byline {
-    overflow: clip;
+    overflow-x: clip;
     margin: clamp(1.5rem, 4cqi, 2.25rem) 0 0;
     padding-block-start: 1rem;
     border-block-start: 1px solid var(--_rule);
@@ -269,16 +270,24 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     font-variant-numeric: lining-nums tabular-nums;
   }
-  /* Every fact has a separator before it, pulled into a margin the byline clips, so no wrapped line starts with one. */
+  /* Every fact reserves its separator slot via inline-start padding and sits in a -1.5em shifted rail clipped by
+     .byline, so wrapped flex rows never start with a leading dot and multi-line facts never clip at inline-start. */
   .byline-items {
     display: flex;
     flex-wrap: wrap;
     row-gap: 0.25rem;
     margin-inline-start: -1.5em;
   }
+  .byline-items > * {
+    position: relative;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding-inline-start: 1.5em;
+  }
   .byline-items > *::before {
     content: "·" / "";
-    display: inline-block;
+    position: absolute;
+    inset-inline-start: 0;
     inline-size: 1.5em;
     text-align: center;
   }
