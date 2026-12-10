@@ -608,6 +608,8 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
   rows={[
     { name: "Commuter tune-up", price: "$85–$120" },
     { name: "Short range", price: "$85–120" },
+    { name: "Trailing space range", price: "$85–120 " },
+    { name: "Colon qualifier range", price: "$85–120: parts included" },
     { name: "Short hourly range", price: "$85–120 / hr" },
     { name: "Feasibility study", price: "$3,400–$4,800" },
     { name: "Wheel build", price: "from $95 per wheel" },
@@ -620,6 +622,7 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     { name: "Compact duration", price: "$45–60 min" },
     { name: "Spelled minutes duration", price: "$45–60 minutes" },
     { name: "Spelled seconds duration", price: "$45-60 seconds" },
+    { name: "Inches measure", price: "$45–60 in." },
     { name: "Em-dash duration", price: "$45 — 60 min" },
     { name: "Flat repair", price: "$12 plus tube" },
   ]}
@@ -631,15 +634,17 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
     assert.deepEqual(
       figures,
-      ["$85–$120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
+      ["$85–$120", "$85–120", "$85–120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
       "first price expression (range, prefix/suffix currency, or Free) must stay intact inside .figure without absorbing durations",
     );
+    assert.match(html, /: parts included/, "colon-delimited qualifier after range must remain quiet tail");
     assert.match(html, /with a \$50 purchase/, "purchase condition after Free must remain quiet tail");
     assert.match(html, /- 60 min/, "duration after hyphen must remain quiet tail");
     assert.match(html, /– 60 min/, "duration after en-dash must remain quiet tail");
     assert.match(html, /–60 min/, "compact duration must remain intact quiet tail without mid-number split");
     assert.match(html, /–60 minutes/, "spelled-out minutes duration must remain intact quiet tail");
     assert.match(html, /-60 seconds/, "spelled-out seconds duration must remain intact quiet tail");
+    assert.match(html, /–60 in\./, "imperial inches qualifier must remain intact quiet tail");
     assert.match(html, /— 60 min/, "duration after em-dash must remain quiet tail");
     assert.match(html, /per wheel/, "trailing unit qualifier must never be lost");
     assert.match(html, /plus tube/, "trailing condition must never be lost");
