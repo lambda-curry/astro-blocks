@@ -157,4 +157,43 @@ test("Gallery prevents mosaic crush without inflating short-caption leads or col
   const wallImg = rulesMatching(css, /^\.layout-wall\s+img$/)[0];
   assert.ok(wallImg);
   assert.match(wallImg.body, /aspect-ratio:\s*var\(--_aspect,\s*4\s*\/\s*3\)/, "wall images without explicit dimensions must match the 4/3 flex-basis fallback");
+
+  const wallBandLabel = rulesMatching(css, /^\.layout-wall:is\(\.tone-inverse,\s*\.tone-accent\)\s+figcaption$/)[0];
+  assert.ok(wallBandLabel, "inverse/accent wall labels must override the default accent border rule");
+  assert.match(
+    wallBandLabel.body,
+    /border-inline-start-color:\s*var\(--sec-wall-label-rule,\s*color-mix\(in oklab,\s*var\(--_wink\)\s*72%,\s*var\(--_wground\)\)\)/,
+    "inverse/accent wall label rule must use contrast-safe band ink while preserving explicit --sec-wall-label-rule overrides",
+  );
+});
+
+test("Gallery usage stays self-contained while live stage uses approved CC0 photography with truthful SVG fallback and keeps all destinations", async () => {
+  const example = await readFile(join(ROOT, "src/components/examples/gallery.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/gallery.stage.astro"), "utf8");
+  const galleryCatalog = JSON.parse(await readFile(join(ROOT, "src/data/gallery-catalog.json"), "utf8"));
+  assert.doesNotMatch(example, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied gallery.astro usage must stay self-contained without external raster paths");
+  assert.doesNotMatch(stage, /data:image\/svg\+xml/, "live gallery.stage.astro specimen should not render inline SVG cartoons");
+  assert.match(stage, /\/gallery\/architecture-02-house-in-trees\.jpg/);
+  assert.match(stage, /\/gallery\/cma-2020-164\.jpg/);
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /archReady/);
+  assert.match(stage, /printsReady/);
+  assert.match(stage, /darkPrintsReady/);
+  assert.match(stage, /tone="inverse"/);
+  for (const route of [
+    "/prints/fern",
+    "/prints/shell",
+    "/prints/seed-heads",
+    "/prints/cornflowers",
+    "/prints/pear",
+    "/prints/moth",
+    "/shop/harbour-vase",
+    "/shop/breakfast-bowls",
+    "/shop/storage-jar",
+    "/work/weir-cottage",
+    "/work/linden-library",
+    "/work/light-study",
+  ]) {
+    assert.ok(galleryCatalog.exampleDestinations.includes(route), `gallery-catalog.json must retain ${route}`);
+  }
 });
