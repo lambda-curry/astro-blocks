@@ -197,8 +197,36 @@ const { src, alt, credit, position, positionWide } = crops[crop];
     grid-template-rows: subgrid;
   }
   .property-opening :global(.stage::before) {
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--_veil) 24%, transparent), transparent 29%),
-      linear-gradient(to top, var(--_veil), color-mix(in srgb, var(--_veil) 65%, transparent) 26%, transparent 54%);
+    background:
+      linear-gradient(to bottom, color-mix(in srgb, var(--_veil) 24%, transparent), transparent 29%),
+      linear-gradient(
+        to top,
+        var(--_veil) 0%,
+        color-mix(in oklab, var(--_veil) 94%, transparent) 22%,
+        color-mix(in oklab, var(--_veil) 84%, transparent) 38%,
+        color-mix(in oklab, var(--_veil) 70%, transparent) 52%,
+        color-mix(in oklab, var(--_veil) 48%, transparent) 64%,
+        color-mix(in oklab, var(--_veil) 24%, transparent) 74%,
+        color-mix(in oklab, var(--_veil) 7%, transparent) 83%,
+        transparent 90%
+      );
+  }
+  @media (width < 47rem) {
+    .property-opening :global(.stage::before) {
+      background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--_veil) 24%, transparent), transparent 29%),
+        linear-gradient(
+          to top,
+          var(--_veil) 0%,
+          color-mix(in oklab, var(--_veil) 94%, transparent) 28%,
+          color-mix(in oklab, var(--_veil) 86%, transparent) 48%,
+          color-mix(in oklab, var(--_veil) 74%, transparent) 62%,
+          color-mix(in oklab, var(--_veil) 54%, transparent) 73%,
+          color-mix(in oklab, var(--_veil) 28%, transparent) 82%,
+          color-mix(in oklab, var(--_veil) 9%, transparent) 89%,
+          transparent 95%
+        );
+    }
   }
   .property-opening :global(.words) {
     grid-area: 2 / 1;

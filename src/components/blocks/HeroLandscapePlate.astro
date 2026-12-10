@@ -68,7 +68,7 @@ const styleText = (value: unknown) =>
 const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWide}`].filter(Boolean).join("; ");
 ---
 
-<section {...attrs} class:list={["hero-landscape-plate", `tone-${tone}`, `name-${size}`, { "has-header": hasHeader, "has-caption": caption }, className]} style={vars}>
+<section {...attrs} class:list={["hero-landscape-plate", `tone-${tone}`, `name-${size}`, { "has-header": hasHeader, "has-lede": Boolean(lede), "has-caption": Boolean(caption) }, className]} style={vars}>
   <div class="stage">
     <div class="photo">
       <slot name="media">
@@ -81,18 +81,10 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       </div>
     )}
     <div class="words">
-      <Heading class="name">
-        <span class="ink">{title}</span>
-      </Heading>
-      {
-        lede && (
-          <p class="lede">
-            <span class="ink">{lede}</span>
-          </p>
-        )
-      }
+      <Heading class="name">{title}</Heading>
+      {lede && <p class="lede">{lede}</p>}
+      {caption && <p class="caption">{caption}</p>}
     </div>
-    {caption && <p class="caption">{caption}</p>}
   </div>
   {tasks.length > 0 && (
   <nav class="index" aria-label={tasksLabel}>
@@ -119,10 +111,16 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     --_veil: var(--hero-plate-veil, var(--color-bg, #ffffff));
     --_rail: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
     --_rule: var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent));
+    --_scrim-x: 16%;
+    --_foot-veil: none;
+    --_wide-foot-veil: none;
     container-type: inline-size;
     overflow-wrap: anywhere;
     background: var(--_veil);
     color: var(--color-text, #1b1f22);
+  }
+  .hero-landscape-plate:dir(rtl) {
+    --_scrim-x: 84%;
   }
   /* Night: the veil is the inverse ground and the type turns light; the header in the slot follows. */
   .tone-dark {
@@ -135,6 +133,35 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     --color-bg: var(--color-inverse-bg, #1b1f22);
     color-scheme: dark;
   }
+  .has-lede,
+  .has-caption {
+    --_foot-veil: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--_veil) 98%, transparent) 0%,
+      color-mix(in oklab, var(--_veil) 95%, transparent) 14%,
+      color-mix(in oklab, var(--_veil) 86%, transparent) 24%,
+      color-mix(in oklab, var(--_veil) 68%, transparent) 33%,
+      color-mix(in oklab, var(--_veil) 42%, transparent) 42%,
+      color-mix(in oklab, var(--_veil) 19%, transparent) 50%,
+      color-mix(in oklab, var(--_veil) 6%, transparent) 57%,
+      color-mix(in oklab, var(--_veil) 1%, transparent) 62%,
+      transparent 67%
+    );
+  }
+  .has-lede {
+    --_wide-foot-veil: radial-gradient(
+      ellipse 58% 64% at var(--_scrim-x) 92%,
+      color-mix(in oklab, var(--_veil) 92%, transparent) 0%,
+      color-mix(in oklab, var(--_veil) 88%, transparent) 26%,
+      color-mix(in oklab, var(--_veil) 76%, transparent) 44%,
+      color-mix(in oklab, var(--_veil) 56%, transparent) 59%,
+      color-mix(in oklab, var(--_veil) 33%, transparent) 72%,
+      color-mix(in oklab, var(--_veil) 14%, transparent) 83%,
+      color-mix(in oklab, var(--_veil) 4%, transparent) 91%,
+      color-mix(in oklab, var(--_veil) 0.8%, transparent) 96%,
+      transparent 100%
+    );
+  }
   .stage {
     position: relative;
     isolation: isolate;
@@ -142,15 +169,31 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     min-block-size: var(--hero-plate-height, clamp(28rem, 72svh, 42rem));
     overflow: hidden;
   }
-  /* The mist: the photograph clears in the middle and dissolves into the page at its top and foot. */
+  .has-header .stage {
+    grid-template-rows: auto 1fr;
+  }
+  /* Image-level cubic-eased veil: dissolves smoothly from the top sky (and bottom mist via --_foot-veil when
+     lede/caption sit at the foot) into the page ground with no glyph halos, opaque card edges, or hard gradient
+     steps. Kept on the single .stage::before selector so caller overrides (.property-opening .stage::before) win. */
   .stage::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
+    pointer-events: none;
     background:
-      linear-gradient(to top, color-mix(in oklab, var(--_veil) 96%, transparent) 0%, color-mix(in oklab, var(--_veil) 82%, transparent) 17%, transparent 44%),
-      linear-gradient(to bottom, color-mix(in oklab, var(--_veil) 92%, transparent) 0%, color-mix(in oklab, var(--_veil) 60%, transparent) 24%, transparent 55%);
+      var(--_foot-veil),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--_veil) 94%, transparent) 0%,
+        color-mix(in oklab, var(--_veil) 90%, transparent) 16%,
+        color-mix(in oklab, var(--_veil) 82%, transparent) 28%,
+        color-mix(in oklab, var(--_veil) 64%, transparent) 39%,
+        color-mix(in oklab, var(--_veil) 38%, transparent) 49%,
+        color-mix(in oklab, var(--_veil) 16%, transparent) 58%,
+        color-mix(in oklab, var(--_veil) 4%, transparent) 65%,
+        transparent 71%
+      );
   }
   .photo {
     position: absolute;
@@ -167,26 +210,16 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     object-position: var(--_pos);
     filter: var(--hero-plate-filter, saturate(0.5) contrast(1.03));
   }
+  /* A header placed over the sky stays in flow above the name so wrapped links or 200% text never collide with h1. */
   .over {
-    position: absolute;
-    inset: 0 0 auto;
+    position: relative;
     z-index: 2;
+    background: transparent;
+    --color-muted: var(--color-text, #1b1f22);
   }
-  /* A header placed over the sky drops its own ground and reads on the solid mist, feathered below its foot. */
   .over > :global(*) {
     background: transparent;
     border-color: transparent;
-  }
-  .over {
-    background: var(--_veil);
-  }
-  .over::after {
-    content: "";
-    position: absolute;
-    inset: 100% 0 auto;
-    block-size: 2rem;
-    background: linear-gradient(to bottom, var(--_veil), transparent);
-    pointer-events: none;
   }
   .words {
     display: flex;
@@ -196,61 +229,7 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     padding-block: var(--hero-plate-top, 2.5rem) 1.25rem;
   }
   .has-header .words {
-    padding-block-start: var(--hero-plate-top, 7.5rem);
-  }
-  /* Each line of the name and the lede sits on the paired ground: solid under the glyphs, feathered only at the outer
-     edge, so it keeps the palette's own contrast over any photograph, crop or custom palette. The plate's gradients
-     set the mood. */
-  .ink {
-    background: var(--_veil);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    box-shadow: 0 0 0.6em 0.3em var(--_veil);
-  }
-  /* The name keeps the plate between its letters: its ground follows the letter shapes, a solid ring under and round
-     every glyph and a soft mist outside it. */
-  .name .ink {
-    background: none;
-    box-shadow: none;
-    text-shadow:
-      0 0 0 var(--_veil),
-      0.025em 0 0 var(--_veil),
-      0.024em 0.006em 0 var(--_veil),
-      0.022em 0.012em 0 var(--_veil),
-      0.018em 0.018em 0 var(--_veil),
-      0.013em 0.022em 0 var(--_veil),
-      0.006em 0.024em 0 var(--_veil),
-      0 0.025em 0 var(--_veil),
-      -0.006em 0.024em 0 var(--_veil),
-      -0.012em 0.022em 0 var(--_veil),
-      -0.018em 0.018em 0 var(--_veil),
-      -0.022em 0.012em 0 var(--_veil),
-      -0.024em 0.006em 0 var(--_veil),
-      -0.025em 0 0 var(--_veil),
-      -0.024em -0.006em 0 var(--_veil),
-      -0.022em -0.012em 0 var(--_veil),
-      -0.018em -0.018em 0 var(--_veil),
-      -0.013em -0.022em 0 var(--_veil),
-      -0.006em -0.024em 0 var(--_veil),
-      0 -0.025em 0 var(--_veil),
-      0.006em -0.024em 0 var(--_veil),
-      0.013em -0.022em 0 var(--_veil),
-      0.018em -0.018em 0 var(--_veil),
-      0.022em -0.013em 0 var(--_veil),
-      0.024em -0.006em 0 var(--_veil),
-      0 0 0.3em var(--_veil);
-  }
-  /* The lede reads on one solid card of the veil, feathered at its edge, rather than a strip per line. */
-  .lede {
-    align-self: flex-start;
-    padding-inline: 0.75rem;
-    background: var(--_veil);
-    border-radius: 0.5rem;
-    box-shadow: 0 0 1.25rem 0.75rem var(--_veil);
-  }
-  .lede .ink {
-    background: none;
-    box-shadow: none;
+    padding-block-start: var(--hero-plate-top, clamp(0.75rem, 2.5svh, 1.75rem));
   }
   .name {
     margin: 0;
@@ -271,8 +250,8 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
   .lede {
     max-inline-size: 30ch;
     margin-block: auto 0;
-    margin-inline: -0.75rem 0;
-    padding-block-start: 1rem;
+    margin-inline: 0;
+    padding-block-start: 1.5rem;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: clamp(1.3rem, 1.12rem + 0.75vw, 1.8rem);
     font-weight: 400;
@@ -337,22 +316,18 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       transition: none;
     }
   }
-  /* The disclosure is set on the plate itself, in its lower corner, so it is read with the photograph. */
+  /* The disclosure stays in-flow at every width so long copy, omitted ledes, and 200% text-only zoom never
+     overlap the lede or clip above the stage; on wide plates it aligns cleanly to the lower far corner. */
   .caption {
-    position: absolute;
-    z-index: 2;
-    inset-block-end: 0.75rem;
-    inset-inline-end: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
-    max-inline-size: min(26rem, 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
-    margin: 0;
-    padding: 0.2rem 0.55rem;
-    background: var(--_veil);
+    margin: auto 0 0;
+    padding-block-start: 0.75rem;
     color: var(--color-muted, #555c62);
     font-size: 0.8125rem;
     line-height: 1.35;
   }
-  .has-caption .lede {
-    margin-block-end: 2.25rem;
+  .lede + .caption {
+    margin-block-start: 0.85rem;
+    padding-block-start: 0;
   }
   /* Wide: the plate fills the screen under the header, the lede stays narrow and the tasks run as one ruled row. */
   @container (min-width: 60rem) {
@@ -361,8 +336,29 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     }
     .stage::before {
       background:
-        linear-gradient(to top right, color-mix(in oklab, var(--_veil) 62%, transparent) 0%, transparent 36%),
-        linear-gradient(to bottom, color-mix(in oklab, var(--_veil) 92%, transparent) 0%, color-mix(in oklab, var(--_veil) 60%, transparent) 24%, transparent 58%);
+        var(--_wide-foot-veil),
+        radial-gradient(
+          ellipse 68% 54% at var(--_scrim-x) 26%,
+          color-mix(in oklab, var(--_veil) 78%, transparent) 0%,
+          color-mix(in oklab, var(--_veil) 70%, transparent) 28%,
+          color-mix(in oklab, var(--_veil) 54%, transparent) 48%,
+          color-mix(in oklab, var(--_veil) 32%, transparent) 66%,
+          color-mix(in oklab, var(--_veil) 14%, transparent) 80%,
+          color-mix(in oklab, var(--_veil) 3.5%, transparent) 91%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          color-mix(in oklab, var(--_veil) 94%, transparent) 0%,
+          color-mix(in oklab, var(--_veil) 90%, transparent) 14%,
+          color-mix(in oklab, var(--_veil) 82%, transparent) 26%,
+          color-mix(in oklab, var(--_veil) 66%, transparent) 36%,
+          color-mix(in oklab, var(--_veil) 44%, transparent) 46%,
+          color-mix(in oklab, var(--_veil) 22%, transparent) 55%,
+          color-mix(in oklab, var(--_veil) 7%, transparent) 63%,
+          color-mix(in oklab, var(--_veil) 1.2%, transparent) 70%,
+          transparent 75%
+        );
     }
     .photo :global(img),
     .photo :global(picture) {
@@ -372,11 +368,25 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     .words {
       padding-block: var(--hero-plate-top, 2.5rem) 2.75rem;
     }
+    .has-caption .words {
+      padding-block-end: 0.85rem;
+    }
     .has-header .words {
-      padding-block-start: var(--hero-plate-top, 5.75rem);
+      padding-block-start: var(--hero-plate-top, clamp(0.75rem, 2.2svh, 1.5rem));
     }
     .lede {
       max-inline-size: 26ch;
+    }
+    .caption {
+      align-self: flex-end;
+      box-sizing: border-box;
+      max-inline-size: min(26rem, 100%);
+      margin: auto 0 0;
+      padding: 0.2rem 0.55rem;
+      background: var(--_veil);
+    }
+    .lede + .caption {
+      margin-block-start: 0.75rem;
     }
     .tail {
       display: inline;
@@ -389,7 +399,8 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas: "label arrow" "line line";
       row-gap: 0.35rem;
-      padding: 1.15rem 2rem 1.35rem 0;
+      padding-block: 1.15rem 1.35rem;
+      padding-inline: 0 2rem;
     }
     .index a + a {
       padding-inline-start: 2rem;
