@@ -609,6 +609,9 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     { name: "Commuter tune-up", price: "$85–$120" },
     { name: "Short range", price: "$85–120" },
     { name: "Trailing space range", price: "$85–120 " },
+    { name: "Decimal range", price: "$85–120.50" },
+    { name: "Sentence period range", price: "$85–120. Installation included" },
+    { name: "Comma qualifier range", price: "$85–120, parts extra" },
     { name: "Colon qualifier range", price: "$85–120: parts included" },
     { name: "In-total qualifier range", price: "$85–120 in total" },
     { name: "Prose qualifier range", price: "$85–120 includes installation" },
@@ -624,6 +627,8 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     { name: "Compact duration", price: "$45–60 min" },
     { name: "Spelled minutes duration", price: "$45–60 minutes" },
     { name: "Spelled seconds duration", price: "$45-60 seconds" },
+    { name: "Hyphenated minute modifier", price: "$45–60-minute turnaround" },
+    { name: "Hyphenated hour modifier", price: "$45-24-hour service" },
     { name: "Inches measure", price: "$45–60 in." },
     { name: "Colon time duration", price: "$45–1:30 turnaround" },
     { name: "Em-dash duration", price: "$45 — 60 min" },
@@ -637,9 +642,11 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
     assert.deepEqual(
       figures,
-      ["$85–$120", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
+      ["$85–$120", "$85–120", "$85–120", "$85–120.50", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
       "first price expression (range, prefix/suffix currency, or Free) must stay intact inside .figure without absorbing durations",
     );
+    assert.match(html, /\. Installation included/, "sentence period after range must remain in quiet tail");
+    assert.match(html, /, parts extra/, "comma-delimited qualifier after range must remain in quiet tail");
     assert.match(html, /: parts included/, "colon-delimited qualifier after range must remain quiet tail");
     assert.match(html, /in total/, "in-total qualifier after range must remain quiet tail");
     assert.match(html, /includes installation/, "prose qualifier after range must remain quiet tail");
@@ -649,6 +656,8 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     assert.match(html, /–60 min/, "compact duration must remain intact quiet tail without mid-number split");
     assert.match(html, /–60 minutes/, "spelled-out minutes duration must remain intact quiet tail");
     assert.match(html, /-60 seconds/, "spelled-out seconds duration must remain intact quiet tail");
+    assert.match(html, /–60-minute turnaround/, "hyphenated minute modifier must remain intact quiet tail");
+    assert.match(html, /-24-hour service/, "hyphenated hour modifier must remain intact quiet tail");
     assert.match(html, /–60 in\./, "imperial inches qualifier must remain intact quiet tail");
     assert.match(html, /–1:30 turnaround/, "colon-formatted time duration must remain intact quiet tail");
     assert.match(html, /— 60 min/, "duration after em-dash must remain quiet tail");
