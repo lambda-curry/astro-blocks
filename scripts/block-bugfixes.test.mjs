@@ -622,6 +622,10 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     { name: "Conditional free", price: "Free with a $50 purchase" },
     { name: "Paid then free", price: "$120 / hr (free consult)" },
     { name: "Suffix currency range", price: "85 €–120 € / h" },
+    { name: "EU prefix decimal", price: "€1.250,50" },
+    { name: "EU suffix decimal", price: "1.250,50 €" },
+    { name: "EU prefix range", price: "€1.250,50–€1.800,00" },
+    { name: "EU suffix range", price: "1.250,50 €–1.800,00 €" },
     { name: "Hyphen duration", price: "$45 - 60 min" },
     { name: "En-dash duration", price: "$45 – 60 min" },
     { name: "Compact duration", price: "$45–60 min" },
@@ -642,7 +646,7 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
     assert.deepEqual(
       figures,
-      ["$85–$120", "$85–120", "$85–120", "$85–120.50", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
+      ["$85–$120", "$85–120", "$85–120", "$85–120.50", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$85–120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "€1.250,50", "1.250,50 €", "€1.250,50–€1.800,00", "1.250,50 €–1.800,00 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
       "first price expression (range, prefix/suffix currency, or Free) must stay intact inside .figure without absorbing durations",
     );
     assert.match(html, /\. Installation included/, "sentence period after range must remain in quiet tail");
