@@ -22,6 +22,15 @@ const archSrc = media("/gallery/architecture-02-house-in-trees.jpg");
 const diningSrc = media("/gallery/restaurant-06-window-table.jpg");
 const archReady = archSrc !== undefined;
 const diningReady = diningSrc !== undefined;
+const stageCredits =
+  archReady && diningReady
+    ? "Illustrative stock photography (not the businesses shown): ColonelLight, CC0; Greibike, CC0."
+    : !archReady && !diningReady
+      ? "Gallery art, MIT."
+      : [
+          archReady ? "Halden Roe: Photo: ColonelLight, CC0 (illustrative stock, not the business shown)." : "Halden Roe: Gallery art, MIT.",
+          diningReady ? "Osteria Sorella: Photo: Greibike, CC0 (illustrative stock, not the business shown)." : "Osteria Sorella: Gallery art, MIT.",
+        ].join(" ");
 ---
 
 <div class="stage-bleed">
@@ -106,11 +115,7 @@ const diningReady = diningSrc !== undefined;
   >
     <p slot="meta">Wednesday–Sunday, 18:00–22:30 · Walk-ins welcome at the marble bar</p>
   </HeroSplit>
-  <footer class="stage-credits">
-    {archReady && diningReady
-      ? "Illustrative stock photography (not the businesses shown): ColonelLight, CC0; Greibike, CC0."
-      : "Gallery art, MIT."}
-  </footer>
+  <footer class="stage-credits">{stageCredits}</footer>
 </div>
 
 <style>

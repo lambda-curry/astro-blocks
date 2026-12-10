@@ -21,14 +21,20 @@ const photoReady = stylusSrc !== undefined;
 
 <div class="stage-bleed">
   <HeaderMinimal
-    brand="Halfspeed Mastering"
-    navLabel="Halfspeed Mastering navigation"
-    links={[
-      { label: "Sessions", href: "/courses" },
-      { label: "Studio", href: "/studio" },
-      { label: "Work", href: "/work" },
-    ]}
-    action={{ label: "Book a cut", href: "/book" }}
+    brand={photoReady ? "Halfspeed Mastering" : "Saltmarsh Sailing"}
+    navLabel={photoReady ? "Halfspeed Mastering navigation" : "Saltmarsh Sailing navigation"}
+    links={photoReady
+      ? [
+          { label: "Sessions", href: "/courses" },
+          { label: "Studio", href: "/studio" },
+          { label: "Work", href: "/work" },
+        ]
+      : [
+          { label: "Taster", href: "/taster" },
+          { label: "Courses", href: "/courses" },
+          { label: "Studio", href: "/studio" },
+        ]}
+    action={photoReady ? { label: "Book a cut", href: "/book" } : { label: "Book a taster", href: "/taster" }}
   />
 </div>
 <HeroImmersive

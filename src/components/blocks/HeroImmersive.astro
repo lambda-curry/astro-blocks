@@ -131,111 +131,120 @@ const styleText = (value: unknown) =>
     object-fit: cover;
     object-position: var(--_position, center);
   }
-  /* Single-layer localized cubic-eased scrim: anchors density behind the copy region and feathers
-     smoothly to 0 with no stacked second wash or hard horizontal mask curtain. Header contrast belongs
-     to the header/composition layer (pair bright-top photos with a solid header or dark-top imagery). */
-  .hero-immersive::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(
-      ellipse 96% 112% at 14% 92%,
-      rgb(10 14 18 / 0.82) 0%,
-      rgb(10 14 18 / 0.78) 28%,
-      rgb(10 14 18 / 0.68) 45%,
-      rgb(10 14 18 / 0.5) 60%,
-      rgb(10 14 18 / 0.3) 73%,
-      rgb(10 14 18 / 0.14) 84%,
-      rgb(10 14 18 / 0.04) 92%,
-      rgb(10 14 18 / 0.008) 97%,
-      transparent 100%
-    );
+  /* Single-layer localized cubic-eased scrim (wide containers only): anchors density behind the copy
+     region and feathers smoothly to 0 with no stacked second wash or hard horizontal mask curtain.
+     Header contrast belongs to the header/composition layer (pair bright-top photos with a solid header
+     or dark-top imagery). Mirrors horizontally via --_scrim-x in RTL. */
+  .hero-immersive {
+    --_scrim-x: 14%;
   }
-  .align-start.scrim-soft::before {
-    background: radial-gradient(
-      ellipse 80% 82% at 14% 96%,
-      rgb(10 14 18 / 0.5) 0%,
-      rgb(10 14 18 / 0.38) 28%,
-      rgb(10 14 18 / 0.24) 48%,
-      rgb(10 14 18 / 0.12) 66%,
-      rgb(10 14 18 / 0.04) 82%,
-      rgb(10 14 18 / 0.01) 92%,
-      transparent 100%
-    );
+  .hero-immersive:dir(rtl) {
+    --_scrim-x: 86%;
   }
-  .align-center.scrim-strong::before {
-    background: linear-gradient(
-      to top,
-      rgb(10 14 18 / 0.78) 0%,
-      rgb(10 14 18 / 0.72) 20%,
-      rgb(10 14 18 / 0.6) 36%,
-      rgb(10 14 18 / 0.42) 52%,
-      rgb(10 14 18 / 0.24) 65%,
-      rgb(10 14 18 / 0.11) 77%,
-      rgb(10 14 18 / 0.04) 87%,
-      rgb(10 14 18 / 0.01) 94%,
-      transparent 100%
-    );
-  }
-  .align-center.scrim-soft::before {
-    background: linear-gradient(
-      to top,
-      rgb(10 14 18 / 0.52) 0%,
-      rgb(10 14 18 / 0.38) 26%,
-      rgb(10 14 18 / 0.22) 48%,
-      rgb(10 14 18 / 0.1) 68%,
-      rgb(10 14 18 / 0.03) 84%,
-      transparent 100%
-    );
-  }
-  .align-top.scrim-strong::before {
-    background: radial-gradient(
-      ellipse 94% 126% at 14% 24%,
-      rgb(10 14 18 / 0.84) 0%,
-      rgb(10 14 18 / 0.8) 30%,
-      rgb(10 14 18 / 0.7) 48%,
-      rgb(10 14 18 / 0.52) 63%,
-      rgb(10 14 18 / 0.32) 75%,
-      rgb(10 14 18 / 0.15) 85%,
-      rgb(10 14 18 / 0.04) 93%,
-      rgb(10 14 18 / 0.008) 97%,
-      transparent 100%
-    );
-  }
-  .align-top.scrim-soft::before {
-    background: radial-gradient(
-      ellipse 80% 84% at 14% 12%,
-      rgb(10 14 18 / 0.48) 0%,
-      rgb(10 14 18 / 0.36) 28%,
-      rgb(10 14 18 / 0.22) 48%,
-      rgb(10 14 18 / 0.1) 68%,
-      rgb(10 14 18 / 0.03) 84%,
-      transparent 100%
-    );
-  }
-  .align-middle.scrim-strong::before {
-    background: radial-gradient(
-      ellipse 78% 72% at 50% 52%,
-      rgb(10 14 18 / 0.72) 0%,
-      rgb(10 14 18 / 0.64) 28%,
-      rgb(10 14 18 / 0.48) 48%,
-      rgb(10 14 18 / 0.28) 65%,
-      rgb(10 14 18 / 0.12) 79%,
-      rgb(10 14 18 / 0.04) 90%,
-      transparent 100%
-    );
-  }
-  .align-middle.scrim-soft::before {
-    background: radial-gradient(
-      ellipse 72% 62% at 50% 52%,
-      rgb(10 14 18 / 0.42) 0%,
-      rgb(10 14 18 / 0.28) 34%,
-      rgb(10 14 18 / 0.14) 60%,
-      rgb(10 14 18 / 0.04) 82%,
-      transparent 100%
-    );
+  @container hero-immersive (min-width: 40.01rem) {
+    .hero-immersive::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 96% 112% at var(--_scrim-x) 92%,
+        rgb(10 14 18 / 0.82) 0%,
+        rgb(10 14 18 / 0.78) 28%,
+        rgb(10 14 18 / 0.68) 45%,
+        rgb(10 14 18 / 0.5) 60%,
+        rgb(10 14 18 / 0.3) 73%,
+        rgb(10 14 18 / 0.14) 84%,
+        rgb(10 14 18 / 0.04) 92%,
+        rgb(10 14 18 / 0.008) 97%,
+        transparent 100%
+      );
+    }
+    .align-start.scrim-soft::before {
+      background: radial-gradient(
+        ellipse 80% 82% at var(--_scrim-x) 96%,
+        rgb(10 14 18 / 0.5) 0%,
+        rgb(10 14 18 / 0.38) 28%,
+        rgb(10 14 18 / 0.24) 48%,
+        rgb(10 14 18 / 0.12) 66%,
+        rgb(10 14 18 / 0.04) 82%,
+        rgb(10 14 18 / 0.01) 92%,
+        transparent 100%
+      );
+    }
+    .align-center.scrim-strong::before {
+      background: linear-gradient(
+        to top,
+        rgb(10 14 18 / 0.78) 0%,
+        rgb(10 14 18 / 0.72) 20%,
+        rgb(10 14 18 / 0.6) 36%,
+        rgb(10 14 18 / 0.42) 52%,
+        rgb(10 14 18 / 0.24) 65%,
+        rgb(10 14 18 / 0.11) 77%,
+        rgb(10 14 18 / 0.04) 87%,
+        rgb(10 14 18 / 0.01) 94%,
+        transparent 100%
+      );
+    }
+    .align-center.scrim-soft::before {
+      background: linear-gradient(
+        to top,
+        rgb(10 14 18 / 0.52) 0%,
+        rgb(10 14 18 / 0.38) 26%,
+        rgb(10 14 18 / 0.22) 48%,
+        rgb(10 14 18 / 0.1) 68%,
+        rgb(10 14 18 / 0.03) 84%,
+        transparent 100%
+      );
+    }
+    .align-top.scrim-strong::before {
+      background: radial-gradient(
+        ellipse 94% 126% at var(--_scrim-x) 24%,
+        rgb(10 14 18 / 0.84) 0%,
+        rgb(10 14 18 / 0.8) 30%,
+        rgb(10 14 18 / 0.7) 48%,
+        rgb(10 14 18 / 0.52) 63%,
+        rgb(10 14 18 / 0.32) 75%,
+        rgb(10 14 18 / 0.15) 85%,
+        rgb(10 14 18 / 0.04) 93%,
+        rgb(10 14 18 / 0.008) 97%,
+        transparent 100%
+      );
+    }
+    .align-top.scrim-soft::before {
+      background: radial-gradient(
+        ellipse 80% 84% at var(--_scrim-x) 12%,
+        rgb(10 14 18 / 0.48) 0%,
+        rgb(10 14 18 / 0.36) 28%,
+        rgb(10 14 18 / 0.22) 48%,
+        rgb(10 14 18 / 0.1) 68%,
+        rgb(10 14 18 / 0.03) 84%,
+        transparent 100%
+      );
+    }
+    .align-middle.scrim-strong::before {
+      background: radial-gradient(
+        ellipse 78% 72% at 50% 52%,
+        rgb(10 14 18 / 0.72) 0%,
+        rgb(10 14 18 / 0.64) 28%,
+        rgb(10 14 18 / 0.48) 48%,
+        rgb(10 14 18 / 0.28) 65%,
+        rgb(10 14 18 / 0.12) 79%,
+        rgb(10 14 18 / 0.04) 90%,
+        transparent 100%
+      );
+    }
+    .align-middle.scrim-soft::before {
+      background: radial-gradient(
+        ellipse 72% 62% at 50% 52%,
+        rgb(10 14 18 / 0.42) 0%,
+        rgb(10 14 18 / 0.28) 34%,
+        rgb(10 14 18 / 0.14) 60%,
+        rgb(10 14 18 / 0.04) 82%,
+        transparent 100%
+      );
+    }
   }
   .content {
     position: relative;
@@ -277,9 +286,9 @@ const styleText = (value: unknown) =>
     margin-block-start: 2.25rem;
     --color-focus: #ffffff;
   }
-  /* Keeps dark-accent solid buttons visibly edged against the dark scrim or lower shadow. */
+  /* Keeps dark-accent solid buttons visibly edged against the dark scrim or lower shadow without breaking Button shadows. */
   .actions :global(.ab-button.solid) {
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, #ffffff 28%, transparent), var(--action-shadow, none);
+    border-color: color-mix(in oklab, #ffffff 28%, transparent);
   }
   .align-center .actions,
   .align-middle .actions {
@@ -344,14 +353,11 @@ const styleText = (value: unknown) =>
      the flow and takes whatever height the copy leaves, so a short headline in a tall hero shows more picture
      rather than an empty dark gap. */
   @container hero-immersive (max-width: 40rem) {
-    .hero-immersive::before {
-      background: none;
-    }
     .media {
       position: relative;
       inset: auto;
       flex: 1 0 auto;
-      min-block-size: calc(clamp(12rem, 34svh, 18rem) + 5rem);
+      min-block-size: calc(clamp(12rem, 34svh, 18rem) + 2.5rem);
     }
     .media > :global(*) {
       position: absolute;
@@ -360,8 +366,9 @@ const styleText = (value: unknown) =>
     }
     .content {
       --_pad-top: 0rem;
-      margin-block-start: -5rem;
+      margin-block-start: -2.5rem;
     }
+    /* Smooth cubic-eased transition finishes at solid #101417 above the -2.5rem headline start so mobile copy keeps full contrast even over bright photos. */
     .media::after {
       content: "";
       position: absolute;
@@ -370,11 +377,12 @@ const styleText = (value: unknown) =>
       background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgb(16 20 23 / 0.04) 18%,
-        rgb(16 20 23 / 0.16) 36%,
-        rgb(16 20 23 / 0.38) 54%,
-        rgb(16 20 23 / 0.66) 72%,
-        rgb(16 20 23 / 0.88) 88%,
+        rgb(16 20 23 / 0.06) 14%,
+        rgb(16 20 23 / 0.22) 28%,
+        rgb(16 20 23 / 0.5) 42%,
+        rgb(16 20 23 / 0.78) 54%,
+        rgb(16 20 23 / 0.94) 64%,
+        #101417 70%,
         #101417 100%
       );
     }

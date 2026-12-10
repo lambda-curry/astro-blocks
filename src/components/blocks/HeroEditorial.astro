@@ -282,10 +282,10 @@ const styleText = (value: unknown) =>
       grid-column: 11 / -1;
     }
     /* Without colophon notes, body aligns flush with the headline rail instead of indenting past an empty track. */
-    .hero-editorial:not(:has(.colophon)) .body {
+    .hero-editorial .spread:not(:has(> .colophon)) .body {
       grid-column: 1 / 7;
     }
-    .has-media.media-start:not(:has(.colophon)) .body {
+    .has-media.media-start .spread:not(:has(> .colophon)) .body {
       grid-column: 7 / -1;
     }
     /* Without a picture the title keeps the spread's width and the body uses the open spread cleanly. */
@@ -298,7 +298,7 @@ const styleText = (value: unknown) =>
     .hero-editorial:not(.has-media) .body {
       grid-column: 3 / 10;
     }
-    .hero-editorial:not(.has-media):not(:has(.colophon)) .body {
+    .hero-editorial:not(.has-media) .spread:not(:has(> .colophon)) .body {
       grid-column: 1 / 9;
     }
     .hero-editorial:not(.has-media) .lede {

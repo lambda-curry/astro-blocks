@@ -327,7 +327,7 @@ test("HeroSplit preserves brand accent CTA on tone='surface', restores inverse/a
   assert.match(stage, /\/gallery\/restaurant-06-window-table\.jpg/);
 });
 
-test("HeroImmersive uses a single localized cubic-eased scrim without mask curtain or text-shadow, prevents caption/meta overlap, and stages solid header + CC0 photo", async () => {
+test("HeroImmersive uses a single localized cubic-eased scrim without mask curtain or text-shadow, mirrors in RTL, gates desktop overlays to wide containers, and stages solid header + CC0 photo", async () => {
   const src = await readFile(join(ROOT, "src/components/blocks/HeroImmersive.astro"), "utf8");
   const css = extractStyleBlock(src);
   const usage = await readFile(join(ROOT, "src/components/examples/hero-immersive.astro"), "utf8");
@@ -336,28 +336,32 @@ test("HeroImmersive uses a single localized cubic-eased scrim without mask curta
   assert.doesNotMatch(css, /\.scrim-strong\s+\.content::before/, "stacked .content::before double wash must stay removed");
   assert.doesNotMatch(css, /mask-image:/, "hard horizontal mask-image curtain must stay removed");
   assert.doesNotMatch(css, /text-shadow:/, "text-shadow must not be used as contrast crutch");
-  assert.match(css, /\.hero-immersive::before\s*\{[\s\S]*?radial-gradient\(/, "default scrim uses single-layer localized radial ease");
-  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid\)\s*\{[\s\S]*?box-shadow:\s*inset 0 0 0 1px/, "dark-accent solid CTA keeps subtle inner edge");
+  assert.match(css, /\.hero-immersive:dir\(rtl\)\s*\{\s*--_scrim-x:\s*86%;\s*\}/, "start/top localized radial scrim must mirror horizontally in RTL");
+  const wideStart = css.indexOf("@container hero-immersive (min-width: 40.01rem)");
+  assert.ok(wideStart > -1, "desktop scrim gradients must be gated inside wide container query so all 8 mobile variants clear overlay cleanly");
+  assert.doesNotMatch(css.slice(0, wideStart), /::before\s*\{/, "no unscoped ::before scrim rule may leak into narrow <=40rem containers");
+  assert.match(css.slice(wideStart), /\.hero-immersive::before\s*\{[\s\S]*?radial-gradient\(/, "default scrim uses single-layer localized radial ease");
+  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid\)\s*\{\s*border-color:\s*color-mix\(in oklab,\s*#ffffff 28%,\s*transparent\);\s*\}/, "dark-accent solid CTA uses border-color so stock Button shadows remain valid");
   assert.match(css, /@container\s+hero-immersive\s*\(min-width:\s*64rem\)\s*\{[\s\S]*?\.hero-immersive:not\(\.align-center\)\s+\.caption\s*\{[\s\S]*?position:\s*absolute;/, "caption stays in-flow on tablet/centered heroes and pins bottom-end only on wide non-centered heroes");
-  assert.match(css, /@container\s+hero-immersive\s*\(max-width:\s*40rem\)\s*\{[\s\S]*?\.hero-immersive::before\s*\{\s*background:\s*none;\s*\}/, "narrow band layout clears desktop overlay cleanly");
+  assert.match(css, /@container\s+hero-immersive\s*\(max-width:\s*40rem\)\s*\{[\s\S]*?margin-block-start:\s*-2\.5rem;[\s\S]*?#101417 70%,\s*#101417 100%/, "narrow band fade reaches solid ground before headline overlap");
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-immersive.astro usage must stay self-contained");
   assert.match(stage, /HeaderMinimal/);
   assert.match(stage, /gallery-media-urls\.json/);
   assert.match(stage, /\/gallery\/halfspeed-stylus\.jpg/);
 });
 
-test("HeroEditorial aligns mediaSide='start' kicker, balances no-media spreads, aligns body flush without notes, and separates usage from CC0 stage", async () => {
+test("HeroEditorial aligns mediaSide='start' kicker, balances no-media spreads, scopes colophon check to direct spread child, and separates usage from CC0 stage", async () => {
   const src = await readFile(join(ROOT, "src/components/blocks/HeroEditorial.astro"), "utf8");
   const css = extractStyleBlock(src);
   const usage = await readFile(join(ROOT, "src/components/examples/hero-editorial.astro"), "utf8");
   const stage = await readFile(join(ROOT, "src/components/examples/hero-editorial.stage.astro"), "utf8");
 
   assert.match(css, /\.has-media\.media-start\s+\.kicker\s*\{\s*text-align:\s*end;\s*\}/, "mediaSide='start' kicker must align with end-aligned display headline");
-  assert.match(css, /\.hero-editorial:not\(:has\(\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*1 \/ 7;\s*\}/, "omitting notes must align body flush with headline rail");
-  assert.match(css, /\.has-media\.media-start:not\(:has\(\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*7 \/ -1;\s*\}/, "mediaSide='start' without notes must align body cleanly");
+  assert.match(css, /\.hero-editorial\s+\.spread:not\(:has\(>\s*\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*1 \/ 7;\s*\}/, "omitting notes must align body flush with headline rail without matching slotted .colophon");
+  assert.match(css, /\.has-media\.media-start\s+\.spread:not\(:has\(>\s*\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*7 \/ -1;\s*\}/, "mediaSide='start' without notes must align body cleanly without matching slotted .colophon");
   assert.match(css, /\.hero-editorial:not\(\.has-media\)\s+\.title\s*\{\s*max-inline-size:\s*18ch;\s*\}/, "no-media headline balances across the open spread");
   assert.match(css, /\.hero-editorial:not\(\.has-media\)\s+\.body\s*\{\s*grid-column:\s*3 \/ 10;\s*\}/, "no-media body expands cleanly across the spread");
-  assert.match(css, /\.hero-editorial:not\(\.has-media\):not\(:has\(\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*1 \/ 9;\s*\}/, "no-media body without notes aligns flush with headline rail");
+  assert.match(css, /\.hero-editorial:not\(\.has-media\)\s+\.spread:not\(:has\(>\s*\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*1 \/ 9;\s*\}/, "no-media body without notes aligns flush with headline rail");
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-editorial.astro usage must stay self-contained");
   assert.match(stage, /gallery-media-urls\.json/);
   assert.match(stage, /\/gallery\/architecture-06-concrete-stair\.jpg/);

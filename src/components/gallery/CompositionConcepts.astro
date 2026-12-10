@@ -106,6 +106,10 @@ const issueCards = journalReady
     ];
 
 const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero text-shadow, no mask curtain) */
+.photo-hero {
+  position: relative;
+  isolation: isolate;
+}
 .photo-hero::before {
   content: "";
   position: absolute;
@@ -628,6 +632,7 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
   }
   .concept-essay {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     margin-block-start: clamp(2.5rem, 6vw, 4rem);
   }
@@ -765,6 +770,7 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
   }
   .concept-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
   .stage-caption {
