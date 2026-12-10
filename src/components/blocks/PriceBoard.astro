@@ -36,7 +36,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 const split = (price: string) => {
   const trimmed = price.trim();
   const match = trimmed.match(
-    /^(.*?)(\bfree\b|[$€£¥]\s?\d[\d,.]*(?:\s?[–-]\s?[$€£¥]\s?\d[\d,.]*|[–-]\d[\d,.]*(?![\d,]|\.\d)(?=\s*$|\s*[/+,;:()•·—.*†‡]|\s+(?:per|each|ea|plus|flat|fixed|total|approx|est|excl|incl|net|gross|before|after|with|without|depending|based|for|on|a|an|or|and|only|hourly|daily|weekly|monthly|yearly|annually|nightly|usd|eur|gbp|cad|aud|nzd|jpy|chf)\b))?|\d[\d,.]*(?:\s?[$€£¥])?\s?[–-]\s?\d[\d,.]*\s?[$€£¥]|\d[\d,.]*\s?[$€£¥])(.*)$/i,
+    /^(.*?)(\bfree\b|[$€£¥]\s?\d[\d,.]*(?:\s?[–-]\s?[$€£¥]\s?\d[\d,.]*|[–-]\d[\d,.]*(?![\d,]|[:.]\d|\s*%|\s*(?:sec|secs|second|seconds|min|mins|minute|minutes|hr|hrs|hour|hours|day|days|wk|wks|week|weeks|mo|mos|month|months|yr|yrs|year|years|oz|ounce|ounces|lb|lbs|pound|pounds|kg|g|gram|grams|ml|l|liter|liters|litre|litres|cm|mm|km|inch|inches|ft|foot|feet|sq|percent|am|pm)\b|\s*in(?=\.|\s*$|\s*[,;/)])))?|\d[\d,.]*(?:\s?[$€£¥])?\s?[–-]\s?\d[\d,.]*\s?[$€£¥]|\d[\d,.]*\s?[$€£¥])(.*)$/i,
   );
   return match ? { lead: match[1].trim(), figure: match[2], tail: match[3].trim() } : { lead: "", figure: trimmed, tail: "" };
 };
