@@ -265,6 +265,9 @@ const styleText = (value: unknown) =>
     .has-media.media-start .head {
       grid-column: 6 / -1;
     }
+    .has-media.media-start .kicker {
+      text-align: end;
+    }
     .has-media.media-start .title {
       margin-inline-start: auto;
       text-align: end;
@@ -278,9 +281,28 @@ const styleText = (value: unknown) =>
     .has-media.media-start .colophon {
       grid-column: 11 / -1;
     }
-    /* Without a picture the title keeps the spread's width and the body moves under it. */
+    /* Without colophon notes, body aligns flush with the headline rail instead of indenting past an empty track. */
+    .hero-editorial .spread:not(:has(> .colophon)) .body {
+      grid-column: 1 / 7;
+    }
+    .has-media.media-start .spread:not(:has(> .colophon)) .body {
+      grid-column: 7 / -1;
+    }
+    /* Without a picture the title keeps the spread's width and the body uses the open spread cleanly. */
     .hero-editorial:not(.has-media) .head {
       grid-column: 1 / -1;
+    }
+    .hero-editorial:not(.has-media) .title {
+      max-inline-size: 18ch;
+    }
+    .hero-editorial:not(.has-media) .body {
+      grid-column: 3 / 10;
+    }
+    .hero-editorial:not(.has-media) .spread:not(:has(> .colophon)) .body {
+      grid-column: 1 / 9;
+    }
+    .hero-editorial:not(.has-media) .lede {
+      max-inline-size: 48ch;
     }
   }
 </style>

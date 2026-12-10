@@ -291,15 +291,103 @@ const rows = [
   }
 });
 
-test("Concepts & Techniques integrates three gallery-only composition essays into /techniques without adding registry items", async () => {
+test("Concepts & Techniques integrates six gallery-only composition essays into /techniques without adding registry items", async () => {
   const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
   const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
   const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
   assert.equal(reg.items.length, 118, "gallery-only Concepts must not add installable registry items");
   assert.match(tech, /CompositionConcepts/);
   assert.match(tech, /id="together"/);
-  assert.match(concepts, /id="concept-continuity"/);
-  assert.match(concepts, /id="concept-rhythm"/);
-  assert.match(concepts, /id="concept-alignment"/);
+  for (const id of [
+    "concept-continuity",
+    "concept-rhythm",
+    "concept-alignment",
+    "concept-asymmetry",
+    "concept-opening",
+    "concept-text-on-photo",
+  ]) {
+    assert.match(concepts, new RegExp(`id="${id}"`), `CompositionConcepts must render #${id}`);
+  }
   assert.match(concepts, /gallery-media-urls\.json/);
+  assert.match(concepts, /easedScrimRecipe/);
+});
+
+test("HeroSplit preserves brand accent CTA on tone='surface', restores inverse/accent meta rule, and separates self-contained usage from CC0 stage", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/HeroSplit.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/hero-split.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/hero-split.stage.astro"), "utf8");
+
+  assert.doesNotMatch(css, /\.hero-split:not\(\.tone-base\)\s+\.actions/, "tone='surface' must not flip primary CTA away from brand --color-accent");
+  assert.match(css, /:is\(\.tone-inverse,\s*\.tone-accent\)\s+\.actions\s*\{[\s\S]*?--color-accent:\s*var\(--_ink\)/);
+  assert.match(css, /\.tone-inverse,\s*\.tone-accent\s*\{[\s\S]*?--color-rule:\s*color-mix\(in oklab,\s*var\(--_ink\)\s*28%,\s*transparent\)/);
+  assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-split.astro usage must stay self-contained");
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /\/gallery\/architecture-02-house-in-trees\.jpg/);
+  assert.match(stage, /\/gallery\/restaurant-06-window-table\.jpg/);
+});
+
+test("HeroImmersive uses a single localized cubic-eased scrim without mask curtain or text-shadow, mirrors in RTL, gates desktop overlays to wide containers, and stages solid header + CC0 photo", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/HeroImmersive.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/hero-immersive.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/hero-immersive.stage.astro"), "utf8");
+
+  assert.doesNotMatch(css, /\.scrim-strong\s+\.content::before/, "stacked .content::before double wash must stay removed");
+  assert.doesNotMatch(css, /mask-image:/, "hard horizontal mask-image curtain must stay removed");
+  assert.doesNotMatch(css, /text-shadow:/, "text-shadow must not be used as contrast crutch");
+  assert.match(css, /\.hero-immersive:dir\(rtl\)\s*\{\s*--_scrim-x:\s*86%;\s*\}/, "start/top localized radial scrim must mirror horizontally in RTL");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*>\s*40rem\)/, "wide container query uses exact > 40rem range syntax with zero fractional gap");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*<=\s*40rem\)/, "narrow container query uses exact <= 40rem range syntax with zero fractional gap");
+  // Verify EVERY ::before / :before scrim rule (any case) is gated strictly inside exact wide @container blocks
+  const hasLeakedBeforeOverlay = (stylesheet) => {
+    const stripped = stylesheet.replace(/\/\*[\s\S]*?\*\//g, "");
+    let depth = 0;
+    let insideWide = false;
+    let wideDepth = 0;
+    const wideHeader = /^@container\s+hero-immersive\s+\((?:width\s*>\s*40rem|width\s*>=\s*64rem)\)\s*\{/i;
+    for (let i = 0; i < stripped.length; i++) {
+      if (stripped[i] === "@" && wideHeader.test(stripped.slice(i))) {
+        insideWide = true;
+        wideDepth = depth + 1;
+      }
+      if (stripped[i] === "{") depth++;
+      else if (stripped[i] === "}") {
+        depth--;
+        if (insideWide && depth < wideDepth) insideWide = false;
+      }
+      if (!insideWide && /^::?before\b/i.test(stripped.slice(i))) return true;
+    }
+    return false;
+  };
+  assert.equal(hasLeakedBeforeOverlay(css), false, "every ::before/:before overlay rule must live strictly inside exact wide @container hero-immersive (width > 40rem / >= 64rem)");
+  assert.equal(hasLeakedBeforeOverlay(`${css}\n.align-center::BEFORE { background: red; }`), true, "guard must catch uppercase ::BEFORE outside wide container");
+  assert.equal(hasLeakedBeforeOverlay(`${css}\n.align-center:BEFORE { background: red; }`), true, "guard must catch uppercase :BEFORE outside wide container");
+  assert.equal(hasLeakedBeforeOverlay(`${css}\n@container hero-immersive (width > 40rem) or (width <= 40rem) { .align-center::before { background: red; } }`), true, "guard must catch compound or-clause container query");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*>=\s*64rem\)[\s\S]*?\.align-start\.scrim-strong::before\s*\{[\s\S]*?radial-gradient\(/, "wide desktop scrim uses single-layer localized radial ease");
+  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid\)\s*\{\s*outline:\s*1px solid color-mix\(in oklab,\s*#ffffff 28%,\s*transparent\);\s*outline-offset:\s*-2px;\s*\}/, "dark-accent solid CTA uses -2px inset outline so themed border-color and Button shadows stay untouched");
+  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid:focus-visible\)\s*\{\s*outline:\s*3px solid var\(--color-focus,\s*#1f4f5f\);\s*outline-offset:\s*2px;\s*\}/, "solid CTA preserves 3px focus-visible ring");
+  assert.match(css, /@container\s+hero-immersive\s*\(min-width:\s*64rem\)\s*\{[\s\S]*?\.hero-immersive:not\(\.align-center\)\s+\.caption\s*\{[\s\S]*?position:\s*absolute;/, "caption stays in-flow on tablet/centered heroes and pins bottom-end only on wide non-centered heroes");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*<=\s*40rem\)\s*\{[\s\S]*?margin-block-start:\s*-2\.5rem;[\s\S]*?#101417 70%,\s*#101417 100%/, "narrow band fade reaches solid ground before headline overlap");
+  assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-immersive.astro usage must stay self-contained");
+  assert.match(stage, /HeaderMinimal/);
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /\/gallery\/halfspeed-stylus\.jpg/);
+});
+
+test("HeroEditorial aligns mediaSide='start' kicker, balances no-media spreads, scopes colophon check to direct spread child, and separates usage from CC0 stage", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/HeroEditorial.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/hero-editorial.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/hero-editorial.stage.astro"), "utf8");
+
+  assert.match(css, /\.has-media\.media-start\s+\.kicker\s*\{\s*text-align:\s*end;\s*\}/, "mediaSide='start' kicker must align with end-aligned display headline");
+  assert.match(css, /\.hero-editorial\s+\.spread:not\(:has\(>\s*\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*1 \/ 7;\s*\}/, "omitting notes must align body flush with headline rail without matching slotted .colophon");
+  assert.match(css, /\.has-media\.media-start\s+\.spread:not\(:has\(>\s*\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*7 \/ -1;\s*\}/, "mediaSide='start' without notes must align body cleanly without matching slotted .colophon");
+  assert.match(css, /\.hero-editorial:not\(\.has-media\)\s+\.title\s*\{\s*max-inline-size:\s*18ch;\s*\}/, "no-media headline balances across the open spread");
+  assert.match(css, /\.hero-editorial:not\(\.has-media\)\s+\.body\s*\{\s*grid-column:\s*3 \/ 10;\s*\}/, "no-media body expands cleanly across the spread");
+  assert.match(css, /\.hero-editorial:not\(\.has-media\)\s+\.spread:not\(:has\(>\s*\.colophon\)\)\s+\.body\s*\{\s*grid-column:\s*1 \/ 9;\s*\}/, "no-media body without notes aligns flush with headline rail");
+  assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-editorial.astro usage must stay self-contained");
+  assert.match(stage, /gallery-media-urls\.json/);
+  assert.match(stage, /\/gallery\/architecture-06-concrete-stair\.jpg/);
 });

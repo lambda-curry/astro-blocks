@@ -1,0 +1,84 @@
+---
+// Preview stage for HeroImmersive: pairs a full-bleed solid HeaderMinimal bar with moody approved CC0 photography
+// resolved through src/data/gallery-media-urls.json (truthful MIT SVG fallback for un-uploaded drafts).
+// Keeps the portable copied usage snippet in hero-immersive.astro 100% self-contained.
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import HeroImmersive from "../blocks/HeroImmersive.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const stylusSrc = media("/gallery/halfspeed-stylus.jpg");
+const photoReady = stylusSrc !== undefined;
+---
+
+<div class="stage-bleed">
+  <HeaderMinimal
+    brand={photoReady ? "Halfspeed Mastering" : "Saltmarsh Sailing"}
+    navLabel={photoReady ? "Halfspeed Mastering navigation" : "Saltmarsh Sailing navigation"}
+    links={photoReady
+      ? [
+          { label: "Sessions", href: "/courses" },
+          { label: "Studio", href: "/studio" },
+          { label: "Work", href: "/work" },
+        ]
+      : [
+          { label: "Taster", href: "/taster" },
+          { label: "Courses", href: "/courses" },
+          { label: "Studio", href: "/studio" },
+        ]}
+    action={photoReady ? { label: "Book a cut", href: "/book" } : { label: "Book a taster", href: "/taster" }}
+  />
+</div>
+<HeroImmersive
+  title={photoReady ? "Cut at half speed for double the groove detail" : "Learn to sail on the quietest water on the coast"}
+  lede={photoReady
+    ? "Neumann VMS-70 lacquer cutting and discrete analogue mastering for independent labels and archival reissues."
+    : "Saltmarsh Sailing runs small-boat courses in a sheltered estuary, two students to an instructor."}
+  actions={photoReady
+    ? [
+        { label: "Book a lacquer cut", href: "/book" },
+        { label: "Studio sessions", href: "/courses" },
+      ]
+    : [
+        { label: "Book a taster evening", href: "/taster" },
+        { label: "Course dates", href: "/courses" },
+      ]}
+  image={photoReady
+    ? {
+        src: stylusSrc,
+        alt: "A stylus resting in the groove of a spinning record, the tonearm running off to the right.",
+        width: 1800,
+        height: 1200,
+      }
+    : {
+        src: "/gallery/tide.svg",
+        alt: "A small sailboat on calm water at dusk",
+        width: 1600,
+        height: 1000,
+      }}
+  position={photoReady ? "62% 48%" : "82% 58%"}
+  narrowPosition={photoReady ? "58% 45%" : "58% 50%"}
+  height="tall"
+  scrim="strong"
+  align="start"
+  caption={photoReady
+    ? "Photo: Retired electrician, CC0. Illustrative stock photograph, not the business shown."
+    : "Estuary study, late September. Gallery art, MIT."}
+>
+  <p slot="meta">{photoReady ? "Analogue & digital tape · Turnaround 5–7 days" : "RYA recognised · April to October"}</p>
+</HeroImmersive>
+
+<style>
+  /* Full-bleed wrapper so the solid HeaderMinimal spans edge-to-edge above full-bleed HeroImmersive inside .canvas-shell. */
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+</style>

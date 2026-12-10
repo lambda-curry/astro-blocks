@@ -1,10 +1,16 @@
 ---
-// Gallery-only visual essays demonstrating three transferable composition concepts using existing editable blocks.
+// Gallery-only visual essays demonstrating six transferable composition concepts using existing editable blocks.
 // Not an installable registry item or template system; every raster resolves via src/data/gallery-media-urls.json
 // with truthful MIT SVG fallbacks for un-uploaded drafts.
 import AlternatingRows from "../blocks/AlternatingRows.astro";
 import Collection from "../blocks/Collection.astro";
 import Gallery from "../blocks/Gallery.astro";
+import HeaderEditorial from "../blocks/HeaderEditorial.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import HeroEditorial from "../blocks/HeroEditorial.astro";
+import HeroImmersive from "../blocks/HeroImmersive.astro";
+import HeroSplit from "../blocks/HeroSplit.astro";
+import Button from "../ui/Button.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 
 const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
@@ -17,42 +23,42 @@ const resolve = (path: string) => {
 };
 
 const archPhotos = [
-  { path: "/gallery/architecture-03-timber-kitchen.jpg", key: "kitchen", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067 },
-  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "house", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067 },
-  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "stair", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065 },
-  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "dining", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068 },
+  { path: "/gallery/architecture-03-timber-kitchen.jpg", key: "kitchen", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, credit: "Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "house", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "stair", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "dining", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, credit: "Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown." },
 ].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
 const archReady = archPhotos.every((item) => item.src !== undefined);
 const arch = Object.fromEntries(archPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
 
 const cmaPhotos = [
-  { path: "/gallery/cma-2020-164.jpg", key: "lily", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900 },
-  { path: "/gallery/cma-1939-293.jpg", key: "passion", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900 },
-  { path: "/gallery/cma-1955-310.jpg", key: "plums", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893 },
-  { path: "/gallery/cma-2006-120.jpg", key: "moths", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893 },
-  { path: "/gallery/cma-1991-219.jpg", key: "shell", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893 },
+  { path: "/gallery/cma-2020-164.jpg", key: "lily", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, credit: "Cleveland Museum of Art, 2020.164. CC0." },
+  { path: "/gallery/cma-1939-293.jpg", key: "passion", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, credit: "Cleveland Museum of Art, 1939.293. CC0." },
+  { path: "/gallery/cma-1955-310.jpg", key: "plums", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, credit: "Cleveland Museum of Art, 1955.310. CC0." },
+  { path: "/gallery/cma-2006-120.jpg", key: "moths", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, credit: "Cleveland Museum of Art, 2006.120. CC0." },
+  { path: "/gallery/cma-1991-219.jpg", key: "shell", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, credit: "Cleveland Museum of Art, 1991.219. CC0." },
 ].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
 const cmaReady = cmaPhotos.every((item) => item.src !== undefined);
 const cma = Object.fromEntries(cmaPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
 
 const archCards = archReady
   ? [
-      { title: "Weir Cottage", text: "Blockwork pavilion set among tall gum trees.", href: "/work/weir-cottage", image: arch.house, label: "Residence", dateLabel: "2024", meta: ["Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."] },
-      { title: "Linden Street Library", text: "Precast concrete stair and planted reading yard.", href: "/work/linden-library", image: arch.stair, label: "Civic", dateLabel: "2025", meta: ["Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown."] },
-      { title: "Alder Hill House", text: "Timber-lined dining room facing wooded hills.", href: "/work/light-study", image: arch.dining, label: "Residence", dateLabel: "2026", meta: ["Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."] },
+      { title: "Weir Cottage", text: "Blockwork pavilion set among tall gum trees.", href: "/work/weir-cottage", image: arch.house, label: "Residence", dateLabel: "2024", meta: ["Ashford", "1,850 sq ft"] },
+      { title: "Linden Street Library", text: "Precast concrete stair and planted reading yard.", href: "/work/linden-library", image: arch.stair, label: "Civic", dateLabel: "2025", meta: ["Eastside", "5,400 sq ft"] },
+      { title: "Alder Hill House", text: "Timber-lined dining room facing wooded hills.", href: "/work/light-study", image: arch.dining, label: "Residence", dateLabel: "2026", meta: ["Hood River", "2,100 sq ft"] },
     ]
   : [
-      { title: "Weir Cottage", text: "Open grazing site surveyed before the first drawing.", href: "/work/weir-cottage", image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 }, label: "Residence", dateLabel: "2024", meta: ["Gallery art, MIT"] },
-      { title: "Linden Street Library", text: "Reading room built around one tall arched window.", href: "/work/linden-library", image: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }, label: "Civic", dateLabel: "2025", meta: ["Gallery art, MIT"] },
-      { title: "Headland Study", text: "Coastal ridge study under low evening light.", href: "/work/light-study", image: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }, label: "Study", dateLabel: "2026", meta: ["Gallery art, MIT"] },
+      { title: "Weir Cottage", text: "Open grazing site surveyed before the first drawing.", href: "/work/weir-cottage", image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 }, label: "Residence", dateLabel: "2024", meta: ["Ashford", "Gallery art, MIT"] },
+      { title: "Linden Street Library", text: "Reading room built around one tall arched window.", href: "/work/linden-library", image: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }, label: "Civic", dateLabel: "2025", meta: ["Eastside", "Gallery art, MIT"] },
+      { title: "Headland Study", text: "Coastal ridge study under low evening light.", href: "/work/light-study", image: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }, label: "Study", dateLabel: "2026", meta: ["Coast", "Gallery art, MIT"] },
     ];
 
 const museumCards = cmaReady
   ? [
-      { title: "Turban lily", text: "Hand-coloured stipple engraving, 1802–16.", href: "https://clevelandart.org/art/2020.164", image: cma.lily, label: "Cabinet I", meta: ["Cleveland Museum of Art, 2020.164. CC0."] },
-      { title: "Blue passion-flower", text: "Nocturnal aquatint and stipple, 1799–1807.", href: "https://clevelandart.org/art/1939.293", image: cma.passion, label: "Cabinet II", meta: ["Cleveland Museum of Art, 1939.293. CC0."] },
-      { title: "Orchard plums", text: "Dark-ground aquatint folio plate, 1806.", href: "https://clevelandart.org/art/1955.310", image: cma.plums, label: "Cabinet III", meta: ["Cleveland Museum of Art, 1955.310. CC0."] },
-      { title: "Antwerp insect sheet", text: "Copperplate study from life, 1646.", href: "https://clevelandart.org/art/2006.120", image: cma.moths, label: "Cabinet IV", meta: ["Cleveland Museum of Art, 2006.120. CC0."] },
+      { title: "Turban lily", text: "Hand-coloured stipple engraving, 1802–16.", href: "https://clevelandart.org/art/2020.164", image: cma.lily, label: "Cabinet I", dateLabel: "Until 18 Apr", meta: ["Free admission"] },
+      { title: "Blue passion-flower", text: "Nocturnal aquatint and stipple, 1799–1807.", href: "https://clevelandart.org/art/1939.293", image: cma.passion, label: "Cabinet II", dateLabel: "Until 3 May", meta: ["Audio guide"] },
+      { title: "Orchard plums", text: "Dark-ground aquatint folio plate, 1806.", href: "https://clevelandart.org/art/1955.310", image: cma.plums, label: "Cabinet III", dateLabel: "Until 14 Jun", meta: ["Curator talk Thu"] },
+      { title: "Antwerp insect sheet", text: "Copperplate study from life, 1646.", href: "https://clevelandart.org/art/2006.120", image: cma.moths, label: "Cabinet IV", dateLabel: "Permanent", meta: ["Magnifiers provided"] },
     ]
   : [
       { title: "Hart's-tongue fern", text: "Two-colour linocut on cream rag, 2025.", href: "/prints/fern", image: { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 }, label: "Cabinet I", meta: ["Gallery art, MIT"] },
@@ -72,6 +78,64 @@ const wallPlates = cmaReady
       { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell", size: "m" as const },
       { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "m" as const },
     ];
+
+const heroExtraPhotos = [
+  { path: "/gallery/restaurant-06-window-table.jpg", key: "windowTable", alt: "A table set with wine glasses by a tall window in a restaurant with exposed brick walls.", width: 1067, height: 1600 },
+  { path: "/gallery/restaurant-07-ingredients.jpg", key: "ingredients", alt: "Garlic, potatoes, an onion, coriander and star anise on a wooden board.", width: 1600, height: 1067 },
+  { path: "/gallery/restaurant-01-tagliatelle.jpg", key: "tagliatelle", alt: "A bowl of tagliatelle with a herb garnish on a wooden table.", width: 1600, height: 1068 },
+  { path: "/gallery/restaurant-03-squash-salad.jpg", key: "squash", alt: "A bowl of roasted squash, couscous, leaves and tomato, seen from above.", width: 1600, height: 1205 },
+  { path: "/gallery/halfspeed-stylus.jpg", key: "stylus", alt: "A stylus resting in the groove of a spinning record, the tonearm running off to the right.", width: 1800, height: 1200 },
+  { path: "/gallery/kittiwake-misty-shore.jpg", key: "mistyShore", alt: "Mist over a calm grey sea, with dark rocks at the edge of the shore.", width: 2000, height: 1324 },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const heroPhotos = Object.fromEntries(heroExtraPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src }]));
+const diningReady = heroPhotos.windowTable.src !== undefined;
+const journalReady = heroPhotos.ingredients.src !== undefined && heroPhotos.tagliatelle.src !== undefined && heroPhotos.squash.src !== undefined;
+const stylusReady = heroPhotos.stylus.src !== undefined;
+const mistReady = heroPhotos.mistyShore.src !== undefined;
+
+const issueCards = journalReady
+  ? [
+      { title: "Cellar Aromatics", text: "Curing garlic, coriander seed, and shallots for winter stock pots.", href: "/journal/home-repair", image: { ...heroPhotos.ingredients, src: heroPhotos.ingredients.src as string }, meta: ["Essay", "12 min"] },
+      { title: "Forty-Yolk Dough", text: "Why winter humidity changes how hand-rolled pasta dries.", href: "/journal/archival-tape", image: { ...heroPhotos.tagliatelle, src: heroPhotos.tagliatelle.src as string }, meta: ["Dispatch", "9 min"] },
+      { title: "Late Squash & Bitters", text: "Roasting cellar squash beside sharp chicory and toasted grain.", href: "/journal/flood-letters-year", image: { ...heroPhotos.squash, src: heroPhotos.squash.src as string }, meta: ["Kitchen notes", "7 min"] },
+    ]
+  : [
+      { title: "Cellar Aromatics", text: "Field survey before the first frost.", href: "/journal/home-repair", image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 }, meta: ["Essay", "Gallery art, MIT"] },
+      { title: "Forty-Yolk Dough", text: "Notes from the reading table.", href: "/journal/archival-tape", image: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }, meta: ["Dispatch", "Gallery art, MIT"] },
+      { title: "Late Squash & Bitters", text: "Low evening light across coastal dunes.", href: "/journal/flood-letters-year", image: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }, meta: ["Kitchen notes", "Gallery art, MIT"] },
+    ];
+
+const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero text-shadow, no mask curtain) */
+.photo-hero {
+  position: relative;
+  isolation: isolate;
+}
+.photo-hero > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.photo-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 96% 112% at 14% 92%,
+    rgb(10 14 18 / 0.82) 0%,
+    rgb(10 14 18 / 0.78) 28%,
+    rgb(10 14 18 / 0.68) 45%,
+    rgb(10 14 18 / 0.50) 60%,
+    rgb(10 14 18 / 0.30) 73%,
+    rgb(10 14 18 / 0.14) 84%,
+    rgb(10 14 18 / 0.04) 92%,
+    transparent 100%
+  );
+}`;
 ---
 
 <section class="concepts" id="concepts" aria-labelledby="concepts-title">
@@ -95,6 +159,10 @@ const wallPlates = cmaReady
       </p>
     </div>
     <div class="concept-stage concept-arch">
+      <div class="stage-masthead">
+        <span class="stage-brand">Halden Roe Architects</span>
+        <span class="stage-note">Projects · Field notes · Practice</span>
+      </div>
       <div class="stage-inner">
         <AlternatingRows
           start="text"
@@ -104,8 +172,8 @@ const wallPlates = cmaReady
             {
               title: archReady ? "One continuous material through linked rooms" : "One continuous frame through linked rooms",
               text: archReady
-                ? "Running the same horizontal timber lining from kitchen wall to dining alcove lets a modest house feel generous and quiet. Notice how the 1px top hairline sits flush with the top of the frame. Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."
-                : "A quiet north-facing reading room anchored by one tall arched window and a long oak table. Notice how the 1px top hairline sits flush with the top of the frame. Gallery art, MIT.",
+                ? "Running the same horizontal timber lining from kitchen wall to dining alcove lets a modest house feel generous and quiet. Notice how the 1px top hairline sits flush with the top of the frame."
+                : "A quiet north-facing reading room anchored by one tall arched window and a long oak table. Notice how the 1px top hairline sits flush with the top of the frame.",
               image: archReady
                 ? arch.kitchen
                 : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
@@ -125,6 +193,11 @@ const wallPlates = cmaReady
           />
         </div>
       </div>
+      <footer class="stage-credits">
+        {archReady
+          ? `Illustrative photography: ${arch.kitchen.credit} ${arch.house.credit} ${arch.stair.credit} ${arch.dining.credit}`
+          : "Gallery art, MIT."}
+      </footer>
     </div>
   </article>
 
@@ -140,6 +213,10 @@ const wallPlates = cmaReady
       </p>
     </div>
     <div class="concept-stage concept-museum">
+      <div class="stage-masthead">
+        <span class="stage-brand">Ashburn Print Room</span>
+        <span class="stage-note">Open Tue–Sun, 10–17 · Free admission</span>
+      </div>
       <div class="stage-inner">
         <Collection
           title="Current cabinets"
@@ -157,10 +234,16 @@ const wallPlates = cmaReady
             items={[
               { title: "Seventeenth-century Bohemian shell and insect etchings", text: "Forty-two loose impressions with watermark tracings.", href: "/prints/shells", label: "Box 04", meta: ["42 plates", "1640–1675", "Shelf A-12"] },
               { title: "English aquatint fruit and flora folios", text: "Hand-coloured subscription plates including trial states before lettering.", href: "/prints/botanical", label: "Box 11", meta: ["28 plates", "1799–1818", "Shelf B-04"] },
+              { title: "Eighteenth-century colour woodblock bird sheets", text: "Five-block ink impressions on mulberry rag paper with surviving colophons.", href: "/prints/birds", label: "Box 19", meta: ["16 sheets", "1700–1750", "Shelf C-02"] },
             ]}
           />
         </div>
       </div>
+      <footer class="stage-credits stage-credits-inverse">
+        {cmaReady
+          ? `Plates: ${cma.lily.credit} ${cma.passion.credit} ${cma.plums.credit} ${cma.moths.credit}`
+          : "Gallery art, MIT."}
+      </footer>
     </div>
   </article>
 
@@ -176,6 +259,10 @@ const wallPlates = cmaReady
       </p>
     </div>
     <div class="concept-stage concept-archive">
+      <div class="stage-masthead">
+        <span class="stage-brand">Northside Conservation Archive</span>
+        <span class="stage-note">Conservation · Dark Room · Exhibition Wall</span>
+      </div>
       <div class="stage-inner">
         <AlternatingRows
           ratio="4 / 5"
@@ -184,8 +271,8 @@ const wallPlates = cmaReady
             {
               title: cmaReady ? "Hand-coloured stipple impressions on cotton rag" : "Two-colour botanical linocut on cream rag",
               text: cmaReady
-                ? "Acid-free cotton rag preserves the plate mark and keeps pigments stable under low gallery lux; the 1px inset hairline keeps pale paper edges crisp against cream grounds. Cleveland Museum of Art, 2020.164. CC0."
-                : "Cream rag paper keeps the fern frond crisp; the 1px inset hairline holds pale paper edges cleanly against light grounds. Gallery art, MIT.",
+                ? "Acid-free cotton rag preserves the plate mark and keeps pigments stable under low gallery lux; the 1px inset hairline keeps pale paper edges crisp against cream grounds."
+                : "Cream rag paper keeps the fern frond crisp; the 1px inset hairline holds pale paper edges cleanly against light grounds.",
               image: cmaReady
                 ? cma.lily
                 : { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 },
@@ -198,8 +285,8 @@ const wallPlates = cmaReady
             {
               title: cmaReady ? "Unframed white-sheet insect etchings" : "Hand-coloured emperor moth study",
               text: cmaReady
-                ? "Hollar’s 1646 study sits on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail. Cleveland Museum of Art, 2006.120. CC0."
-                : "An open-winged moth study on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail. Gallery art, MIT.",
+                ? "Hollar’s 1646 study sits on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail."
+                : "An open-winged moth study on pale rag paper; counting only media-bearing rows lets this plate alternate cleanly onto the right rail.",
               image: cmaReady
                 ? cma.moths
                 : { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050 },
@@ -216,6 +303,306 @@ const wallPlates = cmaReady
         headingLevel={3}
         items={wallPlates}
       />
+      <footer class="stage-credits">
+        {cmaReady
+          ? `Archive plates: ${cma.lily.credit} ${cma.moths.credit} ${cma.shell.credit} ${cma.plums.credit}`
+          : "Gallery art, MIT."}
+      </footer>
+    </div>
+  </article>
+
+  <article class="concept-essay" id="concept-asymmetry" aria-labelledby="concept-asymmetry-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 04</p>
+      <h3 id="concept-asymmetry-title">Purposeful asymmetry &amp; focal tension</h3>
+      <p>
+        The same residential architecture brief and photograph serve two genuinely different openings: a stepped twelve-column editorial spread (headline and colophon rail counterbalancing a lowered tall frame) versus an image-led full-bleed stage where a single localized eased gradient keeps the sunlit pavilion luminous on the right.
+      </p>
+      <p class="concept-links">
+        Editable blocks: <a href="/blocks/hero-editorial"><code>hero-editorial</code></a> · <a href="/blocks/hero-immersive"><code>hero-immersive</code></a> · <a href="/blocks/header-minimal"><code>header-minimal</code></a>
+      </p>
+    </div>
+    <div class="concept-stack">
+      <div class="concept-stage concept-halden">
+        <div class="stage-inner">
+          <HeroEditorial
+            headingLevel={2}
+            kicker="Monograph No. 14 · Residential"
+            title="Houses that settle into timber and stone"
+            lede="A residential practice of nine designing blockwork pavilions, coastal cottages, and libraries built to weather quietly over decades."
+            actions={[{ label: "Selected houses", href: "/work" }, { label: "Read monograph", href: "/studio" }]}
+            ratio="4 / 5"
+            image={archReady
+              ? arch.house
+              : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }}
+            caption={archReady ? "Pearl Beach Pavilion, two winters after handover." : "Reading room, Hollis Street Library, 2024."}
+            credit={archReady ? "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." : "Gallery art, MIT."}
+            notes={[
+              { label: "Practice", value: "Architecture & interiors" },
+              { label: "Studios", value: "Melbourne, Hobart" },
+              { label: "On site", value: "Six houses" },
+            ]}
+          />
+        </div>
+        <p class="stage-caption">04A · Stepped 12-column editorial spread — headline and colophon rail counterbalance the lowered tall frame</p>
+      </div>
+
+      <div class="concept-stage concept-halden">
+        <HeaderMinimal
+          brand="Halden Roe"
+          navLabel="Halden Roe preview"
+          links={[{ label: "Projects", href: "/work" }, { label: "Practice", href: "/studio" }]}
+          action={{ label: "Inquire", href: "/enquire" }}
+        />
+        <HeroImmersive
+          headingLevel={2}
+          height="medium"
+          align="start"
+          scrim="strong"
+          style="margin-inline: 0"
+          position="62% 45%"
+          narrowPosition="55% 42%"
+          title="Houses that settle into timber and stone"
+          lede="A residential practice of nine designing blockwork pavilions and coastal cottages built to weather quietly."
+          actions={[{ label: "Selected houses", href: "/work" }, { label: "Read monograph", href: "/studio" }]}
+          image={archReady
+            ? arch.house
+            : { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }}
+          caption={archReady
+            ? "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."
+            : "Estuary study, late September. Gallery art, MIT."}
+        >
+          <p slot="meta">Monograph No. 14 · Melbourne &amp; Hobart</p>
+        </HeroImmersive>
+        <p class="stage-caption">04B · Same brief as image-led full-bleed stage — solid header leaves canopy unshaded, localized eased gradient preserves right-hand light</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="concept-essay" id="concept-opening" aria-labelledby="concept-opening-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 05</p>
+      <h3 id="concept-opening-title">Header-to-hero continuity &amp; type-led openings</h3>
+      <p>
+        An opening sets its register before the first paragraph: a continuous dark espresso ground carrying an editorial masthead seamlessly into an inverse split hero, contrasted with a type-led no-media spread that hands off cleanly into a photographic collection below.
+      </p>
+      <p class="concept-links">
+        Editable blocks: <a href="/blocks/header-editorial"><code>header-editorial</code></a> · <a href="/blocks/hero-split"><code>hero-split</code></a> · <a href="/blocks/hero-editorial"><code>hero-editorial</code></a> · <a href="/blocks/collection"><code>collection</code></a>
+      </p>
+    </div>
+    <div class="concept-stack">
+      <div class="concept-stage concept-sorella">
+        <HeaderEditorial
+          brand="Osteria Sorella"
+          meta="Via del Porto · Dinner from 18:00"
+          tagline="Hand-rolled pasta, cellar wines & wood-oven plates"
+          menuId="concept-05-menu"
+          links={[{ label: "Evening menu", href: "/menu" }, { label: "Book a table", href: "/book" }]}
+          action={{ label: "Reserve", href: "/book" }}
+        />
+        <HeroSplit
+          headingLevel={2}
+          tone="inverse"
+          mediaSide="end"
+          ratio="4 / 5"
+          align="center"
+          title="Pasta rolled at dawn, poured by candlelight"
+          lede="Thirty-four seats along the brick wall, a short menu written each afternoon, and bottles opened by the glass."
+          actions={[{ label: "Reserve a table", href: "/book" }, { label: "Tonight’s menu", href: "/menu", variant: "outline" }]}
+          image={diningReady
+            ? { ...heroPhotos.windowTable, src: heroPhotos.windowTable.src as string }
+            : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }}
+        >
+          <p slot="meta">Wednesday–Sunday, 18:00–22:30 · Walk-ins welcome at the marble bar</p>
+        </HeroSplit>
+        <p class="stage-caption">
+          {diningReady
+            ? "05A · Continuous inverse ground — masthead rules, serif display, and warm window light read as one opening band. Photo: Greibike, CC0. Illustrative stock photograph, not the business shown."
+            : "05A · Continuous inverse ground — masthead rules, serif display, and warm window light read as one opening band. Gallery art, MIT."}
+        </p>
+      </div>
+
+      <div class="concept-stage concept-northern">
+        <div class="stage-inner">
+          <HeroEditorial
+            headingLevel={2}
+            kicker="Issue 09 · Lead Essay"
+            title="Root cellars, winter greens, and the long season after frost"
+            lede="Eight correspondents trace how small coastal farms, millers, and neighborhood cooks stretch late-autumn harvests cleanly into February without glasshouse heat."
+            actions={[{ label: "Read the journal", href: "/journal" }, { label: "Studio notes", href: "/studio" }]}
+            notes={[
+              { label: "Issue", value: "No. 09 · Autumn" },
+              { label: "Pages", value: "128 pp. uncoated" },
+              { label: "Edited in", value: "Portland, ME" },
+            ]}
+          />
+        </div>
+        <div class="stage-rule-band">
+          <div class="stage-inner">
+            <Collection title="Inside Issue 09" layout="cards" headingLevel={3} items={issueCards} />
+          </div>
+        </div>
+        <p class="stage-caption">
+          {journalReady
+            ? "05B · Type-led no-media spread — display scale and colophon rail carry the opening before handing off to photographic cards. Illustrative stock photography (not the publication shown): Syd Wachs videmusart, CC0; Izzy Boscawen ib1994, CC0; Andy Li, CC0."
+            : "05B · Type-led no-media spread — display scale and colophon rail carry the opening before handing off to photographic cards. Gallery art, MIT."}
+        </p>
+      </div>
+    </div>
+  </article>
+
+  <article class="concept-essay" id="concept-text-on-photo" aria-labelledby="concept-text-on-photo-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 06</p>
+      <h3 id="concept-text-on-photo-title">Text on photography — protect the light, not just the ratio</h3>
+      <p>
+        No theme can police arbitrary photography, so start with practical art direction: place white type over naturally dark quiet zones, flip to dark ink over bright mist or sky, separate copy onto an opaque panel or plinth when daylight photography shouldn’t be darkened, and reach for a single localized cubic-eased gradient only where text crosses busy midtones (applying Andreas Larsen’s easing-gradient principle and NN/g’s text-over-images guidance). Keep header contrast separate: an ordinary solid header avoids painting a muddy wash across bright skies.
+      </p>
+      <p class="concept-links">
+        Related blocks: <a href="/blocks/hero-immersive"><code>hero-immersive</code></a> · <a href="/blocks/hero-landscape-plate"><code>hero-landscape-plate</code></a> · <a href="/blocks/hero-overlap"><code>hero-overlap</code></a> · <a href="/blocks/hero-split"><code>hero-split</code></a> · <a href="/blocks/hero-editorial"><code>hero-editorial</code></a>
+      </p>
+    </div>
+
+    <div class="concept-stack">
+      <div class="concept-stage">
+        <div class="tp-bar"><span>1 · Naturally dark quiet zone (minimal / whisper settle)</span><span>Dark moody photo</span></div>
+        <div class="tp-dark">
+          <img
+            src={stylusReady ? (heroPhotos.stylus.src as string) : "/gallery/tide.svg"}
+            alt={stylusReady ? heroPhotos.stylus.alt : "A small sailboat on calm water at dusk"}
+            width={stylusReady ? heroPhotos.stylus.width : 1600}
+            height={stylusReady ? heroPhotos.stylus.height : 1000}
+            loading="lazy"
+            decoding="async"
+          />
+          <h4 class="tp-h">Cut at half speed for double the groove detail</h4>
+          <p class="tp-p">Neumann VMS-70 lacquer cutting and discrete analogue mastering for independent labels.</p>
+          <div class="tp-acts">
+            <Button href="/book" variant="solid">Book a lacquer cut</Button>
+            <Button href="/courses" variant="outline">Studio sessions</Button>
+          </div>
+        </div>
+        <p class="stage-caption">
+          {stylusReady
+            ? "Dark imagery carries most contrast natively; only a whisper corner settle tames specular highlights under the outline action. Photo: Retired electrician, CC0. Illustrative stock photograph, not the business shown."
+            : "Dark imagery carries most contrast natively; only a whisper corner settle tames highlights under actions. Gallery art, MIT."}
+        </p>
+      </div>
+
+      <div class="concept-stage">
+        <div class="tp-bar"><span>2 · Dark ink on light photography (pale mist veil)</span><span>Matches HeroLandscapePlate tone="light"</span></div>
+        <div class="tp-mist">
+          <img
+            src={mistReady ? (heroPhotos.mistyShore.src as string) : "/gallery/field.svg"}
+            alt={mistReady ? heroPhotos.mistyShore.alt : "Green fields under a pale sky with a red barn and a low sun"}
+            width={mistReady ? heroPhotos.mistyShore.width : 2000}
+            height={mistReady ? heroPhotos.mistyShore.height : 1324}
+            loading="lazy"
+            decoding="async"
+          />
+          <h4 class="tp-h">A quiet shore house for reading, salt air, and long drafts</h4>
+          <p class="tp-p">Five writing rooms above the granite headland, open from March to November for solitary residencies.</p>
+          <div class="tp-acts">
+            <Button href="/book" variant="solid">Autumn dates</Button>
+            <Button href="/studio" variant="outline">House notes</Button>
+          </div>
+        </div>
+        <p class="stage-caption">
+          {mistReady
+            ? "Instead of painting black shadow across pale mist, deep charcoal ink works with the photograph’s own light. Photo: Gustavo Barral gusbahi, CC0. Illustrative stock photograph, not the business shown."
+            : "Instead of painting black shadow across a pale sky, deep charcoal ink works with the artwork’s own light. Gallery art, MIT."}
+        </p>
+      </div>
+
+      <div class="concept-stage concept-halden">
+        <div class="tp-bar"><span>3 · Single localized eased gradient + solid header</span><span>Built into HeroImmersive</span></div>
+        <HeaderMinimal
+          brand="Halden Roe"
+          navLabel="Text on photography preview"
+          links={[{ label: "Projects", href: "/work" }, { label: "Practice", href: "/studio" }]}
+          action={{ label: "Inquire", href: "/enquire" }}
+        />
+        <HeroImmersive
+          headingLevel={2}
+          height="medium"
+          align="start"
+          scrim="strong"
+          style="margin-inline: 0"
+          position="62% 45%"
+          narrowPosition="55% 42%"
+          title="Houses that settle into timber and stone"
+          lede="One cubic-eased localized gradient replaces stacked double washes and hard mask curtains, while a solid header keeps the top canopy untouched."
+          actions={[{ label: "Selected houses", href: "/work" }, { label: "Read monograph", href: "/studio" }]}
+          image={archReady
+            ? arch.house
+            : { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }}
+          caption={archReady
+            ? "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."
+            : "Gallery art, MIT."}
+        />
+        <details class="tp-recipe">
+          <summary>Ordinary CSS recipe — localized cubic-eased gradient field (no dependency or extra registry item)</summary>
+          <pre><code>{easedScrimRecipe}</code></pre>
+        </details>
+      </div>
+
+      <div class="concept-stage concept-halden">
+        <div class="tp-bar"><span>4 · Intentional opaque editorial panel (zero scrim)</span><span>Local edit or HeroOverlap family</span></div>
+        <div class="tp-panel">
+          <img
+            src={archReady ? arch.house.src : "/gallery/field.svg"}
+            alt={archReady ? arch.house.alt : "Green fields under a pale sky with a red barn and a low sun"}
+            width={archReady ? arch.house.width : 1200}
+            height={archReady ? arch.house.height : 900}
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="tp-card">
+            <h4 class="tp-h">Houses that settle into timber and stone</h4>
+            <p class="tp-p">A residential practice of nine designing blockwork pavilions, coastal cottages, and libraries built to weather quietly.</p>
+            <div class="tp-acts">
+              <Button href="/work" variant="solid">Selected houses</Button>
+              <Button href="/studio" variant="quiet">Read monograph</Button>
+            </div>
+          </div>
+        </div>
+        <p class="stage-caption">
+          {archReady
+            ? "100% untouched daylight across the house and trees; an opaque alabaster panel stays readable under any CMS photo swap. Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."
+            : "100% untouched light across the artwork; an opaque panel stays readable under any photo swap. Gallery art, MIT."}
+        </p>
+      </div>
+
+      <div class="concept-stage concept-halden">
+        <div class="tp-bar"><span>5 · Separated full-bleed plate + typographic plinth</span><span>Zero text on image</span></div>
+        <div class="tp-sep">
+          <img
+            src={archReady ? arch.house.src : "/gallery/field.svg"}
+            alt={archReady ? arch.house.alt : "Green fields under a pale sky with a red barn and a low sun"}
+            width={archReady ? arch.house.width : 1200}
+            height={archReady ? arch.house.height : 900}
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="tp-plinth">
+            <div class="tp-plinth-grid">
+              <h4 class="tp-h">Houses that settle into timber and stone</h4>
+              <div>
+                <p class="tp-p">A residential practice of nine designing blockwork pavilions, coastal cottages, and libraries built to weather quietly.</p>
+                <div class="tp-acts">
+                  <Button href="/work" variant="solid">Selected houses</Button>
+                  <Button href="/studio" variant="outline">Read monograph</Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="stage-caption">
+          {archReady
+            ? "Keeps full-bleed photographic presence above the fold while eliminating overlay contrast risk across desktop and mobile. Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."
+            : "Keeps full-bleed presence above the fold while eliminating overlay contrast risk across desktop and mobile. Gallery art, MIT."}
+        </p>
+      </div>
     </div>
   </article>
 </section>
@@ -253,6 +640,7 @@ const wallPlates = cmaReady
   }
   .concept-essay {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     margin-block-start: clamp(2.5rem, 6vw, 4rem);
   }
@@ -291,6 +679,37 @@ const wallPlates = cmaReady
   }
   .stage-inner {
     padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  .stage-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    padding: 0.9rem clamp(1.25rem, 4vw, 3rem);
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .stage-brand {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 0.9375rem;
+    font-weight: var(--weight-display, 600);
+    letter-spacing: -0.01em;
+  }
+  .stage-note {
+    color: var(--color-muted, #555c62);
+    font-size: 0.8125rem;
+  }
+  .stage-credits {
+    padding: 0.75rem clamp(1.25rem, 4vw, 3rem);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    color: var(--color-muted, #555c62);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  .stage-credits-inverse {
+    background: #171614;
+    color: #c2b8aa;
+    border-block-start-color: color-mix(in oklab, #f3ede2 18%, transparent);
   }
   .concept-arch {
     --color-bg: #f6f5f1;
@@ -356,5 +775,280 @@ const wallPlates = cmaReady
     --radius-lg: 2px;
     background: var(--color-bg);
     color: var(--color-text);
+  }
+  .concept-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  .stage-caption {
+    margin: 0;
+    padding: 0.7rem 1.25rem;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    background: #faf9f5;
+    color: #4c545b;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .concept-halden {
+    --color-bg: #f5f4f0;
+    --color-surface: #eae7df;
+    --color-text: #191c1e;
+    --color-muted: #545b5f;
+    --color-accent: #273742;
+    --color-on-accent: #f7f6f2;
+    --color-link: #273742;
+    --color-focus: #273742;
+    --color-rule: #d0cbc0;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", ui-monospace, monospace;
+    --label-size: 0.76rem;
+    --label-tracking: 0.08em;
+    --label-transform: uppercase;
+    --weight-display: 400;
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .concept-sorella {
+    --color-bg: #181311;
+    --color-surface: #221b18;
+    --color-text: #f5ede2;
+    --color-muted: #c7bbb0;
+    --color-accent: #f5ede2;
+    --color-on-accent: #181311;
+    --color-inverse-bg: #181311;
+    --color-inverse-text: #f5ede2;
+    --color-link: #f5ede2;
+    --color-focus: #f5ede2;
+    --color-rule: rgba(245, 237, 226, 0.22);
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 450;
+    --radius-sm: 2px;
+    --radius-lg: 4px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .concept-northern {
+    --color-bg: #faf7f0;
+    --color-surface: #efe9dc;
+    --color-text: #1c1a17;
+    --color-muted: #5b554c;
+    --color-accent: #2c4c3b;
+    --color-on-accent: #faf7f0;
+    --color-link: #244032;
+    --color-focus: #2c4c3b;
+    --color-rule: #d5cdbe;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", ui-monospace, monospace;
+    --label-size: 0.74rem;
+    --label-tracking: 0.09em;
+    --label-transform: uppercase;
+    --weight-display: 450;
+    --radius-sm: 2px;
+    --radius-lg: 2px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .stage-rule-band {
+    border-block-start: 1px solid var(--color-rule);
+    background: var(--color-surface);
+  }
+  .tp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1.25rem;
+    padding: 0.75rem 1.25rem;
+    background: #faf9f5;
+    border-block-end: 1px solid #d6d2c7;
+    color: #1b1e20;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .tp-bar > :last-child {
+    color: #555b60;
+  }
+  .tp-h {
+    margin: 0;
+    max-inline-size: 16ch;
+    font-family: var(--font-display, Georgia, serif);
+    font-size: clamp(1.85rem, 1.2rem + 2.4vw, 3.1rem);
+    font-weight: var(--weight-display, 500);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .tp-p {
+    margin: 0.85rem 0 0;
+    max-inline-size: 40ch;
+    line-height: 1.5;
+  }
+  .tp-acts {
+    margin-block-start: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+  .tp-dark {
+    position: relative;
+    isolation: isolate;
+    min-block-size: 26rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(1.75rem, 4.5vw, 3.25rem);
+    background: #101214;
+    color: #ffffff;
+    --font-display: "Barlow Condensed", system-ui, sans-serif;
+    --weight-display: 700;
+    --color-accent: #e5a93b;
+    --color-on-accent: #14120c;
+    --color-focus: #ffffff;
+  }
+  .tp-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 68% 72% at 14% 92%, rgb(10 12 14 / 0.56) 0%, rgb(10 12 14 / 0.36) 40%, rgb(10 12 14 / 0.14) 70%, transparent 100%);
+  }
+  .tp-dark img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 62% 48%;
+  }
+  .tp-dark .tp-p {
+    color: rgb(255 255 255 / 0.9);
+  }
+  .tp-mist {
+    position: relative;
+    isolation: isolate;
+    min-block-size: 26rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: clamp(1.75rem, 4.5vw, 3.25rem);
+    background: #e9ecee;
+    color: #11181c;
+    --font-display: "Source Serif 4", Georgia, serif;
+    --weight-display: 500;
+    --color-accent: #1d4a52;
+    --color-on-accent: #ffffff;
+    --color-focus: #1d4a52;
+  }
+  .tp-mist::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 84% 82% at 16% 12%, rgb(244 243 239 / 0.9) 0%, rgb(244 243 239 / 0.8) 28%, rgb(244 243 239 / 0.56) 50%, rgb(244 243 239 / 0.24) 70%, transparent 96%);
+  }
+  .tp-mist img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 80%;
+  }
+  .tp-mist .tp-p {
+    color: #1e2a2e;
+  }
+  .tp-panel {
+    position: relative;
+    min-block-size: 28rem;
+    display: grid;
+    align-items: end;
+    justify-items: end;
+    overflow: clip;
+  }
+  .tp-panel img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 35% 42%;
+  }
+  .tp-card {
+    position: relative;
+    z-index: 1;
+    max-inline-size: 30rem;
+    margin: 2rem clamp(1.25rem, 4vw, 3rem) 0 1.25rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: #f5f4f0;
+    color: #191c1e;
+    border: 1px solid #d0cbc0;
+    border-block-end: 0;
+  }
+  .tp-card .tp-p {
+    color: #4d5458;
+  }
+  .tp-sep img {
+    display: block;
+    inline-size: 100%;
+    block-size: clamp(14rem, 30vw, 21rem);
+    object-fit: cover;
+    object-position: 55% 42%;
+  }
+  .tp-plinth {
+    background: #191c1e;
+    color: #f5f4f0;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    --color-accent: #f5f4f0;
+    --color-on-accent: #191c1e;
+    --color-focus: #f5f4f0;
+  }
+  .tp-plinth-grid {
+    display: grid;
+    gap: 1rem 2.5rem;
+  }
+  @media (min-width: 52rem) {
+    .tp-plinth-grid {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: end;
+    }
+  }
+  .tp-plinth .tp-p {
+    margin: 0;
+    color: rgb(245 244 240 / 0.86);
+  }
+  .tp-recipe {
+    border-block-start: 1px solid #d6d2c7;
+    background: #faf9f5;
+    color: #1b1e20;
+    padding: 0.75rem 1.25rem;
+  }
+  .tp-recipe summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-block-size: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .tp-recipe pre {
+    margin: 0.75rem 0 0.25rem;
+    padding: 1rem;
+    overflow-x: auto;
+    background: #171a1d;
+    color: #f2f1ed;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 </style>

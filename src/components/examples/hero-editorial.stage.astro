@@ -1,0 +1,102 @@
+---
+// Preview stage for HeroEditorial: pairs a monograph architectural spread (with HeaderMinimal and
+// approved CC0 concrete stair photograph resolved via src/data/gallery-media-urls.json) with a full-bleed
+// tinted no-media journal opening below. Keeps portable hero-editorial.astro self-contained.
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import HeroEditorial from "../blocks/HeroEditorial.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const stairSrc = media("/gallery/architecture-06-concrete-stair.jpg");
+const photoReady = stairSrc !== undefined;
+---
+
+<div class="stage-bleed">
+  <HeaderMinimal
+    brand="Field Office · Architects"
+    navLabel="Field Office navigation"
+    links={[
+      { label: "Work", href: "/work" },
+      { label: "Studio", href: "/studio" },
+      { label: "Journal", href: "/journal" },
+    ]}
+    action={{ label: "Enquire", href: "/enquire" }}
+  />
+</div>
+
+<HeroEditorial
+  kicker="Monograph No. 14 · Architecture"
+  title="Buildings that age into their streets"
+  lede="A practice of nine designing libraries, stair courts, and quiet blockwork houses that get better with use."
+  actions={[
+    { label: "See the work", href: "/work" },
+    { label: "Studio and people", href: "/studio" },
+  ]}
+  image={photoReady
+    ? {
+        src: stairSrc,
+        alt: "A concrete stair with a black steel balustrade, edged by tropical planting.",
+        width: 1600,
+        height: 1065,
+      }
+    : {
+        src: "/gallery/atelier.svg",
+        alt: "A reading room with a tall arched window, a long table and a potted tree",
+        width: 1200,
+        height: 1500,
+      }}
+  caption={photoReady
+    ? "Precast stair and planted court, Linden Street Library."
+    : "Reading room, Hollis Street Library, 2024."}
+  credit={photoReady
+    ? "Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown."
+    : "Gallery art, MIT."}
+  notes={[
+    { label: "Practice", value: "Architecture and interiors" },
+    { label: "Studios", value: "Rotterdam, Porto" },
+    { label: "On site", value: "Six projects" },
+  ]}
+/>
+
+<div class="stage-bleed stage-surface">
+  <div class="stage-rail">
+    <HeroEditorial
+      headingLevel={2}
+      kicker="Issue 09 · Lead Essay"
+      title="Root cellars, winter greens, and the long season after frost"
+      lede="Eight correspondents trace how small coastal farms, millers, and neighborhood cooks stretch late-autumn harvests cleanly into February without glasshouse heat."
+      actions={[
+        { label: "Read the journal", href: "/journal" },
+        { label: "Studio notes", href: "/studio" },
+      ]}
+      notes={[
+        { label: "Issue", value: "No. 09 · Autumn" },
+        { label: "Pages", value: "128 pp. uncoated" },
+        { label: "Edited in", value: "Portland, ME" },
+      ]}
+    />
+  </div>
+</div>
+
+<style>
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .stage-surface {
+    background: var(--color-surface, #f3f4f1);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .stage-rail {
+    box-sizing: border-box;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+</style>

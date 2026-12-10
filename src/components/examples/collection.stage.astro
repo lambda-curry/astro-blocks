@@ -1,8 +1,8 @@
 ---
-// Preview stage for Collection: renders approved CC0 architecture photographs from gallery-media.json
-// resolved through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path
-// at revision 0, and checked-in MIT SVGs with truthful alt text and credits on an un-uploaded draft).
-// The portable copied usage snippet in collection.astro stays self-contained.
+// Preview stage for Collection: pairs Ashburn Print Room (4-up 3/4 portrait shelf -> full-bleed inverse dark
+// undated-meta list -> 3x2 visitor task links) with Halden Roe Architects (balanced 3-up 16/10 cards + dated
+// practice field notes with live Pager). Every raster is approved CC0 from gallery-media.json resolved through
+// src/data/gallery-media-urls.json with truthful MIT SVG fallback. Portable collection.astro stays self-contained.
 import Collection from "../blocks/Collection.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 
@@ -15,6 +15,15 @@ const resolve = (path: string) => {
   return urls && resolver?.revision === 0 ? path : undefined;
 };
 
+const cmaPhotos = [
+  { path: "/gallery/cma-2020-164.jpg", key: "lily", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, credit: "Cleveland Museum of Art, 2020.164. CC0." },
+  { path: "/gallery/cma-1939-293.jpg", key: "passion", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, credit: "Cleveland Museum of Art, 1939.293. CC0." },
+  { path: "/gallery/cma-1955-310.jpg", key: "plums", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, credit: "Cleveland Museum of Art, 1955.310. CC0." },
+  { path: "/gallery/cma-2006-120.jpg", key: "moths", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, credit: "Cleveland Museum of Art, 2006.120. CC0." },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const cmaReady = cmaPhotos.every((item) => item.src !== undefined);
+const cma = Object.fromEntries(cmaPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
 const projectPhotos = [
   { path: "/gallery/architecture-02-house-in-trees.jpg", key: "weir", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
   { path: "/gallery/architecture-06-concrete-stair.jpg", key: "linden", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown." },
@@ -23,7 +32,85 @@ const projectPhotos = [
 const photosReady = projectPhotos.every((item) => item.src !== undefined);
 const photo = Object.fromEntries(projectPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
 
-const cards = photosReady
+const cabinetCards = cmaReady
+  ? [
+      {
+        title: "De Gouy's hand-coloured botanical stipples",
+        text: "Red turban lilies and bulbous roots engraved in Paris between 1802 and 1816.",
+        href: "https://clevelandart.org/art/2020.164",
+        image: { src: cma.lily.src, alt: cma.lily.alt, width: cma.lily.width, height: cma.lily.height },
+        label: "Cabinet I",
+        dateLabel: "Until 18 Apr",
+        meta: ["1802–16", "Free admission"],
+      },
+      {
+        title: "Thornton's Temple of Flora at dusk",
+        text: "Aquatint, stipple, and line engraving combining nocturnal landscape grounds with botanical specimens.",
+        href: "https://clevelandart.org/art/1939.293",
+        image: { src: cma.passion.src, alt: cma.passion.alt, width: cma.passion.width, height: cma.passion.height },
+        label: "Cabinet II",
+        dateLabel: "Until 3 May",
+        meta: ["1799–1807", "Audio guide"],
+      },
+      {
+        title: "Brookshaw's Pomona Britannica",
+        text: "Deep dark-ground aquatints of orchard plums printed for subscription folios in 1806.",
+        href: "https://clevelandart.org/art/1955.310",
+        image: { src: cma.plums.src, alt: cma.plums.alt, width: cma.plums.width, height: cma.plums.height },
+        label: "Cabinet III",
+        dateLabel: "Until 14 Jun",
+        meta: ["1806", "Curator talk Thu"],
+      },
+      {
+        title: "Hollar's Antwerp insect and shell sheets",
+        text: "Compact copperplate studies of moths, beetles, and conical shells etched from life in the 1640s.",
+        href: "https://clevelandart.org/art/2006.120",
+        image: { src: cma.moths.src, alt: cma.moths.alt, width: cma.moths.width, height: cma.moths.height },
+        label: "Cabinet IV",
+        dateLabel: "Permanent",
+        meta: ["1646", "Magnifiers provided"],
+      },
+    ]
+  : [
+      {
+        title: "Hart's-tongue fern",
+        text: "Two-colour linocut on cream rag paper from the spring folio.",
+        href: "/prints/fern",
+        image: { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 },
+        label: "Cabinet I",
+        dateLabel: "Until 18 Apr",
+        meta: ["Linocut", "Gallery art, MIT"],
+      },
+      {
+        title: "Cone shell",
+        text: "Etching and aquatint pulled on grey laid paper.",
+        href: "/prints/shell",
+        image: { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000 },
+        label: "Cabinet II",
+        dateLabel: "Until 3 May",
+        meta: ["Aquatint", "Gallery art, MIT"],
+      },
+      {
+        title: "Pear, late September",
+        text: "Reduction linocut printed on a near-black ground.",
+        href: "/prints/pear",
+        image: { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100 },
+        label: "Cabinet III",
+        dateLabel: "Until 14 Jun",
+        meta: ["Linocut", "Gallery art, MIT"],
+      },
+      {
+        title: "Emperor moth",
+        text: "Hand-coloured copperplate etching with four eyespots.",
+        href: "/prints/moth",
+        image: { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050 },
+        label: "Cabinet IV",
+        dateLabel: "Permanent",
+        meta: ["Etching", "Gallery art, MIT"],
+      },
+    ];
+
+const archCards = photosReady
   ? [
       {
         title: "Weir Cottage",
@@ -33,7 +120,7 @@ const cards = photosReady
         label: "Residence",
         date: "2024",
         dateLabel: "Completed 2024",
-        meta: ["Ashford", "1,850 sq ft", photo.weir.credit],
+        meta: ["Ashford", "1,850 sq ft"],
       },
       {
         title: "Linden Street Library",
@@ -43,7 +130,7 @@ const cards = photosReady
         label: "Civic",
         date: "2025",
         dateLabel: "Completed 2025",
-        meta: ["Eastside", "5,400 sq ft", photo.linden.credit],
+        meta: ["Eastside", "5,400 sq ft"],
       },
       {
         title: "Alder Hill House",
@@ -53,7 +140,7 @@ const cards = photosReady
         label: "Residence",
         date: "2026",
         dateLabel: "Completed 2026",
-        meta: ["Hood River", "2,100 sq ft", photo.alder.credit],
+        meta: ["Hood River", "2,100 sq ft"],
       },
     ]
   : [
@@ -90,57 +177,181 @@ const cards = photosReady
     ];
 ---
 
-<Collection
-  title="Selected works"
-  intro={photosReady
-    ? "Three completed projects in a balanced 16:10 card grid — illustrative stock photographs, not the practice shown."
-    : "Three completed projects in a balanced 16:10 card grid."}
-  ratio="16 / 10"
-  action={{ label: "All projects", href: "/work" }}
-  items={cards}
-/>
+<header class="stage-masthead">
+  <span class="stage-brand">Ashburn Print Room</span>
+  <span class="stage-meta">Open Tue–Sun, 10–17 · Free admission</span>
+</header>
 
 <Collection
-  title="From the journal"
-  layout="list"
-  action={{ label: "Journal archive", href: "/journal" }}
-  items={[
-    {
-      title: "Repairing a book at home: what to try and when to stop",
-      text: "Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.",
-      href: "/journal/home-repair",
-      date: "2026-11-18",
-      dateLabel: "18 November 2026",
-      label: "Guide",
-      meta: ["Conservation", "9 min read"],
-    },
-    {
-      title: "Why we stopped using archival tape",
-      text: "A product sold as safe for decades, and the yellow stains it left on half our pamphlets.",
-      href: "/journal/archival-tape",
-      date: "2026-10-30",
-      dateLabel: "30 October 2026",
-      meta: ["Conservation", "6 min read"],
-    },
-    {
-      title: "A year of the flood letters",
-      text: "Four hundred letters dried, flattened and catalogued, and the families who came to read them.",
-      href: "/journal/flood-letters-year",
-      date: "2026-09-12",
-      dateLabel: "12 September 2026",
-      label: "Collection",
-      meta: ["Archive", "12 min read"],
-    },
-  ]}
+  id="current-cabinets"
+  title="Current cabinets"
+  intro="Four winter displays in the North Room, each hung with copperplate matrices and hand-coloured impressions."
+  ratio="3 / 4"
+  action={{ label: "All cabinet guides", href: "/prints/botanical" }}
+  items={cabinetCards}
 />
 
+<div class="stage-bleed stage-inverse">
+  <Collection
+    id="study-boxes"
+    title="Unframed study boxes"
+    intro="Undated reference holdings kept in flat solander boxes — metadata shifts cleanly into the left rail."
+    layout="list"
+    action={{ label: "Request a box", href: "/visit/reading-room" }}
+    items={[
+      {
+        title: "Seventeenth-century Bohemian shell and insect etchings",
+        text: "Forty-two loose impressions by Wenceslaus Hollar and contemporaries, with watermark tracings.",
+        href: "/prints/shells",
+        label: "Box 04",
+        meta: ["42 plates", "1640–1675", "Shelf A-12"],
+      },
+      {
+        title: "English aquatint fruit and flora folios",
+        text: "Hand-coloured subscription plates including trial states before lettering and colourist notes.",
+        href: "/prints/botanical",
+        label: "Box 11",
+        meta: ["28 plates", "1799–1818", "Shelf B-04"],
+      },
+      {
+        title: "Eighteenth-century colour woodblock bird sheets",
+        text: "Five-block ink impressions on mulberry rag paper with surviving calligraphic colophons.",
+        href: "/prints/birds",
+        label: "Box 19",
+        meta: ["16 sheets", "1700–1750", "Shelf C-02"],
+      },
+    ]}
+  />
+</div>
+
 <Collection
-  title="How can we help?"
+  id="study-visit"
+  title="Plan a study room visit"
+  intro="Six direct visitor tasks arranged in a balanced 3×2 grid."
   layout="links"
   items={[
-    { title: "Renew or reserve a book", text: "Renew loans, place holds and see what's due.", href: "/account/loans" },
-    { title: "Book a reading room seat", text: "Two-hour slots, rare books on request.", href: "/visit/reading-room" },
-    { title: "Ask about a donation", text: "Letters, papers and bindings we can take in.", href: "/collections/donate" },
-    { title: "Opening hours and access", text: "Step-free entrance, lockers and quiet rooms.", href: "/visit" },
+    { title: "Reserve a flat-file viewing table", text: "Two-hour appointments, Tuesday through Saturday.", href: "/visit/reading-room" },
+    { title: "Renew or manage reader loans", text: "Check due dates, renewals, and standing holds.", href: "/account/loans" },
+    { title: "Ask about a donation or bequest", text: "Letters, loose plates, and bindings we can take in.", href: "/collections/donate" },
+    { title: "Opening hours and step-free access", text: "Lift to floor two, low-glare lamps, and linen gloves.", href: "/visit" },
+    { title: "Bring a university seminar group", text: "Up to twelve students per table with curator handling.", href: "/visit/reading-room" },
+    { title: "Loan a plate for exhibition", text: "Condition reports, couriers, and six-month notice window.", href: "/collections/donate" },
   ]}
 />
+
+<div class="stage-bleed stage-surface">
+  <Collection
+    id="selected-works"
+    title="Halden Roe Architects — Selected works"
+    intro="Three completed projects in a balanced 16:10 grid — zero dead fourth column."
+    ratio="16 / 10"
+    action={{ label: "All projects", href: "/work" }}
+    items={archCards}
+  />
+
+  <Collection
+    id="practice-journal"
+    title="From the journal"
+    layout="list"
+    action={{ label: "Journal archive", href: "/journal" }}
+    pages={{ current: 1, total: 4, href: "/journal?page={n}", label: "Journal pages" }}
+    items={[
+      {
+        title: "Repairing a book at home: what to try and when to stop",
+        text: "Most damage a careful reader can fix with wheat starch paste and patience. Some damage gets worse the moment you touch it.",
+        href: "/journal/home-repair",
+        date: "2026-11-18",
+        dateLabel: "18 November 2026",
+        label: "Guide",
+        meta: ["Conservation", "9 min read"],
+      },
+      {
+        title: "Why we stopped using archival tape",
+        text: "A product sold as safe for decades, and the yellow stains it left on half our pamphlets.",
+        href: "/journal/archival-tape",
+        date: "2026-10-30",
+        dateLabel: "30 October 2026",
+        meta: ["Conservation", "6 min read"],
+      },
+      {
+        title: "A year of the flood letters",
+        text: "Four hundred letters dried, flattened and catalogued, and the families who came to read them.",
+        href: "/journal/flood-letters-year",
+        date: "2026-09-12",
+        dateLabel: "12 September 2026",
+        label: "Collection",
+        meta: ["Archive", "12 min read"],
+      },
+    ]}
+  />
+</div>
+
+<footer class="stage-credits" aria-label="Specimen photography credits">
+  {cmaReady ? (
+    <p>
+      Print room plates: {cma.lily.credit} {cma.passion.credit} {cma.plums.credit} {cma.moths.credit}
+    </p>
+  ) : (
+    <p>Print room plates: Gallery art, MIT.</p>
+  )}
+  {photosReady ? (
+    <p>
+      Architecture cards: {photo.weir.credit} {photo.linden.credit} {photo.alder.credit}
+    </p>
+  ) : (
+    <p>Architecture cards: Gallery art, MIT.</p>
+  )}
+</footer>
+
+<style>
+  .stage-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.25rem;
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .stage-brand {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, 1rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.02em);
+  }
+  .stage-meta {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.875rem);
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), calc(50cqw - var(--width-content, 72rem) / 2));
+  }
+  .stage-surface {
+    background: var(--color-surface, #f3f4f1);
+  }
+  .stage-inverse {
+    --color-bg: var(--color-inverse-bg, #171614);
+    --color-surface: color-mix(in oklab, var(--color-inverse-bg, #171614) 88%, var(--color-inverse-text, #f3ede2));
+    --color-text: var(--color-inverse-text, #f3ede2);
+    --color-muted: color-mix(in oklab, var(--color-inverse-text, #f3ede2) 76%, var(--color-inverse-bg, #171614));
+    --color-link: var(--color-inverse-text, #f3ede2);
+    --color-focus: var(--color-inverse-text, #f3ede2);
+    --color-rule: color-mix(in oklab, var(--color-inverse-text, #f3ede2) 22%, transparent);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .stage-credits {
+    padding-block: 1.25rem 2rem;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
+    color: var(--color-muted, #555c62);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .stage-credits p {
+    margin: 0;
+  }
+  .stage-credits p + p {
+    margin-block-start: 0.35rem;
+  }
+</style>
