@@ -201,15 +201,14 @@ const styleText = (value: unknown) =>
     .align-middle.scrim-strong::before {
       background: linear-gradient(
         to bottom,
-        transparent 0%,
-        rgb(10 14 18 / 0.12) 10%,
-        rgb(10 14 18 / 0.44) 22%,
-        rgb(10 14 18 / 0.72) 34%,
-        rgb(10 14 18 / 0.76) 50%,
-        rgb(10 14 18 / 0.72) 66%,
-        rgb(10 14 18 / 0.44) 78%,
-        rgb(10 14 18 / 0.12) 90%,
-        transparent 100%
+        rgb(10 14 18 / 0.18) 0%,
+        rgb(10 14 18 / 0.48) 6%,
+        rgb(10 14 18 / 0.68) 14%,
+        rgb(10 14 18 / 0.76) 28%,
+        rgb(10 14 18 / 0.76) 72%,
+        rgb(10 14 18 / 0.68) 86%,
+        rgb(10 14 18 / 0.48) 94%,
+        rgb(10 14 18 / 0.18) 100%
       );
     }
     .align-middle.scrim-soft::before {
@@ -328,10 +327,10 @@ const styleText = (value: unknown) =>
     margin-block-start: 2.25rem;
     --color-focus: #ffffff;
   }
-  /* Keeps dark-accent solid buttons visibly edged over dark scrims while preserving Button's border-color & shadow tokens. */
+  /* Keeps dark-accent solid buttons visibly edged over dark scrims while sitting inside Button's 1px border & preserving shadow tokens. */
   .actions :global(.ab-button.solid) {
     outline: 1px solid color-mix(in oklab, #ffffff 28%, transparent);
-    outline-offset: -1px;
+    outline-offset: -2px;
   }
   .actions :global(.ab-button.solid:focus-visible) {
     outline: 3px solid var(--color-focus, #1f4f5f);
