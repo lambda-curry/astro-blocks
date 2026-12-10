@@ -134,10 +134,16 @@ const hasFoot = Boolean(note) || Astro.slots.has("default");
     --_rule: color-mix(in oklab, var(--_ink) 34%, transparent);
   }
   /* The swapped palette is set on the children: on the root itself it would feed --_band and --_ink, which read
-     --color-accent and --color-on-accent, and the cycle would leave the band unpainted. */
+     --color-accent and --color-on-accent, and the cycle would leave the band unpainted. Accent bands keep full ink
+     for muted copy so mid-tone brand accents around 5:1 never dip below AA. */
+  .tone-inverse > * {
+    --color-muted: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+  }
+  .tone-accent > * {
+    --color-muted: var(--_ink);
+  }
   .tone-inverse > *,
   .tone-accent > * {
-    --color-muted: color-mix(in oklab, var(--_ink) 76%, var(--_band));
     --color-accent: var(--_ink);
     --color-on-accent: var(--_band);
     --color-link: var(--_ink);

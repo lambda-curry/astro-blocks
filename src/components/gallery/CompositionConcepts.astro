@@ -1268,7 +1268,7 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
     --radius-sm: 2px;
     --radius-action: 2px;
     --width-content: 74rem;
-    --space-gutter: clamp(1.25rem, 3.5vw, 2.75rem);
+    --space-gutter: clamp(1.125rem, 2vw, 1.5rem);
     --section-gap: 2.75rem;
     font-family: var(--font-body);
   }
@@ -1277,5 +1277,13 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
     padding-inline: max(var(--space-gutter), (100% - var(--width-content)) / 2);
     background: #f8f4ec;
     color: #1e1714;
+  }
+  /* Gallery essay sits inside /techniques's 72rem column; keep all three dinner categories on one broadsheet row on desktop with >21rem per column so dotted leaders stay visible. */
+  @media (min-width: 66rem) {
+    .concept-menu-light :global(.is-multi .groups) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 1.5rem;
+    }
   }
 </style>

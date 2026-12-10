@@ -402,9 +402,14 @@ test("MenuList keeps short dietary tag clusters together on one line, preserves 
 
   assert.match(css, /background-color:\s*var\(--_band\)/, "MenuList must use background-color so color-field/grain gradients survive");
   assert.doesNotMatch(css, /\bbackground:\s*var\(--_band\)/, "MenuList must not clobber background-image with background shorthand");
+  assert.match(css, /\.tone-accent\s*>\s*\*\s*\{\s*--color-muted:\s*var\(--_ink\);\s*\}/, "accent band must keep full ink for muted copy so mid-tone brand accents meet AA");
   assert.match(css, /\.tone-inverse\s*>\s*\*,\s*\.tone-accent\s*>\s*\*\s*\{[\s\S]*?--color-link:\s*var\(--_ink\)[\s\S]*?--color-focus:\s*var\(--_ink\)/);
   assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.leader\s*\{\s*display:\s*none;/);
   assert.match(css, /\.tags\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?max-inline-size:\s*100%;/);
+  const canvasSrc = await readFile(join(ROOT, "src/layouts/Canvas.astro"), "utf8");
+  assert.match(canvasSrc, /body\.canvas\s*\{\s*container-type:\s*inline-size;\s*\}/, "Canvas body must establish inline-size containment so cqw stage bleeds never overflow with classic scrollbars");
+  const galleryCat = JSON.parse(await readFile(join(ROOT, "src/data/gallery-catalog.json"), "utf8"));
+  assert.equal(galleryCat.exampleDestinations.some((d) => d.startsWith("/fonts/") || /\.css$/i.test(d)), false, "exampleDestinations must not include font stylesheets");
   assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable menu-list.astro usage must stay minimal");
   assert.match(stage, /Evening Kitchen/);
   assert.match(stage, /Cellar & Digestivi/);
@@ -605,6 +610,10 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     { name: "Feasibility study", price: "$3,400–$4,800" },
     { name: "Wheel build", price: "from $95 per wheel" },
     { name: "Safety check", price: "Free" },
+    { name: "Conditional free", price: "Free with a $50 purchase" },
+    { name: "Paid then free", price: "$120 / hr (free consult)" },
+    { name: "Suffix currency range", price: "85 €–120 € / h" },
+    { name: "Em-dash duration", price: "$45 — 60 min" },
     { name: "Flat repair", price: "$12 plus tube" },
   ]}
 />
@@ -613,7 +622,13 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
     const html = await readFile(join(dir, "dist/index.html"), "utf8");
     const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
-    assert.deepEqual(figures, ["$85–$120", "$3,400–$4,800", "$95", "Free", "$12"], "ranges and Free must stay intact inside .figure");
+    assert.deepEqual(
+      figures,
+      ["$85–$120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "$45", "$12"],
+      "first price expression (range, prefix/suffix currency, or Free) must stay intact inside .figure",
+    );
+    assert.match(html, /with a \$50 purchase/, "purchase condition after Free must remain quiet tail");
+    assert.match(html, /— 60 min/, "duration after em-dash must remain quiet tail");
     assert.match(html, /per wheel/, "trailing unit qualifier must never be lost");
     assert.match(html, /plus tube/, "trailing condition must never be lost");
   } finally {

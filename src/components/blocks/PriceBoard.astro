@@ -32,12 +32,11 @@ interface Props extends HTMLAttributes<"section"> {
 const { title, intro, rows, notice, actions = [], aside, surface = "board", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
-// Split "from $120 per wheel" or "$85–$120 / hr" into a quiet lead, the full figure or range, and a quiet tail.
+// Split "from $120 per wheel", "$85–$120 / hr", "85 €–120 € / h", or "Free with a $50 purchase" around the first price expression.
 const split = (price: string) => {
-  const money = price.match(
-    /^(.*?)([$€£¥]\s?\d[\d,.]*(?:\s?[–—-]\s?[$€£¥]?\s?\d[\d,.]*)?|\d[\d,.]*(?:\s?[–—-]\s?\d[\d,.]*)?\s?[$€£¥])(.*)$/,
+  const match = price.match(
+    /^(.*?)(\bfree\b|[$€£¥]\s?\d[\d,.]*(?:\s?[–-]\s?[$€£¥]?\s?\d[\d,.]*)?|\d[\d,.]*(?:\s?[$€£¥])?\s?[–-]\s?\d[\d,.]*\s?[$€£¥]|\d[\d,.]*\s?[$€£¥])(.*)$/i,
   );
-  const match = money ?? price.match(/^(.*?)(\bfree\b)(.*)$/i);
   return match ? { lead: match[1].trim(), figure: match[2], tail: match[3].trim() } : { lead: "", figure: price, tail: "" };
 };
 ---

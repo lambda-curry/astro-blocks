@@ -4,12 +4,21 @@
 // Bramwell & Co. Alterations (surface="card", warm-linen serif craft tariff with calm policy strip).
 // Portable price-board.astro stays minimal and self-contained.
 import PriceBoard from "../blocks/PriceBoard.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<link rel="stylesheet" href="/fonts/barlow-condensed.css" />
-<link rel="stylesheet" href="/fonts/instrument-serif.css" />
-<link rel="stylesheet" href="/fonts/instrument-sans.css" />
-<link rel="stylesheet" href="/fonts/public-sans.css" />
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/barlow-condensed.css" />
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
 
 <div class="board-stage">
   <div class="stage-bleed stage-band stage-workshop">

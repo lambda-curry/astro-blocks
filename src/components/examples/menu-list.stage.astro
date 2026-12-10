@@ -58,11 +58,19 @@ const cellarGroups = [
     ],
   },
 ];
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<link rel="stylesheet" href="/fonts/gloock.css" />
-<link rel="stylesheet" href="/fonts/instrument-sans.css" />
-<link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/gloock.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+      <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+    </>
+  )
+}
 
 <div class="menu-stage">
   <div class="stage-bleed">
