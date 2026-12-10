@@ -545,7 +545,7 @@ const siteHref = /(?:^|[\s,{])["']?href["']?\s*[:=]\s*(?:{\s*)?(["'`])(\/(?!\/)[
 const exampleDestinations = [...new Set(demoSources.flatMap((source) =>
   [...source.matchAll(siteHref)]
     .map(([, , href]) => href.split(/[?#]/, 1)[0].replace(/\/+$/, ""))
-    .filter((path) => path && !/^\/(?:blocks|canvas|compositions|techniques|typography)(?:\/|$)/.test(path)),
+    .filter((path) => path && !/^\/(?:blocks|canvas|compositions|fonts|techniques|typography)(?:\/|$)/.test(path) && !/\.css$/i.test(path)),
 ))].sort();
 const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSON.stringify(version)},"repository":${JSON.stringify(repository)},"exampleDestinations":${JSON.stringify(exampleDestinations)},"items":[\n${galleryItems.map((item) => JSON.stringify(item)).join(",\n")}\n]}\n`;
 // Named examples' descriptions for the gallery, without usage (pages read the source itself), in their own file so

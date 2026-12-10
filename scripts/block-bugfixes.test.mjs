@@ -291,7 +291,7 @@ const rows = [
   }
 });
 
-test("Concepts & Techniques integrates six gallery-only composition essays into /techniques without adding registry items", async () => {
+test("Concepts & Techniques integrates eight gallery-only composition essays into /techniques without adding registry items", async () => {
   const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
   const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
   const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
@@ -305,6 +305,8 @@ test("Concepts & Techniques integrates six gallery-only composition essays into 
     "concept-asymmetry",
     "concept-opening",
     "concept-text-on-photo",
+    "concept-numbers",
+    "concept-density",
   ]) {
     assert.match(concepts, new RegExp(`id="${id}"`), `CompositionConcepts must render #${id}`);
   }
@@ -390,4 +392,286 @@ test("HeroEditorial aligns mediaSide='start' kicker, balances no-media spreads, 
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-editorial.astro usage must stay self-contained");
   assert.match(stage, /gallery-media-urls\.json/);
   assert.match(stage, /\/gallery\/architecture-06-concrete-stair\.jpg/);
+});
+
+test("MenuList keeps short dietary tag clusters together on one line, preserves accessible spacing, and handles dark/narrow/long-tag stress", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/MenuList.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/menu-list.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/menu-list.stage.astro"), "utf8");
+
+  assert.match(css, /background-color:\s*var\(--_band\)/, "MenuList must use background-color so color-field/grain gradients survive");
+  assert.doesNotMatch(css, /\bbackground:\s*var\(--_band\)/, "MenuList must not clobber background-image with background shorthand");
+  assert.match(css, /\.tone-accent\s*>\s*\*\s*\{\s*--color-muted:\s*var\(--_ink\);\s*\}/, "accent band must keep full ink for muted copy so mid-tone brand accents meet AA");
+  assert.match(css, /\.tone-inverse\s*>\s*\*,\s*\.tone-accent\s*>\s*\*\s*\{[\s\S]*?--color-link:\s*var\(--_ink\)[\s\S]*?--color-focus:\s*var\(--_ink\)/);
+  assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.leader\s*\{\s*display:\s*none;/);
+  assert.match(css, /\.tags\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?max-inline-size:\s*100%;/);
+  const canvasSrc = await readFile(join(ROOT, "src/layouts/Canvas.astro"), "utf8");
+  assert.doesNotMatch(canvasSrc, /container-type:\s*inline-size/, "Canvas body must not set global containment (preserves position: fixed on /canvas/header-transparent)");
+  assert.match(stage, /:global\(body\.canvas:has\(\.menu-stage\)\)\s*\{\s*container-type:\s*inline-size;\s*\}/, "menu-list stage scopes inline-size containment to its own canvas so cqw bleeds never overflow with classic scrollbars");
+  const galleryCat = JSON.parse(await readFile(join(ROOT, "src/data/gallery-catalog.json"), "utf8"));
+  assert.equal(galleryCat.exampleDestinations.some((d) => d.startsWith("/fonts/") || /\.css$/i.test(d)), false, "exampleDestinations must not include font stylesheets");
+  assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable menu-list.astro usage must stay minimal");
+  assert.match(stage, /Evening Kitchen/);
+  assert.match(stage, /Cellar & Digestivi/);
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-menu-list-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/MenuList.astro"), join(dir, "src/components/blocks/MenuList.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import MenuList from "../components/blocks/MenuList.astro";
+import Button from "../components/ui/Button.astro";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; padding-inline: 1.5rem; }
+      main { max-inline-size: 78rem; margin-inline: auto; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <MenuList
+        title="Evening Kitchen"
+        groups={[
+          {
+            title: "Antipasti",
+            items: [
+              { name: "Castelvetrano olives & fennel pollen", price: "$9", description: "Orange peel, toasted coriander seed, olive oil.", tags: ["VG", "GF"] },
+              { name: "Delicata squash & sheep's ricotta", price: "$14", description: "Sage brown butter, pumpkin seed, aged saba.", tags: ["V", "GF"] },
+              { name: "Short inline test", price: "$8", description: "Flaky salt.", tags: ["VG", "GF"] },
+              { name: "Three short tags", price: "$12", description: "Wood-roasted winter carrots with tahini and dill.", tags: ["V", "VG", "GF"] },
+              { name: "Empty tags array", price: "$11", description: "Sourdough and cultured butter.", tags: [] },
+              { name: "Tags without description", price: "$15", tags: ["V", "GF"] },
+            ],
+          },
+          {
+            title: "Primi",
+            items: [
+              { name: "Tajarin & black truffle", price: "$29", description: "Forty-yolk pasta, Piedmontese butter, Parmigiano.", tags: ["V"] },
+              { name: "Pathological long custom tags", price: "$22", description: "Seasonal grain bowl.", tags: ["Gluten-free on request — dedicated wood-fired pan", "Nut-free station", "Seasonal"] },
+            ],
+          },
+          {
+            title: "Secondi",
+            items: [
+              { name: "Hearth radicchio & white beans", price: "$13", description: "Rosemary oil, flaky sea salt, red wine vinegar.", tags: ["VG", "GF"] },
+              { name: "Artichokes alla giudia", price: "$14", description: "Crisp Roman-style artichokes, charred lemon.", tags: ["VG", "GF"] },
+            ],
+          },
+        ]}
+        note="V vegetarian · VG vegan · GF gluten-free."
+      >
+        <Button href="#reserve" variant="solid">Reserve</Button>
+      </MenuList>
+    </main>
+  </body>
+</html>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    assert.match(html, /class="tags[^"]*"/, "tags must be wrapped inside a .tags cluster element");
+    assert.doesNotMatch(html, /Sourdough and cultured butter\.<\/span>\s*0/, "empty tags array must never render a stray 0");
+    assert.match(html, /href="#reserve"/, "default slot must render inside MenuList footer");
+
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({ channel: "chrome" });
+    try {
+      const fileUrl = `file://${join(dir, "dist/index.html")}`;
+      for (const [label, w, scale] of [
+        ["1440", 1440, 1],
+        ["390", 390, 1],
+        ["320", 320, 1],
+        ["1440@200%", 1440, 2],
+        ["390@200%", 390, 2],
+      ]) {
+        const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+        await page.goto(fileUrl, { waitUntil: "load" });
+        if (scale !== 1) {
+          await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+          await page.waitForTimeout(50);
+        }
+        const audit = await page.evaluate(() => {
+          const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          const firstTags = document.querySelector(".menu-list .tags");
+          const tagsDisplay = firstTags ? getComputedStyle(firstTags).display : null;
+          const items = [...document.querySelectorAll(".item")].map((li) => {
+            const name = li.querySelector(".name")?.textContent?.trim();
+            const detail = li.querySelector(".detail");
+            const desc = detail?.querySelector(".description");
+            const tags = [...(detail?.querySelectorAll(".tag") ?? [])];
+            const dRect = detail?.getBoundingClientRect();
+            const descRect = desc?.getBoundingClientRect();
+            const tagRects = tags.map((t) => {
+              const r = t.getBoundingClientRect();
+              return { text: t.textContent?.trim(), top: r.top, bottom: r.bottom, right: r.right, overflow: dRect ? r.right > dRect.right + 1.5 : false };
+            });
+            return {
+              name,
+              detailText: detail?.textContent?.replace(/\s+/g, " ").trim() ?? "",
+              tagCount: tags.length,
+              sameLine: tagRects.length > 1 ? Math.max(...tagRects.map((r) => r.top)) - Math.min(...tagRects.map((r) => r.top)) <= 2 : true,
+              belowDesc: descRect && tagRects.length > 0 ? Math.min(...tagRects.map((r) => r.top)) >= descRect.bottom - 2 : null,
+              inlineWithDesc: descRect && tagRects.length > 0 ? Math.abs(Math.min(...tagRects.map((r) => r.top)) - descRect.top) <= 6 : null,
+              anyOverflow: tagRects.some((r) => r.overflow),
+              tagRects,
+            };
+          });
+          return { overflow, tagsDisplay, items };
+        });
+        await page.close();
+
+        assert.equal(audit.tagsDisplay, "flex", `${label}: MenuList stylesheet must be active (.tags blockified inside flex .detail)`);
+        assert.equal(audit.overflow, 0, `MenuList ${label} must have 0px horizontal overflow (got ${audit.overflow})`);
+        const byName = Object.fromEntries(audit.items.map((i) => [i.name, i]));
+        assert.equal(byName["Empty tags array"].tagCount, 0);
+        assert.equal(byName["Empty tags array"].detailText, "Sourdough and cultured butter.");
+        assert.equal(byName["Castelvetrano olives & fennel pollen"].detailText, "Orange peel, toasted coriander seed, olive oil. VG GF");
+        assert.equal(byName["Tags without description"].detailText, "V GF");
+
+        // Every short dietary tag cluster must stay on a single line across desktop, mobile, 320px, and 200% text.
+        for (const shortName of [
+          "Castelvetrano olives & fennel pollen",
+          "Delicata squash & sheep's ricotta",
+          "Short inline test",
+          "Three short tags",
+          "Tags without description",
+          "Hearth radicchio & white beans",
+          "Artichokes alla giudia",
+        ]) {
+          assert.equal(byName[shortName].sameLine, true, `${label}: "${shortName}" split tags across lines: ${JSON.stringify(byName[shortName].tagRects)}`);
+          assert.equal(byName[shortName].anyOverflow, false, `${label}: "${shortName}" clipped a tag`);
+        }
+
+        // At 1440px and 390px at 100%, a short description + 2 short tags stays inline, while full-width descriptions move the entire cluster cleanly below.
+        if (scale === 1 && (w === 1440 || w === 390)) {
+          assert.equal(byName["Short inline test"].inlineWithDesc, true, `${label}: short description should keep compact tag cluster inline`);
+        }
+        if (w === 390 && scale === 1) {
+          assert.equal(byName["Castelvetrano olives & fennel pollen"].belowDesc, true, `390px: insufficient inline space must move entire VG/GF cluster below description`);
+          assert.equal(byName["Three short tags"].belowDesc, true, `390px: insufficient inline space must move entire V/VG/GF cluster below description`);
+        }
+
+        // Pathological long custom tags must wrap gracefully without horizontal overflow or clipping.
+        assert.equal(byName["Pathological long custom tags"].anyOverflow, false, `${label}: pathological long custom tags must not clip or overflow`);
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("PriceBoard preserves intact ranges/free figures, surface=card ink token, subgrid rails, and narrow unit alignment", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/PriceBoard.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/price-board.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/price-board.stage.astro"), "utf8");
+
+  assert.match(css, /\.surface-card \.board\s*\{[\s\S]*?--_ink:\s*var\(--sec-board-ink,[\s\S]*?--color-focus:\s*var\(--sec-board-focus,\s*var\(--_ink\)\)/);
+  assert.match(css, /@container\s*\(min-width:\s*44rem\)[\s\S]*?grid-template-columns:\s*subgrid/);
+  assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.price\s*>\s*\.quiet:last-child:not\(:first-child\)\s*\{\s*text-align:\s*start;/);
+  assert.match(css, /\.head:has\(\.intro\)/);
+  assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable price-board.astro usage must stay minimal");
+  assert.match(stage, /:global\(body\.canvas:has\(\.board-stage\)\)\s*\{\s*container-type:\s*inline-size;\s*\}/, "price-board stage scopes inline-size containment to its own canvas so cqw bleeds never overflow with classic scrollbars");
+  assert.match(stage, /Bench rates/);
+  assert.match(stage, /Workroom rates/);
+  assert.match(stage, /Hawthorne Arcade/);
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-price-board-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/PriceBoard.astro"), join(dir, "src/components/blocks/PriceBoard.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import PriceBoard from "../components/blocks/PriceBoard.astro";
+---
+<PriceBoard
+  title="Bench rates"
+  surface="card"
+  rows={[
+    { name: "Commuter tune-up", price: "$85–$120" },
+    { name: "Short range", price: "$85–120" },
+    { name: "Trailing space range", price: "$85–120 " },
+    { name: "Decimal range", price: "$85–120.50" },
+    { name: "Sentence period range", price: "$85–120. Installation included" },
+    { name: "Comma qualifier range", price: "$85–120, parts extra" },
+    { name: "Comma qualifier single", price: "$85, parts extra" },
+    { name: "Colon qualifier range", price: "$85–120: parts included" },
+    { name: "In-total qualifier range", price: "$85–120 in total" },
+    { name: "Prose qualifier range", price: "$85–120 includes installation" },
+    { name: "Short hourly range", price: "$85–120 / hr" },
+    { name: "Spaced hourly range", price: "$85 – 120 / hr" },
+    { name: "Feasibility study", price: "$3,400–$4,800" },
+    { name: "Wheel build", price: "from $95 per wheel" },
+    { name: "Safety check", price: "Free" },
+    { name: "Conditional free", price: "Free with a $50 purchase" },
+    { name: "Paid then free", price: "$120 / hr (free consult)" },
+    { name: "Suffix currency range", price: "85 €–120 € / h" },
+    { name: "EU prefix decimal", price: "€1.250,50" },
+    { name: "EU suffix decimal", price: "1.250,50 €" },
+    { name: "EU prefix range", price: "€1.250,50–€1.800,00" },
+    { name: "EU suffix range", price: "1.250,50 €–1.800,00 €" },
+    { name: "Hyphen duration", price: "$45 - 60 min" },
+    { name: "En-dash duration", price: "$45 – 60 min" },
+    { name: "Compact duration", price: "$45–60 min" },
+    { name: "Spelled minutes duration", price: "$45–60 minutes" },
+    { name: "Spelled seconds duration", price: "$45-60 seconds" },
+    { name: "Hyphenated minute modifier", price: "$45–60-minute turnaround" },
+    { name: "Hyphenated hour modifier", price: "$45-24-hour service" },
+    { name: "Inches measure", price: "$45–60 in." },
+    { name: "Colon time duration", price: "$45–1:30 turnaround" },
+    { name: "Em-dash duration", price: "$45 — 60 min" },
+    { name: "Flat repair", price: "$12 plus tube" },
+  ]}
+/>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
+    assert.deepEqual(
+      figures,
+      ["$85–$120", "$85–120", "$85–120", "$85–120.50", "$85–120", "$85–120", "$85", "$85–120", "$85–120", "$85–120", "$85–120", "$85 – 120", "$3,400–$4,800", "$95", "Free", "Free", "$120", "85 €–120 €", "€1.250,50", "1.250,50 €", "€1.250,50–€1.800,00", "1.250,50 €–1.800,00 €", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$45", "$12"],
+      "first price expression (range, prefix/suffix currency, or Free) must stay intact inside .figure without absorbing durations",
+    );
+    assert.match(html, /\$85–120<\/span><span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*>\.<\/span><\/span>\s*<span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*> Installation included<\/span>/, "sentence period after range must stay attached to figure without flex gap while prose remains in quiet tail");
+    assert.match(html, /\$85<\/span><span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*>,<\/span><\/span>\s*<span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*> parts extra<\/span>/, "comma after price must stay attached to figure without flex gap while prose remains in quiet tail");
+    assert.match(html, /\$85–120<\/span><span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*>:<\/span><\/span>\s*<span\b[^>]*class="[^"]*\bquiet\b[^"]*"[^>]*> parts included<\/span>/, "colon after range must stay attached to figure without flex gap while prose remains in quiet tail");
+    assert.match(html, /in total/, "in-total qualifier after range must remain quiet tail");
+    assert.match(html, /includes installation/, "prose qualifier after range must remain quiet tail");
+    assert.match(html, /with a \$50 purchase/, "purchase condition after Free must remain quiet tail");
+    assert.match(html, /- 60 min/, "duration after hyphen must remain quiet tail");
+    assert.match(html, /– 60 min/, "duration after en-dash must remain quiet tail");
+    assert.match(html, /–60 min/, "compact duration must remain intact quiet tail without mid-number split");
+    assert.match(html, /–60 minutes/, "spelled-out minutes duration must remain intact quiet tail");
+    assert.match(html, /-60 seconds/, "spelled-out seconds duration must remain intact quiet tail");
+    assert.match(html, /–60-minute turnaround/, "hyphenated minute modifier must remain intact quiet tail");
+    assert.match(html, /-24-hour service/, "hyphenated hour modifier must remain intact quiet tail");
+    assert.match(html, /–60 in\./, "imperial inches qualifier must remain intact quiet tail");
+    assert.match(html, /–1:30 turnaround/, "colon-formatted time duration must remain intact quiet tail");
+    assert.match(html, /— 60 min/, "duration after em-dash must remain quiet tail");
+    assert.match(html, /per wheel/, "trailing unit qualifier must never be lost");
+    assert.match(html, /plus tube/, "trailing condition must never be lost");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

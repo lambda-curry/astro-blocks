@@ -1,5 +1,5 @@
 ---
-// Gallery-only visual essays demonstrating six transferable composition concepts using existing editable blocks.
+// Gallery-only visual essays demonstrating eight transferable composition concepts using existing editable blocks.
 // Not an installable registry item or template system; every raster resolves via src/data/gallery-media-urls.json
 // with truthful MIT SVG fallbacks for un-uploaded drafts.
 import AlternatingRows from "../blocks/AlternatingRows.astro";
@@ -10,6 +10,8 @@ import HeaderMinimal from "../blocks/HeaderMinimal.astro";
 import HeroEditorial from "../blocks/HeroEditorial.astro";
 import HeroImmersive from "../blocks/HeroImmersive.astro";
 import HeroSplit from "../blocks/HeroSplit.astro";
+import MenuList from "../blocks/MenuList.astro";
+import PriceBoard from "../blocks/PriceBoard.astro";
 import Button from "../ui/Button.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 
@@ -605,6 +607,139 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
       </div>
     </div>
   </article>
+
+  <article class="concept-essay" id="concept-numbers" aria-labelledby="concept-numbers-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 07</p>
+      <h3 id="concept-numbers-title">Numbers as typography — keep figures, units &amp; exclusions legible on one rail</h3>
+      <p>
+        Visitor confidence in a rate schedule comes from three typographic moves: lining tabular figures aligned inside a shared right-hand price column, quiet qualifiers and units that keep price ranges intact (<code>$85–$120</code> stays one whole figure rather than a large <code>$85</code> with a faint tail), and plain-spoken exclusions placed where a visitor cannot miss them. The same <code>price-board</code> markup shifts from a black-grooved workshop board with a high-visibility exclusion strip to a warm-linen tailoring card with a calm policy line purely through font face, case, weight, and surface tokens.
+      </p>
+      <p class="concept-links">
+        Editable block: <a href="/blocks/price-board"><code>price-board</code></a> · Tokens: <code>--sec-board-face</code>, <code>--sec-board-transform</code>, <code>--sec-board-ground</code>, <code>--sec-board-notice</code>
+      </p>
+    </div>
+    <div class="concept-pair">
+      <figure class="concept-fig">
+        <div class="concept-workshop">
+          <PriceBoard
+            headingLevel={3}
+            title="Bench rates"
+            intro="48-hour turnaround. Parts billed separately."
+            rows={[
+              { name: "Flat repair", price: "$12 plus tube", note: "While you wait" },
+              { name: "Commuter tune-up", price: "$85–$120", note: "Brakes, gears, lateral true" },
+              { name: "Wheel build", price: "from $95 per wheel", note: "Tension-balanced lace" },
+            ]}
+            notice="We do not repair cracked carbon frames."
+            actions={[{ label: "Book stand", href: "/book" }]}
+            aside="Or wheel it in Tue–Sat."
+            surface="board"
+          />
+        </div>
+        <figcaption class="concept-fig-cap">Workshop letterboard — Barlow Condensed uppercase, <code>surface="board"</code>, loud vermilion exclusion.</figcaption>
+      </figure>
+      <figure class="concept-fig">
+        <div class="concept-craft">
+          <PriceBoard
+            headingLevel={3}
+            title="Workroom rates"
+            intro="Pinned on the garment. Five-day turnaround."
+            rows={[
+              { name: "Trouser hem", price: "$24 per pair", note: "Blind stitch or cuff" },
+              { name: "Jacket sleeve shorten", price: "$45–$75", note: "Preserves working cuffs" },
+              { name: "Coat relining", price: "from $140", note: "Bemberg cupro included" },
+            ]}
+            notice="Garments must arrive freshly laundered; no leather or fur."
+            actions={[{ label: "Reserve fitting", href: "/fittings" }]}
+            aside="Walk-ins Wed–Fri."
+            surface="card"
+          />
+        </div>
+        <figcaption class="concept-fig-cap">Tailoring tariff — Instrument Serif sentence case, <code>surface="card"</code>, quiet warm-linen policy strip.</figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <article class="concept-essay" id="concept-density" aria-labelledby="concept-density-title">
+    <div class="concept-copy">
+      <p class="concept-num">Concept 08</p>
+      <h3 id="concept-density-title">Editorial density &amp; intentional boundaries — group with rules and polarity, not cards</h3>
+      <p>
+        A twenty-item menu or materials ledger becomes tiring when every line sits inside a card border. Grouping items under crisp category rules, separating rows with hairlines, keeping dietary marks together as one group, and switching from a warm cream dinner broadsheet (<code>leader="dots"</code>) into an inverse dark cellar ledger (<code>leader="rule"</code>) keeps dozens of prices scannable, printable, and Ctrl+F searchable with zero JavaScript. When visitors instead compare 3–7 flat options with one exclusion, use <a href="/blocks/price-board"><code>price-board</code></a>; when each offer needs a sentence and row link, use <a href="/blocks/features-editorial"><code>features-editorial</code></a>; when comparing plans across shared attributes, use <a href="/blocks/compare"><code>compare</code></a>.
+      </p>
+      <p class="concept-links">
+        Editable blocks: <a href="/blocks/menu-list"><code>menu-list</code></a> (<code>leader="dots"|"rule"</code>, <code>tone="base"|"inverse"</code>) + <a href="/blocks/button"><code>button</code></a> in default slot
+      </p>
+    </div>
+    <figure class="concept-fig">
+      <div class="concept-density-band">
+        <div class="concept-menu-light">
+          <MenuList
+            headingLevel={3}
+            title="Evening Kitchen"
+            intro="Handmade pasta, oak hearth fish, and seasonal produce served from 5:30 pm."
+            leader="dots"
+            groups={[
+              {
+                title: "Antipasti",
+                note: "To share",
+                items: [
+                  { name: "Castelvetrano olives & fennel pollen", price: "$9", description: "Orange peel, toasted coriander seed, olive oil.", tags: ["VG", "GF"] },
+                  { name: "Salt cod & charred polenta", price: "$16", description: "Venetian baccalà mantecato, lemon zest, parsley oil.", tags: ["GF"] },
+                ],
+              },
+              {
+                title: "Primi",
+                note: "Rolled in-house",
+                items: [
+                  { name: "Tajarin & black truffle", price: "$29", description: "Forty-yolk pasta, Piedmontese butter, Parmigiano.", tags: ["V"] },
+                  { name: "Rigatoni alla gricia", price: "$24", description: "Cured guanciale, cracked Sarawak pepper, pecorino." },
+                ],
+              },
+              {
+                title: "Secondi",
+                note: "Oak hearth",
+                items: [
+                  { name: "Whole roasted branzino", price: "$46", description: "Caper leaves, Meyer lemon, cold-pressed olive oil.", tags: ["GF"] },
+                  { name: "Barolo-braised beef cheek", price: "$38", description: "Soft polenta, gremolata, roasted shallots." },
+                ],
+              },
+            ]}
+            note="V vegetarian · VG vegan · GF gluten-free."
+          />
+        </div>
+        <div class="concept-menu-dark">
+          <MenuList
+            headingLevel={3}
+            title="Cellar & Digestivi"
+            leader="rule"
+            tone="inverse"
+            groups={[
+              {
+                title: "By the Glass / Bottle",
+                items: [
+                  { name: "Franciacorta Brut, Ca' del Bosco", price: "$18 / $74" },
+                  { name: "Etna Bianco, Benanti", price: "$16 / $62" },
+                ],
+              },
+              {
+                title: "Dolci & Digestivi",
+                items: [
+                  { name: "Tiramisu della casa", price: "$13", description: "Espresso & Marsala-soaked savoiardi, bitter cocoa.", tags: ["V"] },
+                  { name: "Amaro Nonino (2 oz)", price: "$14", description: "Grappa-based botanical digestif from Friuli." },
+                ],
+              },
+            ]}
+            note="Corkage $35 per bottle (two-bottle max)."
+          >
+            <div><Button href="/cellar" variant="solid">Full bottle list</Button></div>
+          </MenuList>
+        </div>
+      </div>
+      <figcaption class="concept-fig-cap">One page, two visitor jobs — warm broadsheet dinner menu (<code>tone="base"</code>, <code>leader="dots"</code>) stepping into an inverse cellar ledger (<code>tone="inverse"</code>, <code>leader="rule"</code>) on one aligned rail.</figcaption>
+    </figure>
+  </article>
 </section>
 
 <style>
@@ -1050,5 +1185,105 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
     font-family: "IBM Plex Mono", ui-monospace, monospace;
     font-size: 0.8125rem;
     line-height: 1.5;
+  }
+  /* Concepts 07 & 08: Numbers as typography & Editorial density (zero outer card chrome on Concept 08). */
+  .concept-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    .concept-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .concept-fig {
+    margin: 0;
+    min-inline-size: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+  .concept-fig-cap {
+    margin: 0;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--color-muted, #555c62);
+  }
+  .concept-fig-cap code {
+    color: var(--color-text, #1b1f22);
+  }
+  .concept-workshop {
+    padding: 1.25rem;
+    background: #f3f0e8;
+    font-family: "Public Sans", system-ui, sans-serif;
+    --sec-board-face: "Barlow Condensed", system-ui, sans-serif;
+    --sec-board-tracking: 0.03em;
+    --sec-board-ground: #151614;
+    --sec-board-ink: #f5f1e8;
+    --sec-board-frame: #0c0d0b;
+    --sec-board-notice: #b83a1d;
+    --sec-board-on-notice: #fffaf5;
+    --radius-sm: 3px;
+    --radius-action: 3px;
+  }
+  .concept-craft {
+    padding: 1.25rem;
+    background: #f7f3eb;
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    --color-accent: #7d2c23;
+    --color-on-accent: #fffaf5;
+    --color-focus: #7d2c23;
+    --sec-board-face: "Instrument Serif", Georgia, serif;
+    --sec-board-transform: none;
+    --sec-board-tracking: -0.012em;
+    --sec-board-weight: 400;
+    --sec-board-ground: #fcfaf4;
+    --sec-board-ink: #18221e;
+    --sec-board-notice: #efe8da;
+    --sec-board-on-notice: #3d1c17;
+    --sec-board-name-size: 1.25rem;
+    --sec-board-figure-size: 1.85rem;
+    --radius-sm: 0px;
+    --radius-action: 0px;
+  }
+  .concept-density-band {
+    border-block: 1px solid var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .concept-menu-light,
+  .concept-menu-dark {
+    --font-display: "Gloock", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", ui-monospace, monospace;
+    --weight-display: 400;
+    --color-bg: #f8f4ec;
+    --color-text: #1e1714;
+    --color-muted: #5b4f47;
+    --color-accent: #8f381e;
+    --color-on-accent: #fffaf3;
+    --color-inverse-bg: #1c1512;
+    --color-inverse-text: #f6efe4;
+    --color-rule: #2a211d;
+    --radius-sm: 2px;
+    --radius-action: 2px;
+    --width-content: 74rem;
+    --space-gutter: clamp(1.125rem, 2vw, 1.5rem);
+    --section-gap: 2.75rem;
+    font-family: var(--font-body);
+  }
+  .concept-menu-light {
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter), (100% - var(--width-content)) / 2);
+    background: #f8f4ec;
+    color: #1e1714;
+  }
+  /* Gate 3-column broadsheet on the menu's own inline width (>= 66.5rem = 3*21rem + 2*1.5rem + safety) so dotted leaders never hide at intermediate viewport widths. */
+  @container (min-width: 66.5rem) {
+    .concept-density-band .concept-menu-light :global(.menu-list.is-multi > .groups) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 1.5rem;
+    }
   }
 </style>

@@ -1,15 +1,11 @@
 ---
 // Astro Blocks — price-board — MIT — https://github.com/lambda-curry/astro-blocks
-// A short list of services or sizes where the price is the point, set like the board on the
-// shop wall: names in the label face, prices large in tabular figures, one sentence of terms
-// under each, the exclusions said plainly, and the next step at the foot.
-// surface="board": a dark letterboard with faint grooves. surface="card": a printed price card.
 import type { HTMLAttributes } from "astro/types";
 import Button from "../ui/Button.astro";
 
 interface Row {
   name: string;
-  /** As the owner wrote it: "$85", "from $120 per wheel", "$15 plus tube". The leading figure is set large. */
+  /** As the owner wrote it: "$85", "$85–$120 / hr", "from $120 per wheel", "$15 plus tube". The leading figure or range is set large. */
   price: string;
   /** What's included or how long it takes. */
   note?: string;
@@ -36,10 +32,17 @@ interface Props extends HTMLAttributes<"section"> {
 const { title, intro, rows, notice, actions = [], aside, surface = "board", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
-// Split "from $120 per wheel" into a quiet lead, the figure, and a quiet tail, so the figure aligns at the right edge.
+// Split "from $120 per wheel", "$85–$120 / hr", "$85 – 120 / hr", "85 €–120 € / h", or "Free with a $50 purchase" around the first price expression.
+const PRICE_RE =
+  /^(.*?)(\bfree\b|[$€£¥]\s?\d+(?:[.,]\d+)*(?:\s?[–-]\s?[$€£¥]\s?\d+(?:[.,]\d+)*|\s?[–-]\s?\d+(?:[.,]\d+)*(?![\d]|[,:.–-]\d|\s*%|[\s–-]*(?:sec|secs|second|seconds|min|mins|minute|minutes|hr|hrs|hour|hours|day|days|wk|wks|week|weeks|mo|mos|month|months|yr|yrs|year|years|oz|ounce|ounces|lb|lbs|pound|pounds|kg|g|gram|grams|ml|l|liter|liters|litre|litres|cm|mm|km|inch|inches|ft|foot|feet|sq|percent|am|pm)\b|[\s–-]*in(?=\.|\s*$|\s*[,;/)]|-)))?|\d+(?:[.,]\d+)*(?:\s?[$€£¥])?\s?[–-]\s?\d+(?:[.,]\d+)*\s?[$€£¥]|\d+(?:[.,]\d+)*\s?[$€£¥])(.*)$/i;
 const split = (price: string) => {
-  const match = price.match(/^(.*?)([$€£¥]\s?\d[\d,.]*|\d[\d,.]*\s?[$€£¥]|free|Free)(.*)$/);
-  return match ? { lead: match[1].trim(), figure: match[2], tail: match[3].trim() } : { lead: "", figure: price, tail: "" };
+  const trimmed = price.trim();
+  const match = trimmed.match(PRICE_RE);
+  if (!match) return { lead: "", figure: trimmed, punct: "", tail: "" };
+  const punctMatch = match[3].match(/^([,.:;]+)(.*)$/);
+  const punct = punctMatch ? punctMatch[1] : "";
+  const tail = (punctMatch ? punctMatch[2] : match[3]).trim();
+  return { lead: match[1].trim(), figure: match[2], punct, tail };
 };
 ---
 
@@ -52,14 +55,14 @@ const split = (price: string) => {
     <ul class="rows" role="list">
       {
         rows.map((row) => {
-          const { lead, figure, tail } = split(row.price);
+          const { lead, figure, punct, tail } = split(row.price);
           return (
             <li class="row">
               <span class="name">{row.name}</span>
               {row.note && <span class="note">{row.note}</span>}
               <span class="price">
                 {lead && <span class="quiet">{lead} </span>}
-                <span class="figure">{figure}</span>
+                <span class="amount"><span class="figure">{figure}</span>{punct && <span class="quiet">{punct}</span>}</span>
                 {tail && <span class="quiet"> {tail}</span>}
               </span>
             </li>
@@ -109,14 +112,14 @@ const split = (price: string) => {
     --_ground: var(--color-bg, #ffffff);
     position: relative;
     padding: clamp(1.25rem, 4cqi, 3rem);
-    background: var(--_ground);
+    background-color: var(--_ground);
     color: var(--_ink);
   }
   /* Board: the inverse band with faint horizontal grooves, as on a felt letterboard. */
   .surface-board .board {
     --_ink: var(--sec-board-ink, var(--color-inverse-text, #ffffff));
     --_ground: var(--sec-board-ground, var(--color-inverse-bg, #141414));
-    --color-focus: var(--_ink);
+    --color-focus: var(--sec-board-focus, var(--_ink));
     --color-accent: var(--sec-board-accent, var(--_ink));
     --color-on-accent: var(--sec-board-on-accent, var(--_ground));
     --action-border-color: var(--_ink);
@@ -127,9 +130,11 @@ const split = (price: string) => {
     border-radius: var(--radius-sm, 0.375rem);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--_ink) 10%, transparent);
   }
-  /* Card: a printed card with a double rule, on the page's surface. */
+  /* Card: a printed card with a double rule, on the page's surface. Honors --sec-board-ink for tinted grounds. */
   .surface-card .board {
+    --_ink: var(--sec-board-ink, var(--color-text, #1b1f22));
     --_ground: var(--sec-board-ground, var(--color-bg, #ffffff));
+    --color-focus: var(--sec-board-focus, var(--_ink));
     outline: var(--rule-weight, 1px) solid var(--_ink);
     outline-offset: -0.5rem;
     border: var(--rule-weight, 1px) solid var(--_ink);
@@ -219,18 +224,14 @@ const split = (price: string) => {
     gap: 0.625rem;
     margin: 1.25rem 0 0;
     padding: 0.75rem 1rem;
-    background: var(--sec-board-notice, var(--color-accent, #c2410c));
-    color: var(--sec-board-on-notice, var(--color-on-accent, #ffffff));
+    background: var(--_notice);
+    color: var(--_on-notice);
     font-family: var(--_face);
     font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
     font-weight: var(--sec-board-weight, 700);
     letter-spacing: var(--_tracking);
     line-height: 1.25;
     text-transform: var(--_transform);
-  }
-  .surface-board .notice {
-    background: var(--_notice);
-    color: var(--_on-notice);
   }
   .notice svg {
     flex: none;
@@ -250,7 +251,7 @@ const split = (price: string) => {
       text-align: end;
     }
   }
-  /* Very narrow, or large text: the price drops under the name instead of pushing past the edge. */
+  /* Very narrow, or large text: the price drops under the name and keeps trailing units aligned to the same start edge. */
   @container (max-width: 21rem) {
     .row {
       grid-template-columns: minmax(0, 1fr);
@@ -260,11 +261,19 @@ const split = (price: string) => {
       justify-content: flex-start;
       text-align: start;
     }
+    .price > .quiet:last-child:not(:first-child) {
+      text-align: start;
+    }
   }
-  /* Wide: the note sits between name and price, so a row reads as one line on the wall. */
+  /* Wide: shared subgrid columns keep every note and figure rail aligned across rows. */
   @container (min-width: 44rem) {
+    .rows {
+      display: grid;
+      grid-template-columns: minmax(10rem, 0.9fr) minmax(0, 1.3fr) fit-content(42%);
+    }
     .row {
-      grid-template-columns: minmax(10rem, 0.9fr) minmax(0, 1.3fr) auto;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
       grid-template-areas: "name note price";
       padding-block: 1rem;
     }
@@ -274,7 +283,7 @@ const split = (price: string) => {
   }
   /* Wide: the title runs across the top of the board like the shop's sign, terms beside it. */
   @container (min-width: 64rem) {
-    .head {
+    .head:has(.intro) {
       grid-template-columns: minmax(0, auto) minmax(14rem, 30rem);
       justify-content: space-between;
       align-items: end;

@@ -34,6 +34,7 @@ interface Props extends HTMLAttributes<"section"> {
 const { title, intro, groups, leader = "dots", note, tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h2" | "h3" | "h4";
+const hasFoot = Boolean(note) || Astro.slots.has("default");
 ---
 
 <section {...attrs} class:list={["menu-list", `leader-${leader}`, `tone-${tone}`, { "is-multi": groups.length > 1 }, className]}>
@@ -52,33 +53,51 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
           <GroupHeading class="group-title">{group.title}</GroupHeading>
           {group.note && <p class="group-note">{group.note}</p>}
           <ul class="items">
-            {group.items.map((item) => (
-              <li class="item">
-                <p class="line">
-                  <span class="name">{item.name}</span>
-                  {item.price && (
-                    <>
-                      <span class="leader" aria-hidden="true" />
-                      <span class="price">{item.price}</span>
-                    </>
-                  )}
-                </p>
-                {(item.description || item.tags?.length) && (
-                  <p class="detail">
-                    {item.description && <span class="description">{item.description}</span>}
-                    {item.tags?.map((tag) => (
-                      <span class="tag">{tag}</span>
-                    ))}
+            {group.items.map((item) => {
+              const tags = item.tags?.filter(Boolean) ?? [];
+              return (
+                <li class="item">
+                  <p class="line">
+                    <span class="name">{item.name}</span>
+                    {item.price && (
+                      <>
+                        <span class="leader" aria-hidden="true" />
+                        <span class="price">{item.price}</span>
+                      </>
+                    )}
                   </p>
-                )}
-              </li>
-            ))}
+                  {(item.description || tags.length > 0) && (
+                    <p class="detail">
+                      {item.description && <span class="description">{item.description}</span>}
+                      {item.description && tags.length > 0 && " "}
+                      {tags.length > 0 && (
+                        <span class="tags">
+                          {tags.map((tag, i) => (
+                            <>
+                              {i > 0 && " "}
+                              <span class="tag">{tag}</span>
+                            </>
+                          ))}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))
     }
   </div>
-  {note && <p class="note">{note}</p>}
+  {
+    hasFoot && (
+      <div class="foot">
+        {note && <p class="note">{note}</p>}
+        <slot />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -107,15 +126,28 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
   .tone-accent {
     box-sizing: border-box;
     padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
-    background: var(--_band);
+    background-color: var(--_band);
     color: var(--_ink);
   }
+  .tone-inverse,
+  .tone-accent {
+    --_rule: color-mix(in oklab, var(--_ink) 34%, transparent);
+  }
   /* The swapped palette is set on the children: on the root itself it would feed --_band and --_ink, which read
-     --color-accent and --color-on-accent, and the cycle would leave the band unpainted. */
-  .tone-inverse > *,
+     --color-accent and --color-on-accent, and the cycle would leave the band unpainted. Accent bands keep full ink
+     for muted copy so mid-tone brand accents around 5:1 never dip below AA. */
+  .tone-inverse > * {
+    --color-muted: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+  }
   .tone-accent > * {
     --color-muted: var(--_ink);
+  }
+  .tone-inverse > *,
+  .tone-accent > * {
     --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
   }
   .head {
     max-inline-size: 40rem;
@@ -143,6 +175,7 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
   }
   .group {
     min-inline-size: 0;
+    container-type: inline-size;
   }
   .group-title {
     margin: 0;
@@ -168,7 +201,7 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
     padding-block: 0.875rem;
   }
   .item + .item {
-    border-block-start: var(--rule-weight, 1px) solid color-mix(in oklab, currentColor 10%, transparent);
+    border-block-start: var(--rule-weight, 1px) solid color-mix(in oklab, currentColor 18%, transparent);
   }
   /* Name, leader, price on one baseline. A long name wraps and the leader runs along its last line to the price. */
   .line {
@@ -195,9 +228,10 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
   }
   .price {
     flex: none;
-    max-inline-size: 45%;
+    max-inline-size: 48%;
     font-variant-numeric: lining-nums tabular-nums;
     text-align: end;
+    text-wrap: balance;
   }
   .detail {
     display: flex;
@@ -212,9 +246,20 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
   }
   .description {
     flex: 0 1 auto;
-    margin-inline-end: 0.25rem;
+    min-inline-size: 0;
+  }
+  /* Keep an item's short marks together as one group: if they do not fit after the description, the entire group moves below it. */
+  .tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.375rem;
+    max-inline-size: 100%;
+    min-inline-size: 0;
   }
   .tag {
+    box-sizing: border-box;
+    max-inline-size: 100%;
     padding: 0 0.4em;
     border: var(--rule-weight, 1px) solid currentColor;
     border-radius: var(--radius-sm, 0.375rem);
@@ -228,12 +273,32 @@ const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h
   .menu-list:not(.tone-base) .tag {
     color: inherit;
   }
+  .foot {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: clamp(2rem, 5cqi, 3rem);
+  }
   .note {
-    margin: clamp(2rem, 5cqi, 3rem) 0 0;
+    margin: 0;
     max-inline-size: 60ch;
     color: var(--color-muted, #555c62);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     line-height: 1.5;
+  }
+  /* Narrow column or 200% text: stack price cleanly under the name and drop the leader instead of crushing or detaching it. */
+  @container (max-width: 21rem) {
+    .line {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+    }
+    .leader {
+      display: none;
+    }
+    .price {
+      max-inline-size: none;
+      text-align: start;
+    }
   }
   @container (min-width: 46rem) {
     .is-multi .groups {

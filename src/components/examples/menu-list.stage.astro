@@ -1,0 +1,159 @@
+---
+// Preview stage for MenuList: shows Osteria Sorella's dual-band composition — a warm 3-column broadsheet dinner
+// menu (leader="dots") stepping directly into an inverse dark cellar & digestivi band (leader="rule"), with
+// grouped dietary tags and default-slot actions. Portable menu-list.astro stays minimal and self-contained.
+import MenuList from "../blocks/MenuList.astro";
+import Button from "../ui/Button.astro";
+
+const dinnerGroups = [
+  {
+    title: "Antipasti",
+    note: "Served from 5:30 pm",
+    items: [
+      { name: "Castelvetrano olives & fennel pollen", price: "$9", description: "Orange peel, toasted coriander seed, olive oil.", tags: ["VG", "GF"] },
+      { name: "Salt cod & charred polenta", price: "$16", description: "Venetian baccalà mantecato, lemon zest, parsley oil.", tags: ["GF"] },
+      { name: "Puntarelle & anchovy vinaigrette", price: "$15", description: "Crisp chicory shoots, Cantabrian anchovy, pecorino." },
+      { name: "Delicata squash & sheep's ricotta", price: "$14", description: "Sage brown butter, pumpkin seed, aged saba.", tags: ["V", "GF"] },
+    ],
+  },
+  {
+    title: "Primi",
+    note: "Fresh pasta rolled each morning",
+    items: [
+      { name: "Tajarin & black truffle", price: "$29", description: "Forty-yolk pasta, Piedmontese butter, Parmigiano.", tags: ["V"] },
+      { name: "Rigatoni alla gricia", price: "$24", description: "Cured guanciale, cracked Sarawak pepper, pecorino." },
+      { name: "Chestnut tagliatelle & wild boar", price: "$28", description: "Braised in Chianti Classico, rosemary, juniper." },
+      { name: "Saffron risotto alla milanese", price: "$26", description: "Carnaroli rice, marrow or wild mushroom stock.", tags: ["GF"] },
+    ],
+  },
+  {
+    title: "Secondi & Contorni",
+    note: "Wood hearth mains · sides for the table",
+    items: [
+      { name: "Whole roasted branzino", price: "$46", description: "Caper leaves, Meyer lemon, cold-pressed olive oil.", tags: ["GF"] },
+      { name: "Barolo-braised beef cheek", price: "$38", description: "Soft polenta, gremolata, roasted shallots." },
+      { name: "Hearth radicchio & white beans", price: "$13", description: "Rosemary oil, flaky sea salt, red wine vinegar.", tags: ["VG", "GF"] },
+      { name: "Artichokes alla giudia", price: "$14", description: "Crisp Roman-style artichokes, charred lemon.", tags: ["VG", "GF"] },
+    ],
+  },
+];
+
+const cellarGroups = [
+  {
+    title: "By the Glass / Bottle",
+    note: "5 oz pour · 750 ml bottle",
+    items: [
+      { name: "Franciacorta Brut, Ca' del Bosco", price: "$18 / $74", description: "Lombardy · orchard apple, toasted brioche, fine bead." },
+      { name: "Etna Bianco, Benanti (Carricante)", price: "$16 / $62", description: "Sicily · volcanic salinity, Meyer lemon, white peach." },
+      { name: "Langhe Nebbiolo, Produttori", price: "$17 / $66", description: "Piedmont · sour cherry, dried rose, fine tannin." },
+    ],
+  },
+  {
+    title: "Dolci & Digestivi",
+    note: "House desserts & after-dinner pours",
+    items: [
+      { name: "Tiramisu della casa", price: "$13", description: "Espresso & Marsala-soaked savoiardi, bitter cocoa.", tags: ["V"] },
+      { name: "Amaro Nonino Quintessentia (2 oz)", price: "$14", description: "Grappa-based botanical digestif from Friuli, over one large cube." },
+      { name: "House nocino (2 oz)", price: "$12", description: "Steeped June walnuts, cinnamon bark, clove, served chilled." },
+    ],
+  },
+];
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/gloock.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+      <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+    </>
+  )
+}
+
+<div class="menu-stage">
+  <div class="stage-bleed">
+    <div class="stage-cream">
+      <MenuList
+        title="Evening Kitchen"
+        intro="A short menu written around what came off the boat and out of the garden this morning."
+        groups={dinnerGroups}
+        leader="dots"
+        note="V vegetarian · VG vegan · GF gluten-free. A 20% service charge applies to parties of six or more; please mention allergies before ordering."
+      >
+        <div class="stage-actions">
+          <Button href="/reserve" variant="solid">Reserve a table</Button>
+          <Button href="/private-dining" variant="outline">Private dining (8–18)</Button>
+          <span class="stage-aside">Walk-ins welcome at the marble bar from 5:30 pm</span>
+        </div>
+      </MenuList>
+    </div>
+  </div>
+
+  <div class="stage-bleed">
+    <MenuList
+      title="Cellar & Digestivi"
+      intro="Organic Italian growers from volcanic, limestone, and alpine soils."
+      groups={cellarGroups}
+      leader="rule"
+      tone="inverse"
+      note="Corkage is $35 per 750 ml bottle (two-bottle maximum). Non-alcoholic bitter aperitivi available at the bar."
+    >
+      <div class="stage-actions">
+        <Button href="/cellar" variant="solid">Full bottle list</Button>
+      </div>
+    </MenuList>
+  </div>
+</div>
+
+<style>
+  .menu-stage {
+    font-family: var(--font-body);
+  }
+  /* Default specimen art direction: warm Osteria Sorella palette & Gloock/Instrument Sans typography.
+     Yields cleanly when the gallery visitor picks another theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .menu-stage {
+    --font-display: "Gloock", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", ui-monospace, monospace;
+    --weight-display: 400;
+    --color-bg: #f8f4ec;
+    --color-text: #1e1714;
+    --color-muted: #5b4f47;
+    --color-accent: #8f381e;
+    --color-on-accent: #fffaf3;
+    --color-inverse-bg: #1c1512;
+    --color-inverse-text: #f6efe4;
+    --color-rule: #2a211d;
+    --color-focus: #8f381e;
+    --color-link: #8f381e;
+    --radius-sm: 2px;
+    --radius-action: 2px;
+    --width-content: 78rem;
+  }
+  :global(body.canvas:has(.menu-stage)) {
+    container-type: inline-size;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .stage-cream {
+    box-sizing: border-box;
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+  }
+  .stage-aside {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+</style>
