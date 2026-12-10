@@ -1,0 +1,110 @@
+---
+// Preview stage for PriceBoard: pairs two distinct surface & typographic treatments on one canvas —
+// Mercer & Spokes Cycleworks (surface="board", condensed workshop wall board with loud exclusion) and
+// Bramwell & Co. Alterations (surface="card", warm-linen serif craft tariff with calm policy strip).
+// Portable price-board.astro stays minimal and self-contained.
+import PriceBoard from "../blocks/PriceBoard.astro";
+---
+
+<link rel="stylesheet" href="/fonts/barlow-condensed.css" />
+<link rel="stylesheet" href="/fonts/instrument-serif.css" />
+<link rel="stylesheet" href="/fonts/instrument-sans.css" />
+<link rel="stylesheet" href="/fonts/public-sans.css" />
+
+<div class="board-stage">
+  <div class="stage-bleed stage-band stage-workshop">
+    <div class="stage-rail">
+      <PriceBoard
+        title="Bench rates"
+        intro="Most repairs finish within 48 hours. Labor rates exclude replacement parts unless noted."
+        rows={[
+          { name: "Flat repair", price: "$12 plus tube", note: "Most flats fixed while you wait; tubeless sealant add $8" },
+          { name: "Safety check", price: "Free", note: "5-minute torque, tire, and brake-pad inspection at the stand" },
+          { name: "Commuter tune-up", price: "$85–$120", note: "Brakes, shifting, lateral wheel true, chain clean & lube" },
+          { name: "Custom wheel build", price: "from $95 per wheel", note: "Spoke calculation, tension-balanced lace & stress relief" },
+          { name: "Full frame-up rebuild", price: "$195", note: "Stripped to bare frame, bearings repacked, fresh cables" },
+        ]}
+        notice="We do not repair cracked carbon frames, unbranded hub-motor e-bikes, or internal hydraulic forks."
+        actions={[
+          { label: "Book a repair stand", href: "/book" },
+          { label: "Call the bench", href: "tel:+15035550144" },
+        ]}
+        aside="Or wheel it in Tue–Sat — flats & cables done same day."
+        surface="board"
+      />
+    </div>
+  </div>
+
+  <div class="stage-bleed stage-band stage-craft">
+    <div class="stage-rail">
+      <PriceBoard
+        title="Workroom rates"
+        intro="Measured and pinned on the garment at Hawthorne Arcade. Five-day turnaround; 48-hour express adds 30%."
+        rows={[
+          { name: "Trouser hem (blind or cuffed)", price: "$24 per pair", note: "Original selvedge or chain-stitch denim hem add $8" },
+          { name: "Jacket sleeve shorten from cuff", price: "$45–$75", note: "Preserves working surgeon cuffs where seam allowance permits" },
+          { name: "Coat relining (Bemberg cupro)", price: "from $140", note: "Full body & sleeve relining; house lining fabric included" },
+          { name: "Visible darning & knit repair", price: "$32 / garment", note: "Swiss darning on cashmere, merino, or Shetland knitwear" },
+        ]}
+        notice="Garments must arrive freshly laundered. We do not alter leather, fur, or heavily beaded bridal gowns."
+        actions={[{ label: "Reserve a fitting", href: "/fittings" }]}
+        aside="Walk-in pin fittings & hems accepted Wed–Fri before 4 pm."
+        surface="card"
+      />
+    </div>
+  </div>
+</div>
+
+<style>
+  .board-stage {
+    display: grid;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .stage-band {
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+  }
+  .stage-rail {
+    inline-size: min(74rem, 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  .stage-craft {
+    border-block-start: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+  }
+  /* Default specimen art direction: Mercer dark grooved letterboard vs Bramwell warm-linen tailoring card.
+     Yields cleanly when the gallery visitor selects a different theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .stage-workshop {
+    background: #f3f0e8;
+    font-family: "Public Sans", system-ui, sans-serif;
+    --sec-board-face: "Barlow Condensed", system-ui, sans-serif;
+    --sec-board-tracking: 0.03em;
+    --sec-board-ground: #151614;
+    --sec-board-ink: #f5f1e8;
+    --sec-board-frame: #0c0d0b;
+    --sec-board-notice: #b83a1d;
+    --sec-board-on-notice: #fffaf5;
+    --radius-sm: 3px;
+    --radius-action: 3px;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .stage-craft {
+    background: #f7f3eb;
+    border-block-start-color: color-mix(in oklab, #18221e 16%, transparent);
+    font-family: "Instrument Sans", system-ui, sans-serif;
+    --color-accent: #7d2c23;
+    --color-on-accent: #fffaf5;
+    --color-focus: #7d2c23;
+    --sec-board-face: "Instrument Serif", Georgia, serif;
+    --sec-board-transform: none;
+    --sec-board-tracking: -0.012em;
+    --sec-board-weight: 400;
+    --sec-board-ground: #fcfaf4;
+    --sec-board-ink: #18221e;
+    --sec-board-notice: #efe8da;
+    --sec-board-on-notice: #3d1c17;
+    --sec-board-name-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.65rem);
+    --sec-board-figure-size: clamp(1.85rem, 1.45rem + 1.6vw, 2.65rem);
+    --radius-sm: 0px;
+    --radius-action: 0px;
+  }
+</style>

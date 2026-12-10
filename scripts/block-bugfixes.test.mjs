@@ -291,7 +291,7 @@ const rows = [
   }
 });
 
-test("Concepts & Techniques integrates six gallery-only composition essays into /techniques without adding registry items", async () => {
+test("Concepts & Techniques integrates eight gallery-only composition essays into /techniques without adding registry items", async () => {
   const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
   const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
   const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
@@ -305,6 +305,8 @@ test("Concepts & Techniques integrates six gallery-only composition essays into 
     "concept-asymmetry",
     "concept-opening",
     "concept-text-on-photo",
+    "concept-numbers",
+    "concept-density",
   ]) {
     assert.match(concepts, new RegExp(`id="${id}"`), `CompositionConcepts must render #${id}`);
   }
@@ -390,4 +392,231 @@ test("HeroEditorial aligns mediaSide='start' kicker, balances no-media spreads, 
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-editorial.astro usage must stay self-contained");
   assert.match(stage, /gallery-media-urls\.json/);
   assert.match(stage, /\/gallery\/architecture-06-concrete-stair\.jpg/);
+});
+
+test("MenuList keeps short dietary tag clusters together on one line, preserves accessible spacing, and handles dark/narrow/long-tag stress", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/MenuList.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/menu-list.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/menu-list.stage.astro"), "utf8");
+
+  assert.match(css, /background-color:\s*var\(--_band\)/, "MenuList must use background-color so color-field/grain gradients survive");
+  assert.doesNotMatch(css, /\bbackground:\s*var\(--_band\)/, "MenuList must not clobber background-image with background shorthand");
+  assert.match(css, /\.tone-inverse\s*>\s*\*,\s*\.tone-accent\s*>\s*\*\s*\{[\s\S]*?--color-link:\s*var\(--_ink\)[\s\S]*?--color-focus:\s*var\(--_ink\)/);
+  assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.leader\s*\{\s*display:\s*none;/);
+  assert.match(css, /\.tags\s*\{[\s\S]*?display:\s*inline-flex;[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?max-inline-size:\s*100%;/);
+  assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable menu-list.astro usage must stay minimal");
+  assert.match(stage, /Evening Kitchen/);
+  assert.match(stage, /Cellar & Digestivi/);
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-menu-list-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/MenuList.astro"), join(dir, "src/components/blocks/MenuList.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import MenuList from "../components/blocks/MenuList.astro";
+import Button from "../components/ui/Button.astro";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; padding-inline: 1.5rem; }
+      main { max-inline-size: 78rem; margin-inline: auto; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <MenuList
+        title="Evening Kitchen"
+        groups={[
+          {
+            title: "Antipasti",
+            items: [
+              { name: "Castelvetrano olives & fennel pollen", price: "$9", description: "Orange peel, toasted coriander seed, olive oil.", tags: ["VG", "GF"] },
+              { name: "Delicata squash & sheep's ricotta", price: "$14", description: "Sage brown butter, pumpkin seed, aged saba.", tags: ["V", "GF"] },
+              { name: "Short inline test", price: "$8", description: "Flaky salt.", tags: ["VG", "GF"] },
+              { name: "Three short tags", price: "$12", description: "Wood-roasted winter carrots with tahini and dill.", tags: ["V", "VG", "GF"] },
+              { name: "Empty tags array", price: "$11", description: "Sourdough and cultured butter.", tags: [] },
+              { name: "Tags without description", price: "$15", tags: ["V", "GF"] },
+            ],
+          },
+          {
+            title: "Primi",
+            items: [
+              { name: "Tajarin & black truffle", price: "$29", description: "Forty-yolk pasta, Piedmontese butter, Parmigiano.", tags: ["V"] },
+              { name: "Pathological long custom tags", price: "$22", description: "Seasonal grain bowl.", tags: ["Gluten-free on request — dedicated wood-fired pan", "Nut-free station", "Seasonal"] },
+            ],
+          },
+          {
+            title: "Secondi",
+            items: [
+              { name: "Hearth radicchio & white beans", price: "$13", description: "Rosemary oil, flaky sea salt, red wine vinegar.", tags: ["VG", "GF"] },
+              { name: "Artichokes alla giudia", price: "$14", description: "Crisp Roman-style artichokes, charred lemon.", tags: ["VG", "GF"] },
+            ],
+          },
+        ]}
+        note="V vegetarian · VG vegan · GF gluten-free."
+      >
+        <Button href="#reserve" variant="solid">Reserve</Button>
+      </MenuList>
+    </main>
+  </body>
+</html>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    assert.match(html, /class="tags[^"]*"/, "tags must be wrapped inside a .tags cluster element");
+    assert.doesNotMatch(html, /Sourdough and cultured butter\.<\/span>\s*0/, "empty tags array must never render a stray 0");
+    assert.match(html, /href="#reserve"/, "default slot must render inside MenuList footer");
+
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({ channel: "chrome" });
+    try {
+      const fileUrl = `file://${join(dir, "dist/index.html")}`;
+      for (const [label, w, scale] of [
+        ["1440", 1440, 1],
+        ["390", 390, 1],
+        ["320", 320, 1],
+        ["1440@200%", 1440, 2],
+        ["390@200%", 390, 2],
+      ]) {
+        const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+        await page.goto(fileUrl, { waitUntil: "load" });
+        if (scale !== 1) {
+          await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+          await page.waitForTimeout(50);
+        }
+        const audit = await page.evaluate(() => {
+          const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          const firstTags = document.querySelector(".menu-list .tags");
+          const tagsDisplay = firstTags ? getComputedStyle(firstTags).display : null;
+          const items = [...document.querySelectorAll(".item")].map((li) => {
+            const name = li.querySelector(".name")?.textContent?.trim();
+            const detail = li.querySelector(".detail");
+            const desc = detail?.querySelector(".description");
+            const tags = [...(detail?.querySelectorAll(".tag") ?? [])];
+            const dRect = detail?.getBoundingClientRect();
+            const descRect = desc?.getBoundingClientRect();
+            const tagRects = tags.map((t) => {
+              const r = t.getBoundingClientRect();
+              return { text: t.textContent?.trim(), top: r.top, bottom: r.bottom, right: r.right, overflow: dRect ? r.right > dRect.right + 1.5 : false };
+            });
+            return {
+              name,
+              detailText: detail?.textContent?.replace(/\s+/g, " ").trim() ?? "",
+              tagCount: tags.length,
+              sameLine: tagRects.length > 1 ? Math.max(...tagRects.map((r) => r.top)) - Math.min(...tagRects.map((r) => r.top)) <= 2 : true,
+              belowDesc: descRect && tagRects.length > 0 ? Math.min(...tagRects.map((r) => r.top)) >= descRect.bottom - 2 : null,
+              inlineWithDesc: descRect && tagRects.length > 0 ? Math.abs(Math.min(...tagRects.map((r) => r.top)) - descRect.top) <= 6 : null,
+              anyOverflow: tagRects.some((r) => r.overflow),
+              tagRects,
+            };
+          });
+          return { overflow, tagsDisplay, items };
+        });
+        await page.close();
+
+        assert.equal(audit.tagsDisplay, "flex", `${label}: MenuList stylesheet must be active (.tags blockified inside flex .detail)`);
+        assert.equal(audit.overflow, 0, `MenuList ${label} must have 0px horizontal overflow (got ${audit.overflow})`);
+        const byName = Object.fromEntries(audit.items.map((i) => [i.name, i]));
+        assert.equal(byName["Empty tags array"].tagCount, 0);
+        assert.equal(byName["Empty tags array"].detailText, "Sourdough and cultured butter.");
+        assert.equal(byName["Castelvetrano olives & fennel pollen"].detailText, "Orange peel, toasted coriander seed, olive oil. VG GF");
+        assert.equal(byName["Tags without description"].detailText, "V GF");
+
+        // Every short dietary tag cluster must stay on a single line across desktop, mobile, 320px, and 200% text.
+        for (const shortName of [
+          "Castelvetrano olives & fennel pollen",
+          "Delicata squash & sheep's ricotta",
+          "Short inline test",
+          "Three short tags",
+          "Tags without description",
+          "Hearth radicchio & white beans",
+          "Artichokes alla giudia",
+        ]) {
+          assert.equal(byName[shortName].sameLine, true, `${label}: "${shortName}" split tags across lines: ${JSON.stringify(byName[shortName].tagRects)}`);
+          assert.equal(byName[shortName].anyOverflow, false, `${label}: "${shortName}" clipped a tag`);
+        }
+
+        // At 1440px and 390px at 100%, a short description + 2 short tags stays inline, while full-width descriptions move the entire cluster cleanly below.
+        if (scale === 1 && (w === 1440 || w === 390)) {
+          assert.equal(byName["Short inline test"].inlineWithDesc, true, `${label}: short description should keep compact tag cluster inline`);
+        }
+        if (w === 390 && scale === 1) {
+          assert.equal(byName["Castelvetrano olives & fennel pollen"].belowDesc, true, `390px: insufficient inline space must move entire VG/GF cluster below description`);
+          assert.equal(byName["Three short tags"].belowDesc, true, `390px: insufficient inline space must move entire V/VG/GF cluster below description`);
+        }
+
+        // Pathological long custom tags must wrap gracefully without horizontal overflow or clipping.
+        assert.equal(byName["Pathological long custom tags"].anyOverflow, false, `${label}: pathological long custom tags must not clip or overflow`);
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("PriceBoard preserves intact ranges/free figures, surface=card ink token, subgrid rails, and narrow unit alignment", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/PriceBoard.astro"), "utf8");
+  const css = extractStyleBlock(src);
+  const usage = await readFile(join(ROOT, "src/components/examples/price-board.astro"), "utf8");
+  const stage = await readFile(join(ROOT, "src/components/examples/price-board.stage.astro"), "utf8");
+
+  assert.match(css, /\.surface-card \.board\s*\{[\s\S]*?--_ink:\s*var\(--sec-board-ink,[\s\S]*?--color-focus:\s*var\(--sec-board-focus,\s*var\(--_ink\)\)/);
+  assert.match(css, /@container\s*\(min-width:\s*44rem\)[\s\S]*?grid-template-columns:\s*subgrid/);
+  assert.match(css, /@container\s*\(max-width:\s*21rem\)[\s\S]*?\.price\s*>\s*\.quiet:last-child:not\(:first-child\)\s*\{\s*text-align:\s*start;/);
+  assert.match(css, /\.head:has\(\.intro\)/);
+  assert.doesNotMatch(usage, /\/fonts\/|stage-bleed/, "portable price-board.astro usage must stay minimal");
+  assert.match(stage, /Bench rates/);
+  assert.match(stage, /Workroom rates/);
+  assert.match(stage, /Hawthorne Arcade/);
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-price-board-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/PriceBoard.astro"), join(dir, "src/components/blocks/PriceBoard.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import PriceBoard from "../components/blocks/PriceBoard.astro";
+---
+<PriceBoard
+  title="Bench rates"
+  surface="card"
+  rows={[
+    { name: "Commuter tune-up", price: "$85–$120" },
+    { name: "Feasibility study", price: "$3,400–$4,800" },
+    { name: "Wheel build", price: "from $95 per wheel" },
+    { name: "Safety check", price: "Free" },
+    { name: "Flat repair", price: "$12 plus tube" },
+  ]}
+/>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    const figures = [...html.matchAll(/<span\b[^>]*class="[^"]*\bfigure\b[^"]*"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
+    assert.deepEqual(figures, ["$85–$120", "$3,400–$4,800", "$95", "Free", "$12"], "ranges and Free must stay intact inside .figure");
+    assert.match(html, /per wheel/, "trailing unit qualifier must never be lost");
+    assert.match(html, /plus tube/, "trailing condition must never be lost");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
