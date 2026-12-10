@@ -217,6 +217,10 @@ const defaultLook = !themeParam || themeParam === "default";
     padding-block: 1rem;
   }
   .org {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     text-decoration: none;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -233,17 +237,23 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   .mast nav {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
     margin-inline-start: auto;
     font-weight: 700;
     font-size: 0.95rem;
   }
   .mast nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     text-underline-offset: 0.2em;
   }
   .features-editorial {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     container-type: inline-size;
     padding-block: clamp(2rem, 5vw, 3.75rem);
   }
@@ -256,15 +266,23 @@ const defaultLook = !themeParam || themeParam === "default";
     display: grid;
     gap: var(--_gap);
   }
+  .lead {
+    container-type: inline-size;
+  }
   .title {
     margin: 0;
     max-inline-size: 16ch;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    font-size: clamp(1.9rem, min(var(--step-5, 4rem), 11cqi), 3.75rem);
     font-weight: var(--weight-display, 800);
     letter-spacing: var(--tracking-display, -0.02em);
-    line-height: 0.95;
+    line-height: 1.02;
+    overflow-wrap: break-word;
     text-wrap: balance;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .title {
+    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    line-height: 0.95;
   }
   .intro {
     margin: 1rem 0 0;
@@ -278,6 +296,7 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   .flagship {
     --color-focus: var(--flag-ink, var(--color-on-accent, #fff8f0));
+    container-type: inline-size;
     display: grid;
     gap: 1rem;
     padding: clamp(1.5rem, 4cqi, 3rem);
@@ -302,11 +321,16 @@ const defaultLook = !themeParam || themeParam === "default";
     margin: 0;
     max-inline-size: 18ch;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-size: clamp(1.65rem, min(var(--step-4, 3.2rem), 9.5cqi), 3rem);
     font-weight: var(--weight-display, 800);
     letter-spacing: var(--tracking-display, -0.02em);
-    line-height: 1;
+    line-height: 1.04;
+    overflow-wrap: break-word;
     text-wrap: balance;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .flagship-title {
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    line-height: 1;
   }
   .flagship-text {
     margin: 0;

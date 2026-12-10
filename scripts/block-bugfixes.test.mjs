@@ -928,11 +928,12 @@ const portraitImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
     <div id="op-suite">
       <OfferPath title="Offer 1" offer={{ title: "Site visit", price: "$350", includes: ["A", "B", "C", "D"], action: { label: "Book", href: "#a" }, fine: "Credited." }} steps={[{ title: "Design", detail: "2 weeks" }]} boundary="No tree surgery." />
       <OfferPath title="Offer 2" offer={{ title: "Site visit", price: "$450", action: { label: "Book", href: "#b" } }} steps={[{ title: "Permit", detail: "2 weeks" }]} />
-      <OfferPath title="Offer 3" offer={{ title: "Site visit 2", price: "$550", action: { label: "Book", href: "#c" } }} steps={[{ title: "Build", detail: "3 weeks" }]} />
-      <OfferPath id="offer" title="Offer 4" offer={{ title: "Site visit", price: "$650", action: { label: "Book", href: "#d" } }} steps={[{ title: "Close", detail: "1 week" }]} />
-      <OfferPath id="garden" title="Offer 5" offer={{ title: "Site visit", price: "$350", action: { label: "Book", href: "#e" } }} steps={[{ title: "Plant", detail: "2 weeks" }]} />
-      <OfferPath title="Offer 6" offer={{ title: "", price: "$100", action: { label: "Book", href: "#f" } }} steps={[{ title: "Next" }]} />
-      <OfferPath title="Offer 7" offer={{ title: "!!!", price: "$200", action: { label: "Book", href: "#g" } }} steps={[{ title: "Next" }]} />
+      <OfferPath id="offer-site-visit-2" title="Offer 3 anchor" offer={{ title: "Build", price: "$550", action: { label: "Book", href: "#c0" } }} steps={[{ title: "Build", detail: "3 weeks" }]} />
+      <OfferPath title="Offer 4" offer={{ title: "Site visit 2", price: "$550", action: { label: "Book", href: "#c" } }} steps={[{ title: "Build", detail: "3 weeks" }]} />
+      <OfferPath id="offer" title="Offer 5" offer={{ title: "Site visit", price: "$650", action: { label: "Book", href: "#d" } }} steps={[{ title: "Close", detail: "1 week" }]} />
+      <OfferPath id="garden" title="Offer 6" offer={{ title: "Site visit", price: "$350", action: { label: "Book", href: "#e" } }} steps={[{ title: "Plant", detail: "2 weeks" }]} />
+      <OfferPath title="Offer 7" offer={{ title: "", price: "$100", action: { label: "Book", href: "#f" } }} steps={[{ title: "Next" }]} />
+      <OfferPath title="Offer 8" offer={{ title: "!!!", price: "$200", action: { label: "Book", href: "#g" } }} steps={[{ title: "Next" }]} />
     </div>
     <div id="fb-align">
       <FeaturesBento
@@ -943,6 +944,19 @@ const portraitImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
           { title: "Tall portrait", size: "tall", image: { src: portraitImg, alt: "Portrait", width: 600, height: 900 } },
           { title: "Wide tile", text: "Serviceable switches.", size: "wide" },
           { label: "Battery", title: "19 hr", tone: "outline" },
+        ]}
+      />
+    </div>
+    <div id="fb-even-four">
+      <FeaturesBento
+        title="Tablet four-tile even run"
+        items={[
+          { title: "Lead photo", size: "large", image: { src: svgImg, alt: "Sample", width: 800, height: 600 } },
+          { title: "First tall", size: "tall", image: { src: portraitImg, alt: "Portrait 1", width: 600, height: 900 } },
+          { label: "Metric A", title: "24 hr" },
+          { label: "Metric B", title: "98%" },
+          { title: "Second tall", size: "tall", image: { src: portraitImg, alt: "Portrait 2", width: 600, height: 900 } },
+          { title: "Wide closer", text: "Full width row.", size: "wide" },
         ]}
       />
     </div>
@@ -1009,12 +1023,14 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
           };
         });
         const allIds = offers.map((o) => o.headingId);
+        const anchorTargetTag = document.getElementById("offer-site-visit-2")?.tagName ?? "";
         const photoTitleSize = parseFloat(getComputedStyle(document.querySelector("#fb-align .has-image .tile-title")).fontSize);
         const statTitleSize = parseFloat(getComputedStyle(document.querySelector("#fb-align .tone-accent .tile-title")).fontSize);
         return {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           offers,
           uniqueIdCount: new Set(allIds).size,
+          anchorTargetTag,
           op1BoundaryInRouteCol: Boolean(document.querySelector("#op-suite > section.offer-path .route-col .boundary")),
           feUlRole: document.querySelector("#fe-dark ul.items")?.getAttribute("role"),
           fbUlRole: document.querySelector("#fb-align ul.grid")?.getAttribute("role"),
@@ -1025,9 +1041,10 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
       assert.equal(desktop.overflow, 0);
       assert.equal(desktop.uniqueIdCount, desktop.offers.length, "Every OfferPath heading ID must be unique across colliding titles and id='offer'");
       assert.equal(desktop.offers[0].headingId, "offer-site-visit");
-      assert.equal(desktop.offers[3].sectionId, "offer", "Explicit section id='offer' must be preserved verbatim");
-      assert.equal(desktop.offers[4].sectionId, "garden");
-      assert.equal(desktop.offers[4].headingId, "garden-site-visit");
+      assert.equal(desktop.anchorTargetTag, "SECTION", "Deduplicated heading ID must not shadow a later caller-supplied section id='offer-site-visit-2'");
+      assert.equal(desktop.offers[4].sectionId, "offer", "Explicit section id='offer' must be preserved verbatim");
+      assert.equal(desktop.offers[5].sectionId, "garden");
+      assert.equal(desktop.offers[5].headingId, "garden-site-visit");
       for (const o of desktop.offers) {
         assert.equal(o.resolvesToOwnHeading, true, `aria-labelledby=${o.labelledby} must resolve to its own heading (${o.headingId})`);
         assert.notEqual(o.ticketPos, "sticky", "OfferPath ticket must stay in ordinary flow");
@@ -1055,23 +1072,28 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
       assert.ok(at820.titleWidth >= 180, `820px title column must not collapse (got ${at820.titleWidth}px)`);
       assert.ok(at820.arrowRight <= 820, `820px arrow must stay within viewport (right=${at820.arrowRight}px)`);
 
-      // 768px: tablet Bento packing avoids empty hole on large->default->tall->wide->default AND spans cleanly on large->tall->default->default->wide
+      // 768px: tablet Bento packing avoids empty holes on even runs (2-tile and 4-tile) AND spans cleanly on bounded 3-tile runs
       await page.setViewportSize({ width: 768, height: 900 });
       const at768 = await page.evaluate(() => {
         const alignTiles = [...document.querySelectorAll("#fb-align .tile")].map((t) => t.getBoundingClientRect());
         const alignTallMedia = document.querySelector("#fb-align .size-tall .tile-media").getBoundingClientRect();
+        const evenTiles = [...document.querySelectorAll("#fb-even-four .tile")].map((t) => t.getBoundingClientRect());
         const spanTiles = [...document.querySelectorAll("#fb-span .tile")].map((t) => t.getBoundingClientRect());
         return {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           defaultBottomDelta: Math.abs(alignTiles[1].bottom - alignTiles[2].bottom),
           tallMediaRatio: alignTallMedia.height / alignTallMedia.width,
+          evenRow2Delta: Math.abs(evenTiles[1].bottom - evenTiles[2].bottom),
+          evenRow3Delta: Math.abs(evenTiles[3].bottom - evenTiles[4].bottom),
+          evenWideGap: evenTiles[5].top - Math.max(evenTiles[3].bottom, evenTiles[4].bottom),
           spanBottomDelta: Math.abs(spanTiles[1].bottom - spanTiles[3].bottom),
         };
       });
       assert.equal(at768.overflow, 0);
       assert.ok(at768.defaultBottomDelta <= 2, `768px default & tall tile bottoms must align without a gap (delta=${at768.defaultBottomDelta}px)`);
       assert.ok(at768.tallMediaRatio > 1.1, `768px tall portrait media must stay portrait (h/w=${at768.tallMediaRatio})`);
-      assert.ok(at768.spanBottomDelta <= 2, `768px tall tile beside two defaults must span cleanly (delta=${at768.spanBottomDelta}px)`);
+      assert.ok(at768.evenRow2Delta <= 2 && at768.evenRow3Delta <= 2 && at768.evenWideGap <= 20, `768px large->tall->default->default->tall->wide must pack with 0 holes (row2=${at768.evenRow2Delta}, row3=${at768.evenRow3Delta}, wideGap=${at768.evenWideGap})`);
+      assert.ok(at768.spanBottomDelta <= 2, `768px bounded 3-tile tall run must span cleanly (delta=${at768.spanBottomDelta}px)`);
       await page.close();
 
       // 2. Rendered stage contracts (Calder headings + Northbank focus, photo hit-test, wordmark overflow, SVG fallback alt)
@@ -1135,19 +1157,57 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
         await stagePage.keyboard.press("Tab");
         assert.equal(await wheelLink.evaluate((el) => document.activeElement === el), true, `${mode.name}: Tab from wordmark should focus wheel link`);
         const focusAudit = await stagePage.evaluate(() => {
+          const toRgb = (css) => (css.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+          const lum = ([r, g, b]) =>
+            [r, g, b]
+              .map((v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              })
+              .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+          const ratio = (a, b) => {
+            const [l1, l2] = [lum(toRgb(a)), lum(toRgb(b))].sort((x, y) => y - x);
+            return (l1 + 0.05) / (l2 + 0.05);
+          };
           const tile = document.querySelector("#northbank .tile.size-large");
           const link = tile.querySelector("a");
           const after = getComputedStyle(link, "::after");
+          const tileBg = getComputedStyle(tile).backgroundColor;
+          const brokenWords = [];
+          for (const el of document.querySelectorAll("#calder :is(h1, h2, h3, .title, .flagship-title), #northbank :is(h2, h3, .mark, .title, .tile-title)")) {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+              const text = node.textContent ?? "";
+              for (const m of text.matchAll(/[A-Za-z0-9'\u2019]+/g)) {
+                const range = document.createRange();
+                range.setStart(node, m.index);
+                range.setEnd(node, m.index + m[0].length);
+                const rects = [...range.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+                const lines = new Set(rects.map((r) => Math.round(r.top / 4)));
+                if (lines.size > 1) brokenWords.push(m[0]);
+              }
+            }
+          }
+          const smallMastLinks = [...document.querySelectorAll("#calder .mast a, #northbank .mast a")].filter((a) => {
+            const r = a.getBoundingClientRect();
+            return r.width < 43.5 || r.height < 43.5;
+          }).length;
           return {
             overflow1440: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            tileBg: getComputedStyle(tile).backgroundColor,
+            tileBg,
             outlineColor: after.outlineColor,
             outlineStyle: after.outlineStyle,
+            focusContrast: ratio(after.outlineColor, tileBg),
+            brokenWords,
+            smallMastLinks,
           };
         });
         assert.equal(focusAudit.overflow1440, 0, `${mode.name} at 1440px must not overflow`);
         assert.equal(focusAudit.outlineStyle, "solid", `${mode.name}: wheel link must show solid focus-visible outline`);
-        assert.notEqual(focusAudit.outlineColor, focusAudit.tileBg, `${mode.name}: focus outline (${focusAudit.outlineColor}) must contrast with accent fill (${focusAudit.tileBg})`);
+        assert.ok(focusAudit.focusContrast >= 3, `${mode.name}: focus outline contrast (${focusAudit.focusContrast.toFixed(2)}:1) must be >= 3:1 against accent fill`);
+        assert.deepEqual(focusAudit.brokenWords, [], `${mode.name} at 1440px must not split words mid-word in stage headings`);
+        assert.equal(focusAudit.smallMastLinks, 0, `${mode.name}: all stage masthead links must meet 44px minimum target size`);
 
         await stagePage.setViewportSize({ width: 320, height: 700 });
         const overflow320 = await stagePage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -42,7 +42,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 // Per-request set allocates unique final heading IDs even across colliding slugs
 // ("Site visit", "Site visit", "Site visit 2", empty/symbol-only titles, or id="offer")
-// while leaving explicit section `id` attributes untouched and first-occurrence IDs backward-compatible.
+// using a `__N` suffix that cannot match any `[a-z0-9-]` slug or shadow kebab-case
+// caller section anchors (e.g. a later `<OfferPath id="offer-site-visit-2">`),
+// while leaving explicit section `id` attributes untouched and first-occurrence IDs unchanged.
 const seenKey = Symbol.for("astro-blocks.offer-path.ids");
 const slug = offer.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "step";
 const sectionId = attrs.id ? String(attrs.id) : "";
@@ -54,7 +56,7 @@ if (typeof Astro.request === "object" && Astro.request !== null) {
   if (sectionId) used.add(sectionId);
   let suffix = 2;
   while (used.has(offerId)) {
-    offerId = `${baseOfferId}-${suffix++}`;
+    offerId = `${baseOfferId}__${suffix++}`;
   }
   used.add(offerId);
 }

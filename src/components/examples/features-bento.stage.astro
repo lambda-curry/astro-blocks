@@ -228,6 +228,7 @@ const defaultLook = !themeParam || themeParam === "default";
   .strap {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.25rem 1.5rem;
     margin: 0 0 0.5rem;
     font-weight: 600;
@@ -236,6 +237,10 @@ const defaultLook = !themeParam || themeParam === "default";
     letter-spacing: 0.06em;
   }
   .strap a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     margin-inline-start: auto;
   }
@@ -261,7 +266,7 @@ const defaultLook = !themeParam || themeParam === "default";
   .features-bento {
     --_ink: var(--bento-ink, var(--color-text, #15192b));
     --_gap: var(--bento-gap, 3px);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     container-type: inline-size;
     padding-block: clamp(2rem, 5vw, 3.5rem);
     color: var(--color-text, #15192b);
@@ -274,11 +279,15 @@ const defaultLook = !themeParam || themeParam === "default";
   .title {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    font-size: clamp(2rem, min(var(--step-5, 4rem), 8.5cqi), 4.5rem);
     font-weight: var(--weight-display, 800);
     letter-spacing: var(--tracking-display, 0);
-    line-height: 0.9;
+    line-height: 0.94;
     text-transform: uppercase;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .title {
+    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    line-height: 0.9;
   }
   .intro p {
     margin: 0;
@@ -299,6 +308,7 @@ const defaultLook = !themeParam || themeParam === "default";
   .tile {
     --_pad: clamp(1.1rem, 2.2cqi, 1.75rem);
     --_muted: color-mix(in oklab, currentColor 78%, transparent);
+    container-type: inline-size;
     position: relative;
     isolation: isolate;
     display: flex;
@@ -340,12 +350,17 @@ const defaultLook = !themeParam || themeParam === "default";
   .tile-title {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-size: clamp(1.15rem, min(var(--step-2, 1.65rem), 9cqi), 2rem);
     font-weight: var(--weight-display, 800);
     letter-spacing: var(--tracking-display, 0);
-    line-height: 0.95;
+    line-height: 1.04;
     text-transform: uppercase;
+    overflow-wrap: break-word;
     text-wrap: balance;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .tile-title {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    line-height: 0.95;
   }
   .tile-text {
     margin: 0.25rem 0 0;
@@ -366,8 +381,8 @@ const defaultLook = !themeParam || themeParam === "default";
     justify-content: space-between;
   }
   .figure .tile-title {
-    font-size: clamp(2.5rem, 6cqi, 4.75rem);
-    line-height: 0.9;
+    font-size: clamp(1.75rem, 14cqi, 3.75rem);
+    line-height: 0.92;
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: -0.02em;
     overflow-wrap: normal;
@@ -488,9 +503,15 @@ const defaultLook = !themeParam || themeParam === "default";
       background: inherit;
     }
     .size-large.has-image .tile-body {
+      max-inline-size: min(34rem, 78%);
+    }
+    :global(:root:not([data-theme]):not([data-style])) .size-large.has-image .tile-body {
       max-inline-size: min(30rem, 62%);
     }
     .size-large .tile-title {
+      font-size: clamp(1.4rem, min(var(--step-3, 2.25rem), 7cqi), 2.5rem);
+    }
+    :global(:root:not([data-theme]):not([data-style])) .size-large .tile-title {
       font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
     }
     .size-wide:not(.has-image) {
@@ -508,6 +529,9 @@ const defaultLook = !themeParam || themeParam === "default";
       grid-column: 1 / -1;
     }
     .size-wide:not(.has-image) .tile-title {
+      font-size: clamp(1.35rem, min(var(--step-3, 2.25rem), 6cqi), 2.25rem);
+    }
+    :global(:root:not([data-theme]):not([data-style])) .size-wide:not(.has-image) .tile-title {
       font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
     }
   }
