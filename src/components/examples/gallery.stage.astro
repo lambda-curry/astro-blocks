@@ -1,10 +1,60 @@
 ---
 // Preview stage for Gallery: resolves every approved CC0 photograph and CMA museum print in gallery-media.json
-// through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path in dev/build).
+// through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path before any sync
+// at revision 0, and checked-in MIT SVGs in public/gallery/ if a hosted draft has not synced media yet).
 import Gallery from "../blocks/Gallery.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 
-const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const resolve = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+const svgFallback: Record<string, string> = {
+  "architecture-01-bright-living-room": "/gallery/atelier.svg",
+  "architecture-02-house-in-trees": "/gallery/hero-plate.svg",
+  "architecture-03-timber-kitchen": "/gallery/field.svg",
+  "architecture-04-timber-dining-room": "/gallery/dune.svg",
+  "architecture-06-concrete-stair": "/gallery/tide.svg",
+  "architecture-07-timber-cladding": "/gallery/field.svg",
+  "architecture-08-concrete-wall": "/gallery/dune.svg",
+};
+const media = (path: string) => resolve(path) ?? svgFallback[path.replace(/^\/gallery\/|\.jpg$/g, "")] ?? "/gallery/hero-plate.svg";
+
+const prints = [
+  { path: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank" as const, size: "l" as const },
+  { path: "/gallery/cma-1991-219.jpg", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-2006-120.jpg", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, caption: "A moth, three butterflies and two beetles", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "1646 · etching", credit: "Cleveland Museum of Art, 2006.120. CC0.", href: "https://clevelandart.org/art/2006.120", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-2025-111.jpg", alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · Multicolor woodblock print; ink and five colors on paper", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", target: "_blank" as const, size: "s" as const },
+  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank" as const, size: "m" as const },
+].map(({ path, ...print }) => ({ ...print, src: resolve(path) }));
+const printsReady = prints.every((print) => print.src !== undefined);
+
+const plates = [
+  { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250, caption: "Hart's-tongue fern", maker: "Odile Marsh (b. 1981)", detail: "2025 · linocut, two colours", credit: "Gallery art, MIT", href: "/prints/fern", size: "l" as const },
+  { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell" },
+  { src: "/gallery/plate-seedheads.svg", alt: "Three round seed heads on thin stems, drawn in black ink", width: 1000, height: 1080, caption: "Seed heads", maker: "Ruth Calder (b. 1990)", detail: "2024 · drypoint", credit: "Gallery art, MIT", href: "/prints/seed-heads", size: "s" as const },
+  { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "s" as const },
+  { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear" },
+  { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: "/prints/moth" },
+];
+
+const darkPrints = [
+  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1991-220.jpg", alt: "Etching of a ribbed, wavy-edged clam shell seen from above.", width: 1263, height: 864, caption: "Clam shell, two views", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching", credit: "Cleveland Museum of Art, 1991.220. CC0.", href: "https://clevelandart.org/art/1991.220", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank" as const, size: "m" as const },
+].map(({ path, ...print }) => ({ ...print, src: resolve(path) }));
+const darkPrintsReady = darkPrints.every((print) => print.src !== undefined);
+
+const darkPlates = [
+  { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear", size: "m" as const },
+  { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: "/prints/moth", size: "m" as const },
+  { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell", size: "m" as const },
+];
 ---
 
 <Gallery
@@ -12,8 +62,8 @@ const media = (path: string) => (galleryMedia.urls as Record<string, string>)[pa
   intro="Six illustrative CC0 architectural views sequenced from exterior approach through interior timber rooms to material junctions."
   counter
   items={[
-    { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, caption: "Blockwork pavilion set among tall gum trees.", credit: "Photo: ColonelLight, CC0. Illustrative stock photograph.", href: "#material-studies" },
-    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Living room behind full-height sheer curtains.", credit: "Photo: HermiaHK, CC0. Illustrative stock photograph." },
+    { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, caption: "Blockwork pavilion set among tall gum trees.", credit: "Photo: ColonelLight, CC0. Illustrative stock photograph.", href: "/work/weir-cottage" },
+    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Living room behind full-height sheer curtains.", credit: "Photo: HermiaHK, CC0. Illustrative stock photograph.", href: "/work/light-study" },
     {
       pair: [
         { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Kitchen wall and wood stove." },
@@ -21,7 +71,7 @@ const media = (path: string) => (galleryMedia.urls as Record<string, string>)[pa
       ],
       caption: "Paired timber-lined interior rooms across the same floor.",
     },
-    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Precast stair and blackened steel balustrade.", credit: "Photo: Tanaphong Toochinda, CC0. Illustrative stock photograph." },
+    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Precast stair and blackened steel balustrade.", credit: "Photo: Tanaphong Toochinda, CC0. Illustrative stock photograph.", href: "/work/linden-library" },
     { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Pale horizontal timber cladding return.", credit: "Photo: W.carter, CC0. Illustrative stock photograph." },
   ]}
 />
@@ -29,7 +79,7 @@ const media = (path: string) => (galleryMedia.urls as Record<string, string>)[pa
 <Gallery
   id="material-studies"
   title="Archive spread"
-  intro="Fixed nine-figure mosaic rhythm with a full-row pair closing the middle."
+  intro="Editorial mosaic with a lead frame, a full-row pair resetting the rhythm, and a closing two-up spread."
   layout="mosaic"
   counter
   items={[
@@ -53,57 +103,74 @@ const media = (path: string) => (galleryMedia.urls as Record<string, string>)[pa
   layout="grid"
   ratio="4 / 3"
   items={[
-    { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Horizontal timber cladding", href: "#material-studies" },
-    { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete", href: "#material-studies" },
+    { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Timber cladding return", credit: "Photo: W.carter, CC0.", href: "/work/light-study" },
+    { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete", credit: "Photo: Lance Anderson, CC0.", href: "/work/linden-library" },
     {
       pair: [
         { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, caption: "Kitchen" },
-        { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Dining room" },
+        { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, caption: "Dining" },
       ],
-      caption: "Paired interior views cropped to a uniform 4 / 3 contact sheet.",
+      caption: "Interior elevations cropped to a shared 4:3 frame.",
     },
   ]}
 />
 
 <Gallery
-  title="Material rail"
+  title="On-site details"
   layout="rail"
   counter
   items={[
-    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Sheer curtains and pale timber.", credit: "Photo: HermiaHK, CC0." },
-    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Concrete stair and steel balustrade.", credit: "Photo: Tanaphong Toochinda, CC0." },
+    { src: media("/gallery/architecture-01-bright-living-room.jpg"), alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, caption: "Daylight filtered through sheer curtains.", credit: "Photo: HermiaHK, CC0." },
+    { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, caption: "Concrete stair and steel rail.", credit: "Photo: Tanaphong Toochinda, CC0." },
     { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, caption: "Timber board junction.", credit: "Photo: W.carter, CC0." },
     { src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear blue sky.", width: 1600, height: 1067, caption: "Board-formed concrete.", credit: "Photo: Lance Anderson, CC0." },
   ]}
 />
 
-<Gallery
-  id="museum-wall"
-  title="This season's prints"
-  intro="Six open-access Cleveland Museum of Art plates with mixed portrait and landscape ratios, hung with maker, medium, and accession labels."
-  layout="wall"
-  tone="surface"
-  counter="Plate"
-  items={[
-    { src: media("/gallery/cma-2020-164.jpg"), alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank", size: "l" },
-    { src: media("/gallery/cma-1991-219.jpg"), alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank", size: "m" },
-    { src: media("/gallery/cma-1955-310.jpg"), alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank", size: "m" },
-    { src: media("/gallery/cma-2006-120.jpg"), alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, caption: "A moth, three butterflies and two beetles", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "1646 · etching", credit: "Cleveland Museum of Art, 2006.120. CC0.", href: "https://clevelandart.org/art/2006.120", target: "_blank", size: "m" },
-    { src: media("/gallery/cma-2025-111.jpg"), alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · Multicolor woodblock print; ink and five colors on paper", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", target: "_blank", size: "s" },
-    { src: media("/gallery/cma-1939-293.jpg"), alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank", size: "m" },
-  ]}
-/>
+{
+  printsReady ? (
+    <Gallery
+      id="museum-wall"
+      title="This season's prints"
+      intro="Six open-access Cleveland Museum of Art plates with mixed portrait and landscape ratios, hung with maker, medium, and accession labels."
+      layout="wall"
+      tone="surface"
+      counter="Plate"
+      items={prints.map(({ src, ...print }) => ({ ...print, src: src as string }))}
+    />
+  ) : (
+    <Gallery
+      id="museum-wall"
+      title="Prints in the shop"
+      intro="Six editions from the press, each printed by hand on cotton paper. The label under each names the maker, the year and the method."
+      layout="wall"
+      tone="surface"
+      counter="Plate"
+      items={plates}
+    />
+  )
+}
 
-<Gallery
-  id="dark-print-room"
-  title="Dark cabinet"
-  intro="Inverse exhibition wall showing matted plates with contrast-safe label rules."
-  layout="wall"
-  tone="inverse"
-  counter="Plate"
-  items={[
-    { src: media("/gallery/cma-1939-293.jpg"), alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank", size: "m" },
-    { src: media("/gallery/cma-1991-220.jpg"), alt: "Etching of a ribbed, wavy-edged clam shell seen from above.", width: 1263, height: 864, caption: "Clam shell, two views", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching", credit: "Cleveland Museum of Art, 1991.220. CC0.", href: "https://clevelandart.org/art/1991.220", target: "_blank", size: "m" },
-    { src: media("/gallery/cma-1955-310.jpg"), alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank", size: "m" },
-  ]}
-/>
+{
+  darkPrintsReady ? (
+    <Gallery
+      id="dark-print-room"
+      title="Dark cabinet"
+      intro="Inverse exhibition wall showing matted plates with contrast-safe label rules."
+      layout="wall"
+      tone="inverse"
+      counter="Plate"
+      items={darkPrints.map(({ src, ...print }) => ({ ...print, src: src as string }))}
+    />
+  ) : (
+    <Gallery
+      id="dark-print-room"
+      title="Dark cabinet"
+      intro="Inverse exhibition wall showing matted plates with contrast-safe label rules."
+      layout="wall"
+      tone="inverse"
+      counter="Plate"
+      items={darkPlates}
+    />
+  )
+}
