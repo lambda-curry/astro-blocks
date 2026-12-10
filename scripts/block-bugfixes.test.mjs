@@ -339,26 +339,31 @@ test("HeroImmersive uses a single localized cubic-eased scrim without mask curta
   assert.match(css, /\.hero-immersive:dir\(rtl\)\s*\{\s*--_scrim-x:\s*86%;\s*\}/, "start/top localized radial scrim must mirror horizontally in RTL");
   assert.match(css, /@container\s+hero-immersive\s*\(width\s*>\s*40rem\)/, "wide container query uses exact > 40rem range syntax with zero fractional gap");
   assert.match(css, /@container\s+hero-immersive\s*\(width\s*<=\s*40rem\)/, "narrow container query uses exact <= 40rem range syntax with zero fractional gap");
-  // Verify EVERY ::before / :before scrim rule in the entire stylesheet is gated strictly inside exact wide @container blocks
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  let depth = 0;
-  let insideWide = false;
-  let wideDepth = 0;
-  const wideHeader = /^@container\s+hero-immersive\s+\((?:width\s*>\s*40rem|width\s*>=\s*64rem)\)\s*\{/;
-  for (let i = 0; i < stripped.length; i++) {
-    if (stripped[i] === "@" && wideHeader.test(stripped.slice(i))) {
-      insideWide = true;
-      wideDepth = depth + 1;
+  // Verify EVERY ::before / :before scrim rule (any case) is gated strictly inside exact wide @container blocks
+  const hasLeakedBeforeOverlay = (stylesheet) => {
+    const stripped = stylesheet.replace(/\/\*[\s\S]*?\*\//g, "");
+    let depth = 0;
+    let insideWide = false;
+    let wideDepth = 0;
+    const wideHeader = /^@container\s+hero-immersive\s+\((?:width\s*>\s*40rem|width\s*>=\s*64rem)\)\s*\{/i;
+    for (let i = 0; i < stripped.length; i++) {
+      if (stripped[i] === "@" && wideHeader.test(stripped.slice(i))) {
+        insideWide = true;
+        wideDepth = depth + 1;
+      }
+      if (stripped[i] === "{") depth++;
+      else if (stripped[i] === "}") {
+        depth--;
+        if (insideWide && depth < wideDepth) insideWide = false;
+      }
+      if (!insideWide && /^::?before\b/i.test(stripped.slice(i))) return true;
     }
-    if (stripped[i] === "{") depth++;
-    else if (stripped[i] === "}") {
-      depth--;
-      if (insideWide && depth < wideDepth) insideWide = false;
-    }
-    if (!insideWide && /^::?before\b/.test(stripped.slice(i))) {
-      assert.fail("every ::before/:before overlay rule must live strictly inside exact wide @container hero-immersive (width > 40rem / >= 64rem)");
-    }
-  }
+    return false;
+  };
+  assert.equal(hasLeakedBeforeOverlay(css), false, "every ::before/:before overlay rule must live strictly inside exact wide @container hero-immersive (width > 40rem / >= 64rem)");
+  assert.equal(hasLeakedBeforeOverlay(`${css}\n.align-center::BEFORE { background: red; }`), true, "guard must catch uppercase ::BEFORE outside wide container");
+  assert.equal(hasLeakedBeforeOverlay(`${css}\n.align-center:BEFORE { background: red; }`), true, "guard must catch uppercase :BEFORE outside wide container");
+  assert.equal(hasLeakedBeforeOverlay(`${css}\n@container hero-immersive (width > 40rem) or (width <= 40rem) { .align-center::before { background: red; } }`), true, "guard must catch compound or-clause container query");
   assert.match(css, /@container\s+hero-immersive\s*\(width\s*>=\s*64rem\)[\s\S]*?\.align-start\.scrim-strong::before\s*\{[\s\S]*?radial-gradient\(/, "wide desktop scrim uses single-layer localized radial ease");
   assert.match(css, /\.actions\s+:global\(\.ab-button\.solid\)\s*\{\s*outline:\s*1px solid color-mix\(in oklab,\s*#ffffff 28%,\s*transparent\);\s*outline-offset:\s*-2px;\s*\}/, "dark-accent solid CTA uses -2px inset outline so themed border-color and Button shadows stay untouched");
   assert.match(css, /\.actions\s+:global\(\.ab-button\.solid:focus-visible\)\s*\{\s*outline:\s*3px solid var\(--color-focus,\s*#1f4f5f\);\s*outline-offset:\s*2px;\s*\}/, "solid CTA preserves 3px focus-visible ring");
