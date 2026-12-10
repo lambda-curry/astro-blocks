@@ -337,13 +337,32 @@ test("HeroImmersive uses a single localized cubic-eased scrim without mask curta
   assert.doesNotMatch(css, /mask-image:/, "hard horizontal mask-image curtain must stay removed");
   assert.doesNotMatch(css, /text-shadow:/, "text-shadow must not be used as contrast crutch");
   assert.match(css, /\.hero-immersive:dir\(rtl\)\s*\{\s*--_scrim-x:\s*86%;\s*\}/, "start/top localized radial scrim must mirror horizontally in RTL");
-  const wideStart = css.indexOf("@container hero-immersive (min-width: 40.01rem)");
-  assert.ok(wideStart > -1, "desktop scrim gradients must be gated inside wide container query so all 8 mobile variants clear overlay cleanly");
-  assert.doesNotMatch(css.slice(0, wideStart), /::before\s*\{/, "no unscoped ::before scrim rule may leak into narrow <=40rem containers");
-  assert.match(css.slice(wideStart), /\.hero-immersive::before\s*\{[\s\S]*?radial-gradient\(/, "default scrim uses single-layer localized radial ease");
-  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid\)\s*\{\s*border-color:\s*color-mix\(in oklab,\s*#ffffff 28%,\s*transparent\);\s*\}/, "dark-accent solid CTA uses border-color so stock Button shadows remain valid");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*>\s*40rem\)/, "wide container query uses exact > 40rem range syntax with zero fractional gap");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*<=\s*40rem\)/, "narrow container query uses exact <= 40rem range syntax with zero fractional gap");
+  // Verify EVERY ::before scrim rule in the entire stylesheet is gated inside (width > 40rem) or (width >= 64rem)
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  let depth = 0;
+  let insideWide = false;
+  let wideDepth = 0;
+  for (let i = 0; i < stripped.length; i++) {
+    if (stripped.startsWith("@container hero-immersive (width > 40rem)", i) || stripped.startsWith("@container hero-immersive (width >= 64rem)", i)) {
+      insideWide = true;
+      wideDepth = depth + 1;
+    }
+    if (stripped[i] === "{") depth++;
+    else if (stripped[i] === "}") {
+      depth--;
+      if (insideWide && depth < wideDepth) insideWide = false;
+    }
+    if (!insideWide && stripped.startsWith("::before", i)) {
+      assert.fail("every ::before overlay rule must live strictly inside wide @container hero-immersive (width > 40rem / >= 64rem)");
+    }
+  }
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*>=\s*64rem\)[\s\S]*?\.align-start\.scrim-strong::before\s*\{[\s\S]*?radial-gradient\(/, "wide desktop scrim uses single-layer localized radial ease");
+  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid\)\s*\{\s*outline:\s*1px solid color-mix\(in oklab,\s*#ffffff 28%,\s*transparent\);\s*outline-offset:\s*-1px;\s*\}/, "dark-accent solid CTA uses inset outline so themed border-color and Button shadows stay intact");
+  assert.match(css, /\.actions\s+:global\(\.ab-button\.solid:focus-visible\)\s*\{\s*outline:\s*3px solid var\(--color-focus,\s*#1f4f5f\);\s*outline-offset:\s*2px;\s*\}/, "solid CTA preserves 3px focus-visible ring");
   assert.match(css, /@container\s+hero-immersive\s*\(min-width:\s*64rem\)\s*\{[\s\S]*?\.hero-immersive:not\(\.align-center\)\s+\.caption\s*\{[\s\S]*?position:\s*absolute;/, "caption stays in-flow on tablet/centered heroes and pins bottom-end only on wide non-centered heroes");
-  assert.match(css, /@container\s+hero-immersive\s*\(max-width:\s*40rem\)\s*\{[\s\S]*?margin-block-start:\s*-2\.5rem;[\s\S]*?#101417 70%,\s*#101417 100%/, "narrow band fade reaches solid ground before headline overlap");
+  assert.match(css, /@container\s+hero-immersive\s*\(width\s*<=\s*40rem\)\s*\{[\s\S]*?margin-block-start:\s*-2\.5rem;[\s\S]*?#101417 70%,\s*#101417 100%/, "narrow band fade reaches solid ground before headline overlap");
   assert.doesNotMatch(usage, /\/gallery\/[^"']+\.(?:jpg|jpeg|png|webp)/, "copied hero-immersive.astro usage must stay self-contained");
   assert.match(stage, /HeaderMinimal/);
   assert.match(stage, /gallery-media-urls\.json/);

@@ -133,30 +133,107 @@ const styleText = (value: unknown) =>
   }
   /* Single-layer localized cubic-eased scrim (wide containers only): anchors density behind the copy
      region and feathers smoothly to 0 with no stacked second wash or hard horizontal mask curtain.
-     Header contrast belongs to the header/composition layer (pair bright-top photos with a solid header
-     or dark-top imagery). Mirrors horizontally via --_scrim-x in RTL. */
+     Uses exact (width > 40rem) / (width <= 40rem) range queries so no fractional breakpoint gap exists.
+     Tablet (40rem < width < 64rem) uses a directional cubic-eased ramp across the wide copy column;
+     wide desktop (>= 64rem) tightens into a localized radial so open focal zones keep full light.
+     Mirrors horizontally via --_scrim-x in RTL. */
   .hero-immersive {
     --_scrim-x: 14%;
   }
   .hero-immersive:dir(rtl) {
     --_scrim-x: 86%;
   }
-  @container hero-immersive (min-width: 40.01rem) {
+  @container hero-immersive (width > 40rem) {
     .hero-immersive::before {
       content: "";
       position: absolute;
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background: radial-gradient(
-        ellipse 96% 112% at var(--_scrim-x) 92%,
+      background: linear-gradient(
+        to top,
         rgb(10 14 18 / 0.82) 0%,
-        rgb(10 14 18 / 0.78) 28%,
-        rgb(10 14 18 / 0.68) 45%,
-        rgb(10 14 18 / 0.5) 60%,
-        rgb(10 14 18 / 0.3) 73%,
-        rgb(10 14 18 / 0.14) 84%,
-        rgb(10 14 18 / 0.04) 92%,
+        rgb(10 14 18 / 0.78) 38%,
+        rgb(10 14 18 / 0.72) 56%,
+        rgb(10 14 18 / 0.62) 70%,
+        rgb(10 14 18 / 0.38) 82%,
+        rgb(10 14 18 / 0.14) 91%,
+        rgb(10 14 18 / 0.04) 96%,
+        transparent 100%
+      );
+    }
+    .align-start.scrim-soft::before,
+    .align-center.scrim-soft::before {
+      background: linear-gradient(
+        to top,
+        rgb(10 14 18 / 0.52) 0%,
+        rgb(10 14 18 / 0.38) 26%,
+        rgb(10 14 18 / 0.22) 48%,
+        rgb(10 14 18 / 0.1) 68%,
+        rgb(10 14 18 / 0.03) 84%,
+        transparent 100%
+      );
+    }
+    .align-top.scrim-strong::before {
+      background: linear-gradient(
+        to bottom,
+        rgb(10 14 18 / 0.82) 0%,
+        rgb(10 14 18 / 0.78) 32%,
+        rgb(10 14 18 / 0.7) 50%,
+        rgb(10 14 18 / 0.56) 64%,
+        rgb(10 14 18 / 0.34) 77%,
+        rgb(10 14 18 / 0.14) 88%,
+        rgb(10 14 18 / 0.04) 95%,
+        transparent 100%
+      );
+    }
+    .align-top.scrim-soft::before {
+      background: linear-gradient(
+        to bottom,
+        rgb(10 14 18 / 0.5) 0%,
+        rgb(10 14 18 / 0.36) 28%,
+        rgb(10 14 18 / 0.2) 50%,
+        rgb(10 14 18 / 0.09) 70%,
+        rgb(10 14 18 / 0.03) 86%,
+        transparent 100%
+      );
+    }
+    .align-middle.scrim-strong::before {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgb(10 14 18 / 0.12) 10%,
+        rgb(10 14 18 / 0.44) 22%,
+        rgb(10 14 18 / 0.72) 34%,
+        rgb(10 14 18 / 0.76) 50%,
+        rgb(10 14 18 / 0.72) 66%,
+        rgb(10 14 18 / 0.44) 78%,
+        rgb(10 14 18 / 0.12) 90%,
+        transparent 100%
+      );
+    }
+    .align-middle.scrim-soft::before {
+      background: radial-gradient(
+        ellipse 82% 72% at 50% 52%,
+        rgb(10 14 18 / 0.44) 0%,
+        rgb(10 14 18 / 0.3) 34%,
+        rgb(10 14 18 / 0.15) 60%,
+        rgb(10 14 18 / 0.04) 82%,
+        transparent 100%
+      );
+    }
+  }
+  @container hero-immersive (width >= 64rem) {
+    .align-start.scrim-strong::before {
+      background: radial-gradient(
+        ellipse 110% 124% at var(--_scrim-x) 92%,
+        rgb(10 14 18 / 0.84) 0%,
+        rgb(10 14 18 / 0.8) 34%,
+        rgb(10 14 18 / 0.72) 50%,
+        rgb(10 14 18 / 0.58) 65%,
+        rgb(10 14 18 / 0.36) 77%,
+        rgb(10 14 18 / 0.16) 86%,
+        rgb(10 14 18 / 0.04) 93%,
         rgb(10 14 18 / 0.008) 97%,
         transparent 100%
       );
@@ -173,40 +250,15 @@ const styleText = (value: unknown) =>
         transparent 100%
       );
     }
-    .align-center.scrim-strong::before {
-      background: linear-gradient(
-        to top,
-        rgb(10 14 18 / 0.78) 0%,
-        rgb(10 14 18 / 0.72) 20%,
-        rgb(10 14 18 / 0.6) 36%,
-        rgb(10 14 18 / 0.42) 52%,
-        rgb(10 14 18 / 0.24) 65%,
-        rgb(10 14 18 / 0.11) 77%,
-        rgb(10 14 18 / 0.04) 87%,
-        rgb(10 14 18 / 0.01) 94%,
-        transparent 100%
-      );
-    }
-    .align-center.scrim-soft::before {
-      background: linear-gradient(
-        to top,
-        rgb(10 14 18 / 0.52) 0%,
-        rgb(10 14 18 / 0.38) 26%,
-        rgb(10 14 18 / 0.22) 48%,
-        rgb(10 14 18 / 0.1) 68%,
-        rgb(10 14 18 / 0.03) 84%,
-        transparent 100%
-      );
-    }
     .align-top.scrim-strong::before {
       background: radial-gradient(
-        ellipse 94% 126% at var(--_scrim-x) 24%,
+        ellipse 102% 128% at var(--_scrim-x) 24%,
         rgb(10 14 18 / 0.84) 0%,
-        rgb(10 14 18 / 0.8) 30%,
-        rgb(10 14 18 / 0.7) 48%,
-        rgb(10 14 18 / 0.52) 63%,
-        rgb(10 14 18 / 0.32) 75%,
-        rgb(10 14 18 / 0.15) 85%,
+        rgb(10 14 18 / 0.8) 32%,
+        rgb(10 14 18 / 0.72) 50%,
+        rgb(10 14 18 / 0.56) 65%,
+        rgb(10 14 18 / 0.34) 76%,
+        rgb(10 14 18 / 0.15) 86%,
         rgb(10 14 18 / 0.04) 93%,
         rgb(10 14 18 / 0.008) 97%,
         transparent 100%
@@ -225,23 +277,13 @@ const styleText = (value: unknown) =>
     }
     .align-middle.scrim-strong::before {
       background: radial-gradient(
-        ellipse 78% 72% at 50% 52%,
-        rgb(10 14 18 / 0.72) 0%,
-        rgb(10 14 18 / 0.64) 28%,
-        rgb(10 14 18 / 0.48) 48%,
-        rgb(10 14 18 / 0.28) 65%,
-        rgb(10 14 18 / 0.12) 79%,
-        rgb(10 14 18 / 0.04) 90%,
-        transparent 100%
-      );
-    }
-    .align-middle.scrim-soft::before {
-      background: radial-gradient(
-        ellipse 72% 62% at 50% 52%,
-        rgb(10 14 18 / 0.42) 0%,
-        rgb(10 14 18 / 0.28) 34%,
-        rgb(10 14 18 / 0.14) 60%,
-        rgb(10 14 18 / 0.04) 82%,
+        ellipse 88% 84% at 50% 52%,
+        rgb(10 14 18 / 0.76) 0%,
+        rgb(10 14 18 / 0.72) 34%,
+        rgb(10 14 18 / 0.6) 54%,
+        rgb(10 14 18 / 0.38) 70%,
+        rgb(10 14 18 / 0.16) 82%,
+        rgb(10 14 18 / 0.04) 92%,
         transparent 100%
       );
     }
@@ -286,9 +328,14 @@ const styleText = (value: unknown) =>
     margin-block-start: 2.25rem;
     --color-focus: #ffffff;
   }
-  /* Keeps dark-accent solid buttons visibly edged against the dark scrim or lower shadow without breaking Button shadows. */
+  /* Keeps dark-accent solid buttons visibly edged over dark scrims while preserving Button's border-color & shadow tokens. */
   .actions :global(.ab-button.solid) {
-    border-color: color-mix(in oklab, #ffffff 28%, transparent);
+    outline: 1px solid color-mix(in oklab, #ffffff 28%, transparent);
+    outline-offset: -1px;
+  }
+  .actions :global(.ab-button.solid:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
   .align-center .actions,
   .align-middle .actions {
@@ -330,7 +377,7 @@ const styleText = (value: unknown) =>
   }
   /* Top and middle placements, only where the picture sits behind the copy. In a narrow container every placement
      becomes the same band-then-copy stack below. */
-  @container hero-immersive (min-width: 40.01rem) {
+  @container hero-immersive (width > 40rem) {
     .align-top .content {
       --_pad-top: clamp(6rem, 16svh, 9rem);
       margin-block-end: auto;
@@ -352,7 +399,7 @@ const styleText = (value: unknown) =>
      across the top instead, fading into the dark ground, and the copy sits below it, over the fade. The band is in
      the flow and takes whatever height the copy leaves, so a short headline in a tall hero shows more picture
      rather than an empty dark gap. */
-  @container hero-immersive (max-width: 40rem) {
+  @container hero-immersive (width <= 40rem) {
     .media {
       position: relative;
       inset: auto;
