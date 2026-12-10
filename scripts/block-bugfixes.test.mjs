@@ -675,3 +675,154 @@ import PriceBoard from "../components/blocks/PriceBoard.astro";
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("HeroLandscapePlate removes glyph halos and glowing lede boxes, uses cubic-eased image veils, mirrors in RTL, and prevents header/caption collisions", async () => {
+  const src = await readFile(join(ROOT, "src/components/blocks/HeroLandscapePlate.astro"), "utf8");
+  const css = extractStyleBlock(src);
+
+  assert.doesNotMatch(css, /text-shadow:/, "HeroLandscapePlate must not draw text-shadow glyph halos");
+  assert.doesNotMatch(css, /box-shadow:/, "HeroLandscapePlate must not draw blurred glowing lede boxes");
+  assert.doesNotMatch(css, /\.over::after/, "HeroLandscapePlate must not stack an absolute header feather over the title");
+  assert.doesNotMatch(src, /class="ink"/, "HeroLandscapePlate must render plain typography without .ink halo spans");
+  assert.match(css, /\.hero-landscape-plate:dir\(rtl\)\s*\{\s*--_scrim-x:\s*84%;\s*\}/, "wide bottom-start radial veil must mirror horizontally in RTL");
+  assert.match(css, /:where\(\.has-lede,\s*\.has-caption\)\s+\.stage::before/, "bottom veil selector must stay low-specificity via :where() so caller overrides still win");
+  assert.match(css, /:where\(\.has-lede\)\s+\.stage::before\s*\{[\s\S]*?radial-gradient\(/, "wide lede veil uses localized cubic-eased radial gradient");
+  assert.match(css, /\.has-header\s+\.stage\s*\{\s*grid-template-rows:\s*auto\s+1fr;\s*\}/, "slotted header stays in flow above .words");
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-hero-plate-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/HeroLandscapePlate.astro"), join(dir, "src/components/blocks/HeroLandscapePlate.astro"));
+    await copyFile(join(ROOT, "src/components/blocks/HeaderMinimal.astro"), join(dir, "src/components/blocks/HeaderMinimal.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import HeroLandscapePlate from "../components/blocks/HeroLandscapePlate.astro";
+import HeaderMinimal from "../components/blocks/HeaderMinimal.astro";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, -apple-system, sans-serif; color: #1b1f22; background: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="light-case">
+      <HeroLandscapePlate
+        title="Kittiwake House"
+        lede="Nine rooms and a dining room on a cold North Atlantic headland. Fog most summer mornings, swimming only for the brave."
+        tasks={[
+          { label: "Rooms", text: "Nine rooms, from $195", tail: " a night", href: "#rooms" },
+          { label: "Dinner", text: "This week's menu", tail: ", five courses", href: "#menu" },
+          { label: "Enquire", text: "Email or phone", tail: ", with your dates", href: "/enquire", arrow: "across" },
+        ]}
+        caption="Photograph: illustrative stock, not Kittiwake House."
+      >
+        <HeaderMinimal
+          slot="header"
+          brand="Kittiwake House"
+          links={[{ label: "Rooms", href: "#rooms" }, { label: "Dining", href: "#menu" }, { label: "The headland", href: "#headland" }]}
+          action={{ label: "Enquire", href: "/enquire" }}
+          divider={false}
+        />
+      </HeroLandscapePlate>
+    </div>
+    <div id="dark-case">
+      <HeroLandscapePlate
+        title="The Full Moon Swimming Club"
+        lede="Twelve swims a year, one on each full moon, from the slipway at Carrick Strand."
+        tone="dark"
+        tasks={[
+          { label: "Next swim", text: "Saturday 14 March, 9 pm", href: "#next" },
+          { label: "Join", text: "£24 a year", href: "/join", arrow: "across" },
+        ]}
+        caption="Photograph: illustrative stock, not Carrick Strand."
+      >
+        <HeaderMinimal slot="header" brand="Full Moon Swimming Club" links={[{ label: "Swims", href: "#next" }, { label: "Safety", href: "/safety" }]} divider={false} />
+      </HeroLandscapePlate>
+    </div>
+    <div id="no-lede-case">
+      <HeroLandscapePlate title="Quiet Headland" tasks={[]} />
+    </div>
+  </body>
+</html>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({ channel: "chrome", args: ["--disable-features=OverlayScrollbar"] });
+    try {
+      const fileUrl = `file://${join(dir, "dist/index.html")}`;
+      for (const [label, w, scale] of [
+        ["1440", 1440, 1],
+        ["1280", 1280, 1],
+        ["390", 390, 1],
+        ["320", 320, 1],
+        ["1440@200%", 1440, 2],
+        ["390@200%", 390, 2],
+      ]) {
+        const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+        await page.goto(fileUrl, { waitUntil: "load" });
+        if (scale !== 1) {
+          await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+          await page.waitForTimeout(50);
+        }
+        const audit = await page.evaluate(() => {
+          const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          const overlaps = (a, b) => a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+          const inspect = (id) => {
+            const root = document.getElementById(id);
+            const over = root.querySelector(".over");
+            const name = root.querySelector(".name");
+            const lede = root.querySelector(".lede");
+            const caption = root.querySelector(".caption");
+            const stage = root.querySelector(".stage");
+            const nameStyle = getComputedStyle(name);
+            const ledeStyle = lede ? getComputedStyle(lede) : null;
+            const stageBefore = getComputedStyle(stage, "::before").backgroundImage;
+            return {
+              nameTextShadow: nameStyle.textShadow,
+              ledeBg: ledeStyle?.backgroundColor ?? null,
+              ledeBoxShadow: ledeStyle?.boxShadow ?? null,
+              stageBefore,
+              headerNameOverlap: overlaps(over?.getBoundingClientRect(), name?.getBoundingClientRect()),
+              nameLedeOverlap: overlaps(name?.getBoundingClientRect(), lede?.getBoundingClientRect()),
+              ledeCaptionOverlap: overlaps(lede?.getBoundingClientRect(), caption?.getBoundingClientRect()),
+            };
+          };
+          return {
+            overflow,
+            light: inspect("light-case"),
+            dark: inspect("dark-case"),
+            noLede: inspect("no-lede-case"),
+          };
+        });
+        await page.close();
+
+        assert.equal(audit.overflow, 0, `${label}: expected 0px horizontal overflow (got ${audit.overflow})`);
+        for (const [k, res] of [["light", audit.light], ["dark", audit.dark]]) {
+          assert.equal(res.nameTextShadow, "none", `${label} ${k}: headline must have no text-shadow halo`);
+          assert.equal(res.ledeBoxShadow, "none", `${label} ${k}: lede must have no glowing box-shadow`);
+          assert.equal(res.ledeBg, "rgba(0, 0, 0, 0)", `${label} ${k}: lede must have transparent background`);
+          assert.equal(res.headerNameOverlap, false, `${label} ${k}: header must not overlap headline`);
+          assert.equal(res.nameLedeOverlap, false, `${label} ${k}: headline must not overlap lede`);
+          assert.equal(res.ledeCaptionOverlap, false, `${label} ${k}: lede must not overlap caption`);
+          assert.match(res.stageBefore, /gradient\(/, `${label} ${k}: .stage::before must render image-level gradient veil`);
+        }
+        assert.doesNotMatch(audit.noLede.stageBefore, /radial-gradient\(/, `${label} no-lede: omitted lede must not paint bottom radial veil`);
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
