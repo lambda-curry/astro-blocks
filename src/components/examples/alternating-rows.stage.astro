@@ -1,9 +1,11 @@
 ---
-// Preview stage for AlternatingRows: renders approved CC0 architecture photographs from gallery-media.json
-// resolved through src/data/gallery-media-urls.json (hosted media URL after sync, local /gallery/ path
-// at revision 0, and checked-in MIT SVGs with truthful alt text if a hosted draft has not synced media yet).
-// The portable copied usage snippet in alternating-rows.astro stays self-contained.
+// Preview stage for AlternatingRows: leads with Northside Conservation Archive (4/5 CMA plates, pale-sheet edge
+// framing, text-only editorial pause preserving media alternation, and full-bleed dark vault band with a 340 yrs
+// figure tile) followed by Halden Roe Architects (start="text", 16/10 architecture bridging into Collection).
+// Every raster is approved CC0 from gallery-media.json resolved through src/data/gallery-media-urls.json with
+// truthful MIT SVG fallback. Portable usage in alternating-rows.astro stays self-contained.
 import AlternatingRows from "../blocks/AlternatingRows.astro";
+import Collection from "../blocks/Collection.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 
 const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
@@ -15,43 +17,222 @@ const resolve = (path: string) => {
   return urls && resolver?.revision === 0 ? path : undefined;
 };
 
-const photos = [
-  { path: "/gallery/architecture-01-bright-living-room.jpg", key: "design", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, credit: "Photo: HermiaHK, CC0. Illustrative stock photograph, not the business shown." },
-  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "build", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
+const cmaPhotos = [
+  { path: "/gallery/cma-2020-164.jpg", key: "lily", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, credit: "Cleveland Museum of Art, 2020.164. CC0." },
+  { path: "/gallery/cma-2006-120.jpg", key: "moths", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, credit: "Cleveland Museum of Art, 2006.120. CC0." },
+  { path: "/gallery/cma-1939-293.jpg", key: "passion", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, credit: "Cleveland Museum of Art, 1939.293. CC0." },
+  { path: "/gallery/cma-1955-310.jpg", key: "plums", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, credit: "Cleveland Museum of Art, 1955.310. CC0." },
 ].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
-const photosReady = photos.every((item) => item.src !== undefined);
-const photo = Object.fromEntries(photos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+const cmaReady = cmaPhotos.every((item) => item.src !== undefined);
+const cma = Object.fromEntries(cmaPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
+const archPhotos = [
+  { path: "/gallery/architecture-01-bright-living-room.jpg", key: "living", alt: "A bright living room with sheer curtains, pale armchairs, a low round table and a potted olive tree.", width: 1600, height: 1000, credit: "Photo: HermiaHK, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-03-timber-kitchen.jpg", key: "kitchen", alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067, credit: "Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-06-concrete-stair.jpg", key: "stair", alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, credit: "Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-02-house-in-trees.jpg", key: "house", alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067, credit: "Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown." },
+  { path: "/gallery/architecture-04-timber-dining-room.jpg", key: "dining", alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, credit: "Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown." },
+].map(({ path, ...item }) => ({ ...item, src: resolve(path) }));
+const photosReady = archPhotos.every((item) => item.src !== undefined);
+const arch = Object.fromEntries(archPhotos.map(({ key, src, ...rest }) => [key, { ...rest, src: src as string }]));
+
+const builtCards = photosReady
+  ? [
+      { title: "Weir Cottage", text: "Blockwork pavilion set back among tall gums.", href: "/work/weir-cottage", image: arch.house, label: "Residence", dateLabel: "2024" },
+      { title: "Linden Street Library", text: "Precast stair and planted reading yard.", href: "/work/linden-library", image: arch.stair, label: "Civic", dateLabel: "2025" },
+      { title: "Alder Hill House", text: "Timber-lined dining room facing wooded hills.", href: "/work/light-study", image: arch.dining, label: "Residence", dateLabel: "2026" },
+    ]
+  : [
+      { title: "Weir Cottage", text: "Four hectares of grazing land surveyed before the first drawing.", href: "/work/weir-cottage", image: { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 }, label: "Residence", dateLabel: "2024" },
+      { title: "Linden Street Library", text: "Reading room anchored by one tall arched window.", href: "/work/linden-library", image: { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 }, label: "Civic", dateLabel: "2025" },
+      { title: "Headland Study", text: "Coastal ridge elevations under low evening light.", href: "/work/light-study", image: { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }, label: "Study", dateLabel: "2026" },
+    ];
 ---
 
+<header class="stage-masthead">
+  <span class="stage-brand">Northside Conservation Archive</span>
+  <span class="stage-meta">Botanical plates, paper conservation &amp; open-access study</span>
+</header>
+
 <AlternatingRows
-  numbered
-  title="How a Fernhill project runs"
-  intro="Three phases, each with a clear handover, so you always know what comes next."
+  id="conservation"
+  ratio="4 / 5"
+  title={cmaReady ? "How three centuries of botanical plates survive on cotton rag" : "How archival prints survive on cotton rag"}
+  intro="Portrait plates paired with an editorial pause row — alternation continues cleanly across text-only beats."
   rows={[
     {
-      title: "Survey and brief",
-      text: "We spend a morning and an evening in the space before drawing anything, recording where the light falls and how you use each room.",
-      figure: "2 visits",
-      figureLabel: "before the first sketch",
+      title: cmaReady ? "Hand-coloured stipple impressions on rag paper" : "Two-colour botanical linocut on cream rag",
+      text: cmaReady
+        ? "De Gouy's 1802–1816 turban lily combines fine copperplate stippling with delicate watercolour washes. Acid-free cotton rag preserves the plate mark and keeps pigments stable under low gallery lux."
+        : "Cream rag paper preserves the carved line and keeps water-based pigments stable under low gallery lux.",
+      image: cmaReady
+        ? { src: cma.lily.src, alt: cma.lily.alt, width: cma.lily.width, height: cma.lily.height }
+        : { src: "/gallery/plate-fern.svg", alt: "A green fern frond rising from a curled root on cream paper", width: 900, height: 1250 },
+      link: { label: cmaReady ? "Inspect CMA 2020.164" : "Inspect fern plate", href: cmaReady ? "https://clevelandart.org/art/2020.164" : "/prints/fern" },
     },
     {
-      title: "Design",
-      text: photosReady
-        ? `Drawings and a light study for every main room, revised with you until the plan feels obvious. ${photo.design.credit}`
-        : "Drawings and a light study for every main room, revised with you until the plan feels obvious. Gallery art, MIT.",
-      image: photosReady
-        ? { src: photo.design.src, alt: photo.design.alt, width: photo.design.width, height: photo.design.height }
-        : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
-      link: { label: "See a finished study", href: "/work/light-study" },
+      title: cmaReady ? "Unframed white-sheet insect etchings" : "Hand-coloured emperor moth study",
+      text: cmaReady
+        ? "Hollar's 1646 study sits on pale cotton paper — the subtle 1px inset edge holds the sheet boundary crisp against light backgrounds without adding a heavy border."
+        : "An open-winged moth study on pale rag paper — the subtle 1px inset edge keeps the sheet crisp against light grounds.",
+      image: cmaReady
+        ? { src: cma.moths.src, alt: cma.moths.alt, width: cma.moths.width, height: cma.moths.height }
+        : { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050 },
+      link: { label: cmaReady ? "Inspect CMA 2006.120" : "Inspect moth plate", href: cmaReady ? "https://clevelandart.org/art/2006.120" : "/prints/moth" },
     },
     {
-      title: "Build",
-      text: photosReady
-        ? `We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day. ${photo.build.credit}`
-        : "We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day. Gallery art, MIT.",
-      image: photosReady
-        ? { src: photo.build.src, alt: photo.build.alt, width: photo.build.width, height: photo.build.height }
-        : { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 },
+      title: "Conservation handling note",
+      text: "A text-only editorial pause keeps its 1px top hairline at every screen width, while the next framed plate resumes cleanly on the left rail.",
+    },
+    {
+      title: cmaReady ? "Dark-ground aquatints and nocturnal flora" : "Reduction linocut on near-black ground",
+      text: cmaReady
+        ? "Thornton's Temple of Flora layered aquatint, stipple, and roulette to hold deep velvet sky behind bright cobalt petals."
+        : "Dense lamp-black ink holds the golden pear edge without varnish glare under study-room light.",
+      image: cmaReady
+        ? { src: cma.passion.src, alt: cma.passion.alt, width: cma.passion.width, height: cma.passion.height }
+        : { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100 },
+      link: { label: cmaReady ? "Inspect CMA 1939.293" : "Inspect pear plate", href: cmaReady ? "https://clevelandart.org/art/1939.293" : "/prints/pear" },
     },
   ]}
 />
+
+<div class="stage-bleed stage-inverse">
+  <AlternatingRows
+    id="vault-handling"
+    numbered
+    title="Low-lux vault handling"
+    intro="Numbered figure tiles and dark-ground plates on an inverse band."
+    rows={[
+      {
+        title: "Three hundred forty years of surviving rag",
+        text: "Plates rotate out of daylight every sixteen weeks into flat archival solander boxes held at 45% relative humidity.",
+        figure: "340 yrs",
+        figureLabel: "oldest intact sheet in box 04",
+        link: { label: "See exhibition method below", href: "#halden-method" },
+      },
+      {
+        title: cmaReady ? "Aquatint depth under 50-lux illumination" : "Dense ink separation at low lux",
+        text: cmaReady
+          ? "Dark-ground fruit plates like George Brookshaw's 1806 Plums retain full tonal separation under museum-grade LED washes."
+          : "Subtle tonal separation stays legible under low-glare reading lamps without UV exposure.",
+        image: cmaReady
+          ? { src: cma.plums.src, alt: cma.plums.alt, width: cma.plums.width, height: cma.plums.height }
+          : { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000 },
+      },
+    ]}
+  />
+</div>
+
+<AlternatingRows
+  id="halden-method"
+  start="text"
+  ratio="16 / 10"
+  title="Halden Roe Architects — Three commitments"
+  intro="Leading with text on the left rail (start='text') across a 16:10 architectural sequence that bridges into neighboring works."
+  rows={[
+    {
+      title: "Start with winter light, not a floor plan",
+      text: "Before sketching rooms, we measure where morning and late-afternoon light crosses the site. Curtain tracks, lintel heights, and window reveals are drawn at 1:10 so rooms stay luminous without glare.",
+      image: photosReady
+        ? { src: arch.living.src, alt: arch.living.alt, width: arch.living.width, height: arch.living.height }
+        : { src: "/gallery/atelier.svg", alt: "A reading room with a tall arched window and a long table", width: 1200, height: 1500 },
+      link: { label: "See a finished light study", href: "/work/light-study" },
+    },
+    {
+      title: "One continuous material through linked rooms",
+      text: "Fewer material changes calm small footprints. Running the same horizontal timber lining from kitchen wall to dining alcove lets a modest house feel generous and quiet.",
+      image: photosReady
+        ? { src: arch.kitchen.src, alt: arch.kitchen.alt, width: arch.kitchen.width, height: arch.kitchen.height }
+        : { src: "/gallery/field.svg", alt: "Green fields under a pale sky with a red barn and a low sun", width: 1200, height: 900 },
+    },
+    {
+      title: "Stay on site through the final stair rail",
+      text: "We do not hand off permit drawings and disappear. Weekly site walks resolve concrete tie spacing, steel stair welds, and exterior cladding returns directly with the crew.",
+      image: photosReady
+        ? { src: arch.stair.src, alt: arch.stair.alt, width: arch.stair.width, height: arch.stair.height }
+        : { src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 },
+    },
+  ]}
+/>
+
+<div class="stage-bleed stage-surface">
+  <Collection
+    title="Built from the same drawings"
+    intro="Directly below AlternatingRows, Collection picks up the same page rail, hairline grammar, and 16:10 proportion."
+    ratio="16 / 10"
+    action={{ label: "Full project index", href: "/work" }}
+    items={builtCards}
+  />
+</div>
+
+<footer class="stage-credits" aria-label="Specimen photography credits">
+  {cmaReady ? (
+    <p>
+      Archive plates: {cma.lily.credit} {cma.moths.credit} {cma.passion.credit} {cma.plums.credit}
+    </p>
+  ) : (
+    <p>Archive plates: Gallery art, MIT.</p>
+  )}
+  {photosReady ? (
+    <p>
+      Architecture sequence: {arch.living.credit} {arch.kitchen.credit} {arch.stair.credit} {arch.house.credit} {arch.dining.credit}
+    </p>
+  ) : (
+    <p>Architecture sequence: Gallery art, MIT.</p>
+  )}
+</footer>
+
+<style>
+  .stage-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.25rem;
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .stage-brand {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, 1rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.02em);
+  }
+  .stage-meta {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.875rem);
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), calc(50cqw - var(--width-content, 72rem) / 2));
+  }
+  .stage-surface {
+    background: var(--color-surface, #f3f4f1);
+  }
+  .stage-inverse {
+    --color-bg: var(--color-inverse-bg, #15191d);
+    --color-surface: color-mix(in oklab, var(--color-inverse-bg, #15191d) 86%, var(--color-inverse-text, #f5f2eb));
+    --color-text: var(--color-inverse-text, #f5f2eb);
+    --color-muted: color-mix(in oklab, var(--color-inverse-text, #f5f2eb) 78%, var(--color-inverse-bg, #15191d));
+    --color-accent: color-mix(in oklab, var(--color-inverse-text, #f5f2eb) 88%, var(--color-inverse-bg, #15191d));
+    --color-link: var(--color-inverse-text, #f5f2eb);
+    --color-focus: var(--color-inverse-text, #f5f2eb);
+    --color-rule: color-mix(in oklab, var(--color-inverse-text, #f5f2eb) 22%, transparent);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .stage-credits {
+    padding-block: 1.25rem 2rem;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
+    color: var(--color-muted, #555c62);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .stage-credits p {
+    margin: 0;
+  }
+  .stage-credits p + p {
+    margin-block-start: 0.35rem;
+  }
+</style>

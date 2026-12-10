@@ -1,0 +1,141 @@
+---
+// Preview stage for HeroSplit: pairs Halden Roe Architects (surface-tone split with mediaSide="start",
+// align="end", and brand-accent CTA preserved) with Osteria Sorella (continuous dark HeaderEditorial
+// into inverse-tone split with crisp inverse meta rule). Every raster is approved CC0 from gallery-media.json
+// resolved through src/data/gallery-media-urls.json with truthful MIT SVG fallback.
+// The portable copied usage snippet in hero-split.astro stays self-contained.
+import HeaderEditorial from "../blocks/HeaderEditorial.astro";
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import HeroSplit from "../blocks/HeroSplit.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const archSrc = media("/gallery/architecture-02-house-in-trees.jpg");
+const diningSrc = media("/gallery/restaurant-06-window-table.jpg");
+const archReady = archSrc !== undefined;
+const diningReady = diningSrc !== undefined;
+---
+
+<div class="stage-bleed">
+  <HeaderMinimal
+    brand="Halden Roe Architects"
+    tone="surface"
+    navLabel="Halden Roe navigation"
+    links={[
+      { label: "Work", href: "/work" },
+      { label: "Practice", href: "/team" },
+      { label: "Studio", href: "/studio" },
+    ]}
+    action={{ label: "Enquire", href: "/enquire" }}
+  />
+  <HeroSplit
+    mediaSide="start"
+    ratio="4 / 5"
+    align="end"
+    tone="surface"
+    title="Houses that settle into timber and stone"
+    lede="A practice of nine designing blockwork pavilions, coastal cottages, and public libraries built to weather quietly."
+    actions={[
+      { label: "See selected work", href: "/work" },
+      { label: "Meet the practice", href: "/team" },
+    ]}
+    image={archReady
+      ? {
+          src: archSrc,
+          alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.",
+          width: 1600,
+          height: 1067,
+        }
+      : {
+          src: "/gallery/atelier.svg",
+          alt: "A reading room with a tall arched window, a long table and a potted tree",
+          width: 1200,
+          height: 1500,
+        }}
+  >
+    <p slot="meta">Melbourne &amp; Hobart · Residential and civic monographs</p>
+  </HeroSplit>
+</div>
+
+<div class="stage-bleed stage-sorella">
+  <HeaderEditorial
+    brand="Osteria Sorella"
+    meta="Via del Porto · Dinner from 18:00"
+    tagline="Hand-rolled pasta, cellar wines & wood-oven plates"
+    menuId="hero-split-sorella-menu"
+    navLabel="Osteria Sorella navigation"
+    links={[
+      { label: "Evening menu", href: "/menu" },
+      { label: "Book a table", href: "/book" },
+    ]}
+    action={{ label: "Reserve", href: "/book" }}
+  />
+  <HeroSplit
+    headingLevel={2}
+    mediaSide="end"
+    ratio="4 / 5"
+    align="center"
+    tone="inverse"
+    title="Pasta rolled at dawn, poured by candlelight"
+    lede="Thirty-four seats along the brick wall, a short menu written each afternoon, and bottles opened by the glass."
+    actions={[
+      { label: "Book a table", href: "/book" },
+      { label: "Evening menu", href: "/menu", variant: "outline" },
+    ]}
+    image={diningReady
+      ? {
+          src: diningSrc,
+          alt: "A table set with wine glasses by a tall window in a restaurant with exposed brick walls.",
+          width: 1067,
+          height: 1600,
+        }
+      : {
+          src: "/gallery/field.svg",
+          alt: "Green fields under a pale sky with a red barn and a low sun",
+          width: 1200,
+          height: 900,
+        }}
+  >
+    <p slot="meta">Wednesday–Sunday, 18:00–22:30 · Walk-ins welcome at the marble bar</p>
+  </HeroSplit>
+  <footer class="stage-credits">
+    {archReady && diningReady
+      ? "Illustrative stock photography (not the businesses shown): ColonelLight, CC0; Greibike, CC0."
+      : "Gallery art, MIT."}
+  </footer>
+</div>
+
+<style>
+  /* Full-bleed wrapper so surface/inverse HeroSplit bands and headers span edge-to-edge inside .canvas-shell. */
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .stage-sorella {
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    --color-bg: var(--color-inverse-bg, #1b1f22);
+    --color-text: var(--color-inverse-text, #ffffff);
+    --color-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 78%, transparent);
+    --color-link: var(--color-inverse-text, #ffffff);
+    --color-focus: var(--color-inverse-text, #ffffff);
+    --color-rule: color-mix(in oklab, var(--color-inverse-text, #ffffff) 22%, transparent);
+    --color-accent: var(--color-inverse-text, #ffffff);
+    --color-on-accent: var(--color-inverse-bg, #1b1f22);
+  }
+  .stage-credits {
+    margin: 0;
+    padding: 0.75rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    border-block-start: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+</style>

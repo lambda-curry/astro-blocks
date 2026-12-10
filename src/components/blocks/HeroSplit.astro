@@ -116,6 +116,7 @@ const styleText = (value: unknown) =>
   .tone-inverse,
   .tone-accent {
     --color-muted: var(--_ink);
+    --color-rule: color-mix(in oklab, var(--_ink) 28%, transparent);
   }
   .inner {
     display: grid;
@@ -151,18 +152,18 @@ const styleText = (value: unknown) =>
     gap: 0.75rem 1.75rem;
     margin-block-start: clamp(1.5rem, 3cqi, 2rem);
   }
-  .hero-split:not(.tone-base) .actions {
+  :is(.tone-inverse, .tone-accent) .actions {
     --color-accent: var(--_ink);
     --color-on-accent: var(--_band);
   }
-  .hero-split:not(.tone-base) .actions :global(.ab-button.outline) {
+  :is(.tone-inverse, .tone-accent) .actions :global(.ab-button.outline) {
     border-color: currentColor;
   }
-  .hero-split:not(.tone-base) .actions :global(.ab-button.solid:hover) {
+  :is(.tone-inverse, .tone-accent) .actions :global(.ab-button.solid:hover) {
     background: var(--_ink);
     text-decoration: underline;
   }
-  .hero-split:not(.tone-base) .actions :global(.ab-button.outline:hover) {
+  :is(.tone-inverse, .tone-accent) .actions :global(.ab-button.outline:hover) {
     background: transparent;
     text-decoration: underline;
   }

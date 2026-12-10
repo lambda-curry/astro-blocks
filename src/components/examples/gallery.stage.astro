@@ -1,8 +1,8 @@
 ---
-// Preview stage for Gallery: displays approved CC0 architecture photographs and Cleveland Museum of Art prints
-// listed in gallery-media.json, resolving each through src/data/gallery-media-urls.json (hosted media URL once
-// the sync has uploaded it, local /gallery/ path before any sync at revision 0, and checked-in MIT SVGs with
-// truthful alt text, captions, and credits if a hosted draft has not synced media yet).
+// Preview stage for Gallery: pairs the Alder & Stone residential architecture mosaic with the
+// Folio & Herbarium museum exhibition wall (warm surface, dark cabinet, and alternating monograph sequence).
+// Every raster is approved CC0 from gallery-media.json resolved through src/data/gallery-media-urls.json
+// with truthful MIT SVG fallback when unmapped. Portable usage in gallery.astro stays self-contained.
 import type { ComponentProps } from "astro/types";
 import Gallery from "../blocks/Gallery.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
@@ -37,109 +37,46 @@ const svgStudies = {
   tide: { src: "/gallery/tide.svg", alt: "A sailboat on calm water at dusk", width: 1600, height: 1000, credit: "Gallery art, MIT" },
 };
 
-const sequenceItems: Items = archReady
+// Alder & Stone — lead asymmetric architectural mosaic (immediately showcases Gallery's flagship layout in the 760px frame)
+const mosaicItems: Items = archReady
   ? [
-      { ...arch.house, caption: "Blockwork pavilion set among tall gum trees.", href: "/work/weir-cottage" },
-      { ...arch.living, caption: "Living room behind full-height sheer curtains.", href: "/work/light-study" },
+      { ...arch.house, caption: "Ridge House — concrete block envelope set back among mature gums.", href: "/work/weir-cottage" },
+      { ...arch.living, caption: "South living room behind full-height linen sheers.", href: "/work/light-study" },
+      { ...arch.stair, caption: "External garden stair in precast concrete and blackened steel.", href: "/work/linden-library" },
       {
         pair: [
-          { ...arch.kitchen, caption: "Kitchen wall and wood stove." },
-          { ...arch.dining, caption: "Dining table looking toward wooded hills." },
+          { ...arch.kitchen, caption: "East kitchen wall and wood stove." },
+          { ...arch.dining, caption: "Dining room looking across the wooded ridge." },
         ],
-        caption: "Paired timber-lined interior rooms across the same floor.",
+        caption: "Continuous timber interior lining linking kitchen and dining room.",
       },
-      { ...arch.stair, caption: "Precast stair and blackened steel balustrade.", href: "/work/linden-library" },
-      { ...arch.timber, caption: "Pale horizontal timber cladding return." },
+      { ...arch.timber, caption: "Untreated horizontal timber cladding return." },
+      { ...arch.concrete, caption: "Board-formed concrete retaining wall with tie holes." },
     ]
   : [
       { ...svgStudies.field, caption: "Site boundary across four hectares of open grazing.", href: "/work/weir-cottage" },
-      { ...svgStudies.atelier, caption: "Finished reading room with a tall arched window.", href: "/work/light-study" },
+      { ...svgStudies.atelier, caption: "North window and oak work table.", href: "/work/light-study" },
+      { ...svgStudies.tide, caption: "Estuary channel at slack water.", href: "/work/linden-library" },
       {
         pair: [
           { src: svgStudies.dune.src, alt: svgStudies.dune.alt, width: 1600, height: 1000, caption: "West dunes at dusk." },
-          { src: svgStudies.tide.src, alt: svgStudies.tide.alt, width: 1600, height: 1000, caption: "Estuary tide at slack water." },
+          { src: svgStudies.tide.src, alt: svgStudies.tide.alt, width: 1600, height: 1000, caption: "Calm channel view." },
         ],
-        caption: "Paired coastal studies across the same headland.",
+        caption: "Paired headland studies across the same site.",
       },
-      { ...svgStudies.dune, caption: "Layered coastal dunes under a low sun.", href: "/work/linden-library" },
-      { ...svgStudies.tide, caption: "Calm channel view from the boat slip." },
+      { ...svgStudies.dune, caption: "Layered coastal dunes under a low evening sun." },
+      { ...svgStudies.field, caption: "Upper pasture survey elevation." },
     ];
 
-const mosaicItems: Items = archReady
-  ? [
-      { ...arch.house, caption: "Approach from the gravel drive.", href: "#museum-wall" },
-      { ...arch.living, caption: "South living room." },
-      { ...arch.stair, caption: "Garden stair." },
-      {
-        pair: [
-          { ...arch.kitchen, caption: "Timber kitchen." },
-          { ...arch.dining, caption: "Timber dining room." },
-        ],
-        caption: "Continuous timber lining linking kitchen and dining table.",
-      },
-      { ...arch.timber, caption: "Horizontal timber corner." },
-      { ...arch.concrete, caption: "Board-formed concrete wall with tie holes." },
-    ]
-  : [
-      { ...svgStudies.field, caption: "Red barn on the upper pasture.", href: "#museum-wall" },
-      { ...svgStudies.atelier, caption: "North window and work table." },
-      { ...svgStudies.tide, caption: "Sailboat crossing the estuary." },
-      {
-        pair: [
-          { src: svgStudies.field.src, alt: svgStudies.field.alt, width: 1200, height: 900, caption: "Site before building." },
-          { src: svgStudies.atelier.src, alt: svgStudies.atelier.alt, width: 1200, height: 1500, caption: "Reading room after completion." },
-        ],
-        caption: "Paired landscape and interior views from the archive.",
-      },
-      { ...svgStudies.dune, caption: "Evening light across the dunes." },
-      { ...svgStudies.tide, caption: "Low tide along the outer channel." },
-    ];
-
-const gridItems: Items = archReady
-  ? [
-      { ...arch.timber, caption: "Timber cladding return", href: "/work/light-study" },
-      { ...arch.concrete, caption: "Board-formed concrete", href: "/work/linden-library" },
-      {
-        pair: [
-          { ...arch.kitchen, caption: "Kitchen" },
-          { ...arch.dining, caption: "Dining" },
-        ],
-        caption: "Interior elevations cropped to a shared 4:3 frame.",
-      },
-    ]
-  : [
-      { ...svgStudies.field, caption: "Upper meadow", href: "/work/light-study" },
-      { ...svgStudies.dune, caption: "Coastal ridge", href: "/work/linden-library" },
-      {
-        pair: [
-          { src: svgStudies.atelier.src, alt: svgStudies.atelier.alt, width: 1200, height: 1500, caption: "Reading room" },
-          { src: svgStudies.tide.src, alt: svgStudies.tide.alt, width: 1600, height: 1000, caption: "Estuary" },
-        ],
-        caption: "Paired gallery illustrations cropped to a shared 4:3 frame.",
-      },
-    ];
-
-const railItems: Items = archReady
-  ? [
-      { ...arch.living, caption: "Daylight filtered through sheer curtains." },
-      { ...arch.stair, caption: "Concrete stair and steel rail." },
-      { ...arch.timber, caption: "Timber board junction." },
-      { ...arch.concrete, caption: "Board-formed concrete." },
-    ]
-  : [
-      { ...svgStudies.atelier, caption: "Reading room and arched window." },
-      { ...svgStudies.field, caption: "Open fields toward the red barn." },
-      { ...svgStudies.dune, caption: "Layered dunes under evening light." },
-      { ...svgStudies.tide, caption: "Calm channel water at dusk." },
-    ];
-
+// Folio & Herbarium — open-access Cleveland Museum of Art print wall
 const prints = [
-  { path: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank" as const, size: "l" as const },
-  { path: "/gallery/cma-1991-219.jpg", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, and line engraving", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1991-219.jpg", alt: "Etching of a long, spotted conical seashell shown point-down.", width: 1224, height: 893, caption: "Papal mitre shell", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching and engraving", credit: "Cleveland Museum of Art, 1991.219. CC0.", href: "https://clevelandart.org/art/1991.219", target: "_blank" as const, size: "l" as const },
   { path: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-2020-164.jpg", alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", width: 618, height: 900, caption: "Turban lily", maker: "De Gouy (French, 1670–1830)", detail: "1802–16 · stipple engraving with hand coloring", credit: "Cleveland Museum of Art, 2020.164. CC0.", href: "https://clevelandart.org/art/2020.164", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-1991-220.jpg", alt: "Etching of a ribbed, wavy-edged clam shell seen from above.", width: 1263, height: 864, caption: "Clam shell, two views", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching", credit: "Cleveland Museum of Art, 1991.220. CC0.", href: "https://clevelandart.org/art/1991.220", target: "_blank" as const, size: "m" as const },
   { path: "/gallery/cma-2006-120.jpg", alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", width: 1254, height: 893, caption: "A moth, three butterflies and two beetles", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "1646 · etching", credit: "Cleveland Museum of Art, 2006.120. CC0.", href: "https://clevelandart.org/art/2006.120", target: "_blank" as const, size: "m" as const },
-  { path: "/gallery/cma-2025-111.jpg", alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · Multicolor woodblock print; ink and five colors on paper", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", target: "_blank" as const, size: "s" as const },
-  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank" as const, size: "m" as const },
+  { path: "/gallery/cma-2025-111.jpg", alt: "Multicolour woodblock print of a small yellow bird asleep on a flowering branch, with a printed inscription at the top.", width: 900, height: 711, caption: "Sleeping birds", maker: "Unrecorded maker", detail: "1700–1750 · multicolor woodblock print", credit: "Cleveland Museum of Art, 2025.111. CC0.", href: "https://clevelandart.org/art/2025.111", target: "_blank" as const, size: "s" as const },
 ].map(({ path, ...print }) => ({ ...print, src: resolve(path) }));
 const printsReady = prints.every((print) => print.src !== undefined);
 
@@ -152,96 +89,128 @@ const plates = [
   { src: "/gallery/plate-moth.svg", alt: "A brown moth with open wings and four eyespots", width: 1600, height: 1050, caption: "Emperor moth", maker: "Ivo Brandt (b. 1976)", detail: "2023 · etching, coloured by hand", credit: "Gallery art, MIT", href: "/prints/moth" },
 ];
 
-const darkPrints = [
-  { path: "/gallery/cma-1939-293.jpg", alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900, caption: "The blue passion-flower", maker: "Robert John Thornton (British, 1768–1837)", detail: "1799–1807 · aquatint, stipple, line engraving, etching and roulette", credit: "Cleveland Museum of Art, 1939.293. CC0.", href: "https://clevelandart.org/art/1939.293", target: "_blank" as const, size: "m" as const },
-  { path: "/gallery/cma-1991-220.jpg", alt: "Etching of a ribbed, wavy-edged clam shell seen from above.", width: 1263, height: 864, caption: "Clam shell, two views", maker: "Wenceslaus Hollar (Bohemian, 1607–1677)", detail: "c. 1640s · etching", credit: "Cleveland Museum of Art, 1991.220. CC0.", href: "https://clevelandart.org/art/1991.220", target: "_blank" as const, size: "m" as const },
-  { path: "/gallery/cma-1955-310.jpg", alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", width: 687, height: 893, caption: "Plums", maker: "George Brookshaw (British, 1751–1823)", detail: "1806 · aquatint", credit: "Cleveland Museum of Art, 1955.310. CC0.", href: "https://clevelandart.org/art/1955.310", target: "_blank" as const, size: "m" as const },
-].map(({ path, ...print }) => ({ ...print, src: resolve(path) }));
-const darkPrintsReady = darkPrints.every((print) => print.src !== undefined);
+const darkPrintsReady = printsReady;
+const darkPrints = darkPrintsReady
+  ? [prints[0], prints[4], prints[2]].map(({ src, ...p }) => ({ ...p, src: src as string, size: "m" as const }))
+  : [plates[4], plates[1], plates[3]].map((p) => ({ ...p, size: "m" as const }));
 
-const darkPlates = [
-  { src: "/gallery/plate-pear.svg", alt: "A golden pear with two leaves on a near-black ground", width: 860, height: 1100, caption: "Pear, late September", maker: "Odile Marsh (b. 1981)", detail: "2025 · reduction linocut", credit: "Gallery art, MIT", href: "/prints/pear", size: "m" as const },
-  { src: "/gallery/plate-shell.svg", alt: "A speckled brown cone shell lying across grey paper", width: 1500, height: 1000, caption: "Cone shell", maker: "Ivo Brandt (b. 1976)", detail: "2024 · etching and aquatint", credit: "Gallery art, MIT", href: "/prints/shell", size: "m" as const },
-  { src: "/gallery/plate-cornflower.svg", alt: "Three blue cornflowers on branching stems against blue-grey paper", width: 900, height: 1150, caption: "Cornflowers", maker: "Ruth Calder (b. 1990)", detail: "2025 · screenprint, three colours", credit: "Gallery art, MIT", href: "/prints/cornflowers", size: "m" as const },
-];
+// Folio & Herbarium — alternating monograph sequence (wide plates span full measure; tall plates step narrower & alternate)
+const sequenceItems: Items = printsReady
+  ? [
+      { ...(prints[5] as Omit<(typeof prints)[number], "src"> & { src: string }) },
+      { ...(prints[0] as Omit<(typeof prints)[number], "src"> & { src: string }) },
+      {
+        pair: [
+          { ...(prints[2] as Omit<(typeof prints)[number], "src"> & { src: string }) },
+          { ...(prints[3] as Omit<(typeof prints)[number], "src"> & { src: string }) },
+        ],
+        caption: "Paired portrait botanical plates aligned along their top edge.",
+      },
+      { ...(prints[1] as Omit<(typeof prints)[number], "src"> & { src: string }) },
+    ]
+  : [
+      { ...plates[5] },
+      { ...plates[0] },
+      {
+        pair: [{ ...plates[4] }, { ...plates[3] }],
+        caption: "Paired portrait prints aligned along their top edge.",
+      },
+      { ...plates[1] },
+    ];
 ---
 
-<Gallery
-  title={archReady ? "Rooms and material studies" : "Site and room studies"}
-  intro={archReady
-    ? "Six illustrative CC0 architectural views sequenced from exterior approach through interior timber rooms to material junctions."
-    : "Six gallery studies sequenced from site approach through interior rooms to coastal horizons."}
-  counter
-  items={sequenceItems}
-/>
+<header class="stage-masthead">
+  <span class="stage-brand">Alder &amp; Stone</span>
+  <nav class="stage-nav" aria-label="Specimen sections">
+    <a href="#selected-rooms">Mosaic</a>
+    <a href="#museum-wall">Print Room</a>
+    <a href="#dark-print-room">Dark Cabinet</a>
+    <a href="#monograph-sequence">Sequence</a>
+  </nav>
+</header>
 
 <Gallery
-  id="material-studies"
-  title="Archive spread"
-  intro="Editorial mosaic with a lead frame, a full-row pair resetting the rhythm, and a closing two-up spread."
+  id="selected-rooms"
+  title={archReady ? "Selected rooms & elevations" : "Site and room studies"}
+  intro={archReady
+    ? "Six views across two hillside residences — asymmetric mosaic with a lead frame, stacked right pair, full-row interior spread, and closing material details."
+    : "Six gallery studies arranged in an asymmetric mosaic from site boundary through interior rooms to coastal horizons."}
   layout="mosaic"
   counter
   items={mosaicItems}
 />
 
-<Gallery
-  title="Contact sheet"
-  layout="grid"
-  ratio="4 / 3"
-  items={gridItems}
-/>
+<div class="stage-bleed-gallery">
+  <Gallery
+    id="museum-wall"
+    title={printsReady ? "Folio & Herbarium — Print Room" : "Prints in the shop"}
+    intro={printsReady
+      ? "Open-access Cleveland Museum of Art plates preserving uncropped portrait and landscape ratios on a single hanging rail."
+      : "Six editions from the press, each printed by hand on cotton paper with maker, year, and medium labels."}
+    layout="wall"
+    tone="surface"
+    counter="Plate"
+    items={printsReady ? prints.slice(0, 6).map(({ src, ...print }) => ({ ...print, src: src as string })) : plates}
+  />
+</div>
+
+<div class="stage-bleed-gallery">
+  <Gallery
+    id="dark-print-room"
+    title="Cabinet — Dark Room"
+    intro="Inverse exhibition wall pairing deep-ground botanicals and shell etchings with contrast-safe wall labels."
+    layout="wall"
+    tone="inverse"
+    counter="Plate"
+    items={darkPrints}
+  />
+</div>
 
 <Gallery
-  title={archReady ? "On-site details" : "Field studies"}
-  layout="rail"
-  counter
-  items={railItems}
+  id="monograph-sequence"
+  title="Monograph sequence"
+  intro="Wide specimen plates hold the full column while tall botanical studies step narrower and alternate across the page."
+  layout="sequence"
+  rhythm="alternate"
+  counter="Plate"
+  items={sequenceItems}
 />
 
-{
-  printsReady ? (
-    <Gallery
-      id="museum-wall"
-      title="This season's prints"
-      intro="Six open-access Cleveland Museum of Art plates with mixed portrait and landscape ratios, hung with maker, medium, and accession labels."
-      layout="wall"
-      tone="surface"
-      counter="Plate"
-      items={prints.map(({ src, ...print }) => ({ ...print, src: src as string }))}
-    />
-  ) : (
-    <Gallery
-      id="museum-wall"
-      title="Prints in the shop"
-      intro="Six editions from the press, each printed by hand on cotton paper. The label under each names the maker, the year and the method."
-      layout="wall"
-      tone="surface"
-      counter="Plate"
-      items={plates}
-    />
-  )
-}
-
-{
-  darkPrintsReady ? (
-    <Gallery
-      id="dark-print-room"
-      title="Dark cabinet"
-      intro="Inverse exhibition wall showing matted plates with contrast-safe label rules."
-      layout="wall"
-      tone="inverse"
-      counter="Plate"
-      items={darkPrints.map(({ src, ...print }) => ({ ...print, src: src as string }))}
-    />
-  ) : (
-    <Gallery
-      id="dark-print-room"
-      title="Dark cabinet"
-      intro="Inverse exhibition wall showing matted plates with contrast-safe label rules."
-      layout="wall"
-      tone="inverse"
-      counter="Plate"
-      items={darkPlates}
-    />
-  )
-}
+<style>
+  .stage-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 1.25rem;
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .stage-brand {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, 1rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.02em);
+  }
+  .stage-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-size: var(--step--1, 0.875rem);
+  }
+  .stage-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-muted, #555c62);
+    text-decoration: none;
+  }
+  .stage-nav a:hover {
+    color: var(--color-text, #1b1f22);
+    text-decoration: underline;
+  }
+  /* Full-bleed wrapper for tone="surface" and tone="inverse" Gallery bands inside .canvas-shell. */
+  .stage-bleed-gallery {
+    margin-inline: calc(50% - 50cqw);
+  }
+</style>

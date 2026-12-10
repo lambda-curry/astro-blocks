@@ -131,35 +131,111 @@ const styleText = (value: unknown) =>
     object-fit: cover;
     object-position: var(--_position, center);
   }
-  /* A light shade over the whole picture: a little at the top for a header laid over it, more toward the copy.
-     The copy gets its own, stronger scrim below, so the rest of the picture keeps its light. */
+  /* Single-layer localized cubic-eased scrim: anchors density behind the copy region and feathers
+     smoothly to 0 with no stacked second wash or hard horizontal mask curtain. Header contrast belongs
+     to the header/composition layer (pair bright-top photos with a solid header or dark-top imagery). */
   .hero-immersive::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      linear-gradient(to bottom, rgb(0 0 0 / 0.26), transparent 9rem),
-      linear-gradient(to top, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.14) 45%, transparent 75%);
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 96% 112% at 14% 92%,
+      rgb(10 14 18 / 0.82) 0%,
+      rgb(10 14 18 / 0.78) 28%,
+      rgb(10 14 18 / 0.68) 45%,
+      rgb(10 14 18 / 0.5) 60%,
+      rgb(10 14 18 / 0.3) 73%,
+      rgb(10 14 18 / 0.14) 84%,
+      rgb(10 14 18 / 0.04) 92%,
+      rgb(10 14 18 / 0.008) 97%,
+      transparent 100%
+    );
   }
-  /* The strong scrim also darkens behind the text itself: at least 60% from the first line down, eased in over
-     8rem above it, so white text keeps 4.5:1 over any image however tall the copy runs. Beside start-aligned copy on
-     a wide hero it feathers out past the text column, so a subject next to the copy keeps its light. Soft keeps
-     only the lighter section gradient. */
-  .scrim-strong .content::before {
-    --_text-end: calc(max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100vw - var(--width-content, 72rem)) / 2) + 42rem);
-    content: "";
-    position: absolute;
-    inset: calc(var(--_pad-top) - 8rem) calc(50% - 50vw) 0;
-    z-index: -1;
-    background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.3) 3rem, rgb(0 0 0 / 0.52) 6rem, rgb(0 0 0 / 0.6) 8rem, rgb(0 0 0 / 0.66));
-    mask-image: linear-gradient(to right, #000 var(--_text-end), rgb(0 0 0 / 0.35) calc(var(--_text-end) + 10rem), transparent calc(var(--_text-end) + 26rem));
+  .align-start.scrim-soft::before {
+    background: radial-gradient(
+      ellipse 80% 82% at 14% 96%,
+      rgb(10 14 18 / 0.5) 0%,
+      rgb(10 14 18 / 0.38) 28%,
+      rgb(10 14 18 / 0.24) 48%,
+      rgb(10 14 18 / 0.12) 66%,
+      rgb(10 14 18 / 0.04) 82%,
+      rgb(10 14 18 / 0.01) 92%,
+      transparent 100%
+    );
   }
-  .align-center.scrim-strong .content::before {
-    mask-image: none;
+  .align-center.scrim-strong::before {
+    background: linear-gradient(
+      to top,
+      rgb(10 14 18 / 0.78) 0%,
+      rgb(10 14 18 / 0.72) 20%,
+      rgb(10 14 18 / 0.6) 36%,
+      rgb(10 14 18 / 0.42) 52%,
+      rgb(10 14 18 / 0.24) 65%,
+      rgb(10 14 18 / 0.11) 77%,
+      rgb(10 14 18 / 0.04) 87%,
+      rgb(10 14 18 / 0.01) 94%,
+      transparent 100%
+    );
   }
-  .scrim-soft::before {
-    background: linear-gradient(to top, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.22) 50%, transparent 100%);
+  .align-center.scrim-soft::before {
+    background: linear-gradient(
+      to top,
+      rgb(10 14 18 / 0.52) 0%,
+      rgb(10 14 18 / 0.38) 26%,
+      rgb(10 14 18 / 0.22) 48%,
+      rgb(10 14 18 / 0.1) 68%,
+      rgb(10 14 18 / 0.03) 84%,
+      transparent 100%
+    );
+  }
+  .align-top.scrim-strong::before {
+    background: radial-gradient(
+      ellipse 94% 126% at 14% 24%,
+      rgb(10 14 18 / 0.84) 0%,
+      rgb(10 14 18 / 0.8) 30%,
+      rgb(10 14 18 / 0.7) 48%,
+      rgb(10 14 18 / 0.52) 63%,
+      rgb(10 14 18 / 0.32) 75%,
+      rgb(10 14 18 / 0.15) 85%,
+      rgb(10 14 18 / 0.04) 93%,
+      rgb(10 14 18 / 0.008) 97%,
+      transparent 100%
+    );
+  }
+  .align-top.scrim-soft::before {
+    background: radial-gradient(
+      ellipse 80% 84% at 14% 12%,
+      rgb(10 14 18 / 0.48) 0%,
+      rgb(10 14 18 / 0.36) 28%,
+      rgb(10 14 18 / 0.22) 48%,
+      rgb(10 14 18 / 0.1) 68%,
+      rgb(10 14 18 / 0.03) 84%,
+      transparent 100%
+    );
+  }
+  .align-middle.scrim-strong::before {
+    background: radial-gradient(
+      ellipse 78% 72% at 50% 52%,
+      rgb(10 14 18 / 0.72) 0%,
+      rgb(10 14 18 / 0.64) 28%,
+      rgb(10 14 18 / 0.48) 48%,
+      rgb(10 14 18 / 0.28) 65%,
+      rgb(10 14 18 / 0.12) 79%,
+      rgb(10 14 18 / 0.04) 90%,
+      transparent 100%
+    );
+  }
+  .align-middle.scrim-soft::before {
+    background: radial-gradient(
+      ellipse 72% 62% at 50% 52%,
+      rgb(10 14 18 / 0.42) 0%,
+      rgb(10 14 18 / 0.28) 34%,
+      rgb(10 14 18 / 0.14) 60%,
+      rgb(10 14 18 / 0.04) 82%,
+      transparent 100%
+    );
   }
   .content {
     position: relative;
@@ -168,7 +244,6 @@ const styleText = (value: unknown) =>
     margin-inline: auto;
     --_pad-top: clamp(7rem, 22svh, 12rem);
     padding-block: var(--_pad-top) clamp(2.75rem, 8vw, 5.5rem);
-    text-shadow: 0 1px 28px rgb(0 0 0 / 0.28);
   }
   .align-center .content,
   .align-middle .content {
@@ -189,7 +264,7 @@ const styleText = (value: unknown) =>
   .lede {
     margin: 1.25rem 0 0;
     max-inline-size: 40ch;
-    color: rgb(255 255 255 / 0.88);
+    color: rgb(255 255 255 / 0.9);
     font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
     line-height: 1.45;
     text-wrap: pretty;
@@ -200,20 +275,24 @@ const styleText = (value: unknown) =>
     align-items: center;
     gap: 0.75rem 1rem;
     margin-block-start: 2.25rem;
-    text-shadow: none;
     --color-focus: #ffffff;
+  }
+  /* Keeps dark-accent solid buttons visibly edged against the dark scrim or lower shadow. */
+  .actions :global(.ab-button.solid) {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, #ffffff 28%, transparent), var(--action-shadow, none);
   }
   .align-center .actions,
   .align-middle .actions {
     justify-content: center;
   }
-  /* The caption names the picture, so it sits apart from the copy in the far corner, on its own small dark label. */
+  /* The caption names the picture: in-flow on tablet/centered heroes so it never collides with meta,
+     pinned in the far corner on wide non-centered heroes. */
   .caption {
-    position: absolute;
-    inset-block-end: clamp(1rem, 2.5vw, 1.75rem);
-    inset-inline-end: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
-    max-inline-size: min(44ch, 40%);
-    margin: 0;
+    position: relative;
+    z-index: 1;
+    align-self: flex-end;
+    max-inline-size: min(44ch, 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin: 0 max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2) clamp(1rem, 2.5vw, 1.75rem);
     padding: 0.25rem 0.625rem;
     border-radius: var(--radius-sm, 0.375rem);
     background: rgb(16 20 23 / 0.72);
@@ -223,25 +302,22 @@ const styleText = (value: unknown) =>
     text-align: end;
     text-wrap: balance;
   }
+  @container hero-immersive (min-width: 64rem) {
+    .hero-immersive:not(.align-center) .caption {
+      position: absolute;
+      inset-block-end: clamp(1rem, 2.5vw, 1.75rem);
+      inset-inline-end: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+      max-inline-size: min(44ch, 40%);
+      margin: 0;
+    }
+  }
   .meta {
     margin-block-start: 2.5rem;
-    color: rgb(255 255 255 / 0.8);
+    color: rgb(255 255 255 / 0.86);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }
   .meta > :global(*) {
     margin: 0;
-  }
-  /* The section's own shade follows the copy: heavier at the top for high copy, centered for a middle title. */
-  .align-top.hero-immersive::before {
-    background:
-      linear-gradient(to bottom, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.14) 45%, transparent 75%),
-      linear-gradient(to top, rgb(0 0 0 / 0.26), transparent 9rem);
-  }
-  .align-top.scrim-soft::before {
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.6) 0%, rgb(0 0 0 / 0.22) 50%, transparent 100%);
-  }
-  .align-middle.scrim-soft::before {
-    background: radial-gradient(70% 55% at 50% 50%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.18) 70%, rgb(0 0 0 / 0.1));
   }
   /* Top and middle placements, only where the picture sits behind the copy. In a narrow container every placement
      becomes the same band-then-copy stack below. */
@@ -254,17 +330,6 @@ const styleText = (value: unknown) =>
     .align-middle .content {
       --_pad-top: clamp(5rem, 12svh, 8rem);
       margin-block: auto;
-    }
-    /* High copy gets its scrim from above, eased out 8rem below its last line. */
-    .align-top.scrim-strong .content::before {
-      inset: 0 calc(50% - 50vw) -8rem;
-      background: linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 3rem, rgb(0 0 0 / 0.52) 6rem, rgb(0 0 0 / 0.6) 8rem, rgb(0 0 0 / 0.66));
-    }
-    /* Centered copy sits on a full-width band at 60%, fading out above and below, never a vignette ring. */
-    .align-middle.scrim-strong .content::before {
-      inset: calc(var(--_pad-top) - 5rem) calc(50% - 50vw) -3rem;
-      background: rgb(0 0 0 / 0.6);
-      mask-image: linear-gradient(to bottom, transparent, #000 5rem, #000 calc(100% - 5rem), transparent);
     }
   }
   /* Where the actions would wrap, they stack at one shared width: the widest label's, never past the column. */
@@ -279,6 +344,9 @@ const styleText = (value: unknown) =>
      the flow and takes whatever height the copy leaves, so a short headline in a tall hero shows more picture
      rather than an empty dark gap. */
   @container hero-immersive (max-width: 40rem) {
+    .hero-immersive::before {
+      background: none;
+    }
     .media {
       position: relative;
       inset: auto;
@@ -298,23 +366,29 @@ const styleText = (value: unknown) =>
       content: "";
       position: absolute;
       inset: auto 0 0;
-      block-size: 8rem;
-      background: linear-gradient(to bottom, rgb(16 20 23 / 0), rgb(16 20 23 / 0.75) 60%, #101417);
+      block-size: 9rem;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgb(16 20 23 / 0.04) 18%,
+        rgb(16 20 23 / 0.16) 36%,
+        rgb(16 20 23 / 0.38) 54%,
+        rgb(16 20 23 / 0.66) 72%,
+        rgb(16 20 23 / 0.88) 88%,
+        #101417 100%
+      );
     }
     .caption {
       position: static;
+      align-self: stretch;
       box-sizing: border-box;
       inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
       max-inline-size: none;
       margin: calc(-1 * clamp(1.5rem, 6vw, 3.5rem)) auto 0;
       padding: 0 0 1.5rem;
       background: none;
-      color: rgb(255 255 255 / 0.8);
+      color: rgb(255 255 255 / 0.84);
       text-align: start;
-    }
-    .scrim-strong .content::before {
-      inset-block-start: -4rem;
-      background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.6) 4rem, rgb(0 0 0 / 0.66));
     }
   }
 </style>
