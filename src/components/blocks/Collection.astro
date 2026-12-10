@@ -96,52 +96,56 @@ const styleText = (value: unknown) =>
       </div>
     )
   }
-  <ul class="items">
-    {
-      items.map((item) => {
-        const when = item.date ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : item.dateLabel ? <span>{item.dateLabel}</span> : null;
-        const meta = item.meta?.length ? (
-          <ul class="meta">
-            {item.meta.map((entry) => (
-              <li>{entry}</li>
-            ))}
-          </ul>
-        ) : null;
-        // The list rail holds the date; an undated row puts its meta there instead.
-        const railMeta = list && !when && meta;
-        return (
-          <li class:list={["item", { linked: item.href, "has-image": cards && item.image }]}>
-            {cards && item.image && (
-              <div class="media">
-                <img src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} loading="lazy" decoding="async" />
-              </div>
-            )}
-            {list && (when || railMeta) && <div class="rail">{when ?? meta}</div>}
-            <div class="body">
-              {(item.label || (!list && when)) && (
-                <p class="kicker">
-                  {item.label && <span class="label">{item.label}</span>}
-                  {!list && when}
-                </p>
-              )}
-              <TitleTag class="item-title">
-                {item.href ? (
-                  <a href={item.href}>
-                    {item.title}
-                    {links && <span class="arrow" aria-hidden="true">→</span>}
-                  </a>
-                ) : (
-                  item.title
+  {
+    items.length > 0 && (
+      <ul class="items">
+        {
+          items.map((item) => {
+            const when = item.date ? <time datetime={item.date}>{item.dateLabel ?? item.date}</time> : item.dateLabel ? <span>{item.dateLabel}</span> : null;
+            const meta = item.meta?.length ? (
+              <ul class="meta">
+                {item.meta.map((entry) => (
+                  <li>{entry}</li>
+                ))}
+              </ul>
+            ) : null;
+            // The list rail holds the date; an undated row puts its meta there instead.
+            const railMeta = list && !when && meta;
+            return (
+              <li class:list={["item", { linked: item.href, "has-image": cards && item.image }]}>
+                {cards && item.image && (
+                  <div class="media">
+                    <img src={item.image.src} alt={item.image.alt} width={item.image.width} height={item.image.height} loading="lazy" decoding="async" />
+                  </div>
                 )}
-              </TitleTag>
-              {item.text && <p class="item-text">{item.text}</p>}
-              {!railMeta && meta}
-            </div>
-          </li>
-        );
-      })
-    }
-  </ul>
+                {list && (when || railMeta) && <div class="rail">{when ?? meta}</div>}
+                <div class="body">
+                  {(item.label || (!list && when)) && (
+                    <p class="kicker">
+                      {item.label && <span class="label">{item.label}</span>}
+                      {!list && when}
+                    </p>
+                  )}
+                  <TitleTag class="item-title">
+                    {item.href ? (
+                      <a href={item.href}>
+                        {item.title}
+                        {links && <span class="arrow" aria-hidden="true">→</span>}
+                      </a>
+                    ) : (
+                      item.title
+                    )}
+                  </TitleTag>
+                  {item.text && <p class="item-text">{item.text}</p>}
+                  {!railMeta && meta}
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+    )
+  }
   {
     pages && pages.total > 1 && (
       <div class="pagination">

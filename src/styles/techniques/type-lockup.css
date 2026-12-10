@@ -10,16 +10,20 @@
    Markup: <hgroup class="lockup"><p class="lockup-label">Issue 14</p><h1 class="lockup-display">Harbor Days</h1>
    <p class="lockup-meta">12–21 June · Pier 4</p></hgroup>; <em class="mark-under">…</em> or <mark class="mark-highlight">…</mark>.
    Knobs: --lockup-gap (space around the rule, .75rem), --lockup-rule (the rule's color, --color-rule or 30% ink; set none to drop it),
-   --mark-color (the underline or band, --color-accent), --mark-weight (underline thickness, .08em), --mark-offset (.14em) and
+   --mark-color (the underline, --color-accent; or band, 22% --color-accent), --mark-weight (underline thickness, .08em), --mark-offset (.14em) and
    --mark-height (how much of the line the band covers, 38%). Measure text against the band, not just the page. */
 .lockup {
   display: grid;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   justify-items: start;
   gap: var(--lockup-gap, 0.75rem);
   margin: 0;
 }
 .lockup > * {
   margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 .lockup-label,
 .lockup-meta {
@@ -36,6 +40,8 @@
   font-weight: var(--weight-display, 650);
   letter-spacing: var(--tracking-display, -0.022em);
   line-height: var(--leading-tight, 1);
+  overflow-wrap: anywhere;
+  hyphens: auto;
   text-wrap: balance;
 }
 /* The meta line sits under a rule as wide as the display line, so the pair reads as one stamped unit. */
@@ -45,6 +51,7 @@
   border-block-start: var(--rule-weight, 1px) solid var(--lockup-rule, var(--color-rule, color-mix(in oklab, currentColor 30%, transparent)));
 }
 .lockup.is-centered {
+  margin-inline: auto;
   justify-items: center;
   text-align: center;
 }
@@ -66,7 +73,11 @@
 .mark-highlight {
   padding-inline: 0.08em;
   margin-inline: -0.08em;
-  background: linear-gradient(to top, var(--mark-color, var(--color-accent, #1f4f5f)) 0 var(--mark-height, 38%), transparent 0);
+  background: linear-gradient(
+    to top,
+    var(--mark-color, color-mix(in oklab, var(--color-accent, #1f4f5f) 22%, transparent)) 0 var(--mark-height, 38%),
+    transparent 0
+  );
   color: inherit;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -80,11 +91,31 @@
 }
 
 /* Hang a display quote's opening mark while keeping the words, subsequent lines and credit aligned.
-   Wrap only the opening mark in .lockup-hang-mark and set --lockup-hang-width for the chosen typeface.
-   Leave at least that much room at inline-start. Keep body quotes and closing punctuation in flow. */
+   Wrap only the opening mark in .lockup-hang-mark and set --lockup-hang-width on .lockup (or on .lockup-hang
+   directly) for the chosen typeface. Registering --_lockup-hang-pad as a <length> resolves the parent's reserved
+   padding to pixels before inheritance, so a child .lockup-hang with a larger font-size or custom --lockup-hang-width
+   adds only the exact remaining clearance and never clips. */
+@property --_lockup-hang-pad {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.lockup:has(.lockup-hang) {
+  font-size: var(--lockup-size, var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem)));
+  --_lockup-hang-pad: var(--lockup-hang-width, 0.35em);
+  padding-inline-start: var(--_lockup-hang-pad);
+}
+.lockup.is-centered:has(.lockup-hang) {
+  padding-inline-end: var(--_lockup-hang-pad);
+}
+.lockup-hang {
+  padding-inline-start: max(0px, calc(var(--lockup-hang-width, 0.35em) - var(--_lockup-hang-pad)));
+}
+.lockup.is-centered .lockup-hang {
+  padding-inline-end: max(0px, calc(var(--lockup-hang-width, 0.35em) - var(--_lockup-hang-pad)));
+}
 .lockup-hang .lockup-hang-mark {
-  display: inline-block;
-  inline-size: var(--lockup-hang-width, 0.35em);
+  display: inline;
   margin-inline-start: calc(-1 * var(--lockup-hang-width, 0.35em));
   white-space: nowrap;
 }
