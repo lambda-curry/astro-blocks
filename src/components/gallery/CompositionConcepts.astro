@@ -1278,8 +1278,8 @@ const easedScrimRecipe = `/* Localized cubic-eased scrim (single layer, zero tex
     background: #f8f4ec;
     color: #1e1714;
   }
-  /* Gallery essay sits inside /techniques's 72rem column; keep all three dinner categories on one broadsheet row on desktop with >21rem per column so dotted leaders stay visible regardless of stylesheet order. */
-  @media (min-width: 66rem) {
+  /* Gate 3-column broadsheet on the menu's own inline width (>= 66.5rem = 3*21rem + 2*1.5rem + safety) so dotted leaders never hide at intermediate viewport widths. */
+  @container (min-width: 66.5rem) {
     .concept-density-band .concept-menu-light :global(.menu-list.is-multi > .groups) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: start;
