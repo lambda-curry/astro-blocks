@@ -41,13 +41,13 @@ const symptoms = [
 ];
 const label = (list: { value: string; label: string }[], value: string) => list.find((entry) => entry.value === value)?.label ?? "";
 const serviceLabels = services.map(({ value, name }) => ({ value, label: name }));
-const prefill = (service?: string, part?: string, when?: string) => `?${new URLSearchParams({ ...(service && { service }), ...(part && { part }), ...(when && { when }) })}#request`;
+const prefill = (service?: string, part?: string, when?: string) => `?${new URLSearchParams({ ...(service && { service }), ...(part && { part }), ...(when && { when }) })}#workshop-request`;
 ---
 
-<section class="workshop-services" aria-labelledby="shop-question">
+<section class="workshop-services" aria-labelledby="workshop-question">
   <div class="opening">
     <div class="rail">
-      <h2 class="question" id="shop-question">Worn, flat or wobbly?</h2>
+      <h2 class="question" id="workshop-question">Worn, flat or wobbly?</h2>
       <ol class="services" role="list">
         {services.map((service, index) => (
           <li class="ticket">
@@ -67,9 +67,9 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
   <div class="chart">
     <div class="rail chart-grid">
       <div>
-        <h2 class="section-title" id="notice-title">Not sure? Start with what you notice</h2>
+        <h2 class="section-title" id="workshop-notice-title">Not sure? Start with what you notice</h2>
         <p class="section-lede">Each line fills in the likely service, the part and when it happens. Change anything after.</p>
-        <ul class="symptoms" role="list" aria-labelledby="notice-title">
+        <ul class="symptoms" role="list" aria-labelledby="workshop-notice-title">
           {symptoms.map((symptom) => (
             <li>
               <a class="symptom" href={prefill(symptom.service, symptom.part, symptom.when)}>
@@ -104,18 +104,18 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
   </div>
 
   <div class="rail">
-    <form class="order" id="request" method="dialog" aria-labelledby="request-title" data-request>
+    <form class="order" id="workshop-request" method="dialog" aria-labelledby="workshop-request-title" data-request>
       <div class="order-head">
         <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17" /><circle cx="19" cy="19" r="2" /><circle cx="29" cy="19" r="2" /><circle cx="19" cy="29" r="2" /><circle cx="29" cy="29" r="2" /></svg>
-        <h2 class="section-title" id="request-title" tabindex="-1">Your request note</h2>
+        <h2 class="section-title" id="workshop-request-title" tabindex="-1">Your request note</h2>
         <span class="order-tag" aria-hidden="true">Work order</span>
       </div>
       <p class="request-status" role="status" data-request-status></p>
-      <ChoiceGroup legend="Which service?" name="service" required options={serviceLabels} />
-      <Field label="Which part is it?" name="part" type="select" hint="The numbered drawing shows each part. Left or right helps too." options={[{ label: "Not sure / the whole piece", value: "" }, ...parts.map(({ label, value }) => ({ label, value }))]} />
-      <ChoiceGroup legend="When does it happen?" name="when" type="checkbox" hint="Choose all that apply. When it happens is often the best clue." options={whens} />
-      <Field label="What's it like?" name="details" type="textarea" rows={3} hint="What you see, hear or feel. Your own words are fine." />
-      <Field label="Your piece" name="piece" hint="For example: a 1960s armchair, or four dining chairs." />
+      <ChoiceGroup legend="Which service?" name="service" id="workshop-service" required options={serviceLabels} />
+      <Field label="Which part is it?" name="part" id="workshop-part" type="select" hint="The numbered drawing shows each part. Left or right helps too." options={[{ label: "Not sure / the whole piece", value: "" }, ...parts.map(({ label, value }) => ({ label, value }))]} />
+      <ChoiceGroup legend="When does it happen?" name="when" id="workshop-when" type="checkbox" hint="Choose all that apply. When it happens is often the best clue." options={whens} />
+      <Field label="What's it like?" name="details" id="workshop-details" type="textarea" rows={3} hint="What you see, hear or feel. Your own words are fine." />
+      <Field label="Your piece" name="piece" id="workshop-piece" hint="For example: a 1960s armchair, or four dining chairs." />
       <Button type="submit">Make my request note</Button>
       <div class="note" hidden data-note>
         <pre data-note-text></pre>
@@ -174,10 +174,10 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
           next.searchParams.delete(key);
           for (const value of url.searchParams.getAll(key)) next.searchParams.append(key, value);
         }
-        next.hash = "request";
+        next.hash = "workshop-request";
         history.replaceState(null, "", next);
       }
-      root.querySelector<HTMLElement>("#request-title")?.focus();
+      root.querySelector<HTMLElement>("#workshop-request-title")?.focus();
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
