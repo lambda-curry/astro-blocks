@@ -609,3 +609,47 @@ test("hero-poster-bill.stage.astro resolves hosted media URL when mapped and fal
   assert.equal(evalSrc({ revision: 2, urls: { "/gallery/halfspeed-stylus.jpg": mapped } }), mapped);
   assert.equal(evalSrc({ revision: 0, urls: {} }), "/gallery/halfspeed-stylus.jpg");
 });
+
+test("draftListing paginates pathPrefix '' when draft:true returns an orientation summary and fails closed", async () => {
+  const { draftListing } = await import("./gallery-sync.mjs");
+  const calls = [];
+  const summarized = await draftListing("site-large", async (name, args) => {
+    calls.push({ name, args });
+    if (args.draft) {
+      return { overview: { fileCount: 3 }, sourceBudget: { bytes: 300, limitBytes: 1000, files: 3, limitFiles: 2000 } };
+    }
+    if (args.after === undefined) {
+      return {
+        pathPrefix: "",
+        fileCount: 3,
+        files: [
+          { path: "a.astro", fileId: "fa", revision: 1 },
+          { path: "b.astro", fileId: "fb", revision: 2 },
+        ],
+        nextAfter: "b.astro",
+      };
+    }
+    return { pathPrefix: "", fileCount: 3, files: [{ path: "c.astro", fileId: "fc", revision: 3 }] };
+  });
+  assert.deepEqual(calls, [
+    { name: "inspect_site", args: { siteId: "site-large", draft: true } },
+    { name: "inspect_site", args: { siteId: "site-large", pathPrefix: "" } },
+    { name: "inspect_site", args: { siteId: "site-large", pathPrefix: "", after: "b.astro" } },
+  ]);
+  assert.deepEqual([...summarized.files.keys()], ["a.astro", "b.astro", "c.astro"]);
+  assert.equal(summarized.budget.bytes, 300);
+
+  await assert.rejects(
+    draftListing("site-partial", async (_name, args) =>
+      args.draft ? { overview: { fileCount: 100 } } : { files: [], listingIncomplete: true },
+    ),
+    /partial file list/,
+  );
+
+  await assert.rejects(
+    draftListing("site-stalled", async (_name, args) =>
+      args.draft ? { overview: { fileCount: 100 } } : { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: "a.astro" },
+    ),
+    /pagination stalled/,
+  );
+});

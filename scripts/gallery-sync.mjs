@@ -310,12 +310,35 @@ const maxBatchBytes = 120 * 1024;
 const maxAddItems = 4;
 const maxAddWrites = 8;
 
-// The draft's file list and source budget. A partial list would hide files from the plan, so it stops the sync.
-async function draftListing(siteId) {
-  const listed = await tool("inspect_site", { siteId, draft: true });
+// The draft's file list and source budget. Larger drafts return an orientation summary from draft:true
+// without files[], so fall back to paginated pathPrefix:"" listings. A partial list would hide files
+// from the plan, so it stops the sync.
+export async function draftListing(siteId, callTool = tool) {
+  const listed = await callTool("inspect_site", { siteId, draft: true });
   if (listed.isError) throw new Error(`inspect_site: ${listed.error} ${listed.message ?? ""}`);
   if (listed.hasMore) throw new Error("inspect_site listed only part of the draft; refusing to plan a sync from a partial file list.");
-  return { files: new Map(listed.files.map((file) => [file.path, file])), budget: listed.sourceBudget };
+  if (Array.isArray(listed.files)) {
+    return { files: new Map(listed.files.map((file) => [file.path, file])), budget: listed.sourceBudget };
+  }
+  const files = new Map();
+  let after;
+  for (;;) {
+    const page = await callTool("inspect_site", { siteId, pathPrefix: "", ...(after !== undefined ? { after } : {}) });
+    if (page.isError) throw new Error(`inspect_site: ${page.error} ${page.message ?? ""}`);
+    if (page.listingIncomplete || page.hasMore) {
+      throw new Error("inspect_site listed only part of the draft; refusing to plan a sync from a partial file list.");
+    }
+    if (!Array.isArray(page.files)) {
+      throw new Error("inspect_site did not return a file list for pathPrefix ''.");
+    }
+    for (const file of page.files) files.set(file.path, file);
+    if (!page.nextAfter) break;
+    if (page.nextAfter === after) {
+      throw new Error(`inspect_site pagination stalled at ${after}; refusing to plan a sync from a partial file list.`);
+    }
+    after = page.nextAfter;
+  }
+  return { files, budget: listed.sourceBudget };
 }
 
 // Reads files that exist on the draft. A multi-path read returns at most 64 KiB and lists the rest in
