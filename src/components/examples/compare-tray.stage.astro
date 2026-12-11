@@ -634,7 +634,9 @@ const defaultLook = !themeParam || themeParam === "default";
     const shown = (el: HTMLElement) => el.getClientRects().length > 0;
     const focusToggle = (id?: string) => {
       const visibleToggles = toggles().filter(shown);
-      (visibleToggles.find((b) => !id || b.dataset.id === id) ?? visibleToggles[0] ?? bar?.querySelector<HTMLButtonElement>("button"))?.focus();
+      const barButton = bar?.querySelector<HTMLButtonElement>("button");
+      // With every plate filtered out and the session emptied, the search field is the visible place to carry on.
+      (visibleToggles.find((b) => !id || b.dataset.id === id) ?? visibleToggles[0] ?? (barButton && shown(barButton) ? barButton : q))?.focus();
     };
     const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
     const titleOf = (id: string) => known.get(id)?.title ?? id;
