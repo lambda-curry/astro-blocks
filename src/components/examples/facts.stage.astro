@@ -1,0 +1,167 @@
+---
+// Preview stage for Facts: ports Ashlar's plan sheet for Hollin Ridge House (round two), stock Facts.astro. The sheet
+// variant sets a schematic plan in the media slot beside the key figures, with the construction record one native
+// disclosure away. Art-directed only through props, the media slot and Ashlar's own tokens.
+import Facts from "../blocks/Facts.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="ashlar-stage">
+  <Facts
+    id="plan"
+    title="The plan"
+    intro="The house follows the slope. The studio steps down at the far end so its roof stays below the canopy."
+    variant="sheet"
+    groups={[
+      {
+        facts: [
+          { label: "Floor area", value: "182 m²", note: "Including a 24 m² drawing studio" },
+          { label: "Rooms", value: "Two bedrooms and a studio" },
+          { label: "Completed", value: "March 2025", datetime: "2025-03" },
+        ],
+      },
+      {
+        title: "Construction",
+        facts: [
+          { label: "Walls", value: "Sandstone plinth, then dark-stained timber cladding on an insulated timber frame" },
+          { label: "Roof", value: "Slate" },
+          { label: "Interior lining", value: "Spruce boards" },
+          { label: "Heat", value: "Air-source heat pump and one wood stove" },
+        ],
+      },
+    ]}
+    summaryCount={3}
+    moreLabel="See construction details"
+  >
+    <figure slot="media" class="plan">
+      <svg viewBox="0 0 440 300" role="img" aria-label="Schematic plan. The access lane runs above a long, narrow house. Bedrooms sit at the left, the common room at the middle and the lower studio at the right. All face the woodland.">
+        <g class="contours" fill="none" stroke="currentColor" stroke-width="0.9">
+          <path d="M-20 47 C90 31 201 66 330 43 S418 32 462 46" />
+          <path d="M-20 60 C90 44 201 79 330 56 S418 45 462 59" />
+          <path d="M-20 214 C89 208 127 233 233 222 S377 189 468 210" />
+          <path d="M-20 227 C89 221 127 246 233 235 S377 202 468 223" />
+          <path d="M-20 240 C89 234 127 259 233 248 S377 215 468 236" />
+          <path d="M-20 253 C89 247 127 272 233 261 S377 228 468 249" />
+          <path d="M-20 266 C89 260 127 285 233 274 S377 241 468 262" />
+        </g>
+        <g class="walls" stroke="currentColor" stroke-width="2.5">
+          <path d="M43 104H302V116H397V188H302V174H43Z" />
+          <path d="M106 104v32m0 16v22m57-70v32m0 16v22m139-58v20m0 16v22" fill="none" />
+        </g>
+        <g class="openings" fill="none" stroke-width="3">
+          <path d="M53 174h42m22 0h35m23 0h112m28 14h69M219 104h25" />
+        </g>
+        <g class="routes" fill="none" stroke="currentColor">
+          <path d="M57 144h253m-5-4l5 4-5 4m-74-78v62m-4-5l4 5 4-5" stroke-dasharray="3 3" />
+          <path d="M83 187v20m131-20v20m135-7v14" />
+        </g>
+        <g class="keys" fill="currentColor" font-size="16" font-weight="600">
+          <text x="77" y="124">1</text>
+          <text x="126" y="124">1</text>
+          <text x="223" y="162">2</text>
+          <text x="345" y="155">3</text>
+        </g>
+      </svg>
+      <figcaption>
+        <strong>Schematic plan</strong>
+        <span>1 Bedrooms · 2 Common room · 3 Studio</span>
+      </figcaption>
+    </figure>
+  </Facts>
+</div>
+
+<style>
+  /* Ashlar's own theme, set on the page the way an installed site sets it on :root: Instrument Serif for display,
+     Instrument Sans for reading, fir green on a pale lichen ground, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.ashlar-stage)) {
+    --color-bg: #f2f3eb;
+    --color-surface: #e5eadc;
+    --color-text: #1c2921;
+    --color-muted: #4d5c50;
+    --color-accent: #425841;
+    --color-on-accent: #f3f3e9;
+    --color-border: #7f8c7c;
+    --color-rule: #a8b2a3;
+    --color-link: #2f4a31;
+    --color-focus: #43622e;
+    --color-inverse-bg: #19241d;
+    --color-inverse-text: #f3f3e9;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --label-size: 0.875rem;
+    --label-tracking: 0.01em;
+    --label-transform: none;
+    --step--1: 0.875rem;
+    --step-0: clamp(1rem, 0.95rem + 0.24vw, 1.15rem);
+    --step-1: clamp(1.25rem, 1.1rem + 0.45vw, 1.55rem);
+    --step-2: clamp(1.8rem, 1.4rem + 1.3vw, 2.7rem);
+    --step-3: clamp(2.65rem, 1.75rem + 3.1vw, 4.7rem);
+    --step-4: clamp(3.1rem, 2rem + 4vw, 5.5rem);
+    --leading-display: 0.98;
+    --leading-body: 1.58;
+    --tracking-display: -0.026em;
+    --weight-display: 400;
+    --weight-action: 550;
+    --width-content: 82rem;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --sticky-top: 1.25rem;
+    /* The plan sheet's paper, fill and ink. */
+    --plan-paper: #dce5d2;
+    --plan-fill: #bdcbb0;
+    --plan-ink: #344f38;
+  }
+  .ashlar-stage {
+    overflow-wrap: anywhere;
+  }
+  /* Under another theme the plan is drawn from that theme's accent and ground. */
+  .plan {
+    box-sizing: border-box;
+    padding: clamp(0.75rem, 2.4vw, 2rem);
+    background: var(--plan-paper, color-mix(in oklab, var(--color-accent, #1f4f5f) 14%, var(--color-bg, #ffffff)));
+    color: var(--plan-ink, color-mix(in oklab, var(--color-accent, #1f4f5f) 80%, var(--color-text, #1b1f22)));
+  }
+  .plan svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .contours {
+    opacity: 0.35;
+  }
+  .walls {
+    fill: var(--plan-fill, color-mix(in oklab, var(--color-accent, #1f4f5f) 30%, var(--color-bg, #ffffff)));
+  }
+  .openings {
+    stroke: var(--color-bg, #ffffff);
+  }
+  .routes {
+    opacity: 0.55;
+  }
+  .keys {
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .plan figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.25rem;
+    margin: 0.65rem 0 0.15rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .plan strong {
+    font-weight: var(--weight-action, 600);
+  }
+</style>

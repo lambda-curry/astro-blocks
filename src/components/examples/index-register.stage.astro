@@ -1,0 +1,121 @@
+---
+// Preview stage for IndexRegister: ports Ashlar's index of work (round one), stock IndexRegister.astro: six projects
+// compared by place, size and status, the written-up one linked, and a closing line on how to reach the practice.
+// Art-directed only through props, the default slot, Ashlar's own tokens and site CSS that marks the linked row at rest.
+import IndexRegister from "../blocks/IndexRegister.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="ashlar-stage">
+  <IndexRegister
+    id="work"
+    title="Index of work"
+    kicker="6 projects · 2022–2026"
+    intro="Every project the practice has taken on, newest first. Hollin Ridge House has a full write-up; the others follow as clients agree."
+    columns={["Place", "Size", "Status"]}
+    entries={[
+      { title: "Mill Lane Houses", text: "Four two-bedroom houses for a community land trust, on a former garage yard.", values: ["Saltmead", "4 × 88 m²", "Planning submitted · 2026"] },
+      { title: "Cawley Cross Reading Room", text: "A reading room and two classrooms for a village primary school, in board-formed concrete and timber.", values: ["Cawley Cross", "310 m²", "On site · 2026"] },
+      { title: "Hollin Ridge House", href: "#hollin-ridge", text: "A single-storey house set low under tall trees, on a sandstone plinth, clad in dark-stained timber and lined in spruce.", values: ["Hollin Ridge", "182 m²", "Complete · 2025"] },
+      { title: "Saltmead Cottage", text: "A black-clad cottage re-roofed, insulated and given back its red front door.", values: ["Saltmead", "74 m²", "Complete · 2024"] },
+      { title: "Thornacre Kitchen", text: "A timber-lined kitchen and dining wing added to a 1930s farmhouse.", values: ["Thornacre", "46 m²", "Complete · 2023"] },
+      { title: "Tanyard Row Studio", text: "Our own office: a former tannery store, made into one room with a north rooflight.", values: ["Saltmead", "96 m²", "Complete · 2022"] },
+    ]}
+  >
+    <p class="contact">
+      To talk about a site or a building, write to <a href="mailto:studio@ashlar.example">studio@ashlar.example</a> or call <a href="tel:+441632960214">01632&nbsp;960&nbsp;214</a>.
+    </p>
+  </IndexRegister>
+</div>
+
+<style>
+  /* Ashlar's own theme, set on the page the way an installed site sets it on :root: Instrument Serif for display,
+     Instrument Sans for reading, fir green on a pale lichen ground, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.ashlar-stage)) {
+    --color-bg: #f2f3eb;
+    --color-surface: #e5eadc;
+    --color-text: #1c2921;
+    --color-muted: #4d5c50;
+    --color-accent: #425841;
+    --color-on-accent: #f3f3e9;
+    --color-border: #7f8c7c;
+    --color-rule: #a8b2a3;
+    --color-link: #2f4a31;
+    --color-focus: #43622e;
+    --color-inverse-bg: #19241d;
+    --color-inverse-text: #f3f3e9;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --label-size: 0.875rem;
+    --label-tracking: 0.01em;
+    --label-transform: none;
+    --step--1: 0.875rem;
+    --step-0: clamp(1rem, 0.95rem + 0.24vw, 1.15rem);
+    --step-1: clamp(1.25rem, 1.1rem + 0.45vw, 1.55rem);
+    --step-2: clamp(1.8rem, 1.4rem + 1.3vw, 2.7rem);
+    --step-3: clamp(2.65rem, 1.75rem + 3.1vw, 4.7rem);
+    --step-4: clamp(3.1rem, 2rem + 4vw, 5.5rem);
+    --leading-display: 0.98;
+    --leading-body: 1.58;
+    --tracking-display: -0.026em;
+    --weight-display: 400;
+    --weight-action: 550;
+    --width-content: 82rem;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --sticky-top: 1.25rem;
+  }
+  .ashlar-stage {
+    overflow-wrap: anywhere;
+  }
+  /* The linked row reads as a link at rest: an arrow before the name and a standing underline. */
+  .ashlar-stage :global(.row .name a[href]) {
+    text-decoration-color: currentColor;
+  }
+  .ashlar-stage :global(.row .name a[href])::before {
+    content: "↗" / "";
+    display: inline-block;
+    margin-inline-end: 0.45em;
+    color: var(--color-accent, #1f4f5f);
+    font: 400 0.6em / 1 var(--font-body, system-ui, sans-serif);
+    vertical-align: 0.2em;
+  }
+  .ashlar-stage :global(.row:has(a:hover) .name a[href]) {
+    text-decoration-thickness: 2px;
+  }
+  .contact {
+    margin: 0;
+    padding-block-start: 1.25rem;
+    max-inline-size: 60ch;
+    color: var(--color-muted, #555c62);
+  }
+  .contact a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block: calc((1lh - 44px) / 2);
+    color: var(--color-link, #1f4f5f);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .contact a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .contact a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+</style>

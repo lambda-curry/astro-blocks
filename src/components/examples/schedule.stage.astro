@@ -1,0 +1,768 @@
+---
+// Preview stage for Schedule: faithfully ports Bramblewick Botanic Garden's "Spring under glass" programme — a customized
+// local edit of installed Schedule.astro whose tracks layout became a time-scaled lane chart: each session is a bar from
+// its start to its end in its room's lane, so overlaps read without working out finish times. In a narrow column the same
+// list reads as one agenda that names what runs alongside each session. Day links, day ids, <time> markup and break rows
+// follow the stock block; each room's colour comes from the site's room classes. Portable schedule.astro stays minimal.
+import Button from "../ui/Button.astro";
+
+interface Session {
+  time: string;
+  end?: string;
+  title: string;
+  href?: string;
+  text?: string;
+  tag?: string;
+  track?: string;
+  kind?: "session" | "break";
+}
+interface Day {
+  label: string;
+  date?: string;
+  sessions: Session[];
+}
+
+const id = "programme";
+const title = "What’s on, room by room";
+const intro =
+  "Each bar runs from start to finish, so you can see what overlaps before you choose. Turn up to anything, apart from the three sessions marked Reserve a place.";
+const timezone = "British Summer Time";
+const alongsideLabel = "At the same time";
+const [glasshouse, orangery, grounds] = ["Glasshouse", "Orangery", "Grounds"];
+const tracks = [glasshouse, orangery, grounds];
+const reserve = { tag: "Reserve a place", href: "#reserve" };
+const lunch = { time: "12:00", end: "13:00", kind: "break" as const, title: "Lunch: tea in the Orangery, picnics on the lawn" };
+const days: Day[] = [
+  {
+    label: "Saturday 24 April",
+    date: "2027-04-24",
+    sessions: [
+      { time: "10:00", end: "10:30", track: orangery, title: "Why grow under glass?", text: "Our head grower on what glass makes possible in a cold April." },
+      { time: "10:00", end: "11:30", track: glasshouse, title: "A tray of spring cuttings", text: "Take cuttings with the propagation team and pot one up to take home.", ...reserve },
+      { time: "10:45", end: "11:30", track: grounds, title: "Birdsong by the old wall", text: "A slow loop from the wellhead. Binoculars to borrow." },
+      { time: "11:00", end: "11:45", track: orangery, title: "Rain from the roof", text: "How the glasshouse roof waters the whole garden." },
+      lunch,
+      { time: "13:00", end: "13:45", track: glasshouse, title: "A closer look at ferns", text: "Meet at the misting bench." },
+      { time: "13:15", end: "14:15", track: grounds, title: "The orchard in blossom", text: "Under the plum and pear trees with the orchard keeper. Some soft grass.", ...reserve },
+      { time: "14:00", end: "14:45", track: orangery, title: "Drawing plants, then and now", text: "Why gardeners still sketch what they grow." },
+      { time: "14:30", end: "16:00", track: glasshouse, title: "Open potting bench", text: "Drop in and pot up a seedling. Children welcome with an adult." },
+      { time: "15:00", end: "15:45", track: grounds, title: "Bulbs for next spring", text: "What to plant in autumn for a garden like this one." },
+    ],
+  },
+  {
+    label: "Sunday 25 April",
+    date: "2027-04-25",
+    sessions: [
+      { time: "10:00", end: "10:50", track: grounds, title: "Life in the long grass", text: "Find the first insects of spring. Meet at the sundial." },
+      { time: "10:30", end: "11:00", track: orangery, title: "Plants for a shady garden", text: "Three that thrive where the sun doesn’t reach." },
+      { time: "10:30", end: "11:30", track: glasshouse, title: "Sow a pot of sweet peas", text: "For ages 8 and up, with an adult.", ...reserve },
+      { time: "11:15", end: "12:00", track: grounds, title: "Follow the water", text: "Trace the rill to the pond on firm paths." },
+      lunch,
+      { time: "13:00", end: "14:00", track: glasshouse, title: "Climbers under glass", text: "Passion-flowers, jasmine and how to train them." },
+      { time: "13:30", end: "14:15", track: orangery, title: "Bring your gardening questions", text: "An open conversation with the garden team." },
+      { time: "14:00", end: "15:00", track: grounds, title: "Plant the spring border", text: "Help the gardeners plant out the new border. Gloves provided." },
+      { time: "14:30", end: "16:00", track: glasshouse, title: "Open potting bench", text: "Drop in and pot up a seedling. Children welcome with an adult." },
+    ],
+  },
+];
+
+const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+const trackName = (track?: string) => track?.trim() || undefined;
+const minutes = (time: string) => {
+  const match = time.trim().match(/^(\d{1,2})[:.h](\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : undefined;
+};
+const machine = (time: string, date?: string) => {
+  const match = time.trim().match(/^(\d{1,2}):(\d{2})$/);
+  return match ? `${date ? `${date}T` : ""}${match[1].padStart(2, "0")}:${match[2]}` : undefined;
+};
+const duration = (span: number) => {
+  const hours = Math.floor(span / 60);
+  const rest = span % 60;
+  return [hours ? `${hours} hr` : "", rest ? `${rest} min` : ""].filter(Boolean).join(" ");
+};
+const STEP = 5; // minutes per chart column
+
+const taken = new Set<string>();
+const schedule = days.map((day, index) => {
+  const key = slug(day.date ?? day.label);
+  const base = `${id}-${key || "day"}`;
+  let dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
+  for (let n = index + 2; taken.has(dayId); n++) dayId = `${base}-${n}`;
+  taken.add(dayId);
+
+  const timed = day.sessions
+    .map((session, order) => {
+      const start = minutes(session.time) ?? 0;
+      const end = (session.end && minutes(session.end)) || start + 30;
+      return { ...session, track: trackName(session.track), start, finish: end, order };
+    })
+    .sort((a, b) => a.start - b.start || tracks.indexOf(a.track ?? "") - tracks.indexOf(b.track ?? "") || a.order - b.order);
+  const first = Math.floor(Math.min(...timed.map(({ start }) => start)) / 60) * 60;
+  const last = Math.ceil(Math.max(...timed.map(({ finish }) => finish)) / 60) * 60;
+
+  // Each room is a lane; sessions that overlap inside one lane take a second row of it.
+  let row = 2;
+  const lanes = tracks.map((track) => {
+    const rows: number[] = [];
+    const placed = new Map<number, number>();
+    for (const session of timed.filter((item) => item.track === track && item.kind !== "break")) {
+      let sub = rows.findIndex((finish) => finish <= session.start);
+      if (sub === -1) sub = rows.push(0) - 1;
+      rows[sub] = session.finish;
+      placed.set(session.order, sub);
+    }
+    const lane = { track, labelRow: row, firstRow: row + 1, placed, room: `room-${slug(track)}` };
+    row += 1 + Math.max(rows.length, 1);
+    return lane;
+  });
+  const lastRow = row;
+
+  const sessions = timed.map((session) => {
+    const lane = lanes.find(({ track }) => track === session.track);
+    const quiet = session.kind === "break" || !lane;
+    const alongside = quiet
+      ? []
+      : timed.filter((other) => other !== session && other.kind !== "break" && other.track !== session.track && other.start < session.finish && session.start < other.finish);
+    return {
+      ...session,
+      quiet,
+      room: lane?.room,
+      style: [
+        `--s: ${(session.start - first) / STEP + 1}`,
+        `--e: ${(session.finish - first) / STEP + 1}`,
+        quiet ? `--r: 2; --r-end: ${lastRow}` : `--r: ${lane!.firstRow + (lane!.placed.get(session.order) ?? 0)}`,
+      ].join("; "),
+      datetime: machine(session.time, day.date),
+      endDatetime: session.end ? machine(session.end, day.date) : undefined,
+      length: duration(session.finish - session.start),
+      alongside,
+    };
+  });
+  const hours = Array.from({ length: (last - first) / 60 + 1 }, (_, n) => ({
+    label: `${String((first + n * 60) / 60).padStart(2, "0")}:00`,
+    column: (n * 60) / STEP + 1,
+  }));
+  return { ...day, id: dayId, sessions, lanes, hours, columns: (last - first) / STEP, lastRow };
+});
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="bw-programme stage-bleed">
+  <p class="stage-note" role="note">
+    <strong>Customized local edit of installed <code>Schedule<wbr />.astro</code></strong> — the tracks layout became a time-scaled lane chart whose bars run from start to finish, with one agenda naming what runs alongside each session on narrow columns. Minimal stock usage stays in the Usage snippet.
+  </p>
+  <div class="masthead">
+    <p class="rail wordmark">
+      <svg viewBox="0 0 28 32" aria-hidden="true" focusable="false">
+        <path d="M2 31 V13 A12 12 0 0 1 26 13 V31 Z M14 1 V31 M2 17 H26" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      </svg>
+      <span class="wm-name">Bramblewick</span>
+      <span class="wm-sub">Botanic Garden · Spring under glass</span>
+    </p>
+  </div>
+
+  <div class="band">
+    <div class="rail programme-rail">
+      <section id={id} class="bw-schedule">
+        <div class="top">
+          <div class="head">
+            <h2 class="title">{title}</h2>
+            <p class="intro">{intro}</p>
+          </div>
+          <div class="jump">
+            <nav class="day-nav" aria-label={`${title}: Days`}>
+              <ul>
+                {
+                  schedule.map((day) => (
+                    <li>
+                      <a href={`#${day.id}`}>{day.label}</a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </nav>
+            <p class="zone">All times are {timezone}.</p>
+          </div>
+        </div>
+        {
+          schedule.map((day) => (
+            <section class="day" aria-labelledby={day.id}>
+              <h3 class="day-title" id={day.id} tabindex="-1">
+                {day.date ? <time datetime={day.date}>{day.label}</time> : day.label}
+              </h3>
+              <div class="chart" style={`--_cols: ${day.columns}; --_last: ${day.lastRow}`}>
+                <div class="backdrop" aria-hidden="true">
+                  {day.hours.map((hour) => (
+                    <span class:list={["hour", { "hour-last": hour === day.hours.at(-1) }]} style={`--s: ${hour.column}`}>
+                      {hour.label}
+                    </span>
+                  ))}
+                  {day.lanes.map((lane) => (
+                    <span class:list={["lane-label", lane.room]} style={`--r: ${lane.labelRow}`}>
+                      {lane.track}
+                    </span>
+                  ))}
+                </div>
+                <ol class="sessions">
+                  {day.sessions.map((session) => (
+                    <li class:list={["session", session.room, { quiet: session.quiet, linked: session.href, short: session.finish - session.start < 45, brief: session.finish - session.start < 60 }]} style={session.style}>
+                      <p class="when">
+                        {session.datetime ? <time datetime={session.datetime}>{session.time}</time> : session.time}
+                        {session.end && (
+                          <>
+                            <span aria-hidden="true">–</span>
+                            <span class="visually-hidden"> to </span>
+                            {session.endDatetime ? <time datetime={session.endDatetime}>{session.end}</time> : session.end}
+                          </>
+                        )}
+                        {!session.quiet && <span class="length">{session.length}</span>}
+                      </p>
+                      {session.quiet ? (
+                        <p class="session-title">{session.title}</p>
+                      ) : (
+                        <h4 class="session-title">{session.href ? <a href={session.href}>{session.title}</a> : session.title}</h4>
+                      )}
+                      {(session.track || session.tag) && (
+                        <p class="where">
+                          {session.track && <span class="track">{session.track}</span>}
+                          {session.tag && <span class="tag">{session.tag}</span>}
+                        </p>
+                      )}
+                      {session.text && <p class="text">{session.text}</p>}
+                      {session.alongside.length > 0 && (
+                        <p class="alongside">
+                          {alongsideLabel}: {session.alongside.map(({ title: other, track }) => `${other} (${track})`).join(", ")}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          ))
+        }
+      </section>
+
+      <aside class="reserve" id="reserve" tabindex="-1" aria-labelledby="reserve-title">
+        <div>
+          <h2 class="reserve-title" id="reserve-title">Reserve a place</h2>
+          <p>Cuttings, the orchard walk and sweet peas take small groups. Places are free: email the garden office by Friday 23 April, 16:00, with the session, the day and how many.</p>
+        </div>
+        <Button href="mailto:visits@bramblewick.example?subject=Spring%20under%20glass%3A%20reserve%20a%20place" size="md">Email to reserve</Button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<style>
+  :global(body.canvas:has(.bw-programme)) {
+    container-type: inline-size;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  /* The night band: the gallery's inverse band under any theme, the glasshouse after dark in this site's own look. */
+  .bw-programme {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    background: var(--_band);
+    color: var(--_ink);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .bw-programme {
+    font-size: 1rem;
+    line-height: 1.5;
+    --_band: #0d1b16;
+    --_ink: #f1eedf;
+    --_raised: #16291f;
+    --_line: #2c4337;
+    --_soft: #bccabd;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 420;
+    --weight-action: 600;
+    --tracking-display: -0.015em;
+    --leading-display: 1.02;
+    --step-3: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem);
+    --step-4: clamp(2.4rem, 1.6rem + 3.4vw, 4.4rem);
+    --radius-sm: 999px;
+    --width-content: 76rem;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .bw-programme :is(h2, h3, h4, .session-title, .lane-label, .wm-name) {
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  /* Blocks inside read the band's palette, not the page's. */
+  .band {
+    --color-bg: var(--_band);
+    --color-surface: var(--_raised, color-mix(in oklab, var(--_ink) 8%, var(--_band)));
+    --color-text: var(--_ink);
+    --color-muted: var(--_soft, color-mix(in oklab, var(--_ink) 76%, var(--_band)));
+    --color-rule: var(--_line, color-mix(in oklab, var(--_ink) 22%, var(--_band)));
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    --action-border-color: transparent;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+  /* Room colours: the programme, the room bays and the plan share them. On the site's own night band the lit tints;
+     under another theme, each hue mixed toward the band's text so it keeps contrast whichever way the band runs. */
+  .room-glasshouse {
+    --room-hue: #4d43b8;
+    --room-lit: #b9b2ff;
+  }
+  .room-orangery {
+    --room-hue: #b13a24;
+    --room-lit: #ff9a83;
+  }
+  .room-grounds {
+    --room-hue: #2d6a3a;
+    --room-lit: #a6d98f;
+  }
+  .room-glasshouse,
+  .room-orangery,
+  .room-grounds {
+    --room-ink: color-mix(in oklab, var(--room-hue) 45%, var(--_ink));
+  }
+  :global(:root:not([data-theme]):not([data-style])) .bw-programme :is(.room-glasshouse, .room-orangery, .room-grounds) {
+    --room-ink: var(--room-lit);
+  }
+
+  .stage-note {
+    margin: 0;
+    padding: 0.6rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 76rem)) / 2);
+    background: color-mix(in oklab, var(--_ink) 7%, var(--_band));
+    color: color-mix(in oklab, var(--_ink) 78%, var(--_band));
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--_ink);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  .rail {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(var(--width-content, 76rem) + 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+  }
+  .programme-rail {
+    max-inline-size: calc(84rem + 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+  }
+  .masthead {
+    border-block-end: 1px solid color-mix(in oklab, var(--_ink) 18%, var(--_band));
+  }
+  :global(:root:not([data-theme]):not([data-style])) .masthead {
+    border-color: var(--_line);
+  }
+  .wordmark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    margin-block: 0;
+    padding-block: 0.6rem;
+  }
+  .wordmark svg {
+    inline-size: 1.4rem;
+    block-size: auto;
+    color: var(--room-lit, color-mix(in oklab, #4d43b8 45%, var(--_ink)));
+  }
+  :global(:root:not([data-theme]):not([data-style])) .wordmark svg {
+    color: #b9b2ff;
+  }
+  .wm-name {
+    font: italic 400 1.6rem / 1 var(--font-display, system-ui, sans-serif);
+    letter-spacing: -0.01em;
+  }
+  .wm-sub {
+    color: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+    font-size: 0.9375rem;
+  }
+
+  /* The customized Schedule. */
+  .bw-schedule {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    --_line: var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .top {
+    display: grid;
+    gap: var(--space-5, 1.5rem) var(--space-7, 3rem);
+    margin-block-end: var(--space-7, 3rem);
+  }
+  .head {
+    max-inline-size: 44rem;
+  }
+  @container (min-width: 56rem) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+    .jump {
+      justify-self: end;
+      text-align: end;
+    }
+    .day-nav ul {
+      justify-content: flex-end;
+    }
+  }
+  .title {
+    margin: 0;
+    text-wrap: balance;
+    font: var(--weight-display, 650) var(--step-4, 3rem) / var(--leading-display, 1.08) var(--font-display, system-ui, sans-serif);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .intro {
+    margin: var(--space-4, 1rem) 0 0;
+    font-size: var(--step-1, 1.25rem);
+    line-height: 1.4;
+  }
+  .zone {
+    margin: var(--space-3, 0.75rem) 0 0;
+    text-align: inherit;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .day-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2, 0.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .day-nav a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--_line);
+    border-radius: var(--radius-sm, 0.375rem);
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+  .day-nav a:hover {
+    background: var(--color-surface, #f3f4f1);
+  }
+  .day-nav a:focus-visible,
+  .reserve :global(.ab-button:focus-visible) {
+    outline: 3px solid var(--color-focus, currentColor);
+    outline-offset: 3px;
+  }
+  .day + .day {
+    margin-block-start: var(--space-7, 3rem);
+  }
+  .day-title {
+    margin: 0 0 var(--space-4, 1rem);
+    font: var(--weight-display, 650) var(--step-3, 2rem) / 1.1 var(--font-display, system-ui, sans-serif);
+    letter-spacing: var(--tracking-display, -0.022em);
+    scroll-margin-block-start: var(--sticky-top, 1rem);
+  }
+  .day-title:focus {
+    outline: none;
+  }
+
+  /* Agenda: one column in time order. */
+  .backdrop {
+    display: none;
+  }
+  .sessions {
+    display: grid;
+    gap: var(--space-2, 0.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .session {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 0.85rem 1rem 0.95rem 1.15rem;
+    border-radius: 0.875rem;
+    background: var(--color-surface, #f3f4f1);
+    box-shadow: inset 4px 0 0 var(--room-ink, var(--color-muted, #555c62));
+  }
+  .session.quiet {
+    background: transparent;
+    border: 1px dashed var(--_line);
+    box-shadow: none;
+  }
+  .session > p,
+  .session > :is(h3, h4, h5) {
+    margin: 0;
+  }
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.15rem;
+    font-size: var(--step--1, 0.9rem);
+    font-weight: var(--weight-action, 600);
+    font-variant-numeric: tabular-nums;
+  }
+  .length {
+    margin-inline-start: 0.35rem;
+    color: var(--color-muted, #555c62);
+    font-weight: 400;
+  }
+  .session-title {
+    font: var(--weight-display, 650) var(--step-1, 1.25rem) / 1.15 var(--font-display, system-ui, sans-serif);
+  }
+  .quiet .session-title {
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: var(--step-0, 1rem);
+    font-weight: 400;
+    color: var(--color-muted, #555c62);
+  }
+  .session-title a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  /* The whole card is the target. */
+  .session-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .session-title a:focus-visible {
+    outline: none;
+  }
+  .session-title a:focus-visible::after {
+    outline: 3px solid var(--color-focus, currentColor);
+    outline-offset: 2px;
+    border-radius: 0.875rem;
+  }
+  .linked:hover {
+    background: color-mix(in oklab, var(--room-ink, currentColor) 16%, var(--color-surface, #f3f4f1));
+  }
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: center;
+    font-size: var(--step--1, 0.9rem);
+  }
+  .track {
+    color: var(--room-ink, var(--color-muted, #555c62));
+    font-weight: var(--weight-action, 600);
+  }
+  .tag {
+    padding: 0.05rem 0.55rem;
+    border-radius: 999px;
+    background: var(--room-ink, var(--color-text, #1b1f22));
+    color: var(--color-bg, #ffffff);
+    font-weight: var(--weight-action, 600);
+  }
+  .text {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+    line-height: 1.45;
+  }
+  .alongside {
+    margin-block-start: 0.2rem !important;
+    padding-block-start: 0.45rem;
+    border-block-start: 1px solid var(--_line);
+    color: var(--color-muted, #555c62);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Chart: time runs across, one lane per room. */
+  @container (min-width: 56rem) {
+    .chart {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+      grid-template-rows: 1.75rem;
+      grid-auto-rows: auto;
+      row-gap: 0.4rem;
+    }
+    .backdrop,
+    .sessions {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 1 / var(--_last);
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    .sessions {
+      gap: 0.4rem 0;
+    }
+    .hour {
+      grid-row: 1 / var(--_last);
+      grid-column: var(--s) / span 1;
+      inline-size: 0;
+      padding-block-end: 0.6rem;
+      border-inline-start: 1px solid var(--_line);
+      color: var(--color-muted, #555c62);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-indent: 0.4rem;
+    }
+    .hour-last {
+      text-indent: -2.9rem;
+    }
+    .lane-label {
+      grid-row: var(--r);
+      grid-column: 1 / -1;
+      align-self: end;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-block-start: 0.9rem;
+      padding-inline-start: 0.4rem;
+      color: var(--room-ink, currentColor);
+      font: var(--weight-display, 650) var(--step-1, 1.25rem) / 1.1 var(--font-display, system-ui, sans-serif);
+    }
+    .lane-label::before {
+      content: "";
+      inline-size: 0.6rem;
+      block-size: 0.6rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .session {
+      grid-column: var(--s) / var(--e);
+      grid-row: var(--r);
+      margin-inline: 2px;
+      padding: 0.7rem 0.8rem 0.8rem;
+      box-shadow: inset 0 3px 0 var(--room-ink, var(--color-muted, #555c62));
+      min-inline-size: 0;
+    }
+    .session.quiet {
+      grid-row: var(--r) / var(--r-end);
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+      background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in oklab, currentColor 7%, transparent) 9px 10px);
+    }
+    .quiet .when {
+      justify-content: center;
+    }
+    .quiet .session-title {
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+    }
+    .session-title {
+      font-size: var(--step-0, 1.1rem);
+    }
+    .short .session-title {
+      font-size: 1rem;
+    }
+    .short {
+      padding-inline: 0.6rem;
+    }
+    .short .when {
+      font-size: 0.8125rem;
+      letter-spacing: -0.01em;
+    }
+    .length {
+      display: none;
+    }
+    /* The lane already names the room; short bars keep their time, title and tag. */
+    .session .track,
+    .short .text,
+    .alongside {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* A narrower chart, such as a 1024px window: bars under an hour keep their time, title and tag, and every time stays
+     on one line where the bar allows, so no word is broken inside a bar. */
+  @container (min-width: 56rem) and (max-width: 72rem) {
+    .session {
+      padding-inline: 0.6rem;
+    }
+    .when {
+      font-size: 0.8125rem;
+      letter-spacing: -0.01em;
+    }
+    .brief .text {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* Site markup: where the Reserve markers lead. */
+  .reserve {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 1rem) var(--space-6, 2rem);
+    margin-block-start: clamp(2.5rem, 6vw, 4rem);
+    padding-block-start: var(--space-5, 1.5rem);
+    border-block-start: 1px solid var(--color-rule, currentColor);
+    scroll-margin-block-start: var(--sticky-top, 1rem);
+  }
+  .reserve:focus {
+    outline: none;
+  }
+  .reserve:focus-visible {
+    outline: 3px solid var(--color-focus, currentColor);
+    outline-offset: 6px;
+  }
+  .reserve > div {
+    flex: 1 1 22rem;
+    max-inline-size: 44rem;
+  }
+  .reserve-title {
+    margin: 0;
+    font: var(--weight-display, 650) var(--step-2, 1.75rem) / 1.1 var(--font-display, system-ui, sans-serif);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .reserve p {
+    margin: 0.5rem 0 0;
+    color: var(--color-muted, #555c62);
+  }
+</style>

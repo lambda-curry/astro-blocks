@@ -1474,3 +1474,87 @@ import HeroQuote from "../components/blocks/HeroQuote.astro";
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Wave 5 (SBO-125): dialog heights, Any placeholder, compare-tray table region, list section padding, location name target and schedule sticky gap", async () => {
+  const read = (path) => readFile(join(ROOT, path), "utf8");
+  const body = (css, selector) => rulesMatching(css, selector).map(({ body }) => body).join("");
+
+  // R1: a short dialog panel is as tall as its content, not stretched to its max-height.
+  for (const file of ["DetailDialog", "FilterCollection", "CompareTray"]) {
+    const css = extractStyleBlock(await read(`src/components/blocks/${file}.astro`));
+    assert.match(css, /max-height:\s*min\(85svh,\s*42rem\);\s*height:\s*fit-content;/, `${file}: panel height fits its content`);
+  }
+
+  // R2: an empty combobox reads "Any region", not "All region".
+  const fc = await read("src/components/blocks/FilterCollection.astro");
+  assert.match(fc, /placeholder=\{filter\.placeholder \?\? `Any \$\{filter\.label\.toLowerCase\(\)\}`\}/);
+  assert.doesNotMatch(fc, /`All \$\{filter\.label/);
+
+  // R3: table cells wrap at whole words, and the wide table is a labelled, focusable scroll region with an edge cue.
+  const ct = await read("src/components/blocks/CompareTray.astro");
+  const ctCss = extractStyleBlock(ct);
+  assert.match(ct, /<div class="ct-table-wrap" role="region" tabindex="0" aria-label=\{dialogTitle\}>/);
+  assert.match(body(ctCss, /^\.ct-table :global\(th\),\s*\.ct-table :global\(td\)$/), /overflow-wrap:\s*break-word/);
+  const wrap = body(ctCss, /^\.ct-table-wrap$/);
+  assert.match(wrap, /overflow-x:\s*auto/);
+  assert.match(wrap, /no-repeat local,[\s\S]*no-repeat scroll/, "the edge shadow scrolls away only when the table ends");
+  assert.match(body(ctCss, /^\.ct-table-wrap:focus-visible$/), /outline:\s*2px solid var\(--color-focus, #1f4f5f\)/);
+
+  // R4: the lists carry their own section padding; the heroes that compose them opt out on their wrapper.
+  const pad = (name) => new RegExp(`padding-block:\\s*var\\(${name},\\s*calc\\(var\\(--section-gap, clamp\\(3rem, 8vw, 7rem\\)\\) / 2\\)\\)`);
+  assert.match(body(extractStyleBlock(await read("src/components/blocks/ContentsList.astro")), /^\.contents-list$/), pad("--sec-contents-pad"));
+  assert.match(body(extractStyleBlock(await read("src/components/blocks/IndexRegister.astro")), /^\.index-register$/), pad("--sec-register-pad"));
+  assert.match(body(extractStyleBlock(await read("src/components/blocks/HeroContents.astro")), /^\.contents$/), /--sec-contents-pad:\s*0/);
+  assert.match(body(extractStyleBlock(await read("src/components/blocks/HeroRegister.astro")), /^\.register$/), /--sec-register-pad:\s*0/);
+
+  // R6: a linked location name gets a 44px hit area from a pseudo-element, so the heading's line box doesn't move.
+  const lv = extractStyleBlock(await read("src/components/blocks/LocationsVisit.astro"));
+  assert.match(body(lv, /^\.name a$/), /position:\s*relative/);
+  const hit = body(lv, /^\.name a::before$/);
+  assert.match(hit, /position:\s*absolute/);
+  assert.match(hit, /inset-block:\s*min\(0px,\s*calc\(\(100% - 44px\) \/ 2\)\)/);
+  assert.doesNotMatch(body(lv, /^\.name a$/), /padding|min-block-size/, "growing the link itself shifts the address under it");
+
+  // R5: the sticky day bar reserves one line per row and the day heads start right under it.
+  const sc = extractStyleBlock(await read("src/components/blocks/Schedule.astro"));
+  assert.match(sc, /--_day-row-limit:\s*max\(44px,\s*calc\(1\.4 \* var\(--_day-type\) \+ 2 \* var\(--_day-padding\)\)\)/);
+  assert.match(sc, /--_below-bar:\s*calc\(var\(--_sticky-top\) \+ var\(--_day-bar-limit\)\);/);
+
+  // Usage examples carry no real places or duplicated figures.
+  const fcExample = await read("src/components/examples/filter-collection.astro");
+  assert.doesNotMatch(fcExample, /Chautauqua|Nederland|Boulder|Flagstaff|Bluebell|\d+ E \d+(st|nd|rd|th) St/);
+  const ctExample = await read("src/components/examples/compare-tray.astro");
+  for (const [, subtitle] of ctExample.matchAll(/subtitle:\s*"([^"]*)"/g)) {
+    assert.doesNotMatch(subtitle, /\$/, "the price is a column; the subtitle must not repeat it");
+  }
+});
+
+test("Wave 5 (SBO-125): stages are labelled, honest about media and portable to the hosted gallery", async () => {
+  const read = (path) => readFile(join(ROOT, path), "utf8");
+  const manifest = JSON.parse(await read("gallery-media.json"));
+  const approved = new Map(manifest.assets.map((asset) => [asset.path, asset]));
+  const customized = { "filter-collection": "FilterCollection", "detail-dialog": "DetailDialog", "compare-tray": "CompareTray", schedule: "Schedule" };
+  const stock = { "locations-visit": "LocationsVisit", "steps-numbered": "StepsNumbered", facts: "Facts", article: "Article", "index-register": "IndexRegister", timeline: "Timeline" };
+  for (const [name, block] of Object.entries({ ...customized, ...stock })) {
+    const path = `src/components/examples/${name}.stage.astro`;
+    const source = await read(path);
+    assert.ok(Buffer.byteLength(source) < 128 * 1024, `${path} must stay under the gallery sync cap`);
+    assert.match(source, new RegExp(`^---\\n// Preview stage for ${block}:`), `${path} says what it ports`);
+    assert.doesNotMatch(source, /Placeholder/, `${path} is still a placeholder`);
+    assert.doesNotMatch(source, /<main[\s>]/, `${path} renders inside the canvas's <main>`);
+    assert.doesNotMatch(source, /href=["'{`]*\/study\//, `${path} links to a private study route`);
+    // Captions earn their place (SBO-81): provenance lives in gallery-media.json, not in visitor-facing disclaimers.
+    assert.doesNotMatch(source, /generated for this study|not a photograph|illustrative stock|not the business shown|Visualisation of/i, `${path} carries a meta disclaimer`);
+    if (customized[name]) {
+      assert.match(source, new RegExp(`Customized local edit of installed <code>${block}(?:<wbr />)?\\.astro</code>`), `${path} is labelled a local edit`);
+    } else {
+      assert.match(source, new RegExp(`import ${block} from "\\.\\./blocks/${block}\\.astro"`), `${path} shows the installed block`);
+      assert.doesNotMatch(source, /Customized local edit/, `${path} is stock`);
+    }
+    // Every raster a stage shows is in the media manifest and approved for the public gallery, and goes through the
+    // hosted media resolver so an unmapped image is left out instead of breaking.
+    const rasters = [...source.matchAll(/["'`](\/gallery\/[^"'`]+\.(?:jpe?g|png|webp))["'`]/g)].map(([, raster]) => raster);
+    for (const raster of rasters) assert.equal(approved.get(raster)?.approvedUse, "public-gallery", `${path} uses ${raster} without public approval`);
+    if (rasters.length) assert.match(source, /gallery-media-urls\.json/, `${path} resolves its rasters through the hosted media map`);
+  }
+});

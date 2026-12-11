@@ -1,0 +1,456 @@
+---
+// Preview stage for LocationsVisit: faithfully ports Bramblewick Botanic Garden's "Which gate?" — the installed block
+// unedited, art-directed only through the site's tokens, with site markup beside it: an illustrated garden plan (a
+// decorative watercolour resolved through src/data/gallery-media-urls.json, under an SVG layer that carries the gates,
+// route, rooms and streets, plus an HTML key) and two walking-route cards the Directions buttons jump to. When the
+// watercolour is unmapped the plan draws on plain paper. Portable locations-visit.astro stays minimal.
+import LocationsVisit from "../blocks/LocationsVisit.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+const planSrc = media("/gallery/bramblewick-plan.jpg");
+
+const phone = "01632 960 482";
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="bw-gates stage-bleed">
+  <div class="masthead">
+    <p class="rail wordmark">
+      <svg viewBox="0 0 28 32" aria-hidden="true" focusable="false">
+        <path d="M2 31 V13 A12 12 0 0 1 26 13 V31 Z M14 1 V31 M2 17 H26" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      </svg>
+      <span class="wm-name">Bramblewick</span>
+      <span class="wm-sub">Botanic Garden · Spring under glass</span>
+    </p>
+  </div>
+
+  <div class="band">
+    <div class="rail getting-in">
+      <div class="plan-col">
+        <figure class="plan">
+          <div class:list={["plan-sheet", { painted: planSrc }]}>
+            {planSrc && <img src={planSrc} alt="" width="1152" height="864" decoding="async" />}
+            <svg viewBox="0 0 1152 864" role="img" aria-labelledby="bw-plan-title" focusable="false">
+              <title id="bw-plan-title">Plan of the garden: Fern Gate on Willowbank Lane, with a level path to the Glasshouse, the Orangery and the lawn with the sundial; Orchard Gate on Orchard Rise, down twelve steps.</title>
+              <defs>
+                <pattern id="bw-plan-steps" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <rect width="10" height="5" fill="currentColor" opacity="0.7"></rect>
+                </pattern>
+              </defs>
+              {
+                !planSrc && (
+                  <g class="ground">
+                    <rect class="street-band" x="40" y="745" width="1080" height="60"></rect>
+                    <rect class="street-band" x="1030" y="40" width="70" height="765"></rect>
+                    <rect class="wall" x="78" y="102" width="942" height="622" rx="6"></rect>
+                    <rect class="house" x="148" y="168" width="356" height="130" rx="6"></rect>
+                    <rect class="house" x="612" y="98" width="172" height="132" rx="4"></rect>
+                    <ellipse class="lawn" cx="465" cy="490" rx="197" ry="135"></ellipse>
+                    <path class="pond" d="M150 580 C170 540 250 545 280 590 C310 640 260 675 200 668 C150 662 135 615 150 580 Z"></path>
+                    <rect class="lawn" x="690" y="325" width="285" height="330" rx="14"></rect>
+                  </g>
+                )
+              }
+              <!-- Level route from Fern Gate: north to the lawn, round its west side to the Glasshouse door, then east to the Orangery -->
+              <path d="M465 722 V652 M465 652 C350 650 282 590 276 500 C272 420 300 360 322 316 M322 330 C420 338 520 340 580 326 C632 312 668 290 690 262" class="walk"></path>
+              <g class="chip room-glasshouse" transform="translate(325 236)"><rect x="-120" y="-30" width="240" height="60" rx="30"></rect><text y="12">Glasshouse</text></g>
+              <g class="chip room-orangery" transform="translate(697 178)"><rect x="-106" y="-30" width="212" height="60" rx="30"></rect><text y="12">Orangery</text></g>
+              <g class="chip room-grounds" transform="translate(465 420)"><rect x="-100" y="-30" width="200" height="60" rx="30"></rect><text y="12">Grounds</text></g>
+              <g class="minor">
+                <text x="465" y="560">Sundial</text>
+                <text x="215" y="700">Pond</text>
+                <text x="835" y="672">Orchard</text>
+                <text x="612" y="350">Wellhead</text>
+                <text x="350" y="90">Old wall</text>
+                <text x="720" y="812" class="street">Willowbank Lane</text>
+                <text x="1080" y="520" class="street" transform="rotate(-90 1080 520)">Orchard Rise</text>
+              </g>
+              <rect x="976" y="236" width="40" height="44" fill="url(#bw-plan-steps)" class="steps"></rect>
+              <g class="gate gate-orchard"><circle cx="1030" cy="258" r="26"></circle><text x="1030" y="267">O</text></g>
+              <g class="gate gate-fern"><circle cx="465" cy="730" r="26"></circle><text x="465" y="739">F</text></g>
+              <g class="bus"><rect x="216" y="784" width="64" height="34" rx="6"></rect><text x="248" y="808">Bus</text></g>
+            </svg>
+          </div>
+          <figcaption>
+            <ul class="key">
+              <li><span class="mark gate-fern" aria-hidden="true">F</span><span><strong>Fern Gate</strong>, Willowbank Lane. Step-free, with drop-off.</span></li>
+              <li><span class="mark gate-orchard" aria-hidden="true">O</span><span><strong>Orchard Gate</strong>, Orchard Rise. Twelve steps down.</span></li>
+              <li><span class="mark route-mark" aria-hidden="true"></span><span>Level, firm path to all three rooms</span></li>
+              <li><span class="mark bus-mark" aria-hidden="true">Bus</span><span>Willowbank stop, 80 m from Fern Gate</span></li>
+            </ul>
+            <p class="plan-note">Not to scale.</p>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="gates-col">
+        <LocationsVisit
+          id="getting-in"
+          title="Which gate?"
+          intro="Come in by Fern Gate if you’d rather avoid steps, or if you’re heading for a 10:00 session. Both gates take the same ticket."
+          locations={[
+            {
+              name: "Fern Gate",
+              address: ["8 Willowbank Lane", "Bramblewick"],
+              note: "Step-free, with a level, firm path to all three rooms. Drop-off and four blue-badge bays at the gate.",
+              hours: [{ days: "Saturday & Sunday", time: "09:30–17:00" }],
+              phone,
+              directions: "#route-fern",
+            },
+            {
+              name: "Orchard Gate",
+              address: ["Orchard Rise", "Bramblewick"],
+              note: "Twelve stone steps down into the orchard. For step-free entry, carry on downhill to Fern Gate.",
+              hours: [{ days: "Saturday & Sunday", time: "10:00–16:00" }],
+              phone,
+              directions: "#route-orchard",
+            },
+          ]}
+        />
+        <div class="routes">
+          <div class="route" id="route-fern" tabindex="-1">
+            <h3>On foot to Fern Gate</h3>
+            <p>From the Willowbank bus stop, follow the garden wall for about 80 metres to the green double gate. The dropped kerb is right outside.</p>
+          </div>
+          <div class="route" id="route-orchard" tabindex="-1">
+            <h3>On foot to Orchard Gate</h3>
+            <p>From the top of Orchard Rise, follow the brick wall downhill to the small black gate. Fern Gate is three minutes further on: keep going downhill and turn left onto Willowbank Lane.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  :global(body.canvas:has(.bw-gates)) {
+    container-type: inline-size;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .bw-gates {
+    --_night: var(--color-inverse-bg, #1b1f22);
+    --_lily: var(--color-inverse-text, #ffffff);
+    --_paper: #f3eedd;
+    --_map-ink: #10231b;
+    --_map-muted: #435a4e;
+    --_map-glass: #f5f8f4;
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+  }
+  /* This site's own look: cool celadon glass by day under a night masthead. Other themes keep their own page colours. */
+  :global(:root:not([data-theme]):not([data-style])) .bw-gates {
+    font-size: 1rem;
+    line-height: 1.5;
+    --_night: #0d1b16;
+    --_lily: #f1eedf;
+    --color-bg: #dfe9e1;
+    --color-surface: #f5f8f4;
+    --color-text: #10231b;
+    --color-muted: #435a4e;
+    --color-accent: #4d43b8;
+    --color-on-accent: #ffffff;
+    --color-border: #7d9386;
+    --color-rule: color-mix(in oklab, #10231b 22%, transparent);
+    --color-link: #4d43b8;
+    --color-focus: #4d43b8;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 420;
+    --weight-action: 600;
+    --tracking-display: -0.015em;
+    --leading-display: 1.02;
+    --step-3: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem);
+    --step-4: clamp(2.4rem, 1.6rem + 3.4vw, 4.4rem);
+    --radius-sm: 999px;
+    --radius-lg: 1.25rem;
+    --width-content: 76rem;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .bw-gates :is(h2, h3, .wm-name) {
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  .rail {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(var(--width-content, 76rem) + 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+  }
+  .masthead {
+    background: var(--_night);
+    color: var(--_lily);
+  }
+  .wordmark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    margin-block: 0;
+    padding-block: 0.6rem;
+  }
+  .wordmark svg {
+    inline-size: 1.4rem;
+    block-size: auto;
+    color: color-mix(in oklab, #4d43b8 45%, var(--_lily));
+  }
+  :global(:root:not([data-theme]):not([data-style])) .wordmark svg {
+    color: #b9b2ff;
+  }
+  .wm-name {
+    font: italic 400 1.6rem / 1 var(--font-display, system-ui, sans-serif);
+    letter-spacing: -0.01em;
+  }
+  .wm-sub {
+    color: color-mix(in oklab, var(--_lily) 76%, var(--_night));
+    font-size: 0.9375rem;
+  }
+  .band {
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+
+  .getting-in {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-6, 2rem);
+  }
+  .plan-col {
+    padding-block-start: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+    min-inline-size: 0;
+  }
+  .gates-col {
+    min-inline-size: 0;
+  }
+  .routes {
+    display: grid;
+    gap: var(--space-4, 1rem);
+    padding-block-end: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+  .route {
+    padding: 1rem 1.25rem 1.1rem;
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-surface, #f3f4f1);
+    scroll-margin-block-start: var(--sticky-top, 1rem);
+  }
+  .route:target,
+  .route:focus {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .route h3 {
+    margin: 0 0 0.35rem;
+    font: var(--weight-display, 650) var(--step-1, 1.25rem) / 1.15 var(--font-display, system-ui, sans-serif);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  :global(:root:not([data-theme]):not([data-style])) .route h3 {
+    font-weight: 500;
+  }
+  .route p {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+  }
+  .getting-in :global(.locations-visit) {
+    padding-block-end: var(--space-5, 1.5rem);
+  }
+  @container (min-width: 56rem) {
+    .getting-in {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(2rem, 5cqi, 5rem);
+    }
+  }
+
+  /* The garden plan: a map keeps its own inks in every theme. */
+  .plan {
+    margin: 0;
+    container-type: inline-size;
+  }
+  .plan-sheet {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1152 / 864;
+    border-radius: var(--radius-md, 0.5rem);
+    background: var(--_paper);
+    color: var(--_map-ink);
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--_map-ink) 18%, transparent), 0 18px 40px -28px color-mix(in oklab, var(--_map-ink) 60%, transparent);
+  }
+  .plan-sheet img,
+  .plan-sheet svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .plan-sheet img {
+    object-fit: cover;
+  }
+  .ground .street-band {
+    fill: color-mix(in oklab, var(--_map-ink) 12%, var(--_paper));
+  }
+  .ground .wall {
+    fill: color-mix(in oklab, #e8dcc0 60%, var(--_paper));
+    stroke: #9a5a44;
+    stroke-width: 8;
+  }
+  .ground .house {
+    fill: color-mix(in oklab, var(--_map-glass) 70%, var(--_paper));
+    stroke: color-mix(in oklab, var(--_map-ink) 40%, transparent);
+    stroke-width: 3;
+  }
+  .ground .lawn {
+    fill: color-mix(in oklab, #a6d98f 45%, var(--_paper));
+    stroke: color-mix(in oklab, #2d6a3a 45%, transparent);
+    stroke-width: 3;
+  }
+  .ground .pond {
+    fill: color-mix(in oklab, #9cc5cf 60%, var(--_paper));
+    stroke: color-mix(in oklab, var(--_map-ink) 30%, transparent);
+    stroke-width: 3;
+  }
+  .walk {
+    fill: none;
+    stroke: var(--_map-ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 16;
+  }
+  .room-glasshouse {
+    --room: #4d43b8;
+  }
+  .room-orangery {
+    --room: #b13a24;
+  }
+  .room-grounds {
+    --room: #2d6a3a;
+  }
+  .chip rect {
+    fill: color-mix(in oklab, var(--_map-glass) 92%, transparent);
+    stroke: var(--room);
+    stroke-width: 3;
+  }
+  .chip text {
+    fill: var(--room);
+    font: 600 36px "Fraunces", Georgia, serif;
+    text-anchor: middle;
+  }
+  .minor text {
+    fill: var(--_map-ink);
+    font: 600 24px "Instrument Sans", system-ui, sans-serif;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: color-mix(in oklab, var(--_map-glass) 88%, transparent);
+    stroke-width: 7px;
+    stroke-linejoin: round;
+  }
+  .minor .street {
+    font-size: 28px;
+  }
+  @container (max-width: 32rem) {
+    .minor text:not(.street) {
+      display: none;
+    }
+  }
+  .gate circle {
+    stroke: var(--_map-glass);
+    stroke-width: 5;
+  }
+  .gate text {
+    fill: #ffffff;
+    font: 700 28px "Instrument Sans", system-ui, sans-serif;
+    text-anchor: middle;
+  }
+  .gate-fern circle {
+    fill: #2d6a3a;
+  }
+  .gate-orchard circle {
+    fill: var(--_map-muted);
+  }
+  .bus rect {
+    fill: var(--_map-ink);
+  }
+  .bus text {
+    fill: #ffffff;
+    font: 700 20px "Instrument Sans", system-ui, sans-serif;
+    text-anchor: middle;
+  }
+  figcaption {
+    margin-block-start: var(--space-4, 1rem);
+  }
+  .key {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    gap: 0.6rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1, 0.9rem);
+    line-height: 1.4;
+  }
+  .key li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: start;
+  }
+  .mark {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .mark.gate-fern {
+    background: #2d6a3a;
+  }
+  .mark.gate-orchard {
+    background: var(--_map-muted);
+  }
+  .route-mark {
+    border-radius: 0;
+    block-size: 0.4rem;
+    margin-block-start: 0.5rem;
+    background: radial-gradient(circle, currentColor 45%, transparent 50%) 0 0 / 0.55rem 0.4rem repeat-x;
+    color: var(--color-text, #1b1f22);
+  }
+  .bus-mark {
+    inline-size: 2.2rem;
+    border-radius: 0.25rem;
+    background: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+    font-size: 0.7rem;
+  }
+  .plan-note {
+    margin: 0.75rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: 0.8125rem;
+  }
+</style>
