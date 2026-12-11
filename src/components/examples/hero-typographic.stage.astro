@@ -351,6 +351,7 @@ const defaultLook = !themeParam || themeParam === "default";
     padding-block: clamp(3rem, 7vw, 5.5rem);
   }
   .season-head {
+    container-type: inline-size;
     display: grid;
     gap: 0.75rem 4rem;
     margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
@@ -358,7 +359,8 @@ const defaultLook = !themeParam || themeParam === "default";
   .season h2 {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    /* Bounded by the column so "Thursday" stays whole at 200% text; unchanged at default text size down to a 203px column. */
+    font-size: min(var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)), 17cqi);
     font-style: italic;
     font-weight: 500;
     font-variation-settings: "opsz" 96, "WONK" 1;
