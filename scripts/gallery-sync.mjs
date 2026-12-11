@@ -310,15 +310,23 @@ const maxBatchBytes = 120 * 1024;
 const maxAddItems = 4;
 const maxAddWrites = 8;
 
-// The draft's file list and source budget. Larger drafts return an orientation summary from draft:true
-// without files[], so fall back to paginated pathPrefix:"" listings. A partial list would hide files
-// from the plan, so it stops the sync.
+// The draft's file list and source budget. Larger drafts return a `source` orientation summary from
+// draft:true without files[], so fall back to paginated pathPrefix:"" listings. A partial, malformed,
+// or non-advancing listing would hide files from the plan, so it stops the sync.
 export async function draftListing(siteId, callTool = tool) {
   const listed = await callTool("inspect_site", { siteId, draft: true });
   if (listed.isError) throw new Error(`inspect_site: ${listed.error} ${listed.message ?? ""}`);
-  if (listed.hasMore) throw new Error("inspect_site listed only part of the draft; refusing to plan a sync from a partial file list.");
-  if (Array.isArray(listed.files)) {
+  if (listed.hasMore || listed.listingIncomplete) {
+    throw new Error("inspect_site listed only part of the draft; refusing to plan a sync from a partial file list.");
+  }
+  if (listed.files !== undefined) {
+    if (!Array.isArray(listed.files)) {
+      throw new Error("inspect_site returned a malformed files list; refusing to plan a sync.");
+    }
     return { files: new Map(listed.files.map((file) => [file.path, file])), budget: listed.sourceBudget };
+  }
+  if (!listed.source || typeof listed.source !== "object" || Array.isArray(listed.source)) {
+    throw new Error("inspect_site returned neither files nor a source summary; refusing to plan a sync.");
   }
   const files = new Map();
   let after;
@@ -332,9 +340,15 @@ export async function draftListing(siteId, callTool = tool) {
       throw new Error("inspect_site did not return a file list for pathPrefix ''.");
     }
     for (const file of page.files) files.set(file.path, file);
-    if (!page.nextAfter) break;
-    if (page.nextAfter === after) {
-      throw new Error(`inspect_site pagination stalled at ${after}; refusing to plan a sync from a partial file list.`);
+    if (page.nextAfter === undefined || page.nextAfter === null) break;
+    if (typeof page.nextAfter !== "string" || page.nextAfter.length === 0) {
+      throw new Error("inspect_site returned an invalid nextAfter cursor; refusing to plan a sync.");
+    }
+    if (page.files.length === 0) {
+      throw new Error(`inspect_site returned an empty page with continuation cursor ${page.nextAfter}; refusing to plan a sync.`);
+    }
+    if (after !== undefined && !(page.nextAfter > after)) {
+      throw new Error(`inspect_site pagination cursor did not advance (${after} -> ${page.nextAfter}); refusing to plan a sync.`);
     }
     after = page.nextAfter;
   }

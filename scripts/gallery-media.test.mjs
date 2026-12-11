@@ -610,13 +610,13 @@ test("hero-poster-bill.stage.astro resolves hosted media URL when mapped and fal
   assert.equal(evalSrc({ revision: 0, urls: {} }), "/gallery/halfspeed-stylus.jpg");
 });
 
-test("draftListing paginates pathPrefix '' when draft:true returns an orientation summary and fails closed", async () => {
+test("draftListing paginates pathPrefix '' when draft:true returns a source summary and fails closed", async () => {
   const { draftListing } = await import("./gallery-sync.mjs");
   const calls = [];
   const summarized = await draftListing("site-large", async (name, args) => {
     calls.push({ name, args });
     if (args.draft) {
-      return { overview: { fileCount: 3 }, sourceBudget: { bytes: 300, limitBytes: 1000, files: 3, limitFiles: 2000 } };
+      return { source: { fileCount: 3 }, sourceBudget: { bytes: 300, limitBytes: 1000, files: 3, limitFiles: 2000 } };
     }
     if (args.after === undefined) {
       return {
@@ -640,16 +640,46 @@ test("draftListing paginates pathPrefix '' when draft:true returns an orientatio
   assert.equal(summarized.budget.bytes, 300);
 
   await assert.rejects(
+    draftListing("site-initial-incomplete", async () => ({
+      files: [{ path: "a.astro", fileId: "fa", revision: 1 }],
+      listingIncomplete: true,
+    })),
+    /partial file list/,
+  );
+
+  await assert.rejects(
+    draftListing("site-malformed-files", async () => ({ files: "bad" })),
+    /malformed files list/,
+  );
+
+  await assert.rejects(
+    draftListing("site-missing-summary", async () => ({ sourceBudget: { bytes: 0 } })),
+    /neither files nor a source summary/,
+  );
+
+  await assert.rejects(
     draftListing("site-partial", async (_name, args) =>
-      args.draft ? { overview: { fileCount: 100 } } : { files: [], listingIncomplete: true },
+      args.draft ? { source: { fileCount: 100 } } : { files: [], listingIncomplete: true },
     ),
     /partial file list/,
   );
 
   await assert.rejects(
-    draftListing("site-stalled", async (_name, args) =>
-      args.draft ? { overview: { fileCount: 100 } } : { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: "a.astro" },
+    draftListing("site-empty-continuation", async (_name, args) =>
+      args.draft ? { source: { fileCount: 100 } } : { files: [], nextAfter: "a.astro" },
     ),
-    /pagination stalled/,
+    /empty page with continuation cursor/,
+  );
+
+  let step = 0;
+  await assert.rejects(
+    draftListing("site-replayed-cursor", async (_name, args) => {
+      if (args.draft) return { source: { fileCount: 100 } };
+      step += 1;
+      if (step === 1) return { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: "a.astro" };
+      if (step === 2) return { files: [{ path: "b.astro", fileId: "fb", revision: 2 }], nextAfter: "b.astro" };
+      return { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: "a.astro" };
+    }),
+    /did not advance/,
   );
 });
