@@ -58,9 +58,9 @@ npm run shots -- --base http://localhost:4400 --paths /,/square,/bare --interact
 These are six questions, not a checklist. Use them to decide what deserves a closer look.
 
 1. **Shape.** Nested shapes are concentric: a container's radius is its children's radius plus the inset between them. A square theme stays square whether it's written as `0` or `0px`. Don't mix pill and square shapes inside one component.
-2. **Hierarchy.** One primary action per view, with secondary actions visibly quieter. Headings and body copy come from the type scale. The block reads at a glance in its realistic context (the stage or a composed page), not only alone.
+2. **Hierarchy.** One primary action per view, with secondary actions visibly quieter. Headings and body copy come from the type scale. The block reads at a glance where visitors actually see it: the gallery's `/blocks` frames and its `/canvas` page, not only alone. When a defect comes from placement (which wrapper the example or gallery route puts a section in), fix the example or stage, not the shared source. A bespoke composition stays a labelled local edit in the stage, never a new shared prop.
 3. **Rhythm.** Sections pad half of `--section-gap` on each side, so neighbors add up to one gap. Internal spacing follows one consistent step.
-4. **Copy.** Long, real copy wraps without overflow, clipping or orphaned controls, including a pasted URL and an image that fails to load. Short copy doesn't leave the layout looking empty.
+4. **Copy.** Long, real copy wraps without overflow, clipping or orphaned controls, including a pasted URL and an image that fails to load. Zero overflow isn't enough: at the narrowest real width and at 200% text, in a few representative themes, ordinary words break only between words, action labels stay readable, and text keeps an even inset from the screen's edge. Short copy doesn't leave the layout looking empty.
 5. **Interaction.** Menus open and close, including on Escape. Focus is visible on every control. Targets are 44px. Motion respects `prefers-reduced-motion` through `--duration`.
 6. **Theme fidelity.** The block reads only tokens, with exact fallbacks, so `npm run check` passes. It looks intentional in square, rounded and dark themes, and every token pair passes contrast.
 
