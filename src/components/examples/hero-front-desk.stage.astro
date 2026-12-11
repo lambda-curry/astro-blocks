@@ -6,6 +6,8 @@
 // Source Sans 3. The portable hero-front-desk.astro usage snippet stays the plain council counter.
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
 import HeroFrontDesk from "../blocks/HeroFrontDesk.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
 const themeParam = Astro.url.searchParams.get("theme");
 const defaultLook = !themeParam || themeParam === "default";
@@ -20,7 +22,7 @@ const defaultLook = !themeParam || themeParam === "default";
   )
 }
 
-<div class:list={["stage-bleed", "hollin", { art: defaultLook }]}>
+<div class:list={["stage-bleed", "hollin", { art: defaultLook }]} style={defaultLook ? `--fanlight: url("${media("/gallery/hollin-street-fanlight.jpg")}")` : undefined}>
   <p class="stage-note" role="note">
     <strong>Installed <code>HeroFrontDesk.astro</code>, unedited</strong> · site CSS paints the front door.
   </p>
@@ -281,6 +283,17 @@ const defaultLook = !themeParam || themeParam === "default";
       linear-gradient(to top, var(--brass) 0 3px, transparent 3px),
       radial-gradient(50% 100% at 50% 100%, var(--glow) 0, color-mix(in oklab, var(--glow), var(--glow-edge) 35%) 45%, color-mix(in oklab, var(--glow), var(--glow-edge) 70%) 80%, var(--glow-edge));
     mask: radial-gradient(50% 100% at 50% 100%, #000 calc(100% - 1px), transparent);
+  }
+  /* The lit fanlight is painted leaded glass, anchored on its hub inside the same arch mask. */
+  .art :global(.hero-front-desk .inner::after) {
+    background: var(--fanlight) 50% 100% / 100% auto no-repeat, var(--glow-edge);
+  }
+  /* The painted hub grows with the door's width, so a wide single-column door takes the short keystone too. */
+  @container not (min-width: 52rem) {
+    .art :global(.hero-front-desk .copy)::before {
+      inline-size: 2.25rem;
+      block-size: 2.6rem;
+    }
   }
   .hollin :global(.hero-front-desk .copy) {
     z-index: 2;
