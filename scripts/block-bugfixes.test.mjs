@@ -1289,3 +1289,22 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Wave H: HeaderEditorial marks the current section beyond color and fits a five-link folio; HeaderMinimal ends on the rail without an action", async () => {
+  const editorial = extractStyleBlock(await readFile(join(ROOT, "src/components/blocks/HeaderEditorial.astro"), "utf8"));
+  const current = rulesMatching(editorial, /^nav a\[aria-current="page"\]$/);
+  assert.equal(current.length, 1, "expected one current-link rule");
+  assert.match(current[0].body, /text-decoration:\s*underline/, "the current section must not rest on color alone");
+  const folio = rulesMatching(editorial, /^\.edition \.folio$/).filter(({ body }) => /grid-template-columns/.test(body));
+  assert.ok(folio.length > 0, "expected the desktop folio grid");
+  assert.ok(folio.some(({ body }) => /fit-content\(/.test(body)), "the wide folio's links take the width they need");
+  for (const { body } of folio) assert.doesNotMatch(body, /1\.75fr/, "fixed fractional thirds wrap a five-link folio onto two rows");
+
+  const minimal = extractStyleBlock(await readFile(join(ROOT, "src/components/blocks/HeaderMinimal.astro"), "utf8"));
+  const rows = rulesMatching(minimal, /^\.row$/).filter(({ body }) => /grid-template-columns/.test(body));
+  assert.ok(rows.length > 0, "expected the wide row grid");
+  for (const { body } of rows) {
+    assert.doesNotMatch(body, /minmax\(0,\s*1fr\)\s+auto\s+auto/, "a fixed empty action track leaves the links short of the rail");
+  }
+  assert.ok(rows.some(({ body }) => /grid-auto-flow:\s*column/.test(body)), "links and action follow the name as auto columns");
+});
