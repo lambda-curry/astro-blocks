@@ -90,6 +90,13 @@ const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== 
   .wren :global(.hero-immersive) {
     min-block-size: clamp(52.75rem, 51.4rem + 5.4vw, 56.25rem);
   }
+  /* On a phone the hero's picture becomes a band whose minimum height reads the screen height, so a frame that grows
+     to fit its page would grow the band too. Hold it at its 844px-tall phone size. */
+  @container hero-immersive (width <= 40rem) {
+    .wren :global(.hero-immersive .media) {
+      min-block-size: 20.435rem;
+    }
+  }
   .wren-after {
     box-sizing: border-box;
     display: grid;

@@ -21,7 +21,7 @@ const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== 
   )
 }
 
-<div class="narrows">
+<main class="narrows">
   <HeroLandscapePlate
     title="Where the water turns"
     lede="A quiet house on the narrows, a short walk from the water."
@@ -37,19 +37,11 @@ const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== 
       { label: "Arrive", text: "Read the arrival guide", href: "/getting-here" },
     ]}
   >
-    <div slot="header" class="narrows-banner" role="banner">
-      <Example />
-    </div>
+    <Example slot="header" />
   </HeroLandscapePlate>
-</div>
+</main>
 
 <style>
-  /* The hero's root is a section, and a header inside a section is not the page's banner; this wrapper names it.
-     The hero clears the ground of whatever sits in its header slot, so the header inside it is cleared the same way. */
-  .narrows .narrows-banner > :global(*) {
-    background: transparent;
-    border-color: transparent;
-  }
   /* Default specimen art direction: night on the water. Funnel Display for the name and headline at a light weight,
      Funnel Sans for the rail, a sea-ink ground instead of charcoal and one sea-glass action. Yields whenever the
      visitor picks a theme or site style. */
