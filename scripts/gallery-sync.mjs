@@ -340,7 +340,7 @@ export async function draftListing(siteId, callTool = tool) {
       throw new Error("inspect_site did not return a file list for pathPrefix ''.");
     }
     for (const file of page.files) files.set(file.path, file);
-    if (page.nextAfter === undefined || page.nextAfter === null) break;
+    if (page.nextAfter === undefined) break;
     if (typeof page.nextAfter !== "string" || page.nextAfter.length === 0) {
       throw new Error("inspect_site returned an invalid nextAfter cursor; refusing to plan a sync.");
     }

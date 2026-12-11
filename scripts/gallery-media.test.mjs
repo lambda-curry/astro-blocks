@@ -665,6 +665,13 @@ test("draftListing paginates pathPrefix '' when draft:true returns a source summ
   );
 
   await assert.rejects(
+    draftListing("site-null-cursor", async (_name, args) =>
+      args.draft ? { source: { fileCount: 100 } } : { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: null },
+    ),
+    /invalid nextAfter cursor/,
+  );
+
+  await assert.rejects(
     draftListing("site-empty-continuation", async (_name, args) =>
       args.draft ? { source: { fileCount: 100 } } : { files: [], nextAfter: "a.astro" },
     ),
