@@ -167,17 +167,30 @@ const hasAfter = Astro.slots.has("default");
     inherits: true;
     initial-value: 0px;
   }
+  /* The leading as a plain number for the height cap: a length, percentage or normal resolves to 0.8. It is read
+     on .line, whose size doesn't depend on it, so an em leading can't form a cycle with the fitted size. */
+  @property --_leading {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0.8;
+  }
   .hero-fitted-name {
     --_ink: var(--hero-name-ink, var(--color-text, #1b1f22));
     --_muted: var(--hero-name-muted, var(--color-muted, #555c62));
     --_rule: var(--hero-name-rule, color-mix(in oklab, var(--_ink) 22%, transparent));
     --_accent: var(--hero-name-accent, var(--color-accent, #1f4f5f));
     --_tracking: var(--hero-name-tracking, -0.005em);
-    --color-focus: var(--hero-name-focus, var(--color-focus, #1f4f5f));
+    /* Read here, handed to the children: setting --color-focus from itself on one element is a cycle that leaves
+       the focus ring without a colour. */
+    --_focus: var(--hero-name-focus, var(--color-focus, #1f4f5f));
     container-type: inline-size;
     overflow-wrap: anywhere;
     background: var(--hero-name-ground, transparent);
     color: var(--_ink);
+  }
+  .rail,
+  .notice {
+    --color-focus: var(--_focus);
   }
   .rail {
     padding: clamp(0.75rem, 2cqi, 1.75rem) max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--hero-name-rail, 90rem)) / 2)
@@ -223,6 +236,7 @@ const hasAfter = Astro.slots.has("default");
     container-type: inline-size;
   }
   .line {
+    --_leading: var(--hero-name-leading, 0.8);
     --_fit-length: initial;
     --_fit-support: var(--_fit-length, 9999px);
     display: flex;
@@ -265,10 +279,10 @@ const hasAfter = Astro.slots.has("default");
     text-align: var(--hero-name-align, start);
   }
   /* Each line fitted on its own: a short line would grow far taller than the width suggests and push the tasks out
-     of the first screen, so by default the lines' boxes (at the default 0.8 leading) share 60% of the screen's
-     height. --hero-name-max replaces the cap. The leading hook stays out of the sum: it may be a length or normal. */
+     of the first screen, so by default the lines' boxes share 60% of the screen's height. --hero-name-max replaces
+     the cap. */
   .fit-each .fit-text {
-    --_max: var(--hero-name-max, calc(60svh / (var(--_lines, 1) * (0.8 + var(--_clear)))));
+    --_max: var(--hero-name-max, calc(60svh / (var(--_lines, 1) * (var(--_leading) + var(--_clear)))));
   }
   /* Mixed case has descenders, which the tight default leading would run into the next line or the subline. */
   @container style(--hero-name-transform: none) {

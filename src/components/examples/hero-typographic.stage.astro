@@ -313,9 +313,12 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   /* Wide: the card sits in the space the short first word leaves, so the practical facts lead with the poster. */
   @container (min-width: 56rem) {
+    /* The words never wrap, so the first column is never narrower than its widest word: in a wide display face
+       "owns" pushes the card narrower instead of running under it. */
     .stage {
-      grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+      grid-template-columns: minmax(max-content, 1fr) minmax(19rem, 25rem);
       grid-template-rows: auto auto auto;
+      column-gap: clamp(1rem, 3cqi, 2.5rem);
     }
     .title {
       grid-column: 1 / -1;

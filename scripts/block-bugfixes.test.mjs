@@ -1408,9 +1408,20 @@ test("Wave 4a (SBO-118/119/120): HeroTypographic, HeroFittedName and HeroQuote r
   // C3: fit=each lines share a height budget unless the site sets --hero-name-max; lockup keeps no default cap.
   const eachCap = rulesMatching(fnCss, /^\.fit-each \.fit-text$/).map(({ body }) => body).join("");
   assert.match(eachCap, /--_max:\s*var\(--hero-name-max,\s*calc\(60svh \/ /);
-  // The leading hook may be a length, a percentage or normal; dividing by it would invalidate the cap and the fit.
+  // The leading hook may be a length, a percentage or normal; the cap reads it through a registered <number>
+  // (anything else becomes 0.8) set on .line, whose size doesn't depend on it, so an em leading can't form a cycle.
+  assert.match(fnCss, /@property --_leading\s*\{\s*syntax:\s*"<number>";\s*inherits:\s*true;\s*initial-value:\s*0\.8;/);
+  assert.match(rulesMatching(fnCss, /^\.line$/).map(({ body }) => body).join(""), /--_leading:\s*var\(--hero-name-leading, 0\.8\)/);
   assert.doesNotMatch(eachCap, /--hero-name-leading/, "the default cap must not do arithmetic with --hero-name-leading");
   assert.match(rulesMatching(fnCss, /^\.fit-text$/).map(({ body }) => body).join(""), /--_max:\s*var\(--hero-name-max,\s*10000px\)/);
+
+  // A custom property set from itself on one element is a cycle that empties it (HeroFittedName's focus ring did).
+  for (const [file, css] of [["HeroTypographic", ht], ["HeroFittedName", fnCss], ["HeroQuote", hqCss]]) {
+    for (const [, prop, value] of css.matchAll(/^\s*(--[\w-]+)\s*:([^;]*);/gm)) {
+      assert.ok(!new RegExp(`var\\(\\s*${prop}\\s*[,)]`).test(value), `${file}: ${prop} must not read itself`);
+    }
+  }
+  assert.match(fnCss, /\.rail,\s*\.notice\s*\{\s*--color-focus:\s*var\(--_focus\);/);
 
   // C5: the caption link's negative margins hand back only its padding, so a wrapped title pushes the facts down.
   const cite = rulesMatching(hqCss, /^\.cite a$/)[0].body;
