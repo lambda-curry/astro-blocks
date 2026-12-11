@@ -609,3 +609,108 @@ test("hero-poster-bill.stage.astro resolves hosted media URL when mapped and fal
   assert.equal(evalSrc({ revision: 2, urls: { "/gallery/halfspeed-stylus.jpg": mapped } }), mapped);
   assert.equal(evalSrc({ revision: 0, urls: {} }), "/gallery/halfspeed-stylus.jpg");
 });
+
+test("draftListing paginates pathPrefix '' when draft:true returns a source summary and fails closed", async () => {
+  const { draftListing } = await import("./gallery-sync.mjs");
+  const calls = [];
+  const summarized = await draftListing("site-large", async (name, args) => {
+    calls.push({ name, args });
+    if (args.draft) {
+      return { source: { fileCount: 3 }, sourceBudget: { bytes: 300, limitBytes: 1000, files: 3, limitFiles: 2000 } };
+    }
+    if (args.after === undefined) {
+      return {
+        pathPrefix: "",
+        fileCount: 3,
+        files: [
+          { path: "a.astro", fileId: "fa", revision: 1 },
+          { path: "b.astro", fileId: "fb", revision: 2 },
+        ],
+        nextAfter: "b.astro",
+      };
+    }
+    return { pathPrefix: "", fileCount: 3, files: [{ path: "c.astro", fileId: "fc", revision: 3 }] };
+  });
+  assert.deepEqual(calls, [
+    { name: "inspect_site", args: { siteId: "site-large", draft: true } },
+    { name: "inspect_site", args: { siteId: "site-large", pathPrefix: "" } },
+    { name: "inspect_site", args: { siteId: "site-large", pathPrefix: "", after: "b.astro" } },
+  ]);
+  assert.deepEqual([...summarized.files.keys()], ["a.astro", "b.astro", "c.astro"]);
+  assert.equal(summarized.budget.bytes, 300);
+
+  await assert.rejects(
+    draftListing("site-initial-incomplete", async () => ({
+      files: [{ path: "a.astro", fileId: "fa", revision: 1 }],
+      listingIncomplete: true,
+    })),
+    /partial file list/,
+  );
+
+  await assert.rejects(
+    draftListing("site-malformed-files", async () => ({ files: "bad" })),
+    /malformed files list/,
+  );
+
+  await assert.rejects(
+    draftListing("site-missing-summary", async () => ({ sourceBudget: { bytes: 0 } })),
+    /neither files nor a source summary/,
+  );
+
+  await assert.rejects(
+    draftListing("site-partial", async (_name, args) =>
+      args.draft ? { source: { fileCount: 100 } } : { files: [], listingIncomplete: true },
+    ),
+    /partial file list/,
+  );
+
+  await assert.rejects(
+    draftListing("site-null-cursor", async (_name, args) =>
+      args.draft ? { source: { fileCount: 100 } } : { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: null },
+    ),
+    /invalid nextAfter cursor/,
+  );
+
+  await assert.rejects(
+    draftListing("site-empty-continuation", async (_name, args) =>
+      args.draft ? { source: { fileCount: 100 } } : { files: [], nextAfter: "a.astro" },
+    ),
+    /empty page with continuation cursor/,
+  );
+
+  let step = 0;
+  await assert.rejects(
+    draftListing("site-replayed-cursor", async (_name, args) => {
+      if (args.draft) return { source: { fileCount: 100 } };
+      step += 1;
+      if (step === 1) return { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: "a.astro" };
+      if (step === 2) return { files: [{ path: "b.astro", fileId: "fb", revision: 2 }], nextAfter: "b.astro" };
+      return { files: [{ path: "a.astro", fileId: "fa", revision: 1 }], nextAfter: "a.astro" };
+    }),
+    /did not advance/,
+  );
+
+  await assert.rejects(
+    draftListing("site-count-mismatch", async (_name, args) =>
+      args.draft
+        ? { source: { fileCount: 3 }, sourceBudget: { bytes: 300, files: 3 } }
+        : {
+            pathPrefix: "",
+            fileCount: 3,
+            files: [
+              { path: "a.astro", fileId: "fa", revision: 1 },
+              { path: "b.astro", fileId: "fb", revision: 2 },
+            ],
+          },
+    ),
+    /source\.fileCount advertised 3/,
+  );
+
+  await assert.rejects(
+    draftListing("site-inline-budget-mismatch", async () => ({
+      files: [{ path: "a.astro", fileId: "fa", revision: 1 }],
+      sourceBudget: { bytes: 100, files: 2 },
+    })),
+    /sourceBudget\.files advertised 2/,
+  );
+});
