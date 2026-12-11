@@ -1433,7 +1433,7 @@ test("Wave 4a (SBO-118/119/120): HeroTypographic, HeroFittedName and HeroQuote r
   // Stages: Lectures is labelled a local edit and renders inside the gallery's content column; Mawby uses the
   // installed block through documented hooks only; Tidewater's quote shares the header's content rail.
   const lectures = await read("src/components/examples/hero-typographic.stage.astro");
-  assert.match(lectures, /Customized local edit of installed <code>HeroTypographic\.astro<\/code>/);
+  assert.match(lectures, /Customized local edit of installed <code>HeroTypographic(?:<wbr \/>)?\.astro<\/code>/);
   assert.doesNotMatch(lectures, /<main[\s>]/);
   assert.match(lectures, /defaultLook && \(/);
   const mawby = await read("src/components/examples/hero-fitted-name.stage.astro");
