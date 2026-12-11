@@ -1407,7 +1407,9 @@ test("Wave 4a (SBO-118/119/120): HeroTypographic, HeroFittedName and HeroQuote r
   assert.match(rulesMatching(fnCss, /^\.fit-text$/).map(({ body }) => body).join(""), /--_clear:\s*0;[\s\S]*padding-block-end:\s*calc\(var\(--_clear\) \* 1em\)/);
   // C3: fit=each lines share a height budget unless the site sets --hero-name-max; lockup keeps no default cap.
   const eachCap = rulesMatching(fnCss, /^\.fit-each \.fit-text$/).map(({ body }) => body).join("");
-  assert.match(eachCap, /--_max:\s*var\(--hero-name-max,\s*calc\(60svh \/ \(var\(--_lines, 1\) \* \(var\(--hero-name-leading, 0\.8\) \+ var\(--_clear\)\)\)\)\)/);
+  assert.match(eachCap, /--_max:\s*var\(--hero-name-max,\s*calc\(60svh \/ /);
+  // The leading hook may be a length, a percentage or normal; dividing by it would invalidate the cap and the fit.
+  assert.doesNotMatch(eachCap, /--hero-name-leading/, "the default cap must not do arithmetic with --hero-name-leading");
   assert.match(rulesMatching(fnCss, /^\.fit-text$/).map(({ body }) => body).join(""), /--_max:\s*var\(--hero-name-max,\s*10000px\)/);
 
   // C5: the caption link's negative margins hand back only its padding, so a wrapped title pushes the facts down.
@@ -1415,6 +1417,7 @@ test("Wave 4a (SBO-118/119/120): HeroTypographic, HeroFittedName and HeroQuote r
   assert.match(cite, /padding-block:\s*max\(0px, \(44px - 1lh\) \/ 2\)/);
   assert.match(cite, /margin-block:\s*min\(0px, \(1lh - 44px\) \/ 2\)/);
   assert.doesNotMatch(cite, /min-block-size/, "a min-block-size box would let wrapped lines overflow the negative margins again");
+  assert.doesNotMatch(cite, /position:\s*relative/, "the padded link must not paint over, and take taps from, the caption text after it");
 
   // Stages: Lectures is labelled a local edit and renders inside the gallery's content column; Mawby uses the
   // installed block through documented hooks only; Tidewater's quote shares the header's content rail.
@@ -1445,13 +1448,14 @@ import HeroQuote from "../components/blocks/HeroQuote.astro";
 ---
 <html lang="en"><body>
 <div id="fn"><HeroFittedName name="Gypsy Quay" lines={["Gypsy", "Quay"]} tasks={[{ label: "Book", href: "/book", primary: true }, { label: "Menu", href: "/menu" }]} /></div>
-<div id="hq"><HeroQuote quote={{ text: "We kept the light on.", by: "A keeper" }} title="Lighthouse" details={[{ title: "Listen in the archive", href: "https://example.org", target: "_blank" }, { title: "Visit", href: "/visit" }]} /></div>
+<div id="hq"><HeroQuote quote={{ text: "We kept the light on.", by: "A keeper" }} source={{ lead: "Her interview:", label: "Forty winters on the rock", href: "/interviews/forty-winters", meta: "1971 · 31 minutes" }} title="Lighthouse" details={[{ title: "Listen in the archive", href: "https://example.org", target: "_blank" }, { title: "Visit", href: "/visit" }]} /></div>
 </body></html>
 `,
     );
     await build({ root: dir, logLevel: "silent" });
     const html = await readFile(join(dir, "dist/index.html"), "utf8");
     assert.match(html, /style="--_lines: 2"/, "each fitted name tells the cap how many lines share it");
+    assert.match(html, /<figcaption class="cite"[^>]*>[\s\S]*<a href="\/interviews\/forty-winters"[^>]*>“Forty winters on the rock”<\/a> · 1971 · 31 minutes/, "the source link renders in the caption with its facts after it");
     // The external arrow is bound to the title's last word by a no-break space, never by breakable whitespace.
     assert.match(html, /Listen in the archive<span aria-hidden="true"[^>]*>(?:\u00a0|&nbsp;|&#160;)↗<\/span>/);
     assert.match(html, /<a href="\/visit"[^>]*><span[^>]*>Visit<\/span><\/a>/, "an internal link has no arrow and no stray space");

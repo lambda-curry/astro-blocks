@@ -177,13 +177,12 @@ const hasHeader = Astro.slots.has("header");
   }
   /* Padding makes the tap target 44px tall and equal negative margins hand that space back, so one line of caption
      keeps its height. Only the padding is handed back: when a long title wraps, its extra lines push the facts down
-     instead of running over them. Positioned, it stays on top of a following line that its padding reaches into. */
+     instead of running over them. */
   .cite a {
-    position: relative;
     display: inline-flex;
     align-items: center;
-    padding-block: 0.7rem;
-    margin-block: -0.7rem;
+    padding-block: 0.72rem;
+    margin-block: -0.72rem;
     padding-block: max(0px, (44px - 1lh) / 2);
     margin-block: min(0px, (1lh - 44px) / 2);
     text-underline-offset: 0.2em;

@@ -262,12 +262,12 @@ const defaultLook = !themeParam || themeParam === "default";
     letter-spacing: 0;
   }
   /* Each floor is also bounded by the column, so enlarged text can't hold a word wider than the column (the words
-     never wrap inside); at default text size the floors are unchanged down to a 280px column. */
+     never wrap inside); they never drop below their default-text size in a 240px column (a phone at 200% text). */
   .s-m {
-    font-size: clamp(min(2.6rem, 16cqi), 9cqi, 7.5rem);
+    font-size: clamp(min(2.6rem, 18cqi), 9cqi, 7.5rem);
   }
   .s-xl {
-    font-size: clamp(min(4.4rem, 26cqi), 20cqi, 16.5rem);
+    font-size: clamp(min(4.4rem, 30cqi), 20cqi, 16.5rem);
     letter-spacing: -0.035em;
   }
   .i {
