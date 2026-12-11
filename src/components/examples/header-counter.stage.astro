@@ -1,6 +1,6 @@
 ---
 // Preview stage: the header-counter usage example above a repair shop's opening and its price board. Not part of the usage.
-// Wave H private prototype (uncommitted): the counter's hours and phone are the page's first facts, so the opening
+// Why this opening: the counter's hours and phone are the page's first facts, so the opening
 // doesn't repeat them or the booking action; it answers "what does it cost and how long".
 import Example from "./header-counter.astro";
 import HeroSplit from "../blocks/HeroSplit.astro";
@@ -49,6 +49,15 @@ const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== 
 </div>
 
 <style>
+  /* A phone is never 60rem tall, but the gallery's frame stretches its 390px page to fit, and the menu's sheet rises
+     from the bottom of that stretched page, out of view. Give the sheet's layer the frame's own 780px screen, so it
+     opens where it would on the phone the frame shows. Its position and size are inline styles, hence !important. */
+  @media (max-width: 39.99rem) and (min-height: 60rem) {
+    .northgate :global(ui-drawer-viewport[data-side="bottom"]) {
+      inset-block-end: auto !important;
+      block-size: 48.75rem !important;
+    }
+  }
   /* Default specimen art direction: a repair counter. Archivo for the shop name and headline, Public Sans for prices and
      hours, a cool workshop grey and a signal-red action. Yields whenever the visitor picks a theme or site style. */
   :global(:root:not([data-theme]):not([data-style])) .northgate {
