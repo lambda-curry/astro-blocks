@@ -6,6 +6,8 @@
 
 **Status:** all seven polish items and the shared fixes shipped in **v0.1.3**. Decisions 1–3 were taken, 4 is deferred, and 5 keeps the button as it is.
 
+**Wave 5 content and visitor repairs (2026-12-11, SBO-125):** a collection audit of twelve content and visitor items found six faults worth fixing in source. Each was proved on a matched before/after page, and everything else was left alone. **R1: `detail-dialog` `0.1.1`, `filter-collection` `0.1.4` and `compare-tray` `0.1.3`** size a short dialog panel to its content (`height: fit-content` under the same max-height), where every panel stretched to 672px. Panels are now 442, 429 and 445px. **R2: `filter-collection`** shows "Any region" in an empty filter, where it said "All region". **R3: `compare-tray`** wraps table cells at whole words, where "Drivetrain" broke mid-word at 390. The wide table is now a labelled, focusable scroll region with an edge shadow, as `compare` already has: Tab reaches it and ArrowRight scrolls 58px at 390 and 80px at 320, where before it was unreachable by keyboard. **R4: `contents-list` `0.1.1` and `index-register` `0.1.3`** carry their own section padding (`--sec-contents-pad` and `--sec-register-pad`, half the section gap by default). Before, two lists stacked with no gap between them; now there are 112px at 1440 and 48px at 390. **`hero-contents` `0.1.2` and `hero-register` `0.1.2`** set those properties to 0 on the wrapper that composes the list. On the hero canvases and every hero-proof brand and theme at 1440 and 390, the heroes are pixel-identical to the previous release once photographs are masked; photographs vary between loads of the same page. A site that copied one of these heroes before this release and reinstalls only the list should set the same property to 0, or the hero gains padding. The gallery's Tidewater, Halden Roe and duration-strip pages do the same and are unchanged. **R5: `schedule` `0.1.4`** reserves one line per day row in the sticky day bar, not four, and drops the 0.5rem slack under it. On the live gallery the bar ended at 152px and the first track heads sat at 213px; now they meet at 1440 and 1024. Realistic four-day labels still fit at 1024. A day label that wraps past one line at 64rem or wider scrolls inside the bar instead of growing it; the two-line reservation was weighed against this and not chosen, because it leaves a line-high gap under every short bar. **R6: `locations-visit` `0.1.2`** gives a linked location name a hit area at least 44px each way through a pseudo-element, up from 32px tall at 390 (a short name such as "HQ" was 34px wide), without moving its line: name heights and address positions are unchanged. Props, markup outside R3's region wrapper, and examples are otherwise unchanged. The `filter-collection` usage example now uses fictional places instead of real Boulder trailheads and a real street address, and the `compare-tray` cards no longer repeat each price in their subtitle. Logged and not changed: `compare-tray` hides chips below 40rem and gives no reason when the cap disables a toggle; `index-register` links have no cue at rest (the Ashlar stage adds one in site CSS); `article` footnote links and `compare` note links are under 44px.
+
 **Wave H header repairs (2026-12-10, SBO-117):** a collection audit of the ten headers found the blocks sound and two small faults worth fixing in source. **`header-editorial` `0.3.1`** underlines the current section as well as tinting it, so it no longer rests on color alone, and its desktop folio gives the links the width they need (`fit-content(62%)`, then the issue line, then the action), so a five-link folio keeps one row from 46rem: 46px tall at 740, 820 and 900, where it was two rows and 90px. **`header-minimal` `0.1.9`** places the name in the free column and the links and action after it, so with no action the last link's text ends within 1px of the rail at 740 to 1440, where the nav box stopped 25px short. With an action, positions at 390, 720, 1024 and 1440 are unchanged. Props, markup and the shared drawer are unchanged. `header-compositions.md` gains two checks for any page: line the opening up with the header's rail, and keep anchors clear of a pinned header. Gallery header stages are held for a separate visual review.
 
 **Form kit (2026-11-30, unreleased):** three `primitive` items for a site's own `<form>`, after an audit of AI-built sites found a 72px input beside a 56px one, a raw radio dot inside a filled pill, and a green banner above a re-armed empty form. `field` (one labelled native control), `choice-group` (radio or checkbox chips) and `form-status` (a receipt that replaces the form, or an error summary above it). No client JavaScript and no backend; `action` and `method` stay on the site's form. Measured on a scratch page at 390 and 1440, with and without a `box-sizing` reset: two fields side by side, one with a wrapping error and one with a hint, keep identical control tops and heights (44px at 390, 46.4px at 1440), as do date beside select and url beside number, in a grid and in a stretching flex row. Chips and error-summary links are 44px tall. Contrast, lowest of default, paper, ink and grove: error text 4.78 (grove, on the surface), control and chip borders 3.62 (grove, on the surface). `--color-border` in `tokens.css` measures 2.97 on white (2.75 in ink), under WCAG 1.4.11's 3:1, so controls draw their border from the text color instead. `header-minimal` gains a `brand` slot (the home link keeps `brand` as its accessible name); its default example renders 0 px different from v0.1.9 in all four themes at both widths, and below 44rem the brand and action share row 1 with the links on row 2. `npm run shots -- --themes default,paper,ink,grove --sheet --interact --stress field choice-group form-status header-minimal`: 0 problems.
@@ -144,22 +146,22 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | hero-front-desk | hero | button | ✓ + stage | 23 |
 | hero-editorial | hero | button | ✓ | 13 |
 | hero-program | hero | button | ✓ + stage | 24 |
-| steps-numbered | walkthrough | | ✓ | 14 |
-| timeline | walkthrough | | ✓ | 14 |
+| steps-numbered | walkthrough | | ✓ + stage | 14 |
+| timeline | walkthrough | | ✓ + stage | 14 |
 | alternating-rows | walkthrough | | ✓ | 18 |
 | offer-path | walkthrough | button | ✓ | 23 |
 | features-bento | features | | ✓ | 16 |
 | features-editorial | features | button | ✓ | 14 |
 | collection | content | button, pager | ✓ | 19 |
-| article | content | breadcrumbs, pager | ✓ | 25 |
-| facts | content | | ✓ | 21 |
-| schedule | content | | ✓ | 27 |
+| article | content | breadcrumbs, pager | ✓ + stage | 25 |
+| facts | content | | ✓ + stage | 21 |
+| schedule | content | | ✓ + stage | 27 |
 | gallery | content | | ✓ | 30 |
 | compare | content | | ✓ | 19 |
 | menu-list | content | | ✓ | 22 |
-| locations-visit | content | button | ✓ | 22 |
+| locations-visit | content | button | ✓ + stage | 22 |
 | price-board | content | button | ✓ | 16 |
-| index-register | content | | ✓ | 20 |
+| index-register | content | | ✓ + stage | 20 |
 | contents-list | content | | ✓ | 19 |
 | footer-minimal | footer | | ✓ | 7 |
 | footer-columns | footer | button | ✓ | 13 |

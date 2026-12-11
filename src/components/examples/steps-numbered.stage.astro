@@ -1,0 +1,178 @@
+---
+// Preview stage for StepsNumbered: faithfully ports Bramblewick Botanic Garden's "Reserve a place" — the installed block
+// unedited in its row layout, art-directed only through the site's tokens on a violet band (the theme's accent band under
+// other themes), with the email action and the garden office's number below it as site markup.
+// Portable steps-numbered.astro stays minimal.
+import StepsNumbered from "../blocks/StepsNumbered.astro";
+import Button from "../ui/Button.astro";
+
+const phone = "01632 960 482";
+const bookingEmail = "mailto:visits@bramblewick.example?subject=Spring%20under%20glass%3A%20reserve%20a%20place";
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="bw-reserve stage-bleed">
+  <div class="masthead">
+    <p class="rail wordmark">
+      <svg viewBox="0 0 28 32" aria-hidden="true" focusable="false">
+        <path d="M2 31 V13 A12 12 0 0 1 26 13 V31 Z M14 1 V31 M2 17 H26" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      </svg>
+      <span class="wm-name">Bramblewick</span>
+      <span class="wm-sub">Botanic Garden · Spring under glass</span>
+    </p>
+  </div>
+
+  <div class="band">
+    <div class="rail">
+      <StepsNumbered
+        id="reserve"
+        title="Reserve a place"
+        intro="Three sessions take small groups: spring cuttings, the orchard walk and sweet peas. Places are free; your garden ticket is still bought at the gate."
+        layout="row"
+        steps={[
+          { title: "Choose your session", text: "Look for Reserve a place in the programme. Everything else, just turn up.", detail: "Three sessions" },
+          { title: "Email the garden office", text: "Tell us the session, the day, how many places and any access needs.", detail: "By Friday 23 April, 16:00" },
+          { title: "Look for our reply", text: "We confirm your places, or offer the next session with room.", detail: "By Friday, 18:00" },
+          { title: "Arrive ten minutes early", text: "Give your name to the host at the room. Morning sessions are nearest Fern Gate.", detail: "Gates open 09:30" },
+        ]}
+      />
+      <div class="reserve-actions">
+        <Button href={bookingEmail} size="lg">Email to reserve a place</Button>
+        <p>
+          Or call the garden office on <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>, Friday 10:00–16:00.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  :global(body.canvas:has(.bw-reserve)) {
+    container-type: inline-size;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  /* The theme's accent band, read as a violet band in this site's own look. */
+  .bw-reserve {
+    --_night: var(--color-inverse-bg, #1b1f22);
+    --_lily: var(--color-inverse-text, #ffffff);
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .bw-reserve {
+    --_night: #0d1b16;
+    --_lily: #f1eedf;
+    --_band: #2b2470;
+    --_ink: #f4f2ff;
+    --_soft: #d3cff6;
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --label-size: 0.875rem;
+    --label-tracking: 0;
+    --label-transform: none;
+    --weight-display: 420;
+    --weight-action: 600;
+    --tracking-display: -0.015em;
+    --leading-display: 1.02;
+    --step-3: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem);
+    --step-4: clamp(2.4rem, 1.6rem + 3.4vw, 4.4rem);
+    --radius-sm: 999px;
+    --radius-lg: 1.25rem;
+    --width-content: 76rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .bw-reserve :is(h2, h3, .wm-name) {
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  .rail {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: calc(var(--width-content, 76rem) + 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+  }
+  .masthead {
+    background: var(--_night);
+    color: var(--_lily);
+  }
+  .wordmark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    margin-block: 0;
+    padding-block: 0.6rem;
+  }
+  .wordmark svg {
+    inline-size: 1.4rem;
+    block-size: auto;
+    color: color-mix(in oklab, #4d43b8 45%, var(--_lily));
+  }
+  :global(:root:not([data-theme]):not([data-style])) .wordmark svg {
+    color: #b9b2ff;
+  }
+  .wm-name {
+    font: italic 400 1.6rem / 1 var(--font-display, system-ui, sans-serif);
+    letter-spacing: -0.01em;
+  }
+  .wm-sub {
+    color: color-mix(in oklab, var(--_lily) 76%, var(--_night));
+    font-size: 0.9375rem;
+  }
+  /* The band repaints the tokens, so the stock block inside follows without a tone prop. */
+  .band {
+    --color-bg: var(--_band);
+    --color-surface: color-mix(in oklab, var(--_band) 80%, var(--_ink));
+    --color-text: var(--_ink);
+    --color-muted: var(--_soft, color-mix(in oklab, var(--_ink) 84%, var(--_band)));
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    --color-rule: color-mix(in oklab, var(--_ink) 30%, transparent);
+    --action-border-color: transparent;
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .reserve-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4, 1rem) var(--space-6, 2rem);
+    padding-block-end: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+  .reserve-actions p {
+    margin: 0;
+    max-inline-size: 36ch;
+  }
+  .reserve-actions a:not(.ab-button) {
+    display: inline-block;
+    padding-block: 0.75rem;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+  .reserve-actions a:focus-visible,
+  .reserve-actions :global(.ab-button:focus-visible) {
+    outline: 3px solid var(--color-focus, currentColor);
+    outline-offset: 3px;
+  }
+</style>

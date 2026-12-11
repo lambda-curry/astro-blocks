@@ -407,9 +407,9 @@ const dayRows = Math.ceil(schedule.length / 4);
   }
 
   @container (min-width: 64rem) {
-    /* Reserve four lines per grid row. The same limit caps the sticky bar and clears its jump targets. */
+    /* Reserve one line per grid row. The same limit caps the sticky bar and clears its jump targets. */
     .schedule > * {
-      --_day-row-limit: max(44px, calc(4 * 1.4 * var(--_day-type) + 2 * var(--_day-padding)));
+      --_day-row-limit: max(44px, calc(1.4 * var(--_day-type) + 2 * var(--_day-padding)));
       --_day-bar-limit: min(35svh, calc(var(--_day-rows) * var(--_day-row-limit) + (var(--_day-rows) - 1) * var(--_day-gap) + 2 * var(--_bar-inset) + 2px));
     }
     .day-nav {
@@ -428,7 +428,7 @@ const dayRows = Math.ceil(schedule.length / 4);
       line-height: 1.4;
     }
     .day-nav + .days {
-      --_below-bar: calc(var(--_sticky-top) + var(--_day-bar-limit) + 0.5rem);
+      --_below-bar: calc(var(--_sticky-top) + var(--_day-bar-limit));
     }
   }
 

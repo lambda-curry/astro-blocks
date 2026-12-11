@@ -1,0 +1,78 @@
+---
+// Preview stage for Timeline: ports Ashlar's Hollin Ridge House chronology (round one), stock Timeline.astro with its own
+// title and intro: seven honest phases, the refused planning application included, durations in each entry's text and
+// no entry images. Art-directed only through props and Ashlar's own tokens.
+import Timeline from "../blocks/Timeline.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="ashlar-stage">
+  <Timeline
+    id="chronology"
+    title="Chronology"
+    intro="Hollin Ridge House: four years and one month from the first phone call to handover. Seventeen months of that were on site; the longest wait was planning."
+    items={[
+      { label: "Feb 2021", title: "First conversation", text: "A phone call, then a walk round the site with the client. We agreed a fixed fee for a survey and feasibility study." },
+      { label: "Mar 2021", title: "Survey and feasibility", text: "Three days measuring the slope and eleven trees, then three options on one sheet. Eleven weeks in all." },
+      { label: "Jun 2021", title: "Design", text: "Concept, then technical drawings with the engineer. The house moved twice to keep clear of roots. Thirteen months." },
+      { label: "Aug 2022", title: "First planning application", text: "Refused in October 2022: the studio roof could be seen from the lane in winter." },
+      { label: "Jan 2023", title: "Second planning application", text: "The studio dropped half a level into the slope. Approved in April 2023, with tree-protection conditions." },
+      { label: "Sep 2023", title: "On site", text: "After a four-builder tender over the summer. Seventeen months, three more than programmed: a wet first winter stopped work on the stone plinth for eleven weeks." },
+      { label: "Mar 2025", title: "Complete", text: "Handed over on 14 March 2025. The client moved in two weeks later." },
+    ]}
+  />
+</div>
+
+<style>
+  /* Ashlar's own theme, set on the page the way an installed site sets it on :root: Instrument Serif for display,
+     Instrument Sans for reading, fir green on a pale lichen ground, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.ashlar-stage)) {
+    --color-bg: #f2f3eb;
+    --color-surface: #e5eadc;
+    --color-text: #1c2921;
+    --color-muted: #4d5c50;
+    --color-accent: #425841;
+    --color-on-accent: #f3f3e9;
+    --color-border: #7f8c7c;
+    --color-rule: #a8b2a3;
+    --color-link: #2f4a31;
+    --color-focus: #43622e;
+    --color-inverse-bg: #19241d;
+    --color-inverse-text: #f3f3e9;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --label-size: 0.875rem;
+    --label-tracking: 0.01em;
+    --label-transform: none;
+    --step--1: 0.875rem;
+    --step-0: clamp(1rem, 0.95rem + 0.24vw, 1.15rem);
+    --step-1: clamp(1.25rem, 1.1rem + 0.45vw, 1.55rem);
+    --step-2: clamp(1.8rem, 1.4rem + 1.3vw, 2.7rem);
+    --step-3: clamp(2.65rem, 1.75rem + 3.1vw, 4.7rem);
+    --step-4: clamp(3.1rem, 2rem + 4vw, 5.5rem);
+    --leading-display: 0.98;
+    --leading-body: 1.58;
+    --tracking-display: -0.026em;
+    --weight-display: 400;
+    --weight-action: 550;
+    --width-content: 82rem;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --sticky-top: 1.25rem;
+  }
+  .ashlar-stage {
+    overflow-wrap: anywhere;
+  }
+</style>

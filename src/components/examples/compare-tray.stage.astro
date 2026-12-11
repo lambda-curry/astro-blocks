@@ -1,0 +1,1899 @@
+---
+// Preview stage for CompareTray: ports Open Plates' SessionTray, a customized local edit of installed CompareTray.astro,
+// over the wall of nine approved CC0 Cleveland Museum of Art prints (the customized FilterCollection) in session mode.
+// It keeps the stock ab-compare-tray primitive and its data-ct-toggle contract, and adds numbered thumbnail slots,
+// toggles that say their state, a comparison of the prints at one height or their details with aligned records, and the
+// session kept in the page address (?session=). Plates resolve through src/data/gallery-media-urls.json; an unmapped
+// plate is left off the wall and out of the session.
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+interface Detail {
+  x: number;
+  y: number;
+  label: string;
+}
+interface PlateRecord {
+  id: string;
+  title: string;
+  series: string;
+  maker: string;
+  date: string;
+  medium: string;
+  technique: string;
+  subject: string;
+  width: number;
+  height: number;
+  alt: string;
+  details: Detail[];
+  src: string | undefined;
+}
+
+const techniques: Record<string, { label: string; note: string }> = {
+  engraving: { label: "Engraving", note: "Lines are cut straight into a copper plate with a burin. Form is carried by how each line swells, tapers and crosses." },
+  stipple: { label: "Stipple engraving", note: "Tone is built from dots and short flicks cut or punched into the plate, rather than from continuous lines." },
+  aquatint: { label: "Aquatint", note: "A porous resin ground lets acid bite a fine grain into the plate, so areas print as even tone, close to a wash." },
+  etching: { label: "Etching", note: "The line is drawn through a wax ground with a needle, then bitten into the plate with acid. It moves more freely than an engraved line." },
+  woodblock: { label: "Woodblock", note: "A relief print: the image is the surface left standing after the block is cut away, inked and pressed onto paper." },
+};
+const subjects: Record<string, string> = { botanical: "Flowers and fruit", shells: "Shells", insects: "Insects", birds: "Birds" };
+
+// Titles, makers, dates, media and accessions are the museum's records; technique and subject are the site's own groupings.
+const records: PlateRecord[] = [
+  {id: "1939-293", title: "The Blue Passion-flower", series: "", maker: "Robert John Thornton", date: "1799–1807", medium: "Coloured engraving", technique: "engraving", subject: "botanical", width: 672, height: 900, alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", details: [{x: 40, y: 60, label: "The two open flowers"}, {x: 72, y: 45, label: "The flower at upper right"}], src: media("/gallery/cma-1939-293.jpg")},
+  {id: "1991-220", title: "Hippopus maculatus Lam.", series: "Shells", maker: "Wenceslaus Hollar", date: "c. 1640s", medium: "Etching", technique: "etching", subject: "shells", width: 1263, height: 864, alt: "Etching of a ribbed, wavy-edged clam shell seen from above.", details: [{x: 30, y: 50, label: "The ribs of the left shell"}, {x: 68, y: 45, label: "The curl of the right shell"}], src: media("/gallery/cma-1991-220.jpg")},
+  {id: "2020-164", title: "Lillium Pomponium (Turban Lily)", series: "plate 7 from Les Liliacées", maker: "De Gouy", date: "1802–16", medium: "Hand-coloured stipple engraving", technique: "stipple", subject: "botanical", width: 618, height: 900, alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", details: [{x: 42, y: 22, label: "The flower heads"}, {x: 30, y: 60, label: "The bulb, drawn beside the stem"}], src: media("/gallery/cma-2020-164.jpg")},
+  {id: "2006-120", title: "A Moth, Three Butterflies and Two Beetles", series: "Muscarum Scarabeorum, vermiumque Variae Figure & Formae", maker: "Wenceslaus Hollar", date: "1646", medium: "Etching", technique: "etching", subject: "insects", width: 1254, height: 893, alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", details: [{x: 25, y: 23, label: "An eyespot on the moth's wing"}, {x: 45, y: 80, label: "The butterfly at the foot of the sheet"}], src: media("/gallery/cma-2006-120.jpg")},
+  {id: "1955-310", title: "No. 17 - Plums", series: "Pomona Britannica", maker: "George Brookshaw", date: "1806", medium: "Hand-coloured aquatint", technique: "aquatint", subject: "botanical", width: 687, height: 893, alt: "Hand-coloured aquatint of a leafy branch of dark purple plums, with one yellow plum below, on a dark ground.", details: [{x: 40, y: 17, label: "The upper plum and its stalk"}, {x: 52, y: 78, label: "The yellow plum"}], src: media("/gallery/cma-1955-310.jpg")},
+  {id: "2025-111", title: "Sleeping Birds", series: "", maker: "Unrecorded maker", date: "1700–1750", medium: "Multicolour woodblock print", technique: "woodblock", subject: "birds", width: 900, height: 711, alt: "Multicolour woodblock print of two small yellow and green birds asleep side by side on a flowering branch, with a crescent moon and a printed inscription.", details: [{x: 60, y: 36, label: "The two sleeping birds"}, {x: 45, y: 12, label: "The printed inscription"}], src: media("/gallery/cma-2025-111.jpg")},
+  {id: "1955-142", title: "White Cape - Coast Lily", series: "The Botanical Magazine or Flower Garden Displayed", maker: "Sydenham Edwards", date: "1806", medium: "Hand-coloured engraving", technique: "engraving", subject: "botanical", width: 750, height: 607, alt: "Hand-coloured engraving of a white lily with long narrow leaves.", details: [{x: 52, y: 40, label: "Where the petals meet"}, {x: 70, y: 85, label: "Lower petals over the striped leaf"}], src: media("/gallery/cma-1955-142.jpg")},
+  {id: "1991-219", title: "Mitra papalis L.", series: "Shells", maker: "Wenceslaus Hollar", date: "c. 1640s", medium: "Etching and engraving", technique: "etching", subject: "shells", width: 1224, height: 893, alt: "Etching of a long, spotted conical seashell lying on its side, its point to the right.", details: [{x: 55, y: 50, label: "The spotted body of the shell"}, {x: 82, y: 52, label: "The point"}], src: media("/gallery/cma-1991-219.jpg")},
+  {id: "2025-108", title: "Bird on Pomegranate", series: "", maker: "Unrecorded maker", date: "1700–1750", medium: "Woodblock print", technique: "woodblock", subject: "birds", width: 900, height: 731, alt: "Woodblock print of a small bird perched on a branch of split pomegranates.", details: [{x: 50, y: 58, label: "The bird"}, {x: 25, y: 45, label: "The pomegranate branch"}], src: media("/gallery/cma-2025-108.jpg")},
+];
+const plates = records.flatMap((p) => {
+  const { src } = p;
+  if (!src) return [];
+  const accession = p.id.replace("-", ".");
+  return [{ ...p, src, accession, credit: `Cleveland Museum of Art, ${accession}. CC0.`, record: `https://clevelandart.org/art/${accession}` }];
+});
+type Plate = (typeof plates)[number];
+
+const max = 3;
+const initial = ["1991-220", "2006-120"].filter((id) => plates.some((p) => p.id === id));
+const trayItems = plates.map((p) => ({ id: p.id, title: p.title, src: p.src, ar: +(p.width / p.height).toFixed(4) }));
+const params = Astro.url.searchParams;
+const q = (params.get("q") ?? "").trim();
+const tech = techniques[params.get("technique") ?? ""] ? (params.get("technique") as string) : "";
+const subj = subjects[params.get("subject") ?? ""] ? (params.get("subject") as string) : "";
+const hay = (p: Plate) => [p.title, p.series, p.maker, p.date, p.medium, p.accession, techniques[p.technique].label, subjects[p.subject]].join(" ").toLowerCase();
+const visible = new Set(plates.filter((p) => (!q || hay(p).includes(q.toLowerCase())) && (!tech || p.technique === tech) && (!subj || p.subject === subj)).map((p) => p.id));
+const count = (key: "technique" | "subject", value: string) => plates.filter((p) => p[key] === value).length;
+const techniqueOptions = Object.entries(techniques).filter(([value]) => count("technique", value) > 0);
+const subjectOptions = Object.entries(subjects).filter(([value]) => count("subject", value) > 0);
+const crop = (p: Plate, d: Detail, z = 1) => `--w:${p.width};--h:${p.height};--fx:${d.x / 100};--fy:${d.y / 100};--z:${z}`;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/archivo.css" />
+    </>
+  )
+}
+
+<div class="opc stage-bleed" data-opc>
+  <p class="stage-note" role="note">
+    <strong>Customized local edit of installed <code>CompareTray.astro</code></strong> — the stock tray and its data-ct-toggle contract, with numbered thumbnail slots, toggles that say their state, a comparison of the prints at one height or their details, and a session link kept in the page address; two plates start in the session. Minimal stock usage stays in the Usage snippet.
+  </p>
+
+  <div class="mast">
+    <p class="wrap brand">
+      <span class="brand-name">Open Plates</span>
+      <span class="brand-sub">Printmaking · Brennock School of Art</span>
+    </p>
+  </div>
+
+  <section class="wrap plate-wall" id="opc-plates" aria-labelledby="opc-title" data-plate-wall style="--row: clamp(11rem, 22cqi, 15rem)">
+    <div class="pw-head">
+      <h2 class="pw-title" id="opc-title">Choose three for Thursday</h2>
+      <p class="pw-intro">Add up to three plates to your session, then compare them at size. Your session stays in the page address, so you can send it to your tutor.</p>
+    </div>
+
+    <form class="pw-bar" method="get" data-pw-form>
+      {themeParam && <input type="hidden" name="theme" value={themeParam} />}
+      <fieldset class="pw-set">
+        <legend>Technique</legend>
+        <div class="pw-chips">
+          <label class="pw-chip">
+            <input type="radio" name="technique" value="" checked={!tech} />
+            <span>Any</span>
+          </label>
+          {
+            techniqueOptions.map(([value, t]) => (
+              <label class="pw-chip">
+                <input type="radio" name="technique" value={value} checked={tech === value} />
+                <span>{t.label}</span>
+                <span class="pw-n" aria-hidden="true">
+                  {count("technique", value)}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset class="pw-set">
+        <legend>Subject</legend>
+        <div class="pw-chips">
+          <label class="pw-chip">
+            <input type="radio" name="subject" value="" checked={!subj} />
+            <span>Any</span>
+          </label>
+          {
+            subjectOptions.map(([value, label]) => (
+              <label class="pw-chip">
+                <input type="radio" name="subject" value={value} checked={subj === value} />
+                <span>{label}</span>
+                <span class="pw-n" aria-hidden="true">
+                  {count("subject", value)}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div class="pw-search">
+        <label for="opc-q">Search titles, makers and accession numbers</label>
+        <div class="pw-search-row">
+          <input id="opc-q" type="search" name="q" value={q} placeholder="Hollar, lily, 1955.310…" autocomplete="off" data-pw-q />
+          <button type="submit" class="op-pill" data-pw-apply>Apply</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="pw-status">
+      <p class="pw-count" aria-live="polite" data-pw-count>Showing {visible.size} of {plates.length} plates</p>
+      {
+        techniqueOptions.map(([value, t]) => (
+          <p class="pw-note" data-pw-note={value} hidden={tech !== value}>
+            <span class="pw-note-name">{t.label}.</span> {t.note}
+          </p>
+        ))
+      }
+    </div>
+
+    <div class="pw-empty" role="status" data-pw-empty hidden={visible.size > 0}>
+      <p class="pw-empty-title">No plate matches all of that</p>
+      <p>Keep one of your choices:</p>
+      <div class="pw-ways" data-pw-ways></div>
+    </div>
+
+    <ul class="pw-grid">
+      {
+        plates.map((p, i) => (
+          <li class="pw-item" style={`--ar:${(p.width / p.height).toFixed(4)}`} data-pw-item data-id={p.id} data-search={hay(p)} data-technique={p.technique} data-subject={p.subject} hidden={!visible.has(p.id)}>
+            <div class="loupe">
+              <ui-dialog>
+                <ui-dialog-trigger>
+                  <button type="button" class="lp-trigger" aria-label={`Look closer: ${p.title}`} style={`--ar:${p.width}/${p.height}`}>
+                    <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+                    <span class="lp-hint" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="8.5" cy="8.5" r="5.5" />
+                        <path d="m13 13 4.5 4.5" />
+                      </svg>
+                      Look closer
+                    </span>
+                  </button>
+                </ui-dialog-trigger>
+                <ui-dialog-backdrop hidden class="lp-backdrop" />
+                <ui-dialog-content hidden class="lp-panel" data-lp data-mode="whole">
+                  <div class="lp-stage">
+                    <div class="lp-whole">
+                      <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+                    </div>
+                    <div class="lp-close" data-lp-close tabindex="0" role="region" aria-label={`${p.title}, enlarged to twice the file’s size. Scroll, drag or use the arrow keys to move.`} hidden>
+                      <img src={p.src} alt="" width={p.width * 2} height={p.height * 2} loading="lazy" decoding="async" draggable="false" />
+                    </div>
+                    <p class="lp-drag" aria-hidden="true">Drag to move · twice the file’s size</p>
+                    <div class="lp-modes" role="group" aria-label="View">
+                      <button type="button" class="lp-mode" data-lp-mode="whole" aria-pressed="true">Whole sheet</button>
+                      <button type="button" class="lp-mode" data-lp-mode="close" aria-pressed="false">Close-up</button>
+                    </div>
+                  </div>
+                  <div class="lp-side">
+                    <div class="lp-head">
+                      <div>
+                        <ui-dialog-title class="lp-title">{p.title}</ui-dialog-title>
+                        <ui-dialog-description class="lp-desc">{p.maker}, {p.date}</ui-dialog-description>
+                      </div>
+                      <ui-dialog-close>
+                        <button type="button" class="lp-x" aria-label={`Close ${p.title}`}>
+                          <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M4 4l12 12M16 4 4 16" />
+                          </svg>
+                        </button>
+                      </ui-dialog-close>
+                    </div>
+                    {p.series && <p class="lp-series">From <i>{p.series}</i></p>}
+                    <h3 class="lp-h">Look here</h3>
+                    <ul class="lp-details">
+                      {p.details.map((d) => (
+                        <li>
+                          <button type="button" class="lp-detail" data-lp-detail data-x={d.x} data-y={d.y}>
+                            <span class="crop lp-thumb" style={crop(p, d, 0.6)}>
+                              <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />
+                            </span>
+                            <span>{d.label}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <dl class="lp-facts">
+                      <div>
+                        <dt>Medium, as recorded</dt>
+                        <dd>{p.medium}</dd>
+                      </div>
+                      <div>
+                        <dt>Accession</dt>
+                        <dd>{p.accession}</dd>
+                      </div>
+                      <div>
+                        <dt>Our grouping</dt>
+                        <dd>
+                          {techniques[p.technique].label} · {subjects[p.subject]}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div class="lp-note">
+                      <h3 class="lp-h">How {techniques[p.technique].label.toLowerCase()} works</h3>
+                      <p>{techniques[p.technique].note}</p>
+                      <p class="lp-small">In general, not a description of this impression.</p>
+                    </div>
+                    <div class="lp-actions">
+                      <button type="button" class="op-pill op-session-toggle" data-ct-toggle data-id={p.id} aria-pressed="false" hidden>
+                        Add to session
+                      </button>
+                      <a class="lp-link lp-record" href={p.record} target="_blank" rel="noopener">
+                        Full record at the Cleveland Museum of Art<span class="sr"> (opens in a new tab)</span> ↗
+                      </a>
+                    </div>
+                    <p class="lp-small lp-credit">{p.credit} The close-up enlarges the open-access file to twice its own size, so the softest edges are the file’s, not the print’s.</p>
+                  </div>
+                </ui-dialog-content>
+              </ui-dialog>
+            </div>
+            <div class="pw-cap">
+              <div>
+                <h3 class="pw-name">{p.title}</h3>
+                <p class="pw-meta">
+                  {p.maker} · {p.date} · <span>{techniques[p.technique].label}</span>
+                </p>
+              </div>
+              <button type="button" class="op-pill op-session-toggle pw-toggle" data-ct-toggle data-id={p.id} aria-pressed="false" hidden>
+                Add to session
+              </button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="session-tray" data-session data-max={String(max)} data-initial={initial.join(",")} aria-label="Your session">
+    <p class="sr" aria-live="polite" data-ct-live></p>
+    <ab-compare-tray max={String(max)} data-ab-tray>
+      <div class="ss-bar" data-ct-bar hidden>
+        <p class="ss-label">
+          <span class="ss-name">Your session</span>
+          <span class="ss-count" data-ct-count>0 of {max}</span>
+        </p>
+        <ol class="ss-slots" data-ct-chips></ol>
+        <div class="ss-actions">
+          <ui-dialog>
+            <ui-dialog-trigger>
+              <button type="button" class="op-pill op-pill-solid ss-open">Compare at size</button>
+            </ui-dialog-trigger>
+            <ui-dialog-backdrop hidden class="cv-backdrop" />
+            <ui-dialog-content hidden class="cv-panel" data-cv data-mode="whole">
+              <div class="cv-head">
+                <div class="cv-head-text">
+                  <ui-dialog-title class="cv-title">Your session</ui-dialog-title>
+                  <ui-dialog-description class="cv-desc">Side by side at one height. Switch to details to compare the marks themselves, each at its file's full resolution.</ui-dialog-description>
+                </div>
+                <div class="cv-modes" role="group" aria-label="View">
+                  <button type="button" class="cv-mode" data-cv-mode="whole" aria-pressed="true">Whole sheets</button>
+                  <button type="button" class="cv-mode" data-cv-mode="detail" aria-pressed="false">Details</button>
+                </div>
+                <ui-dialog-close>
+                  <button type="button" class="cv-x" aria-label="Close your session">
+                    <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path d="M4 4l12 12M16 4 4 16" />
+                    </svg>
+                  </button>
+                </ui-dialog-close>
+              </div>
+
+              <div class="cv-scroll" tabindex="0" role="region" aria-label="Plates in your session">
+                <ol class="cv-cols">
+                  {
+                    plates.map((p) => {
+                      const d = p.details[0];
+                      return (
+                        <li class="cv-col" data-cv-col={p.id} hidden>
+                          <div class="cv-sheet">
+                            <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" />
+                          </div>
+                          <div class="cv-detail">
+                            <div class="crop" style={crop(p, d)}>
+                              <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" />
+                            </div>
+                            <p class="cv-detail-label">Detail: {d.label.charAt(0).toLowerCase() + d.label.slice(1)}</p>
+                          </div>
+                          <p class="cv-name">
+                            <span class="cv-n" data-cv-n aria-hidden="true" />
+                            <span class="cv-plate-title">{p.title}</span>
+                            <span class="cv-by">
+                              {p.maker}, {p.date}
+                            </span>
+                          </p>
+                          <dl class="cv-facts">
+                            <div>
+                              <dt>Technique</dt>
+                              <dd>{techniques[p.technique].label}</dd>
+                            </div>
+                            <div>
+                              <dt>Medium, as recorded</dt>
+                              <dd>{p.medium}</dd>
+                            </div>
+                            <div>
+                              <dt>Subject</dt>
+                              <dd>{subjects[p.subject]}</dd>
+                            </div>
+                            <div>
+                              <dt>Accession</dt>
+                              <dd>{p.accession}</dd>
+                            </div>
+                          </dl>
+                          <p class="cv-links">
+                            <a class="lp-link" href={p.record} target="_blank" rel="noopener">
+                              Full record<span class="sr"> for {p.title} (opens in a new tab)</span> ↗
+                            </a>
+                            <button type="button" class="cv-remove" data-cv-remove={p.id}>
+                              Remove<span class="sr"> {p.title}</span>
+                            </button>
+                          </p>
+                        </li>
+                      );
+                    })
+                  }
+                </ol>
+              </div>
+
+              <div class="cv-foot">
+                <button type="button" class="op-pill" data-cv-copy>Copy link to this session</button>
+                <span class="cv-copied" data-cv-copied aria-live="polite"></span>
+                <ui-dialog-close>
+                  <button type="button" class="op-pill op-pill-solid">Back to the plates</button>
+                </ui-dialog-close>
+              </div>
+            </ui-dialog-content>
+          </ui-dialog>
+          <button type="button" class="ss-clear" data-ct-clear>Clear</button>
+        </div>
+      </div>
+      <script type="application/json" data-ct-items set:html={JSON.stringify(trayItems).replace(/</g, "\\u003c")} />
+    </ab-compare-tray>
+  </section>
+</div>
+
+<script>
+  import "@ui-sdk/web/dialog";
+  import { createChange, createSelection, definePrimitive } from "@ui-sdk/core";
+  import { createParts, wrappedButton } from "@ui-sdk/web";
+
+  // The stock CompareTray primitive, unchanged; a stock tray on the same page defines the same element first.
+  interface TrayOptions {
+    max?: number;
+    value?: string[];
+    defaultValue?: string[];
+    onValueChange?: (value: string[], details: { reason: string; event?: Event }) => void;
+  }
+  const comparePrimitive = definePrimitive({
+    name: "ab-compare-tray",
+    options: { max: "number", value: "value", defaultValue: "value", onValueChange: "callback" },
+    controlled: ["value"],
+    state: (options: TrayOptions) => ({ value: options.value ?? options.defaultValue ?? ([] as string[]) }),
+    sync: (options: TrayOptions) => (options.value === undefined ? {} : { value: options.value }),
+    api: (context) => {
+      const change = createChange(context);
+      const max = () => {
+        const limit = context.options().max;
+        return typeof limit === "number" && limit > 0 ? limit : 3;
+      };
+      const selection = createSelection(context, {
+        key: "value",
+        multiple: () => true,
+        order: () => context.store.get().value,
+        selectable: (id) => {
+          const cur = context.store.get().value;
+          return cur.includes(id) || cur.length < max();
+        },
+        set: (next, details) => next.length <= max() && change("value", next, details),
+      });
+      return {
+        max,
+        toggle: (id: string, event?: Event) => selection.toggle(id, { reason: "toggle-press", event }),
+        remove: (id: string, event?: Event) => {
+          const cur = context.store.get().value;
+          if (cur.includes(id)) change("value", cur.filter((x) => x !== id), { reason: "chip-remove", event });
+        },
+        clear: (event?: Event) => {
+          change("value", [], { reason: "clear-press", event });
+        },
+      };
+    },
+    slots: (slot) => ({
+      root: slot({
+        attrs: (state, part) => ({
+          "data-count": String(state.value.length),
+          "data-full": state.value.length >= part.api.max() ? "" : undefined,
+        }),
+      }),
+      toggle: slot<{ value: string }>({ props: { value: "string" } }),
+    }),
+  });
+  if (typeof customElements !== "undefined" && !customElements.get("ab-compare-tray")) {
+    createParts(comparePrimitive, {
+      root: { tag: "ab-compare-tray", display: "block", api: ["toggle", "remove", "clear"] },
+      toggle: { tag: "ab-compare-toggle", target: wrappedButton, display: "contents" },
+    });
+  }
+  type TrayApi = { toggle: (id: string, e?: Event) => void; remove: (id: string) => void; clear: () => void };
+  type TrayItem = { id: string; title: string; src: string; ar: number };
+
+  const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The gallery's /blocks frames stretch to their page, so the viewport is the whole page there. Panels then take the
+  // frame's own screen height and open beside their trigger, where the visitor is looking.
+  const frame = window.frameElement;
+  const fitted = Boolean(frame?.hasAttribute("data-fit"));
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-opc]")) {
+    if (fitted) root.dataset.fitted = "";
+
+    // Close look (customized DetailDialog).
+    const setMode = (panel: HTMLElement, mode: string) => {
+      panel.dataset.mode = mode;
+      const close = panel.querySelector<HTMLElement>("[data-lp-close]");
+      if (close) close.hidden = mode !== "close";
+      for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-lp-mode]")) b.setAttribute("aria-pressed", String(b.dataset.lpMode === mode));
+    };
+    const centre = (panel: HTMLElement, x: number, y: number) => {
+      const box = panel.querySelector<HTMLElement>("[data-lp-close]");
+      const img = box?.querySelector("img");
+      if (!box || !img) return;
+      box.scrollTo({ left: (x / 100) * img.offsetWidth - box.clientWidth / 2, top: (y / 100) * img.offsetHeight - box.clientHeight / 2, behavior: reduce() ? "auto" : "smooth" });
+    };
+    root.addEventListener(
+      "click",
+      (event) => {
+        if (!fitted) return;
+        const trigger = event.target instanceof Element ? event.target.closest("ui-dialog-trigger button") : null;
+        const panel = trigger?.closest("ui-dialog")?.querySelector<HTMLElement>("ui-dialog-content");
+        if (!trigger || !panel) return;
+        const screen = Math.min(Math.max(Number(frame?.getAttribute("height")) || 820, 640), window.innerHeight);
+        const r = trigger.getBoundingClientRect();
+        const top = Math.max(0, Math.min(r.top + r.height / 2 - screen / 2, window.innerHeight - screen));
+        panel.style.setProperty("--fit-top", `${Math.round(top)}px`);
+        panel.style.setProperty("--fit-h", `${screen}px`);
+      },
+      true,
+    );
+    root.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const panel = target?.closest<HTMLElement>("[data-lp]");
+      if (!panel) return;
+      const mode = target?.closest<HTMLButtonElement>("[data-lp-mode]");
+      if (mode) {
+        setMode(panel, mode.dataset.lpMode ?? "whole");
+        if (mode.dataset.lpMode === "close") {
+          const first = panel.querySelector<HTMLButtonElement>("[data-lp-detail]");
+          requestAnimationFrame(() => centre(panel, Number(first?.dataset.x ?? 50), Number(first?.dataset.y ?? 50)));
+        }
+        return;
+      }
+      const detail = target?.closest<HTMLButtonElement>("[data-lp-detail]");
+      if (detail) {
+        setMode(panel, "close");
+        requestAnimationFrame(() => centre(panel, Number(detail.dataset.x), Number(detail.dataset.y)));
+      }
+    });
+    // Drag to pan the close-up with a mouse; touch already pans a scroll box, and the arrow keys scroll it when focused.
+    let drag: { box: HTMLElement; x: number; y: number; l: number; t: number } | null = null;
+    const move = (event: PointerEvent) => {
+      if (!drag) return;
+      drag.box.scrollLeft = drag.l - (event.clientX - drag.x);
+      drag.box.scrollTop = drag.t - (event.clientY - drag.y);
+    };
+    const up = () => {
+      if (drag) delete drag.box.dataset.dragging;
+      drag = null;
+      window.removeEventListener("pointermove", move);
+    };
+    root.addEventListener("pointerdown", (event) => {
+      const box = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-lp-close]") : null;
+      if (!box || event.pointerType !== "mouse") return;
+      drag = { box, x: event.clientX, y: event.clientY, l: box.scrollLeft, t: box.scrollTop };
+      box.dataset.dragging = "";
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up, { once: true });
+    });
+
+    // The wall (customized FilterCollection): the GET form filters in place once the script runs.
+    const wall = root.querySelector<HTMLElement>("[data-plate-wall]");
+    const form = wall?.querySelector<HTMLFormElement>("[data-pw-form]");
+    if (!wall || !form) continue;
+    const q = wall.querySelector<HTMLInputElement>("[data-pw-q]");
+    const items = [...wall.querySelectorAll<HTMLElement>("[data-pw-item]")];
+    const count = wall.querySelector<HTMLElement>("[data-pw-count]");
+    const empty = wall.querySelector<HTMLElement>("[data-pw-empty]");
+    const ways = wall.querySelector<HTMLElement>("[data-pw-ways]");
+    const notes = [...wall.querySelectorAll<HTMLElement>("[data-pw-note]")];
+    wall.querySelector<HTMLElement>("[data-pw-apply]")?.setAttribute("hidden", "");
+
+    const radio = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? "";
+    const labelOf = (name: string, value: string) =>
+      form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`)?.parentElement?.querySelector("span")?.textContent ?? value;
+    const matches = (s: { q: string; technique: string; subject: string }) =>
+      items.filter((el) => (!s.q || (el.dataset.search ?? "").includes(s.q)) && (!s.technique || el.dataset.technique === s.technique) && (!s.subject || el.dataset.subject === s.subject));
+    const set = (name: string, value: string) => {
+      const input = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+      if (input) input.checked = true;
+    };
+    const apply = () => {
+      const state = { q: (q?.value ?? "").trim().toLowerCase(), technique: radio("technique"), subject: radio("subject") };
+      const shown = new Set(matches(state));
+      for (const el of items) el.hidden = !shown.has(el);
+      if (count) count.textContent = `Showing ${shown.size} of ${items.length} plates`;
+      for (const n of notes) n.hidden = n.dataset.pwNote !== state.technique;
+      if (empty) empty.hidden = shown.size > 0;
+      if (ways && shown.size === 0) {
+        const options: { label: string; run: () => void; n: number }[] = [];
+        if (state.technique)
+          options.push({ label: `Only ${labelOf("technique", state.technique).toLowerCase()}`, n: matches({ ...state, subject: "", q: "" }).length, run: () => { set("subject", ""); if (q) q.value = ""; } });
+        if (state.subject)
+          options.push({ label: `Only ${labelOf("subject", state.subject).toLowerCase()}`, n: matches({ ...state, technique: "", q: "" }).length, run: () => { set("technique", ""); if (q) q.value = ""; } });
+        if (state.q) options.push({ label: `Only “${q?.value.trim()}”`, n: matches({ q: state.q, technique: "", subject: "" }).length, run: () => { set("technique", ""); set("subject", ""); } });
+        options.push({ label: "All plates", n: items.length, run: () => { set("technique", ""); set("subject", ""); if (q) q.value = ""; } });
+        ways.replaceChildren(
+          ...options.map((o) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "op-pill";
+            b.textContent = `${o.label} (${o.n})`;
+            b.addEventListener("click", () => {
+              o.run();
+              queueMicrotask(() => {
+                apply();
+                form.querySelector<HTMLInputElement>("input[type=radio]:checked")?.focus();
+              });
+            });
+            return b;
+          }),
+        );
+      }
+    };
+    // Search already applies on input. Its blur-time change would rebuild the ways out under the pointer.
+    form.addEventListener("change", (event) => {
+      if (event.target !== q) apply();
+    });
+    q?.addEventListener("input", apply);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      apply();
+    });
+    // A filtered address can arrive empty; build its ways out.
+    if (empty && !empty.hidden) apply();
+    // The session (customized CompareTray, detached mode): data-ct-toggle buttons on the wall and in each close look.
+    const section = root.querySelector<HTMLElement>("[data-session]");
+    const tray = section?.querySelector<HTMLElement & { api?: TrayApi }>("[data-ab-tray]");
+    if (!section || !tray) continue;
+    // In a fitted gallery frame the page is the viewport, so a bar pinned to its foot would sit out of view. Hang it
+    // above the plates instead.
+    const grid = wall.querySelector<HTMLElement>(".pw-grid");
+    if (fitted && grid) {
+      section.classList.add("ss-inline");
+      grid.parentElement?.insertBefore(section, grid);
+    }
+    const max = Number(section.dataset.max ?? 3);
+    const bar = section.querySelector<HTMLElement>("[data-ct-bar]");
+    const counter = section.querySelector<HTMLElement>("[data-ct-count]");
+    const live = section.querySelector<HTMLElement>("[data-ct-live]");
+    const slots = section.querySelector<HTMLOListElement>("[data-ct-chips]");
+    const panel = section.querySelector<HTMLElement>("[data-cv]");
+    let list: TrayItem[] = [];
+    try {
+      list = JSON.parse(section.querySelector("[data-ct-items]")?.textContent ?? "[]");
+    } catch {}
+    const known = new Map(list.map((item) => [item.id, item]));
+    let current: string[] = [];
+
+    const toggles = () => [...root.querySelectorAll<HTMLButtonElement>("[data-ct-toggle][data-id]")].filter((b) => known.has(b.dataset.id ?? ""));
+    for (const btn of toggles()) btn.hidden = false;
+    const shown = (el: HTMLElement) => el.getClientRects().length > 0;
+    const focusToggle = (id?: string) => {
+      const visibleToggles = toggles().filter(shown);
+      const barButton = bar?.querySelector<HTMLButtonElement>("button");
+      // With every plate filtered out and the session emptied, the search field is the visible place to carry on.
+      (visibleToggles.find((b) => !id || b.dataset.id === id) ?? visibleToggles[0] ?? (barButton && shown(barButton) ? barButton : q))?.focus();
+    };
+    const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) => Object.assign(document.createElement(tag), props);
+    const titleOf = (id: string) => known.get(id)?.title ?? id;
+
+    root.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const btn = target?.closest<HTMLButtonElement>("[data-ct-toggle][data-id]");
+      if (btn && known.has(btn.dataset.id ?? "")) {
+        if (btn.getAttribute("aria-disabled") === "true") {
+          if (live) live.textContent = `Your session is full. Remove a plate to add ${titleOf(btn.dataset.id ?? "")}.`;
+          return;
+        }
+        tray.api?.toggle(btn.dataset.id ?? "", event);
+        return;
+      }
+      const remove = target?.closest<HTMLElement>("[data-cv-remove]");
+      if (remove && panel?.contains(remove)) {
+        const id = remove.dataset.cvRemove ?? "";
+        const close = panel.querySelector<HTMLElement>(".cv-x");
+        // Removing the last plate would hide the bar that holds this open panel, so close it first and return to the wall.
+        if (current.length === 1 && current[0] === id) {
+          close?.click();
+          tray.api?.remove(id);
+          requestAnimationFrame(() => focusToggle(id));
+          return;
+        }
+        tray.api?.remove(id);
+        close?.focus();
+        return;
+      }
+      const mode = target?.closest<HTMLButtonElement>("[data-cv-mode]");
+      if (mode && panel?.contains(mode)) {
+        panel.dataset.mode = mode.dataset.cvMode ?? "whole";
+        for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-cv-mode]")) b.setAttribute("aria-pressed", String(b === mode));
+        return;
+      }
+      const copy = target?.closest<HTMLElement>("[data-cv-copy]");
+      if (copy && panel?.contains(copy)) {
+        const url = new URL(location.href);
+        url.searchParams.set("session", current.join(","));
+        url.hash = "";
+        url.search = url.search.replace(/%2C/g, ",");
+        const note = panel.querySelector<HTMLElement>("[data-cv-copied]");
+        const done = (text: string) => note && (note.textContent = text);
+        if (navigator.clipboard) navigator.clipboard.writeText(url.toString()).then(() => done("Link copied."), () => done(url.toString()));
+        else done(url.toString());
+      }
+    });
+
+    const render = (ids: string[], announce = true) => {
+      current = ids;
+      if (bar) bar.hidden = ids.length === 0;
+      if (bar && !section.classList.contains("ss-inline")) document.documentElement.style.scrollPaddingBottom = ids.length ? `${bar.offsetHeight + 24}px` : "";
+      if (counter) counter.textContent = `${ids.length} of ${max}`;
+      if (announce && live) live.textContent = ids.length ? `${ids.length} of ${max} plates in your session.` : "Session cleared.";
+      const full = ids.length >= max;
+      for (const btn of toggles()) {
+        const id = btn.dataset.id ?? "";
+        const at = ids.indexOf(id);
+        const blocked = at < 0 && full;
+        btn.setAttribute("aria-pressed", String(at >= 0));
+        if (blocked) btn.setAttribute("aria-disabled", "true");
+        else btn.removeAttribute("aria-disabled");
+        if (at >= 0) {
+          const n = make("span", { className: "op-n", textContent: String(at + 1) });
+          n.setAttribute("aria-hidden", "true");
+          btn.replaceChildren(n, document.createTextNode("In session"));
+        } else btn.textContent = blocked ? "Session full" : "Add to session";
+      }
+      slots?.replaceChildren(
+        ...Array.from({ length: max }, (_, i) => {
+          const id = ids[i];
+          const li = make("li", { className: id ? "ss-slot" : "ss-slot ss-empty" });
+          if (!id) {
+            li.appendChild(make("span", { className: "sr", textContent: "Empty place" }));
+            return li;
+          }
+          const btn = make("button", { type: "button", className: "ss-chip" });
+          btn.setAttribute("aria-label", `Remove ${titleOf(id)} from your session`);
+          btn.title = titleOf(id);
+          btn.appendChild(make("img", { src: known.get(id)?.src ?? "", alt: "" }));
+          const n = make("span", { className: "ss-n", textContent: String(i + 1) });
+          n.setAttribute("aria-hidden", "true");
+          btn.appendChild(n);
+          btn.addEventListener("click", () => {
+            tray.api?.remove(id);
+            focusToggle(id);
+          });
+          li.appendChild(btn);
+          return li;
+        }),
+      );
+      if (panel) {
+        panel.style.setProperty("--n", String(Math.max(ids.length, 1)));
+        // Whole sheets share one height: each column's share of the width follows its sheet's proportions.
+        panel.style.setProperty("--cols", ids.map((id) => `minmax(0, ${known.get(id)?.ar ?? 1}fr)`).join(" ") || "1fr");
+        for (const col of panel.querySelectorAll<HTMLElement>("[data-cv-col]")) {
+          const at = ids.indexOf(col.dataset.cvCol ?? "");
+          col.hidden = at < 0;
+          col.style.order = String(at);
+          const n = col.querySelector<HTMLElement>("[data-cv-n]");
+          if (n) n.textContent = String(at + 1);
+        }
+        const copied = panel.querySelector<HTMLElement>("[data-cv-copied]");
+        if (copied) copied.textContent = "";
+      }
+      // The session lives in the page address, so it can be sent or reopened.
+      const url = new URL(location.href);
+      if (ids.length) url.searchParams.set("session", ids.join(","));
+      else url.searchParams.delete("session");
+      url.search = url.search.replace(/%2C/g, ",");
+      history.replaceState(history.state, "", url);
+    };
+
+    tray.addEventListener("valuechange", (event) => render((event as CustomEvent<{ value?: string[] }>).detail?.value ?? [], true));
+    section.querySelector<HTMLButtonElement>("[data-ct-clear]")?.addEventListener("click", () => {
+      tray.api?.clear();
+      focusToggle();
+    });
+
+    const fromUrl = new URL(location.href).searchParams.get("session") ?? "";
+    const start = (fromUrl || section.dataset.initial || "").split(",").filter((id) => known.has(id)).slice(0, max);
+    render([], false);
+    customElements.whenDefined("ab-compare-tray").then(() => {
+      for (const id of start) tray.api?.toggle(id);
+      if (start.length) render(start, false);
+    });
+  }
+</script>
+
+<style>
+  :global(body.canvas:has(.opc)) {
+    container-type: inline-size;
+  }
+  .opc *,
+  .opc *::before,
+  .opc *::after {
+    box-sizing: border-box;
+  }
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  /* Default specimen art direction: Open Plates' print room. A near-black viewing ground so coloured plates and grey
+     etching paper both read as objects on a table; Instrument Serif titles in italic, as print titles are set, and
+     Archivo for everything else. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .opc {
+    color-scheme: dark;
+    --color-bg: #121311;
+    --color-surface: #1c1d1a;
+    --color-text: #efeee8;
+    --color-muted: #aeada4;
+    --color-accent: #ff6b3d;
+    --color-on-accent: #170703;
+    --color-border: #75766d;
+    --color-rule: #34352f;
+    --color-link: #ff8c66;
+    --color-focus: #ff8c66;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-action: "Archivo", system-ui, sans-serif;
+    --width-content: 84rem;
+    --space-gutter: clamp(1rem, 3vw, 2.5rem);
+    --color-inverse-bg: #efeee8;
+    --color-inverse-text: #121311;
+    --op-ground: #0a0b0a;
+    --op-shadow: 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px rgb(0 0 0 / 0.45);
+  }
+  .opc {
+    overflow-wrap: anywhere;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    line-height: 1.5;
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.65rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--color-surface, #f3f4f1);
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-muted, #555c62);
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  .wrap {
+    inline-size: min(var(--width-content, 72rem), 100%);
+    margin-inline: auto;
+    padding-inline: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+  }
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin-block: 0;
+    padding-block: 1.25rem 0;
+  }
+  .brand-name {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+  .brand-sub {
+    font-size: 0.8125rem;
+    color: var(--color-muted, #555c62);
+  }
+  .op-pill,
+  .pw-ways :global(.op-pill) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-block-size: 44px;
+    padding: 0.55rem 1.15rem;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text, #1b1f22);
+    font: 600 0.9375rem/1.2 var(--font-action, var(--font-body, system-ui, sans-serif));
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .op-pill:hover,
+  .pw-ways :global(.op-pill:hover) {
+    border-color: var(--color-text, #1b1f22);
+  }
+  .op-pill:focus-visible,
+  .pw-ways :global(.op-pill:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+
+  /* Customized FilterCollection: a wall of plates. */
+  .plate-wall {
+    container-type: inline-size;
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
+  }
+  .pw-head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .pw-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    overflow-wrap: normal;
+  }
+  .pw-intro {
+    margin: 0;
+    max-inline-size: 46ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  @container (min-width: 56rem) {
+    .pw-head {
+      grid-template-columns: auto minmax(0, 30rem);
+      justify-content: space-between;
+      align-items: end;
+      column-gap: 3rem;
+    }
+  }
+  .pw-bar {
+    display: grid;
+    gap: 1rem 2.5rem;
+    margin-bottom: 1rem;
+  }
+  @container (min-width: 64rem) {
+    .pw-bar {
+      grid-template-columns: auto auto minmax(16rem, 1fr);
+      align-items: start;
+    }
+  }
+  .pw-set {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pw-set legend,
+  .pw-search label {
+    display: block;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-muted, #555c62);
+  }
+  .pw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .pw-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0.3rem 1rem;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: 1.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+  }
+  .pw-chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .pw-chip:hover {
+    border-color: var(--color-text, #1b1f22);
+  }
+  .pw-chip:has(input:checked) {
+    background: var(--color-text, #1b1f22);
+    border-color: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+  }
+  .pw-chip:has(input:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .pw-n {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+  .pw-search {
+    min-inline-size: 0;
+  }
+  .pw-search-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .pw-search input {
+    flex: 1;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text, #1b1f22);
+    font: inherit;
+    font-size: max(16px, 0.9375rem);
+  }
+  .pw-search input::placeholder {
+    color: var(--color-muted, #555c62);
+    opacity: 1;
+  }
+  .pw-search input:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  [data-pw-apply][hidden],
+  .pw-note[hidden],
+  .pw-empty[hidden],
+  .pw-item[hidden] {
+    display: none;
+  }
+  .pw-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    min-block-size: 2.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .pw-count {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-muted, #555c62);
+  }
+  .pw-note {
+    margin: 0;
+    max-inline-size: 62ch;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+  .pw-note-name {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: 1.25em;
+  }
+  .pw-empty {
+    padding: 2.5rem 0;
+  }
+  .pw-empty p {
+    margin: 0 0 0.75rem;
+    color: var(--color-muted, #555c62);
+  }
+  .pw-empty .pw-empty-title {
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    line-height: 1;
+  }
+  .pw-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  /* Justified rows: each plate's width grows with its aspect ratio, so every plate in a row shares one height. */
+  .pw-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(2rem, 3vw, 3rem) clamp(1rem, 2.5vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pw-grid::after {
+    content: "";
+    flex: 10 1 0;
+  }
+  .pw-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    flex: var(--ar) 1 calc(var(--ar) * var(--row));
+    min-inline-size: 0;
+    max-inline-size: calc(var(--ar) * var(--row) * 1.45);
+  }
+  @container (max-width: 40rem) {
+    .pw-item {
+      flex-basis: 100%;
+      max-inline-size: none;
+    }
+  }
+  .pw-cap {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  .pw-name {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.6rem);
+    line-height: 1.05;
+    overflow-wrap: normal;
+  }
+  .pw-meta {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-muted, #555c62);
+  }
+  .loupe {
+    overflow-wrap: anywhere;
+  }
+
+  /* Session toggles read their own state; the number is the plate's place in the session. */
+  .op-pill-solid {
+    background: var(--color-accent, #1f4f5f);
+    border-color: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .op-pill-solid:hover {
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 86%, white);
+    border-color: transparent;
+  }
+  .op-session-toggle[hidden] {
+    display: none;
+  }
+  .op-session-toggle[aria-pressed="true"] {
+    background: var(--color-text, #1b1f22);
+    border-color: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+  }
+  .op-session-toggle[aria-disabled="true"] {
+    color: var(--color-muted, #555c62);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .op-session-toggle :global(.op-n) {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.5em;
+    block-size: 1.5em;
+    border-radius: 50%;
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    font-size: 0.8em;
+  }
+  .pw-toggle {
+    flex: none;
+  }
+
+  /* Customized CompareTray: the session bar and the comparison at size. */
+  .session-tray {
+    overflow-wrap: anywhere;
+  }
+  .ss-bar[hidden],
+  .cv-col[hidden] {
+    display: none;
+  }
+  .ss-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 30;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 1.5rem);
+    margin-inline: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    border-radius: 2rem;
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+  }
+  .ss-inline {
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .ss-inline .ss-bar {
+    position: static;
+    margin-inline: 0;
+    box-shadow: none;
+  }
+  .ss-label {
+    display: grid;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .ss-name {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: 1.3rem;
+  }
+  .ss-count {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+  }
+  .ss-slots {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ss-slots :global(.ss-slot) {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .ss-slots :global(.ss-empty) {
+    border: 1.5px dashed color-mix(in oklab, var(--color-inverse-text, #ffffff) 40%, transparent);
+    border-radius: 50%;
+  }
+  .ss-slots :global(.ss-chip) {
+    position: relative;
+    display: block;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .ss-slots :global(.ss-chip img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .ss-slots :global(.ss-n) {
+    position: absolute;
+    inset: -4px -4px auto auto;
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 50%;
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+  .ss-slots :global(.ss-chip:hover img) {
+    opacity: 0.6;
+  }
+  .ss-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .ss-clear {
+    min-block-size: 44px;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: 600 0.875rem/1 var(--font-action, var(--font-body, system-ui, sans-serif));
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .ss-clear:focus-visible,
+  .ss-slots :global(.ss-chip:focus-visible) {
+    outline: 3px solid var(--color-accent, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .cv-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(5 5 5 / 0.8);
+  }
+  .cv-panel {
+    --_screen: 100dvh;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    margin: 0;
+    inline-size: 100%;
+    block-size: var(--_screen);
+    max-inline-size: none;
+    max-block-size: none;
+    display: flex;
+    flex-direction: column;
+    background: var(--op-ground, var(--color-bg, #ffffff));
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+    transition: opacity var(--duration, 160ms) ease;
+  }
+  [data-fitted] .cv-panel {
+    --_screen: var(--fit-h, 100dvh);
+    inset: var(--fit-top, 0px) 0 auto;
+  }
+  .cv-panel[hidden] {
+    display: none;
+  }
+  .cv-panel[data-starting-style],
+  .cv-panel[data-ending-style] {
+    opacity: 0;
+  }
+  .cv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    border-bottom: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .cv-head-text {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+  }
+  .cv-title {
+    display: block;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.4rem);
+    line-height: 1;
+  }
+  .cv-desc {
+    display: block;
+    margin-top: 0.35rem;
+    max-inline-size: 60ch;
+    color: var(--color-muted, #555c62);
+    font-size: 0.875rem;
+  }
+  .cv-modes {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .cv-mode {
+    min-block-size: 44px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-muted, #555c62);
+    font: 600 0.875rem/1 var(--font-action, var(--font-body, system-ui, sans-serif));
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cv-mode[aria-pressed="true"] {
+    background: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+  }
+  .cv-x {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text, #1b1f22);
+    cursor: pointer;
+  }
+  :is(.cv-mode, .cv-x, .cv-remove):focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+  .cv-scroll {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+  }
+  .cv-scroll:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  /* One column per plate; rows are shared (subgrid), so names and records line up across the session. */
+  .cv-cols {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 20rem);
+    grid-template-rows: auto auto auto auto;
+    gap: 0 clamp(1rem, 2.5vw, 2.5rem);
+    min-inline-size: 100%;
+    inline-size: max-content;
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem) var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) 2rem;
+    list-style: none;
+  }
+  @media (min-width: 48rem) {
+    .cv-cols {
+      inline-size: auto;
+      grid-template-columns: var(--cols, 1fr);
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    [data-mode="detail"] .cv-cols {
+      grid-template-columns: repeat(var(--n, 1), minmax(0, 22rem));
+      justify-content: center;
+    }
+  }
+  .cv-col {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 1rem;
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+  .cv-sheet {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    block-size: clamp(16rem, calc(var(--_screen) * 0.52), 36rem);
+  }
+  .cv-sheet img {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  }
+  /* In the phone swipe row the columns size to their content, so the sheet's height leads and its width follows. */
+  @media (max-width: 47.99rem) {
+    .cv-sheet img {
+      block-size: 100%;
+      max-inline-size: none;
+    }
+  }
+  .cv-detail {
+    display: none;
+  }
+  [data-mode="detail"] .cv-sheet {
+    display: none;
+  }
+  [data-mode="detail"] .cv-detail {
+    display: block;
+  }
+  .cv-detail .crop {
+    inline-size: 100%;
+    max-block-size: clamp(16rem, calc(var(--_screen) * 0.52), 36rem);
+  }
+  .cv-detail-label {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-muted, #555c62);
+  }
+  .cv-name {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.1rem 0.75rem;
+    align-items: baseline;
+    margin: 0.5rem 0 0;
+  }
+  .cv-n {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .cv-plate-title {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 1.05;
+    overflow-wrap: normal;
+  }
+  .cv-by {
+    font-size: 0.875rem;
+    color: var(--color-muted, #555c62);
+  }
+  .cv-facts {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    align-self: start;
+  }
+  .cv-facts div {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    font-size: 0.875rem;
+  }
+  .cv-facts dt {
+    font-size: 0.75rem;
+    color: var(--color-muted, #555c62);
+  }
+  .cv-facts dd {
+    margin: 0;
+  }
+  .cv-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    margin: 0;
+  }
+  .cv-links a,
+  .cv-remove {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-size: 0.875rem;
+  }
+  .cv-remove {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-muted, #555c62);
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .cv-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0.75rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem));
+    border-top: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .cv-copied {
+    margin-inline-end: auto;
+    order: -1;
+    font-size: 0.875rem;
+    color: var(--color-muted, #555c62);
+  }
+
+  /* Customized DetailDialog: the plate is the trigger and the panel is a full-screen print room. */
+  ui-dialog:not(:defined) ui-dialog-trigger {
+    display: contents;
+  }
+  ui-dialog-backdrop[hidden],
+  ui-dialog-content[hidden],
+  [data-lp-close][hidden] {
+    display: none;
+  }
+  .lp-trigger {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+  .lp-trigger img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: var(--ar);
+    box-shadow: var(--op-shadow, 0 10px 28px rgb(0 0 0 / 0.18));
+  }
+  .lp-trigger:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .lp-hint {
+    position: absolute;
+    inset: auto 0.6rem 0.6rem auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(18 19 17 / 0.82);
+    color: #efeee8;
+    font: 600 0.8125rem/1 var(--font-action, var(--font-body, system-ui, sans-serif));
+    opacity: 0;
+    transition: opacity var(--duration, 160ms);
+  }
+  .lp-trigger:is(:hover, :focus-visible) .lp-hint {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .lp-hint {
+      opacity: 1;
+      font-size: 0;
+      gap: 0;
+      padding: 0.5rem;
+    }
+  }
+
+  .lp-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(5 5 5 / 0.8);
+  }
+  .lp-panel {
+    --_screen: 100dvh;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    margin: 0;
+    inline-size: 100%;
+    block-size: var(--_screen);
+    max-inline-size: none;
+    max-block-size: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+    transition: opacity var(--duration, 160ms) ease;
+  }
+  [data-fitted] .lp-panel {
+    --_screen: var(--fit-h, 100dvh);
+    inset: var(--fit-top, 0px) 0 auto;
+  }
+  .lp-panel[data-starting-style],
+  .lp-panel[data-ending-style] {
+    opacity: 0;
+  }
+  /* The viewing ground stays dark in every theme, like a lightbox, so its controls carry their own colours. */
+  .lp-stage {
+    position: relative;
+    block-size: calc(var(--_screen) * 0.62);
+    background: #0a0b0a;
+  }
+  .lp-whole {
+    position: absolute;
+    inset: 0;
+    --_pad: 1.25rem;
+    --_foot: 4.5rem;
+  }
+  [data-mode="close"] .lp-whole {
+    display: none;
+  }
+  .lp-whole img {
+    position: absolute;
+    inset: var(--_pad) var(--_pad) var(--_foot);
+    margin: auto;
+    max-inline-size: calc(100% - 2 * var(--_pad));
+    max-block-size: calc(100% - var(--_pad) - var(--_foot));
+    inline-size: auto;
+    block-size: auto;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+  }
+  .lp-close {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    cursor: grab;
+    scrollbar-color: #75766d transparent;
+  }
+  .lp-close[data-dragging] {
+    cursor: grabbing;
+  }
+  .lp-close img {
+    display: block;
+    max-inline-size: none;
+    user-select: none;
+  }
+  .lp-close:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: -3px;
+  }
+  .lp-drag {
+    display: none;
+    position: absolute;
+    inset: 0.9rem auto auto 0.9rem;
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(18 19 17 / 0.85);
+    color: #efeee8;
+    font-size: 0.8125rem;
+    pointer-events: none;
+  }
+  [data-mode="close"] .lp-drag {
+    display: block;
+  }
+  .lp-modes {
+    position: absolute;
+    inset: auto auto 0.9rem 50%;
+    translate: -50% 0;
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgb(18 19 17 / 0.88);
+    border: 1px solid #34352f;
+  }
+  .lp-mode {
+    min-block-size: 44px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #c9c8bf;
+    font: 600 0.875rem/1 var(--font-action, var(--font-body, system-ui, sans-serif));
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .lp-mode[aria-pressed="true"] {
+    background: #efeee8;
+    color: #121311;
+  }
+  .lp-mode:focus-visible {
+    outline: 3px solid #ff8c66;
+    outline-offset: 2px;
+  }
+
+  .lp-side {
+    padding: 1.5rem var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) 2.5rem;
+  }
+  .lp-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .lp-title {
+    display: block;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-style: italic;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    overflow-wrap: normal;
+  }
+  .lp-desc {
+    display: block;
+    margin-top: 0.5rem;
+    color: var(--color-muted, #555c62);
+    font-size: 1rem;
+  }
+  .lp-x {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text, #1b1f22);
+    cursor: pointer;
+  }
+  .lp-series {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-muted, #555c62);
+  }
+  .lp-h {
+    margin: 1.75rem 0 0.75rem;
+    font: 600 0.875rem/1.2 var(--font-body, system-ui, sans-serif);
+    color: var(--color-muted, #555c62);
+  }
+  .lp-details {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lp-detail {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text, #1b1f22);
+    font: 500 0.9375rem/1.3 var(--font-body, system-ui, sans-serif);
+    text-align: start;
+    cursor: zoom-in;
+  }
+  .lp-thumb {
+    flex: none;
+    inline-size: 4.5rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .lp-detail:hover .lp-thumb {
+    box-shadow: 0 0 0 2px var(--color-text, #1b1f22);
+  }
+  .lp-facts {
+    display: grid;
+    margin: 1.75rem 0 0;
+    border-top: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .lp-facts div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 0.8fr) 1fr;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    font-size: 0.9375rem;
+  }
+  .lp-facts dt {
+    color: var(--color-muted, #555c62);
+  }
+  .lp-facts dd {
+    margin: 0;
+  }
+  .lp-note p {
+    margin: 0;
+    max-inline-size: 40ch;
+  }
+  .lp-small {
+    margin-top: 0.5rem !important;
+    font-size: 0.8125rem;
+    color: var(--color-muted, #555c62);
+  }
+  .lp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.75rem;
+  }
+  .lp-link {
+    color: var(--color-text, #1b1f22);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 0.22em;
+  }
+  .lp-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .lp-record {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-size: 0.9375rem;
+  }
+  .lp-credit {
+    margin: 1.5rem 0 0;
+  }
+  :is(.lp-x, .lp-detail, .lp-link):focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+
+  /* A crop of a plate at the file's own pixels (--z 1) or scaled (--z), centred on a focal point and never showing
+     past the sheet's edge. --w/--h are the file's pixels and --fx/--fy the focal point, 0–1. */
+  .crop {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: var(--color-surface, #f3f4f1);
+    --_w: calc(var(--w) * var(--z, 1) * 1px);
+    --_h: calc(var(--h) * var(--z, 1) * 1px);
+  }
+  .crop img {
+    position: absolute;
+    max-width: none;
+    inline-size: var(--_w);
+    block-size: var(--_h);
+    left: clamp(calc(100% - var(--_w)), calc(50% - var(--fx) * var(--_w)), 0px);
+    top: clamp(calc(100% - var(--_h)), calc(50% - var(--fy) * var(--_h)), 0px);
+  }
+  .sr,
+  .ss-slots :global(.sr) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 60rem) {
+    .lp-panel:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+      overflow: hidden;
+    }
+    .lp-stage {
+      block-size: var(--_screen);
+    }
+    .lp-whole {
+      --_pad: 2.5rem;
+      --_foot: 6rem;
+    }
+    .lp-modes {
+      inset-block-end: 1.5rem;
+    }
+    .lp-side {
+      overflow: auto;
+      padding: 2rem 2rem 2.5rem;
+      border-inline-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    }
+  }
+</style>

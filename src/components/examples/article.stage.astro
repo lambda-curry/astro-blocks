@@ -1,0 +1,151 @@
+---
+// Preview stage for Article: ports Ashlar's Hollin Ridge House essay (round one), stock Article.astro: trail, label, dek,
+// byline, a lead view of the drawing studio, a contents rail and a footnote. Art-directed only through props and
+// Ashlar's own tokens. The lead image resolves through src/data/gallery-media-urls.json; unmapped, the figure is left out.
+import Article from "../blocks/Article.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+const studioSrc = media("/gallery/ashlar-hollin-ridge-studio.jpg");
+const lead = studioSrc
+  ? {
+      image: {
+        src: studioSrc,
+        alt: "A spruce-lined drawing studio a few steps down, with a drawing table and stove under a wide low window filled by a mossy oak trunk.",
+        width: 1248,
+        height: 832,
+      },
+      caption: "The drawing studio, half a level below the living room, looking out at the nearest oak.",
+    }
+  : {};
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="ashlar-stage">
+  <Article
+    id="hollin-ridge"
+    headingLevel={2}
+    trail={[
+      { label: "Ashlar", href: "/" },
+      { label: "Index of work", href: "/work" },
+    ]}
+    label="Project 03 · Essay"
+    title="Hollin Ridge House: a low house under tall trees"
+    dek="A two-bedroom house and a studio for a retired forester, set below the canopy instead of above it."
+    byline="By Ida Fenwick, project architect"
+    date="2025-06-12"
+    dateLabel="12 June 2025"
+    readingTime="9 min read"
+    contentsLabel="On this page"
+    headings={[
+      { depth: 3, slug: "the-site", text: "The site" },
+      { depth: 3, slug: "under-the-canopy", text: "Under the canopy" },
+      { depth: 4, slug: "dark-outside-spruce-inside", text: "Dark outside, spruce inside" },
+    ]}
+    {...lead}
+  >
+    <p>Our client had spent forty years managing woodland and wanted to live in one without cutting any of it down. The brief fitted on a postcard: two bedrooms, a room to draw in, a stove, and no tree lost.</p>
+    <h3 class="section-head" id="the-site">The site</h3>
+    <p>The plot is 0.4 hectares on a north-facing slope, falling about four metres from the lane to a stream. Eleven mature trees stand within fifteen metres of anywhere a house could go. Our measured survey took three days, and most of it was spent plotting roots, not levels.</p>
+    <p>
+      The survey showed one clear area, long and narrow, running along the contour. That decided the plan before anyone drew a room: a single storey, one room deep, laid along the slope like a wall.<sup
+        ><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref aria-describedby="footnote-label">1</a></sup
+      >
+    </p>
+    <h3 class="section-head" id="under-the-canopy">Under the canopy</h3>
+    <p>Houses on wooded slopes usually climb to reach the view. This one stays below the lowest branches, about 4.2 metres at the ridge, so the canopy becomes the ceiling seen through every window.</p>
+    <h4 class="sub-head" id="dark-outside-spruce-inside">Dark outside, spruce inside</h4>
+    <p>The house stands on a sandstone plinth, clad above it in dark-stained timber boards under a slate roof, because nothing else we priced would survive leaf litter, damp and the occasional falling branch with so little upkeep. Inside, an insulated timber frame is lined in spruce boards.</p>
+    <section data-footnotes class="footnotes">
+      <h3 class="sr-only" id="footnote-label">Footnotes</h3>
+      <ol>
+        <li id="user-content-fn-1">
+          <p>The survey drawings, with every tree and its root protection area, are available to students and researchers on request. <a href="#user-content-fnref-1" data-footnote-backref aria-label="Back to reference 1">↩</a></p>
+        </li>
+      </ol>
+    </section>
+  </Article>
+</div>
+
+<style>
+  /* Ashlar's own theme, set on the page the way an installed site sets it on :root: Instrument Serif for display,
+     Instrument Sans for reading, fir green on a pale lichen ground, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.ashlar-stage)) {
+    --color-bg: #f2f3eb;
+    --color-surface: #e5eadc;
+    --color-text: #1c2921;
+    --color-muted: #4d5c50;
+    --color-accent: #425841;
+    --color-on-accent: #f3f3e9;
+    --color-border: #7f8c7c;
+    --color-rule: #a8b2a3;
+    --color-link: #2f4a31;
+    --color-focus: #43622e;
+    --color-inverse-bg: #19241d;
+    --color-inverse-text: #f3f3e9;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --label-size: 0.875rem;
+    --label-tracking: 0.01em;
+    --label-transform: none;
+    --step--1: 0.875rem;
+    --step-0: clamp(1rem, 0.95rem + 0.24vw, 1.15rem);
+    --step-1: clamp(1.25rem, 1.1rem + 0.45vw, 1.55rem);
+    --step-2: clamp(1.8rem, 1.4rem + 1.3vw, 2.7rem);
+    --step-3: clamp(2.65rem, 1.75rem + 3.1vw, 4.7rem);
+    --step-4: clamp(3.1rem, 2rem + 4vw, 5.5rem);
+    --leading-display: 0.98;
+    --leading-body: 1.58;
+    --tracking-display: -0.026em;
+    --weight-display: 400;
+    --weight-action: 550;
+    --width-content: 82rem;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --sticky-top: 1.25rem;
+  }
+  .ashlar-stage {
+    overflow-wrap: anywhere;
+  }
+  /* The footnote mark and its return link keep their size in the text and take a 44px hit area around it. */
+  .ashlar-stage :global(:is([data-footnote-ref], [data-footnote-backref])) {
+    position: relative;
+  }
+  .ashlar-stage :global(:is([data-footnote-ref], [data-footnote-backref])::after) {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
+  }
+  /* A fixed cap instead of the block's 75svh, so the studio view keeps one height however tall the window is. */
+  .ashlar-stage :global(.lead-media > img) {
+    max-block-size: 36rem;
+  }
+  /* The essay's own headings keep a page's section sizes when the article sits a level down under the page's h1. */
+  .ashlar-stage .section-head {
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+  }
+  .ashlar-stage .sub-head {
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+</style>
