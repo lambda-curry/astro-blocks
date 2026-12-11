@@ -9,8 +9,11 @@ import MenuList from "../blocks/MenuList.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
 const themeParam = Astro.url.searchParams.get("theme");
-const defaultLook = !themeParam || themeParam === "default";
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
 ---
 
 {
@@ -24,49 +27,51 @@ const defaultLook = !themeParam || themeParam === "default";
 
 <div class="halcyon">
   <Example />
-  <HeroImmersive
-    title="Dinner under the paper lanterns"
-    lede="A long blue room on Ferry Street. Plates from the coast from 5:30, the bar pouring until 1 am, and the counter always kept for walk-ins."
-    actions={[
-      { label: "Book a table", href: "/book" },
-      { label: "Tonight's menu", href: "#tonight", variant: "outline" },
-    ]}
-    image={{ src: media("/gallery/restaurant-05-dining-room.jpg"), alt: "A restaurant dining room with blue banquettes, wooden tables and paper pendant lamps.", width: 1600, height: 1084 }}
-    position="50% 30%"
-    narrowPosition="38% 40%"
-    height="screen"
-    scrim="strong"
-    caption="Photo: Wilfredo Rodríguez (Wilfredor), CC0. Illustrative stock photograph, not the business shown."
-  >
-    <p slot="meta">Ferry Street · Tuesday to Sunday from 5:30 pm</p>
-  </HeroImmersive>
-
-  <div class="halcyon-after" id="tonight">
-    <MenuList
-      title="Tonight"
-      intro="Written each afternoon from what the boats and the farm bring in. Ask about anything you can't eat."
-      leader="rule"
-      groups={[
-        {
-          title: "Small plates",
-          items: [
-            { name: "Oysters, shallot vinegar", price: "$4 each" },
-            { name: "Charred leeks, hazelnut, brown butter", price: "$14", tags: ["V"] },
-            { name: "Cured trout, cucumber, dill", price: "$17" },
-          ],
-        },
-        {
-          title: "Larger",
-          items: [
-            { name: "Hand-cut tagliatelle, crab, chilli", price: "$32" },
-            { name: "Roast squash, freekeh, labneh", price: "$27", tags: ["V"] },
-            { name: "Whole flounder, capers, lemon", price: "$41" },
-          ],
-        },
+  <main>
+    <HeroImmersive
+      title="Dinner under the paper lanterns"
+      lede="A long blue room on Ferry Street. Plates from the coast from 5:30, the bar pouring until 1 am, and the counter always kept for walk-ins."
+      actions={[
+        { label: "Book a table", href: "/book" },
+        { label: "Tonight's menu", href: "#tonight", variant: "outline" },
       ]}
-      note="V: vegetarian. Walk-ins are seated at the counter, first come, first served."
-    />
-  </div>
+      image={{ src: media("/gallery/restaurant-05-dining-room.jpg"), alt: "A restaurant dining room with blue banquettes, wooden tables and paper pendant lamps.", width: 1600, height: 1084 }}
+      position="50% 30%"
+      narrowPosition="38% 40%"
+      height="screen"
+      scrim="strong"
+      caption="Photo: Wilfredo Rodríguez (Wilfredor), CC0. Illustrative stock photograph, not the business shown."
+    >
+      <p slot="meta">Ferry Street · Tuesday to Sunday from 5:30 pm</p>
+    </HeroImmersive>
+
+    <div class="halcyon-after" id="tonight">
+      <MenuList
+        title="Tonight"
+        intro="Written each afternoon from what the boats and the farm bring in. Ask about anything you can't eat."
+        leader="rule"
+        groups={[
+          {
+            title: "Small plates",
+            items: [
+              { name: "Oysters, shallot vinegar", price: "$4 each" },
+              { name: "Charred leeks, hazelnut, brown butter", price: "$14", tags: ["V"] },
+              { name: "Cured trout, cucumber, dill", price: "$17" },
+            ],
+          },
+          {
+            title: "Larger",
+            items: [
+              { name: "Hand-cut tagliatelle, crab, chilli", price: "$32" },
+              { name: "Roast squash, freekeh, labneh", price: "$27", tags: ["V"] },
+              { name: "Whole flounder, capers, lemon", price: "$41" },
+            ],
+          },
+        ]}
+        note="V: vegetarian. Walk-ins are seated at the counter, first come, first served."
+      />
+    </div>
+  </main>
 </div>
 
 <style>
@@ -84,6 +89,12 @@ const defaultLook = !themeParam || themeParam === "default";
     block-size: clamp(6rem, 14vw, 11rem);
     background: linear-gradient(to bottom, rgb(6 10 20 / 0.62), rgb(6 10 20 / 0.34) 45%, transparent);
     pointer-events: none;
+  }
+  /* The first screen is the photograph, sized from the width alone: the gallery's frames grow to fit their page, so
+     any height read from the viewport grows with them. 844px at 390 wide and 900px at 1440, a phone's and a laptop's
+     screen. */
+  .halcyon :global(.hero-immersive) {
+    min-block-size: clamp(52.75rem, 51.4rem + 5.4vw, 56.25rem);
   }
   .halcyon-after {
     box-sizing: border-box;

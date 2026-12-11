@@ -9,8 +9,11 @@ import Collection from "../blocks/Collection.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
 const themeParam = Astro.url.searchParams.get("theme");
-const defaultLook = !themeParam || themeParam === "default";
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
 ---
 
 {
@@ -24,53 +27,55 @@ const defaultLook = !themeParam || themeParam === "default";
 
 <div class="wren">
   <Example />
-  <HeroImmersive
-    title="A timber house in the gums, with a window full of hills"
-    lede="Wren Hollow sleeps six in three bedrooms, forty minutes south of Hobart. A wood stove, a long table, and no neighbours in sight."
-    actions={[
-      { label: "Check dates", href: "/dates" },
-      { label: "See the house", href: "#house", variant: "outline" },
-    ]}
-    image={{ src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068 }}
-    position="50% 40%"
-    narrowPosition="64% 50%"
-    height="screen"
-    scrim="strong"
-    caption="Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."
-  >
-    <p slot="meta">Huon Valley, Tasmania · Sleeps six</p>
-  </HeroImmersive>
-
-  <section class="wren-after" id="house" aria-labelledby="wren-house">
-    <div class="wren-intro">
-      <h2 id="wren-house">The house</h2>
-      <dl class="wren-facts">
-        <div><dt>Sleeps</dt><dd>6, in 3 bedrooms</dd></div>
-        <div><dt>From</dt><dd>$340 a night</dd></div>
-        <div><dt>Stay</dt><dd>3 nights or more</dd></div>
-        <div><dt>Arrive</dt><dd>After 3 pm, keys in the box</dd></div>
-      </dl>
-    </div>
-    <Collection
-      layout="cards"
-      ratio="4 / 3"
-      headingLevel={3}
-      items={[
-        {
-          title: "A kitchen built for a slow breakfast",
-          text: "Glazed doors open straight onto the trees. The stove is lit before you arrive from May to September.",
-          image: { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067 },
-          meta: ["Photo: PhotoArch1, CC0"],
-        },
-        {
-          title: "Up a gravel drive, under the gums",
-          text: "Park at the door. The nearest house is a kilometre down the hill.",
-          image: { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067 },
-          meta: ["Photo: ColonelLight, CC0"],
-        },
+  <main>
+    <HeroImmersive
+      title="A timber house in the gums, with a window full of hills"
+      lede="Wren Hollow sleeps six in three bedrooms, forty minutes south of Hobart. A wood stove, a long table, and no neighbours in sight."
+      actions={[
+        { label: "Check dates", href: "/dates" },
+        { label: "See the house", href: "#house", variant: "outline" },
       ]}
-    />
-  </section>
+      image={{ src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068 }}
+      position="50% 40%"
+      narrowPosition="64% 50%"
+      height="screen"
+      scrim="strong"
+      caption="Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."
+    >
+      <p slot="meta">Huon Valley, Tasmania · Sleeps six</p>
+    </HeroImmersive>
+
+    <section class="wren-after" id="house" aria-labelledby="wren-house">
+      <div class="wren-intro">
+        <h2 id="wren-house">The house</h2>
+        <dl class="wren-facts">
+          <div><dt>Sleeps</dt><dd>6, in 3 bedrooms</dd></div>
+          <div><dt>From</dt><dd>$340 a night</dd></div>
+          <div><dt>Stay</dt><dd>3 nights or more</dd></div>
+          <div><dt>Arrive</dt><dd>After 3 pm, keys in the box</dd></div>
+        </dl>
+      </div>
+      <Collection
+        layout="cards"
+        ratio="4 / 3"
+        headingLevel={3}
+        items={[
+          {
+            title: "A kitchen built for a slow breakfast",
+            text: "Glazed doors open straight onto the trees. The stove is lit before you arrive from May to September.",
+            image: { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067 },
+            meta: ["Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."],
+          },
+          {
+            title: "Up a gravel drive, under the gums",
+            text: "Park at the door. The nearest house is a kilometre down the hill.",
+            image: { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067 },
+            meta: ["Photo: ColonelLight, CC0. Illustrative stock photograph, not the business shown."],
+          },
+        ]}
+      />
+    </section>
+  </main>
 </div>
 
 <style>
@@ -78,6 +83,12 @@ const defaultLook = !themeParam || themeParam === "default";
      below), so the tray floats on the photograph instead of sitting on a white strip above it. */
   .wren > :global(.header-floating) {
     margin-block-end: calc(-1 * (5rem + 2px));
+  }
+  /* The first screen is the photograph, sized from the width alone: the gallery's frames grow to fit their page, so
+     any height read from the viewport grows with them. 844px at 390 wide and 900px at 1440, a phone's and a laptop's
+     screen. */
+  .wren :global(.hero-immersive) {
+    min-block-size: clamp(52.75rem, 51.4rem + 5.4vw, 56.25rem);
   }
   .wren-after {
     box-sizing: border-box;

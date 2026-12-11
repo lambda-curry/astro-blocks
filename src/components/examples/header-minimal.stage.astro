@@ -7,8 +7,11 @@ import Example from "./header-minimal.astro";
 import HeroTypographic from "../blocks/HeroTypographic.astro";
 import Collection from "../blocks/Collection.astro";
 
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
 const themeParam = Astro.url.searchParams.get("theme");
-const defaultLook = !themeParam || themeParam === "default";
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
 ---
 
 {
@@ -76,6 +79,9 @@ const defaultLook = !themeParam || themeParam === "default";
     }
     .marten-books {
       padding-block: clamp(3rem, 7cqi, 6rem) clamp(3rem, 6vw, 5rem);
+    }
+    /* A smaller title for the side column in the book-page look; other looks keep their own scale. */
+    :global(:root:not([data-theme]):not([data-style])) .marten-books {
       --step-3: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
     }
   }

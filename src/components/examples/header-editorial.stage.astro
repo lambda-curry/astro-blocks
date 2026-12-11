@@ -4,8 +4,11 @@
 import Example from "./header-editorial.astro";
 import HeroContents from "../blocks/HeroContents.astro";
 
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
 const themeParam = Astro.url.searchParams.get("theme");
-const defaultLook = !themeParam || themeParam === "default";
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
 ---
 
 {

@@ -6,8 +6,11 @@ import Example from "./header-dock.astro";
 import HeroTypographic from "../blocks/HeroTypographic.astro";
 import PriceBoard from "../blocks/PriceBoard.astro";
 
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
 const themeParam = Astro.url.searchParams.get("theme");
-const defaultLook = !themeParam || themeParam === "default";
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
 ---
 
 {defaultLook && <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />}
