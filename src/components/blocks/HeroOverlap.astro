@@ -171,8 +171,17 @@ const groups = [
     color: transparent;
     background: var(--_paper);
   }
+  /* Trimmed to the capitals, each strip hugs its own line instead of filling the font's whole line box,
+     so strips never merge into one block and the photograph shows between them. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .line,
+    .ribbons::before {
+      padding-block: 0.07em 0.19em;
+      text-box: trim-both cap alphabetic;
+    }
+  }
   .has-media .title {
-    margin-block-start: -1.15em;
+    margin-block-start: calc(-1cap - 0.12em);
     padding-inline-end: 0.5rem;
   }
   .lede {
@@ -240,6 +249,16 @@ const groups = [
     }
     .title {
       grid-area: title;
+    }
+    /* The photograph's foot lands just under the first line's baseline, inside that line's strip, so no
+       sliver of photograph shows under it. Beside the line, at least a real column of photograph stays. */
+    .has-media .title {
+      padding-inline-end: max(0.5rem, 12cqi);
+    }
+    @supports (text-box: trim-both cap alphabetic) {
+      .layer {
+        text-box: trim-both cap alphabetic;
+      }
     }
     .panel {
       grid-area: panel;

@@ -1,0 +1,163 @@
+---
+// Preview stage for HeroProgram: The Lyric, a one-screen repertory cinema. The installed block is unedited and
+// art-directed only through tokens and page CSS around it (a marquee masthead, Instrument Serif season title,
+// aubergine band). Membership moves below the listings so phones reach "Next up" sooner. The portable
+// hero-program.astro usage snippet stays minimal.
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import HeroProgram from "../blocks/HeroProgram.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/instrument-serif.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class:list={["stage-bleed", "lyric", { art: defaultLook }]}>
+  {defaultLook && (
+    <p class="stage-note" role="note">
+      <strong>Installed <code>HeroProgram.astro</code>, unedited</strong> · site CSS sets the italic marquee and gold dates.
+    </p>
+  )}
+  <HeaderMinimal
+    brand="The Lyric"
+    tone="inverse"
+    divider={false}
+    links={[
+      { label: "What’s on", href: "/programme" },
+      { label: "Membership", href: "/membership" },
+      { label: "Visit", href: "/visit" },
+    ]}
+    action={{ label: "Gift cards", href: "/gift" }}
+  >
+    <span slot="brand" class="mark"><span class="mark-name">The Lyric</span><span class="mark-sub">Cinema · Mill Road · since 1931</span></span>
+  </HeaderMinimal>
+  <HeroProgram
+    kicker="Season 32 · one screen, 212 seats"
+    title="Winter programme"
+    dates="8 January – 28 March 2027"
+    lede="Forty screenings: 35mm restorations, first features with their directors, Sunday family matinées."
+    actions={[{ label: "Book tickets", href: "/tickets" }]}
+    sessions={[
+      { day: "Fri", date: "8", datetime: "2027-01-08", title: "Harbour Lights (restored)", time: "19:30", place: "Screen 1", tag: "35mm", href: "/films/harbour-lights" },
+      { day: "Sat", date: "9", datetime: "2027-01-09", title: "A Field in Winter", time: "18:00", place: "Screen 1", tag: "Director Q&A", href: "/films/a-field-in-winter" },
+      { day: "Sun", date: "10", datetime: "2027-01-10", title: "The Lantern Keeper", time: "11:00", place: "Screen 1", tag: "Family", href: "/films/the-lantern-keeper" },
+    ]}
+    more={{ label: "Full winter programme", href: "/programme" }}
+    tone="inverse"
+  />
+  <aside class="strip" aria-label="Membership and access">
+    <p><strong>Members save 30%</strong> on every screening, £36 a year. <a href="/membership">Join</a></p>
+    <p>Captioned screenings every Tuesday · step-free to all 212 seats · <a href="/visit#access">Access</a></p>
+  </aside>
+</div>
+
+<style>
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .art {
+    --color-inverse-bg: #2a1424;
+    --color-inverse-text: #f6ecdc;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 400;
+    --tracking-display: -0.01em;
+    --leading-display: 0.95;
+    --label-transform: uppercase;
+    --label-tracking: 0.12em;
+    --color-rule: color-mix(in oklab, #f6ecdc 22%, transparent);
+    background: #2a1424;
+    color: #f6ecdc;
+    font-family: var(--font-body);
+  }
+  .mark {
+    display: grid;
+    line-height: 1;
+  }
+  .mark-name {
+    font-family: var(--font-display, inherit);
+    font-size: 1.6rem;
+    font-style: italic;
+    font-weight: var(--weight-display, 650);
+  }
+  .mark-sub {
+    margin-block-start: 0.3rem;
+    font-family: var(--font-label, inherit);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  /* The season title is the marquee: tall, light and italic; dates in the cinema's lamp gold. */
+  .art :global(.hero-program .title) {
+    font-size: clamp(3.4rem, 1rem + 9cqi, 8.5rem);
+    font-style: italic;
+  }
+  .art :global(.hero-program .dates) {
+    color: #f1b44c;
+    font-family: var(--font-body);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-block-start: clamp(1.4rem, 3cqi, 2.25rem);
+  }
+  .art :global(.hero-program .date) {
+    font-size: clamp(2.2rem, 1.6rem + 2cqi, 3.25rem);
+  }
+  .art :global(.hero-program .session-title) {
+    font-family: var(--font-body);
+    font-weight: 600;
+  }
+  .art :global(.hero-program.tone-inverse .tag) {
+    color: #f1b44c;
+  }
+  .strip {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: 1rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 20%, transparent));
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .strip p {
+    margin: 0;
+  }
+  .strip a {
+    display: inline-block;
+    padding-block: 0.7rem;
+    margin-block: -0.7rem;
+    color: inherit;
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+  .strip a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.6rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+</style>

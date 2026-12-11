@@ -1,53 +1,90 @@
 ---
 import HeroRegister from "../blocks/HeroRegister.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
-import galleryMedia from "../../data/gallery-media-urls.json";
-const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
 ---
 
-<HeaderMinimal
-  brand="Halden Roe Architects"
-  links={[
-    { label: "Projects", href: "#index" },
-    { label: "How we work", href: "#first-step" },
-    { label: "Studio", href: "#studio" },
-  ]}
-/>
+{defaultLook && <link rel="stylesheet" href="/fonts/source-serif-4.css" />}
+{defaultLook && <link rel="stylesheet" href="/fonts/instrument-sans.css" />}
+{defaultLook && <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />}
 
-<main>
-<HeroRegister
-  title="Halden Roe Architects designs new houses and additions, accessory dwelling units and small civic buildings."
-  step={{
-    text: "$2,400 paid feasibility study, for most houses and ADUs.",
-    figure: "$2,400",
-    action: { label: "Ask for a feasibility study", href: "mailto:studio@haldenroe.example" },
-  }}
-  register={{
-    title: "Index of work",
-    kicker: "3 projects",
-    intro: "Swatches are illustrative material photographs, not Halden Roe buildings.",
-    columns: ["Place", "Size", "Status"],
-    illustrativeLabel: "Illustrative material",
-    entries: [
-      {
-        title: "Alder Street ADU",
-        text: "Backyard unit. Cedar cladding, one big north window over the desk.",
-        values: ["Portland", "640 sq ft", "Completed 2024"],
-        image: { src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183, illustrative: true },
-      },
-      {
-        title: "Kelso Community Library",
-        text: "Branch library renovation and addition. We kept the 1962 brick shell and added a timber reading room.",
-        values: ["Kelso, WA", "6,200 sq ft", "Completed 2023"],
-        image: { src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068, illustrative: true },
-      },
-      {
-        title: "Ridge House",
-        text: "House on a steep lot.",
-        values: ["Hood River, OR", "2,100 sq ft", "In construction, finishing 2026"],
-        image: { src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065, illustrative: true },
-      },
-    ],
-  }}
-/>
-</main>
+<div class:list={["bindery", { art: defaultLook }]}>
+  <HeaderMinimal
+    brand="Morrow Fold Bindery"
+    homeHref={Astro.url.pathname}
+    action={{ label: "Edition index", href: "#editions" }}
+  />
+
+  <main>
+    <HeroRegister
+      title="Short-run binding for small presses"
+      nameLabel="Edition"
+      step={{
+        label: "Binding samples",
+        text: "$35, credited toward your first binding job.",
+        figure: "$35",
+        action: { label: "Request a sample pack", href: "mailto:hello@morrowfold.example?subject=Binding%20sample%20pack" },
+      }}
+      register={{
+        id: "editions",
+        title: "Selected editions",
+        intro: "Lead times from proof approval",
+        columns: ["Copies", "Binding", "Lead time"],
+        entries: [
+          {
+            title: "Cloud Index",
+            text: "A poetry edition with a letterpress cover.",
+            values: ["120", "Sewn softcover", "3 weeks"],
+          },
+          {
+            title: "Low Water",
+            text: "An estuary field guide that opens flat.",
+            values: ["250", "Swiss binding", "5 weeks"],
+          },
+          {
+            title: "Small Rooms",
+            text: "A photo essay with a foil-stamped cloth cover.",
+            values: ["80", "Cloth casebound", "6 weeks"],
+          },
+        ],
+      }}
+    />
+  </main>
+</div>
+
+<style>
+  .bindery {
+    --hero-register-rail: var(--width-content, 72rem);
+    min-block-size: 100dvh;
+    padding-block-end: clamp(1.25rem, 3vw, 3rem);
+  }
+
+  /* Book paper, oxblood ink, and monospaced production labels. */
+  .art {
+    --font-display: "Source Serif 4", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --color-bg: #f6f0e4;
+    --color-text: #2e211c;
+    --color-muted: #67564d;
+    --color-accent: #823e33;
+    --color-on-accent: #fff9ec;
+    --color-focus: #823e33;
+    --color-rule: #bcab96;
+    --weight-display: 540;
+    --tracking-display: -0.03em;
+    --leading-display: 1.08;
+    --radius-sm: 0;
+    --hero-register-title-size: clamp(2.1rem, 1.35rem + 3.1vw, 4.2rem);
+    --hero-register-measure: 21ch;
+    --hero-register-name-size: clamp(1.75rem, 1.28rem + 1.65vw, 2.85rem);
+    --hero-register-num-color: #823e33;
+    --sec-register-num-face: var(--font-display);
+    --sec-register-num-size: clamp(2.4rem, 1.6rem + 3vw, 4.25rem);
+    --sec-register-num-weight: 400;
+    background: var(--color-bg);
+    font-family: var(--font-body);
+  }
+</style>

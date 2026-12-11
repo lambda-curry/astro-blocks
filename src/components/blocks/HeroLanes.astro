@@ -603,10 +603,15 @@ const pad = (n: number) => String(n).padStart(2, "0");
       grid-row: auto;
       padding-inline: var(--_pad);
     }
-    .lane.first {
+    /* Outer lanes keep the page rail; these match the count selectors above so they win. */
+    .lane.first,
+    .count-2 .lane.first:not(.wide) {
       padding-inline-start: var(--_edge);
     }
-    .lane.last-tall {
+    .lane.last-tall,
+    .count-2 .lane.last-tall:not(.wide),
+    .count-3 .lane.last-tall,
+    .count-4 .lane.last-tall {
       padding-inline-end: var(--_edge);
     }
     .lane.wide,

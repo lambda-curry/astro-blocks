@@ -1,30 +1,156 @@
 ---
+// Preview stage for HeroOverlap: Tamper & Float, a two-person cast-concrete workshop. The installed block is unedited
+// and art-directed through tokens and its documented --hero-overlap-* properties (Bricolage Grotesque and Azeret Mono,
+// oxide-red accent, the site's 72rem rail so the mark and headline align), plus one site rule that keeps the desktop
+// lede under the headline. The photograph's note sits in the yard strip below the hero rather than on the picture.
+// The portable hero-overlap.astro usage snippet stays minimal.
 import HeroOverlap from "../blocks/HeroOverlap.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<HeaderMinimal
-  brand="Halden Roe Architects"
-  links={[
-    { label: "Projects", href: "#projects" },
-    { label: "How we work", href: "#process" },
-    { label: "Email", href: "mailto:studio@haldenroe.example" },
-  ]}
-/>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />
+      <link rel="stylesheet" href="/fonts/azeret-mono.css" />
+    </>
+  )
+}
 
-<main>
-<HeroOverlap
-  title="Houses, additions, ADUs and small civic buildings."
-  lede="Mara Halden and Theo Roe, plus two staff, in Portland, Oregon. Licensed in Oregon and Washington."
-  facts={[
-    { label: "First step", value: "Paid feasibility study, $2,400 for most houses and ADUs", figure: "$2,400" },
-    { label: "Fees", value: "Usually 10–15% of construction cost" },
-    { label: "Studio", value: "2117 SE Division St, Portland, OR 97202, visits by appointment" },
-  ]}
-  action={{ label: "Ask for a feasibility study", href: "mailto:studio@haldenroe.example" }}
-  image={{ src: media("/gallery/architecture-07-timber-cladding.jpg"), alt: "The inside corner of a wall clad in pale horizontal timber boards.", width: 1600, height: 1183 }}
-  caption="Illustrative photograph, not a Halden Roe Architects building."
-/>
-</main>
+<div class:list={["tamper", { art: defaultLook }]}>
+  <p class="stage-note" role="note">
+    <strong>Installed <code>HeroOverlap.astro</code>, unedited</strong> · site CSS sets the photo in grey and the lede under the headline.
+  </p>
+  <HeaderMinimal
+    brand="Tamper & Float"
+    links={[
+      { label: "Pieces", href: "/pieces" },
+      { label: "Prices", href: "/prices" },
+      { label: "The yard", href: "/yard" },
+    ]}
+  >
+    <span slot="brand" class="mark"><span class="mark-name">Tamper &amp; Float</span><span class="mark-sub">Cast concrete · Sheffield</span></span>
+  </HeaderMinimal>
+
+  <main>
+    <HeroOverlap
+      title="Concrete that keeps its marks."
+      lede="Benches, stair treads, sills and planters, cast to your drawing in our Sheffield yard. Two of us, one mixer, and every pour left as it comes out of the mould."
+      facts={[
+        { label: "First step", value: "A sample tile in your mix and finish, £45, taken off your order", figure: "£45" },
+        { label: "Prices", value: "Stair treads from £220 each, benches from £1,450" },
+        { label: "Lead time", value: "6–8 weeks from drawing sign-off. We deliver and set within 60 miles." },
+      ]}
+      action={{ label: "Order a sample tile", href: "/samples" }}
+      image={{ src: media("/gallery/architecture-08-concrete-wall.jpg"), alt: "A board-formed concrete wall with tie holes, angled against a clear sky.", width: 1600, height: 1067 }}
+    />
+
+    <aside class="yard" aria-label="Visiting the yard">
+      <p><strong>The yard is open Fridays, 10–4.</strong> Unit 6, Canal Wharf, Sheffield · <a href="tel:+441632960418">01632 960 418</a></p>
+      <p class="note">The wall in the photograph isn’t ours. We cast smaller things.</p>
+    </aside>
+  </main>
+</div>
+
+<style>
+  .tamper {
+    /* The hero's rail follows the header's, so the mark and the headline share one left edge. */
+    --hero-overlap-rail: var(--width-content, 72rem);
+    --hero-overlap-min-height: 0px;
+    --hero-overlap-photo-position: 22% 60%;
+    --hero-overlap-phone-ratio: 16 / 9;
+    min-block-size: 100dvh;
+    overflow-wrap: anywhere;
+  }
+  .art {
+    --color-bg: #f1efea;
+    --color-surface: #e6e3dc;
+    --color-text: #1c1d1b;
+    --color-muted: #55574f;
+    --color-accent: #a8401c;
+    --color-on-accent: #ffffff;
+    --color-focus: #a8401c;
+    --color-rule: color-mix(in oklab, #1c1d1b 22%, transparent);
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-label: "Azeret Mono", ui-monospace, monospace;
+    --font-action: "Bricolage Grotesque", system-ui, sans-serif;
+    --weight-display: 700;
+    --tracking-display: -0.025em;
+    --hero-overlap-title-size: clamp(2.7rem, 1.1rem + 6.4vw, 7.6rem);
+    --hero-overlap-title-measure: 16ch;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+  /* Site rule: on wide screens the lede follows the headline instead of dropping to the panel's foot. */
+  .tamper :global(.hero-overlap .lede) {
+    align-self: start;
+  }
+  /* Site rule: the photograph prints in grey, cropped to the wall, so only the concrete reads. */
+  .art :global(.hero-overlap .photo img) {
+    object-position: 100% 50%;
+    filter: grayscale(1) contrast(1.08);
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.6rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+  .mark {
+    display: grid;
+    line-height: 1;
+  }
+  .mark-name {
+    font-family: var(--font-display, inherit);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .mark-sub {
+    margin-block-start: 0.3rem;
+    font-family: var(--font-label, inherit);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--color-muted, #555c62);
+  }
+  .yard {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin: clamp(2.5rem, 6vw, 4.5rem) auto 0;
+    padding-block: 1rem 2rem;
+    border-block-start: 1px solid var(--color-rule, #8e979e);
+    font-size: var(--step--1, 0.9rem);
+    line-height: 1.5;
+  }
+  .yard p {
+    margin: 0;
+  }
+  .yard a {
+    display: inline-block;
+    line-height: 2.75rem;
+    margin-block: calc((1.5em - 2.75rem) / 2);
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  .yard .note {
+    color: var(--color-muted, #555c62);
+  }
+</style>

@@ -285,7 +285,11 @@ const hasMore = Astro.slots.has("default");
     padding-block-end: clamp(1.5rem, 3cqi, 2.5rem);
     font-size: 0.9rem;
   }
+  /* Slotted sections read the site's tokens; point them at the sheet's ink so they print on the same paper. */
   .more {
+    --color-text: var(--_ink);
+    --color-muted: var(--_muted);
+    --color-rule: var(--_rule);
     padding-block-end: clamp(2rem, 5cqi, 4rem);
   }
   @container (min-width: 38rem) {
