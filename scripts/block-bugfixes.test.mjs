@@ -1289,3 +1289,96 @@ import BentoStage from "../components/examples/features-bento.stage.astro";
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Wave H: HeaderEditorial marks the current section beyond color and fits a five-link folio; HeaderMinimal ends on the rail without an action", async () => {
+  const editorial = extractStyleBlock(await readFile(join(ROOT, "src/components/blocks/HeaderEditorial.astro"), "utf8"));
+  const current = rulesMatching(editorial, /^nav a\[aria-current="page"\]$/);
+  assert.equal(current.length, 1, "expected one current-link rule");
+  assert.match(current[0].body, /text-decoration:\s*underline/, "the current section must not rest on color alone");
+  const folio = rulesMatching(editorial, /^\.edition \.folio$/).filter(({ body }) => /grid-template-columns/.test(body));
+  assert.ok(folio.length > 0, "expected the desktop folio grid");
+  assert.ok(folio.some(({ body }) => /fit-content\(/.test(body)), "the wide folio's links take the width they need");
+  for (const { body } of folio) assert.doesNotMatch(body, /1\.75fr/, "fixed fractional thirds wrap a five-link folio onto two rows");
+
+  const minimal = extractStyleBlock(await readFile(join(ROOT, "src/components/blocks/HeaderMinimal.astro"), "utf8"));
+  const rows = rulesMatching(minimal, /^\.row$/).filter(({ body }) => /grid-template-columns/.test(body));
+  assert.ok(rows.length > 0, "expected the wide row grid");
+  for (const { body } of rows) {
+    assert.doesNotMatch(body, /minmax\(0,\s*1fr\)\s+auto\s+auto/, "a fixed empty action track leaves the links short of the rail");
+  }
+  assert.ok(rows.some(({ body }) => /grid-auto-flow:\s*column/.test(body)), "links and action follow the name as auto columns");
+});
+
+test("Wave H: rendered HeaderEditorial folio keeps a five-link row on one line, never squeezes the issue line to nothing and reserves no issue column without one, LTR and RTL", async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-editorial-folio-test-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await copyFile(join(ROOT, "src/components/blocks/HeaderEditorial.astro"), join(dir, "src/components/blocks/HeaderEditorial.astro"));
+    await copyFile(join(ROOT, "src/components/ui/Button.astro"), join(dir, "src/components/ui/Button.astro"));
+    await copyFile(join(ROOT, "src/components/ui/NavDrawer.astro"), join(dir, "src/components/ui/NavDrawer.astro"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import HeaderEditorial from "../components/blocks/HeaderEditorial.astro";
+const standard = ["Essays", "Fiction", "Poetry", "Interviews", "Archive"].map((label) => ({ label, href: "/" + label.toLowerCase() }));
+const long = ["Long-form essays", "Short fiction", "Poetry and translation", "Interviews with editors", "The complete archive"].map((label, i) => ({ label, href: "/s" + i }));
+---
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /></head>
+<body style="margin:0">
+  ${["ltr", "rtl"].map((d) => `<div dir="${d}">
+    <section data-case="standard-${d}"><HeaderEditorial layout="edition" brand="The Harbour Review" meta="Issue 42 · Autumn 2026" links={standard} action={{ label: "Subscribe", href: "/subscribe" }} menuId="s-${d}" /></section>
+    <section data-case="long-${d}"><HeaderEditorial layout="edition" brand="The Harbour Review" meta="Issue 42 · Autumn 2026" links={long} action={{ label: "Sign up for our weekly newsletter", href: "/subscribe" }} menuId="l-${d}" /></section>
+    <section data-case="nometa-${d}"><HeaderEditorial layout="edition" brand="The Harbour Review" links={long} action={{ label: "Sign up for our weekly newsletter", href: "/subscribe" }} menuId="n-${d}" /></section>
+  </div>`).join("\n")}
+</body></html>
+`,
+    );
+    await build({ root: dir, build: { inlineStylesheets: "always" }, logLevel: "silent" });
+
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({ channel: "chrome" });
+    try {
+      for (const [label, width, scale] of [["740", 740, 1], ["820", 820, 1], ["900", 900, 1], ["1440", 1440, 1], ["1700@200%", 1700, 2]]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        await page.goto(`file://${join(dir, "dist/index.html")}`, { waitUntil: "load" });
+        if (scale !== 1) await page.addStyleTag({ content: `html { font-size: ${scale * 100}% !important; }` });
+        await page.waitForTimeout(50);
+        const cases = await page.evaluate(() => [...document.querySelectorAll("section[data-case]")].map((section) => {
+          const folio = section.querySelector(".folio");
+          const meta = section.querySelector(".edition-meta");
+          const box = folio.getBoundingClientRect();
+          const tracks = getComputedStyle(folio).gridTemplateColumns.split(" ").map(parseFloat);
+          const wide = getComputedStyle(section.querySelector(".directory")).display !== "none";
+          const spill = Math.max(0, ...[...folio.children]
+            .filter((child) => getComputedStyle(child).display !== "none")
+            .map((child) => { const r = child.getBoundingClientRect(); return Math.max(r.right - box.right, box.left - r.left); }));
+          if (!meta) return { name: section.dataset.case, folioHeight: box.height, middleTrack: tracks[1], spill, wide };
+          const metaBox = meta.getBoundingClientRect();
+          const em = parseFloat(getComputedStyle(meta).fontSize);
+          return { name: section.dataset.case, folioHeight: box.height, issueWidth: metaBox.width, issueEms: metaBox.width / em, spill, wide: wide && getComputedStyle(meta).gridRowStart === "1" };
+        }));
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        assert.equal(overflow, 0, `${label}: the page must not scroll sideways`);
+        for (const c of cases) {
+          assert.ok(c.wide, `${label} ${c.name}: expected the desktop folio`);
+          assert.ok(c.spill < 1, `${label} ${c.name}: folio children must stay inside the folio (spill ${c.spill}px)`);
+          if (c.name.startsWith("nometa")) {
+            // An empty middle column may only hold leftover space once everything fits on one row; while the links wrap, it must hold none.
+            if (c.folioHeight >= 60) assert.ok(c.middleTrack < 1, `${label} ${c.name}: without an issue line the links wrap, so the folio must reserve no middle column, got ${Math.round(c.middleTrack)}px`);
+            continue;
+          }
+          assert.ok(c.issueEms >= 9.5, `${label} ${c.name}: the issue line must keep a readable column, got ${Math.round(c.issueWidth)}px (${c.issueEms.toFixed(1)}em)`);
+          if (c.name.startsWith("standard") && scale === 1) assert.ok(c.folioHeight < 60, `${label} ${c.name}: a five-link folio stays on one row, got ${Math.round(c.folioHeight)}px`);
+        }
+        await page.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

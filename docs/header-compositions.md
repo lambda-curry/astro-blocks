@@ -19,6 +19,11 @@ The v15 starter passes CMS-derived `brand`, `logo`, `links` and `action` from Ba
 Every phone menu is the shared `nav-drawer` primitive on `@ui-sdk/web/drawer`, a modal side sheet with a scrim. It traps focus and returns it to the menu button. It locks the page's scroll and closes on Escape, the scrim, a swipe toward its edge or any link inside it. A same-page `#anchor` closes the sheet, scrolls to the target and gives it focus. With reduced motion the sheet fades in place. Without JavaScript the same links show as a plain row. Each header keeps its action and utility links visible, and the row adds any sheet-only link such as Counter's address (`fallbackLinks`), so every destination shows once. Each header keeps its own button (Edition's "Sections +", Studio's "Index +", Photo Rail's full-width Explore row) through `--nav-drawer-trigger-*` and the `trigger` slot. Studio's sheet stays dark and Counter's still rises from the bottom on phones.
 
 
+## Two checks for any page
+
+- **Line the opening up with the header.** Headers sit on one of two rails: Minimal, Floating, Transparent and Editorial use `--width-content` (72rem); Studio, Photo Rail, Dock, Counter, Catalog and Week use `--width-wide` (90rem). Heroes keep their own. Set the hero's own rail hook to the header's rail, such as `--hero-contents-rail: var(--width-content, 72rem)` on HeroContents, so the brand and the title share a left edge. Setting `--width-content` on a wrapper moves only heroes that read that token; HeroContents reads its hook alone and otherwise stays at 84rem. Floating's brand sits inside its bar, so there the title lines up with the bar's edge rather than the brand's letters.
+- **Keep anchors clear of a sticky header.** Floating sticks and Transparent is fixed, and a site can pin any header. Set `scroll-padding-block-start` on `html` to the pinned bar's height, so a `#section` link lands below it instead of under it.
+
 Section Office uses chalk, slate and ultramarine, and Narrows House uses sea-glass and dark water with copper on the booking action. These are site token settings. The installable blocks carry neutral token fallbacks.
 
 ## A custom header

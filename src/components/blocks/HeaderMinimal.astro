@@ -175,15 +175,22 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
+  /* The name takes the free space and the links and action follow it, so the last item meets the rail's end edge
+     whether or not there is an action. The links' own padding hangs past that edge when they come last. */
   @container (min-width: 44rem) {
     .row {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      grid-auto-columns: auto;
       padding-block: 1rem;
     }
     nav {
       grid-column: auto;
       grid-row: auto;
       margin-inline: 0;
+    }
+    .row > nav:last-child {
+      margin-inline-end: -0.625rem;
     }
   }
 </style>

@@ -202,8 +202,12 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     text-decoration: underline;
     text-underline-offset: 0.4em;
   }
+  /* The current page is underlined as well as tinted, so it doesn't rest on color alone. */
   nav a[aria-current="page"] {
     color: var(--color-accent, #1f4f5f);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
   }
   :focus-visible {
     outline: 3px solid var(--color-focus, #1f4f5f);
@@ -306,8 +310,15 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     text-wrap: pretty;
   }
   @container (min-width: 46rem) {
+    /* The links take the width they need and the action keeps its own. With an issue line, the links stop at most of
+       the row, so a five-link folio stays on one line, and the issue line keeps at least 10em (a quarter of the row
+       when that is less), so long labels wrap the links instead of squeezing it away. Without one, the empty middle
+       track reserves nothing: the links may use the whole row, and it only takes what is left once they fit. */
     .edition .folio {
-      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1.75fr);
+      grid-template-columns: fit-content(100%) minmax(0, 1fr) auto;
+    }
+    .edition .folio:has(> .edition-meta) {
+      grid-template-columns: fit-content(62%) minmax(min(10em, 25%), 1fr) auto;
     }
     .edition-meta {
       grid-column: 2;
