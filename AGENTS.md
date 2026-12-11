@@ -17,7 +17,7 @@ Astro Blocks is a shadcn-compatible **source registry** of native `.astro` websi
 - Composed pages are optional gallery inspiration, never registry items. Add one only when its art direction is exceptional; the blocks come first. The Lake weekend decision guide was retired from the gallery and stays at tag `v0.1.4`.
 - `src/components/examples/<item>.astro`: one usage example per item. The gallery renders it live and shows it as the usage code, so docs cannot drift from the preview.
 - `src/pages/`, `src/components/gallery/`, `src/styles/gallery-*.css`, `src/data/`: the gallery site, synced to a Site Boulder draft. `hosted/` holds gallery files that import the draft's EmDash runtime, such as its `[slug].astro` (Starter v14's CMS route plus the example-link fallback); the sync writes each without the `hosted/` prefix, and the local site never builds them.
-- Generated, never hand-edited: `public/fonts/*.css`, `src/data/font-pack.json` and the `font-*` entries in `registry.json` (`scripts/build-fonts.mjs`), `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), `src/data/gallery-catalog.json` (the same without usage or props, which the gallery reads; its block pages show each example's own source), and `src/data/gallery-props.json` (each item's props, types and slots, which only its block page reads).
+- Generated, never hand-edited: `public/fonts/*.css`, `src/data/font-pack.json` and the `font-*` entries in `registry.json` (`scripts/build-fonts.mjs`), `public/r/*.json` (`shadcn build`), `src/data/catalog.json` (props, slots, usage and hashes derived from source, which Site Boulder's registry reads), `src/data/gallery-catalog.json` (the same without usage or props, which the gallery reads; its block pages show each example's own source), `src/data/gallery-props.json` (each item's props, types and slots, which only its block page reads), and the homepage card stills: `public/gallery/thumbs/<theme>/<name>.webp` and `src/data/gallery-thumbnails.json` (`npm run thumbnails`). The hosted gallery loads each still from its release tag on jsDelivr (`cdn.jsdelivr.net/gh/lambda-curry/astro-blocks@v<version>/…`), never from the media library; a card falls back to its live canvas when a still is missing or fails to load, and block pages always stay live.
 
 ## Conventions the build enforces
 
@@ -50,9 +50,10 @@ npm run registry     # validate, shadcn build, derive catalog
 npm run check        # generated files current + astro check
 npm run validate     # shadcn registry validate
 npm run shots -- --themes default,paper,ink --sheet --interact --stress   # 390/1440 renders, contact sheets, focus/target/menu/overflow, touching or clipped display text and undecoded images into qa/ (dev server running; --widths 390,768,1024,1440 for the tablet steps)
+npm run thumbnails -- --base http://localhost:4321   # homepage card stills for every theme (~3 min) from a production build (npm run build, then node dist/server/entry.mjs); --verify after tagging
 ```
 
-Release: set `version` in `package.json`, update every `#v…` ref (registry.json dependencies and the README's commands) and changed `meta.version` in `registry.json`, run `npm run registry`, merge, then tag `v<version>`. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
+Release: set `version` in `package.json`, update every `#v…` ref (registry.json dependencies and the README's commands) and changed `meta.version` in `registry.json`, run `npm run registry`, then `npm run thumbnails` against a production build of the release so the homepage stills match it (only changed cards produce new bytes), merge, then tag `v<version>` and run `npm run thumbnails -- --verify`, which fetches every still from the tag on jsDelivr, checks its bytes and warms the cache. Site Boulder pins a release with its own reviewed `sync-astro-blocks.mjs --ref v<version>`.
 
 Release checklist (site-only gallery sync follows the platform pin; record gallery status separately if blocked):
 1. **Tagged source:** merge release PR and push tag `v<version>`.
