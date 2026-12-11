@@ -1,0 +1,75 @@
+---
+// Preview stage: the header-dock usage example above a bakery's week. Not part of the usage.
+// The dock already holds the four jobs and their facts, so the opening says when to order and the board under it is
+// "This week's bakes", the dock's second task.
+import Example from "./header-dock.astro";
+import HeroTypographic from "../blocks/HeroTypographic.astro";
+import PriceBoard from "../blocks/PriceBoard.astro";
+
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />}
+
+<div class="quarry">
+<Example />
+<main class="quarry-rail">
+  <HeroTypographic
+    title="Saturday's bread, ordered by Thursday"
+    emphasis="ordered by Thursday"
+    lede="We bake to order for the weekend and sell what's left over the counter from 7 am until it runs out."
+    headingLevel={1}
+  />
+  <PriceBoard
+    id="bakes"
+    title="This week's bakes"
+    rows={[
+      { name: "Country rye", price: "$9", note: "40% whole rye, 1 kg" },
+      { name: "Seeded sourdough", price: "$8", note: "Sunflower, flax and sesame" },
+      { name: "Focaccia", price: "$6", note: "Rosemary and sea salt, Saturday only" },
+      { name: "Cardamom buns", price: "$4 each", note: "Saturday and Sunday" },
+    ]}
+  />
+</main>
+</div>
+
+<style>
+  .quarry-rail {
+    display: block;
+    box-sizing: border-box;
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block-end: 3rem;
+    overflow-wrap: anywhere;
+  }
+  /* Default specimen art direction: a bakery's flour-paper ground, Bricolage Grotesque throughout, the order tile in
+     baked-crust brown and the week's board in dark rye. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .quarry {
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-label: "Bricolage Grotesque", system-ui, sans-serif;
+    --weight-display: 720;
+    --tracking-display: -0.015em;
+    --color-bg: #f5eee2;
+    --color-surface: #ece2d1;
+    --color-text: #2a1f17;
+    --color-muted: #6a5a4b;
+    --color-rule: color-mix(in oklab, #2a1f17 18%, transparent);
+    --color-accent: #8a4a1f;
+    --color-on-accent: #fff7ec;
+    --color-focus: #8a4a1f;
+    --radius-sm: 4px;
+    --sec-board-face: "Bricolage Grotesque", system-ui, sans-serif;
+    --sec-board-transform: none;
+    --sec-board-tracking: -0.02em;
+    --sec-board-ground: #2e2119;
+    --sec-board-frame: #1e150f;
+    --sec-board-ink: #f6ecdd;
+    background: #f5eee2;
+    color: #2a1f17;
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  }
+</style>

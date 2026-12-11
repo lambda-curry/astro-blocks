@@ -1,0 +1,63 @@
+---
+// Preview stage: the header-photo-rail usage example on the photograph it was made for. Not part of the usage.
+// The plate's header slot lays the rail over the top of the picture, so the place is the first thing seen.
+import Example from "./header-photo-rail.astro";
+import HeroLandscapePlate from "../blocks/HeroLandscapePlate.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/funnel-display.css" />
+      <link rel="stylesheet" href="/fonts/funnel-sans.css" />
+    </>
+  )
+}
+
+<main class="narrows">
+  <HeroLandscapePlate
+    title="Where the water turns"
+    lede="A quiet house on the narrows, a short walk from the water."
+    image={{ src: media("/gallery/kittiwake-moonlit-sea.jpg"), alt: "Moonlight breaking through fog onto a dark, rough sea.", width: 2000, height: 2000 }}
+    position="50% 30%"
+    positionWide="50% 64%"
+    tone="dark"
+    caption="Photo: Conrad Ziebland conradz, CC0. Illustrative stock photograph, not the business shown."
+    tasksLabel="Plan your visit"
+    tasks={[
+      { label: "Stay", text: "Get to know the house", href: "/house" },
+      { label: "Walk", text: "Follow the coast path", href: "/shore" },
+      { label: "Arrive", text: "Read the arrival guide", href: "/getting-here" },
+    ]}
+  >
+    <Example slot="header" />
+  </HeroLandscapePlate>
+</main>
+
+<style>
+  /* Default specimen art direction: night on the water. Funnel Display for the name and headline at a light weight,
+     Funnel Sans for the rail, a sea-ink ground instead of charcoal and one sea-glass action. Yields whenever the
+     visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .narrows {
+    --font-display: "Funnel Display", system-ui, sans-serif;
+    --font-body: "Funnel Sans", system-ui, sans-serif;
+    --weight-display: 420;
+    --tracking-display: -0.025em;
+    --color-inverse-bg: #0d1a22;
+    --color-inverse-text: #eef2f1;
+    --color-accent: #a9d1c8;
+    --color-on-accent: #0d1a22;
+    --color-focus: #a9d1c8;
+    font-family: "Funnel Sans", system-ui, sans-serif;
+    display: block;
+    min-block-size: 100dvh;
+    background: #0d1a22;
+  }
+</style>

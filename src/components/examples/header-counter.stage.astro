@@ -1,0 +1,91 @@
+---
+// Preview stage: the header-counter usage example above a repair shop's opening and its price board. Not part of the usage.
+// Why this opening: the counter's hours and phone are the page's first facts, so the opening
+// doesn't repeat them or the booking action; it answers "what does it cost and how long".
+import Example from "./header-counter.astro";
+import HeroSplit from "../blocks/HeroSplit.astro";
+import PriceBoard from "../blocks/PriceBoard.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+import galleryThemes from "../../data/gallery-themes.json";
+
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/archivo.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<div class="northgate">
+<Example />
+<main style="inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem))); margin-inline: auto; padding-block-end: 3rem;">
+  <HeroSplit
+    title="Bike repair in Northeast Minneapolis"
+    lede="Flat fixes usually while you wait. Most tune-ups are done in 2–3 days; in April and May it can be a week."
+    actions={[{ label: "See repair prices", href: "#prices", variant: "quiet" }]}
+    image={{ src: media("/gallery/cycle-05-hand-tools.jpg"), alt: "Bicycle hand tools on grey fabric: crimping pliers, a T-handle chain tool, side cutters and cable cutters.", width: 1600, height: 1067 }}
+    ratio="4 / 3"
+  />
+  <p style="margin: 0.5rem 0 2rem; font-size: 0.8rem; color: var(--color-muted, #555c62);">Photo: Armchair, CC0. Illustrative stock photograph, not the business shown.</p>
+  <PriceBoard
+    id="prices"
+    title="Repairs and prices"
+    rows={[
+      { name: "Flat fix", price: "$15 plus tube", note: "Usually while you wait" },
+      { name: "Basic tune-up", price: "$85", note: "Brakes, gears, wheel true, safety check" },
+      { name: "Full overhaul", price: "$220", note: "Everything stripped, cleaned and rebuilt" },
+      { name: "Wheel build", price: "from $120 per wheel" },
+    ]}
+  />
+</main>
+</div>
+
+<script is:inline>
+  // Frame.astro marks the gallery iframes it fits to their page; a standalone window is never one.
+  if (window.frameElement?.hasAttribute("data-fit")) {
+    document.querySelector(".northgate")?.setAttribute("data-fitted-frame", "");
+  }
+</script>
+
+<style>
+  /* The gallery's frame stretches its 390px page to fit, and the menu's sheet rises from the bottom of that stretched
+     page, out of view. Inside a fitted frame only, give the sheet's layer the frame's own 780px screen, so it opens
+     where it would on the phone the frame shows. Its position and size are inline styles, hence !important. */
+  @media (max-width: 39.99rem) {
+    .northgate[data-fitted-frame] :global(ui-drawer-viewport[data-side="bottom"]) {
+      inset-block-end: auto !important;
+      block-size: 48.75rem !important;
+    }
+  }
+  /* Default specimen art direction: a repair counter. Archivo for the shop name and headline, Public Sans for prices and
+     hours, a cool workshop grey and a signal-red action. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .northgate {
+    --font-display: "Archivo", system-ui, sans-serif;
+    --font-body: "Public Sans", system-ui, sans-serif;
+    --weight-display: 800;
+    --tracking-display: -0.02em;
+    --color-bg: #f3f4f2;
+    --color-text: #16191b;
+    --color-muted: #535a5f;
+    --color-accent: #b3261e;
+    --color-on-accent: #ffffff;
+    --color-focus: #b3261e;
+    --radius-sm: 3px;
+    background: #f3f4f2;
+    color: #16191b;
+    font-family: "Public Sans", system-ui, sans-serif;
+  }
+  /* Archivo's width axis narrows the shop name and headline so the bar keeps its links on one line. */
+  :global(:root:not([data-theme]):not([data-style])) .northgate :global(.brand),
+  :global(:root:not([data-theme]):not([data-style])) .northgate :global(h1) {
+    font-stretch: 82%;
+  }
+</style>
