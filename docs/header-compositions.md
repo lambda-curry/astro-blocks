@@ -21,7 +21,7 @@ Every phone menu is the shared `nav-drawer` primitive on `@ui-sdk/web/drawer`, a
 
 ## Two checks for any page
 
-- **Line the opening up with the header.** Headers sit on one of two rails: Minimal, Floating, Transparent and Editorial use `--width-content` (72rem); Studio, Photo Rail, Dock, Counter, Catalog and Week use `--width-wide` (90rem). Heroes keep their own. Set the hero's rail hook to the header's rail, such as `--hero-contents-rail: var(--width-content, 72rem)`, or set `--width-content` on a wrapper around both, so the brand and the title share a left edge.
+- **Line the opening up with the header.** Headers sit on one of two rails: Minimal, Floating, Transparent and Editorial use `--width-content` (72rem); Studio, Photo Rail, Dock, Counter, Catalog and Week use `--width-wide` (90rem). Heroes keep their own. Set the hero's own rail hook to the header's rail, such as `--hero-contents-rail: var(--width-content, 72rem)` on HeroContents, so the brand and the title share a left edge. Setting `--width-content` on a wrapper moves only heroes that read that token; HeroContents reads its hook alone and otherwise stays at 84rem. Floating's brand sits inside its bar, so there the title lines up with the bar's edge rather than the brand's letters.
 - **Keep anchors clear of a sticky header.** Floating sticks and Transparent is fixed, and a site can pin any header. Set `scroll-padding-block-start` on `html` to the pinned bar's height, so a `#section` link lands below it instead of under it.
 
 Section Office uses chalk, slate and ultramarine, and Narrows House uses sea-glass and dark water with copper on the booking action. These are site token settings. The installable blocks carry neutral token fallbacks.
