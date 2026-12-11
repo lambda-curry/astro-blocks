@@ -219,7 +219,8 @@ const defaultLook = !themeParam || themeParam === "default";
     margin-inline-end: 0.06em;
     color: var(--tide-lamp);
   }
-  /* "farther away." leaves the sentence: its own line, smaller and fogged, out on a horizon that runs to it. */
+  /* "farther away." leaves the sentence: its own line, smaller, out on a horizon that runs to it. Only the sea look
+     fogs it, against a field it was measured on; other themes keep the quote's ink at that size. */
   .tidewater :global(.hero-quote .drift) {
     display: flex;
     align-items: baseline;
@@ -230,7 +231,6 @@ const defaultLook = !themeParam || themeParam === "default";
     font-weight: 400;
     letter-spacing: 0.01em;
     word-spacing: 0.08em;
-    color: color-mix(in oklab, var(--hero-quote-ink, var(--color-text, #1b1f22)) 55%, transparent);
   }
   .art :global(.hero-quote .drift) {
     font-style: italic;
