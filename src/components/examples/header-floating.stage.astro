@@ -1,15 +1,138 @@
 ---
-// Preview stage: the header-floating usage example above a page opening. Not part of the usage.
+// Preview stage: the header-floating usage example over a holiday house's opening. Not part of the usage.
+// Why this header: the photograph is the sale, so it runs to the top edge. A solid banner would crop the room into a
+// strip; the tray sits on the timber ceiling as a small object, keeps "Check dates" one tap away, and lets the window
+// and the hills stay whole.
 import Example from "./header-floating.astro";
-import HeroSplit from "../blocks/HeroSplit.astro";
+import HeroImmersive from "../blocks/HeroImmersive.astro";
+import Collection from "../blocks/Collection.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<Example />
-<main style="inline-size: min(72rem, 100% - 2.5rem); margin-inline: auto;">
-  <HeroSplit
-    title="Rooms that hold the light all day"
-    lede="Fernhill is a four-person architecture studio designing homes and small workplaces around how sunlight moves through them."
-    actions={[{ label: "See the work", href: "/work" }, { label: "How we work", href: "/practice" }]}
-    image={{ src: "/gallery/atelier.svg", alt: "Sunlit studio interior with a tall arched window", width: 1200, height: 1500 }}
-  />
-</main>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<div class="wren">
+  <Example />
+  <HeroImmersive
+    title="A timber house in the gums, with a window full of hills"
+    lede="Wren Hollow sleeps six in three bedrooms, forty minutes south of Hobart. A wood stove, a long table, and no neighbours in sight."
+    actions={[
+      { label: "Check dates", href: "/dates" },
+      { label: "See the house", href: "#house", variant: "outline" },
+    ]}
+    image={{ src: media("/gallery/architecture-04-timber-dining-room.jpg"), alt: "A timber-lined dining room with a long white table, a wood stove and a large window framing wooded hills.", width: 1600, height: 1068 }}
+    position="50% 40%"
+    narrowPosition="64% 50%"
+    height="screen"
+    scrim="strong"
+    caption="Photo: PhotoArch1, CC0. Illustrative stock photograph, not the business shown."
+  >
+    <p slot="meta">Huon Valley, Tasmania · Sleeps six</p>
+  </HeroImmersive>
+
+  <section class="wren-after" id="house" aria-labelledby="wren-house">
+    <div class="wren-intro">
+      <h2 id="wren-house">The house</h2>
+      <dl class="wren-facts">
+        <div><dt>Sleeps</dt><dd>6, in 3 bedrooms</dd></div>
+        <div><dt>From</dt><dd>$340 a night</dd></div>
+        <div><dt>Stay</dt><dd>3 nights or more</dd></div>
+        <div><dt>Arrive</dt><dd>After 3 pm, keys in the box</dd></div>
+      </dl>
+    </div>
+    <Collection
+      layout="cards"
+      ratio="4 / 3"
+      headingLevel={3}
+      items={[
+        {
+          title: "A kitchen built for a slow breakfast",
+          text: "Glazed doors open straight onto the trees. The stove is lit before you arrive from May to September.",
+          image: { src: media("/gallery/architecture-03-timber-kitchen.jpg"), alt: "A timber-lined kitchen with white cabinets, a black wood stove and glazed doors opening to trees.", width: 1600, height: 1067 },
+          meta: ["Photo: PhotoArch1, CC0"],
+        },
+        {
+          title: "Up a gravel drive, under the gums",
+          text: "Park at the door. The nearest house is a kilometre down the hill.",
+          image: { src: media("/gallery/architecture-02-house-in-trees.jpg"), alt: "A pale grey block-built modern house among tall gum trees, with a gravel drive in front.", width: 1600, height: 1067 },
+          meta: ["Photo: ColonelLight, CC0"],
+        },
+      ]}
+    />
+  </section>
+</div>
+
+<style>
+  /* The page starts under the bar: pull the picture up by the bar's height (3.5rem bar, 1px borders, 0.75rem above and
+     below), so the tray floats on the photograph instead of sitting on a white strip above it. */
+  .wren > :global(.header-floating) {
+    margin-block-end: calc(-1 * (5rem + 2px));
+  }
+  .wren-after {
+    box-sizing: border-box;
+    display: grid;
+    gap: 2.5rem;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+    overflow-wrap: anywhere;
+  }
+  .wren-intro {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .wren-intro h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .wren-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+  .wren-facts div {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
+  }
+  .wren-facts dt {
+    color: var(--color-muted, #5d6468);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .wren-facts dd {
+    margin: 0.25rem 0 0;
+    font-size: var(--step-1, 1.25rem);
+  }
+  /* Default specimen art direction: a warm guesthouse, Fraunces over Public Sans, an ember action and stadium controls
+     that echo the tray's soft edge. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .wren {
+    --font-display: "Fraunces", Georgia, serif;
+    --weight-display: 520;
+    --tracking-display: -0.012em;
+    --color-bg: #fbf7f0;
+    --color-text: #2b2219;
+    --color-muted: #6b5d4f;
+    --color-rule: color-mix(in oklab, #2b2219 14%, transparent);
+    --color-accent: #8f3a17;
+    --color-on-accent: #fff8f1;
+    --color-focus: #8f3a17;
+    --radius-sm: 22px;
+    background: #fbf7f0;
+    color: #2b2219;
+    font-family: "Public Sans", system-ui, sans-serif;
+  }
+</style>

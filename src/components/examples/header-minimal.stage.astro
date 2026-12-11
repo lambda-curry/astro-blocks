@@ -1,26 +1,101 @@
 ---
-// Preview stage: the header-minimal usage example above a page opening. Not part of the usage.
-import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+// Preview stage: the header-minimal usage example on a literary translator's site. Not part of the usage.
+// Why this header: the work is words, so the page is set like a book and the header steps back to one quiet line:
+// a name, three places to go and one way to get in touch. Its links stay visible on a phone instead of hiding in a menu,
+// because there are only three of them.
+import Example from "./header-minimal.astro";
 import HeroTypographic from "../blocks/HeroTypographic.astro";
+import Collection from "../blocks/Collection.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<HeaderMinimal
-  brand="Quarry Bread"
-  tone="inverse"
-  divider={false}
-  links={[
-    { label: "Menu", href: "/menu" },
-    { label: "Wholesale", href: "/wholesale" },
-    { label: "Visit", href: "/visit" },
-  ]}
-  action={{ label: "Order for Saturday", href: "/order" }}
-/>
-<main>
-  <HeroTypographic
-    tone="inverse"
-    title="Slow-fermented bread, baked before the street wakes up"
-    emphasis="before the street wakes up"
-    actions={[{ label: "See this week's bakes", href: "/menu" }]}
-    facts={["14 Mill Lane", "Wed–Sun · 7–2", "Since 2016"]}
-  />
-</main>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/eb-garamond.css" />
+      <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+    </>
+  )
+}
+
+<div class="marten">
+  <Example />
+  <main class="marten-rail"><div class="marten-grid">
+    <HeroTypographic
+      title="Novels and essays, carried from German and Dutch into English"
+      emphasis="German and Dutch"
+      lede="Thirty-one books since 2009, for publishers in London, New York and Melbourne. I take on two or three a year, and I read every sample I'm sent."
+      actions={[
+        { label: "Propose a book", href: "mailto:ilse@ilsemarten.example?subject=A%20book%20to%20translate" },
+        { label: "Read the samples", href: "/samples", variant: "outline" },
+      ]}
+      facts={["Leiden, the Netherlands", "Literary fiction and essays", "Booking for spring 2027"]}
+    />
+    <div class="marten-books">
+      <Collection
+        layout="list"
+        title="Recent books"
+        headingLevel={2}
+        items={[
+          { title: "The Salt Year", text: "Annelies Vos's novel of a dyke-keeper's family on Texel, from the Dutch.", href: "/books/the-salt-year", date: "2026", dateLabel: "2026", meta: ["Harbour Editions"] },
+          { title: "A Grammar of Small Rooms", text: "Jonas Feld's essays on living in rented flats, from the German.", href: "/books/a-grammar-of-small-rooms", date: "2025", dateLabel: "2025", meta: ["Northlight Press"] },
+          { title: "Winter Rye", text: "Marit Dekker's debut, a farm novel told across one hard January, from the Dutch.", href: "/books/winter-rye", date: "2024", dateLabel: "2024", meta: ["Fennel & Lamp"] },
+        ]}
+        action={{ label: "All thirty-one books", href: "/books" }}
+      />
+    </div>
+  </div></main>
+</div>
+
+<style>
+  /* Base-tone sections take the page's column, so the stage sets one rail for the opening and the list, matching the
+     header's. */
+  .marten-rail {
+    display: block;
+    box-sizing: border-box;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+  }
+  .marten-books {
+    padding-block-end: clamp(3rem, 6vw, 5rem);
+  }
+  /* Wide pages: the recent books sit beside the opening as a quiet second column, the way a colophon faces a title
+     page, instead of waiting below it. */
+  .marten-rail {
+    container-type: inline-size;
+  }
+  @container (min-width: 60rem) {
+    .marten-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 6cqi, 6rem);
+      align-items: start;
+    }
+    .marten-books {
+      padding-block: clamp(3rem, 7cqi, 6rem) clamp(3rem, 6vw, 5rem);
+      --step-3: clamp(1.5rem, 1.3rem + 0.8vw, 1.9rem);
+    }
+  }
+  /* Default specimen art direction: a book page. EB Garamond for the name and headline, Source Sans 3 for reading,
+     a warm paper ground and one oxblood accent. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .marten {
+    --font-display: "EB Garamond", Georgia, serif;
+    --weight-display: 500;
+    --tracking-display: -0.01em;
+    --color-bg: #f6f1e7;
+    --color-surface: #efe8da;
+    --color-text: #1f1b16;
+    --color-muted: #5f574c;
+    --color-rule: color-mix(in oklab, #1f1b16 16%, transparent);
+    --color-accent: #7a2a1e;
+    --color-on-accent: #fbf6ee;
+    --color-focus: #7a2a1e;
+    --radius-sm: 0px;
+    background: #f6f1e7;
+    color: #1f1b16;
+    font-family: "Source Sans 3", system-ui, sans-serif;
+  }
+</style>

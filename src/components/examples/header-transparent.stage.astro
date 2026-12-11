@@ -1,15 +1,114 @@
 ---
-// Preview stage: the header-transparent usage example above a page opening. Not part of the usage.
+// Preview stage: the header-transparent usage example on a dining room's opening. Not part of the usage.
+// Why this header: the room is the reason to book, lanterns and all, so the photograph takes the whole first screen
+// and the navigation sits straight on it with no bar. The header's own top shade keeps the links readable over the
+// bright lamps; the page below carries tonight's plates in the room's blue.
 import Example from "./header-transparent.astro";
 import HeroImmersive from "../blocks/HeroImmersive.astro";
+import MenuList from "../blocks/MenuList.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<Example />
-<HeroImmersive
-  title="Walk the dunes at first light"
-  lede="Small guided treks across the Kelso dunes, timed for the hour when the sand is cool and the shadows are long."
-  actions={[{ label: "See spring dates", href: "/trips" }, { label: "Meet the guides", href: "/guides" }]}
-  image={{ src: "/gallery/dune.svg", alt: "Layered dunes under a low evening sun", width: 1600, height: 1000 }}
-  position="60% 50%"
-  height="screen"
-/>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/gloock.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="halcyon">
+  <Example />
+  <HeroImmersive
+    title="Dinner under the paper lanterns"
+    lede="A long blue room on Ferry Street. Plates from the coast from 5:30, the bar pouring until 1 am, and the counter always kept for walk-ins."
+    actions={[
+      { label: "Book a table", href: "/book" },
+      { label: "Tonight's menu", href: "#tonight", variant: "outline" },
+    ]}
+    image={{ src: media("/gallery/restaurant-05-dining-room.jpg"), alt: "A restaurant dining room with blue banquettes, wooden tables and paper pendant lamps.", width: 1600, height: 1084 }}
+    position="50% 30%"
+    narrowPosition="38% 40%"
+    height="screen"
+    scrim="strong"
+    caption="Photo: Wilfredo Rodríguez (Wilfredor), CC0. Illustrative stock photograph, not the business shown."
+  >
+    <p slot="meta">Ferry Street · Tuesday to Sunday from 5:30 pm</p>
+  </HeroImmersive>
+
+  <div class="halcyon-after" id="tonight">
+    <MenuList
+      title="Tonight"
+      intro="Written each afternoon from what the boats and the farm bring in. Ask about anything you can't eat."
+      leader="rule"
+      groups={[
+        {
+          title: "Small plates",
+          items: [
+            { name: "Oysters, shallot vinegar", price: "$4 each" },
+            { name: "Charred leeks, hazelnut, brown butter", price: "$14", tags: ["V"] },
+            { name: "Cured trout, cucumber, dill", price: "$17" },
+          ],
+        },
+        {
+          title: "Larger",
+          items: [
+            { name: "Hand-cut tagliatelle, crab, chilli", price: "$32" },
+            { name: "Roast squash, freekeh, labneh", price: "$27", tags: ["V"] },
+            { name: "Whole flounder, capers, lemon", price: "$41" },
+          ],
+        },
+      ]}
+      note="V: vegetarian. Walk-ins are seated at the counter, first come, first served."
+    />
+  </div>
+</div>
+
+<style>
+  .halcyon {
+    position: relative;
+  }
+  /* The room's top lanterns are the brightest thing in the photograph and hang where the links sit. The header's own
+     shade is made for an even sky, so this page deepens it over the first band of the picture: a choice for this photo,
+     not the header's. */
+  .halcyon::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 20;
+    block-size: clamp(6rem, 14vw, 11rem);
+    background: linear-gradient(to bottom, rgb(6 10 20 / 0.62), rgb(6 10 20 / 0.34) 45%, transparent);
+    pointer-events: none;
+  }
+  .halcyon-after {
+    box-sizing: border-box;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    overflow-wrap: anywhere;
+  }
+  /* Default specimen art direction: the room's banquette blue and lamp brass, Gloock headlines over Instrument Sans.
+     Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .halcyon {
+    --font-display: "Gloock", Georgia, serif;
+    --weight-display: 400;
+    --tracking-display: -0.005em;
+    --color-bg: #0f1a2c;
+    --color-surface: #16243a;
+    --color-text: #f2ede3;
+    --color-muted: #b9b4aa;
+    --color-rule: color-mix(in oklab, #f2ede3 18%, transparent);
+    --color-accent: #e0ad62;
+    --color-on-accent: #1a1206;
+    --color-focus: #e0ad62;
+    --radius-sm: 0px;
+    background: #0f1a2c;
+    color: #f2ede3;
+    font-family: "Instrument Sans", system-ui, sans-serif;
+  }
+</style>

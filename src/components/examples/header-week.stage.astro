@@ -1,0 +1,61 @@
+---
+// Preview stage: the header-week usage example above one night's bill. Not part of the usage.
+// The header already lists the week and marks tonight, so the opening sells that night: what, when, the door and the room.
+import Example from "./header-week.astro";
+import HeroEditorial from "../blocks/HeroEditorial.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/big-shoulders.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<div class="halfspeed">
+<Example />
+<main style="inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem))); margin-inline: auto; padding-block: 0 calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);">
+  <HeroEditorial
+    kicker="Tonight, Thursday December 3 · Needle down at 8 and 10"
+    title="Full Album Thursday"
+    lede="One record, both sides, start to finish on the horn speakers. The bar picks it and chalks it by the door at 6; talk at the bar, listen in the room."
+    image={{ src: media("/gallery/halfspeed-stylus.jpg"), alt: "A stylus resting in the groove of a spinning record, the tonearm running off to the right.", width: 1800, height: 1200 }}
+    caption="Illustrative stock photograph, not the business shown."
+    credit="Photo: Retired electrician, CC0."
+    notes={[
+      { label: "Door", value: "Free before 9, then $5" },
+      { label: "Room", value: "40 people, walk-ins only" },
+      { label: "Rule", value: "Phones away in the room" },
+    ]}
+    actions={[{ label: "How to find us", href: "/visit" }]}
+  />
+</main>
+</div>
+
+<style>
+  /* Default specimen art direction: a listening bar's week. Big Shoulders for the name, the days and the night's title,
+     Public Sans for the room notes, one label-blue accent. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .halfspeed {
+    --font-display: "Big Shoulders", system-ui, sans-serif;
+    --font-label: "Big Shoulders", system-ui, sans-serif;
+    --weight-display: 800;
+    --tracking-display: 0em;
+    --color-bg: #f6f3ee;
+    --color-text: #1a1714;
+    --color-muted: #5e564d;
+    --color-accent: #2c3f9e;
+    --color-on-accent: #fff8f2;
+    --color-focus: #2c3f9e;
+    --radius-sm: 0px;
+    background: #f6f3ee;
+    color: #1a1714;
+    font-family: "Public Sans", system-ui, sans-serif;
+  }
+</style>

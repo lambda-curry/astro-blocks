@@ -1,17 +1,56 @@
 ---
-// Preview stage: the header-editorial usage example above a page opening. Not part of the usage.
+// Preview stage: the header-editorial usage example above an issue's contents. Not part of the usage.
+// The masthead names the issue, so the opening below it is the issue itself: the lead piece and what else is in it.
 import Example from "./header-editorial.astro";
-import HeroTypographic from "../blocks/HeroTypographic.astro";
+import HeroContents from "../blocks/HeroContents.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/source-serif-4.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<div class="kestrel">
 <Example />
-<main style="inline-size: min(72rem, 100% - 2.5rem); margin-inline: auto;">
-  <HeroTypographic
+<main>
+  <HeroContents
+    style="--hero-contents-rail: var(--width-content, 72rem)"
     title="The quiet economy of small presses"
-    emphasis="small presses"
     lede="How a dozen two-person publishers keep regional writing in print, told by the people who run them."
+    contentsTitle="Also in this issue"
     actions={[{ label: "Read the lead essay", href: "/essays/small-presses" }]}
-    align="center"
-    headingLevel={1}
+    entries={[
+      { title: "Low tide at Willapa", href: "/fiction/low-tide", text: "Fiction by Marisol Grant." },
+      { title: "Six poems from the Skagit", href: "/poetry/skagit", text: "New work by Ada Lindqvist." },
+      { title: "The last linotype in Astoria", href: "/interviews/linotype", text: "An interview with its keeper." },
+    ]}
   />
 </main>
+</div>
+
+<style>
+  /* Default specimen art direction: a literary quarterly. Source Serif 4 for the masthead and headlines, Public Sans for
+     the folio and decks, an off-white page and a spruce accent. Yields whenever the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .kestrel {
+    --font-display: "Source Serif 4", Georgia, serif;
+    --weight-display: 600;
+    --tracking-display: -0.025em;
+    --color-bg: #f8f6f0;
+    --color-text: #1c1d1b;
+    --color-muted: #5b5d57;
+    --color-rule: color-mix(in oklab, #1c1d1b 20%, transparent);
+    --color-accent: #1e4d3e;
+    --color-on-accent: #f8f6f0;
+    --color-focus: #1e4d3e;
+    background: #f8f6f0;
+    color: #1c1d1b;
+    font-family: "Public Sans", system-ui, sans-serif;
+  }
+</style>

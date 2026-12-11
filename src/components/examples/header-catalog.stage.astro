@@ -1,0 +1,70 @@
+---
+// Preview stage: the header-catalog usage example above a print shop's opening. Not part of the usage.
+// The header carries the browsing (search, departments, basket), so the opening can be about one print and how
+// the shop describes every print.
+import Example from "./header-catalog.astro";
+import HeroEditorial from "../blocks/HeroEditorial.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/alegreya.css" />
+      <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+    </>
+  )
+}
+
+<div class="plate">
+<Example />
+<main class="plate-rail">
+  <HeroEditorial
+    kicker="Antique natural-history prints · Hudson, New York"
+    title="Every plate, honestly described"
+    lede="Engravings, aquatints and woodblocks from the seventeenth century on, each with its maker, its state and its condition written out before you buy."
+    actions={[
+      { label: "New this week", href: "/prints/new" },
+      { label: "How we grade a print", href: "/condition" },
+    ]}
+    image={{ src: media("/gallery/cma-2020-164.jpg"), alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bud.", width: 618, height: 900 }}
+    caption="Red turban lily, hand-coloured stipple engraving."
+    credit="Cleveland Museum of Art, 2020.164. CC0."
+    notes={[
+      { label: "In stock", value: "1,214 prints" },
+      { label: "Framing", value: "In the shop, 10 days" },
+      { label: "Returns", value: "30 days, any reason" },
+    ]}
+  />
+</main>
+</div>
+
+<style>
+  .plate-rail {
+    display: block;
+    inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+    padding-block: 0 calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  }
+  /* Default specimen art direction: a print dealer's room. Alegreya for the name and headline, Source Sans 3 for the
+     catalogue, warm laid-paper ground and one indigo ink accent. Yields whenever the visitor picks a theme or style. */
+  :global(:root:not([data-theme]):not([data-style])) .plate {
+    --font-display: "Alegreya", Georgia, serif;
+    --weight-display: 500;
+    --tracking-display: -0.01em;
+    --color-bg: #f7f4ec;
+    --color-surface: #eee9dc;
+    --color-text: #1d1b18;
+    --color-muted: #5c574d;
+    --color-rule: color-mix(in oklab, #1d1b18 16%, transparent);
+    --color-accent: #33366b;
+    --color-on-accent: #f7f4ec;
+    --color-focus: #33366b;
+    background: #f7f4ec;
+    color: #1d1b18;
+    font-family: "Source Sans 3", system-ui, sans-serif;
+  }
+</style>

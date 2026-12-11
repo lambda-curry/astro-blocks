@@ -1,0 +1,82 @@
+---
+// Preview stage: the header-studio usage example beside a practice's opening. Not part of the usage.
+// The page frame is the studio-frame container the header reads: from 68rem it becomes a narrow index rail beside the
+// work, below that the usual bar above it.
+import Example from "./header-studio.astro";
+import HeroOverlap from "../blocks/HeroOverlap.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/outfit.css" />}
+
+<div class="studio-stage">
+  <div class="studio-layout">
+    <Example />
+    <main class="opening">
+      <HeroOverlap
+        title="Start with the light"
+        lede="Alterations and interiors for the buildings already here. We start by looking at where the light comes in and where it stops."
+        image={{ src: media("/gallery/architecture-06-concrete-stair.jpg"), alt: "A concrete stair with a black steel balustrade, edged by tropical planting.", width: 1600, height: 1065 }}
+        caption="Photo: Tanaphong Toochinda daen_2chinda, CC0. Illustrative stock photograph, not the business shown."
+        facts={[
+          { label: "Focus", value: "Daylight on the threshold" },
+          { label: "Materials", value: "Concrete and black steel" },
+        ]}
+        action={{ label: "See the material studies", href: "/work" }}
+      />
+    </main>
+  </div>
+</div>
+
+<style>
+  .studio-stage {
+    container: studio-frame / inline-size;
+  }
+  .opening {
+    --hero-overlap-title-measure: 9ch;
+    --hero-overlap-title-size: clamp(2.6rem, 1rem + 4.2vw, 5.4rem);
+    --hero-overlap-photo-position: 49% 48%;
+    padding-block: clamp(1rem, 2vw, 1.75rem) 3rem;
+  }
+  @container studio-frame (min-width: 68rem) {
+    .studio-layout {
+      display: grid;
+      grid-template-columns: minmax(11.5rem, min(17cqi, 15.5rem)) minmax(0, 1fr);
+      column-gap: clamp(1rem, 2cqi, 2rem);
+      inline-size: min(var(--width-wide, 90rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+      margin-inline: auto;
+    }
+    .studio-layout > :global(header) {
+      align-self: start;
+    }
+    .opening {
+      --space-gutter: 0px;
+      padding-inline-start: 1rem;
+      border-inline-start: 1px solid var(--color-rule, color-mix(in oklab, var(--color-text, #1b1f22) 11%, transparent));
+    }
+  }
+  /* Default specimen art direction: a drawing-room palette. Outfit throughout at a drafting weight, a warm plaster
+     ground and one steel-blue action (it has to read on the dark index sheet too), so the photograph's concrete and steel carry the colour. Yields whenever
+     the visitor picks a theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .studio-stage {
+    --font-display: "Outfit", system-ui, sans-serif;
+    --font-body: "Outfit", system-ui, sans-serif;
+    --weight-display: 500;
+    --tracking-display: -0.03em;
+    --color-bg: #f3f1ec;
+    --color-surface: #e9e6df;
+    --color-text: #1c1c1a;
+    --color-muted: #5d5b55;
+    --color-accent: #2f5277;
+    --color-on-accent: #ffffff;
+    --color-focus: #2f5277;
+    --radius-sm: 0px;
+    background: #f3f1ec;
+    color: #1c1c1a;
+    font-family: "Outfit", system-ui, sans-serif;
+    min-block-size: 100dvh;
+  }
+</style>
