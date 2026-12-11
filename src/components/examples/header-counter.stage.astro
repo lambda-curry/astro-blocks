@@ -48,12 +48,19 @@ const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== 
 </main>
 </div>
 
+<script is:inline>
+  // Frame.astro marks the gallery iframes it fits to their page; a standalone window is never one.
+  if (window.frameElement?.hasAttribute("data-fit")) {
+    document.querySelector(".northgate")?.setAttribute("data-fitted-frame", "");
+  }
+</script>
+
 <style>
-  /* A phone is never 60rem tall, but the gallery's frame stretches its 390px page to fit, and the menu's sheet rises
-     from the bottom of that stretched page, out of view. Give the sheet's layer the frame's own 780px screen, so it
-     opens where it would on the phone the frame shows. Its position and size are inline styles, hence !important. */
-  @media (max-width: 39.99rem) and (min-height: 60rem) {
-    .northgate :global(ui-drawer-viewport[data-side="bottom"]) {
+  /* The gallery's frame stretches its 390px page to fit, and the menu's sheet rises from the bottom of that stretched
+     page, out of view. Inside a fitted frame only, give the sheet's layer the frame's own 780px screen, so it opens
+     where it would on the phone the frame shows. Its position and size are inline styles, hence !important. */
+  @media (max-width: 39.99rem) {
+    .northgate[data-fitted-frame] :global(ui-drawer-viewport[data-side="bottom"]) {
       inset-block-end: auto !important;
       block-size: 48.75rem !important;
     }
