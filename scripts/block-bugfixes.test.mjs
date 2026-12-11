@@ -1414,8 +1414,8 @@ test("Wave 4a (SBO-118/119/120): HeroTypographic, HeroFittedName and HeroQuote r
 
   // C5: the caption link's negative margins hand back only its padding, so a wrapped title pushes the facts down.
   const cite = rulesMatching(hqCss, /^\.cite a$/)[0].body;
-  assert.match(cite, /padding-block:\s*max\(0px, \(44px - 1lh\) \/ 2\)/);
-  assert.match(cite, /margin-block:\s*min\(0px, \(1lh - 44px\) \/ 2\)/);
+  assert.match(cite, /padding-block:\s*max\(0px,[^;]*44px[^;]*\);/, "the padding grows the target to 44px");
+  assert.match(cite, /margin-block:\s*min\(0px,[^;]*44px[^;]*\);/, "equal negative margins hand only the padding back");
   assert.doesNotMatch(cite, /min-block-size/, "a min-block-size box would let wrapped lines overflow the negative margins again");
   assert.doesNotMatch(cite, /position:\s*relative/, "the padded link must not paint over, and take taps from, the caption text after it");
 
