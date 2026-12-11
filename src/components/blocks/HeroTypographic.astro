@@ -27,7 +27,9 @@ interface Props extends HTMLAttributes<"section"> {
       lines don't touch. tight sets the title at --leading-tight for a title without stacked diacritics: accents on capitals (Ż, Ć, Ì)
       and dots below (ọ, ẹ) can touch the line above. */
   posterLeading?: "open" | "tight";
-  /** Base sits in a content column. Other tones fill the parent and inset their own content rail. */
+  /** base adds no side padding of its own: place it inside your page's content column (the gutter and width your other
+      sections use), or its text meets the edge of the screen. surface, inverse and accent fill the parent and inset their own
+      content rail. */
   tone?: "base" | "surface" | "inverse" | "accent";
   headingLevel?: 1 | 2;
 }
@@ -151,7 +153,10 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
     margin: 0;
     max-inline-size: 17ch;
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: clamp(2.6rem, 0.9rem + 7.4cqi, 8.25rem);
+    /* The floor is also bounded by the column, so enlarged text (200%) can't hold a word wider than the column and
+       force overflow-wrap to split it. Sized so the floor never drops below its default-text size in a 240px column
+       (a phone at 200% text), and is unchanged at default text size down to that width. */
+    font-size: clamp(min(2.6rem, 18cqi), 0.9rem + 7.4cqi, 8.25rem);
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: var(--leading-tight, 1);
@@ -225,7 +230,7 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
   }
   .layout-poster .title {
     max-inline-size: 13ch;
-    font-size: clamp(2.75rem, 0.5rem + 11cqi, 11.5rem);
+    font-size: clamp(min(2.75rem, 19cqi), 0.5rem + 11cqi, 11.5rem);
     /* Room for an accent above a capital under a descender or a dot below: Polish, Vietnamese and Yoruba titles measured
        clear at 1.24 in the gallery's four themes at 390 and 1440, where 1.2 still let a Yoruba title touch in the serif. */
     line-height: 1.24;

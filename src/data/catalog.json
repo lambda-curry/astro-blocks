@@ -5405,7 +5405,7 @@
       "title": "Typographic hero",
       "description": "A large statement headline with one accented phrase, an optional dateline, lede, actions and a ruled row of facts. Poster layout centers the lockup and lets a name, date or sentence command the full width.",
       "category": "hero",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "tags": [
         "opening",
         "type led",
@@ -5429,8 +5429,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroTypographic.astro",
-          "bytes": 8420,
-          "sha256": "1683f7cc7609f170fddbfc3e8d986bd04b04bb82cb1d1fbb212576013508a67d"
+          "bytes": 8937,
+          "sha256": "8884d7b641871d77795d08cc75c38a96c77dd7a5d50f9a280fb2acddefb63747"
         }
       ],
       "import": "../components/blocks/HeroTypographic.astro",
@@ -5497,7 +5497,7 @@
           "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
           "required": false,
           "default": "\"base\"",
-          "description": "Base sits in a content column. Other tones fill the parent and inset their own content rail."
+          "description": "base adds no side padding of its own: place it inside your page's content column (the gutter and width your other\nsections use), or its text meets the edge of the screen. surface, inverse and accent fill the parent and inset their own\ncontent rail."
         },
         {
           "name": "headingLevel",
@@ -5516,7 +5516,7 @@
         "default"
       ],
       "clientScript": false,
-      "usage": "---\nimport HeroTypographic from \"../components/blocks/HeroTypographic.astro\";\n---\n\n<HeroTypographic\n  title=\"Analytics your whole team can actually read\"\n  emphasis=\"actually read\"\n  lede=\"Orbit turns product events into one plain-language weekly report, so decisions stop waiting for the data team.\"\n  actions={[\n    { label: \"Start free\", href: \"/signup\" },\n    { label: \"Read a sample report\", href: \"/sample\" },\n  ]}\n  facts={[\"No SQL required\", \"SOC 2 Type II\", \"Setup in an afternoon\"]}\n/>\n\n{/* layout=\"poster\": the name commands the width, framed by its dateline and facts. On a page this would be the only hero. */}\n<HeroTypographic\n  layout=\"poster\"\n  tone=\"accent\"\n  headingLevel={2}\n  meta={[\"No. 14\", \"12–21 June 2027\", \"Riverside Sheds, Leeds\"]}\n  title=\"Northern Print Fair\"\n  lede=\"Sixty independent presses, two weekends of open studios, and a letterpress you can use.\"\n  actions={[\n    { label: \"Plan your visit\", href: \"/visit\" },\n    { label: \"Exhibitors\", href: \"/exhibitors\" },\n  ]}\n  facts={[\"Free entry\", \"Step-free throughout\", \"Ten minutes from the station\"]}\n/>\n",
+      "usage": "---\nimport HeroTypographic from \"../components/blocks/HeroTypographic.astro\";\n---\n\n{/* tone=\"base\" (the default) adds no side padding: render it inside your page's content column, like your other sections.\n    .column stands in for yours. */}\n<div class=\"column\">\n  <HeroTypographic\n    title=\"Analytics your whole team can actually read\"\n    emphasis=\"actually read\"\n    lede=\"Orbit turns product events into one plain-language weekly report, so decisions stop waiting for the data team.\"\n    actions={[\n      { label: \"Start free\", href: \"/signup\" },\n      { label: \"Read a sample report\", href: \"/sample\" },\n    ]}\n    facts={[\"No SQL required\", \"SOC 2 Type II\", \"Setup in an afternoon\"]}\n  />\n</div>\n\n{/* layout=\"poster\": the name commands the width, framed by its dateline and facts. On a page this would be the only hero.\n    A toned band fills the page width and insets its own content rail, so it sits outside the column. */}\n<HeroTypographic\n  layout=\"poster\"\n  tone=\"accent\"\n  headingLevel={2}\n  meta={[\"No. 14\", \"12–21 June 2027\", \"Riverside Sheds, Leeds\"]}\n  title=\"Northern Print Fair\"\n  lede=\"Sixty independent presses, two weekends of open studios, and a letterpress you can use.\"\n  actions={[\n    { label: \"Plan your visit\", href: \"/visit\" },\n    { label: \"Exhibitors\", href: \"/exhibitors\" },\n  ]}\n  facts={[\"Free entry\", \"Step-free throughout\", \"Ten minutes from the station\"]}\n/>\n\n<style>\n  .column {\n    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));\n    margin-inline: auto;\n  }\n</style>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-typographic#v0.1.39"
     },
     {
@@ -6292,7 +6292,7 @@
       "title": "Fitted name hero",
       "description": "The business name is the opening: set edge to edge as fitted lines that dominate the first screen, a line of what and where, a ruled dock of the visitor's real tasks directly under it, and an optional exclusion on its own band.",
       "category": "hero",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "opening",
         "wordmark",
@@ -6314,8 +6314,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroFittedName.astro",
-          "bytes": 16544,
-          "sha256": "883e11b6fdcad1331d49e6b77f8c4cb6b189584649faf540f7255032ca958b3e"
+          "bytes": 18356,
+          "sha256": "21d5aaa947f5fdcae6bafb770ebbd918b97098248d51a9c3343f25fcbec459c4"
         }
       ],
       "import": "../components/blocks/HeroFittedName.astro",
@@ -6416,7 +6416,7 @@
       "title": "Quote poster hero",
       "description": "A typographic poster: one real quote, attributed exactly, is the largest thing on a full-bleed field, its last phrase optionally set a little apart; the page's h1, a line about who you are and one or two next steps sit in a ruled row at the poster's foot.",
       "category": "hero",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "opening",
         "quote",
@@ -6436,8 +6436,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroQuote.astro",
-          "bytes": 8482,
-          "sha256": "75218026d14fd0b44cc9d3a0169191c01093730328119f5762bdde5f5fa09d82"
+          "bytes": 9074,
+          "sha256": "5489f051599e67a0ca31be748a795e180c2c8757bdcdeba07c676ae04caa3ce8"
         }
       ],
       "import": "../components/blocks/HeroQuote.astro",

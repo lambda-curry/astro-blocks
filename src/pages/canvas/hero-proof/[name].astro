@@ -14,7 +14,10 @@ const brand = /^(alt\d*|control)$/.test(requested) ? requested : "original";
 const theme = Astro.url.searchParams.get("theme");
 const examples = import.meta.glob<{ default: any }>("../../../components/examples/hero-*.astro", { eager: true });
 const alts = import.meta.glob<{ default: any }>("../../../components/gallery/hero-proofs/*.astro", { eager: true });
-const stage = brand === "original" && theme === "pack" ? examples[`../../../components/examples/${name}.stage.astro`] : undefined;
+// Stages that show another brand than the pack original keep the usage example here: hero-fitted-name's stage is
+// Mawby & Wright, hero-typographic's is the Ashworth lectures (a local edit, set in the gallery's content column).
+const otherBrandStages = new Set(["hero-fitted-name", "hero-typographic"]);
+const stage = brand === "original" && theme === "pack" && !otherBrandStages.has(name) ? examples[`../../../components/examples/${name}.stage.astro`] : undefined;
 const Example = brand === "original" ? (stage ?? examples[`../../../components/examples/${name}.astro`])?.default : alts[`../../../components/gallery/hero-proofs/${name}.${brand}.astro`]?.default;
 // Stages and proofs lay out their own header and <main> as siblings; a bare usage example gets its <main> here.
 const bare = brand === "original" && !stage;

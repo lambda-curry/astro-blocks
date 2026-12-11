@@ -4,7 +4,9 @@ import HeaderMinimal from "../blocks/HeaderMinimal.astro";
 ---
 
 <main>
+{/* The quote and its foot row share the header's content rail, so the brand and the quote start on one edge. */}
 <HeroQuote
+  style="--hero-quote-rail: var(--width-content, 72rem)"
   quote={{ text: "When the Belle stopped running, the island got farther away.", by: "Tom Carreau", role: "ferry deckhand" }}
   drift="farther away."
   source={{ lead: "His interview:", label: "Last ferry crossing of the Annick Belle", href: "https://archive.tidewateroralhistory.example", meta: "1966 · 22 minutes" }}

@@ -1382,3 +1382,95 @@ const long = ["Long-form essays", "Short fiction", "Poetry and translation", "In
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Wave 4a (SBO-118/119/120): HeroTypographic, HeroFittedName and HeroQuote repairs and their stages", async () => {
+  const read = (path) => readFile(join(ROOT, path), "utf8");
+  const ht = extractStyleBlock(await read("src/components/blocks/HeroTypographic.astro"));
+  const fn = await read("src/components/blocks/HeroFittedName.astro");
+  const fnCss = extractStyleBlock(fn);
+  const hq = await read("src/components/blocks/HeroQuote.astro");
+  const hqCss = extractStyleBlock(hq);
+
+  // C7: both titles' floors are bounded by the column, so 200% text can't hold a word wider than it.
+  for (const selector of [/^\.title$/, /^\.layout-poster \.title$/]) {
+    const [rule] = rulesMatching(ht, selector).filter(({ body }) => /font-size/.test(body));
+    assert.match(rule.body, /font-size:\s*clamp\(min\(\d[\d.]*rem,\s*\d+cqi\),/, `${rule.selector} needs a column-bounded floor`);
+  }
+
+  // C1: the filled primary task is inset, and that rule comes after every rule that zeroes a cell's start padding.
+  const primaryAt = fnCss.lastIndexOf(".hero-fitted-name.dock-ruled li.primary a");
+  assert.ok(primaryAt > 0, "the ruled dock insets its primary task");
+  assert.ok(primaryAt > fnCss.lastIndexOf("padding-inline-start: 0"), "the primary inset must follow the first-in-row rules");
+  assert.match(rulesMatching(fnCss, /li\.primary a$/).map(({ body }) => body).join(""), /padding-inline:\s*1\.1rem/);
+  // C2: mixed case (transform none) gets descender room under each fitted block; uppercase stays as it was.
+  assert.match(fnCss, /@container style\(--hero-name-transform: none\)\s*\{\s*\.fit-text\s*\{\s*--_clear:\s*0\.17;/);
+  assert.match(rulesMatching(fnCss, /^\.fit-text$/).map(({ body }) => body).join(""), /--_clear:\s*0;[\s\S]*padding-block-end:\s*calc\(var\(--_clear\) \* 1em\)/);
+  // C3: fit=each lines share a height budget unless the site sets --hero-name-max; lockup keeps no default cap.
+  const eachCap = rulesMatching(fnCss, /^\.fit-each \.fit-text$/).map(({ body }) => body).join("");
+  assert.match(eachCap, /--_max:\s*var\(--hero-name-max,\s*calc\(60svh \/ /);
+  // The leading hook may be a length, a percentage or normal; the cap reads it through a registered <number>
+  // (anything else becomes 0.8) set on .line, whose size doesn't depend on it, so an em leading can't form a cycle.
+  assert.match(fnCss, /@property --_leading\s*\{\s*syntax:\s*"<number>";\s*inherits:\s*true;\s*initial-value:\s*0\.8;/);
+  assert.match(rulesMatching(fnCss, /^\.line$/).map(({ body }) => body).join(""), /--_leading:\s*var\(--hero-name-leading, 0\.8\)/);
+  assert.doesNotMatch(eachCap, /--hero-name-leading/, "the default cap must not do arithmetic with --hero-name-leading");
+  assert.match(rulesMatching(fnCss, /^\.fit-text$/).map(({ body }) => body).join(""), /--_max:\s*var\(--hero-name-max,\s*10000px\)/);
+
+  // A custom property set from itself on one element is a cycle that empties it (HeroFittedName's focus ring did).
+  for (const [file, css] of [["HeroTypographic", ht], ["HeroFittedName", fnCss], ["HeroQuote", hqCss]]) {
+    for (const [, prop, value] of css.matchAll(/^\s*(--[\w-]+)\s*:([^;]*);/gm)) {
+      assert.ok(!new RegExp(`var\\(\\s*${prop}\\s*[,)]`).test(value), `${file}: ${prop} must not read itself`);
+    }
+  }
+  assert.match(fnCss, /\.rail,\s*\.notice\s*\{\s*--color-focus:\s*var\(--_focus\);/);
+
+  // C5: the caption link's negative margins hand back only its padding, so a wrapped title pushes the facts down.
+  const cite = rulesMatching(hqCss, /^\.cite a$/)[0].body;
+  assert.match(cite, /padding-block:\s*max\(0px,[^;]*44px[^;]*\);/, "the padding grows the target to 44px");
+  assert.match(cite, /margin-block:\s*min\(0px,[^;]*44px[^;]*\);/, "equal negative margins hand only the padding back");
+  assert.doesNotMatch(cite, /min-block-size/, "a min-block-size box would let wrapped lines overflow the negative margins again");
+  assert.doesNotMatch(cite, /position:\s*relative/, "the padded link must not paint over, and take taps from, the caption text after it");
+
+  // Stages: Lectures is labelled a local edit and renders inside the gallery's content column; Mawby uses the
+  // installed block through documented hooks only; Tidewater's quote shares the header's content rail.
+  const lectures = await read("src/components/examples/hero-typographic.stage.astro");
+  assert.match(lectures, /Customized local edit of installed <code>HeroTypographic(?:<wbr \/>)?\.astro<\/code>/);
+  assert.doesNotMatch(lectures, /<main[\s>]/);
+  assert.match(lectures, /defaultLook && \(/);
+  const mawby = await read("src/components/examples/hero-fitted-name.stage.astro");
+  assert.match(mawby, /import HeroFittedName from "\.\.\/blocks\/HeroFittedName\.astro"/);
+  assert.match(mawby, /Installed <code>HeroFittedName\.astro<\/code>, unedited/);
+  assert.doesNotMatch(mawby, /:global\(\.(?!ab-)/, "the Mawby stage must not reach into the block's internal classes");
+  const tidewater = await read("src/components/examples/hero-quote.stage.astro");
+  assert.match(tidewater, /--hero-quote-rail: var\(--width-content, 72rem\)/);
+
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "ab-wave4a-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await mkdir(join(dir, "src/components/blocks"), { recursive: true });
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    for (const f of ["HeroFittedName.astro", "HeroQuote.astro"]) {
+      await copyFile(join(ROOT, "src/components/blocks", f), join(dir, "src/components/blocks", f));
+    }
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import HeroFittedName from "../components/blocks/HeroFittedName.astro";
+import HeroQuote from "../components/blocks/HeroQuote.astro";
+---
+<html lang="en"><body>
+<div id="fn"><HeroFittedName name="Gypsy Quay" lines={["Gypsy", "Quay"]} tasks={[{ label: "Book", href: "/book", primary: true }, { label: "Menu", href: "/menu" }]} /></div>
+<div id="hq"><HeroQuote quote={{ text: "We kept the light on.", by: "A keeper" }} source={{ lead: "Her interview:", label: "Forty winters on the rock", href: "/interviews/forty-winters", meta: "1971 · 31 minutes" }} title="Lighthouse" details={[{ title: "Listen in the archive", href: "https://example.org", target: "_blank" }, { title: "Visit", href: "/visit" }]} /></div>
+</body></html>
+`,
+    );
+    await build({ root: dir, logLevel: "silent" });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    assert.match(html, /style="--_lines: 2"/, "each fitted name tells the cap how many lines share it");
+    assert.match(html, /<figcaption class="cite"[^>]*>[\s\S]*<a href="\/interviews\/forty-winters"[^>]*>“Forty winters on the rock”<\/a> · 1971 · 31 minutes/, "the source link renders in the caption with its facts after it");
+    // The external arrow is bound to the title's last word by a no-break space, never by breakable whitespace.
+    assert.match(html, /Listen in the archive<span aria-hidden="true"[^>]*>(?:\u00a0|&nbsp;|&#160;)↗<\/span>/);
+    assert.match(html, /<a href="\/visit"[^>]*><span[^>]*>Visit<\/span><\/a>/, "an internal link has no arrow and no stray space");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

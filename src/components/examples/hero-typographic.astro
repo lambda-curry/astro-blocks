@@ -2,18 +2,23 @@
 import HeroTypographic from "../blocks/HeroTypographic.astro";
 ---
 
-<HeroTypographic
-  title="Analytics your whole team can actually read"
-  emphasis="actually read"
-  lede="Orbit turns product events into one plain-language weekly report, so decisions stop waiting for the data team."
-  actions={[
-    { label: "Start free", href: "/signup" },
-    { label: "Read a sample report", href: "/sample" },
-  ]}
-  facts={["No SQL required", "SOC 2 Type II", "Setup in an afternoon"]}
-/>
+{/* tone="base" (the default) adds no side padding: render it inside your page's content column, like your other sections.
+    .column stands in for yours. */}
+<div class="column">
+  <HeroTypographic
+    title="Analytics your whole team can actually read"
+    emphasis="actually read"
+    lede="Orbit turns product events into one plain-language weekly report, so decisions stop waiting for the data team."
+    actions={[
+      { label: "Start free", href: "/signup" },
+      { label: "Read a sample report", href: "/sample" },
+    ]}
+    facts={["No SQL required", "SOC 2 Type II", "Setup in an afternoon"]}
+  />
+</div>
 
-{/* layout="poster": the name commands the width, framed by its dateline and facts. On a page this would be the only hero. */}
+{/* layout="poster": the name commands the width, framed by its dateline and facts. On a page this would be the only hero.
+    A toned band fills the page width and insets its own content rail, so it sits outside the column. */}
 <HeroTypographic
   layout="poster"
   tone="accent"
@@ -27,3 +32,10 @@ import HeroTypographic from "../blocks/HeroTypographic.astro";
   ]}
   facts={["Free entry", "Step-free throughout", "Ten minutes from the station"]}
 />
+
+<style>
+  .column {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+</style>
