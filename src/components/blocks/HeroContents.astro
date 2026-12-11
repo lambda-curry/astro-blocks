@@ -188,7 +188,11 @@ const vars = [styleText(style), lengthLabel && `--_length-label: ${JSON.stringif
     font-variation-settings: "opsz" 48;
     text-wrap: balance;
   }
-  /* Titles keep the list's quiet resting underline, so they read as links; hovering the entry strengthens it. */
+  /* Titles keep the list's quiet resting underline, so they read as links, even under a site's link reset;
+     hovering the entry strengthens it. */
+  .contents :global(.contents-list .name a) {
+    text-decoration-line: underline;
+  }
   .contents :global(.contents-list .entry:has(.name a:hover) .name a) {
     text-decoration-thickness: 2px;
     text-decoration-color: currentColor;

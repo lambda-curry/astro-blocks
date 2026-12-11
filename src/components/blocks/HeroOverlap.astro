@@ -171,18 +171,25 @@ const groups = [
     color: transparent;
     background: var(--_paper);
   }
+  .has-media .title {
+    margin-block-start: -1.15em;
+    padding-inline-end: 0.5rem;
+  }
   /* Trimmed to the capitals, each strip hugs its own line instead of filling the font's whole line box,
-     so strips never merge into one block and the photograph shows between them. */
+     so strips never merge into one block and the photograph shows between them. An accent over a capital
+     on a later line lands on the strip above; the first line's paper reaches up to cover its own. */
   @supports (text-box: trim-both cap alphabetic) {
     .line,
     .ribbons::before {
       padding-block: 0.07em 0.19em;
       text-box: trim-both cap alphabetic;
     }
-  }
-  .has-media .title {
-    margin-block-start: calc(-1cap - 0.12em);
-    padding-inline-end: 0.5rem;
+    .ribbons::first-line {
+      background: var(--_paper);
+    }
+    .has-media .title {
+      margin-block-start: calc(-1cap - 0.12em);
+    }
   }
   .lede {
     margin: 1.25rem 0 0;

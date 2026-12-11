@@ -98,9 +98,13 @@ const defaultLook = !themeParam || themeParam === "default";
     opacity: 0.8;
   }
   /* The season title is the marquee: tall, light and italic; dates in the cinema's lamp gold. */
+  /* Leading 1.04 so a longer season title's descenders clear the next line's ascenders; the negative block margins
+     return the extra leading, so a one-line title sits where 0.95 put it. */
   .art :global(.hero-program .title) {
     font-size: clamp(3.4rem, 1rem + 9cqi, 8.5rem);
     font-style: italic;
+    line-height: 1.04;
+    margin-block: -0.045em;
   }
   .art :global(.hero-program .dates) {
     color: #f1b44c;
@@ -137,6 +141,9 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   .strip a {
     display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: 44px;
+    text-align: center;
     padding-block: 0.7rem;
     margin-block: -0.7rem;
     color: inherit;

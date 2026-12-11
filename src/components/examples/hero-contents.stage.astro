@@ -189,9 +189,14 @@ const site = "https://weatherglass.example";
     font-size: 0.9375rem;
     box-sizing: border-box;
     padding-inline: 1rem;
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    font-weight: 600;
+  }
+  /* The one solid control; other themes take their own inverse pair. */
+  .art .nav-sub {
     background: var(--color-text, #16191b);
     color: #f2f3f1;
-    font-weight: 600;
   }
   .brand:focus-visible,
   .nav a:focus-visible,
@@ -228,8 +233,8 @@ const site = "https://weatherglass.example";
 
   /* The issue title: one huge word, thinning into the paper at its foot like the weather it names. */
   /* Line height 1.04 so a longer issue title's lines clear each other; the pull-up and the padding cancel the extra
-     leading, so the one word sits exactly where a 0.82 line put it. */
-  .issue :global(.title) {
+     leading, so the one word sits exactly where a 0.82 line put it. Only the issue's own heading, and only in this look. */
+  .art .issue :global(.front > .rail > .title) {
     line-height: 1.04;
     margin-block-start: -0.11em;
     letter-spacing: -0.03em;
@@ -265,10 +270,13 @@ const site = "https://weatherglass.example";
     box-sizing: border-box;
     padding-inline: 1.25rem;
     background: var(--color-accent, #b23a10);
-    color: #fff8f3;
+    color: var(--color-on-accent, #ffffff);
     text-decoration: none;
   }
-  .issue :global(.actions a:first-child:hover) {
+  .art .issue :global(.actions a:first-child) {
+    color: #fff8f3;
+  }
+  .art .issue :global(.actions a:first-child:hover) {
     background: #8f2d0a;
   }
   .issue :global(.actions a:not(:first-child)) {
@@ -321,7 +329,7 @@ const site = "https://weatherglass.example";
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
       gap: 0 4rem;
     }
-    .issue :global(.title) {
+    .art .issue :global(.front > .rail > .title) {
       font-size: clamp(8rem, 21cqi, 16rem);
     }
     .issue :global(.contents-list .entry) {

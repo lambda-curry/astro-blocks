@@ -285,8 +285,11 @@ const hasMore = Astro.slots.has("default");
     padding-block-end: clamp(1.5rem, 3cqi, 2.5rem);
     font-size: 0.9rem;
   }
-  /* Slotted sections read the site's tokens; point them at the sheet's ink so they print on the same paper. */
+  /* Slotted sections read the site's tokens; hand them the sheet's whole palette (paper, a paper-tinted surface,
+     ink, muted, rule) so every pair a section uses prints on the same paper. Accent pairs stay the site's. */
   .more {
+    --color-bg: var(--_paper);
+    --color-surface: color-mix(in oklab, var(--_ink) 6%, var(--_paper));
     --color-text: var(--_ink);
     --color-muted: var(--_muted);
     --color-rule: var(--_rule);
