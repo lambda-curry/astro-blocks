@@ -45,8 +45,8 @@ const defaultLook = !themeParam || themeParam === "default";
     id="hollin-ridge"
     headingLevel={2}
     trail={[
-      { label: "Ashlar", href: "#hollin-ridge" },
-      { label: "Index of work", href: "#hollin-ridge" },
+      { label: "Ashlar", href: "/" },
+      { label: "Index of work", href: "/work" },
     ]}
     label="Project 03 · Essay"
     title="Hollin Ridge House: a low house under tall trees"
@@ -126,6 +126,15 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   .ashlar-stage {
     overflow-wrap: anywhere;
+  }
+  /* The footnote mark and its return link keep their size in the text and take a 44px hit area around it. */
+  .ashlar-stage :global(:is([data-footnote-ref], [data-footnote-backref])) {
+    position: relative;
+  }
+  .ashlar-stage :global(:is([data-footnote-ref], [data-footnote-backref])::after) {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2));
   }
   /* A fixed cap instead of the block's 75svh, so the studio view keeps one height however tall the window is. */
   .ashlar-stage :global(.lead-media > img) {

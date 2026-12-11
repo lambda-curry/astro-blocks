@@ -1507,12 +1507,13 @@ test("Wave 5 (SBO-125): dialog heights, Any placeholder, compare-tray table regi
   assert.match(body(extractStyleBlock(await read("src/components/blocks/HeroContents.astro")), /^\.contents$/), /--sec-contents-pad:\s*0/);
   assert.match(body(extractStyleBlock(await read("src/components/blocks/HeroRegister.astro")), /^\.register$/), /--sec-register-pad:\s*0/);
 
-  // R6: a linked location name gets a 44px hit area from a pseudo-element, so the heading's line box doesn't move.
+  // R6: a linked location name gets a hit area at least 44px each way from a pseudo-element, so the heading's line box doesn't move.
   const lv = extractStyleBlock(await read("src/components/blocks/LocationsVisit.astro"));
   assert.match(body(lv, /^\.name a$/), /position:\s*relative/);
   const hit = body(lv, /^\.name a::before$/);
   assert.match(hit, /position:\s*absolute/);
   assert.match(hit, /inset-block:\s*min\(0px,\s*calc\(\(100% - 44px\) \/ 2\)\)/);
+  assert.match(hit, /inset-inline:\s*min\(0px,\s*calc\(\(100% - 44px\) \/ 2\)\)/, "a short name such as HQ needs 44px of width too");
   assert.doesNotMatch(body(lv, /^\.name a$/), /padding|min-block-size/, "growing the link itself shifts the address under it");
 
   // R5: the sticky day bar reserves one line per row and the day heads start right under it.

@@ -209,11 +209,11 @@ const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
     text-decoration-thickness: from-font;
     text-underline-offset: 0.15em;
   }
-  /* The hit area grows to 44px without moving the heading's line, so linked and plain names stay aligned. */
+  /* The hit area grows to at least 44px each way without moving the heading's line, so linked and plain names stay aligned. */
   .name a::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
+    inset-inline: min(0px, calc((100% - 44px) / 2));
     inset-block: min(0px, calc((100% - 44px) / 2));
   }
   .name a:focus-visible,
