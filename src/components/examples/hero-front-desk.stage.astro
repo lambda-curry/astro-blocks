@@ -1,0 +1,377 @@
+---
+// Preview stage for HeroFrontDesk: Hollin Street Library, a red-brick branch library. The opening is the walk up to
+// it: today's events on the pavement board, then the front door itself, painted green with a lit fanlight, carrying
+// the welcome and the brass hours plate, beside the desk's six most common jobs. The installed block is unedited; the
+// door is site CSS around it (a painted grid cell and fanlight behind the copy and details), set in Fraunces and
+// Source Sans 3. The portable hero-front-desk.astro usage snippet stays the plain council counter.
+import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import HeroFrontDesk from "../blocks/HeroFrontDesk.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+    </>
+  )
+}
+
+<div class:list={["stage-bleed", "hollin", { art: defaultLook }]}>
+  <p class="stage-note" role="note">
+    <strong>Installed <code>HeroFrontDesk.astro</code>, unedited</strong> · site CSS paints the front door.
+  </p>
+  <div class="today">
+    <p>
+      <strong>Today</strong>
+      <span>10:30 Rhyme time for under-fives</span>
+      <span>14:00 Knit and natter</span>
+      <span>16:00 Homework club</span>
+    </p>
+  </div>
+  <HeaderMinimal
+    brand="Hollin Street Library"
+    links={[
+      { label: "Catalogue", href: "/catalogue" },
+      { label: "What’s on", href: "/whats-on" },
+      { label: "Ask a librarian", href: "/ask-a-librarian" },
+    ]}
+    action={{ label: "Your account", href: "/account/loans" }}
+    tone="surface"
+    class="lintel"
+  >
+    <span slot="brand" class="mark">
+      <svg class="mark-door" viewBox="0 0 28 36" width="28" height="36" aria-hidden="true">
+        <path d="M2 35V13a12 11 0 0 1 24 0v22Z" fill="currentColor" />
+        <path d="M6 13a8 7 0 0 1 16 0Z" fill="#e9b85f" />
+        <path d="M14 6v7M14 13 8.6 8.2M14 13l5.4-4.8" stroke="currentColor" stroke-width="1.2" />
+        <circle cx="20" cy="25" r="1.3" fill="#e9b85f" />
+      </svg>
+      <span class="mark-text"><span class="mark-name">Hollin Street Library</span><span class="mark-sub">Ashby Libraries · since 1906</span></span>
+    </span>
+  </HeaderMinimal>
+  <HeroFrontDesk
+    title="Welcome in from Hollin Street"
+    lede="The desk is just inside on your left. Anyone in a green lanyard can help, and you don’t need a card to stay."
+    status="Open today 9:00–20:00"
+    tasksLabel="At the desk, most people come to"
+    tasks={[
+      { label: "Search the catalogue", href: "/catalogue", text: "Books, films and e-books across all six Ashby libraries" },
+      { label: "Renew your loans", href: "/account/loans", text: "Online with your card number and PIN" },
+      { label: "Reserve a book", href: "/catalogue", text: "Free; we text you when it’s on the shelf" },
+      { label: "Join the library", href: "/join", text: "Free; bring something with your address" },
+      { label: "Book a study room", href: "/rooms", text: "Two hours, up to six people, free" },
+      { label: "Print, copy or scan", href: "/print", text: "10p a page, send from your phone" },
+    ]}
+    details={[
+      { label: "Opening hours", value: "Mon–Sat 9:00–20:00 · Sun 11:00–16:00" },
+      { label: "Christmas", value: "Closed 24–28 December; the book drop stays open" },
+      { label: "Phone the desk", value: "01632 960 731", href: "tel:+441632960731" },
+      { label: "Find us", value: "12 Hollin Street, step-free from the car park", href: "/visit" },
+    ]}
+    tone="surface"
+  />
+</div>
+
+<style>
+  .stage-bleed {
+    margin-inline: calc(50% - 50cqw);
+  }
+  .hollin {
+    --_rail: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    --door: var(--color-accent, #1f4f5f);
+    --door-ink: var(--color-on-accent, #ffffff);
+    --brass: var(--color-on-accent, #ffffff);
+    --door-muted: color-mix(in oklab, var(--door-ink) 82%, var(--door));
+    --surround: var(--color-surface, #f3f4f1);
+    --glow: var(--color-surface, #f3f4f1);
+    --glow-edge: color-mix(in oklab, var(--color-on-accent, #ffffff) 60%, var(--color-accent, #1f4f5f));
+    min-block-size: 100%;
+    background: var(--color-bg, #ffffff);
+  }
+  .art {
+    --door: #1d3b2f;
+    --door-ink: #f6eedd;
+    --door-muted: #d8cfbd;
+    --brass: #d9b264;
+    --surround: #f1e7da;
+    --glow: #fff1c9;
+    --glow-edge: #b07534;
+    --color-surface: #f1e7da;
+    --color-bg: #f1e7da;
+    --color-text: #2a1f1a;
+    --color-muted: #5e4b41;
+    --color-accent: #1d3b2f;
+    --color-link: #1d3b2f;
+    --color-focus: #1d3b2f;
+    --color-rule: color-mix(in oklab, #2a1f1a 17%, transparent);
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Source Sans 3", system-ui, sans-serif;
+    --font-label: "Source Sans 3", system-ui, sans-serif;
+    --weight-display: 560;
+    --tracking-display: -0.01em;
+    --label-transform: uppercase;
+    --label-tracking: 0.1em;
+    background: #87402f;
+    color: #2a1f1a;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+  }
+  /* The facade: warm red brick behind the door and the desk. */
+  .art :global(.hero-front-desk) {
+    --color-surface: #87402f;
+    --color-text: #fbf1e4;
+    --color-muted: #f0d2c2;
+    --color-rule: color-mix(in oklab, #fbf1e4 30%, transparent);
+    --color-focus: #f3cf86;
+    --color-link: #fbf1e4;
+  }
+  /* Running-bond brickwork in slightly uneven, never lighter, reds with pale lime joints, so the field reads as a
+     wall and the light type on it keeps its contrast. */
+  .art :global(.hero-front-desk),
+  .art.hollin {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27134%27%20height=%2748%27%3E%3Crect%20width=%27134%27%20height=%2748%27%20fill=%27%238a4636%27/%3E%3Crect%20x=%270%27%20y=%270%27%20width=%2764%27%20height=%2721%27%20fill=%27%2387402f%27/%3E%3Crect%20x=%2767%27%20y=%270%27%20width=%2764%27%20height=%2721%27%20fill=%27%237f3b2b%27/%3E%3Crect%20x=%27134%27%20y=%270%27%20width=%2764%27%20height=%2721%27%20fill=%27%2383402f%27/%3E%3Crect%20x=%27-34%27%20y=%2724%27%20width=%2764%27%20height=%2721%27%20fill=%27%2382402e%27/%3E%3Crect%20x=%2733%27%20y=%2724%27%20width=%2764%27%20height=%2721%27%20fill=%27%237b3a2b%27/%3E%3Crect%20x=%27100%27%20y=%2724%27%20width=%2764%27%20height=%2721%27%20fill=%27%2387402f%27/%3E%3C/svg%3E");
+    background-size: 67px 24px;
+  }
+  .art :global(.hero-front-desk .task-arrow) {
+    color: #f3cf86;
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.5rem var(--_rail);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 18%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+
+  /* The pavement board: what is on in the building today, before the name. */
+  .today {
+    overflow-wrap: anywhere;
+    padding: 0.7rem var(--_rail);
+    background: var(--door);
+    color: var(--door-ink);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .today p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.25rem;
+    margin: 0;
+  }
+  .today strong {
+    color: var(--brass);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .today span {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--door);
+  }
+  .mark-door {
+    flex: none;
+    display: block;
+  }
+  .mark-text {
+    display: grid;
+    line-height: 1.05;
+    color: var(--color-text, #1b1f22);
+  }
+  .mark-name {
+    font-family: var(--font-display, inherit);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .mark-sub {
+    margin-block-start: 0.2rem;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, inherit);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+  }
+  @container (max-width: 30rem) {
+    .mark {
+      gap: 0.6rem;
+    }
+    .mark-door {
+      inline-size: 22px;
+      block-size: auto;
+    }
+    .mark-name {
+      font-size: 1.1rem;
+    }
+    .mark-sub {
+      font-size: 0.7rem;
+    }
+  }
+
+  /* The front door. The hero's grid gets a painted cell (::before) with an elliptical arch, and a lit fanlight
+     (::after) inset under it; the copy, and on wide screens the hours plate, stand on the door. */
+  .hollin :global(.hero-front-desk) {
+    --rise: clamp(3.25rem, 1.25rem + 11cqi, 7.5rem);
+    --door-pad: clamp(1.25rem, 5cqi, 3rem);
+    --inset: clamp(0.625rem, 1.5cqi, 0.875rem);
+    padding-block: clamp(2rem, 3vw, 2.5rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .hollin :global(.hero-front-desk .inner::before),
+  .hollin :global(.hero-front-desk .inner::after) {
+    content: "";
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .hollin :global(.hero-front-desk .inner::before) {
+    align-self: stretch;
+    background:
+      linear-gradient(to top, color-mix(in oklab, var(--door) 70%, #000) 0 0.5rem, transparent 0.5rem),
+      var(--door);
+    border-radius: 50% 50% 0 0 / var(--rise) var(--rise) 0 0;
+    box-shadow:
+      0 0 0 0.5rem var(--surround),
+      0 0 0 calc(0.5rem + 1px) color-mix(in oklab, #2a1f1a 22%, transparent);
+  }
+  /* Dressed stone: the surround gets a soft tooled shade, and a keystone locks the head of the arch. */
+  .art :global(.hero-front-desk .inner::before) {
+    box-shadow:
+      0 0 0 0.5rem var(--surround),
+      0 0 0 0.75rem #d9cbb6,
+      0 0 0 calc(0.75rem + 1px) color-mix(in oklab, #2a1f1a 30%, transparent),
+      0 1.25rem 1.5rem -0.75rem rgb(40 14 8 / 0.45);
+  }
+  .art :global(.hero-front-desk .copy) {
+    position: relative;
+  }
+  .art :global(.hero-front-desk .copy)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -1.375rem;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    inline-size: clamp(2.5rem, 1.75rem + 2cqi, 3.25rem);
+    block-size: clamp(3.25rem, 2.4rem + 2.4cqi, 4.25rem);
+    background: linear-gradient(to bottom, #f4ece0 0 0.625rem, #e6dac8 0.625rem, #d9cbb6);
+    clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%);
+    filter: drop-shadow(0 1px 0 rgb(42 31 26 / 0.35));
+  }
+  .hollin :global(.hero-front-desk .inner::after) {
+    z-index: 1;
+    align-self: start;
+    block-size: calc(var(--rise) - var(--inset));
+    margin: var(--inset) var(--inset) 0;
+    background:
+      radial-gradient(circle at 50% 100%, var(--door) 0 1.4rem, var(--brass) 1.4rem calc(1.4rem + 2px), transparent calc(1.4rem + 2.5px)),
+      radial-gradient(50% 100% at 50% 100%, transparent 0 58%, var(--brass) 58% calc(58% + 2px), transparent calc(58% + 2.5px)),
+      repeating-conic-gradient(from -90.4deg at 50% 100%, var(--brass) 0 0.8deg, transparent 0.8deg 18deg),
+      linear-gradient(to top, var(--brass) 0 3px, transparent 3px),
+      radial-gradient(50% 100% at 50% 100%, var(--glow) 0, color-mix(in oklab, var(--glow), var(--glow-edge) 35%) 45%, color-mix(in oklab, var(--glow), var(--glow-edge) 70%) 80%, var(--glow-edge));
+    mask: radial-gradient(50% 100% at 50% 100%, #000 calc(100% - 1px), transparent);
+  }
+  .hollin :global(.hero-front-desk .copy) {
+    z-index: 2;
+    grid-row: 1;
+    grid-column: 1;
+    padding: calc(var(--rise) + clamp(1rem, 3cqi, 1.75rem)) var(--door-pad) clamp(1.5rem, 4cqi, 2.5rem);
+    color: var(--door-ink);
+    --color-muted: var(--door-muted);
+    --color-focus: var(--brass);
+    --color-accent: var(--brass);
+  }
+  .hollin :global(.hero-front-desk .status) {
+    color: var(--brass);
+    letter-spacing: 0.02em;
+  }
+  .hollin :global(.hero-front-desk .title) {
+    max-inline-size: 15ch;
+    font-size: clamp(2.1rem, 1.2rem + 3cqi, 3.25rem);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    line-height: 1.04;
+  }
+  .hollin :global(.hero-front-desk .lede) {
+    margin-block-start: clamp(0.875rem, 2cqi, 1.125rem);
+    max-inline-size: 34ch;
+    font-size: clamp(1.0625rem, 0.95rem + 0.6cqi, 1.3rem);
+    line-height: 1.42;
+  }
+  .hollin :global(.hero-front-desk .tasks-label) {
+    color: var(--color-text, #1b1f22);
+    font-weight: 600;
+  }
+  .hollin :global(.hero-front-desk .task-label) {
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+  }
+  .hollin :global(.hero-front-desk .inner) {
+    row-gap: 1.5rem;
+  }
+  /* A phone-width door stays a door but gives the first screen back to the jobs: the welcome in two lines, a
+     tighter lede, a lower arch. */
+  @container (max-width: 26rem) {
+    .hollin :global(.hero-front-desk) {
+      --rise: 3rem;
+      --door-pad: 1.125rem;
+    }
+    /* A shorter keystone, so it stops above the fanlight's hub on the lower arch. */
+    .art :global(.hero-front-desk .copy)::before {
+      inline-size: 2.25rem;
+      block-size: 2.6rem;
+    }
+    .hollin :global(.hero-front-desk .copy) {
+      padding-block-start: calc(var(--rise) + 0.875rem);
+    }
+    .hollin :global(.hero-front-desk .title) {
+      max-inline-size: none;
+      font-size: clamp(1.75rem, 0.6rem + 6.4cqi, 2.1rem);
+    }
+    .hollin :global(.hero-front-desk .lede) {
+      font-size: 1.03rem;
+      line-height: 1.38;
+    }
+  }
+  @container (min-width: 52rem) {
+    .hollin :global(.hero-front-desk .inner) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(3rem, 7cqi, 6rem);
+      row-gap: 0;
+    }
+    .hollin :global(.hero-front-desk .inner::before) {
+      grid-row: 1 / span 2;
+    }
+    .hollin :global(.hero-front-desk .tasks) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      padding-block-start: 0;
+    }
+    /* The hours plate: the details strip stands at the foot of the door. */
+    .hollin :global(.hero-front-desk .details) {
+      z-index: 2;
+      grid-column: 1;
+      grid-row: 2;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem 1.5rem;
+      margin: 0 var(--door-pad) 2.75rem;
+      padding-block-start: 1.125rem;
+      border-block-start-color: var(--brass);
+      color: var(--door-ink);
+      font-size: 0.975rem;
+      --color-muted: var(--door-muted);
+      --color-link: var(--door-ink);
+      --color-focus: var(--brass);
+    }
+  }
+</style>

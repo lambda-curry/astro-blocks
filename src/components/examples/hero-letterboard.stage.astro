@@ -1,40 +1,162 @@
 ---
 import HeroLetterboard from "../blocks/HeroLetterboard.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
 ---
 
-<main>
-<HeroLetterboard
-  title="Repairs & prices"
-  intro="Most tune-ups are done in 2–3 days; in April and May it can be a week."
-  rows={[
-    { name: "Flat fix", price: "$15 plus tube", note: "usually while you wait" },
-    { name: "Basic tune-up", price: "$85", note: "brakes, gears, wheel true, safety check" },
-    { name: "Full overhaul", price: "$220", note: "everything stripped, cleaned and rebuilt" },
-    { name: "Wheel build", price: "from $120 per wheel" },
-    { name: "Winter storage", price: "$60 for November–March", note: "includes a spring tune-up" },
-  ]}
-  notice="We don't work on e-bike motors or batteries."
-  actions={[
-    { label: "Book a repair online", href: "https://book.northgatecycle.example" },
-    { label: "Call (612) 555-0148", href: "tel:+16125550148" },
-  ]}
-  aside="Or just walk in."
-  hours={["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"]}
-  season="From November to March we close at 6 pm on weekdays."
-  address="3318 Central Ave NE, Minneapolis, MN 55418"
-  phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
-  style="--hero-board-strip-key: #ff8a4c;"
->
-  <HeaderMinimal
-    slot="header"
-    brand="Northgate Cycle Works"
-    links={[
-      { label: "Prices", href: "#prices" },
-      { label: "Used bikes", href: "#used" },
-      { label: "Visit", href: "#visit" },
-    ]}
-    action={{ label: "Book a repair", href: "https://book.northgatecycle.example" }}
-  />
-</HeroLetterboard>
-</main>
+{defaultLook && <link rel="stylesheet" href="/fonts/koulen.css" />}
+{defaultLook && <link rel="stylesheet" href="/fonts/instrument-sans.css" />}
+
+<div class:list={["cycle-shop", { art: defaultLook }]}>
+  {defaultLook && (
+    <p class="stage-note" role="note">
+      <strong>Installed <code>HeroLetterboard.astro</code>, unedited</strong> · site CSS fits the board to the header rail.
+    </p>
+  )}
+  <main>
+    <HeroLetterboard
+      id="shop"
+      title="Repair prices"
+      intro="Most tune-ups take 2–3 days. Allow a week in April and May."
+      rows={[
+        { name: "Flat fix", price: "$25", note: "Standard tube included" },
+        { name: "Basic tune-up", price: "$85", note: "Brakes, gears, wheel true and safety check" },
+        { name: "Full overhaul", price: "$220", note: "Strip, clean and rebuild" },
+        { name: "Wheel build", price: "$120", note: "Labor per wheel" },
+        { name: "Winter storage", price: "$60", note: "Nov–Mar · Tune-up included" },
+      ]}
+      notice="No e-bike electrical work"
+      actions={[
+        { label: "Book online", href: "https://book.northgatecycle.example" },
+        { label: "Call shop", href: "tel:+16125550148" },
+      ]}
+      hours={["Tue–Fri 10am–7pm", "Sat 9am–5pm", "Closed Sun–Mon"]}
+      season="Nov–Mar: weekdays close at 6pm"
+      address="3318 Central Ave NE, Minneapolis"
+      phone={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
+    >
+      <Fragment slot="header">
+        <HeaderMinimal
+          brand="Northgate Cycle Works"
+          homeHref={Astro.url.pathname}
+          links={[
+            { label: "Prices", href: "#prices" },
+            { label: "Hours & address", href: "#shop" },
+          ]}
+          style="--width-content: var(--shop-rail);"
+        />
+        <div id="prices"></div>
+      </Fragment>
+    </HeroLetterboard>
+  </main>
+</div>
+
+<style>
+  .cycle-shop {
+    --shop-rail: var(--width-content, 72rem);
+    --hero-board-rail: var(--shop-rail);
+    min-block-size: 100dvh;
+    padding-block-end: 1rem;
+  }
+
+  /* Condensed vinyl lettering on charcoal, with a work-order orange exclusion plate. */
+  .art {
+    --shop-frame: 0.5rem;
+    --shop-inset: clamp(0.75rem, 2vw, 1.5rem);
+    --hero-board-rail: calc(var(--shop-rail) + 2 * (var(--shop-frame) + var(--shop-inset)));
+    --font-display: "Instrument Sans", system-ui, sans-serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "Instrument Sans", system-ui, sans-serif;
+    --color-bg: #eee8db;
+    --color-text: #232920;
+    --color-muted: #555c51;
+    --color-accent: #2b4c43;
+    --color-on-accent: #fff7e7;
+    --color-focus: #2b4c43;
+    --color-rule: #b9b3a3;
+    --radius-sm: 0;
+    --hero-board-ground: #222923;
+    --hero-board-ink: #fff5df;
+    --hero-board-frame: #34483d;
+    --hero-board-notice: #efad63;
+    --hero-board-on-notice: #241e16;
+    --hero-board-strip-ground: #34483d;
+    --hero-board-strip-ink: #fff5df;
+    --hero-board-strip-key: #f8c58f;
+    --hero-board-face: "Koulen", Impact, sans-serif;
+    --hero-board-title-size: clamp(2.35rem, 1.5rem + 4vw, 4.8rem);
+    --hero-board-name-size: clamp(1.4rem, 1.16rem + 1vw, 2.1rem);
+    --hero-board-figure-size: clamp(1.85rem, 1.45rem + 1.55vw, 3rem);
+    --hero-board-note-size: clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem);
+    --sec-board-weight: 400;
+    background: var(--color-bg);
+    font-family: var(--font-body);
+  }
+
+  .art :global(.hero-letterboard > .strip) {
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--shop-rail)) / 2);
+  }
+
+  .art :global(.strip .hours) {
+    column-gap: 0.75rem;
+  }
+
+  .art :global(.hero-letterboard > .stage) {
+    inline-size: min(var(--hero-board-rail), 100% - 2 * max(0.5rem, var(--space-gutter, clamp(1.25rem, 4vw, 4rem)) - var(--shop-frame) - var(--shop-inset)));
+  }
+
+  .art :global(.price-board .board) {
+    padding: var(--shop-inset);
+  }
+
+  .art :global(.price-board .notice) {
+    padding-inline: 0.65rem;
+    font-family: var(--font-label);
+    font-size: clamp(0.9rem, 0.85rem + 0.35vw, 1.15rem);
+    font-weight: 700;
+  }
+
+  .art :global(.price-board .head:has(.intro)) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    column-gap: 1.5rem;
+    align-items: baseline;
+  }
+
+  .art :global(.price-board .intro) {
+    justify-self: start;
+  }
+
+  .art :global(.price-board .rows) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) max-content;
+  }
+
+  .art :global(.price-board .foot) {
+    gap: 0.65rem 0.75rem;
+  }
+
+  @container (max-width: 22rem) {
+    .art :global(.price-board .notice) {
+      margin-block-start: 0.9rem;
+    }
+
+    .art :global(.price-board .foot) {
+      margin-block-start: 0.75rem;
+    }
+  }
+
+  .stage-note {
+    margin: 0;
+    padding: 0.6rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--shop-rail)) / 2);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+</style>

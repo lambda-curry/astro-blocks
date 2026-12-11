@@ -1,45 +1,329 @@
 ---
+// Preview stage for HeroMenuSheet: Saltgrass Kitchen, a Lowcountry supper room on King Street, Charleston. The
+// installed block is unedited. Its tokens set a marsh-green ground under lamplight, an oyster-white card with deep
+// green ink and shrimp-coral prices, and Fraunces set upright and soft (no italic). Site CSS (:global, scoped to
+// .saltgrass) sets the name in cream on the green, clips the card to the table, runs the hours on one line, puts
+// prices in coral and sets supper in two ruled columns on a wide screen. The default slot carries the house's
+// hospitality: how to book, the bar kept for walk-ins, the back room. Portable hero-menu-sheet.astro stays minimal.
 import HeroMenuSheet from "../blocks/HeroMenuSheet.astro";
-import MenuList from "../blocks/MenuList.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<main>
-<HeroMenuSheet
-  name="Saltgrass Kitchen"
-  place="418 King St, Charleston, SC 29403"
-  links={[
-    { label: "Brunch", href: "#brunch" },
-    { label: "Private dining", href: "#private-dining" },
-  ]}
-  action={{ label: "Reserve", href: "https://reserve.saltgrasskitchen.example" }}
-  hours={["dinner Tue–Sat 5–10 pm", "Sunday brunch 10 am–2 pm", "closed Monday"]}
-  title="Dinner menu"
-  note="The menu changes seasonally."
-  items={[
-    { name: "Shrimp and grits, tasso gravy", price: "$26" },
-    { name: "Fried green tomatoes, pimento cheese", price: "$13" },
-    { name: "Wood-grilled catch of the day, butter beans", price: "market price" },
-    { name: "Half chicken, hot honey, collards", price: "$24" },
-    { name: "She-crab soup", price: "$11" },
-    { name: "Okra and tomato stew (vegan)", price: "$18" },
-    { name: "Buttermilk pie", price: "$9" },
-  ]}
-  style="--hero-menu-ink: #49241d; --hero-menu-muted: #735342; --hero-menu-paper: #fff9ec; --hero-menu-rule: #cbad96; --hero-menu-ground: #efdfcb; --color-focus: #8c3b1f;"
-  footnote="Gluten-free options marked on the menu in the restaurant; we can't guarantee no cross-contact with shellfish."
->
-  <MenuList
-    id="brunch"
-    leader="none"
-    groups={[
-      {
-        title: "Sunday brunch",
-        note: "Brunch adds:",
-        items: [
-          { name: "Biscuits and gravy", price: "$14" },
-          { name: "Crab cake Benedict", price: "$21" },
-        ],
-      },
-    ]}
-  />
-</HeroMenuSheet>
-</main>
+{defaultLook && <link rel="stylesheet" href="/fonts/fraunces.css" />}
+
+<div class:list={["saltgrass", { art: defaultLook }]}>
+  <p class="stage-note" role="note">
+    <strong>Installed <code>HeroMenuSheet.astro</code>, unedited</strong> · site CSS sets the card on a green table.
+  </p>
+  <main>
+    <HeroMenuSheet
+      name="Saltgrass Kitchen"
+      place="Lowcountry supper · 418 King Street, Charleston"
+      links={[
+        { label: "Sunday brunch", href: "/brunch" },
+        { label: "Private dining", href: "/private-dining" },
+      ]}
+      action={{ label: "Book a table", href: "https://reserve.saltgrasskitchen.example" }}
+      hours={["Supper Tue–Sat, 5–10 pm", "Brunch Sunday, 10–2", "Closed Monday"]}
+      title="Supper"
+      note="Written every afternoon from what the shrimp boats and the Johns Island farms bring to the back door."
+      items={[
+        { name: "Shrimp and grits", description: "Creek shrimp, stone-ground grits, tasso gravy", price: "$26" },
+        { name: "She-crab soup", description: "Blue crab and roe, sherry poured at the table", price: "$12" },
+        { name: "Cornmeal-fried oysters", description: "Six, with comeback sauce and lemon", price: "$17" },
+        { name: "Catch off the boat", description: "Oak-grilled, butter beans, brown butter", price: "market" },
+        { name: "Fried green tomatoes", description: "Pimento cheese, pepper jelly", price: "$13" },
+        { name: "Half chicken", description: "Hot honey, slow collards, skillet cornbread", price: "$24" },
+        { name: "Okra and tomato stew", description: "Carolina Gold rice; vegan", price: "$18" },
+        { name: "Buttermilk pie", description: "Sorghum cream, flaky salt", price: "$9" },
+      ]}
+      footnote="Tell your server about allergies when you sit down. Shellfish is in the kitchen every night, so we can’t promise no cross-contact."
+    >
+      <div class="house">
+        <ul class="welcome" role="list">
+          <li>
+            <h2>Book</h2>
+            <p>Tables from 5 pm online, or by phone:</p>
+            <a href="tel:+18435550142">(843) 555-0142</a>
+          </li>
+          <li class="walk-in">
+            <p class="stamp"><span>Twelve</span> <span>bar seats</span> <span>never</span> <span>booked</span></p>
+            <h2>Walk in</h2>
+            <p>The bar is first come, first served, with the full menu.</p>
+          </li>
+          <li>
+            <h2>Gather</h2>
+            <p>The back room seats twenty-four.</p>
+            <a href="/private-dining">Plan a supper</a>
+          </li>
+        </ul>
+      </div>
+    </HeroMenuSheet>
+  </main>
+</div>
+
+<style>
+  /* Palette for every theme: deep green ink on an oyster card, laid on a marsh-green table under lamplight. */
+  .saltgrass {
+    --sg-green: #1d3a2e;
+    --sg-cream: #f6eedd;
+    --sg-coral: #b2442a;
+    --sg-lamp: #f2c97a;
+    --hero-menu-ink: #1d3329;
+    --hero-menu-muted: #4c5a50;
+    --hero-menu-paper: #fbf7ee;
+    --hero-menu-rule: #c9ccb9;
+    --hero-menu-ground:
+      radial-gradient(ellipse 62% 38rem at 50% 0%, rgb(242 201 122 / 0.2), transparent 72%),
+      radial-gradient(ellipse 90% 70% at 50% 110%, rgb(0 0 0 / 0.28), transparent 70%), var(--sg-green);
+    --hero-menu-action: var(--sg-coral);
+    --hero-menu-on-action: #fffaf2;
+    --hero-menu-frame: 0;
+    --hero-menu-width: 66rem;
+    --hero-menu-measure: 58rem;
+    --radius-sm: 999px;
+    --color-focus: #1d3a2e;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100vh;
+    background: var(--sg-green);
+  }
+  main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  main > :global(.hero-menu-sheet) {
+    flex: 1;
+  }
+  /* Default specimen type: Fraunces upright, soft and heavy for the name and the menu's title. */
+  .art {
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Fraunces", Georgia, serif;
+    --weight-display: 750;
+    --tracking-display: -0.025em;
+    --hero-menu-name-size: clamp(2.35rem, 5.2cqi, 4rem);
+    --hero-menu-title-style: normal;
+    --hero-menu-title-weight: 850;
+    --hero-menu-title-size: clamp(4.25rem, 15cqi, 8.5rem);
+    --hero-menu-item-size: clamp(1.3rem, 2.3cqi, 1.6rem);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+  }
+
+  .stage-note {
+    margin: 0;
+    padding: 0.55rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--hero-menu-width)) / 2);
+    background: #142a20;
+    color: #c7d1c6;
+    font-family: system-ui, sans-serif;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .stage-note strong {
+    color: var(--sg-cream);
+  }
+
+  /* The identity row sits on the green: the name in cream, the address in a quieter sage, links in cream. */
+  .saltgrass :global(.service) {
+    --color-focus: var(--sg-lamp);
+    align-items: end;
+    padding-block: clamp(0.5rem, 2cqi, 1.5rem) clamp(1.5rem, 3.5cqi, 2.75rem);
+    color: var(--sg-cream);
+  }
+  .saltgrass :global(.name) {
+    line-height: 1.12;
+  }
+  .saltgrass :global(.place) {
+    margin-block-start: 0.55rem;
+    color: #c9d3bf;
+    font-size: 1.0625rem;
+  }
+  .saltgrass :global(.service nav a:not(.action)) {
+    text-decoration-color: rgb(246 238 221 / 0.5);
+    text-decoration-thickness: 1px;
+  }
+  .saltgrass :global(.service nav .action) {
+    padding-inline: 1.35rem;
+    font-weight: 700;
+  }
+
+  /* The card, clipped to the table: a shadow under it, a printed inner rule, a brass clip at its head. */
+  .saltgrass :global(.paper) {
+    position: relative;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.6) inset,
+      0 2.25rem 3.5rem -1.5rem rgb(0 0 0 / 0.55),
+      0 0.4rem 1rem rgb(0 0 0 / 0.18);
+    outline: 1px solid var(--hero-menu-rule);
+    outline-offset: -0.6rem;
+  }
+  .saltgrass :global(.paper)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.7rem;
+    inset-inline-start: 50%;
+    inline-size: clamp(6rem, 18cqi, 9rem);
+    block-size: 1.5rem;
+    border-radius: 0.35rem 0.35rem 0.6rem 0.6rem;
+    background: linear-gradient(180deg, #e2c17f, #b38a45 55%, #8d6a2f);
+    box-shadow: 0 0.3rem 0.5rem rgb(0 0 0 / 0.35), 0 1px 0 rgb(255 255 255 / 0.4) inset;
+    transform: translateX(-50%);
+  }
+  .saltgrass :global(.hours) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.1rem 1.25rem;
+    padding-block: 1.5rem 0.8rem;
+    color: var(--hero-menu-muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .saltgrass :global(.menu-head) {
+    margin-block: clamp(1rem, 2.5cqi, 2.25rem) clamp(1.25rem, 3cqi, 2.5rem);
+  }
+  .saltgrass :global(.title) {
+    color: var(--hero-menu-ink);
+    /* Leading that clears a second line; the margins hand the extra back, so one line sits as it did at 0.95. */
+    margin-block: -0.035em;
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+  }
+  .saltgrass :global(.note) {
+    max-inline-size: 34rem;
+    margin: 1.1rem auto 0;
+    color: var(--hero-menu-muted);
+    font-size: clamp(1.0625rem, 1.6cqi, 1.25rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .saltgrass :global(.items .item) {
+    align-content: start;
+  }
+  .saltgrass :global(.items dt) {
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+  .saltgrass :global(.items .price) {
+    color: var(--sg-coral);
+    font-size: clamp(1.0625rem, 1.9cqi, 1.3rem);
+    font-weight: 700;
+  }
+  .saltgrass :global(.items .description) {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .saltgrass :global(.footnote) {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  /* Supper in two ruled columns on a wide card, read down: the water on the left, the field and the pie on the right. */
+  @container (min-width: 56rem) {
+    .saltgrass :global(.items) {
+      display: grid;
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: 3.5rem;
+    }
+    .saltgrass :global(.items .item:nth-child(5)) {
+      border-block-start: 0;
+    }
+    .saltgrass :global(.items .item) {
+      padding-block: 0.85rem;
+    }
+  }
+
+  /* The house: how to book, the bar kept for walk-ins, the back room, with a coral stamp. */
+  .house {
+    padding-block-start: 0.5rem;
+    color: var(--hero-menu-ink);
+  }
+  .welcome {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 1.1rem 0 0;
+    border-block-start: 3px double var(--hero-menu-rule);
+    list-style: none;
+  }
+  .welcome h2 {
+    margin: 0;
+    color: var(--sg-coral);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 1.3rem;
+    font-weight: 750;
+    line-height: 1.2;
+  }
+  .welcome p {
+    margin: 0.2rem 0 0;
+    color: var(--hero-menu-muted);
+    line-height: 1.45;
+  }
+  .welcome a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    color: var(--hero-menu-ink);
+    font-weight: 650;
+    text-decoration-color: var(--sg-coral);
+    text-underline-offset: 0.2em;
+  }
+  .welcome a:focus-visible {
+    outline: 3px solid var(--sg-green);
+    outline-offset: 2px;
+  }
+  .walk-in {
+    display: flow-root;
+  }
+  /* Narrow: the stamp sits beside "Walk in", the line it vouches for. */
+  .stamp {
+    display: grid;
+    place-content: center;
+    float: right;
+    inline-size: 6.5rem;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    margin: 0.25rem 0.5rem 0.5rem 1rem;
+    padding: 0.25rem;
+    border: 2px solid var(--sg-coral);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--hero-menu-paper), 0 0 0 4.5px var(--sg-coral);
+    color: var(--sg-coral);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 0.8rem;
+    font-weight: 750;
+    line-height: 1.12;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transform: rotate(-8deg);
+  }
+  .stamp span {
+    display: block;
+    white-space: nowrap;
+  }
+  /* Wide: the house in three columns, the stamp pressed over the card's right edge, below the hours rule. */
+  @container (min-width: 56rem) {
+    .welcome {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+    .stamp {
+      float: none;
+      inline-size: 7.25rem;
+      font-size: 0.875rem;
+      position: absolute;
+      inset-block-start: 5rem;
+      inset-inline-end: 2.25rem;
+      margin: 0;
+    }
+  }
+</style>

@@ -188,12 +188,14 @@ const vars = [styleText(style), lengthLabel && `--_length-label: ${JSON.stringif
     font-variation-settings: "opsz" 48;
     text-wrap: balance;
   }
+  /* Titles keep the list's quiet resting underline, so they read as links, even under a site's link reset;
+     hovering the entry strengthens it. */
   .contents :global(.contents-list .name a) {
-    text-decoration-line: none;
+    text-decoration-line: underline;
   }
   .contents :global(.contents-list .entry:has(.name a:hover) .name a) {
-    text-decoration-line: underline;
     text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
   .contents :global(.contents-list .length) {
     color: var(--color-accent, #1f4f5f);
@@ -232,14 +234,17 @@ const vars = [styleText(style), lengthLabel && `--_length-label: ${JSON.stringif
     padding-block-start: 0.75rem;
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }
-  .has-length-label .contents :global(.contents-list .head::after) {
-    content: var(--_length-label);
-    align-self: end;
-    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    line-height: 1.5;
-    text-transform: uppercase;
+  /* The length label heads a column only where lengths sit on the leader line; narrower, they sit under each title. */
+  @container (min-width: 34rem) {
+    .has-length-label .contents :global(.contents-list .head::after) {
+      content: var(--_length-label);
+      align-self: end;
+      font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
   }
   /* Wide: the rail stays beside the contents and the quotes take their own margin column. */
   @container hero-contents (min-width: 64rem) {

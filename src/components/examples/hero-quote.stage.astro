@@ -1,31 +1,339 @@
 ---
+// Preview stage for HeroQuote: the Tidewater Oral History Project, an all-volunteer archive of Port Annick's waterfront.
+// The installed block is unedited. Site CSS sets the Field Journal pairing (Alegreya for the voice, Source Sans 3 for
+// facts) on a dusk-harbour field, sizes the quote to its spoken phrases so the foot row lands in the first screen, lets
+// "farther away." recede onto its own horizon line, and marks the interview link as a recording to play.
 import HeroQuote from "../blocks/HeroQuote.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<main>
-{/* The quote and its foot row share the header's content rail, so the brand and the quote start on one edge. */}
-<HeroQuote
-  style="--hero-quote-rail: var(--width-content, 72rem)"
-  quote={{ text: "When the Belle stopped running, the island got farther away.", by: "Tom Carreau", role: "ferry deckhand" }}
-  drift="farther away."
-  source={{ lead: "His interview:", label: "Last ferry crossing of the Annick Belle", href: "https://archive.tidewateroralhistory.example", meta: "1966 · 22 minutes" }}
-  title="Tidewater Oral History Project"
-  lede="We are an all-volunteer group recording stories from people who worked the docks, canneries and ferries around Port Annick, Maine."
-  details={[
-    { label: "Next listening evening", when: "Thu Feb 12, 6:30 pm", title: "Cannery Voices", href: "#evenings", note: "Port Annick Public Library, 12 Water St · Free" },
-    { title: "Listen in the archive", href: "https://archive.tidewateroralhistory.example", target: "_blank", note: "41 recorded interviews so far" },
-  ]}
->
-  <HeaderMinimal
-    slot="header"
-    brand="Tidewater Oral History Project"
-    links={[
-      { label: "Stories", href: "#stories" },
-      { label: "Evenings", href: "#evenings" },
-      { label: "Volunteer", href: "#help" },
-    ]}
-    divider={false}
-  />
-</HeroQuote>
-</main>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/alegreya.css" />
+      <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+    </>
+  )
+}
+
+<div class:list={["tidewater", { art: defaultLook }]}>
+  <p class="stage-note" role="note">
+    <strong>Installed <code>HeroQuote.astro</code>, unedited</strong> · site CSS adds {defaultLook ? "the sea, drift and play link" : "the drift and play link"}.
+  </p>
+  <main>
+    <HeroQuote
+      quote={{ text: "When the Belle stopped running, the island got farther away.", by: "Tom Carreau", role: "ferry deckhand" }}
+      drift="farther away."
+      source={{ lead: "His interview:", label: "Last ferry crossing of the Annick Belle", href: "https://archive.tidewateroralhistory.example", meta: "1966 · 22 minutes" }}
+      title="Tidewater Oral History Project"
+      lede="Volunteers recording the people who worked the docks, canneries and ferries of Port Annick, Maine."
+      details={[
+        { label: "Next listening evening", when: "Thu Feb 12, 6:30 pm", title: "Cannery Voices", href: "#evenings", note: "Port Annick Public Library, 12 Water St · Free" },
+        { title: "Listen in the archive", href: "https://archive.tidewateroralhistory.example", target: "_blank", note: "41 recorded interviews so far" },
+      ]}
+    >
+      <HeaderMinimal
+        slot="header"
+        brand="Tidewater Oral History Project"
+        links={[
+          { label: "Stories", href: "#stories" },
+          { label: "Evenings", href: "#evenings" },
+          { label: "Volunteer", href: "#help" },
+        ]}
+        divider={false}
+      >
+        <span slot="brand" class="mark"><span class="mark-name">Tidewater</span><span class="mark-sub">Port Annick, Maine</span></span>
+      </HeaderMinimal>
+    </HeroQuote>
+    {
+      defaultLook && (
+        <div class="sea">
+          <img src={media("/gallery/kittiwake-moonlit-sea.jpg")} alt="Moonlight breaking through fog onto a dark, rough sea." width="2000" height="2000" decoding="async" />
+        </div>
+      )
+    }
+  </main>
+</div>
+
+<style>
+  .art {
+    --font-display: "Alegreya", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-body: "Alegreya", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-label: "Source Sans 3", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --weight-display: 600;
+    --tracking-display: -0.01em;
+    /* Harbour at dusk: slate water, lamplit paper ink, sea fog for what recedes, one lantern for what to do. */
+    --hero-quote-field: #15212b;
+    --hero-quote-ink: #f2e8d6;
+    --tide-fog: #8197a8;
+    --tide-lamp: #eaa95c;
+    font-family: var(--font-body);
+  }
+  .tidewater {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100svh;
+    background: var(--hero-quote-field, var(--color-accent, #1f4f5f));
+  }
+  .tidewater main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  /* Fog over the harbour mouth: the field becomes a night sea under a scrim. */
+  .art main {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .tidewater.art :global(.hero-quote) {
+    background: transparent;
+  }
+  .sea {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .sea img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .sea::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(21 33 43 / 0.9);
+  }
+  /* Where anchors work, the photograph's lit horizon (64.5% down the square plate) is pinned just under
+     "farther away.", so the phrase recedes onto the real sea. The plate stays square, uncropped, and at least as
+     tall as the hero; the scrim, in the plate's own coordinates, lets only a thin band of moonlight through. */
+  @supports (anchor-name: --tide-horizon) {
+    .art main {
+      container-type: inline-size;
+    }
+    .art :global(.hero-quote .drift) {
+      anchor-name: --tide-horizon;
+    }
+    .art :global(.hero-quote .cite) {
+      margin-block-start: clamp(2rem, 4cqi, 2.75rem);
+    }
+    .sea {
+      inset: auto 0;
+      inset-block-start: calc(anchor(--tide-horizon bottom) + 0.3rem);
+      block-size: max(100cqi, 220%);
+      translate: 0 -64.5%;
+    }
+    .sea::after {
+      background: linear-gradient(to bottom, rgb(21 33 43 / 0.84) 30%, rgb(21 33 43 / 0.56) 50%, rgb(21 33 43 / 0.86) 64.45%, rgb(21 33 43 / 0.28) 64.6%, rgb(21 33 43 / 0.55) 65.1%, rgb(21 33 43 / 0.88) 65.7%, rgb(21 33 43 / 0.9));
+    }
+    /* The header keeps its own dusk, measured from the top of the screen rather than the plate. */
+    .tidewater.art :global(.hero-quote) {
+      background: linear-gradient(to bottom, rgb(21 33 43 / 0.7), rgb(21 33 43 / 0) 11rem);
+    }
+    /* The photograph's horizon replaces the drawn one. */
+    .art :global(.hero-quote .drift) {
+      color: #a3b5c3;
+    }
+    .tidewater.art :global(.hero-quote .drift)::before {
+      border-color: transparent;
+    }
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.55rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--color-bg, #ffffff);
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+  .art .stage-note {
+    background: color-mix(in oklab, var(--hero-quote-field) 82%, #000000);
+    border-color: color-mix(in oklab, var(--hero-quote-ink) 14%, transparent);
+    color: color-mix(in oklab, var(--hero-quote-ink) 70%, var(--hero-quote-field));
+  }
+  .art .stage-note strong {
+    color: var(--hero-quote-ink);
+  }
+
+  /* The header's composed mark: the project's short name over where it works. */
+  .mark {
+    display: grid;
+    gap: 0.2rem;
+    line-height: 1;
+  }
+  .mark-name {
+    font-family: var(--font-display, inherit);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+  }
+  .mark-sub {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted, #555c62);
+  }
+
+  /* The poster fills the screen: free height splits above and below the quote, so the foot row stays the floor. */
+  .tidewater :global(.hero-quote) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    --hero-quote-rail: var(--width-content, 72rem);
+    --hero-quote-leading: 1.08;
+  }
+  .tidewater :global(.hero-quote .figure) {
+    margin-block: auto;
+    padding-block: clamp(1.25rem, 4cqi, 3rem) 0;
+  }
+  /* The quote breaks where Tom pauses. The measure, in Alegreya ems, admits "stopped running," (6.97) but not
+     "stopped running, the" (8.43); wide, it admits "When the Belle stopped running," (13.14 with the mark hung)
+     but not one more word. The size is the rail divided by the measure, capped by the screen's height. */
+  .tidewater :global(.hero-quote .quote p) {
+    --tide-measure: 7.7;
+    --hero-quote-size: min(
+      min(var(--width-content, 72rem), 100cqi - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem))) / var(--tide-measure),
+      11svh
+    );
+    text-wrap: wrap;
+    letter-spacing: -0.012em;
+  }
+  .art :global(.hero-quote .quote p) {
+    font-weight: 500;
+  }
+  .art :global(.hero-quote .quote .mark) {
+    margin-inline-end: 0.06em;
+    color: var(--tide-lamp);
+  }
+  /* "farther away." leaves the sentence: its own line, smaller, out on a horizon that runs to it. Only the sea look
+     fogs it, against a field it was measured on; other themes keep the quote's ink at that size. */
+  .tidewater :global(.hero-quote .drift) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+    margin-block-start: 0.12em;
+    font-size: 0.62em;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    word-spacing: 0.08em;
+  }
+  .art :global(.hero-quote .drift) {
+    font-style: italic;
+    color: var(--tide-fog);
+  }
+  .tidewater :global(.hero-quote .drift)::before {
+    content: "";
+    flex: 1;
+    min-inline-size: 1.5em;
+    margin-inline-start: 0.25em;
+    border-block-end: 1px solid currentColor;
+    opacity: 0.55;
+  }
+  /* The closing mark travels with the phrase it closes. */
+  .tidewater :global(.hero-quote .drift)::after {
+    content: "”" / "";
+    margin-inline-start: -0.3em;
+  }
+  .tidewater :global(.hero-quote .quote p > span[aria-hidden]:last-child) {
+    display: none;
+  }
+
+  /* Attribution: the speaker named in the quote's own voice, the recording as something to play. */
+  .tidewater :global(.hero-quote .cite) {
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin-block-start: clamp(1rem, 3cqi, 2.25rem);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .tidewater :global(.hero-quote .who) {
+    font-family: var(--font-display, inherit);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: 600;
+  }
+  /* The play disc hangs at the start of the source line, so the title and its facts wrap as one sentence beside it. */
+  .tidewater :global(.hero-quote .cite .who + p) {
+    position: relative;
+    padding-inline-start: 2.75rem;
+  }
+  .tidewater :global(.hero-quote .cite a) {
+    display: inline;
+    padding-block: 0.8rem;
+    margin-block: 0;
+    font-weight: 600;
+    color: var(--hero-quote-ink, inherit);
+    text-decoration-thickness: 1px;
+  }
+  .tidewater :global(.hero-quote .cite a)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    translate: 0 -50%;
+    inline-size: 2rem;
+    block-size: 2rem;
+    background: var(--tide-lamp, currentColor);
+    /* A lantern disc with a play triangle cut out of it. */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M16 0a16 16 0 1 1 0 32a16 16 0 1 1 0-32zM13 10v12l10-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .art :global(.header-minimal nav a) {
+    font-family: var(--font-label);
+  }
+
+  /* Foot row: the name and the two things to do. */
+  .tidewater :global(.hero-quote .foot) {
+    gap: 1rem 3rem;
+    margin-block-start: clamp(1.5rem, 3.5cqi, 2.75rem);
+  }
+  .art :global(.hero-quote .title) {
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.05;
+  }
+  .art :global(.hero-quote .detail-label) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--tide-lamp);
+    font-weight: 600;
+  }
+  .art :global(.hero-quote .detail-label)::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 0.25rem color-mix(in oklab, currentColor 25%, transparent);
+  }
+  .art :global(.hero-quote .detail a) {
+    font-family: var(--font-display);
+  }
+  .art :global(.hero-quote .when) {
+    font-weight: 600;
+  }
+  .art :global(.hero-quote .note) {
+    font-family: var(--font-label);
+  }
+
+  @container hero-quote (min-width: 64rem) {
+    .tidewater :global(.hero-quote .quote p) {
+      --tide-measure: 13.5;
+    }
+  }
+</style>

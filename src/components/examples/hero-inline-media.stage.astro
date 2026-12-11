@@ -1,71 +1,121 @@
 ---
+// Preview stage for HeroInlineMedia: Mattarello, a walk-in pasta bar that rolls its pasta each morning. The installed
+// block is unedited and art-directed only through its documented --hero-inline-* properties and page CSS around it:
+// Bricolage Grotesque at full weight, semolina and tomato. Short leads let the headline run larger on phones, so the
+// em-sized crops stay readable there. Today's board follows as a stock MenuList. Portable
+// hero-inline-media.astro stays minimal.
 import HeroInlineMedia from "../blocks/HeroInlineMedia.astro";
 import MenuList from "../blocks/MenuList.astro";
 import galleryMedia from "../../data/gallery-media-urls.json";
 const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
 ---
 
-<main>
-<HeroInlineMedia
-  brand="Saltgrass Kitchen"
-  links={[
-    { label: "Menu", href: "#menu" },
-    { label: "Hours", href: "#hours" },
-  ]}
-  action={{ label: "Reserve", href: "https://reserve.saltgrasskitchen.example" }}
-  lines={[
-    {
-      lead: "Dinner",
-      image: {
-        src: media("/gallery/restaurant-06-window-table.jpg"),
-        alt: "A table set with wine glasses by a tall window in a restaurant with exposed brick walls.",
-        width: 1067,
-        height: 1600,
-        position: "50% 59%",
-      },
-      tail: "on King Street.",
-    },
-    {
-      lead: "Brunch",
-      image: {
-        src: media("/gallery/restaurant-07-ingredients.jpg"),
-        alt: "Garlic, potatoes, an onion, coriander and star anise on a wooden board.",
-        width: 1600,
-        height: 1067,
-        position: "45% 58%",
-      },
-      tail: "on Sunday.",
-    },
-  ]}
-  caption="Illustrative photographs"
-  place="418 King St, Charleston, SC 29403"
-  facts={["dinner Tue–Sat 5–10 pm", "Sunday brunch 10 am–2 pm", "closed Monday"]}
-  style="--hero-inline-ground: #f6dfa1; --hero-inline-ink: #4b202c; --hero-inline-muted: #705044; --hero-inline-rule: #ad8a66; --hero-inline-on-action: #fff6df; --color-focus: #4b202c;"
-/>
-<section id="menu" style="padding-block: clamp(1.5rem, 3vw, 2.75rem); background: #fdf3dc; color: #4b202c; --color-text: #4b202c; --color-muted: #705044; --color-rule: #ad8a66;">
-  <div style="inline-size: min(100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), 79rem); margin-inline: auto;">
-    <MenuList
-      groups={[
-        {
-          title: "Dinner menu",
-          note: "The menu changes seasonally.",
-          items: [
-            { name: "Shrimp and grits, tasso gravy", price: "$26" },
-            { name: "Fried green tomatoes, pimento cheese", price: "$13" },
-            { name: "Wood-grilled catch of the day, butter beans", price: "market price" },
-            { name: "Half chicken, hot honey, collards", price: "$24" },
-          ],
+{defaultLook && <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />}
+
+<main class:list={["mattarello", { art: defaultLook }]}>
+  <HeroInlineMedia
+    brand="Mattarello"
+    links={[
+      { label: "Today’s board", href: "#today" },
+      { label: "Private hire", href: "/private-hire" },
+    ]}
+    action={{ label: "Waitlist", href: "https://waitlist.mattarello.example" }}
+    lines={[
+      {
+        lead: "Pasta",
+        image: {
+          src: media("/gallery/restaurant-01-tagliatelle.jpg"),
+          alt: "A bowl of tagliatelle with a herb garnish on a wooden table.",
+          width: 1600,
+          height: 1068,
+          position: "62% 56%",
         },
-        {
-          title: "Sunday brunch",
-          note: "Brunch adds:",
-          items: [
-            { name: "Biscuits and gravy", price: "$14" },
-            { name: "Crab cake Benedict", price: "$21" },
-          ],
+        tail: "at noon.",
+      },
+      {
+        lead: "Supper",
+        image: {
+          src: media("/gallery/restaurant-03-squash-salad.jpg"),
+          alt: "A bowl of roasted squash, couscous, leaves and tomato, seen from above.",
+          width: 1600,
+          height: 1205,
+          position: "50% 45%",
         },
-      ]}
-    />
-  </div>
-</section>
+        tail: "till ten.",
+      },
+    ]}
+    caption="Pictured: tagliatelle, and roast squash with couscous (stand-in photographs)."
+    place="14 Weaver’s Row, Hebbleton"
+    facts={["lunch Tue–Sat 12–3", "supper Tue–Sat 5:30–10", "walk-ins; waitlist from 5"]}
+  />
+  <section id="today" class="board">
+    <div class="rail">
+      <MenuList
+        title="On the board today"
+        intro="Rolled this morning. When a tray runs out, it comes off the board."
+        groups={[
+          {
+            title: "Pasta",
+            items: [
+              { name: "Tagliatelle, beef and pork ragù", price: "£14" },
+              { name: "Pici, cacio e pepe", price: "£12" },
+              { name: "Squash cappellacci, brown butter, sage", price: "£15" },
+              { name: "Orecchiette, cime di rapa, chilli", price: "£13" },
+            ],
+          },
+          {
+            title: "To take home",
+            note: "Fresh from the counter, wrapped in paper.",
+            items: [
+              { name: "Tagliatelle, per 250 g", price: "£4.50" },
+              { name: "Ragù, per tub for two", price: "£8" },
+              { name: "Olive-oil cake, by the slice", price: "£4" },
+            ],
+          },
+        ]}
+      />
+    </div>
+  </section>
 </main>
+
+<style>
+  /* Palette for every theme: tomato ink on semolina, a paler board below. */
+  .mattarello {
+    --hero-inline-ground: #f3e3b6;
+    --hero-inline-ink: #7e2416;
+    --hero-inline-muted: #6a3f2a;
+    --hero-inline-rule: #c69a6a;
+    --hero-inline-on-action: #fff4dc;
+    --color-focus: #7e2416;
+  }
+  /* Default specimen type: one grotesque, heavy and tight for the line, plain for the facts. The phone headline runs
+     larger than the block's default because each lead is one short word, so the crops grow with it. */
+  .art {
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+    --hero-inline-weight: 750;
+    --hero-inline-tracking: -0.025em;
+    --hero-inline-size: clamp(2.4rem, 18cqi, 6rem);
+    font-family: var(--font-body);
+  }
+  @media (min-width: 48rem) {
+    .art {
+      --hero-inline-size: clamp(2.6rem, 11.5cqi, 10rem);
+    }
+  }
+  .board {
+    padding-block: clamp(0.5rem, 2vw, 1.5rem);
+    background: #fbf3df;
+    color: #3f1c12;
+    --color-text: #3f1c12;
+    --color-muted: #6a3f2a;
+    --color-rule: #c69a6a;
+  }
+  .rail {
+    inline-size: min(100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), 79rem);
+    margin-inline: auto;
+  }
+</style>

@@ -1,62 +1,158 @@
 ---
 import HeroLanes from "../blocks/HeroLanes.astro";
 import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
 ---
 
-<HeaderMinimal
-  brand="Northgate Cycle Works"
-  action={{ label: "(612) 555-0148", href: "tel:+16125550148" }}
-/>
+{defaultLook && <link rel="stylesheet" href="/fonts/barlow-condensed.css" />}
+{defaultLook && <link rel="stylesheet" href="/fonts/instrument-sans.css" />}
 
-<main>
-<HeroLanes
-  title="Repairs, used bikes and winter storage on Central Ave NE"
-  hours={["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"]}
-  lanes={[
-    {
-      id: "repairs",
-      title: "Repairs",
-      tone: "accent",
-      rows: [
-        { name: "Flat fix", value: "$15 plus tube", note: "usually while you wait" },
-        { name: "Basic tune-up", value: "$85", note: "brakes, gears, wheel true, safety check" },
-        { name: "Full overhaul", value: "$220", note: "everything stripped, cleaned and rebuilt" },
-        { name: "Wheel build", value: "from $120 per wheel" },
-      ],
-      small: "Most tune-ups are done in 2–3 days; in April and May it can be a week.",
-      notice: "We don't work on e-bike motors or batteries.",
-      action: { label: "Book a repair", href: "https://book.northgatecycle.example" },
-      aside: "Or just walk in",
-    },
-    {
-      id: "used",
-      title: "Used bikes",
-      tone: "ink",
-      figure: "$250–$700",
-      text: "We fix up and sell around 10–15 used bikes a month, $250–$700, each with a 60-day warranty.",
-      small: "The current list changes weekly.",
-      action: { label: "See the current list", href: "https://northgatecycle.example/used" },
-    },
-    {
-      id: "storage",
-      title: "Winter storage",
-      tone: "deep",
-      figure: "$60",
-      figureNote: "for November–March",
-      text: "Includes a spring tune-up.",
-      action: { label: "Call the shop", href: "tel:+16125550148" },
-    },
-    {
-      id: "visit",
-      title: "Visit",
-      tone: "paper",
-      wide: true,
-      figure: "3318 Central Ave NE",
-      figureNote: "Minneapolis, MN 55418",
-      lines: ["Tue–Fri 10 am–7 pm", "Sat 9 am–5 pm", "closed Sun–Mon"],
-      small: "From November to March we close at 6 pm on weekdays.",
-      action: { label: "Call (612) 555-0148", href: "tel:+16125550148" },
-    },
-  ]}
-/>
-</main>
+<div class:list={["outfitter", { art: defaultLook }]}>
+  {defaultLook && (
+    <p class="stage-note" role="note">
+      <strong>Installed <code>HeroLanes.astro</code>, unedited</strong> · site CSS styles the key links and lane spacing.
+    </p>
+  )}
+  <HeaderMinimal
+    brand="Quarry Reach Outfitters"
+    homeHref={Astro.url.pathname}
+    action={{ label: "(608) 555-0136", href: "tel:+16085550136" }}
+  />
+
+  <main>
+    <HeroLanes
+      title="Get out on the river"
+      hours={["May–October", "Thu–Mon · 8 am–5 pm"]}
+      legendLabel="Jump to a river service"
+      lanes={[
+        {
+          id: "rentals",
+          title: "Rentals",
+          tone: "accent",
+          weight: 1,
+          figure: "$38",
+          figureNote: "per kayak · half day",
+          text: "Three hours on the water, with a paddle and life jacket included.",
+          action: { label: "Reserve a kayak", href: "https://quarryreach.example/rentals" },
+        },
+        {
+          id: "lessons",
+          title: "Lessons",
+          tone: "ink",
+          weight: 1,
+          figure: "$65",
+          figureNote: "per person · 90 minutes",
+          text: "Learn to steer, stop and get back into a kayak on calm water.",
+          action: { label: "Book a first lesson", href: "https://quarryreach.example/lessons" },
+        },
+        {
+          id: "shuttle",
+          title: "Shuttle",
+          tone: "deep",
+          weight: 1,
+          figure: "$12",
+          figureNote: "per paddler with boat",
+          text: "Bring your own boat. Shuttles leave the landing at 10 am and 2 pm.",
+          action: { label: "Reserve a shuttle seat", href: "https://quarryreach.example/shuttle" },
+        },
+        {
+          id: "visit",
+          title: "Visit",
+          tone: "paper",
+          wide: true,
+          figure: "18 Ferry Landing Rd",
+          figureNote: "Bellwether, WI",
+          text: "Check in at the river kiosk, beside the public boat ramp.",
+          action: { label: "Call for directions", href: "tel:+16085550136" },
+        },
+      ]}
+    />
+  </main>
+</div>
+
+<style>
+  .outfitter {
+    --hero-lanes-rail: var(--width-content, 72rem);
+    min-block-size: 100dvh;
+  }
+
+  .art {
+    --font-display: "Barlow Condensed", system-ui, sans-serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --font-label: "Barlow Condensed", system-ui, sans-serif;
+    --color-bg: #f4f1e6;
+    --color-text: #182c26;
+    --color-muted: #425750;
+    --color-accent: #225747;
+    --color-on-accent: #fffaf0;
+    --color-focus: #225747;
+    --color-rule: #b4b8a8;
+    --weight-display: 700;
+    --radius-sm: 0;
+    --hero-lanes-accent: #225747;
+    --hero-lanes-ink: #773d29;
+    --hero-lanes-deep: #2b486a;
+    --hero-lanes-paper: #e7dcc2;
+    --hero-lanes-on-dark: #fffaf0;
+    --hero-lanes-title-size: clamp(2.75rem, 1.95rem + 3.4vw, 5.3rem);
+    --hero-lanes-figure-size: clamp(2.85rem, 2rem + 2.4vw, 4.6rem);
+    --hero-lanes-lane-size: clamp(1.95rem, 1.4rem + 1.55vw, 2.9rem);
+    --hero-lanes-pad: clamp(1rem, 1.7vw, 1.5rem);
+    background: var(--color-bg);
+    font-family: var(--font-body);
+  }
+
+  .art :global(.hero-lanes .key ul) {
+    column-gap: clamp(0.45rem, 1.5vw, 1.6rem);
+  }
+
+  .art :global(.hero-lanes .key a) {
+    gap: 0.3rem;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .art :global(.hero-lanes .key .swatch) {
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+  }
+
+  .art :global(.hero-lanes .lane:not(.wide) .act) {
+    margin-block-start: 0;
+    padding-block-start: 0.2rem;
+  }
+
+  @container (max-width: 59.99rem) {
+    .art :global(.hero-lanes .wide .figure) {
+      font-size: clamp(1.9rem, 6vw, 2.4rem);
+    }
+  }
+
+  @container (max-width: 39.99rem) {
+    .art :global(.hero-lanes .lane) {
+      gap: 0.55rem;
+    }
+
+    .art :global(.hero-lanes .lane-title),
+    .art :global(.hero-lanes .figure) {
+      margin: 0;
+    }
+  }
+
+  .stage-note {
+    margin: 0;
+    padding: 0.6rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+</style>

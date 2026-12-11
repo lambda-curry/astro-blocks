@@ -175,6 +175,22 @@ const groups = [
     margin-block-start: -1.15em;
     padding-inline-end: 0.5rem;
   }
+  /* Trimmed to the capitals, each strip hugs its own line instead of filling the font's whole line box,
+     so strips never merge into one block and the photograph shows between them. An accent over a capital
+     on a later line lands on the strip above; the first line's paper reaches up to cover its own. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .line,
+    .ribbons::before {
+      padding-block: 0.07em 0.19em;
+      text-box: trim-both cap alphabetic;
+    }
+    .ribbons::first-line {
+      background: var(--_paper);
+    }
+    .has-media .title {
+      margin-block-start: calc(-1cap - 0.12em);
+    }
+  }
   .lede {
     margin: 1.25rem 0 0;
     max-inline-size: 36ch;
@@ -240,6 +256,16 @@ const groups = [
     }
     .title {
       grid-area: title;
+    }
+    /* The photograph's foot lands just under the first line's baseline, inside that line's strip, so no
+       sliver of photograph shows under it. Beside the line, at least a real column of photograph stays. */
+    .has-media .title {
+      padding-inline-end: max(0.5rem, 12cqi);
+    }
+    @supports (text-box: trim-both cap alphabetic) {
+      .layer {
+        text-box: trim-both cap alphabetic;
+      }
     }
     .panel {
       grid-area: panel;

@@ -1,28 +1,354 @@
 ---
+// Preview stage for HeroContents: Weatherglass, a quarterly of writing about weather, opening on the contents of
+// its fog issue. The installed block is unedited. Gloock and Funnel Sans, fog-grey paper and a signal-orange folio
+// come through tokens; site CSS sets the contents like a printed one (no running numbers, page folios at the right)
+// and gives the subscription its button. The masthead is the site's own markup on the same 72rem rail.
 import HeroContents from "../blocks/HeroContents.astro";
-import HeaderMinimal from "../blocks/HeaderMinimal.astro";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+const site = "https://weatherglass.example";
 ---
 
-<HeaderMinimal
-  brand="Tidewater Oral History Project"
-  links={[
-    { label: "Stories", href: "#contents" },
-    { label: "Listening evenings", href: "#evenings" },
-    { label: "Volunteer", href: "#help" },
-    { label: "Archive", href: "https://archive.tidewateroralhistory.example", target: "_blank" },
-  ]}
-/>
-<main>
-<HeroContents
-  kicker="Port Annick, Maine"
-  title="Stories from the docks, canneries and ferries"
-  lede="We are an all-volunteer group recording stories from people who worked the docks, canneries and ferries around Port Annick, Maine. 41 recorded interviews so far; three to start with are listed here."
-  lengthLabel="Running time"
-  entries={[
-    { title: "Night shift at the sardine cannery", href: "https://archive.tidewateroralhistory.example", byline: "Ruth Ellery", context: "1958–1971", length: "38 minutes", quote: "You could smell the cannery from the church steps." },
-    { title: "Last ferry crossing of the Annick Belle", href: "https://archive.tidewateroralhistory.example", byline: "Tom Carreau, ferry deckhand", context: "1966", length: "22 minutes", quote: "When the Belle stopped running, the island got farther away." },
-    { title: "Mending nets with my grandmother", href: "https://archive.tidewateroralhistory.example", byline: "Ana Sousa", context: "1950s", length: "27 minutes" },
-  ]}
-  footnote={{ label: "All 41 recorded interviews are in the archive", href: "https://archive.tidewateroralhistory.example", target: "_blank", text: "Full recordings are hosted there; each title above opens it." }}
-/>
-</main>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/gloock.css" />
+      <link rel="stylesheet" href="/fonts/funnel-sans.css" />
+    </>
+  )
+}
+
+<div class:list={["weatherglass", { art: defaultLook }]}>
+  {defaultLook && (
+    <p class="stage-note" role="note">
+      <strong>Installed <code>HeroContents.astro</code>, unedited</strong> · site CSS sets the folios and subscribe.
+    </p>
+  )}
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href={site}>
+        <span class="brand-name">Weatherglass</span>
+        <span class="brand-line">A quarterly of writing about weather</span>
+      </a>
+      <nav class="nav" aria-label="Weatherglass">
+        <a href={`${site}/issues`}>Archive</a>
+        <a href={`${site}/contributors`}>Contributors</a>
+        <a href={`${site}/submissions`}>Submissions</a>
+      </nav>
+      <a class="nav-sub" href={`${site}/subscribe`}>Subscribe</a>
+    </div>
+  </header>
+  <main>
+    <HeroContents
+      class="issue"
+      kicker="Issue 14 · Winter 2026 · 96 pages"
+      title="Fog"
+      lede="Eleven writers on the weather that hides things, in essays, reportage, poems and fiction. Five pieces to start with; the opening essay is free to read."
+      lengthLabel="Page"
+      numerals="none"
+      actions={[
+        { label: "Subscribe · 4 issues £38", href: `${site}/subscribe` },
+        { label: "Read the opening essay", href: `${site}/14/not-seeing` },
+      ]}
+      entries={[
+        {
+          title: "A short history of not seeing",
+          href: `${site}/14/not-seeing`,
+          byline: "Imogen Vale",
+          context: "Essay",
+          length: "7",
+          text: "Fog as the weather that edits a landscape, from lighthouse logbooks to the departures board.",
+        },
+        {
+          title: "Holding pattern",
+          href: `${site}/14/holding-pattern`,
+          byline: "Tomasz Wrede",
+          context: "Reportage",
+          length: "22",
+          text: "Three days in a control tower while the runway existed only on the radar.",
+        },
+        { title: "Visibility nil", href: `${site}/14/visibility-nil`, byline: "Ama Okafor-Linde", context: "Six poems", length: "35" },
+        {
+          title: "Cloud forest, day 212",
+          href: `${site}/14/cloud-forest`,
+          byline: "Lucía Benn",
+          context: "Field notes",
+          length: "48",
+          text: "A year at a weather station above the treeline, keeping the record nobody reads.",
+        },
+        { title: "The navigator's widow", href: `${site}/14/navigators-widow`, byline: "Fergus Mallin", context: "Fiction", length: "61" },
+      ]}
+      footnote={{ label: "Full contents of Issue 14", href: `${site}/14`, text: "Six more pieces, the letters page and the issue's weather diary." }}
+    />
+  </main>
+</div>
+
+<style>
+  .weatherglass {
+    --hero-contents-rail: var(--width-content, 72rem);
+    --_rail: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    min-block-size: 100dvh;
+    overflow-wrap: anywhere;
+  }
+  .art {
+    --font-display: "Gloock", Georgia, serif;
+    --font-body: "Funnel Sans", system-ui, sans-serif;
+    --font-label: "Funnel Sans", system-ui, sans-serif;
+    --weight-display: 400;
+    --tracking-display: -0.005em;
+    --color-text: #16191b;
+    --color-muted: #4a5257;
+    --color-accent: #b23a10;
+    --color-link: #16191b;
+    --color-focus: #b23a10;
+    --color-rule: #a9b0b1;
+    --sec-contents-quote-style: normal;
+    --hero-contents-quote-ink: #16191b;
+    --hero-contents-title-size: clamp(5.5rem, 44cqi, 12rem);
+    --hero-contents-entry-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem);
+    background:
+      radial-gradient(120% 60% at 0% 0%, #f2f3f1 0%, transparent 60%),
+      linear-gradient(#e7e9e7, #dfe2e0);
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+
+  .stage-note {
+    margin: 0;
+    padding: 0.5rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    color: var(--color-muted, #4a5257);
+    font: 0.75rem/1.45 system-ui, sans-serif;
+  }
+  .stage-note strong {
+    color: var(--color-text, #16191b);
+  }
+
+  /* Masthead: the title in the display face, the strapline beside it, the subscription as the one solid control. */
+  .masthead {
+    border-block: 1px solid var(--color-text, #16191b);
+    container: mast / inline-size;
+  }
+  .mast-inner {
+    inline-size: var(--_rail);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand nav sub";
+    align-items: center;
+    gap: 0 1.5rem;
+    padding-block: 0.35rem;
+  }
+  .brand {
+    grid-area: brand;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.9rem;
+    min-block-size: 44px;
+    box-sizing: border-box;
+    padding-block: 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .brand-name {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: clamp(1.4rem, 7cqi, 1.85rem);
+    line-height: 1.15;
+    letter-spacing: 0.015em;
+    white-space: nowrap;
+  }
+  .brand-line {
+    font-size: 0.8125rem;
+    color: var(--color-muted, #4a5257);
+  }
+  .nav {
+    grid-area: nav;
+    justify-self: end;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .nav a,
+  .nav-sub {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .nav-sub {
+    grid-area: sub;
+    font-size: 0.9375rem;
+    box-sizing: border-box;
+    padding-inline: 1rem;
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    font-weight: 600;
+  }
+  /* The one solid control; other themes take their own inverse pair. */
+  .art .nav-sub {
+    background: var(--color-text, #16191b);
+    color: #f2f3f1;
+  }
+  .brand:focus-visible,
+  .nav a:focus-visible,
+  .nav-sub:focus-visible {
+    outline: 3px solid var(--color-focus, #b23a10);
+    outline-offset: 2px;
+  }
+  @container mast (max-width: 62rem) {
+    .brand-line {
+      display: none;
+    }
+  }
+  /* Narrow: the brand and Subscribe share a row while they fit, and Subscribe drops under the brand when they don't
+     (larger text), with the nav as a full-width ruled row below. */
+  @container mast (max-width: 40rem) {
+    .mast-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+    }
+    .brand {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+    .brand-name {
+      white-space: normal;
+    }
+    .nav {
+      flex: 1 1 100%;
+      order: 1;
+    }
+    .nav-sub {
+      padding-inline: 0.85rem;
+    }
+    .nav {
+      justify-self: stretch;
+      gap: 0 1.25rem;
+      border-block-start: 1px solid var(--color-rule, #a9b0b1);
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Gloock has one weight; the block sets entry titles at 600, so hold them at 400 rather than a faux bold. */
+  .issue :global(.contents-list .name) {
+    font-weight: 400;
+  }
+
+  /* The issue title: one huge word, thinning into the paper at its foot like the weather it names. */
+  /* Line height 1.04 so a longer issue title's lines clear each other; the pull-up and the padding cancel the extra
+     leading, so the one word sits exactly where a 0.82 line put it. Only the issue's own heading, and only in this look. */
+  .art .issue :global(.front > .rail > .title) {
+    line-height: 1.04;
+    margin-block-start: -0.11em;
+    letter-spacing: -0.03em;
+    background: linear-gradient(180deg, #16191b 30%, #6d777c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Room for the g's loop: background-clip paints only inside the box. */
+    padding-block-end: 0.15em;
+    margin-block-end: 0;
+  }
+  .issue :global(.foot p) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .issue :global(.kicker) {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent, #b23a10);
+  }
+  .issue :global(.lede) {
+    color: var(--color-text, #16191b);
+  }
+  .issue :global(.actions) {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-block-start: 1.25rem;
+  }
+  .issue :global(.actions a:first-child) {
+    box-sizing: border-box;
+    padding-inline: 1.25rem;
+    background: var(--color-accent, #b23a10);
+    color: var(--color-on-accent, #ffffff);
+    text-decoration: none;
+  }
+  .art .issue :global(.actions a:first-child) {
+    color: #fff8f3;
+  }
+  .art .issue :global(.actions a:first-child:hover) {
+    background: #8f2d0a;
+  }
+  .issue :global(.actions a:not(:first-child)) {
+    text-underline-offset: 0.2em;
+  }
+
+  /* A printed contents page: no running numbers, the folio at the right in the display face and the accent. */
+  .issue :global(.contents-list .entry) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "body" "quote";
+  }
+  .issue :global(.contents-list .line) {
+    flex-wrap: nowrap;
+  }
+  .issue :global(.contents-list .name) {
+    flex: 0 1 auto;
+  }
+  .issue :global(.contents-list .length) {
+    flex: 0 0 auto;
+    max-inline-size: none;
+    margin-inline-start: auto;
+    font-family: var(--font-display, Georgia, serif);
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.12;
+    color: var(--color-accent, #b23a10);
+    text-align: end;
+  }
+  .issue :global(.contents-list .by) {
+    font-weight: 600;
+  }
+  .issue :global(.contents-list .context) {
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .issue :global(.contents-list .text) {
+    max-inline-size: 46ch;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .issue :global(.contents-list .quote p) {
+    text-indent: -0.4em;
+  }
+  .art .issue :global(.contents-list .entry:has(.name a:hover)) {
+    background: color-mix(in oklab, #ffffff 35%, transparent);
+  }
+  @container hero-contents (min-width: 64rem) {
+    .issue :global(.front) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+      gap: 0 4rem;
+    }
+    .art .issue :global(.front > .rail > .title) {
+      font-size: clamp(8rem, 21cqi, 16rem);
+    }
+    .issue :global(.contents-list .entry) {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 1rem 1.15rem;
+    }
+  }
+</style>
