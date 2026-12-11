@@ -310,6 +310,13 @@ const maxBatchBytes = 120 * 1024;
 const maxAddItems = 4;
 const maxAddWrites = 8;
 
+const assertFileCount = (collected, expected, label) => {
+  if (expected === undefined) return;
+  if (!Number.isInteger(expected) || collected !== expected) {
+    throw new Error(`inspect_site returned ${collected} unique files but ${label} advertised ${expected}; refusing to plan a sync from a partial file list.`);
+  }
+};
+
 // The draft's file list and source budget. Larger drafts return a `source` orientation summary from
 // draft:true without files[], so fall back to paginated pathPrefix:"" listings. A partial, malformed,
 // or non-advancing listing would hide files from the plan, so it stops the sync.
@@ -323,13 +330,16 @@ export async function draftListing(siteId, callTool = tool) {
     if (!Array.isArray(listed.files)) {
       throw new Error("inspect_site returned a malformed files list; refusing to plan a sync.");
     }
-    return { files: new Map(listed.files.map((file) => [file.path, file])), budget: listed.sourceBudget };
+    const files = new Map(listed.files.map((file) => [file.path, file]));
+    assertFileCount(files.size, listed.sourceBudget?.files, "sourceBudget.files");
+    return { files, budget: listed.sourceBudget };
   }
   if (!listed.source || typeof listed.source !== "object" || Array.isArray(listed.source)) {
     throw new Error("inspect_site returned neither files nor a source summary; refusing to plan a sync.");
   }
   const files = new Map();
   let after;
+  let pageFileCount;
   for (;;) {
     const page = await callTool("inspect_site", { siteId, pathPrefix: "", ...(after !== undefined ? { after } : {}) });
     if (page.isError) throw new Error(`inspect_site: ${page.error} ${page.message ?? ""}`);
@@ -338,6 +348,15 @@ export async function draftListing(siteId, callTool = tool) {
     }
     if (!Array.isArray(page.files)) {
       throw new Error("inspect_site did not return a file list for pathPrefix ''.");
+    }
+    if (page.fileCount !== undefined) {
+      if (!Number.isInteger(page.fileCount)) {
+        throw new Error(`inspect_site returned an invalid fileCount (${page.fileCount}); refusing to plan a sync.`);
+      }
+      if (pageFileCount !== undefined && page.fileCount !== pageFileCount) {
+        throw new Error(`inspect_site fileCount changed during pagination (${pageFileCount} -> ${page.fileCount}); refusing to plan a sync.`);
+      }
+      pageFileCount = page.fileCount;
     }
     for (const file of page.files) files.set(file.path, file);
     if (page.nextAfter === undefined) break;
@@ -352,6 +371,9 @@ export async function draftListing(siteId, callTool = tool) {
     }
     after = page.nextAfter;
   }
+  assertFileCount(files.size, listed.source.fileCount, "source.fileCount");
+  assertFileCount(files.size, pageFileCount, "page.fileCount");
+  assertFileCount(files.size, listed.sourceBudget?.files, "sourceBudget.files");
   return { files, budget: listed.sourceBudget };
 }
 

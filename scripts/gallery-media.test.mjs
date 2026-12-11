@@ -689,4 +689,28 @@ test("draftListing paginates pathPrefix '' when draft:true returns a source summ
     }),
     /did not advance/,
   );
+
+  await assert.rejects(
+    draftListing("site-count-mismatch", async (_name, args) =>
+      args.draft
+        ? { source: { fileCount: 3 }, sourceBudget: { bytes: 300, files: 3 } }
+        : {
+            pathPrefix: "",
+            fileCount: 3,
+            files: [
+              { path: "a.astro", fileId: "fa", revision: 1 },
+              { path: "b.astro", fileId: "fb", revision: 2 },
+            ],
+          },
+    ),
+    /source\.fileCount advertised 3/,
+  );
+
+  await assert.rejects(
+    draftListing("site-inline-budget-mismatch", async () => ({
+      files: [{ path: "a.astro", fileId: "fa", revision: 1 }],
+      sourceBudget: { bytes: 100, files: 2 },
+    })),
+    /sourceBudget\.files advertised 2/,
+  );
 });
