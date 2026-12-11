@@ -1,0 +1,468 @@
+---
+// Preview stage for HeroTypographic: faithfully ports Ashworth Mechanics' Institute Thursday Lectures — a customized
+// local edit of installed HeroTypographic.astro whose title became a stepped lockup of words sized by their stress, with
+// the practical facts set as a card in the space the short first word leaves. Portable hero-typographic.astro stays
+// minimal and self-contained; no new shared props or registry variants.
+import Button from "../ui/Button.astro";
+
+interface Word {
+  text: string;
+  /** How loud the word is: xs whispers, m speaks, xl carries the question. */
+  size: "xs" | "m" | "xl";
+  italic?: boolean;
+  /** Which lockup row the word sits on (1–3). */
+  row: 1 | 2 | 3;
+}
+
+const words: Word[] = [
+  { text: "Who", size: "m", row: 1 },
+  { text: "owns", size: "xl", italic: true, row: 2 },
+  { text: "the", size: "xs", row: 3 },
+  { text: "river?", size: "xl", row: 3 },
+];
+const rows = [1, 2, 3].map((row) => words.filter((word) => word.row === row));
+const season = [
+  { day: "15", month: "Jan", title: "Who owns the river?", who: "Nell Hartigan, water bailiff for thirty-one years", href: "/lectures/who-owns-the-river", next: true },
+  { day: "22", month: "Jan", title: "A short history of the mill clock", who: "Idris Pell, clock restorer", href: "/lectures/the-mill-clock" },
+  { day: "29", month: "Jan", title: "Why the town hall faces away from the town", who: "Dr Ana Ferreira, architectural historian", href: "/lectures/the-town-hall" },
+  { day: "5", month: "Feb", title: "Bread, strikes and the Co-operative of 1874", who: "Ashworth Local History Group", href: "/lectures/the-co-operative" },
+  { day: "12", month: "Feb", title: "Reading the moor: walls, gates and stiles", who: "Tom Ridley, drystone waller", href: "/lectures/reading-the-moor" },
+  { day: "19", month: "Feb", title: "The last night of the Ashworth Hippodrome", who: "Margaret Cole, former usherette", href: "/lectures/the-hippodrome" },
+];
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/archivo.css" />
+    </>
+  )
+}
+
+<div class="institute">
+  <p class="stage-note" role="note">
+    <strong>Customized local edit of installed <code>HeroTypographic.astro</code></strong> — the title became a stepped lockup of words sized by their stress, with the lecture's facts set as a card beside it, adapted directly in site source. Minimal stock usage stays in the Usage snippet.
+  </p>
+  <header class="top">
+    <a class="brand" href="/"><span>Ashworth</span> Mechanics’ Institute</a>
+    <nav aria-label="Main">
+      <a href="/lectures" aria-current="page">Thursday lectures</a>
+      <a href="/library">Library</a>
+      <a href="/hire">Hire the hall</a>
+    </nav>
+  </header>
+  <div class="page">
+    <section class="hero-typographic scaled" aria-labelledby="lecture-title">
+      <div class="stage">
+        <h1 class="title" id="lecture-title">
+          {
+            rows.map((row, index) => (
+              <span class:list={["row", `row-${index + 1}`]}>
+                {row.map((word) => (
+                  <span class:list={["w", `s-${word.size}`, { i: word.italic }]}>{word.text} </span>
+                ))}
+              </span>
+            ))
+          }
+        </h1>
+        <div class="card">
+          <p class="when">{"Thursday 15 January, 7 pm"}</p>
+          <p class="lede">Fishing rights, footpaths and who may swim where — with Nell Hartigan, the Ashwater’s water bailiff for thirty-one years.</p>
+          <ul class="facts" role="list">
+            <li>Lecture Hall, 12 Bridge Street</li>
+            <li>Free · seats held until 6:50 pm</li>
+            <li>Step-free entrance on Mill Lane</li>
+          </ul>
+          <Button href="/lectures/reserve" size="lg">Reserve a free seat</Button>
+        </div>
+      </div>
+    </section>
+    <section class="season" aria-labelledby="season-title">
+      <div class="season-head">
+        <h2 id="season-title">This winter, every Thursday</h2>
+        <p>Talks run an hour with questions after. Tea from 6:30 in the reading room; no talk is ticketed, but reserving holds a seat.</p>
+      </div>
+      <ol class="programme" role="list">
+        {
+          season.map((talk) => (
+            <li class:list={{ next: talk.next }}>
+              <p class="date">
+                <span class="day">{talk.day}</span> <span class="month">{talk.month}</span>
+              </p>
+              <div class="talk">
+                <h3>
+                  <a href={talk.href}>{talk.title}</a>
+                </h3>
+                <p class="who">{talk.who}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+  <footer class="foot">
+    <p>Ashworth Mechanics’ Institute · 12 Bridge Street · a members’ library since 1842</p>
+    <p>Reading room open Tue–Sat, 10–4</p>
+  </footer>
+</div>
+
+<style>
+  /* Default specimen art direction: Fraunces and Archivo on warm stock, a dark band for the poster.
+     Yields cleanly when the gallery visitor selects another theme or site style. */
+  :global(:root:not([data-theme]):not([data-style])) .institute {
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-label: "Archivo", system-ui, sans-serif;
+    --color-bg: #f1e9da;
+    --color-text: #1d1712;
+    --color-muted: #5d5246;
+    --color-accent: #b33b1e;
+    --color-focus: #1d1712;
+    --color-inverse-bg: #1d1712;
+    --color-inverse-text: #f1e9da;
+    --hero-scaled-action: #f2c14e;
+    --weight-display: 640;
+    --width-content: 84rem;
+    --radius-sm: 999px;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .institute .title {
+    font-variation-settings: "opsz" 144, "WONK" 1, "SOFT" 30;
+  }
+  :global(body.canvas:has(.institute)) {
+    container-type: inline-size;
+  }
+  /* The gallery sets a section's example in a content column; the stage spans the page as the site would. */
+  .institute {
+    margin-inline: calc(50% - 50cqw);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+  }
+  .stage-note,
+  .top,
+  .season,
+  .foot {
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+  }
+  .stage-note {
+    margin: 0;
+    padding-block: 0.65rem;
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-muted, #555c62);
+  }
+  .stage-note strong {
+    color: var(--color-text, #1b1f22);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding-block: 0.5rem;
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    --color-focus: var(--color-inverse-text, #ffffff);
+  }
+  .institute a:focus-visible {
+    outline: 3px solid var(--color-focus, currentColor);
+    outline-offset: 2px;
+  }
+  .brand {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35em;
+    min-block-size: 44px;
+    box-sizing: border-box;
+    padding-block-start: 0.6rem;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 1.2rem;
+    font-style: italic;
+    font-variation-settings: "opsz" 24;
+    text-decoration: none;
+  }
+  .brand span {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .top nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.4rem;
+  }
+  .top nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .top nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+
+  /* The local edit of HeroTypographic: an inverse band holding a lockup of words sized by their stress. */
+  .hero-typographic {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    --color-focus: var(--_ink);
+    container-type: inline-size;
+    box-sizing: border-box;
+    padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 6vw, 5rem);
+    padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  .hero-typographic :global(.ab-button.solid) {
+    --color-accent: var(--hero-scaled-action, var(--_ink));
+    --color-on-accent: var(--_band);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .title {
+    display: grid;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: -0.02em;
+    line-height: 0.86;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 0.12em;
+  }
+  .w {
+    white-space: pre;
+  }
+  .s-xs {
+    padding-block-start: 0.5em;
+    font-size: clamp(1.2rem, 4.2cqi, 3.6rem);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  /* Each floor is also bounded by the column, so enlarged text can't hold a word wider than the column (the words
+     never wrap inside); at default text size the floors are unchanged down to a 280px column. */
+  .s-m {
+    font-size: clamp(min(2.6rem, 16cqi), 9cqi, 7.5rem);
+  }
+  .s-xl {
+    font-size: clamp(min(4.4rem, 26cqi), 20cqi, 16.5rem);
+    letter-spacing: -0.035em;
+  }
+  .i {
+    font-style: italic;
+    font-weight: 500;
+  }
+  .row-2 {
+    padding-inline-start: 9cqi;
+    margin-block-start: -0.02em;
+  }
+  .row-3 {
+    margin-block-start: -0.06em;
+  }
+  .card {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    margin-block-start: 2rem;
+    max-inline-size: 30rem;
+  }
+  .card p {
+    margin: 0;
+  }
+  .when {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: min(var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)), 14cqi);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.4;
+  }
+  .facts {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0.75rem 0 0.4rem;
+    border-block-start: var(--rule-weight, 1px) solid color-mix(in oklab, currentColor 35%, transparent);
+    list-style: none;
+    color: color-mix(in oklab, currentColor 82%, transparent);
+  }
+  /* Wide: the card sits in the space the short first word leaves, so the practical facts lead with the poster. */
+  @container (min-width: 56rem) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+      grid-template-rows: auto auto auto;
+    }
+    .title {
+      grid-column: 1 / -1;
+      grid-row: 1 / 4;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    .row-1 {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: end;
+    }
+    .card {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      align-self: center;
+      margin: 0;
+    }
+    .row-2 {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .row-3 {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+
+  .season {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+  }
+  .season-head {
+    display: grid;
+    gap: 0.75rem 4rem;
+    margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .season h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-style: italic;
+    font-weight: 500;
+    font-variation-settings: "opsz" 96, "WONK" 1;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .season-head p {
+    margin: 0;
+    max-inline-size: 44ch;
+    color: var(--color-muted, #555c62);
+  }
+  @media (min-width: 60rem) {
+    .season-head {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+  .programme {
+    container-type: inline-size;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .programme li {
+    position: relative;
+    /* The title keeps at least 11rem; with enlarged text it drops under the date instead of breaking words. */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0.5rem 1.25rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+  }
+  .programme li.next {
+    border-block-start: 3px solid var(--color-text, #1b1f22);
+  }
+  .date {
+    flex: 0 0 4.5rem;
+    margin: 0;
+    line-height: 0.9;
+  }
+  .day {
+    display: block;
+    font-size: 2.6rem;
+    font-variation-settings: "wdth" 70;
+    font-weight: 700;
+    font-variant-numeric: lining-nums;
+  }
+  .month {
+    font-size: 0.9rem;
+  }
+  .programme h3 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: min(var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem)), 15cqi);
+    font-weight: 560;
+    font-variation-settings: "opsz" 48;
+    line-height: 1.12;
+  }
+  .programme h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* The whole row is the link's target. */
+  .programme h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .programme h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  .programme h3 a:focus-visible {
+    outline: none;
+  }
+  .programme li:has(a:focus-visible) {
+    outline: 3px solid var(--color-focus, currentColor);
+    outline-offset: -3px;
+  }
+  .talk {
+    flex: 1 1 11rem;
+    min-inline-size: 0;
+  }
+  .who {
+    margin: 0.3rem 0 0;
+    color: var(--color-muted, #555c62);
+  }
+  /* Three columns, each at least 14rem, so enlarged text drops to fewer columns instead of breaking titles. */
+  @media (min-width: 60rem) {
+    .programme {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(14rem, (100% - 5rem) / 3)), 1fr));
+      column-gap: 2.5rem;
+    }
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 1.5rem 2.5rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+  .foot p {
+    margin: 0;
+  }
+</style>

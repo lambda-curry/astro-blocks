@@ -79,7 +79,7 @@ const hasAfter = Astro.slots.has("default");
       )
     }
     <Heading class="name">
-      <span class="fitted-name__lockup" aria-hidden="true">
+      <span class="fitted-name__lockup" aria-hidden="true" style={`--_lines: ${lines.length}`}>
         {
           fit === "each" ? (
             lines.map((line, index) => (
@@ -256,9 +256,25 @@ const hasAfter = Astro.slots.has("default");
     --_fit-ratio: tan(atan2(var(--_fit-available), var(--_fit-available) - var(--_fit-length)));
     display: block;
     inline-size: var(--_fit-available);
-    font-size: min(clamp(1em, 1em * var(--_fit-ratio) * 0.2, 10000px - var(--_fit-support)), var(--hero-name-max, 10000px));
+    --_max: var(--hero-name-max, 10000px);
+    /* Room under the line for descenders, as a fraction of the size: none unless the name is set in mixed case. */
+    --_clear: 0;
+    padding-block-end: calc(var(--_clear) * 1em);
+    font-size: min(clamp(1em, 1em * var(--_fit-ratio) * 0.2, 10000px - var(--_fit-support)), var(--_max));
     letter-spacing: var(--_tracking);
     text-align: var(--hero-name-align, start);
+  }
+  /* Each line fitted on its own: a short line would grow far taller than the width suggests and push the tasks out
+     of the first screen, so by default the lines' boxes share 60% of the screen's height. --hero-name-max replaces
+     the cap. */
+  .fit-each .fit-text {
+    --_max: var(--hero-name-max, calc(60svh / (var(--_lines, 1) * (var(--hero-name-leading, 0.8) + var(--_clear)))));
+  }
+  /* Mixed case has descenders, which the tight default leading would run into the next line or the subline. */
+  @container style(--hero-name-transform: none) {
+    .fit-text {
+      --_clear: 0.17;
+    }
   }
   .follow {
     font-style: var(--hero-name-follow-style, normal);
@@ -280,7 +296,8 @@ const hasAfter = Astro.slots.has("default");
     display: block;
     margin-block: 0.4rem 0;
     font-family: var(--hero-name-face, var(--font-display, system-ui, sans-serif));
-    font-size: clamp(1.6rem, 1rem + 2.6cqi, 3.6rem);
+    /* The floor is bounded by the column too, so enlarged text can't make one word wider than a phone. */
+    font-size: clamp(min(1.6rem, 10cqi), 1rem + 2.6cqi, 3.6rem);
     font-style: var(--hero-name-subline-style, italic);
     line-height: 1.1;
     color: var(--_accent);
@@ -409,7 +426,7 @@ const hasAfter = Astro.slots.has("default");
     background: var(--hero-name-notice-ground, #151515);
     color: var(--hero-name-notice-ink, #ffffff);
     font-family: var(--hero-name-task-face, var(--hero-name-face, var(--font-display, system-ui, sans-serif)));
-    font-size: clamp(1.35rem, 1rem + 1.2cqi, 2.1rem);
+    font-size: clamp(min(1.35rem, 7.5cqi), 1rem + 1.2cqi, 2.1rem);
     font-weight: var(--hero-name-task-weight, 700);
     line-height: 1.1;
     text-transform: var(--hero-name-task-transform, uppercase);
@@ -524,6 +541,11 @@ const hasAfter = Astro.slots.has("default");
     .dock-boxed li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
+  }
+  /* A filled task insets its text from the fill's edges wherever it sits in the dock. Last, so it outranks the
+     first-in-row rules above that set a cell's text flush with the rail. */
+  .hero-fitted-name.dock-ruled li.primary a {
+    padding-inline: 1.1rem;
   }
   @media (prefers-reduced-motion: reduce) {
     .arrow {
