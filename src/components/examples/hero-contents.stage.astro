@@ -209,11 +209,25 @@ const site = "https://weatherglass.example";
       display: none;
     }
   }
+  /* Narrow: the brand and Subscribe share a row while they fit, and Subscribe drops under the brand when they don't
+     (larger text), with the nav as a full-width ruled row below. */
   @container mast (max-width: 40rem) {
     .mast-inner {
-      grid-template-columns: 1fr auto;
-      grid-template-areas: "brand sub" "nav nav";
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 0.35rem 1rem;
+    }
+    .brand {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+    .brand-name {
+      white-space: normal;
+    }
+    .nav {
+      flex: 1 1 100%;
+      order: 1;
     }
     .nav-sub {
       padding-inline: 0.85rem;
