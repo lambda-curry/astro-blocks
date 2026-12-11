@@ -1309,7 +1309,7 @@ test("Wave H: HeaderEditorial marks the current section beyond color and fits a 
   assert.ok(rows.some(({ body }) => /grid-auto-flow:\s*column/.test(body)), "links and action follow the name as auto columns");
 });
 
-test("Wave H: rendered HeaderEditorial folio keeps a five-link row on one line and never squeezes the issue line to nothing, LTR and RTL", async () => {
+test("Wave H: rendered HeaderEditorial folio keeps a five-link row on one line, never squeezes the issue line to nothing and reserves no issue column without one, LTR and RTL", async () => {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "astro-blocks-editorial-folio-test-")));
   try {
     await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
@@ -1331,6 +1331,7 @@ const long = ["Long-form essays", "Short fiction", "Poetry and translation", "In
   ${["ltr", "rtl"].map((d) => `<div dir="${d}">
     <section data-case="standard-${d}"><HeaderEditorial layout="edition" brand="The Harbour Review" meta="Issue 42 · Autumn 2026" links={standard} action={{ label: "Subscribe", href: "/subscribe" }} menuId="s-${d}" /></section>
     <section data-case="long-${d}"><HeaderEditorial layout="edition" brand="The Harbour Review" meta="Issue 42 · Autumn 2026" links={long} action={{ label: "Sign up for our weekly newsletter", href: "/subscribe" }} menuId="l-${d}" /></section>
+    <section data-case="nometa-${d}"><HeaderEditorial layout="edition" brand="The Harbour Review" links={long} action={{ label: "Sign up for our weekly newsletter", href: "/subscribe" }} menuId="n-${d}" /></section>
   </div>`).join("\n")}
 </body></html>
 `,
@@ -1349,18 +1350,26 @@ const long = ["Long-form essays", "Short fiction", "Poetry and translation", "In
           const folio = section.querySelector(".folio");
           const meta = section.querySelector(".edition-meta");
           const box = folio.getBoundingClientRect();
-          const metaBox = meta.getBoundingClientRect();
-          const em = parseFloat(getComputedStyle(meta).fontSize);
+          const tracks = getComputedStyle(folio).gridTemplateColumns.split(" ").map(parseFloat);
+          const wide = getComputedStyle(section.querySelector(".directory")).display !== "none";
           const spill = Math.max(0, ...[...folio.children]
             .filter((child) => getComputedStyle(child).display !== "none")
             .map((child) => { const r = child.getBoundingClientRect(); return Math.max(r.right - box.right, box.left - r.left); }));
-          return { name: section.dataset.case, folioHeight: box.height, issueWidth: metaBox.width, issueEms: metaBox.width / em, spill, wide: getComputedStyle(meta).gridRowStart === "1" };
+          if (!meta) return { name: section.dataset.case, folioHeight: box.height, middleTrack: tracks[1], spill, wide };
+          const metaBox = meta.getBoundingClientRect();
+          const em = parseFloat(getComputedStyle(meta).fontSize);
+          return { name: section.dataset.case, folioHeight: box.height, issueWidth: metaBox.width, issueEms: metaBox.width / em, spill, wide: wide && getComputedStyle(meta).gridRowStart === "1" };
         }));
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         assert.equal(overflow, 0, `${label}: the page must not scroll sideways`);
         for (const c of cases) {
           assert.ok(c.wide, `${label} ${c.name}: expected the desktop folio`);
           assert.ok(c.spill < 1, `${label} ${c.name}: folio children must stay inside the folio (spill ${c.spill}px)`);
+          if (c.name.startsWith("nometa")) {
+            // An empty middle column may only hold leftover space once everything fits on one row; while the links wrap, it must hold none.
+            if (c.folioHeight >= 60) assert.ok(c.middleTrack < 1, `${label} ${c.name}: without an issue line the links wrap, so the folio must reserve no middle column, got ${Math.round(c.middleTrack)}px`);
+            continue;
+          }
           assert.ok(c.issueEms >= 9.5, `${label} ${c.name}: the issue line must keep a readable column, got ${Math.round(c.issueWidth)}px (${c.issueEms.toFixed(1)}em)`);
           if (c.name.startsWith("standard") && scale === 1) assert.ok(c.folioHeight < 60, `${label} ${c.name}: a five-link folio stays on one row, got ${Math.round(c.folioHeight)}px`);
         }

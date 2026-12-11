@@ -310,10 +310,14 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
     text-wrap: pretty;
   }
   @container (min-width: 46rem) {
-    /* The links take the width they need, up to most of the row, so a five-link folio stays on one line. The issue
-       line keeps at least 10em (a quarter of the row when that is less), so long labels wrap the links instead of
-       squeezing it away; the action keeps its own width. */
+    /* The links take the width they need and the action keeps its own. With an issue line, the links stop at most of
+       the row, so a five-link folio stays on one line, and the issue line keeps at least 10em (a quarter of the row
+       when that is less), so long labels wrap the links instead of squeezing it away. Without one, the empty middle
+       track reserves nothing: the links may use the whole row, and it only takes what is left once they fit. */
     .edition .folio {
+      grid-template-columns: fit-content(100%) minmax(0, 1fr) auto;
+    }
+    .edition .folio:has(> .edition-meta) {
       grid-template-columns: fit-content(62%) minmax(min(10em, 25%), 1fr) auto;
     }
     .edition-meta {
