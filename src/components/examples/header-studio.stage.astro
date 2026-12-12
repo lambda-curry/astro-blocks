@@ -8,7 +8,7 @@ import galleryMedia from "../../data/gallery-media-urls.json";
 const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
 import galleryThemes from "../../data/gallery-themes.json";
 
-// Matches Canvas.astro: an unrecognised theme applies no theme, so the Stock look and its fonts stay.
+// Matches Canvas.astro: an unrecognised theme applies no theme, so the stage's own design and its fonts stay.
 const themeParam = Astro.url.searchParams.get("theme");
 const defaultLook = !galleryThemes.some(({ id }) => id === themeParam && id !== "default");
 ---

@@ -189,7 +189,7 @@ node scripts/build-fonts.mjs --hydrate  # fill public/_astro/sbo-fonts/ for loca
 
 ## How the gallery uses them
 
-- **Stock** is the install itself: the token defaults and the system font.
+- **Stock** is the install itself: the token defaults and the system font. A block whose stage styles under `:root:not([data-theme]):not([data-style])` has no stock view in the gallery: its no-theme view is that stage's own design, so its chip reads **Authored** and the block opens there (`authored` in `gallery-catalog.json`). The homepage, where cards are either, calls the same view **Own design**.
 - **Editorial**, **Product** and **Warm** each combine a pairing with a demo palette. The label names the pairing, so a styled preview never passes for stock.
 - A canvas links only its theme's pairing: its font stylesheets, then its token file, as the first elements of `<body>`. That puts it after the bundled `tokens.css` in the cascade, and it still blocks rendering of what follows, so there is no flash of system font.
 
