@@ -38,29 +38,40 @@ const pool = async (jobs, size, run) => {
 };
 
 if (args.includes("--verify")) {
+  // A release carries a still for every card under every theme, so the expected set comes from the catalog and the
+  // themes, not from the manifest: a partial or stale manifest fails here instead of passing on what it happens to list.
   const { themes } = await read("../src/data/gallery-thumbnails.json");
   const root = cdn.replace("{version}", catalog.version);
-  const stills = Object.entries(themes).flatMap(([theme, names]) => names.map((name) => `${theme}/${name}.webp`));
-  const problems = [];
+  const listed = new Set(Object.entries(themes).flatMap(([theme, names]) => names.map((name) => `${theme}/${name}.webp`)));
+  const stills = galleryThemes.flatMap(({ id }) => catalog.items.filter(({ example }) => example).map(({ name }) => `${id}/${name}.webp`));
+  const problems = new Map();
+  for (const path of stills) if (!listed.has(path)) problems.set(path, "not in gallery-thumbnails.json; run npm run thumbnails");
+  for (const path of listed) if (!stills.includes(path)) problems.set(path, "listed in gallery-thumbnails.json but has no card");
   const started = Date.now();
   let slowest = 0;
-  await pool(stills, 8, async (path) => {
+  await pool(stills.filter((path) => !problems.has(path)), 8, async (path) => {
     const begun = Date.now();
     const response = await fetch(`${root}/${path}`).catch((error) => ({ ok: false, status: error.message }));
     slowest = Math.max(slowest, Date.now() - begun);
-    if (!response.ok) return problems.push(`${path}: HTTP ${response.status}`);
-    if (response.headers.get("content-type") !== "image/webp") problems.push(`${path}: served as ${response.headers.get("content-type")}`);
+    if (!response.ok) return problems.set(path, `HTTP ${response.status}`);
+    const type = response.headers.get("content-type");
     const served = Buffer.from(await response.arrayBuffer());
-    if (sha(served) !== sha(await readFile(`${out}/${path}`))) problems.push(`${path}: CDN bytes differ from this checkout`);
+    const local = await readFile(`${out}/${path}`).catch(() => undefined);
+    if (type !== "image/webp") problems.set(path, `served as ${type}`);
+    else if (!local) problems.set(path, "missing from this checkout");
+    else if (sha(served) !== sha(local)) problems.set(path, "CDN bytes differ from this checkout");
   });
-  console.log(`${stills.length - problems.length}/${stills.length} stills served from ${root} in ${((Date.now() - started) / 1000).toFixed(1)}s (slowest ${slowest}ms)`);
-  if (problems.length) {
-    console.log(problems.join("\n"));
+  const passed = stills.filter((path) => !problems.has(path)).length;
+  console.log(`${passed}/${stills.length} stills served from ${root} in ${((Date.now() - started) / 1000).toFixed(1)}s (slowest ${slowest}ms)`);
+  if (problems.size) {
+    console.log([...problems].map(([path, problem]) => `${path}: ${problem}`).join("\n"));
     process.exitCode = 1;
   }
   process.exit();
 }
 
+// Read before option() removes the flag: only a run over every theme and every card may replace the whole set.
+const subset = args.includes("--themes");
 const base = option("--base", "http://localhost:4321");
 const themes = option("--themes", galleryThemes.map(({ id }) => id).join(",")).split(",");
 const width = Number(option("--width", "768"));
@@ -73,7 +84,7 @@ if (!items.length || themes.some((theme) => !galleryThemes.some(({ id }) => id =
   console.error("no catalog items with an example match, or a theme is not in gallery-themes.json");
   process.exit(2);
 }
-const full = !names.length && !args.includes("--themes");
+const full = !names.length && !subset;
 if (full) await rm(out, { recursive: true, force: true });
 for (const theme of themes) await mkdir(`${out}/${theme}`, { recursive: true });
 
