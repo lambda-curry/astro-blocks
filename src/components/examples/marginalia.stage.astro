@@ -14,20 +14,21 @@ const defaultLook = !themeParam || themeParam === "default";
 {defaultLook && <link rel="stylesheet" href="/fonts/source-serif-4.css" />}
 
 <article class="strandline-stage">
-  <p class="strandline-kicker"><span>The Strandline Society</span> <span>Essays · No. 31</span></p>
-  <h2 class="strandline-title"><span class="strandline-hang">“</span>Nothing on the strand is lost; it is only early.”</h2>
   <div class="marginalia">
+    <p class="section-index"><span>31</span> Essays</p>
+    <h2 class="strandline-title"><span class="strandline-hang">“</span>Nothing on the strand is lost; it is only early.”</h2>
     <aside class="margin-note">
+      <p>The Strandline Society</p>
       <p>By Ruth Calloway</p>
       <p><time datetime="2026-06-04">4 June 2026</time> · 11 min read</p>
     </aside>
     <p class="strandline-dek">A shell etched in the 1640s, a beach in Norfolk last March, and why the collector’s first mistake is to tidy.</p>
-    <p class="section-index"><span>§1</span> The etching</p>
+    <p class="section-index"><span>§1</span> Etching</p>
     <p>
       <span class="strandline-drop">W</span>enceslaus Hollar etched this clam with its ribs running out to a scalloped lip, and gave it no background at all. There is
       no sand, no tideline, no hand to show the scale. The shell is simply there, the way a word is on a page: complete, and asking to be read slowly.
     </p>
-    <p class="section-index"><span>§2</span> On tidying</p>
+    <p class="section-index"><span>§2</span> Tidying</p>
     <p>
       Most of us collect the other way. We pick the whole shells and leave the broken ones, and by the end of a morning the bag tells a story the beach
       never told. A strandline is a record of what the sea has finished with, in the order it finished. <em>Tidy it and you lose the order.</em>
@@ -76,34 +77,21 @@ const defaultLook = !themeParam || themeParam === "default";
     --tracking-display: -0.028em;
     /* Strandline-only: the margin draws at opsz 8, the title scales with the column, the plate prints on the paper. */
     --strandline-note-axes: "opsz" 8;
-    --strandline-title-size: clamp(2.6rem, 0.8rem + 7.6cqi, 8.4rem);
+    --strandline-title-size: clamp(min(2.4rem, 24cqi), 1.2rem + 3.2cqi, 4rem);
     --strandline-plate-blend: multiply;
   }
   .strandline-stage {
     --margin-width: 13rem;
     --measure: 36rem;
     container-type: inline-size;
-    padding-block: clamp(2rem, 6cqi, 4.5rem);
+    padding-block: clamp(1.5rem, 3cqi, 2.5rem);
     font-family: var(--font-body, system-ui, sans-serif);
     font-optical-sizing: auto;
     overflow-wrap: anywhere;
   }
-  .strandline-kicker {
-    display: flex;
-    margin: 0;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    color: var(--color-accent, #1f4f5f);
-    font-family: var(--font-label, inherit);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    font-variation-settings: var(--strandline-note-axes, normal);
-    font-weight: var(--weight-action, 600);
-    letter-spacing: var(--label-tracking, 0.04em);
-    text-transform: var(--label-transform, uppercase);
-  }
   .strandline-title {
-    max-inline-size: 15ch;
-    margin: clamp(1.25rem, 3cqi, 2.5rem) 0 clamp(1.75rem, 4cqi, 3rem);
+    margin: 0 0 clamp(1.25rem, 3cqi, 2rem);
+    padding-inline-start: 0.4em;
     color: var(--color-text, #1b1f22);
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--strandline-title-size, var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)));
@@ -112,6 +100,16 @@ const defaultLook = !themeParam || themeParam === "default";
     line-height: 0.98;
     text-wrap: balance;
     hanging-punctuation: first last;
+  }
+  /* The opening mark hangs into the title's own indent, so it never crosses the page gutter. With the margin open it
+     hangs into the column gap instead and the lines align with the prose. Both conditions: v0.1.47 opens the margin at
+     a 60rem viewport, the container rewrite at 44rem of this wrapper; the hang moves out only when both agree. */
+  @container (min-width: 44rem) {
+    @media (min-width: 60rem) {
+      .strandline-title {
+        padding-inline-start: 0;
+      }
+    }
   }
   /* Chromium and Firefox don't hang punctuation: pull the opening mark out by its own width. */
   .strandline-hang {
@@ -132,7 +130,7 @@ const defaultLook = !themeParam || themeParam === "default";
     text-wrap: pretty;
   }
   .strandline-stage .marginalia > .strandline-dek {
-    margin-block-end: 2.5rem;
+    margin-block-end: 1.75rem;
     font-size: clamp(1.25rem, 1rem + 0.9cqi, 1.65rem);
     font-style: italic;
     line-height: 1.38;

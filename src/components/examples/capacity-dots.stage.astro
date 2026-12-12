@@ -9,7 +9,7 @@ const defaultLook = !theme || theme === "default";
 const spaces = [
   { name: "Main pool", seats: 30, note: "Lifeguard included" },
   { name: "Learner pool", seats: 12, note: "Shallow" },
-  { name: "Community room", seats: 24, note: "Step-free, kitchen" },
+  { name: "Community room", seats: 24, note: "Step‑free, kitchen" },
 ];
 ---
 
@@ -77,6 +77,9 @@ const spaces = [
     font-weight: var(--weight-display, 650);
     line-height: var(--leading-display, 1.08);
     letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .sluice-capacity-stage :global(.capacity-dots .facts) {
+    text-wrap: balance;
   }
   .sluice-capacity-stage .hire-note {
     max-inline-size: 60ch;

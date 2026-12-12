@@ -7,10 +7,10 @@ import AccessRoute from "../ui/AccessRoute.astro";
 const theme = Astro.url.searchParams.get("theme");
 const defaultLook = !theme || theme === "default";
 const steps = [
-  { icon: "bus", title: "Towpath Gate", text: "Take bus 6 or 14 to Towpath Gate. Use the marked crossing to reach Sluice Street." },
+  { icon: "bus", title: "Towpath Gate", text: "Take bus 6 or 14 to Towpath Gate. Use the marked crossing to Sluice Street." },
   { icon: "door", title: "Yellow doors", text: "Use the yellow double doors on Sluice Street. The silver button to open them is on the right." },
   { icon: "toilet", title: "Changing room", text: "Ask at the desk for the accessible changing room and toilet. Both are on the ground floor." },
-  { icon: "ramp", title: "Into the water", text: "Follow the level corridor to poolside. Staff can set up the pool ramp for you." },
+  { icon: "ramp", title: "Into the water", text: "Follow the level corridor to poolside. Ask staff to set up the pool ramp." },
 ] as const;
 ---
 
@@ -81,6 +81,24 @@ const steps = [
   .sluice-access-stage .sign .venue {
     margin-block: 0.65rem 0.15rem;
     font-weight: 720;
+  }
+  .sluice-access-stage :global(.access-route .stop) {
+    align-content: start;
+  }
+  .sluice-access-stage :global(.access-route .text) {
+    text-wrap: pretty;
+  }
+  .sluice-access-stage :global(.access-route .note) {
+    margin-block-start: 1.5rem;
+    text-wrap: pretty;
+  }
+  @container sluice-access (max-width: 12rem) {
+    .sluice-access-stage .wayfinding {
+      --route-icon-size: 1.5rem;
+    }
+    .sluice-access-stage :global(.access-route .stop) {
+      column-gap: 0.65rem;
+    }
   }
   @container sluice-access (min-width: 66rem) {
     .sluice-access-stage .wayfinding {
