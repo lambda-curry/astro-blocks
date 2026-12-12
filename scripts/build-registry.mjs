@@ -391,9 +391,12 @@ for (const [path, slug] of stylesheets) {
   const css = read(path);
   const used = new Set();
   for (const face of css.match(/@font-face\s*\{[^}]*\}/g) ?? []) {
-    if (!/font-display:\s*swap;/.test(face) || !/unicode-range:/.test(face)) fail(`${path}: every @font-face needs font-display: swap and a unicode-range`);
     const urls = [...face.matchAll(/url\(([^)]*)\)/g)].map(([, url]) => url);
     const hash = urls.length === 1 && urls[0].match(/^"\.\.\/_astro\/sbo-fonts\/([0-9a-f]{64})\.woff2"$/)?.[1];
+    // A subset face needs its unicode-range so a page downloads only the subsets its text uses; a whole upstream
+    // font (pack subset "all") is one face per style.
+    const whole = hash && packFaces.get(hash)?.subset === "all";
+    if (!/font-display:\s*swap;/.test(face) || (!whole && !/unicode-range:/.test(face))) fail(`${path}: every @font-face needs font-display: swap, and a subset face needs its unicode-range`);
     if (!hash) fail(`${path}: each @font-face has one src, url("../_astro/sbo-fonts/<sha256>.woff2"), relative so it resolves inside a release; found ${urls.join(", ")}`);
     else if (packFaces.get(hash)?.slug !== slug) fail(`${path}: ${hash} is not a ${slug} face in src/data/font-pack.json`);
     else used.add(hash);

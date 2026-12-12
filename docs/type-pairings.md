@@ -162,7 +162,7 @@ The WOFF2 files live outside the registry, in a pack described by [`src/data/fon
 
 ## Licenses
 
-Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any package whose Fontsource metadata says otherwise. Source Serif 4 and Source Sans 3 declare the Reserved Font Name ‘Source’ (Adobe) in their name ID 0; the other families declare none. The subsets keep their upstream names. The pairing faces:
+Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any Fontsource package whose metadata says otherwise, and any upstream LICENSE that isn't OFL 1.1. Source Serif 4 and Source Sans 3 declare the Reserved Font Name ‘Source’ (Adobe), which a subset may not keep (OFL FAQ 2.6–2.8), so both ship Adobe's own unmodified variable fonts from its npm packages `source-serif` and `source-sans`: one file per style carrying every script (Serif 429 and 347 KB, Sans 170 and 138 KB). The other families declare no Reserved Font Name, and their Fontsource subsets keep their upstream names. The pairing faces:
 
 | Font | Copyright | Upstream |
 | --- | --- | --- |
