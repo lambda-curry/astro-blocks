@@ -73,12 +73,14 @@ const clock = (h: number) => {
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return { t: mm ? `${h12}:${String(mm).padStart(2, "0")}` : `${h12}`, m: hh < 12 ? "am" : "pm" };
 };
-// "5–10 pm", "10 am–2 pm", "noon–3 pm": the meridiem is said once when both ends share it.
+// "5–10 pm", "10 am–2 pm", "noon–3 pm": the meridiem is said once when both ends share it. A no-break space holds
+// "11 am" together; the range itself may break only after its dash (see .join).
+const nbsp = "\u00a0";
 const range = (a: number, b: number) => {
   const x = clock(a);
   const y = clock(b);
-  const left = x.m && x.m === y.m ? x.t : [x.t, x.m].filter(Boolean).join(" ");
-  return [left, [y.t, y.m].filter(Boolean).join(" ")];
+  const left = x.m && x.m === y.m ? x.t : [x.t, x.m].filter(Boolean).join(nbsp);
+  return { left: `${left}–`, right: [y.t, y.m].filter(Boolean).join(nbsp) };
 };
 // Kinds alternate between the bar and the alternate bar colour in order of first appearance.
 const kinds = [...new Set(all.map((s) => s.label ?? ""))];
@@ -113,7 +115,7 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
                     {i > 0 && <span class="sep">, </span>}
                     <span class="open">
                       {s.label && <span class:list={["kind", { alt: kind(s.label) === 1 }]}>{s.label} </span>}
-                      {s.time ?? <span class="range"><span class="end">{range(s.a, s.b)[0]}</span>–<span class="end">{range(s.a, s.b)[1]}</span></span>}
+                      {s.time ?? <span class="range">{range(s.a, s.b).left}<span class="join">{"\u2060"}</span>{range(s.a, s.b).right}</span>}
                     </span>
                   </>
                 ))}
@@ -209,10 +211,9 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
   }
-  /* A computed time never breaks inside "11 am". In the fixed time column a range may break after its dash, so a
-     narrow --hours-time-width or large text can't push it past the row; an owner's own time wording stays wrappable. */
-  .end {
-    white-space: nowrap;
+  /* The word joiner only counts in the narrow layout; in the fixed time column a range may break after its dash. */
+  .join {
+    display: none;
   }
   .kind {
     color: var(--hours-kind, inherit);
@@ -263,9 +264,16 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
       padding-inline-start: 0;
       text-align: end;
     }
-    /* Here the hours drop under the day instead, so a whole range stays one unit: "11 am–2 pm", never split. */
-    .range {
-      white-space: nowrap;
+    /* Here a range is one word: the word joiner after its dash keeps "11 am–2 pm" whole, so the hours drop under the
+       day rather than split it, and break-word (unlike the root's anywhere) leaves that whole width as the min-content
+       the drop-under keys on. The max size caps that minimum at the row, so a range wider than the whole row breaks
+       instead of overflowing. */
+    .time {
+      max-inline-size: 100%;
+      overflow-wrap: break-word;
+    }
+    .join {
+      display: inline;
     }
   }
   @media (forced-colors: active) {
