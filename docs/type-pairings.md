@@ -95,6 +95,8 @@ Install a pairing when the site needs a type direction across multiple roles. Th
 
 ### Choosing one
 
+Editorial, Product, Warm and Tasting Room have no body italic, so `<em>` in their body text is a synthesized oblique; emphasise with weight, or set `font-synthesis-style: none`.
+
 - **Editorial** suits publications, studios, practices, hospitality, and any brand whose authority comes from writing. Instrument Serif is a narrow, high-contrast display face with one weight. It works when the page leans on scale contrast: a very large headline over quiet, small text. Avoid it for dense dashboards, long button labels, and UI-heavy pages. It is a display face, so never set body copy in it.
 - **Product** suits software, tools, services and fintech. The two Funnel faces share a skeleton, so headings and body feel like one voice at two volumes. Display uses tight tracking (-0.035em) at 600. Avoid it where warmth matters more than precision, for example food, kids or craft.
 - **Warm** suits community, food, wellness, education and local businesses. One family with two voices: Bricolage Grotesque's optical-size axis gives headings its tight, inky 96pt cut and body text its open text cut. The browser picks the cut from the font size, and measured widths confirm it does. Avoid it for luxury, legal and finance.
@@ -160,7 +162,7 @@ The WOFF2 files live outside the registry, in a pack described by [`src/data/fon
 
 ## Licenses
 
-Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any package whose Fontsource metadata says otherwise. None declares a Reserved Font Name, so the subsets keep their names. The pairing faces:
+Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any package whose Fontsource metadata says otherwise. Source Serif 4 and Source Sans 3 declare the Reserved Font Name ‘Source’ (Adobe) in their name ID 0; the other families declare none. The subsets keep their upstream names. The pairing faces:
 
 | Font | Copyright | Upstream |
 | --- | --- | --- |

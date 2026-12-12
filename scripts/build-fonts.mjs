@@ -276,7 +276,7 @@ const families = [
     blurb: "A sturdy slab serif with print character, for headings and reading alike.",
     tags: ["slab", "serif", "print", "workshop", "journal"],
     useWhen: "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
-    avoidWhen: "Narrow price columns at heavy weights; sleek tech or luxury voices.",
+    avoidWhen: "Narrow price columns at heavy weights; sleek tech or luxury voices; tables and dates in its default oldstyle figures (set them with font-variant-numeric: lining-nums tabular-nums).",
   },
   {
     slug: "climate-crisis",
@@ -310,7 +310,7 @@ const families = [
     blurb: "A condensed poster face for Khmer and Latin headlines.",
     tags: ["display", "poster", "khmer", "condensed"],
     useWhen: "Short event or venue headlines, and Khmer-language sites that need a display face.",
-    avoidWhen: "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
+    avoidWhen: "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; dates or numbers, since its 1 is drawn like a capital I (set them in the text face); Khmer copy nobody fluent has checked.",
   },
   {
     slug: "instrument-sans",
@@ -397,7 +397,7 @@ const families = [
     blurb: "A calligraphic reading serif with angled strokes, a steady text rhythm and lively true italics.",
     tags: ["serif", "reading", "calligraphic", "long-form", "journal", "vietnamese", "cyrillic", "greek"],
     useWhen: "Field journals, independent publications and narrative brands with substantial copy.",
-    avoidWhen: "Utility-first pages, narrow labels and brands whose only text is a large, short title.",
+    avoidWhen: "Utility-first pages, narrow labels and brands whose only text is a large, short title; tables and dates in its default oldstyle figures (set them with font-variant-numeric: lining-nums tabular-nums).",
   },
   {
     slug: "unbounded",
