@@ -209,7 +209,7 @@ const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(
     }
       {
       seal && (
-        <div class="seal">
+        <div class="seal-slot">
           <Seal id={`${idBase}-seal`} text={seal.text} kicker={seal.kicker} center={seal.center} label={seal.label} decorative={seal.decorative} />
         </div>
       )
@@ -474,7 +474,7 @@ const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(
     border-block-start: 3px solid var(--_ink);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
   }
-  .seal {
+  .seal-slot {
     display: none;
   }
 
@@ -508,11 +508,19 @@ const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(
       --_col: min(49cqi, 46rem);
       margin-block: 1.25rem 0.5rem;
     }
-    .seal {
+    /* The slot sizes the seal through its --seal-size. The slot keeps its own class name: a `.seal` here would also
+       land on the seal's root and tie with its rules, so a build's stylesheet order would decide. */
+    .seal-slot {
+      --seal-size: 8.5rem;
       display: block;
       position: absolute;
       inset: auto -1rem -2.5rem auto;
       inline-size: 8.5rem;
+    }
+    /* The stamp hangs a further 1rem and 2.5rem past the slot's corner. Seal sets no position or inset, so nothing ties. */
+    .seal-slot > :global(.seal) {
+      position: absolute;
+      inset: auto -1rem -2.5rem auto;
     }
   }
   @media (forced-colors: active) {
