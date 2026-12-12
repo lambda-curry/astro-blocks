@@ -157,11 +157,12 @@ const hasStrip = hours.length > 0 || season || address || phone;
     padding-block: clamp(0.75rem, 2vw, 1.5rem) 0;
   }
   /* The board as the shop's sign: a square frame line and rows set close, so the whole board and its
-     first action fit the first screen. */
+     first action fit the first screen. `.surface-board` outranks price-board's own `.surface-board .board`, which
+     would otherwise win or lose by a build's stylesheet order. */
   .stage {
     container-type: inline-size;
   }
-  .stage :global(.price-board .board) {
+  .stage :global(.price-board.surface-board .board) {
     border-width: 0.5rem;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sec-board-ink) 28%, transparent);
   }
@@ -210,7 +211,7 @@ const hasStrip = hours.length > 0 || season || address || phone;
   }
   /* Wide: the exclusion plate and the actions share the board's foot line. */
   @container (min-width: 60rem) {
-    .stage :global(.price-board .board) {
+    .stage :global(.price-board.surface-board .board) {
       display: grid;
       grid-template-columns: minmax(0, auto) minmax(0, 1fr);
       column-gap: 2rem;

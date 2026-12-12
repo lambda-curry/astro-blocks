@@ -121,7 +121,9 @@ const defaultLook = !themeParam || themeParam === "default";
     font-family: var(--font-body);
     font-weight: 600;
   }
-  .art :global(.hero-program.tone-inverse .tag) {
+  /* .session-meta outranks the block's own `.hero-program:not(.tone-base) .tag`; at equal specificity a build's
+     stylesheet order, not this file, would decide. */
+  .art :global(.hero-program.tone-inverse .session-meta .tag) {
     color: #f1b44c;
   }
   .strip {
