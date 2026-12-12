@@ -214,6 +214,8 @@ const control = {
     box-sizing: border-box;
     min-inline-size: min(44px, 50%);
     align-self: stretch;
+    /* Over the 1px frame, so the whole 44px height reaches the input. */
+    margin-block: -1px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -223,7 +225,7 @@ const control = {
     outline: none;
   }
   /* The unit, not the control, carries the block padding: a wrapped unit keeps clear of the border, and the input still
-     fills the control's full height, so a click anywhere above or below the text reaches it. */
+     fills the control's height. */
   .unit {
     padding-block: 0.25rem;
     max-inline-size: 38%;

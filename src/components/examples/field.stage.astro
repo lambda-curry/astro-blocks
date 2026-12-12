@@ -31,7 +31,7 @@ if (posted || state === "invalid") {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email ?? "")) errors.email = "Check the email address: it needs a name, an @ and a domain, like name@example.com";
 }
 const firstError = posted ? Object.keys(errors)[0] : undefined;
-const sent = (posted && !firstError) || state === "sent";
+const sent = posted ? !firstError : state === "sent";
 const recipients = [
   { label: "Choose…", value: "" },
   { label: "For me", value: "self" },
