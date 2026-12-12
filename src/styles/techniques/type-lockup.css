@@ -60,6 +60,17 @@
   .lockup-display {
     text-box: trim-both cap alphabetic;
   }
+  /* A trimmed line ends at the baseline, so a band painted on the inline box would hang into the rule below. Draw it
+     as a thick underline lifted onto the baseline instead: same color and height, measured from the letters. */
+  .trim .mark-highlight,
+  .lockup-display .mark-highlight {
+    background: none;
+    text-decoration-line: underline;
+    text-decoration-color: var(--mark-color, color-mix(in oklab, var(--color-accent, #1f4f5f) 22%, transparent));
+    text-decoration-thickness: var(--mark-height, 38%);
+    text-underline-offset: calc(-1 * var(--mark-height, 38%));
+    text-decoration-skip-ink: none;
+  }
 }
 .mark-under {
   color: inherit;
@@ -84,9 +95,12 @@
 }
 /* Forced colors drop backgrounds, so the band becomes an underline and the meaning stays. */
 @media (forced-colors: active) {
-  .mark-highlight {
+  .mark-highlight,
+  .trim .mark-highlight,
+  .lockup-display .mark-highlight {
     background: none;
     text-decoration: underline;
+    text-underline-offset: auto;
   }
 }
 

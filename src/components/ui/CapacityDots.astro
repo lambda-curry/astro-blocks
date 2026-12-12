@@ -143,7 +143,9 @@ const pitch = `min(var(--capacity-pitch, 1rem), calc(100cqi / ${columns}))`;
   .rooms {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    /* Each room's first item is its drawing, which has no text, so its baseline is its bottom edge: every drawing and
+       rule share one line however many lines a note wraps to. */
+    align-items: baseline;
     gap: 2rem clamp(1.5rem, 5cqi, 3.5rem);
     margin: 0;
     padding: 0;
