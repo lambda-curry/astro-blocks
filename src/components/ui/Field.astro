@@ -207,7 +207,7 @@ const control = {
     display: flex;
     align-items: center;
     gap: 0.45em;
-    padding-block: 0.25rem;
+    padding-block: 0;
   }
   .value {
     flex: 1 1 0;
@@ -222,7 +222,10 @@ const control = {
     line-height: inherit;
     outline: none;
   }
+  /* The unit, not the control, carries the block padding: a wrapped unit keeps clear of the border, and the input still
+     fills the control's full height, so a click anywhere above or below the text reaches it. */
   .unit {
+    padding-block: 0.25rem;
     max-inline-size: 38%;
     color: var(--color-muted, #555c62);
     font-size: 0.9em;

@@ -112,11 +112,17 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     background: color-mix(in oklab, currentColor 14%, transparent);
     box-shadow: inset 0 0 0 1px currentColor;
   }
-  /* Forced colors drop the fill and the inset shadow, so a pressed outline draws a second line inside its border. */
+  /* Forced colors drop the fill and the inset shadow, so a pressed outline takes the system's selected colours instead.
+     It is a fill, not a line, so the focus ring can't hide it. */
   @media (forced-colors: active) {
-    .outline[aria-pressed="true"]:not(:focus-visible) {
-      outline: 1px solid ButtonText;
-      outline-offset: -4px;
+    .outline[aria-pressed="true"] {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .outline[aria-pressed="true"]:focus-visible {
+      outline-color: CanvasText;
     }
   }
   /* A split action: the trail glyph sits in its own full-height cell after the label. Unset, there is no cell. */

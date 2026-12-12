@@ -2437,8 +2437,8 @@
       "files": [
         {
           "target": "src/components/ui/Button.astro",
-          "bytes": 7772,
-          "sha256": "c1b6a72e0009e5f1e22cebc03bea060098bacc9f24f60d062198035499e96e5f"
+          "bytes": 7967,
+          "sha256": "b61d7746b6085ea09e6c87f1765110e2f37b7ab6b8773ff535e9d514d64eb04c"
         }
       ],
       "import": "../components/ui/Button.astro",
@@ -2472,7 +2472,7 @@
         "default"
       ],
       "clientScript": false,
-      "usage": "---\nimport Button from \"../components/ui/Button.astro\";\n---\n\n<div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 3rem 1.5rem;\">\n  <Button href=\"/visit\">Book a visit</Button>\n  <Button href=\"/story\" variant=\"quiet\">Read our story</Button>\n</div>\n",
+      "usage": "---\nimport Button from \"../components/ui/Button.astro\";\n---\n\n<div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding: 3rem 1.5rem;\">\n  <Button href=\"/start\">Book a visit</Button>\n  <Button href=\"/menu\" variant=\"outline\">See the menu</Button>\n  <Button href=\"/story\" variant=\"quiet\">Read our story</Button>\n  <Button size=\"lg\" href=\"/start\">Large solid</Button>\n  <Button type=\"submit\" variant=\"outline\">A real button</Button>\n</div>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/button#v0.1.45"
     },
     {
@@ -2808,8 +2808,8 @@
       "files": [
         {
           "target": "src/components/ui/Field.astro",
-          "bytes": 11047,
-          "sha256": "e92a4e380ec4e33f85c774237c561f1a59c92402bdc6a800f7a8e6ca0df33705"
+          "bytes": 11287,
+          "sha256": "44cf1a073709ab3005267b462cda0a1038659d06a0b8aeb76a211602e16f499e"
         }
       ],
       "import": "../components/ui/Field.astro",
@@ -3125,7 +3125,7 @@
         "default"
       ],
       "clientScript": false,
-      "usage": "---\nimport FormStatus from \"../components/ui/FormStatus.astro\";\n// One state per view. When answers need checking, render state=\"invalid\" above the form instead, with one link per\n// problem to the invalid field's id: errors={[{ label: \"Enter an email address like name@example.com\", href: \"#email\" }]}.\n---\n\n<div style=\"max-inline-size: 44rem; padding-block: 3rem;\">\n  <FormStatus\n    state=\"sent\"\n    title=\"Request received\"\n    text=\"Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com.\"\n    next={[\"We check availability for your date, usually within one working day.\", \"You get an email to confirm, or to suggest another time.\", \"Nothing is charged until you confirm.\"]}\n    action={{ label: \"Back to the home page\", href: \"/\" }}\n  />\n</div>\n",
+      "usage": "---\nimport FormStatus from \"../components/ui/FormStatus.astro\";\n---\n\n<div style=\"display: grid; gap: 3rem; max-inline-size: 44rem; padding-block: 3rem;\">\n  <FormStatus\n    state=\"sent\"\n    title=\"Request received\"\n    text=\"Thanks, Robin. Your request for Thursday 12 March is with us, and a copy is on its way to robin.hale@example.com.\"\n    next={[\"We check availability for your date, usually within one working day.\", \"You get an email to confirm, or to suggest another time.\", \"Nothing is charged until you confirm.\"]}\n    action={{ label: \"Back to the home page\", href: \"/\" }}\n  />\n  {/* Each error href is the id of an invalid field on the page, such as a Field or ChoiceGroup id. */}\n  <FormStatus\n    state=\"invalid\"\n    id=\"form-errors\"\n    title=\"Check 2 answers\"\n    errors={[\n      { label: \"Enter an email address like name@example.com\", href: \"#email\" },\n      { label: \"Choose how we should reply\", href: \"#reply\" },\n    ]}\n  />\n</div>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/form-status#v0.1.45"
     },
     {
