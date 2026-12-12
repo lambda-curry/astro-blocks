@@ -576,7 +576,13 @@ const cdn = (pkg, version, path) => `https://cdn.jsdelivr.net/npm/${pkg}@${versi
 // Fontsource keeps faces under files/. Adobe's own packages (the only other publisher allowed, matching Site
 // Boulder's font-pack validator) keep their release layout at the package root.
 const adobe = new Set(["source-serif", "source-sans"]);
-const assetPath = (pkg, version, file) => `${pkg}@${version}/${adobe.has(pkg) ? "" : "files/"}${file}`;
+// An Adobe face path is the shape Site Boulder's pack validator accepts, so an equivalent spelling ("./", "//", "..")
+// can never fetch the same bytes under a key the sha256 lock doesn't know.
+const adobeFace = /^WOFF2\/(?:VAR|VF)\/[A-Za-z0-9-]+\.ttf\.woff2$/;
+const assetPath = (pkg, version, file) => {
+  if (adobe.has(pkg) && !adobeFace.test(file)) throw new Error(`${pkg}@${version}: ${file} is not a canonical WOFF2/VAR or WOFF2/VF face path`);
+  return `${pkg}@${version}/${adobe.has(pkg) ? "" : "files/"}${file}`;
+};
 const assetUrl = (pkg, version, file) => `https://cdn.jsdelivr.net/npm/${assetPath(pkg, version, file)}`;
 const fetchOk = async (url) => {
   for (let attempt = 1; ; attempt++) {

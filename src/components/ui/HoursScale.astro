@@ -78,7 +78,7 @@ const range = (a: number, b: number) => {
   const x = clock(a);
   const y = clock(b);
   const left = x.m && x.m === y.m ? x.t : [x.t, x.m].filter(Boolean).join(" ");
-  return `${left}–${[y.t, y.m].filter(Boolean).join(" ")}`;
+  return [left, [y.t, y.m].filter(Boolean).join(" ")];
 };
 // Kinds alternate between the bar and the alternate bar colour in order of first appearance.
 const kinds = [...new Set(all.map((s) => s.label ?? ""))];
@@ -113,7 +113,7 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
                     {i > 0 && <span class="sep">, </span>}
                     <span class="open">
                       {s.label && <span class:list={["kind", { alt: kind(s.label) === 1 }]}>{s.label} </span>}
-                      {s.time ?? <span class="range">{range(s.a, s.b)}</span>}
+                      {s.time ?? <span class="range"><span class="end">{range(s.a, s.b)[0]}</span>–<span class="end">{range(s.a, s.b)[1]}</span></span>}
                     </span>
                   </>
                 ))}
@@ -209,9 +209,9 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
   }
-  /* A computed range is one unit: lines break between the label and the range or between openings, never inside
-     "11 am–2 pm". An owner's own time wording stays wrappable. */
-  .range {
+  /* A computed time never breaks inside "11 am". In the fixed time column a range may break after its dash, so a
+     narrow --hours-time-width or large text can't push it past the row; an owner's own time wording stays wrappable. */
+  .end {
     white-space: nowrap;
   }
   .kind {
@@ -262,6 +262,10 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
       flex: 1 1 0;
       padding-inline-start: 0;
       text-align: end;
+    }
+    /* Here the hours drop under the day instead, so a whole range stays one unit: "11 am–2 pm", never split. */
+    .range {
+      white-space: nowrap;
     }
   }
   @media (forced-colors: active) {
