@@ -1,0 +1,159 @@
+---
+// Preview stage for Marginalia: ports the Strandline Society's margin essay, stock marginalia.css. One optical-size
+// serif runs from the quotation title (opsz 60) to the margin's caps and figures (opsz 8); byline, section marks and the
+// plate's credit live in the margin so the reading column starts with words. Art-directed only through the technique's
+// knobs, its own classes and the Strandline tokens; the wrapper is the container the margin opens against.
+import "../../styles/techniques/marginalia.css";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/source-serif-4.css" />}
+
+<article class="strandline-stage">
+  <p class="strandline-kicker"><span>The Strandline Society</span> <span>Essays · No. 31</span></p>
+  <h2 class="strandline-title"><span class="strandline-hang">“</span>Nothing on the strand is lost; it is only early.”</h2>
+  <div class="marginalia">
+    <aside class="margin-note">
+      <p>By Ruth Calloway</p>
+      <p><time datetime="2026-06-04">4 June 2026</time> · 11 min read</p>
+    </aside>
+    <p class="strandline-dek">A shell etched in the 1640s, a beach in Norfolk last March, and why the collector’s first mistake is to tidy.</p>
+    <p class="section-index"><span>§1</span> The etching</p>
+    <p>
+      <span class="strandline-drop">W</span>enceslaus Hollar etched this clam with its ribs running out to a scalloped lip, and gave it no background at all. There is
+      no sand, no tideline, no hand to show the scale. The shell is simply there, the way a word is on a page: complete, and asking to be read slowly.
+    </p>
+    <p class="section-index"><span>§2</span> On tidying</p>
+    <p>
+      Most of us collect the other way. We pick the whole shells and leave the broken ones, and by the end of a morning the bag tells a story the beach
+      never told. A strandline is a record of what the sea has finished with, in the order it finished. <em>Tidy it and you lose the order.</em>
+    </p>
+    <aside class="margin-note">
+      <p>Fig. 1</p>
+      <p>Wenceslaus Hollar, <i>Hippopus maculatus</i>, etching, c. 1640s.</p>
+      <p>Cleveland Museum of Art, 1991.220. CC0.</p>
+    </aside>
+    <figure class="strandline-plate">
+      <img src={media("/gallery/cma-1991-220.jpg")} alt="Etching of two views of a ribbed, wavy-edged clam shell." width="1263" height="864" loading="lazy" decoding="async" />
+    </figure>
+    <p class="section-index"><span>§3</span> Method</p>
+    <p>
+      So this spring we tried a different method. Walk the line once without picking anything up. Photograph a metre at a time. Then, on the second pass,
+      take one thing from each metre and note where it lay. Twelve metres gave us 12 objects, 3 of them whole.
+    </p>
+  </div>
+  <dl class="colophon">
+    <div><dt>Essay</dt><dd>No. 31, June 2026</dd></div>
+    <div><dt>Next walk</dt><dd>Saturday 13 June, 07:40</dd></div>
+    <div><dt>Low tide</dt><dd>0.6 m at 08:05</dd></div>
+    <div><dt>Meet</dt><dd>The lifeboat station</dd></div>
+  </dl>
+</article>
+
+<style>
+  /* The Strandline Society's own theme, set the way an installed site sets it on :root: Source Serif 4 for every
+     role, ink on a warm paper, a brick-red accent for the margin's rules and numbers. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.strandline-stage)) {
+    --color-bg: #f7f2e8;
+    --color-surface: #efe7d8;
+    --color-text: #1d1a16;
+    --color-muted: #6d6458;
+    --color-accent: #9c2f1e;
+    --color-rule: #cfc4b2;
+    --color-focus: #9c2f1e;
+    --font-body: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-display: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-label: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --label-tracking: 0.05em;
+    --label-transform: uppercase;
+    --step--1: 0.8125rem;
+    --leading-body: 1.62;
+    --weight-display: 380;
+    --tracking-display: -0.028em;
+    /* Strandline-only: the margin draws at opsz 8, the title scales with the column, the plate prints on the paper. */
+    --strandline-note-axes: "opsz" 8;
+    --strandline-title-size: clamp(2.6rem, 0.8rem + 7.6cqi, 8.4rem);
+    --strandline-plate-blend: multiply;
+  }
+  .strandline-stage {
+    --margin-width: 13rem;
+    --measure: 36rem;
+    container-type: inline-size;
+    padding-block: clamp(2rem, 6cqi, 4.5rem);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-optical-sizing: auto;
+    overflow-wrap: anywhere;
+  }
+  .strandline-kicker {
+    display: flex;
+    margin: 0;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    color: var(--color-accent, #1f4f5f);
+    font-family: var(--font-label, inherit);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variation-settings: var(--strandline-note-axes, normal);
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0.04em);
+    text-transform: var(--label-transform, uppercase);
+  }
+  .strandline-title {
+    max-inline-size: 15ch;
+    margin: clamp(1.25rem, 3cqi, 2.5rem) 0 clamp(1.75rem, 4cqi, 3rem);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--strandline-title-size, var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem)));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: 0.98;
+    text-wrap: balance;
+    hanging-punctuation: first last;
+  }
+  /* Chromium and Firefox don't hang punctuation: pull the opening mark out by its own width. */
+  .strandline-hang {
+    margin-inline-start: -0.4em;
+  }
+  @supports (hanging-punctuation: first) {
+    .strandline-hang {
+      margin-inline-start: 0;
+    }
+  }
+  .strandline-stage :is(.margin-note, .section-index) {
+    font-variation-settings: var(--strandline-note-axes, normal);
+  }
+  .strandline-stage .marginalia > p:not(.section-index) {
+    margin-block: 0 1.25rem;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: var(--leading-body, 1.6);
+    text-wrap: pretty;
+  }
+  .strandline-stage .marginalia > .strandline-dek {
+    margin-block-end: 2.5rem;
+    font-size: clamp(1.25rem, 1rem + 0.9cqi, 1.65rem);
+    font-style: italic;
+    line-height: 1.38;
+  }
+  .strandline-drop {
+    float: inline-start;
+    margin: 0.06em 0.08em 0 0;
+    font-size: 3.35em;
+    font-weight: 600;
+    line-height: 0.8;
+  }
+  .strandline-plate {
+    margin: 0.5rem 0 2rem;
+  }
+  .strandline-plate img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    mix-blend-mode: var(--strandline-plate-blend, normal);
+  }
+  .strandline-stage .colophon {
+    margin-block-start: clamp(2rem, 5cqi, 3.5rem);
+  }
+</style>

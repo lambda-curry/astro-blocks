@@ -1,0 +1,117 @@
+---
+// Preview stage for Annotated figure: ports the Eastgate Museum Print Room's Room 2 highlight, stock AnnotatedFigure.astro.
+// Three markers on one approved plate, each a printing mark visible at that spot: engraved line in the leaves, stipple
+// in the petals, aquatint ground in the sky. Art-directed only through props, the marker knobs and Eastgate's tokens;
+// the plate resolves through src/data/gallery-media-urls.json.
+import AnnotatedFigure from "../ui/AnnotatedFigure.astro";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+const plate = media("/gallery/cma-1939-293.jpg");
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/eb-garamond.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<section class="eastgate-figure" aria-labelledby="eastgate-figure-title">
+  <header class="head">
+    <h2 id="eastgate-figure-title">Line, dot and ground on one flower</h2>
+    <p>
+      Thornton's <cite>Blue Passion-flower</cite> uses three of the exhibition's four marks on a single plate. Find each one here, then find it on the wall in Room 2.
+    </p>
+  </header>
+  {
+    plate && (
+      <AnnotatedFigure
+        image={{ src: plate, alt: "Coloured engraving of a blue passion-flower on its vine against a dark landscape.", width: 672, height: 900 }}
+        keyLabel="Three marks on one sheet"
+        caption="Robert John Thornton, The Blue Passion-flower, from The Temple of Flora, 1799–1807. Painted by Philip Reinagle, engraved by James Caldwall. Aquatint, stipple, line engraving, etching and roulette. Cleveland Museum of Art, 1939.293. CC0."
+        markers={[
+          { x: 33.9, y: 83.5, label: "Line: the leaves", text: "Engraving. The dark leaves are hatched in fine parallel lines that follow the veins." },
+          { x: 49.6, y: 65.3, label: "Dot: the petals", text: "Stipple. Tiny dots shade the white petals, so they turn into shadow with no line drawn round them." },
+          { x: 9.3, y: 28.2, label: "Ground: the sky", text: "Aquatint. Resin grain bitten into the plate prints as tone, so the cloud has an edge but no outline." },
+        ]}
+      />
+    )
+  }
+</section>
+
+<style>
+  /* Eastgate's own theme, set the way an installed site sets it on :root: EB Garamond for reading and display, Public
+     Sans for labels, warm print-room paper and iron-gall ink, the museum's oxide red for markers, square corners. Yields
+     to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.eastgate-figure)) {
+    --color-bg: #f4f1ea;
+    --color-surface: #ebe5d8;
+    --color-text: #211d18;
+    --color-muted: #5d554b;
+    --color-accent: #8b2e1e;
+    --color-on-accent: #fbf8f2;
+    --color-border: #9c9284;
+    --color-rule: #cdc4b3;
+    --color-focus: #8b2e1e;
+    --font-display: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    --font-body: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    --font-label: "Public Sans", system-ui, sans-serif;
+    --weight-display: 400;
+    --tracking-display: -0.018em;
+    --leading-display: 1.04;
+    --step--1: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+    --step-0: clamp(1.125rem, 1.06rem + 0.3vw, 1.3rem);
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    --marker-bg: #8b2e1e;
+    --marker-ink: #fbf8f2;
+  }
+  .eastgate-figure {
+    display: grid;
+    gap: var(--space-6, 2rem);
+    padding-block: var(--space-7, 3rem);
+    overflow-wrap: anywhere;
+  }
+  .head {
+    display: grid;
+    gap: var(--space-4, 1rem);
+    max-inline-size: 40rem;
+  }
+  .head h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .head p {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    text-wrap: pretty;
+  }
+  /* The key's labels in the museum's label face, the plate's caption set as the museum sets wall captions. */
+  .eastgate-figure :global(.annotated-key strong) {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .eastgate-figure :global(.annotated-figure figcaption) {
+    font-style: italic;
+  }
+</style>

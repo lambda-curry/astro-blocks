@@ -1,0 +1,95 @@
+---
+// Sluice Street Baths uses the stock Access Route to show the way from
+// Towpath Gate into the pool. The stage keeps the four stated landmarks
+// and the parking detail on the same glazed-green information board.
+import AccessRoute from "../ui/AccessRoute.astro";
+
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
+const steps = [
+  { icon: "bus", title: "Towpath Gate", text: "Take bus 6 or 14 to Towpath Gate. Use the marked crossing to reach Sluice Street." },
+  { icon: "door", title: "Yellow doors", text: "Use the yellow double doors on Sluice Street. The silver button to open them is on the right." },
+  { icon: "toilet", title: "Changing room", text: "Ask at the desk for the accessible changing room and toilet. Both are on the ground floor." },
+  { icon: "ramp", title: "Into the water", text: "Follow the level corridor to poolside. Staff can set up the pool ramp for you." },
+] as const;
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/atkinson-hyperlegible-next.css" />}
+
+<section class="sluice-access-stage" data-sluice-stage="access-route" aria-labelledby="sluice-access-stage-title">
+  <header class="mast">
+    <p>Sluice Street Baths</p>
+    <h2 id="sluice-access-stage-title">From the street to the water</h2>
+  </header>
+  <div class="board">
+    <p class="intro">6 Sluice Street, Larkfen. The route below is step-free.</p>
+    <AccessRoute
+      steps={[...steps]}
+      note="There are two accessible parking bays beside the yellow doors."
+    />
+  </div>
+</section>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.sluice-access-stage)) {
+    --color-bg: #f7faf8;
+    --color-surface: #e0f0ec;
+    --color-text: #142c33;
+    --color-muted: #3b5860;
+    --color-accent: #06645f;
+    --color-border: #658482;
+    --color-rule: #a5bbb8;
+    --color-inverse-bg: #163842;
+    --color-inverse-text: #f7faf8;
+    --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-display: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-label: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --weight-display: 780;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --step-1: 1.0625rem;
+    --label-size: 0.9rem;
+  }
+
+  .sluice-access-stage {
+    container-type: inline-size;
+    padding-block: 1.25rem;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    --route-icon-size: 3rem;
+    --route-icon-size-wide: 3.75rem;
+    --route-tile: var(--color-bg, #ffffff);
+  }
+  .sluice-access-stage .mast,
+  .sluice-access-stage .board {
+    box-sizing: border-box;
+    padding: clamp(0.85rem, 3cqi, 2rem);
+  }
+  .sluice-access-stage .mast {
+    color: var(--color-inverse-text, var(--color-bg, #ffffff));
+    background: var(--color-inverse-bg, var(--color-text, #1b1f22));
+  }
+  .sluice-access-stage .mast p {
+    margin: 0 0 0.35rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 720;
+  }
+  .sluice-access-stage .mast h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.7rem, 1.25rem + 2.6cqi, 3.25rem);
+    font-weight: var(--weight-display, 650);
+    line-height: var(--leading-display, 1.08);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .sluice-access-stage .board {
+    border: 1px solid var(--color-border, #8e979e);
+    border-block-start: 0;
+    background: var(--color-surface, #f3f4f1);
+  }
+  .sluice-access-stage .intro {
+    max-inline-size: 60ch;
+    margin: 0 0 clamp(1.2rem, 3cqi, 2rem);
+  }
+</style>

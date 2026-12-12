@@ -1,0 +1,166 @@
+---
+// Preview stage for Cut edges: ports Two Drum's winter studio sale (a two-colour risograph studio), stock cut-edges.css.
+// The sale's three prices as pinked paper tags on the studio's fluorescent-pink field, each with a hard ink shadow, as
+// if cut with pinking shears from the offcut pile. Art-directed only through the technique's knobs (--edge, --cut-paper,
+// --cut-shadow) and Two Drum's own tokens. No images.
+import "../../styles/techniques/cut-edges.css";
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+
+const tags = [
+  { price: "£3", what: "Misprints and test sheets" },
+  { price: "£10", what: "Seconds, any edition" },
+  { price: "£12", what: "Bundle of five zines" },
+];
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/archivo.css" />
+      <link rel="stylesheet" href="/fonts/azeret-mono.css" />
+    </>
+  )
+}
+
+<section class="twodrum-sale" aria-labelledby="twodrum-sale-title">
+  <div class="inner">
+    <div class="text">
+      <h2 id="twodrum-sale-title">Winter studio sale</h2>
+      <p class="dek">Misprints, test sheets, overruns and the last of every edition.</p>
+      <dl class="facts">
+        <div><dt>When</dt><dd>Saturday 19 and Sunday 20 December, 10&nbsp;am–4&nbsp;pm</dd></div>
+        <div><dt>Where</dt><dd>Unit 4, Malt Kiln Yard, Sheffield. Ground floor, step-free from the yard.</dd></div>
+        <div><dt>Pay</dt><dd>Card or cash</dd></div>
+      </dl>
+    </div>
+    <ul class="tags" role="list" aria-label="Sale prices">
+      {
+        tags.map((t) => (
+          <li class="cut pinked tag">
+            <b>{t.price}</b>
+            <span>{t.what}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Two Drum's own theme, set the way an installed site sets it on :root: Archivo at its widest for display, Azeret
+     Mono for labels, ink-navy text on recycled paper, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.twodrum-sale)) {
+    --color-bg: #f6f3ec;
+    --color-surface: #ece7db;
+    --color-text: #191c2b;
+    --color-muted: #4b4e60;
+    --color-accent: #3255a4;
+    --color-on-accent: #ffffff;
+    --color-border: #8d8f9c;
+    --color-rule: #191c2b;
+    --color-focus: #3255a4;
+    --font-display: "Archivo", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-label: "Azeret Mono", ui-monospace, monospace;
+    --weight-display: 800;
+    --tracking-display: -0.01em;
+    --leading-display: 0.98;
+    --display-stretch: 125%;
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    /* The sale's field: Fluorescent Pink let down to a tint, the way the studio prints it at 15%. */
+    --sale-field: #ffd9ec;
+    --tag-paper: #fffdf3;
+  }
+  .twodrum-sale {
+    container-type: inline-size;
+    box-sizing: border-box;
+    padding: clamp(2rem, 7cqi, 5rem) clamp(1.25rem, 5cqi, 4rem);
+    background: var(--sale-field, var(--color-surface, #f3f4f1));
+    color: var(--color-text, #1b1f22);
+    overflow-wrap: anywhere;
+  }
+  .inner {
+    display: grid;
+    gap: var(--space-6, 2rem);
+  }
+  .facts,
+  .tags {
+    container-type: inline-size;
+  }
+  .twodrum-sale h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(min(2.4rem, 11cqi), 0.8rem + 4.6cqi, 5rem);
+    font-stretch: var(--display-stretch, 100%);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .dek {
+    margin: var(--space-4, 1rem) 0 var(--space-5, 1.5rem);
+    max-inline-size: 28em;
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.35;
+  }
+  .facts {
+    margin: 0;
+  }
+  .facts div {
+    display: grid;
+    gap: 0.125rem 1rem;
+    padding-block: 0.5rem;
+    border-block-start: 1px solid var(--color-text, #1b1f22);
+  }
+  .facts dt {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .tags {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-5, 1.5rem) var(--space-4, 1rem);
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Padding clears the 9px pinked edge and the 3px ink drop beneath it. */
+  .tag {
+    --edge: 9px;
+    --cut-paper: var(--tag-paper, var(--color-bg, #ffffff));
+    --cut-shadow: var(--color-text, #1b1f22);
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 1.1rem 1.7rem;
+  }
+  .tag b {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: min(3rem, 16cqi);
+    white-space: nowrap;
+    font-stretch: var(--display-stretch, 100%);
+    font-weight: var(--weight-display, 650);
+    line-height: 1;
+  }
+  @container (min-width: 22rem) {
+    .facts div {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+  }
+  @container (min-width: 50rem) {
+    .inner {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: center;
+    }
+  }
+</style>

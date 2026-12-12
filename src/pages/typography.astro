@@ -24,7 +24,7 @@ type Font = {
   license: string;
   source: string;
 };
-type Item = { name: string; title: string; description: string; useWhen: string; avoidWhen: string; dependencies: string[]; font?: Font };
+type Item = { name: string; title: string; description: string; useWhen: string; avoidWhen: string; dependencies: string[]; tags?: string[]; font?: Font };
 
 const items = catalog.items as Item[];
 const fonts = items.filter((item): item is Item & { font: Font } => Boolean(item.font));
@@ -100,6 +100,26 @@ const subsetLabel: Record<string, string> = { latin: "Latin", "latin-ext": "Lati
 const start = (axis: Axis, weight: number) => (axis.tag === "wght" ? Math.min(axis.max, Math.max(axis.min, weight)) : axis.tag === "opsz" ? axis.max : axis.default);
 const stops = (axis: Axis) => [...new Set([axis.min, Math.round((axis.min + axis.max) / 2), axis.max])];
 const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-weight: ${value}` : `font-variation-settings: "${axis.tag}" ${value}`);
+// Measured 2026-12-12 (SBO-132 W7) in Chromium from the pinned v0.1.45 WOFF2s: digit advance widths by default and with tnum.
+const figureFacts: Record<string, string> = {
+  "funnel-display": "tabular figures", "source-serif-4": "tabular figures", "eb-garamond": "tabular figures", "source-sans-3": "tabular figures", "funnel-sans": "tabular figures", "ibm-plex-mono": "tabular figures", "jetbrains-mono": "tabular figures", "azeret-mono": "tabular figures",
+  archivo: "tabular on request", outfit: "tabular on request", "bricolage-grotesque": "tabular on request", unbounded: "tabular on request", "barlow-condensed": "tabular on request", "public-sans": "tabular on request", "atkinson-hyperlegible-next": "tabular on request", "instrument-sans": "tabular on request",
+  "zilla-slab": "oldstyle, tabular on request", alegreya: "oldstyle, tabular on request",
+  fraunces: "proportional figures", "instrument-serif": "proportional figures", gloock: "proportional figures", biorhyme: "proportional figures", fredoka: "proportional figures", "big-shoulders": "proportional figures", koulen: "proportional figures", "climate-crisis": "proportional figures",
+};
+// Same pass: Koulen's Latin face draws ASCII only; Fredoka's Latin Extended misses letters for Polish, Czech, Romanian, Turkish and Vietnamese.
+const scriptFacts: Record<string, string> = { koulen: "ASCII + Khmer", fredoka: "partial Latin Extended, Hebrew" };
+const scriptsOf = (slug: string, font: Font) => scriptFacts[slug] ?? font.subsets.filter((s) => !(s === "latin" && font.subsets.includes("latin-ext"))).map((s) => subsetLabel[s] ?? s).join(", ");
+// Grouped by each family's first role; display splits on the catalog's serif tag.
+const isSerif = (item: Item) => Boolean(item.tags?.includes("serif"));
+const roleGroups = [
+  { id: "display-serif", title: "Display · serif and slab", match: (item: Item & { font: Font }) => item.font.roles[0] === "display" && isSerif(item) },
+  { id: "display-sans", title: "Display · sans and poster", match: (item: Item & { font: Font }) => item.font.roles[0] === "display" && !isSerif(item) },
+  { id: "reading", title: "Reading", match: (item: Item & { font: Font }) => item.font.roles[0] === "reading" },
+  { id: "text", title: "Text and interface", match: (item: Item & { font: Font }) => ["body", "ui"].includes(item.font.roles[0]) },
+  { id: "data", title: "Data and code", match: (item: Item & { font: Font }) => ["data", "label", "code"].includes(item.font.roles[0]) },
+];
+const faceIndex = roleGroups.map((group) => ({ ...group, items: fonts.filter(group.match) }));
 ---
 
 <Base title="Typography" description="Self-hosted typefaces, role-specific specimens, and whole-page comparisons.">
@@ -137,11 +157,44 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
       <div><dt>Pack</dt><dd>{kib(packBytes)} of WOFF2, none in the registry</dd></div>
       <div><dt>License</dt><dd>SIL OFL 1.1</dd></div>
     </dl>
-    <nav class="jump" aria-label="Jump to a font family">
-      <ul>
-        {fonts.map((item) => <li><a href={`#${slugOf(item)}`} style={`font-family: ${item.font.stack}`}>{item.font.family}</a></li>)}
-      </ul>
+    <nav class="jump" aria-label="Jump to a font family, grouped by job">
+      {faceIndex.map((group) => (
+        <ul role="list" aria-label={group.title}>
+          {group.items.map((item, i) => (
+            <li role="listitem">
+              {i === 0 && <span class="jump-label" aria-hidden="true">{group.title}</span>}
+              <a href={`#${slugOf(item)}`} style={`font-family: ${item.font.stack}`} data-face={item.font.family}>{item.font.family}</a>
+            </li>
+          ))}
+        </ul>
+      ))}
     </nav>
+    <details class="face-facts">
+      <summary>Compare all {fonts.length}: italics, figures and scripts</summary>
+      {/* Explicit roles: the rows stack below 40rem, and older Safari drops table and list semantics when display changes. */}
+      <table role="table">
+        <thead role="rowgroup">
+          <tr role="row"><th role="columnheader" scope="col">Face</th><th role="columnheader" scope="col">Italic</th><th role="columnheader" scope="col">Figures</th><th role="columnheader" scope="col">Scripts</th></tr>
+        </thead>
+        {faceIndex.map((group) => (
+          <tbody role="rowgroup">
+            <tr role="row"><th role="rowheader" scope="rowgroup" colspan="4" aria-colspan="4">{group.title}</th></tr>
+            {group.items.map((item) => {
+              const slug = slugOf(item);
+              return (
+                <tr role="row">
+                  <th role="rowheader" scope="row">{item.font.family}</th>
+                  <td role="cell">{item.font.styles.includes("italic") ? "true italic" : "upright only"}</td>
+                  <td role="cell">{figureFacts[slug] ?? "figures not measured"}</td>
+                  <td role="cell">{scriptsOf(slug, item.font)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        ))}
+      </table>
+      <p>Measured in Chromium from the pinned font files. Figures “on request” line up in columns once <code>font-variant-numeric: tabular-nums</code> is set.</p>
+    </details>
   </section>
 
   <section class="recipes" aria-labelledby="recipes-title">
@@ -366,27 +419,130 @@ const settings = (axis: Axis, value: number) => (axis.tag === "wght" ? `font-wei
     margin: 0.25rem 0 0;
     font-size: var(--step-0);
   }
-  .jump ul {
+  /* Chip density without the pill: one flowing row of 44px names, each in its own face. A group's label rides with
+     its first name so it never ends a line alone; the list itself carries the label for assistive tech. */
+  .jump {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 2rem 0 0;
-    padding: 0;
+    align-items: center;
+    margin-block-start: 2rem;
+  }
+  .jump ul {
+    display: contents;
+  }
+  .jump li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-inline-size: 100%;
     list-style: none;
+  }
+  /* The gap between groups trails the previous group, so a group that starts a row starts flush. */
+  .jump ul:not(:last-child) > li:last-child {
+    margin-inline-end: 1rem;
+  }
+  .jump-label {
+    margin-inline-end: 0.25rem;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--weight-action);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .jump a {
     display: inline-flex;
     align-items: center;
+    box-sizing: border-box;
     min-block-size: 44px;
-    padding-inline: 0.9rem;
-    border: 1px solid color-mix(in oklab, var(--color-text) 22%, transparent);
-    border-radius: 999px;
+    min-inline-size: 44px;
+    padding-inline: 0.4rem;
     color: var(--color-text);
     font-size: 1rem;
     text-decoration: none;
   }
   .jump a:hover {
-    border-color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .face-facts {
+    position: relative;
+    container-type: inline-size;
+    margin-block-start: 1.25rem;
+    border-block: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  }
+  .face-facts summary {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding-block: 0.6rem;
+    cursor: pointer;
+    font-weight: var(--weight-action);
+  }
+  .face-facts table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .face-facts th,
+  .face-facts td {
+    padding: 0.4rem 1rem 0.4rem 0;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+    text-align: start;
+    vertical-align: top;
+  }
+  .face-facts thead th,
+  .face-facts th[scope="rowgroup"] {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--weight-action);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .face-facts th[scope="rowgroup"] {
+    padding-block-start: 1rem;
+    border-block-start-color: color-mix(in oklab, var(--color-text) 22%, transparent);
+  }
+  .face-facts td {
+    color: var(--color-muted);
+  }
+  .face-facts > p {
+    margin: 0.75rem 0 1rem;
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+  /* Narrow columns stack each face: its name, then the three facts on one wrapping line. */
+  @container (max-width: 40rem) {
+    .face-facts thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .face-facts tr {
+      display: block;
+      padding-block: 0.4rem;
+      border-block-start: 1px solid color-mix(in oklab, var(--color-text) 10%, transparent);
+    }
+    .face-facts th,
+    .face-facts td {
+      display: inline;
+      padding: 0;
+      border: 0;
+    }
+    .face-facts th[scope="row"] {
+      display: block;
+    }
+    .face-facts th[scope="rowgroup"] {
+      display: block;
+      padding-block-start: 0.75rem;
+    }
+    .face-facts td + td::before {
+      content: " · ";
+      content: " · " / "";
+    }
   }
   .section-head {
     display: flex;

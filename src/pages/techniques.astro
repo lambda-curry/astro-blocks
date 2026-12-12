@@ -18,7 +18,7 @@ import "../styles/techniques/diptych.css";
 import "../styles/techniques/marginalia.css";
 import "../styles/techniques/color-field.css";
 
-// Thirteen techniques install from this registry (ten CSS files, three components); one is a recipe card in Site Boulder's design library.
+// The visual panels cover thirteen registry items and one optional recipe. The practical facts below link to their own live canvases.
 const card = (slug: string) => `docs/design-library/techniques/${slug}.md`;
 const techniques = [
   { id: "paper-grain", kind: "CSS item", source: "grain", title: "Paper grain and textured gradients", job: "A static noise tile adds paper tooth to flat fields and turns a three-to-five stop ramp into a textured, band-free gradient." },
@@ -60,17 +60,17 @@ const photo = {
 };
 ---
 
-<Base title="Concepts & Techniques" description="Eight transferable composition concepts using existing editable blocks, plus fourteen design techniques rendered live in four contrasting brands, thirteen of them installable.">
+<Base title="Composition concepts and seventeen techniques" description="Eight composition concepts, sixteen installable techniques and one optional recipe, plus six compositions that combine techniques.">
   {fonts.map((href) => <link rel="stylesheet" href={href} />)}
 
   <header class="tech-intro">
     <p class="kicker">Concepts &amp; techniques</p>
-    <h1>Composition concepts and fourteen visual techniques</h1>
+    <h1>Composition concepts and seventeen visual techniques</h1>
     <p class="lede">
-      Start with <a href="#concepts">eight transferable composition concepts</a> — section continuity, visual rhythm, editorial alignment, purposeful asymmetry, header-to-hero openings, text on photography, numbers as typography, and editorial density — built purely from existing editable blocks with nothing extra to install. Below them, thirteen installable registry techniques (each one small CSS file or component, zero JavaScript) and one recipe card render in unrelated brands with the knob values and Brand grammar line that earn each.
+      Start with <a href="#concepts">eight transferable composition concepts</a> — section continuity, visual rhythm, editorial alignment, purposeful asymmetry, header-to-hero openings, text on photography, numbers as typography, and editorial density — built purely from existing editable blocks with nothing extra to install. Below them, sixteen installable techniques and one optional recipe show how to use those ideas. Branded panels show the settings and the material behind each technique. The three practical-facts examples live on their technique pages.
     </p>
     <p class="lede">
-      A site can use none of them, one, or several. What earns each one a place is a source in the owner’s own material and a job no other technique on the page is already doing: grain for the surface, a ticket edge for the object, duotone for the photos. Two techniques doing the same job is the defect, not the count. <a href="#together">Techniques working together</a> shows three such compositions.
+      A site can use none of them, one, or several. What earns each one a place is a source in the owner’s own material and a job no other technique on the page is already doing: grain for the surface, a ticket edge for the object, duotone for the photos. Two techniques doing the same job is the defect, not the count. <a href="#together">Techniques working together</a> shows six such compositions.
     </p>
     <p class="lede">
       <a href="/technique-recipes/media-inlay">Compare four optional recipes and a hanging quote</a> across the gallery themes.
@@ -107,6 +107,7 @@ const photo = {
             </li>
           ))
         }
+        <li><a href="#practical-facts">Practical facts</a></li>
         <li>
           <a href="#together"><span>+</span> Working together</a>
         </li>
@@ -657,6 +658,18 @@ const photo = {
           <h3 class="d-title">The studio, open the first Friday of every month</h3>
         </section>
       </TechniquePanel>
+    </div>
+  </section>
+
+  <section class="tech" id="practical-facts" aria-labelledby="practical-facts-title">
+    <div class="tech-head">
+      <h2 id="practical-facts-title">Practical facts</h2>
+      <p>Help visitors decide when to come, how much room there is, and how to get in.</p>
+      <ul class="tech-source">
+        <li><a href="/blocks/hours-scale">Hours scale</a> shows openings and gaps on a shared time axis.</li>
+        <li><a href="/blocks/capacity-dots">Capacity dots</a> compares stated capacities at one scale.</li>
+        <li><a href="/blocks/access-route">Access route</a> sets out the confirmed steps from arrival to entry.</li>
+      </ul>
     </div>
   </section>
 

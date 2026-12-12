@@ -1,0 +1,148 @@
+---
+// Preview stage for Image mount: ports the Eastgate Museum Print Room's mounted sheets, stock image-mount.css (mount-frame).
+// Two approved plates in passe-partouts on the museum's mount paper, each drawn from its true sheet width at one shared
+// scale (--cm), so Hollar's etching reads as small as it is beside a Redouté folio. Catalogue labels carry the museum
+// record. Art-directed only through the technique's knobs and Eastgate's tokens; plates resolve through gallery-media-urls.
+import "../../styles/techniques/image-mount.css";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+
+// Sheet sizes from the Cleveland Museum of Art records, height × width in cm.
+const sheets = [
+  { path: "/gallery/cma-2020-164.jpg", width: 618, height: 900, sheet: [53.7, 35.9], alt: "Hand-coloured stipple engraving of a red turban lily with curled-back petals on a tall green stem, with its bulb drawn beside it.", maker: "De Gouy and Pierre-Joseph Redouté", title: "Turban Lily, plate 7 from Les Liliacées", date: "1802–16", medium: "Stipple engraving with hand colouring", accession: "2020.164" },
+  { path: "/gallery/cma-2006-120.jpg", width: 1254, height: 893, sheet: [8.9, 12.7], alt: "Etching of a moth, three butterflies and two beetles arranged on a white sheet.", maker: "Wenceslaus Hollar", title: "A Moth, Three Butterflies and Two Beetles", date: "1646", medium: "Etching", accession: "2006.120" },
+].flatMap((s) => {
+  const src = media(s.path);
+  return src ? [{ ...s, src }] : [];
+});
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/eb-garamond.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<section class="eastgate-mount" aria-labelledby="eastgate-mount-title">
+  <header class="head">
+    <h2 id="eastgate-mount-title">Two sheets, one scale</h2>
+    <p>Both prints are drawn from their sheet sizes at one scale, so a centimetre of paper is the same width on screen for each.</p>
+  </header>
+  <div class="wall">
+    {
+      sheets.map((s) => (
+        <figure class="sheet" style={`--sheet-w: ${s.sheet[1]}`}>
+          <div class="mount mount-frame">
+            <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>
+            <span class="maker">{s.maker}</span>
+            <span><cite>{s.title}</cite>, {s.date}</span>
+            <span class="spec">{s.medium}. Sheet {s.sheet[0]} × {s.sheet[1]} cm.</span>
+            <span class="spec">Cleveland Museum of Art, {s.accession}. CC0.</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  /* Eastgate's own theme, set the way an installed site sets it on :root: EB Garamond for reading and display, Public
+     Sans for labels, warm print-room paper and iron-gall ink, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.eastgate-mount)) {
+    --color-bg: #f4f1ea;
+    --color-surface: #ebe5d8;
+    --color-text: #211d18;
+    --color-muted: #5d554b;
+    --color-accent: #8b2e1e;
+    --color-on-accent: #fbf8f2;
+    --color-border: #9c9284;
+    --color-rule: #cdc4b3;
+    --color-focus: #8b2e1e;
+    --font-display: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    --font-body: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    --font-label: "Public Sans", system-ui, sans-serif;
+    --weight-display: 400;
+    --tracking-display: -0.018em;
+    --leading-display: 1.04;
+    --step--1: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+    --step-0: clamp(1.125rem, 1.06rem + 0.3vw, 1.3rem);
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    --mount-paper: #fbf9f4;
+  }
+  .eastgate-mount {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-7, 3rem);
+    padding-block: var(--space-7, 3rem);
+    overflow-wrap: anywhere;
+    /* One centimetre of paper: the folio takes about half the column, capped so it never outgrows a real wall. */
+    --cm: min(1.6cqi, 0.75rem);
+  }
+  .head {
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+    max-inline-size: 36rem;
+  }
+  .head h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.15rem, 1.5rem + 2.8vw, 3.6rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+  .head p {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+  }
+  .wall {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-7, 3rem) clamp(1.5rem, 6cqi, 5rem);
+  }
+  .sheet {
+    --mount-inset: 0.75rem;
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+    justify-items: start;
+    inline-size: max(calc(var(--sheet-w) * var(--cm) + 2 * var(--mount-inset)), 11rem);
+    margin: 0;
+  }
+  .sheet .mount {
+    inline-size: calc(var(--sheet-w) * var(--cm) + 2 * var(--mount-inset));
+  }
+  .sheet figcaption {
+    display: grid;
+    gap: 0.15rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.4;
+  }
+  .maker {
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.8rem;
+    font-weight: var(--weight-action, 600);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .spec {
+    color: var(--color-muted, #555c62);
+  }
+</style>

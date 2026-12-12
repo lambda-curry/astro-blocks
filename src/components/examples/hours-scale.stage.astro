@@ -1,0 +1,131 @@
+---
+// Sluice Street Baths puts its lane and public swims on the stock Hours Scale.
+// The pool notice uses the same 6 am to 9 pm axis across the week, exposing
+// Tuesday cleaning, Thursday’s late session and Saturday’s breaks.
+import HoursScale from "../ui/HoursScale.astro";
+
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
+const lane = (from: string, to: string, time: string) => ({ from, to, time, label: "Lane swim" });
+const publicSwim = (from: string, to: string, time: string) => ({ from, to, time, label: "Public swim" });
+const early = lane("07:00", "09:00", "7–9 am");
+const midday = publicSwim("11:00", "14:00", "11 am–2 pm");
+const days = [
+  { day: "Monday", spans: [early, midday] },
+  { day: "Tuesday", note: "Closed for cleaning" },
+  { day: "Wednesday", spans: [early, midday] },
+  { day: "Thursday", spans: [early, publicSwim("15:00", "20:00", "3–8 pm")] },
+  { day: "Friday", spans: [early, midday] },
+  {
+    day: "Saturday",
+    spans: [
+      lane("08:00", "09:30", "8–9:30 am"),
+      publicSwim("10:00", "12:00", "10 am–noon"),
+      publicSwim("13:00", "16:00", "1–4 pm"),
+    ],
+  },
+  { day: "Sunday", spans: [publicSwim("10:00", "15:00", "10 am–3 pm")] },
+];
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/atkinson-hyperlegible-next.css" />}
+
+<section class="sluice-hours-stage" data-sluice-stage="hours-scale" aria-labelledby="sluice-hours-stage-title">
+  <header class="mast">
+    <p>Sluice Street Baths</p>
+    <h2 id="sluice-hours-stage-title">Weekly swim times</h2>
+  </header>
+  <div class="board">
+    <p class="intro">Public swim is for all speeds. Lane swim has marked lanes for continuous lengths.</p>
+    <ul class="swim-key" aria-hidden="true">
+      <li><span class="lane"></span>Lane swim</li>
+      <li><span class="public-swim"></span>Public swim</li>
+    </ul>
+    <HoursScale
+      days={days}
+      axis={{ from: "06:00", to: "21:00" }}
+      caption="Last entry is 30 minutes before each session ends."
+    />
+  </div>
+</section>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.sluice-hours-stage)) {
+    --color-bg: #f7faf8;
+    --color-surface: #e0f0ec;
+    --color-text: #142c33;
+    --color-muted: #3b5860;
+    --color-accent: #06645f;
+    --color-border: #658482;
+    --color-rule: #a5bbb8;
+    --color-inverse-bg: #163842;
+    --color-inverse-text: #f7faf8;
+    --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-display: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-label: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --weight-display: 780;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --hours-bar: #446c7c;
+    --hours-bar-alt: #06645f;
+  }
+
+  .sluice-hours-stage {
+    container-type: inline-size;
+    padding-block: 1.25rem;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    --hours-name-width: 7.5rem;
+    --hours-time-width: 15rem;
+  }
+  .sluice-hours-stage .mast,
+  .sluice-hours-stage .board {
+    box-sizing: border-box;
+    padding: clamp(0.85rem, 3cqi, 2rem);
+  }
+  .sluice-hours-stage .mast {
+    color: var(--color-inverse-text, var(--color-bg, #ffffff));
+    background: var(--color-inverse-bg, var(--color-text, #1b1f22));
+  }
+  .sluice-hours-stage .mast p {
+    margin: 0 0 0.35rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 720;
+  }
+  .sluice-hours-stage .mast h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.7rem, 1.25rem + 2.6cqi, 3.25rem);
+    font-weight: var(--weight-display, 650);
+    line-height: var(--leading-display, 1.08);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .sluice-hours-stage .board {
+    border: 1px solid var(--color-border, #8e979e);
+    border-block-start: 0;
+    background: var(--color-surface, #f3f4f1);
+  }
+  .sluice-hours-stage .intro {
+    max-inline-size: 60ch;
+    margin: 0 0 clamp(1.2rem, 3cqi, 2rem);
+  }
+  .sluice-hours-stage .swim-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    margin: 0 0 1.2rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 700;
+  }
+  .sluice-hours-stage .swim-key li { display: flex; align-items: center; gap: 0.45rem; }
+  .sluice-hours-stage .swim-key span { inline-size: 1.25rem; block-size: 0.5rem; }
+  .sluice-hours-stage .lane { background: var(--hours-bar, var(--color-accent, #1f4f5f)); }
+  .sluice-hours-stage .public-swim { background: var(--hours-bar-alt, var(--color-muted, #555c62)); }
+  @media (forced-colors: active) {
+    .sluice-hours-stage .swim-key .lane { forced-color-adjust: none; background: CanvasText; }
+    .sluice-hours-stage .swim-key .public-swim { forced-color-adjust: none; background: GrayText; }
+  }
+</style>

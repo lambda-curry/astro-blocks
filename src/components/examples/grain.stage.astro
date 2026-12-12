@@ -1,0 +1,179 @@
+---
+// Stage for Grain: Low Beam Cinema's weekly programme uses the installed .grain and .grain-ramp classes.
+// A dark navy ramp carries the season title, and the printed programme uses paper tooth on flat cream stock.
+// The tonight rail stays flat: grain belongs on one or two large fields, never behind dense text.
+import "../../styles/techniques/grain.css";
+const theme = Astro.url.searchParams.get("theme");
+const authored = !theme || theme === "default";
+const tonight = [
+  { time: "18:30", title: "Soundings in Fog", format: "16mm, 67 min", status: "6 seats left", available: true },
+  { time: "21:00", title: "No Light at Buoy Nine", format: "35mm, 92 min", status: "Sold out", available: false },
+];
+const week = [
+  { day: "Sun 13 Dec", date: "2026-12-13", time: "18:00", title: "The Breakwater Tapes", format: "DCP, 78 min" },
+  { day: "Wed 16 Dec", date: "2026-12-16", time: "19:30", title: "Weather from the North", format: "16mm, 61 min" },
+  { day: "Fri 18 Dec", date: "2026-12-18", time: "20:00", title: "Before the Harbour Wakes", format: "35mm, 86 min" },
+];
+---
+{authored && (
+  <>
+    <link rel="stylesheet" href="/fonts/big-shoulders.css" />
+    <link rel="stylesheet" href="/fonts/source-sans-3.css" />
+    <link rel="stylesheet" href="/fonts/azeret-mono.css" />
+  </>
+)}
+
+<div class="low-beam-grain">
+  <header class="masthead">
+    <strong>Low Beam Cinema</strong>
+    <a href="#low-beam-week">This week</a>
+  </header>
+  <hgroup class="poster grain grain-ramp">
+    <h1>After the tide</h1>
+    <p>Five screenings from the water’s edge</p>
+  </hgroup>
+  <section class="tonight" aria-labelledby="low-beam-tonight">
+    <div>
+      <h2 id="low-beam-tonight">Tonight</h2>
+      <time class="programme-meta" datetime="2026-12-12">Sat 12 Dec</time>
+    </div>
+    {tonight.map(show => (
+      <article class="screening">
+        <p class="programme-meta"><time datetime={`2026-12-12T${show.time}`}>{show.time}</time> <span>{show.format}</span></p>
+        <h3>{show.title}</h3>
+        <p class:list={["availability", { available: show.available }]}>{show.status}</p>
+      </article>
+    ))}
+  </section>
+  <section class="week grain" id="low-beam-week" aria-labelledby="low-beam-week-title">
+    <header>
+      <h2 id="low-beam-week-title">This week</h2>
+      <p class="programme-meta">12–18 December 2026</p>
+    </header>
+    <ol role="list">
+      {week.map(show => (
+        <li>
+          <p class="programme-meta"><time datetime={show.date}>{show.day}</time> <time datetime={`${show.date}T${show.time}`}>{show.time}</time></p>
+          <h3>{show.title}</h3>
+          <p class="programme-meta">{show.format}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</div>
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.low-beam-grain)) {
+    --color-bg: #141c27;
+    --color-surface: #243243;
+    --color-text: #fff0da;
+    --color-muted: #c6cbd0;
+    --color-accent: #ffb481;
+    --color-link: #ffb481;
+    --color-focus: #ffd0a5;
+    --color-rule: #627184;
+    --low-beam-navy: #193650;
+    --low-beam-paper: #f2e6cb;
+    --low-beam-paper-ink: #192639;
+    --font-display: "Big Shoulders", "Arial Narrow", system-ui, sans-serif;
+    --font-body: "Source Sans 3", system-ui, sans-serif;
+    --font-label: "Azeret Mono", ui-monospace, monospace;
+    --weight-display: 740;
+    --leading-display: 1.12;
+  }
+  .low-beam-grain {
+    container: low-beam / inline-size;
+    overflow-wrap: anywhere;
+    padding-block: var(--space-4, 1rem) var(--space-7, 3rem);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .low-beam-grain :is(h1, h2, h3, p, hgroup, ol) { margin: 0; }
+  .low-beam-grain :is(h1, h2, h3, .masthead strong) {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-weight: var(--weight-display, 650);
+    line-height: var(--leading-display, 1.08);
+  }
+  .low-beam-grain .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-4, 1rem);
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .low-beam-grain :is(.masthead strong, .poster p, h3) { font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)); }
+  .low-beam-grain .masthead a {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    color: var(--color-link, var(--color-accent, #1f4f5f));
+    text-underline-offset: 0.23em;
+  }
+  .low-beam-grain .masthead a:focus-visible {
+    outline: 2px solid var(--color-focus, var(--color-accent, #1f4f5f));
+    outline-offset: 3px;
+  }
+  .low-beam-grain .poster {
+    --ramp-solid: var(--color-bg, #ffffff);
+    --ramp-ink: var(--color-text, #1b1f22);
+    --ramp: var(--color-bg, #ffffff), color-mix(in oklab, var(--color-bg, #ffffff) 45%, var(--color-surface, #f3f4f1)) 43%,
+      var(--low-beam-navy, var(--color-surface, #f3f4f1));
+    --ramp-angle: 112deg;
+    --grain-blend: soft-light;
+    --grain-opacity: 0.34;
+    display: grid;
+    align-content: center;
+    gap: var(--space-3, 0.75rem);
+    box-sizing: border-box;
+    min-block-size: clamp(13rem, 32cqi, 22rem);
+    padding: clamp(1rem, 4.25cqi, 3.25rem);
+  }
+  .low-beam-grain .poster h1 {
+    font-size: clamp(2.5rem, 0.9rem + 9.4cqi, 7.6rem);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .low-beam-grain h2 { font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)); }
+  .low-beam-grain .programme-meta, .low-beam-grain .availability {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3, 0.75rem);
+    color: var(--color-muted, #555c62);
+    font: 500 0.86rem/1.5 var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-variant-numeric: tabular-nums;
+  }
+  .low-beam-grain .availability { font-weight: var(--weight-action, 600); }
+  .low-beam-grain .available { color: var(--color-text, #1b1f22); }
+  .low-beam-grain .tonight {
+    display: grid;
+    background: var(--color-surface, #f3f4f1);
+  }
+  .low-beam-grain .tonight > * {
+    display: grid;
+    gap: var(--space-1, 0.25rem);
+    padding: var(--space-4, 1rem);
+  }
+  .low-beam-grain .screening, .low-beam-grain .week li {
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .low-beam-grain .week {
+    --grain-bg: var(--low-beam-paper, var(--color-surface, #f3f4f1));
+    --grain-opacity: 0.07;
+    color: var(--low-beam-paper-ink, var(--color-text, #1b1f22));
+    margin-block-start: var(--space-6, 2rem);
+    padding: clamp(1rem, 3.5cqi, 2.6rem);
+  }
+  .low-beam-grain .week .programme-meta { color: inherit; }
+  .low-beam-grain .week header { margin-block-end: var(--space-3, 0.75rem); }
+  .low-beam-grain .week ol { padding: 0; list-style: none; }
+  .low-beam-grain .week li { display: grid; gap: var(--space-1, 0.25rem); padding-block: var(--space-3, 0.75rem); }
+  @container low-beam (min-width: 37rem) {
+    .low-beam-grain .tonight { grid-template-columns: minmax(7rem, 0.42fr) repeat(2, minmax(0, 1fr)); }
+    .low-beam-grain .screening {
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+    }
+    .low-beam-grain .week li { grid-template-columns: minmax(9.5rem, 0.38fr) minmax(0, 1fr) auto; align-items: baseline; }
+  }
+</style>
