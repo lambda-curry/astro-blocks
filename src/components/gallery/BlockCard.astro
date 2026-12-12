@@ -25,7 +25,8 @@ import catalog from "../../data/gallery-catalog.json";
 const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
 const home = authored ? "default" : lead;
 const theme = chosen ?? home;
-const pageQuery = theme === home ? "" : `?theme=${theme}`;
+// A chosen theme stays in the link, so the block page shows what the card showed; without one it opens on its home.
+const pageQuery = chosen ? `?theme=${chosen}` : "";
 const canvasQuery = theme === "default" ? "" : `?theme=${theme}`;
 // A captured still stands in for the live canvas under each theme that has one; any other theme, or a block added
 // after the stills were generated, keeps the live frame. The hosted gallery loads stills from this release's tag on

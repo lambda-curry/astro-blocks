@@ -528,11 +528,12 @@ const galleryProps = `{\n${catalog
   .filter((item) => propsFields.some((field) => item[field] !== undefined))
   .map((item) => `${JSON.stringify(item.name)}:${JSON.stringify(Object.fromEntries(propsFields.map((field) => [field, item[field]])))}`)
   .join(",\n")}\n}\n`;
-// `authored` marks an item whose stage art-directs its no-theme canvas: CSS under this guard applies only when no
-// gallery theme or style is set, so that view is the stage's own design, not what installs. The gallery opens such an
-// item on that view and labels it Authored, never Stock.
-const authoredGuard = /:root:not\(\[data-theme\]\):not\(\[data-style\]\)/;
-const authored = new Set(examples.filter(({ path }) => path.endsWith(".stage.astro") && authoredGuard.test(read(path))).map(({ name }) => name));
+// `authored` marks an item whose stage art-directs its no-theme canvas, so that view is the stage's own design, not
+// what installs. A stage does it with CSS under the no-theme guard (either :not() order) or by reading the theme query
+// to switch its own look on. Comments don't count. The gallery opens such an item on that view and labels it Authored.
+const authoredGuard = /:root(?::not\(\[data-theme\]\):not\(\[data-style\]\)|:not\(\[data-style\]\):not\(\[data-theme\]\))|searchParams\.get\(\s*["']theme["']\s*\)/;
+const uncommented = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*\/\/.*$/gm, "");
+const authored = new Set(examples.filter(({ path }) => path.endsWith(".stage.astro") && authoredGuard.test(uncommented(read(path)))).map(({ name }) => name));
 const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, props: _props, types: _types, slots: _slots, passthrough: _passthrough, files, ...item }) => ({
   ...item,
   files: files.map(({ target }) => ({ target })),

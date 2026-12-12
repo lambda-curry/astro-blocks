@@ -5,8 +5,6 @@ import themes from "../../data/gallery-themes.json";
 interface Props {
   /** The theme shown. The homepage without a query has none: its cards open on different themes, so no chip is current. */
   current?: string;
-  /** The theme this page shows without a query. The homepage has none: its cards each open on their item's own. */
-  home?: string;
   /**
    * What the canvas shows with no theme ("default"): `stock` is exactly what installs; `authored` is the stage's own
    * art direction, which applies only without a theme; `mixed` is the homepage, where cards are either.
@@ -14,7 +12,7 @@ interface Props {
   view: "stock" | "authored" | "mixed";
 }
 
-const { current, home, view } = Astro.props;
+const { current, view } = Astro.props;
 const stock = themes.find(({ id }) => id === "default")!;
 const unthemed = {
   stock: { label: stock.label, note: stock.note },
@@ -23,7 +21,7 @@ const unthemed = {
 }[view];
 ---
 
-<nav class="theme-picker" aria-label="Preview theme" data-theme-picker data-home={home}>
+<nav class="theme-picker" aria-label="Preview theme" data-theme-picker>
   <span class="label" aria-hidden="true">Theme</span>
   <ul>
     {
@@ -31,7 +29,7 @@ const unthemed = {
         const { label, note } = theme.id === "default" ? unthemed : theme;
         return (
           <li>
-            <a href={theme.id === home ? "?" : `?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={note}>
+            <a href={`?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={note}>
               <span class:list={["swatch", `swatch-${theme.id}`]} aria-hidden="true" />
               {label}
             </a>
@@ -70,10 +68,10 @@ const unthemed = {
       if (!link) return;
       event.preventDefault();
       const theme = link.dataset.theme ?? "default";
-      // A canvas has no theme without a query. A block page shows its home theme without one; the homepage has no home
-      // theme, so a chosen one always stays in the query.
+      // A canvas has no theme without a query. A chosen theme stays in the page's query and its gallery links, so a reload
+      // or the next block shows the same choice; only an unqueried visit opens each block on its own home theme.
       const toCanvas = (url: URL) => (theme === "default" ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
-      const apply = (url: URL) => (theme === picker.dataset.home ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
+      const apply = (url: URL) => url.searchParams.set("theme", theme);
       for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-theme-canvas]")) {
         const url = new URL(link.href, location.href);
         toCanvas(url);
