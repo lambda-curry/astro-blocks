@@ -2,7 +2,8 @@
 // Preview stage for Image mount: ports the Eastgate Museum Print Room's mounted sheets, stock image-mount.css (mount-frame).
 // Two approved plates in passe-partouts on the museum's mount paper, each drawn from its true sheet width at one shared
 // scale (--cm), so Hollar's etching reads as small as it is beside a Redouté folio. Catalogue labels carry the museum
-// record. Art-directed only through the technique's knobs and Eastgate's tokens; plates resolve through gallery-media-urls.
+// record; both hang from one top rail so the scale reads in the first screen. Art-directed only through the technique's
+// knobs and Eastgate's tokens; plates resolve through gallery-media-urls.
 import "../../styles/techniques/image-mount.css";
 import galleryMedia from "../../data/gallery-media-urls.json";
 
@@ -38,26 +39,28 @@ const defaultLook = !themeParam || themeParam === "default";
 }
 
 <section class="eastgate-mount" aria-labelledby="eastgate-mount-title">
-  <header class="head">
-    <h2 id="eastgate-mount-title">Two sheets, one scale</h2>
-    <p>Both prints are drawn from their sheet sizes at one scale, so a centimetre of paper is the same width on screen for each.</p>
-  </header>
-  <div class="wall">
-    {
-      sheets.map((s) => (
-        <figure class="sheet" style={`--sheet-w: ${s.sheet[1]}`}>
-          <div class="mount mount-frame">
-            <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
-          </div>
-          <figcaption>
-            <span class="maker">{s.maker}</span>
-            <span><cite>{s.title}</cite>, {s.date}</span>
-            <span class="spec">{s.medium}. Sheet {s.sheet[0]} × {s.sheet[1]} cm.</span>
-            <span class="spec">Cleveland Museum of Art, {s.accession}. CC0.</span>
-          </figcaption>
-        </figure>
-      ))
-    }
+  <div class="inner">
+    <header class="head">
+      <h2 id="eastgate-mount-title">Two sheets, one scale</h2>
+      <p>Both prints are drawn from their sheet sizes at one scale, so a centimetre of paper is the same width on screen for each.</p>
+    </header>
+    <div class="wall">
+      {
+        sheets.map((s) => (
+          <figure class="sheet" style={`--sheet-w: ${s.sheet[1]}`}>
+            <div class="mount mount-frame">
+              <img src={s.src} width={s.width} height={s.height} alt={s.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>
+              <span class="maker">{s.maker}</span>
+              <span><cite>{s.title}</cite>, {s.date}</span>
+              <span class="spec">{s.medium}. Sheet {s.sheet[0]}&nbsp;×&nbsp;{s.sheet[1]}&nbsp;cm.</span>
+              <span class="spec">Cleveland Museum of Art, {s.accession}. CC0.</span>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
   </div>
 </section>
 
@@ -88,12 +91,14 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   .eastgate-mount {
     container-type: inline-size;
-    display: grid;
-    gap: var(--space-7, 3rem);
     padding-block: var(--space-7, 3rem);
     overflow-wrap: anywhere;
     /* One centimetre of paper: the folio takes about half the column, capped so it never outgrows a real wall. */
     --cm: min(1.6cqi, 0.75rem);
+  }
+  .inner {
+    display: grid;
+    gap: var(--space-6, 2rem);
   }
   .head {
     display: grid;
@@ -115,7 +120,7 @@ const defaultLook = !themeParam || themeParam === "default";
   .wall {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: flex-start;
     gap: var(--space-7, 3rem) clamp(1.5rem, 6cqi, 5rem);
   }
   .sheet {
@@ -144,5 +149,16 @@ const defaultLook = !themeParam || themeParam === "default";
   }
   .spec {
     color: var(--color-muted, #555c62);
+  }
+  /* Wide: the heading steps aside, set small, so the two sheets open the section rather than follow a headline. */
+  @container (min-width: 60rem) {
+    .inner {
+      grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 5cqi, 4.5rem);
+      align-items: start;
+    }
+    .head h2 {
+      font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    }
   }
 </style>
