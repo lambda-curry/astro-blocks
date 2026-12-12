@@ -3028,7 +3028,7 @@
       ],
       "docs": "Import from src/components/ui/AnnotatedFigure.astro. Pass image for a photo, or put an SVG diagram in the default slot. markers are numbered in order; each has x and y (percentages of the figure, 0 to 100) where its number sits, a label and text for the key, an optional point that a leader line runs to, and an optional href that makes the marker a link with a 44px target. The key is an ordered list named by keyLabel; it sits beside the figure when the container is 44rem or wider (layout=\"beside\") or always below it (layout=\"below\"). The image keeps its natural aspect ratio so markers stay on their spot; don't crop it with object-fit. Knobs: --marker-bg and --marker-ink (text and background by default), --marker-size.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "diagram",
           "callout",
@@ -3069,7 +3069,7 @@
       ],
       "docs": "Import from src/components/ui/HoursScale.astro. days are in the owner's order: { day, spans?: [{ from, to, label?, time? }], note? }. from and to are 24-hour times (\"17:00\"); an end before the start runs past midnight. A day with no spans reads \"Closed\" (closedLabel), or its note. label names a kind of opening (\"Dinner\", \"Brunch\", \"Lane swim\"); kinds alternate between --hours-bar (the accent) and --hours-bar-alt (muted) in order of first appearance. Each row prints its hours as text, computed as \"5–10 pm\" or \"10 am–2 pm\" with the meridiem said once, or the owner's own time wording; that text is what screen readers, copy and no-CSS get, and the bars and axis are aria-hidden. axis { from, to } fixes the span; by default it runs an hour either side of the earliest opening and latest close. caption adds a line under the chart. --hours-kind and --hours-kind-alt colour the kind labels (inherit by default; check their contrast against the background). Wide containers: day, bar, hours in three columns (--hours-name-width 8rem, --hours-time-width 11rem). Under 36rem: the day and its hours on one line and the bar full width under them. Rules follow --color-rule. Only the hours the owner gave: never fill a missing day or an unknown close with a guess.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "technique",
           "hours",
@@ -3114,7 +3114,7 @@
       ],
       "docs": "Import from src/components/ui/CapacityDots.astro. rooms: [{ name, seats, note? }], seats a whole number from 0 to 2000 exactly as the owner gives it: exactly that many dots or places are drawn, never rounded or padded. 0 (a room closed or sold out) draws an empty dashed outline beside \"0 seated\"; say why in note. note is one short fact in the owner's words (\"300 standing\"). arrangement=\"grid\" (default) draws one dot per seat in a landscape block; every room shares one column count and one pitch, so a 220-seat hall is drawn at the same dot size as an 80-seat room and visibly larger; rooms sit side by side and wrap. arrangement=\"table\" draws each room as one long table with a chair and place setting per seat (one at each end from six seats, the rest down the sides); rooms over 48 seats fall back to the grid. Each room's name and \"220 seated · 300 standing\" are text (unit sets the word), the drawing is aria-hidden, and a key reads \"Each dot is one seat.\" or \"One place per seat.\" (caption overrides). The shared pitch is at most --capacity-pitch (1rem) and shrinks so the largest room fits its container. Colours: --capacity-dot (text), --capacity-dot-alt (accent, every second room), --capacity-line, --capacity-paper (surface), --capacity-place (accent); room names take the display face, with --capacity-name-stretch and --capacity-name-transform for a condensed or capitalised brand. It is not a floor plan: never place rooms, doors or tables where the owner hasn't.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "technique",
           "capacity",
@@ -3439,7 +3439,7 @@
       ],
       "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/marginalia.css\"; (or import it once in your layout). Markup: <div class=\"marginalia\"> around the text; put each <aside class=\"margin-note\"> just before the paragraph it annotates, and open a section with <p class=\"section-index\"><span>02</span> Name</p>. The margin column opens when the nearest container is at least 44rem wide, so give the parent container-type: inline-size; narrower, or with no container, notes read inline, in order. <dl class=\"colophon\"> sets facts in a ruled row. Knobs: --margin-width, --margin-gap, --measure, --note-rule. Contrasting uses: a land trust's annual report with figures in the margin, an architect's project essay with dates and materials, a law firm's guide with citations. Pairs with type-lockup and hero-editorial.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "placement": "inline",
         "tags": [
           "technique",
@@ -3519,7 +3519,7 @@
       ],
       "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/color-field.css\"; (or import it once in your layout). Markup: class=\"field-wash\", \"field-split\" or \"field-horizon\" on any section or card. Knobs: --field-base (the ground, --color-bg), --field-tint (--color-accent), --field-strength (22%), --field-angle (160deg), --field-split (62%), --field-steps (30%). The split turns into a bottom band on a phone or in a container 40rem or narrower (give a narrow column's parent container-type: inline-size). Every color re-themes with the site. Measure text where the field is strongest; at the default strength the wash keeps body text at 4.5:1 on light themes. Under prefers-contrast: more the field drops to its base; under forced colors it is removed. Contrasting uses: a clinic's teal wash behind a vaccine notice, a gallery's red and stone split like its façade, a landscape practice's moss horizon. Different from grain, which adds texture, and from a gradient mesh, which this deliberately is not.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "placement": "inline",
         "tags": [
           "technique",
@@ -5509,7 +5509,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterColophon.astro. columns are 2–4 { title, lines?, rows?, links? }: lines for an address or a note, rows for hours as label/value pairs, links set large for a phone number, email or directions. signoff is one closing sentence. links and credit sit in the bottom row. tone defaults to inverse; base draws a strong top rule. Art direction: --sec-colophon-signoff-size.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "footer",
           "visit",
