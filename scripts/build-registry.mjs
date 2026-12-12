@@ -529,14 +529,34 @@ const galleryProps = `{\n${catalog
   .map((item) => `${JSON.stringify(item.name)}:${JSON.stringify(Object.fromEntries(propsFields.map((field) => [field, item[field]])))}`)
   .join(",\n")}\n}\n`;
 // `authored` marks an item whose stage art-directs its no-theme canvas, so that view is the stage's own design, not
-// what installs. A stage does it with CSS under the no-theme guard (either :not() order, spaces allowed inside the
-// parentheses) or by reading the theme query, which stages read only to switch their own look on. Comments don't count.
-// The gallery opens such an item on that view and labels it Authored.
+// what installs. A stage does it by reading the theme query in its frontmatter, which stages do only to switch their own
+// look on, or with CSS in a <style> block under the no-theme guard (either :not() order). Both are read from parsed
+// code, so a string or comment that merely mentions either never counts. The gallery opens such an item on that view
+// and labels it Authored.
+const readsThemeQuery = (code) => {
+  const file = ts.createSourceFile("stage.ts", code, ts.ScriptTarget.Latest, true);
+  const visit = (node) =>
+    (ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "get" &&
+      /(^|\.)searchParams$/.test(node.expression.expression.getText(file).replace(/\s+/g, "")) &&
+      node.arguments.length > 0 &&
+      ts.isStringLiteralLike(node.arguments[0]) &&
+      node.arguments[0].text === "theme") ||
+    ts.forEachChild(node, visit) === true;
+  return visit(file);
+};
 const notAttr = (name) => String.raw`:not\(\s*\[\s*data-${name}\s*\]\s*\)`;
-const authoredGuard = new RegExp(String.raw`:root(?:${notAttr("theme")}${notAttr("style")}|${notAttr("style")}${notAttr("theme")})|searchParams\.get\(\s*["']theme["']\s*\)`);
-// Block, HTML and line comments; a `//` after a colon or backslash is a URL or an escaped regex, not a comment.
-const uncommented = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "").replace(/(^|[^:\\])\/\/.*$/gm, "$1");
-const authored = new Set(examples.filter(({ path }) => path.endsWith(".stage.astro") && authoredGuard.test(uncommented(read(path)))).map(({ name }) => name));
+const noThemeGuard = new RegExp(String.raw`:root(?:${notAttr("theme")}${notAttr("style")}|${notAttr("style")}${notAttr("theme")})`);
+const guardsNoTheme = (template) =>
+  [...template.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].some(([, css]) =>
+    noThemeGuard.test(css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""')),
+  );
+const stageAuthored = (source) => {
+  const fence = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  return readsThemeQuery(fence?.[1] ?? "") || guardsNoTheme(fence ? source.slice(fence[0].length) : source);
+};
+const authored = new Set(examples.filter(({ path }) => path.endsWith(".stage.astro") && stageAuthored(read(path))).map(({ name }) => name));
 const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, props: _props, types: _types, slots: _slots, passthrough: _passthrough, files, ...item }) => ({
   ...item,
   files: files.map(({ target }) => ({ target })),
