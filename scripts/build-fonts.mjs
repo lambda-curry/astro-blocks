@@ -89,7 +89,7 @@ const families = [
     blurb: "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings.",
     tags: ["serif", "display", "variable", "expressive", "food"],
     useWhen: "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
-    avoidWhen: "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
+    avoidWhen: "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands; price or time columns, since its figures are proportional and stay that way with tabular-nums.",
   },
   {
     slug: "instrument-serif",
