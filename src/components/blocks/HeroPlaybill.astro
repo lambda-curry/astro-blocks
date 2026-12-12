@@ -509,10 +509,12 @@ const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(
       margin-block: 1.25rem 0.5rem;
     }
     /* The slot sizes the seal through its --seal-size. The slot keeps its own class name: a `.seal` here would also
-       land on the seal's root and tie with its rules, so a build's stylesheet order would decide. */
+       land on the seal's root and tie with its rules, so a build's stylesheet order would decide. The stamp hangs over
+       the facts below it, so it takes no pointer events and never swallows a click meant for their links. */
     .seal-slot {
       --seal-size: 8.5rem;
       display: block;
+      pointer-events: none;
       position: absolute;
       inset: auto -1rem -2.5rem auto;
       inline-size: 8.5rem;
