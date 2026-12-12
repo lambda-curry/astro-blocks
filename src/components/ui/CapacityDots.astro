@@ -8,7 +8,8 @@ import type { HTMLAttributes } from "astro/types";
 
 interface Room {
   name: string;
-  /** Seated capacity, as the owner gives it. Exactly this many dots or places are drawn. */
+  /** Seated capacity, as the owner gives it. Exactly this many dots or places are drawn; 0 (closed, sold out) draws an
+   * empty outline, so put the reason in note. */
   seats: number;
   /** One short fact in the owner's words: "300 standing", "Hearing loop", "Kitchen included". */
   note?: string;
@@ -26,8 +27,8 @@ interface Props extends HTMLAttributes<"div"> {
 const { rooms, arrangement = "grid", caption, unit = "seated", class: className, ...attrs } = Astro.props;
 if (!rooms.length) throw new Error("capacity-dots: give at least one room with its stated seats.");
 for (const room of rooms) {
-  if (!Number.isInteger(room.seats) || room.seats < 1 || room.seats > 2000)
-    throw new Error(`capacity-dots: "${room.name}" needs a whole number of seats from 1 to 2000; got ${room.seats}.`);
+  if (!Number.isInteger(room.seats) || room.seats < 0 || room.seats > 2000)
+    throw new Error(`capacity-dots: "${room.name}" needs a whole number of seats from 0 to 2000; got ${room.seats}.`);
 }
 // Grid: columns from the largest room's landscape proportion (about 9:5), shared by every room so dots line up and
 // one pitch scales them all alike. Rooms smaller than that width get their own narrower block, never padded dots.
@@ -74,10 +75,13 @@ const pitch = `min(var(--capacity-pitch, 1rem), calc(100cqi / ${columns}))`;
   <ul class="rooms" style={`--pitch: ${pitch}`}>
     {
       rooms.map((room, index) => {
-        const g = useTable ? null : grid(room.seats);
-        const t = useTable ? table(room.seats) : null;
+        // A room with no seats (closed, sold out) is an owner fact too: an empty outline, never a drawn dot or place.
+        const empty = room.seats === 0;
+        const g = useTable || empty ? null : grid(room.seats);
+        const t = useTable && !empty ? table(room.seats) : null;
         return (
-          <li class:list={["room", { alt: index % 2 === 1 }]} style={g ? `--_cols: ${g.cols}` : undefined}>
+          <li class:list={["room", { alt: index % 2 === 1, empty }]} style={g ? `--_cols: ${g.cols}` : undefined}>
+            {empty && <span class="drawing none" aria-hidden="true" />}
             {g && (
               <svg class="drawing" viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden="true" focusable="false">
                 {g.dots.map((d) => (
@@ -160,6 +164,15 @@ const pitch = `min(var(--capacity-pitch, 1rem), calc(100cqi / ${columns}))`;
   }
   .is-table .room {
     inline-size: min(100%, 40rem);
+  }
+  .capacity-dots .room.empty {
+    inline-size: max(calc(4 * var(--pitch)), min(8rem, 100%));
+  }
+  .capacity-dots .drawing.none {
+    box-sizing: border-box;
+    block-size: max(calc(2 * var(--pitch)), 1.5rem);
+    border: 2px dashed var(--_line);
+    border-radius: var(--radius-sm, 0.375rem);
   }
   .drawing {
     display: block;
