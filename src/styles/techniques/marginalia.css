@@ -12,9 +12,19 @@
    Markup: <div class="marginalia"><p class="section-index"><span>02</span> Method</p><aside class="margin-note">…</aside>
    <p>…</p></div>. Put each note just before the paragraph it annotates.
    Knobs: --margin-width (the margin column, 13rem), --margin-gap (clamp(1.5rem, 4cqi, 3rem)), --measure (the main column,
-   --width-text) and --note-rule (the notes' rule color, --color-accent). */
+   --width-text) and --note-rule (the notes' rule color, --color-accent).
+   The measure resolves once, on .marginalia, so a heading or a note shares the paragraphs' column instead of measuring
+   ch or em in its own font size. Without @property support it falls back to each child resolving its own measure. */
+@property --_marginalia-measure {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+.marginalia {
+  --_marginalia-measure: var(--measure, var(--width-text, 68ch));
+}
 .marginalia > * {
-  max-inline-size: var(--measure, var(--width-text, 68ch));
+  max-inline-size: var(--_marginalia-measure);
 }
 .margin-note {
   margin-block: 1rem;
@@ -54,7 +64,7 @@
 @container (min-width: 44rem) {
   .marginalia {
     display: grid;
-    grid-template-columns: var(--margin-width, 13rem) minmax(0, var(--measure, var(--width-text, 68ch)));
+    grid-template-columns: var(--margin-width, 13rem) minmax(0, var(--_marginalia-measure));
     column-gap: var(--margin-gap, clamp(1.5rem, 4cqi, 3rem));
     align-items: start;
   }
