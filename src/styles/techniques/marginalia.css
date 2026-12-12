@@ -3,17 +3,28 @@
    architect's monograph does. Notes, sources, dates and running section labels sit beside the paragraph they belong to,
    so the main column stays a clean measure and the aside is there for whoever wants it.
    .marginalia is the text block: its children run down the main column, and each .margin-note sits in the margin beside
-   whatever follows it. Below a 60rem viewport there is no margin, so every note falls back into reading order as a
-   small indented aside with a rule, exactly where it was written. .section-index is a running label (a number and a short
+   whatever follows it. The margin opens when the nearest container is at least 44rem wide; in a narrower column, or with
+   no container at all, every note falls back into reading order as a small indented aside with a rule, exactly where
+   it was written. Use it inside a block, or give the parent container-type: inline-size. .section-index is a running label (a number and a short
    name) that opens a section; inside .marginalia it hangs in the margin beside the section's first paragraph.
    .colophon is a quiet rail of facts (dates, credits, materials) for the end of an article or a project page.
    Import once, after your tokens: @import "./techniques/marginalia.css";
    Markup: <div class="marginalia"><p class="section-index"><span>02</span> Method</p><aside class="margin-note">…</aside>
    <p>…</p></div>. Put each note just before the paragraph it annotates.
    Knobs: --margin-width (the margin column, 13rem), --margin-gap (clamp(1.5rem, 4cqi, 3rem)), --measure (the main column,
-   --width-text) and --note-rule (the notes' rule color, --color-accent). */
+   --width-text) and --note-rule (the notes' rule color, --color-accent).
+   The measure resolves once, on .marginalia, so a heading or a note shares the paragraphs' column instead of measuring
+   ch or em in its own font size. Without @property support it falls back to each child resolving its own measure. */
+@property --_marginalia-measure {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+.marginalia {
+  --_marginalia-measure: var(--measure, var(--width-text, 68ch));
+}
 .marginalia > * {
-  max-inline-size: var(--measure, var(--width-text, 68ch));
+  max-inline-size: var(--_marginalia-measure);
 }
 .margin-note {
   margin-block: 1rem;
@@ -48,12 +59,12 @@
   font-variant-numeric: lining-nums tabular-nums;
   font-weight: var(--weight-action, 600);
 }
-/* Wide screens: a margin column at the start. Notes take the margin beside the next element; everything else, the
-   measure. A viewport query, because the block itself is the grid. */
-@media (min-width: 60rem) {
+/* Wide columns: a margin column at the start. Notes take the margin beside the next element; everything else, the
+   measure. The block itself is the grid, so it asks its parent's container, never the viewport. */
+@container (min-width: 44rem) {
   .marginalia {
     display: grid;
-    grid-template-columns: var(--margin-width, 13rem) minmax(0, var(--measure, var(--width-text, 68ch)));
+    grid-template-columns: var(--margin-width, 13rem) minmax(0, var(--_marginalia-measure));
     column-gap: var(--margin-gap, clamp(1.5rem, 4cqi, 3rem));
     align-items: start;
   }

@@ -1,0 +1,88 @@
+---
+// Sluice Street Baths uses the stock Capacity Dots grid to compare hire spaces.
+// The two pools and the community room use one dot pitch, with each stated
+// capacity and a practical hire detail on a white leaflet.
+import CapacityDots from "../ui/CapacityDots.astro";
+
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
+const spaces = [
+  { name: "Main pool", seats: 30, note: "Lifeguard included" },
+  { name: "Learner pool", seats: 12, note: "Shallow" },
+  { name: "Community room", seats: 24, note: "Step‑free, kitchen" },
+];
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/atkinson-hyperlegible-next.css" />}
+
+<section class="sluice-capacity-stage" data-sluice-stage="capacity-dots" aria-labelledby="sluice-capacity-stage-title">
+  <div class="leaflet">
+    <header class="leaflet-title">
+      <p>Sluice Street Baths</p>
+      <h2 id="sluice-capacity-stage-title">Hire a space</h2>
+    </header>
+    <CapacityDots rooms={spaces} arrangement="grid" unit="places" caption="Each dot is one place at the stated capacity." />
+    <p class="hire-note">Book a pool for a club swim or party, or hire the community room for a seated gathering. Pool capacities count swimmers.</p>
+  </div>
+</section>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.sluice-capacity-stage)) {
+    --color-bg: #f7faf8;
+    --color-surface: #ffffff;
+    --color-text: #142c33;
+    --color-muted: #3b5860;
+    --color-accent: #06645f;
+    --color-border: #658482;
+    --color-rule: #a5bbb8;
+    --font-body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-display: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-label: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --weight-display: 780;
+    --radius-sm: 0;
+    --radius-lg: 0;
+    --step-1: 1.125rem;
+    --capacity-dot: #06645f;
+    --capacity-dot-alt: #06645f;
+  }
+
+  .sluice-capacity-stage {
+    container-type: inline-size;
+    padding-block: 1.25rem;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    --capacity-pitch: clamp(1.625rem, 4.25cqi, 2.15rem);
+  }
+  .sluice-capacity-stage .leaflet {
+    box-sizing: border-box;
+    padding-block: clamp(0.9rem, 2.35cqi, 1.5rem);
+    padding-inline: clamp(0.85rem, 3cqi, 2rem);
+    border: 1px solid var(--color-border, #8e979e);
+    background: var(--color-surface, #f3f4f1);
+  }
+  .sluice-capacity-stage .leaflet-title {
+    margin-block-end: clamp(1.25rem, 2.4cqi, 1.65rem);
+  }
+  .sluice-capacity-stage .leaflet-title p {
+    margin: 0 0 0.25rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: 720;
+  }
+  .sluice-capacity-stage .leaflet-title h2 {
+    margin: 0;
+    color: var(--color-accent, #1f4f5f);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(1.7rem, 1.25rem + 2.6cqi, 3.25rem);
+    font-weight: var(--weight-display, 650);
+    line-height: var(--leading-display, 1.08);
+    letter-spacing: var(--tracking-display, -0.022em);
+  }
+  .sluice-capacity-stage :global(.capacity-dots .facts) {
+    text-wrap: balance;
+  }
+  .sluice-capacity-stage .hire-note {
+    max-inline-size: 60ch;
+    margin: 1rem 0 0;
+  }
+</style>

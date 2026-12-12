@@ -10,8 +10,10 @@
 //   node scripts/build-fonts.mjs --hydrate  put every pack binary and license in public/_astro/sbo-fonts/,
 //                                           verified by sha256 (offline once cached)
 //
-// Bytes come from Fontsource's npm packages at a pinned version, through jsDelivr. src/data/font-pack.json is the
-// lock: a face whose bytes differ from its recorded sha256 fails the build. To change a face, delete its entry.
+// Bytes come from Fontsource's npm packages at a pinned version, through jsDelivr. Source Serif 4 and Source Sans 3
+// instead pin Adobe's own unmodified release packages (`upstream`): their Reserved Font Name ‘Source’ doesn't
+// survive Fontsource's per-script subsetting (OFL FAQ 2.6–2.8). src/data/font-pack.json is the lock: a face whose
+// bytes differ from its recorded sha256 fails the build. To change a face, delete its entry.
 // Axes, weight ranges and widths are read from each binary's fvar table, never typed by hand.
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -38,7 +40,9 @@ const subsetLabels = { latin: "Latin", "latin-ext": "Latin Extended", khmer: "Kh
 const roleToken = { display: "--font-display", body: "--font-body", reading: "--font-body", ui: "--font-body", label: "--font-label", data: "--font-label", code: "--font-label" };
 
 // One entry per family. `cuts` names Fontsource files: a static weight ("600") or a variable axis file ("wght",
-// "wdth", "opsz", "full", "year"), each in the styles listed. Every cut ships in every subset listed.
+// "wdth", "opsz", "full", "year"), each in the styles listed. Every cut ships in every subset listed. An `upstream`
+// family names its publisher's own WOFF2 files and LICENSE instead; each face carries every script, and `subsets`
+// lists the scripts the catalog vouches for.
 const families = [
   {
     slug: "barlow-condensed",
@@ -89,7 +93,7 @@ const families = [
     blurb: "A soft, old-style display serif with optical size, softness and a wonky switch for expressive headings.",
     tags: ["serif", "display", "variable", "expressive", "food"],
     useWhen: "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
-    avoidWhen: "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
+    avoidWhen: "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands; price or time columns, since its figures are proportional and stay that way with tabular-nums.",
   },
   {
     slug: "instrument-serif",
@@ -117,9 +121,16 @@ const families = [
     character: "sturdy optical reading serif",
     pairsWith: ["source-sans-3"],
     family: "Source Serif 4",
-    pkg: "@fontsource-variable/source-serif-4",
-    version: "5.3.1",
-    cuts: [{ file: "opsz", style: "normal" }, { file: "opsz", style: "italic" }],
+    pkg: "source-serif",
+    version: "4.5.1",
+    upstream: {
+      license: "LICENSE.md",
+      faces: [
+        { file: "WOFF2/VAR/SourceSerif4Variable-Roman.ttf.woff2", style: "normal" },
+        { file: "WOFF2/VAR/SourceSerif4Variable-Italic.ttf.woff2", style: "italic" },
+      ],
+    },
+    itemVersion: "0.1.1",
     subsets: ["latin", "latin-ext"],
     roles: ["reading", "display"],
     stack: "serif",
@@ -202,9 +213,16 @@ const families = [
     character: "open humanist sans",
     pairsWith: ["barlow-condensed", "alegreya"],
     family: "Source Sans 3",
-    pkg: "@fontsource-variable/source-sans-3",
-    version: "5.3.1",
-    cuts: [{ file: "wght", style: "normal" }, { file: "wght", style: "italic" }],
+    pkg: "source-sans",
+    version: "3.52.0",
+    upstream: {
+      license: "LICENSE.md",
+      faces: [
+        { file: "WOFF2/VF/SourceSans3VF-Upright.ttf.woff2", style: "normal" },
+        { file: "WOFF2/VF/SourceSans3VF-Italic.ttf.woff2", style: "italic" },
+      ],
+    },
+    itemVersion: "0.1.1",
     subsets: ["latin", "latin-ext"],
     roles: ["body", "ui"],
     stack: "sans",
@@ -276,7 +294,7 @@ const families = [
     blurb: "A sturdy slab serif with print character, for headings and reading alike.",
     tags: ["slab", "serif", "print", "workshop", "journal"],
     useWhen: "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
-    avoidWhen: "Narrow price columns at heavy weights; sleek tech or luxury voices.",
+    avoidWhen: "Narrow price columns at heavy weights; sleek tech or luxury voices; tables and dates in its default oldstyle figures (set them with font-variant-numeric: lining-nums tabular-nums).",
   },
   {
     slug: "climate-crisis",
@@ -310,7 +328,7 @@ const families = [
     blurb: "A condensed poster face for Khmer and Latin headlines.",
     tags: ["display", "poster", "khmer", "condensed"],
     useWhen: "Short event or venue headlines, and Khmer-language sites that need a display face.",
-    avoidWhen: "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
+    avoidWhen: "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; dates or numbers, since its 1 is drawn like a capital I (set them in the text face); Khmer copy nobody fluent has checked.",
   },
   {
     slug: "instrument-sans",
@@ -397,7 +415,7 @@ const families = [
     blurb: "A calligraphic reading serif with angled strokes, a steady text rhythm and lively true italics.",
     tags: ["serif", "reading", "calligraphic", "long-form", "journal", "vietnamese", "cyrillic", "greek"],
     useWhen: "Field journals, independent publications and narrative brands with substantial copy.",
-    avoidWhen: "Utility-first pages, narrow labels and brands whose only text is a large, short title.",
+    avoidWhen: "Utility-first pages, narrow labels and brands whose only text is a large, short title; tables and dates in its default oldstyle figures (set them with font-variant-numeric: lining-nums tabular-nums).",
   },
   {
     slug: "unbounded",
@@ -487,11 +505,11 @@ const families = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// WOFF2 → fvar. The table directory gives each table's length in the decompressed stream; fvar is never transformed.
+// WOFF2 → tables. The table directory gives each table's length in the decompressed stream; fvar and name are never transformed.
 const knownTags = "cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill";
 const tagList = knownTags.match(/.{4}(?: |$)/g).map((tag) => tag.slice(0, 4));
 
-function readAxes(bytes, label) {
+function readTables(bytes, label) {
   if (bytes.toString("latin1", 0, 4) !== "wOF2") throw new Error(`${label}: not a WOFF2 file`);
   const numTables = bytes.readUInt16BE(12);
   const compressedLength = bytes.readUInt32BE(20);
@@ -515,27 +533,57 @@ function readAxes(bytes, label) {
     tables.push({ tag, length: transformed ? base128() : length });
   }
   const stream = brotliDecompressSync(bytes.subarray(offset, offset + compressedLength));
+  const found = new Map();
   let position = 0;
   for (const { tag, length } of tables) {
-    if (tag === "fvar") {
-      const fvar = stream.subarray(position, position + length);
-      const [major, axesOffset, axisCount, axisSize] = [0, 4, 8, 10].map((at) => fvar.readUInt16BE(at));
-      if (major !== 1 || axisSize !== 20) throw new Error(`${label}: unexpected fvar ${major}/${axisSize}`);
-      const fixed = (at) => Math.round((fvar.readInt32BE(at) / 65536) * 1000) / 1000;
-      return Array.from({ length: axisCount }, (_, axis) => {
-        const at = axesOffset + axis * axisSize;
-        return { tag: fvar.toString("latin1", at, at + 4), min: fixed(at + 4), default: fixed(at + 8), max: fixed(at + 12) };
-      });
-    }
+    found.set(tag, stream.subarray(position, position + length));
     position += length;
   }
   if (position !== stream.length) throw new Error(`${label}: table lengths ${position} don't add up to the stream's ${stream.length}`);
-  return [];
+  return found;
+}
+
+function readAxes(tables, label) {
+  const fvar = tables.get("fvar");
+  if (!fvar) return [];
+  const [major, axesOffset, axisCount, axisSize] = [0, 4, 8, 10].map((at) => fvar.readUInt16BE(at));
+  if (major !== 1 || axisSize !== 20) throw new Error(`${label}: unexpected fvar ${major}/${axisSize}`);
+  const fixed = (at) => Math.round((fvar.readInt32BE(at) / 65536) * 1000) / 1000;
+  return Array.from({ length: axisCount }, (_, axis) => {
+    const at = axesOffset + axis * axisSize;
+    return { tag: fvar.toString("latin1", at, at + 4), min: fixed(at + 4), default: fixed(at + 8), max: fixed(at + 12) };
+  });
+}
+
+// The copyright notice the face itself carries (name ID 0, Windows English), which OFL condition 2 requires every copy to keep.
+function readCopyright(tables, label) {
+  const name = tables.get("name");
+  if (!name) throw new Error(`${label}: no name table`);
+  const count = name.readUInt16BE(2);
+  const strings = name.readUInt16BE(4);
+  for (let index = 0; index < count; index++) {
+    const [platform, encoding, language, id, length, at] = [0, 2, 4, 6, 8, 10].map((field) => name.readUInt16BE(6 + index * 12 + field));
+    if (id !== 0 || platform !== 3 || encoding !== 1 || language !== 0x409) continue;
+    const text = Buffer.from(name.subarray(strings + at, strings + at + length)).swap16().toString("utf16le").trim();
+    if (text) return text;
+  }
+  throw new Error(`${label}: no Windows English copyright (name ID 0)`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const cdn = (pkg, version, path) => `https://cdn.jsdelivr.net/npm/${pkg}@${version}/${path}`;
+// Fontsource keeps faces under files/. Adobe's own packages (the only other publisher allowed, matching Site
+// Boulder's font-pack validator) keep their release layout at the package root.
+const adobe = new Set(["source-serif", "source-sans"]);
+// An Adobe face path is the shape Site Boulder's pack validator accepts, so an equivalent spelling ("./", "//", "..")
+// can never fetch the same bytes under a key the sha256 lock doesn't know.
+const adobeFace = /^WOFF2\/(?:VAR|VF)\/[A-Za-z0-9-]+\.ttf\.woff2$/;
+const assetPath = (pkg, version, file) => {
+  if (adobe.has(pkg) && !adobeFace.test(file)) throw new Error(`${pkg}@${version}: ${file} is not a canonical WOFF2/VAR or WOFF2/VF face path`);
+  return `${pkg}@${version}/${adobe.has(pkg) ? "" : "files/"}${file}`;
+};
+const assetUrl = (pkg, version, file) => `https://cdn.jsdelivr.net/npm/${assetPath(pkg, version, file)}`;
 const fetchOk = async (url) => {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(url).catch((error) => ({ ok: false, status: error.message }));
@@ -549,17 +597,17 @@ const binaryUrl = (hash) => `/_astro/sbo-fonts/${hash}.woff2`;
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;
 
 const previous = JSON.parse(await readFile(packPath, "utf8").catch(() => '{"fonts":[]}'));
-const recorded = new Map(previous.fonts.map((font) => [`${font.pkg}@${font.version}/files/${font.file}`, font.sha256]));
+const recorded = new Map(previous.fonts.map((font) => [assetPath(font.pkg, font.version, font.file), font.sha256]));
 
 // The bytes for one pinned file: the hydrated copy when its recorded hash matches, otherwise jsDelivr.
 async function bytesFor(pkg, version, file) {
-  const key = `${pkg}@${version}/files/${file}`;
+  const key = assetPath(pkg, version, file);
   const expected = recorded.get(key);
   if (expected && existsSync(join(cacheDir, `${expected}.woff2`))) {
     const cached = await readFile(join(cacheDir, `${expected}.woff2`));
     if (sha256(cached) === expected) return cached;
   }
-  const bytes = Buffer.from(await (await fetchOk(cdn(pkg, version, `files/${file}`))).arrayBuffer());
+  const bytes = Buffer.from(await (await fetchOk(assetUrl(pkg, version, file))).arrayBuffer());
   if (expected && sha256(bytes) !== expected) throw new Error(`${key}: sha256 ${sha256(bytes)} does not match the recorded ${expected}`);
   return bytes;
 }
@@ -567,34 +615,47 @@ async function bytesFor(pkg, version, file) {
 const range = (axis) => (axis.min === axis.max ? `${axis.min}` : `${axis.min} ${axis.max}`);
 
 async function buildFamily(spec) {
-  const [metadata, unicode, license] = await Promise.all([
-    fetchOk(cdn(spec.pkg, spec.version, "metadata.json")).then((response) => response.json()),
-    fetchOk(cdn(spec.pkg, spec.version, "unicode.json")).then((response) => response.json()),
-    fetchOk(cdn(spec.pkg, spec.version, "LICENSE")).then((response) => response.text()),
-  ]);
-  if (metadata.family !== spec.family) throw new Error(`${spec.pkg}: family is ${metadata.family}, not ${spec.family}`);
-  if (metadata.license?.type !== "OFL-1.1") throw new Error(`${spec.pkg}: expected OFL-1.1, got ${metadata.license?.type}`);
-  // Fontsource joins one copyright line per source file ("… Name-Italic.ttf: Copyright …"); keep each line once.
-  const copyright = [...new Set(metadata.license.attribution.split(/\s+\S+\.(?:ttf|otf): /).map((line) => line.trim()))].join(" ");
+  const upstream = spec.upstream;
+  if (upstream && !adobe.has(spec.pkg)) throw new Error(`${spec.pkg}: only Fontsource and Adobe's own Source packages are pinned`);
+  const [metadata, unicode, license] = await Promise.all(
+    upstream
+      ? [null, null, fetchOk(cdn(spec.pkg, spec.version, upstream.license)).then((response) => response.text())]
+      : [
+          fetchOk(cdn(spec.pkg, spec.version, "metadata.json")).then((response) => response.json()),
+          fetchOk(cdn(spec.pkg, spec.version, "unicode.json")).then((response) => response.json()),
+          fetchOk(cdn(spec.pkg, spec.version, "LICENSE")).then((response) => response.text()),
+        ],
+  );
+  if (upstream) {
+    if (!/SIL Open Font License, Version 1\.1/.test(license)) throw new Error(`${spec.pkg}: ${upstream.license} is not OFL-1.1`);
+  } else {
+    if (metadata.family !== spec.family) throw new Error(`${spec.pkg}: family is ${metadata.family}, not ${spec.family}`);
+    if (metadata.license?.type !== "OFL-1.1") throw new Error(`${spec.pkg}: expected OFL-1.1, got ${metadata.license?.type}`);
+  }
   const licenseFile = `${spec.slug}-LICENSE.txt`;
   const faces = [];
+  const notices = new Set();
   // Fontsource's own order: extended subsets first, so the basic Latin face wins where ranges overlap.
-  const subsets = [...spec.subsets].sort((a, b) => (a === "latin") - (b === "latin"));
-  for (const cut of spec.cuts)
-    for (const subset of subsets) {
-      if (!unicode[subset]) throw new Error(`${spec.pkg}: no ${subset} subset`);
-      const file = fileName(metadata.id, subset, cut);
+  const subsets = [...(spec.subsets ?? [])].sort((a, b) => (a === "latin") - (b === "latin"));
+  const plan = upstream
+    ? upstream.faces.map(({ file, style }) => ({ file, style, subset: "all" }))
+    : spec.cuts.flatMap((cut) => subsets.map((subset) => ({ file: fileName(metadata.id, subset, cut), style: cut.style, subset, cut })));
+  for (const { file, style, subset, cut } of plan) {
+      if (!upstream && !unicode[subset]) throw new Error(`${spec.pkg}: no ${subset} subset`);
       const bytes = await bytesFor(spec.pkg, spec.version, file);
       const hash = sha256(bytes);
-      const axes = readAxes(bytes, file);
-      for (const axis of axes) {
+      const tables = readTables(bytes, file);
+      const axes = readAxes(tables, file);
+      notices.add(readCopyright(tables, file));
+      for (const axis of upstream ? [] : axes) {
         const declared = metadata.variable?.[axis.tag];
         if (!declared || Number(declared.min) !== axis.min || Number(declared.max) !== axis.max)
           throw new Error(`${file}: fvar ${axis.tag} ${range(axis)} disagrees with metadata ${JSON.stringify(declared)}`);
       }
       const wght = axes.find(({ tag }) => tag === "wght");
       const wdth = axes.find(({ tag }) => tag === "wdth");
-      if (/^\d+$/.test(cut.file) && axes.length) throw new Error(`${file}: a static cut has axes`);
+      if (cut && /^\d+$/.test(cut.file) && axes.length) throw new Error(`${file}: a static cut has axes`);
+      if (upstream && !wght) throw new Error(`${file}: an upstream face must be variable in wght`);
       faces.push({
         sha256: hash,
         path: binaryUrl(hash),
@@ -605,16 +666,24 @@ async function buildFamily(spec) {
         file,
         subset,
         weight: wght ? range(wght) : /^\d+$/.test(cut.file) ? cut.file : "400",
-        style: cut.style,
+        style,
         axes,
         bytes: bytes.length,
         license: "OFL-1.1",
         licenseFile,
         _bytes: bytes,
         _stretch: wdth && `${wdth.min}% ${wdth.max}%`,
-        _range: unicode[subset],
+        _range: upstream ? null : unicode[subset],
       });
     }
+
+  // The faces' own notices decide attribution: Fontsource's metadata and LICENSE header credit Source Serif 4 and
+  // Source Sans 3 to "Google Inc.", while Adobe's notice (with its Reserved Font Name) is what the bytes carry.
+  const copyright = [...notices].join(" ");
+  const [header, ...rest] = license.split(/\n\n(?=This Font Software is licensed)/);
+  if (!rest.length) throw new Error(`${spec.pkg}: LICENSE has no "This Font Software is licensed" paragraph`);
+  // An upstream LICENSE is the publisher's own and ships verbatim.
+  const licenseText = upstream || [...notices].every((notice) => header.includes(notice)) ? license : [copyright, ...rest].join("\n\n");
 
   const css = [
     `/* Astro Blocks — font-${spec.slug} — MIT — https://github.com/${repository} */`,
@@ -623,7 +692,7 @@ async function buildFamily(spec) {
     `   Faces are byte-for-byte ${spec.pkg}@${spec.version} WOFF2, named by sha256 (src/data/font-pack.json). */`,
     ...faces.map((face) =>
       [
-        `/* ${face.pkg}@${face.version}/files/${face.file} */`,
+        `/* ${assetPath(face.pkg, face.version, face.file)} */`,
         "@font-face {",
         `  font-family: "${spec.family}";`,
         `  font-style: ${face.style};`,
@@ -632,7 +701,7 @@ async function buildFamily(spec) {
         "  font-display: swap;",
         ...(spec.sizeAdjust ? [`  size-adjust: ${spec.sizeAdjust};`] : []),
         `  src: url("..${face.path}") format("woff2");`,
-        `  unicode-range: ${face._range};`,
+        ...(face._range ? [`  unicode-range: ${face._range};`] : []),
         "}",
       ].join("\n"),
     ),
@@ -642,7 +711,7 @@ async function buildFamily(spec) {
   // Axes shared by the family, merged across styles and subsets (every face of a cut carries the same fvar).
   const axes = [];
   for (const face of faces) for (const axis of face.axes) if (!axes.some(({ tag }) => tag === axis.tag)) axes.push(axis);
-  const latinBytes = faces.filter(({ subset }) => subset === "latin").reduce((sum, { bytes }) => sum + bytes, 0);
+  const latinBytes = faces.filter(({ subset }) => subset === "latin" || subset === "all").reduce((sum, { bytes }) => sum + bytes, 0);
   const styles = [...new Set(faces.map(({ style }) => style))];
   const weights = [...new Set(faces.map(({ weight }) => weight))];
   const stack = `"${spec.family}", ${stacks[spec.stack]}`;
@@ -668,12 +737,15 @@ async function buildFamily(spec) {
       `Link the stylesheet in your page <head>: <link rel="stylesheet" href="/fonts/${spec.slug}.css" />`,
       `Choose a role in src/styles/theme.css, after your tokens: :root { ${tokens[0]}: ${stack}; }`,
       ...(companions.length ? [`Companion fonts by role: ${companions.map(({ slug, roles }) => `font-${slug} (${roles.join("/")})`).join(", ")}.`] : []),
-      `${describe}. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses.`,
+      upstream
+        ? `${describe}. These are Adobe's own unmodified variable fonts, one file per style carrying every script, so they keep the Reserved Font Name ‘Source’; a page downloads a style only when its text uses it.`
+        : `${describe}. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses.`,
       "The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export.",
-      `In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/${spec.pkg}@${spec.version}/LICENSE as public/_astro/sbo-fonts/licenses/${licenseFile}.`,
+      `In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/${spec.pkg}@${spec.version}/${upstream ? upstream.license : "LICENSE"} as public/_astro/sbo-fonts/licenses/${licenseFile}.`,
+      ...(licenseText === license ? [] : [`That file's copyright line is wrong; replace it with the notice in the stylesheet's banner, which the faces carry: ${copyright}`]),
     ].join(" "),
     meta: {
-      version: "0.1.0",
+      version: spec.itemVersion ?? "0.1.0",
       tags: ["typography", "font", ...spec.tags],
       useWhen: spec.useWhen,
       avoidWhen: spec.avoidWhen,
@@ -701,7 +773,7 @@ async function buildFamily(spec) {
     },
     files: [{ path: `public/fonts/${spec.slug}.css`, type: "registry:file", target: `~/public/fonts/${spec.slug}.css` }],
   };
-  return { spec, css, faces, item, licenseFile, license };
+  return { spec, css, faces, item, licenseFile, license: licenseText };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -713,8 +785,8 @@ async function hydrate(pack) {
   for (const font of pack.fonts) {
     const target = join(cacheDir, `${font.sha256}.woff2`);
     if (existsSync(target) && sha256(await readFile(target)) === font.sha256) continue;
-    const bytes = Buffer.from(await (await fetchOk(cdn(font.pkg, font.version, `files/${font.file}`))).arrayBuffer());
-    if (sha256(bytes) !== font.sha256 || bytes.length !== font.bytes) throw new Error(`${font.pkg}@${font.version}/files/${font.file}: served bytes don't match the pack`);
+    const bytes = Buffer.from(await (await fetchOk(assetUrl(font.pkg, font.version, font.file))).arrayBuffer());
+    if (sha256(bytes) !== font.sha256 || bytes.length !== font.bytes) throw new Error(`${assetPath(font.pkg, font.version, font.file)}: served bytes don't match the pack`);
     await writeFile(target, bytes);
     fetched += 1;
   }

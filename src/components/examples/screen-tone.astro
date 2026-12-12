@@ -11,7 +11,7 @@ import ScreenTone from "../ui/ScreenTone.astro";
   </ScreenTone>
 
   {/* Plan tiers told apart by pattern as well as color, each with its own label. */}
-  <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none;">
+  <ul style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none;">
     <li style="display: grid; gap: 0.5rem;">
       <ScreenTone shape="line" ratio="3 / 2" style="--screen-cell: 7px; --screen-angle: -45deg; --screen-dot: 50%;" />
       <span>Saver: lines</span>
@@ -27,7 +27,7 @@ import ScreenTone from "../ui/ScreenTone.astro";
   </ul>
 
   {/* A printed object with its own paper: dots grow with tone, and grain gives a stochastic ramp. */}
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem;">
     <ScreenTone mode="threshold" ratio="4 / 3" style="--tone-ground: #f4efe4; --tone-from: #c2410c; --tone-to: #1d2a33; --tone-angle: 120deg; --screen-cell: 11px; --screen-angle: 30deg;" />
     <ScreenTone mode="mask" shape="grain" ratio="4 / 3" style="--tone-ground: #f4efe4; --tone-from: #c2410c; --tone-to: #1d2a33; --tone-angle: 120deg; --screen-fade: 70%;" />
   </div>

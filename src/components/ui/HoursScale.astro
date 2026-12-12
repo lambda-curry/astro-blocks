@@ -73,12 +73,14 @@ const clock = (h: number) => {
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return { t: mm ? `${h12}:${String(mm).padStart(2, "0")}` : `${h12}`, m: hh < 12 ? "am" : "pm" };
 };
-// "5–10 pm", "10 am–2 pm", "noon–3 pm": the meridiem is said once when both ends share it.
+// "5–10 pm", "10 am–2 pm", "noon–3 pm": the meridiem is said once when both ends share it. A no-break space holds
+// "11 am" together and .join holds the dash, so a range is one word (see .join).
+const nbsp = "\u00a0";
 const range = (a: number, b: number) => {
   const x = clock(a);
   const y = clock(b);
-  const left = x.m && x.m === y.m ? x.t : [x.t, x.m].filter(Boolean).join(" ");
-  return `${left}–${[y.t, y.m].filter(Boolean).join(" ")}`;
+  const left = x.m && x.m === y.m ? x.t : [x.t, x.m].filter(Boolean).join(nbsp);
+  return { left: `${left}–`, right: [y.t, y.m].filter(Boolean).join(nbsp) };
 };
 // Kinds alternate between the bar and the alternate bar colour in order of first appearance.
 const kinds = [...new Set(all.map((s) => s.label ?? ""))];
@@ -113,7 +115,7 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
                     {i > 0 && <span class="sep">, </span>}
                     <span class="open">
                       {s.label && <span class:list={["kind", { alt: kind(s.label) === 1 }]}>{s.label} </span>}
-                      {s.time ?? range(s.a, s.b)}
+                      {s.time ?? <span class="range">{range(s.a, s.b).left}<span class="join" aria-hidden="true"></span>{range(s.a, s.b).right}</span>}
                     </span>
                   </>
                 ))}
@@ -209,6 +211,12 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
   }
+  /* A word joiner after the dash makes a computed range one word: lines break between the label and the range or
+     between openings, never inside "11 am–2 pm". It is generated content with empty alt text, so it stays out of
+     copied and accessible text. Unlike nowrap, a range wider than its whole column still breaks (overflow-wrap). */
+  .join::before {
+    content: "\2060" / "";
+  }
   .kind {
     color: var(--hours-kind, inherit);
     font: 650 0.7rem/1.2 var(--_label);
@@ -236,25 +244,34 @@ for (let h = Math.ceil(from / step) * step; h <= to; h += step) {
     .axis span:nth-child(even) {
       display: none;
     }
+    /* A wrapping line, not a grid: the hours sit beside the day while its longest range fits there, and drop under
+       it (still end-aligned) when they don't, so an unbreakable range never runs off the row at large text. */
     .day {
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-areas: "name time" "track track";
-      row-gap: 0.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
       padding-block: 0.65rem;
     }
-    .time {
-      text-align: end;
-    }
     .name {
-      grid-area: name;
+      flex: 0 1 auto;
+      padding-inline-end: 0;
     }
     .track {
-      grid-area: track;
+      flex: 1 0 100%;
+      order: 1;
       block-size: 0.85rem;
     }
     .time {
-      grid-area: time;
+      flex: 1 1 0;
       padding-inline-start: 0;
+      text-align: end;
+    }
+    /* The hours drop under the day rather than split a range: break-word (unlike the root's anywhere) leaves the whole
+       range as the min-content the drop-under keys on, and the max size caps that minimum at the row, so a range
+       wider than the whole row breaks instead of overflowing. */
+    .time {
+      max-inline-size: 100%;
+      overflow-wrap: break-word;
     }
   }
   @media (forced-colors: active) {

@@ -148,7 +148,7 @@
         "lambda-curry/astro-blocks/font-fredoka#v0.1.47",
         "lambda-curry/astro-blocks/font-source-sans-3#v0.1.47"
       ],
-      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fredoka.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/lunch-counter.css\"; It sets only type tokens, so colors, space and shape stay yours. Use Fredoka 620 for display and Source Sans 3 for body, menus and controls, with tabular figures in prices. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/fredoka.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/lunch-counter.css\"; It sets only type tokens, so colors, space and shape stay yours. Use Fredoka 620 for display and Source Sans 3 for body, menus and controls, with tabular figures in prices. The fonts are self-hosted WOFF2 pinned by sha256, and each face downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -185,7 +185,7 @@
         "lambda-curry/astro-blocks/font-alegreya#v0.1.47",
         "lambda-curry/astro-blocks/font-source-sans-3#v0.1.47"
       ],
-      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/alegreya.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/field-journal.css\"; It sets only type tokens, so colors, space and shape stay yours. Alegreya sets the display and body roles; set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. The fonts are self-hosted WOFF2 pinned by sha256, and each subset downloads only when a page uses it. Install one pairing per site, and only the one you use.",
+      "docs": "Link the font stylesheets in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/alegreya.css\" /> <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Then add one line at the top of your theme stylesheet, after your tokens: @import \"./pairings/field-journal.css\"; It sets only type tokens, so colors, space and shape stay yours. Alegreya sets the display and body roles; set font-family to var(--font-label, system-ui, sans-serif) in navigation and forms to keep controls sans. The fonts are self-hosted WOFF2 pinned by sha256, and each face downloads only when a page uses it. Install one pairing per site, and only the one you use.",
       "meta": {
         "version": "0.1.0",
         "tags": [
@@ -790,7 +790,7 @@
           "food"
         ],
         "useWhen": "Bakeries, confectioners, launches and craft brands with short, expressive headings over a plain text face.",
-        "avoidWhen": "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands.",
+        "avoidWhen": "Dense controls, small UI text or long body copy, especially at high softness; restrained finance or legal brands; price or time columns, since its figures are proportional and stay that way with tabular-nums.",
         "summary": "soft expressive display serif for display (link /fonts/fraunces.css)",
         "font": {
           "family": "Fraunces",
@@ -937,14 +937,14 @@
       "name": "font-source-serif-4",
       "type": "registry:item",
       "title": "Font: Source Serif 4",
-      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. Pair with Source Sans 3. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 246.6 KiB.",
+      "description": "A sturdy reading serif whose optical sizes tighten for headings and open up for text. Pair with Source Sans 3. wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 757.6 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-serif-4.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-source-sans-3 (body/ui). wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-serif-4-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-serif-4.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Serif 4\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif; } Companion fonts by role: font-source-sans-3 (body/ui). wght 200–900, opsz 8–60; upright and italic; Latin + Latin Extended. These are Adobe's own unmodified variable fonts, one file per style carrying every script, so they keep the Reserved Font Name ‘Source’; a page downloads a style only when its text uses it. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/source-serif@4.5.1/LICENSE.md as public/_astro/sbo-fonts/licenses/source-serif-4-LICENSE.txt.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "typography",
           "font",
@@ -1003,11 +1003,11 @@
               "max": 60
             }
           ],
-          "faces": 4,
-          "latinBytes": 252548,
-          "totalBytes": 463744,
+          "faces": 2,
+          "latinBytes": 775788,
+          "totalBytes": 775788,
           "license": "OFL-1.1",
-          "source": "@fontsource-variable/source-serif-4@5.3.1"
+          "source": "source-serif@4.5.1"
         }
       },
       "files": [
@@ -1329,14 +1329,14 @@
       "name": "font-source-sans-3",
       "type": "registry:item",
       "title": "Font: Source Sans 3",
-      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. Pair with Barlow Condensed or Alegreya. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 56.0 KiB.",
+      "description": "A humanist sans that stays comfortable over long instructions, with a real italic. Pair with Barlow Condensed or Alegreya. wght 200–900; upright and italic; Latin + Latin Extended. Self-hosted, OFL-1.1; Latin faces 301.0 KiB.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "foundation"
       ],
-      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-barlow-condensed (display/label), font-alegreya (reading/display). wght 200–900; upright and italic; Latin + Latin Extended. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.3.1/LICENSE as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
+      "docs": "Link the stylesheet in your page <head>: <link rel=\"stylesheet\" href=\"/fonts/source-sans-3.css\" /> Choose a role in src/styles/theme.css, after your tokens: :root { --font-body: \"Source Sans 3\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } Companion fonts by role: font-barlow-condensed (display/label), font-alegreya (reading/display). wght 200–900; upright and italic; Latin + Latin Extended. These are Adobe's own unmodified variable fonts, one file per style carrying every script, so they keep the Reserved Font Name ‘Source’; a page downloads a style only when its text uses it. The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export. In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/source-sans@3.52.0/LICENSE.md as public/_astro/sbo-fonts/licenses/source-sans-3-LICENSE.txt.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "typography",
           "font",
@@ -1388,11 +1388,11 @@
               "max": 900
             }
           ],
-          "faces": 4,
-          "latinBytes": 57332,
-          "totalBytes": 176916,
+          "faces": 2,
+          "latinBytes": 308184,
+          "totalBytes": 308184,
           "license": "OFL-1.1",
-          "source": "@fontsource-variable/source-sans-3@5.3.1"
+          "source": "source-sans@3.52.0"
         }
       },
       "files": [
@@ -1660,7 +1660,7 @@
           "journal"
         ],
         "useWhen": "Workshops, education and illustrated journals that want sturdy print lettering in one family.",
-        "avoidWhen": "Narrow price columns at heavy weights; sleek tech or luxury voices.",
+        "avoidWhen": "Narrow price columns at heavy weights; sleek tech or luxury voices; tables and dates in its default oldstyle figures (set them with font-variant-numeric: lining-nums tabular-nums).",
         "summary": "sturdy print slab for display and reading (link /fonts/zilla-slab.css)",
         "font": {
           "family": "Zilla Slab",
@@ -1804,7 +1804,7 @@
           "condensed"
         ],
         "useWhen": "Short event or venue headlines, and Khmer-language sites that need a display face.",
-        "avoidWhen": "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; Khmer copy nobody fluent has checked.",
+        "avoidWhen": "Long text; Latin Extended (it has none); prices in £ or €, en dashes, middle dots, ° and curly quotes, which its Latin face lacks; dates or numbers, since its 1 is drawn like a capital I (set them in the text face); Khmer copy nobody fluent has checked.",
         "summary": "condensed Khmer poster face for display (link /fonts/koulen.css)",
         "font": {
           "family": "Koulen",
@@ -2183,7 +2183,7 @@
           "greek"
         ],
         "useWhen": "Field journals, independent publications and narrative brands with substantial copy.",
-        "avoidWhen": "Utility-first pages, narrow labels and brands whose only text is a large, short title.",
+        "avoidWhen": "Utility-first pages, narrow labels and brands whose only text is a large, short title; tables and dates in its default oldstyle figures (set them with font-variant-numeric: lining-nums tabular-nums).",
         "summary": "calligraphic reading serif for reading and display (link /fonts/alegreya.css)",
         "font": {
           "family": "Alegreya",
@@ -3028,7 +3028,7 @@
       ],
       "docs": "Import from src/components/ui/AnnotatedFigure.astro. Pass image for a photo, or put an SVG diagram in the default slot. markers are numbered in order; each has x and y (percentages of the figure, 0 to 100) where its number sits, a label and text for the key, an optional point that a leader line runs to, and an optional href that makes the marker a link with a 44px target. The key is an ordered list named by keyLabel; it sits beside the figure when the container is 44rem or wider (layout=\"beside\") or always below it (layout=\"below\"). The image keeps its natural aspect ratio so markers stay on their spot; don't crop it with object-fit. Knobs: --marker-bg and --marker-ink (text and background by default), --marker-size.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "diagram",
           "callout",
@@ -3069,7 +3069,7 @@
       ],
       "docs": "Import from src/components/ui/HoursScale.astro. days are in the owner's order: { day, spans?: [{ from, to, label?, time? }], note? }. from and to are 24-hour times (\"17:00\"); an end before the start runs past midnight. A day with no spans reads \"Closed\" (closedLabel), or its note. label names a kind of opening (\"Dinner\", \"Brunch\", \"Lane swim\"); kinds alternate between --hours-bar (the accent) and --hours-bar-alt (muted) in order of first appearance. Each row prints its hours as text, computed as \"5–10 pm\" or \"10 am–2 pm\" with the meridiem said once, or the owner's own time wording; that text is what screen readers, copy and no-CSS get, and the bars and axis are aria-hidden. axis { from, to } fixes the span; by default it runs an hour either side of the earliest opening and latest close. caption adds a line under the chart. --hours-kind and --hours-kind-alt colour the kind labels (inherit by default; check their contrast against the background). Wide containers: day, bar, hours in three columns (--hours-name-width 8rem, --hours-time-width 11rem). Under 36rem: the day and its hours on one line and the bar full width under them. Rules follow --color-rule. Only the hours the owner gave: never fill a missing day or an unknown close with a guess.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "technique",
           "hours",
@@ -3112,9 +3112,9 @@
       "categories": [
         "technique"
       ],
-      "docs": "Import from src/components/ui/CapacityDots.astro. rooms: [{ name, seats, note? }], seats a whole number from 1 to 2000 exactly as the owner gives it: exactly that many dots or places are drawn, never rounded or padded. note is one short fact in the owner's words (\"300 standing\"). arrangement=\"grid\" (default) draws one dot per seat in a landscape block; every room shares one column count and one pitch, so a 220-seat hall is drawn at the same dot size as an 80-seat room and visibly larger; rooms sit side by side and wrap. arrangement=\"table\" draws each room as one long table with a chair and place setting per seat (one at each end from six seats, the rest down the sides); rooms over 48 seats fall back to the grid. Each room's name and \"220 seated · 300 standing\" are text (unit sets the word), the drawing is aria-hidden, and a key reads \"Each dot is one seat.\" or \"One place per seat.\" (caption overrides). The shared pitch is at most --capacity-pitch (1rem) and shrinks so the largest room fits its container. Colours: --capacity-dot (text), --capacity-dot-alt (accent, every second room), --capacity-line, --capacity-paper (surface), --capacity-place (accent); room names take the display face, with --capacity-name-stretch and --capacity-name-transform for a condensed or capitalised brand. It is not a floor plan: never place rooms, doors or tables where the owner hasn't.",
+      "docs": "Import from src/components/ui/CapacityDots.astro. rooms: [{ name, seats, note? }], seats a whole number from 0 to 2000 exactly as the owner gives it: exactly that many dots or places are drawn, never rounded or padded. 0 (a room closed or sold out) draws an empty dashed outline beside \"0 seated\"; say why in note. note is one short fact in the owner's words (\"300 standing\"). arrangement=\"grid\" (default) draws one dot per seat in a landscape block; every room shares one column count and one pitch, so a 220-seat hall is drawn at the same dot size as an 80-seat room and visibly larger; rooms sit side by side and wrap. arrangement=\"table\" draws each room as one long table with a chair and place setting per seat (one at each end from six seats, the rest down the sides); rooms over 48 seats fall back to the grid. Each room's name and \"220 seated · 300 standing\" are text (unit sets the word), the drawing is aria-hidden, and a key reads \"Each dot is one seat.\" or \"One place per seat.\" (caption overrides). The shared pitch is at most --capacity-pitch (1rem) and shrinks so the largest room fits its container. Colours: --capacity-dot (text), --capacity-dot-alt (accent, every second room), --capacity-line, --capacity-paper (surface), --capacity-place (accent); room names take the display face, with --capacity-name-stretch and --capacity-name-transform for a condensed or capitalised brand. It is not a floor plan: never place rooms, doors or tables where the owner hasn't.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "tags": [
           "technique",
           "capacity",
@@ -3432,14 +3432,14 @@
       "name": "marginalia",
       "type": "registry:item",
       "title": "Marginalia",
-      "description": "Gives long reading a second voice: margin notes beside the paragraph they belong to, running section labels, and a colophon rail of facts, all falling back into reading order as indented asides on narrow screens. One small CSS file; no JavaScript.",
+      "description": "Gives long reading a second voice: margin notes beside the paragraph they belong to, running section labels, and a colophon rail of facts, all falling back into reading order as indented asides in narrow columns. One small CSS file; no JavaScript.",
       "author": "Lambda Curry <https://github.com/lambda-curry>",
       "categories": [
         "technique"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/marginalia.css\"; (or import it once in your layout). Markup: <div class=\"marginalia\"> around the text; put each <aside class=\"margin-note\"> just before the paragraph it annotates, and open a section with <p class=\"section-index\"><span>02</span> Name</p>. Below a 60rem viewport there is no margin column and notes read inline, in order; place it in a column at least about 44rem wide. <dl class=\"colophon\"> sets facts in a ruled row. Knobs: --margin-width, --margin-gap, --measure, --note-rule. Contrasting uses: a land trust's annual report with figures in the margin, an architect's project essay with dates and materials, a law firm's guide with citations. Pairs with type-lockup and hero-editorial.",
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/marginalia.css\"; (or import it once in your layout). Markup: <div class=\"marginalia\"> around the text; put each <aside class=\"margin-note\"> just before the paragraph it annotates, and open a section with <p class=\"section-index\"><span>02</span> Name</p>. The margin column opens when the nearest container is at least 44rem wide, so give the parent container-type: inline-size; narrower, or with no container, notes read inline, in order. <dl class=\"colophon\"> sets facts in a ruled row. Knobs: --margin-width, --margin-gap, --measure, --note-rule. Contrasting uses: a land trust's annual report with figures in the margin, an architect's project essay with dates and materials, a law firm's guide with citations. Pairs with type-lockup and hero-editorial.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "placement": "inline",
         "tags": [
           "technique",
@@ -3517,9 +3517,9 @@
       "categories": [
         "technique"
       ],
-      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/color-field.css\"; (or import it once in your layout). Markup: class=\"field-wash\", \"field-split\" or \"field-horizon\" on any section or card. Knobs: --field-base (the ground, --color-bg), --field-tint (--color-accent), --field-strength (22%), --field-angle (160deg), --field-split (62%), --field-steps (30%). Every color re-themes with the site. Measure text where the field is strongest; at the default strength the wash keeps body text at 4.5:1 on light themes. Under prefers-contrast: more the field drops to its base; under forced colors it is removed. Contrasting uses: a clinic's teal wash behind a vaccine notice, a gallery's red and stone split like its façade, a landscape practice's moss horizon. Different from grain, which adds texture, and from a gradient mesh, which this deliberately is not.",
+      "docs": "Add one line at the top of your theme stylesheet, after your tokens: @import \"./techniques/color-field.css\"; (or import it once in your layout). Markup: class=\"field-wash\", \"field-split\" or \"field-horizon\" on any section or card. Knobs: --field-base (the ground, --color-bg), --field-tint (--color-accent), --field-strength (22%), --field-angle (160deg), --field-split (62%), --field-steps (30%). The split turns into a bottom band on a phone or in a container 40rem or narrower (give a narrow column's parent container-type: inline-size). Every color re-themes with the site. Measure text where the field is strongest; at the default strength the wash keeps body text at 4.5:1 on light themes. Under prefers-contrast: more the field drops to its base; under forced colors it is removed. Contrasting uses: a clinic's teal wash behind a vaccine notice, a gallery's red and stone split like its façade, a landscape practice's moss horizon. Different from grain, which adds texture, and from a gradient mesh, which this deliberately is not.",
       "meta": {
-        "version": "0.1.0",
+        "version": "0.1.1",
         "placement": "inline",
         "tags": [
           "technique",
@@ -5509,7 +5509,7 @@
       ],
       "docs": "Import from src/components/blocks/FooterColophon.astro. columns are 2–4 { title, lines?, rows?, links? }: lines for an address or a note, rows for hours as label/value pairs, links set large for a phone number, email or directions. signoff is one closing sentence. links and credit sit in the bottom row. tone defaults to inverse; base draws a strong top rule. Art direction: --sec-colophon-signoff-size.",
       "meta": {
-        "version": "0.1.1",
+        "version": "0.1.2",
         "tags": [
           "footer",
           "visit",

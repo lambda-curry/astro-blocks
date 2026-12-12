@@ -4,7 +4,7 @@ The catalog offers 26 self-hosted families and seven optional token pairings. Bl
 
 ## Font catalog
 
-Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–4.9 KB). Its `@font-face` rules point at pinned Fontsource WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`, with Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses. No font bytes are in the registry or a draft.
+Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–4.9 KB). Its `@font-face` rules point at pinned WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`. Fontsource families carry Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses; Source Serif 4 and Source Sans 3 ship Adobe's whole variable fonts, one file per style. No font bytes are in the registry or a draft.
 
 | Item | Roles | Cut (axes read from the binary) | Latin faces |
 | --- | --- | --- | ---: |
@@ -95,6 +95,8 @@ Install a pairing when the site needs a type direction across multiple roles. Th
 
 ### Choosing one
 
+Editorial, Product, Warm and Tasting Room have no body italic, so `<em>` in their body text is a synthesized oblique; emphasise with weight, or set `font-synthesis-style: none`.
+
 - **Editorial** suits publications, studios, practices, hospitality, and any brand whose authority comes from writing. Instrument Serif is a narrow, high-contrast display face with one weight. It works when the page leans on scale contrast: a very large headline over quiet, small text. Avoid it for dense dashboards, long button labels, and UI-heavy pages. It is a display face, so never set body copy in it.
 - **Product** suits software, tools, services and fintech. The two Funnel faces share a skeleton, so headings and body feel like one voice at two volumes. Display uses tight tracking (-0.035em) at 600. Avoid it where warmth matters more than precision, for example food, kids or craft.
 - **Warm** suits community, food, wellness, education and local businesses. One family with two voices: Bricolage Grotesque's optical-size axis gives headings its tight, inky 96pt cut and body text its open text cut. The browser picks the cut from the font size, and measured widths confirm it does. Avoid it for luxury, legal and finance.
@@ -149,18 +151,18 @@ import "../styles/pairings/editorial.css";
 
 ## Binaries
 
-The WOFF2 files live outside the registry, in a pack described by [`src/data/font-pack.json`](../src/data/font-pack.json): for each face its sha256, its URL `/_astro/sbo-fonts/<sha256>.woff2`, its Fontsource package, version, file, subset, weight, style, `fvar` axes, size and license file, plus the verbatim upstream license for each family under `licenses`.
+The WOFF2 files live outside the registry, in a pack described by [`src/data/font-pack.json`](../src/data/font-pack.json): for each face its sha256, its URL `/_astro/sbo-fonts/<sha256>.woff2`, its package (Fontsource, or Adobe's own for the two Source families), version, file, subset, weight, style, `fvar` axes, size and license file, plus the verbatim upstream license for each family under `licenses`.
 
 - **Site Boulder** serves the pack's bytes in preview and copies the faces a site's stylesheets reference, with their licenses at `/_astro/sbo-fonts/licenses/<family>-LICENSE.txt`, into each release and export. The relative URL keeps a release's fonts inside that release.
 - **This repository** runs `node scripts/build-fonts.mjs --hydrate` before `npm run dev` and `npm run build`. It fills the gitignored `public/_astro/sbo-fonts/` from jsDelivr, verifying every sha256, and works offline once filled.
 - **Another Astro project** hydrates the selected faces locally before building:
-  1. For each `@font-face` in the installed `public/fonts/<slug>.css`, download `https://cdn.jsdelivr.net/npm/<pkg>@<version>/files/<file>` (named in the comment above the rule and in `src/data/font-pack.json`), verify its SHA-256 matches `<sha256>`, and save it at `public/_astro/sbo-fonts/<sha256>.woff2`.
+  1. For each `@font-face` in the installed `public/fonts/<slug>.css`, download the jsDelivr path named in the comment above the rule (`https://cdn.jsdelivr.net/npm/<path>`: `<pkg>@<version>/files/<file>` for Fontsource, `<pkg>@<version>/<file>` for Adobe's `source-serif` and `source-sans`), verify its SHA-256 matches `<sha256>`, and save it at `public/_astro/sbo-fonts/<sha256>.woff2`.
   2. Save the matching verbatim upstream license text from `src/data/font-pack.json`'s `licenses["<slug>-LICENSE.txt"]` at `public/_astro/sbo-fonts/licenses/<slug>-LICENSE.txt`.
   3. Wrap your token overrides in `:root { ... }` inside `src/styles/theme.css`.
 
 ## Licenses
 
-Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any package whose Fontsource metadata says otherwise. None declares a Reserved Font Name, so the subsets keep their names. The pairing faces:
+Every family in the catalog uses the SIL Open Font License 1.1, which allows commercial use, embedding and redistribution, and forbids selling the fonts on their own. `build-fonts.mjs` refuses any Fontsource package whose metadata says otherwise, and any upstream LICENSE that isn't OFL 1.1. Source Serif 4 and Source Sans 3 declare the Reserved Font Name ‘Source’ (Adobe), which a subset may not keep (OFL FAQ 2.6–2.8), so both ship Adobe's own unmodified variable fonts from its npm packages `source-serif` and `source-sans`: one file per style carrying every script (Serif 429 and 347 KB, Sans 170 and 138 KB). The other families declare no Reserved Font Name, and their Fontsource subsets keep their upstream names. The pairing faces:
 
 | Font | Copyright | Upstream |
 | --- | --- | --- |
@@ -171,7 +173,7 @@ Every family in the catalog uses the SIL Open Font License 1.1, which allows com
 
 - Each `public/fonts/*.css` starts with the registry's attribution line for its CSS (MIT), then a `/*!` comment with the family's copyright line, `SPDX-License-Identifier: OFL-1.1` and the path of its full license text. Keep that header.
 - Each WOFF2 carries its own copyright (name ID 0) and a link to the OFL (name ID 14), which [OFL FAQ 1.10](https://openfontlicense.org/ofl-faq/) calls legally sufficient. The verbatim upstream `LICENSE` of every family is in `font-pack.json` and is served beside the binaries.
-- The faces are byte-for-byte Fontsource WOFF2 subsets. The six faces the pairings shipped before (base64 in their CSS) have the same sha256 now.
+- Except Source Serif 4 and Source Sans 3, which are Adobe's unmodified release files, the faces are byte-for-byte Fontsource WOFF2 subsets. The six faces the pairings shipped before (base64 in their CSS) have the same sha256 now.
 
 ## Maintain
 

@@ -1,0 +1,127 @@
+---
+// Preview stage for Diptych: ports the Eastgate Museum Print Room's opening for "Line, Dot & Ground", stock diptych.css.
+// One approved plate twice: the lead is Hollar's moth at the file's own pixels (object-fit: none, placed by
+// object-position), the second steps down as the whole sheet, so scale is the pair's argument. Art-directed only
+// through the technique's knobs and the museum's own tokens; the plate resolves through src/data/gallery-media-urls.json.
+import "../../styles/techniques/diptych.css";
+import galleryMedia from "../../data/gallery-media-urls.json";
+
+const resolver = galleryMedia as { urls?: unknown; revision?: number } | null;
+const mapping = resolver?.urls;
+const urls = mapping && typeof mapping === "object" && !Array.isArray(mapping) ? (mapping as Record<string, unknown>) : undefined;
+const media = (path: string) => {
+  const hosted = urls?.[path];
+  if (typeof hosted === "string" && /^\/_emdash\/api\/media\/file\/[0-9A-HJKMNP-TV-Z]{26}\.jpe?g$/i.test(hosted)) return hosted;
+  return urls && resolver?.revision === 0 ? path : undefined;
+};
+const plate = media("/gallery/cma-2006-120.jpg");
+
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/eb-garamond.css" />
+      <link rel="stylesheet" href="/fonts/public-sans.css" />
+    </>
+  )
+}
+
+<section class="eastgate-diptych" aria-labelledby="eastgate-diptych-title">
+  <header class="head">
+    <h2 id="eastgate-diptych-title">Smaller than a postcard</h2>
+    <p>Line, Dot &amp; Ground. The Print Room, Eastgate Museum, until 15 March 2027.</p>
+  </header>
+  {
+    plate && (
+      <div class="diptych">
+        <div class="diptych-spread">
+          <figure class="diptych-lead">
+            <img class="zoom" src={plate} width="1254" height="893" alt="" loading="lazy" decoding="async" />
+            <figcaption>Hollar's moth at the full size of the museum's scan. Every grey on the wing is a crowd of etched strokes; where it darkens, they cross.</figcaption>
+          </figure>
+          <figure class="diptych-second">
+            <img src={plate} width="1254" height="893" alt="Etching of a moth, three butterflies and two beetles arranged on a white sheet." loading="lazy" decoding="async" />
+            <figcaption class="diptych-caption">
+              <strong>The whole sheet, 8.9&nbsp;×&nbsp;12.7&nbsp;cm.</strong> Wenceslaus Hollar, <cite>A Moth, Three Butterflies and Two Beetles</cite>, 1646. Etching. Cleveland Museum of Art, 2006.120. CC0.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  /* Eastgate's own theme, set the way an installed site sets it on :root: EB Garamond for reading and display, Public
+     Sans for labels, warm print-room paper and iron-gall ink, square corners. Yields to any gallery theme or style. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.eastgate-diptych)) {
+    --color-bg: #f4f1ea;
+    --color-surface: #ebe5d8;
+    --color-text: #211d18;
+    --color-muted: #5d554b;
+    --color-accent: #8b2e1e;
+    --color-on-accent: #fbf8f2;
+    --color-border: #9c9284;
+    --color-rule: #cdc4b3;
+    --color-focus: #8b2e1e;
+    --font-display: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    --font-body: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    --font-label: "Public Sans", system-ui, sans-serif;
+    --weight-display: 400;
+    --tracking-display: -0.018em;
+    --leading-display: 1.04;
+    --step--1: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+    --step-0: clamp(1.125rem, 1.06rem + 0.3vw, 1.3rem);
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+  }
+  .eastgate-diptych {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--space-6, 2rem);
+    padding-block: var(--space-7, 3rem);
+    overflow-wrap: anywhere;
+  }
+  .head {
+    display: grid;
+    gap: var(--space-3, 0.75rem);
+    max-inline-size: 40rem;
+  }
+  .head h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-5, clamp(2.6rem, 1.7rem + 4vw, 5rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+  .head p {
+    margin: 0;
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--color-muted, #555c62);
+  }
+  .eastgate-diptych .diptych {
+    --diptych-split: 7fr 4fr;
+    --diptych-offset: 18cqi;
+  }
+  /* The detail is the same file at its own pixels: no upscaling, so the strokes stay as sharp as the scan. */
+  .eastgate-diptych .zoom {
+    aspect-ratio: 490 / 390;
+    object-fit: none;
+    object-position: 92% 12%;
+    background: var(--color-surface, #f3f4f1);
+  }
+  /* The second caption laps 0.75rem into the lead's column; keep the lead's own caption clear of it. */
+  .diptych-lead figcaption {
+    padding-inline-end: 1.5rem;
+  }
+  .diptych-caption strong {
+    display: block;
+    font-weight: var(--weight-action, 600);
+  }
+</style>

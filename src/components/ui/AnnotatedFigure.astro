@@ -169,10 +169,14 @@ const at = ({ x, y }: Point) => `--x: ${x}%; --y: ${y}%`;
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
+  /* .annotated-media clips, so an edge marker is held in by its focus ring's reach (half the plate at hover scale,
+     plus the 5px offset and 3px outline), never less than half the 44px target, and never past the media's middle,
+     so a very short image can't reverse the bounds. */
   .annotated-marker {
+    --_inset: max(22px, calc(var(--_size) * 0.54 + 8px));
     position: absolute;
-    top: clamp(22px, var(--y), calc(100% - 22px));
-    left: clamp(22px, var(--x), calc(100% - 22px));
+    top: clamp(min(var(--_inset), 50%), var(--y), calc(100% - min(var(--_inset), 50%)));
+    left: clamp(min(var(--_inset), 50%), var(--x), calc(100% - min(var(--_inset), 50%)));
     box-shadow: 0 0 0 2px var(--_ink);
     text-decoration: none;
     translate: -50% -50%;
