@@ -128,9 +128,7 @@ const tags = [
   }
   .tags {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
     gap: var(--space-5, 1.5rem) var(--space-4, 1rem);
-    align-content: start;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -146,7 +144,7 @@ const tags = [
   }
   .tag b {
     font-family: var(--font-display, system-ui, sans-serif);
-    font-size: min(3rem, 16cqi);
+    font-size: min(3.5rem, 16cqi);
     white-space: nowrap;
     font-stretch: var(--display-stretch, 100%);
     font-weight: var(--weight-display, 650);
@@ -157,10 +155,25 @@ const tags = [
       grid-template-columns: 4.5rem minmax(0, 1fr);
     }
   }
+  /* The three tags sit in one row once the section can hold them, and stack until then, so none is left alone. */
+  @container (min-width: 36rem) {
+    .tags {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   @container (min-width: 50rem) {
-    .inner {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-      align-items: center;
+    .text {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--space-7, 3rem);
+      align-items: end;
+    }
+    .dek {
+      margin-block-end: 0;
+    }
+    .facts {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
   }
 </style>

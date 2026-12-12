@@ -8,8 +8,8 @@ const theme = Astro.url.searchParams.get("theme");
 const defaultLook = !theme || theme === "default";
 const spaces = [
   { name: "Main pool", seats: 30, note: "Lifeguard included" },
-  { name: "Learner pool", seats: 12, note: "Shallow water for lessons" },
-  { name: "Community room", seats: 24, note: "Step-free, kitchen next door" },
+  { name: "Learner pool", seats: 12, note: "Shallow" },
+  { name: "Community room", seats: 24, note: "Step-free, kitchen" },
 ];
 ---
 
@@ -54,7 +54,7 @@ const spaces = [
     overflow-wrap: anywhere;
     color: var(--color-text, #1b1f22);
     font-family: var(--font-body, system-ui, sans-serif);
-    --capacity-pitch: clamp(1rem, 3cqi, 2.15rem);
+    --capacity-pitch: clamp(1.625rem, 4.25cqi, 2.15rem);
   }
   .sluice-capacity-stage .mast,
   .sluice-capacity-stage .board {
