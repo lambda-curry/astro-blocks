@@ -28,6 +28,27 @@ const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "defau
 </nav>
 
 <script>
+  // A card shows its captured still under a theme that has one, and its live canvas under any other theme or when the
+  // still fails to load. The replacement keeps Frame's scoped-style attribute and the size it was rendered at.
+  const swap = (shown: HTMLImageElement | HTMLIFrameElement, canvas: string, still?: string) => {
+    const title = shown instanceof HTMLImageElement ? (shown.dataset.title ?? "") : shown.title;
+    const next = still ? document.createElement("img") : document.createElement("iframe");
+    for (const { name, value } of shown.attributes) if (name.startsWith("data-astro-cid") || name === "width" || name === "height") next.setAttribute(name, value);
+    next.setAttribute("loading", "lazy");
+    if (next instanceof HTMLImageElement) {
+      Object.assign(next, { alt: "", decoding: "async", src: still });
+      Object.assign(next.dataset, { frameStill: "", canvas, title });
+    } else {
+      Object.assign(next, { title, tabIndex: -1, src: canvas });
+      next.setAttribute("aria-hidden", "true");
+      next.dataset.frame = "";
+    }
+    shown.replaceWith(next);
+  };
+  const isStill = (target: EventTarget | null): target is HTMLImageElement => target instanceof HTMLImageElement && target.matches("img[data-frame-still]");
+  document.addEventListener("error", ({ target }) => isStill(target) && swap(target, target.dataset.canvas ?? ""), true);
+  for (const image of document.querySelectorAll<HTMLImageElement>("img[data-frame-still]")) if (image.complete && !image.naturalWidth) swap(image, image.dataset.canvas ?? "");
+
   for (const picker of document.querySelectorAll<HTMLElement>("[data-theme-picker]")) {
     picker.addEventListener("click", (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-theme]");
@@ -42,8 +63,22 @@ const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "defau
         toCanvas(url);
         link.href = url.pathname + url.search;
       }
+      for (const holder of document.querySelectorAll<HTMLElement>("[data-stills]")) {
+        const still = holder.dataset.stills?.split(" ").includes(theme) ? holder.dataset.still?.replace("{theme}", theme) : undefined;
+        const shown = holder.querySelector<HTMLImageElement | HTMLIFrameElement>("img[data-frame-still], iframe[data-frame]");
+        if (!shown) continue;
+        const canvas = new URL(shown instanceof HTMLImageElement ? (shown.dataset.canvas ?? "") : shown.src, location.href);
+        toCanvas(canvas);
+        const live = canvas.pathname + canvas.search;
+        if (still && shown instanceof HTMLImageElement) {
+          shown.src = still;
+          shown.dataset.canvas = live;
+        } else if (!still && shown instanceof HTMLIFrameElement) shown.src = live;
+        else swap(shown, live, still);
+      }
       // Only canvases take a theme; a composed page has its own art direction.
       for (const frame of document.querySelectorAll<HTMLIFrameElement>("iframe[data-frame]")) {
+        if (frame.closest("[data-stills]")) continue;
         const url = new URL(frame.src, location.href);
         if (!url.pathname.startsWith("/canvas/")) continue;
         toCanvas(url);

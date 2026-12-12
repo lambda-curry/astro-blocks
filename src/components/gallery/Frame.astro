@@ -10,14 +10,19 @@ interface Props {
   /** Thumbnails are decorative: no focus, no pointer, no screen reader announcement. */
   thumbnail?: boolean;
   lazy?: boolean;
+  /** A captured still of `src` (scripts/thumbnails.mjs), shown in place of the live document at the same geometry. */
+  image?: string;
 }
 
-const { src, title, device, height = device === "phone" ? 780 : 820, thumbnail = false, lazy = false } = Astro.props;
+const { src, title, device, height = device === "phone" ? 780 : 820, thumbnail = false, lazy = false, image } = Astro.props;
 const width = device === "phone" ? 390 : 1280;
 ---
 
 <div class:list={["frame", `device-${device}`, { thumbnail }]} style={`--w: ${width}; --h: ${height}`}>
   <div class="viewport">
+    {image ? (
+      <img src={image} alt="" width={width} height={height} loading={lazy ? "lazy" : undefined} decoding="async" data-frame-still data-canvas={src} data-title={title} />
+    ) : (
     <iframe
       src={src}
       title={title}
@@ -28,6 +33,7 @@ const width = device === "phone" ? 390 : 1280;
       aria-hidden={thumbnail ? "true" : undefined}
       data-frame
       data-fit={thumbnail ? undefined : ""}></iframe>
+    )}
   </div>
 </div>
 
@@ -72,7 +78,8 @@ const width = device === "phone" ? 390 : 1280;
     border-radius: calc(var(--radius-lg) + 0.75rem);
     border-color: color-mix(in oklab, var(--color-text) 88%, transparent);
   }
-  iframe {
+  iframe,
+  img {
     display: block;
     inline-size: calc(var(--w) * 1px);
     block-size: calc(var(--h) * 1px);
@@ -81,7 +88,8 @@ const width = device === "phone" ? 390 : 1280;
     transform: scale(var(--s));
     transform-origin: 0 0;
   }
-  .thumbnail iframe {
+  .thumbnail iframe,
+  .thumbnail img {
     pointer-events: none;
   }
   .device-desktop {

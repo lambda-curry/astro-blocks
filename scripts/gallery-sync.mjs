@@ -102,6 +102,7 @@ export async function manifest(baseRoot = root) {
     "src/data/gallery-props.json",
     "src/data/gallery-examples.json",
     "src/data/gallery-themes.json",
+    "src/data/gallery-thumbnails.json",
     "src/styles/theme.css",
     "src/styles/gallery-fonts.css",
     "src/styles/gallery-base.css",
