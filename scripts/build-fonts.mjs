@@ -487,11 +487,11 @@ const families = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// WOFF2 → fvar. The table directory gives each table's length in the decompressed stream; fvar is never transformed.
+// WOFF2 → tables. The table directory gives each table's length in the decompressed stream; fvar and name are never transformed.
 const knownTags = "cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill";
 const tagList = knownTags.match(/.{4}(?: |$)/g).map((tag) => tag.slice(0, 4));
 
-function readAxes(bytes, label) {
+function readTables(bytes, label) {
   if (bytes.toString("latin1", 0, 4) !== "wOF2") throw new Error(`${label}: not a WOFF2 file`);
   const numTables = bytes.readUInt16BE(12);
   const compressedLength = bytes.readUInt32BE(20);
@@ -515,22 +515,41 @@ function readAxes(bytes, label) {
     tables.push({ tag, length: transformed ? base128() : length });
   }
   const stream = brotliDecompressSync(bytes.subarray(offset, offset + compressedLength));
+  const found = new Map();
   let position = 0;
   for (const { tag, length } of tables) {
-    if (tag === "fvar") {
-      const fvar = stream.subarray(position, position + length);
-      const [major, axesOffset, axisCount, axisSize] = [0, 4, 8, 10].map((at) => fvar.readUInt16BE(at));
-      if (major !== 1 || axisSize !== 20) throw new Error(`${label}: unexpected fvar ${major}/${axisSize}`);
-      const fixed = (at) => Math.round((fvar.readInt32BE(at) / 65536) * 1000) / 1000;
-      return Array.from({ length: axisCount }, (_, axis) => {
-        const at = axesOffset + axis * axisSize;
-        return { tag: fvar.toString("latin1", at, at + 4), min: fixed(at + 4), default: fixed(at + 8), max: fixed(at + 12) };
-      });
-    }
+    found.set(tag, stream.subarray(position, position + length));
     position += length;
   }
   if (position !== stream.length) throw new Error(`${label}: table lengths ${position} don't add up to the stream's ${stream.length}`);
-  return [];
+  return found;
+}
+
+function readAxes(tables, label) {
+  const fvar = tables.get("fvar");
+  if (!fvar) return [];
+  const [major, axesOffset, axisCount, axisSize] = [0, 4, 8, 10].map((at) => fvar.readUInt16BE(at));
+  if (major !== 1 || axisSize !== 20) throw new Error(`${label}: unexpected fvar ${major}/${axisSize}`);
+  const fixed = (at) => Math.round((fvar.readInt32BE(at) / 65536) * 1000) / 1000;
+  return Array.from({ length: axisCount }, (_, axis) => {
+    const at = axesOffset + axis * axisSize;
+    return { tag: fvar.toString("latin1", at, at + 4), min: fixed(at + 4), default: fixed(at + 8), max: fixed(at + 12) };
+  });
+}
+
+// The copyright notice the face itself carries (name ID 0, Windows English), which OFL condition 2 requires every copy to keep.
+function readCopyright(tables, label) {
+  const name = tables.get("name");
+  if (!name) throw new Error(`${label}: no name table`);
+  const count = name.readUInt16BE(2);
+  const strings = name.readUInt16BE(4);
+  for (let index = 0; index < count; index++) {
+    const [platform, encoding, language, id, length, at] = [0, 2, 4, 6, 8, 10].map((field) => name.readUInt16BE(6 + index * 12 + field));
+    if (id !== 0 || platform !== 3 || encoding !== 1 || language !== 0x409) continue;
+    const text = Buffer.from(name.subarray(strings + at, strings + at + length)).swap16().toString("utf16le").trim();
+    if (text) return text;
+  }
+  throw new Error(`${label}: no Windows English copyright (name ID 0)`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -574,10 +593,9 @@ async function buildFamily(spec) {
   ]);
   if (metadata.family !== spec.family) throw new Error(`${spec.pkg}: family is ${metadata.family}, not ${spec.family}`);
   if (metadata.license?.type !== "OFL-1.1") throw new Error(`${spec.pkg}: expected OFL-1.1, got ${metadata.license?.type}`);
-  // Fontsource joins one copyright line per source file ("… Name-Italic.ttf: Copyright …"); keep each line once.
-  const copyright = [...new Set(metadata.license.attribution.split(/\s+\S+\.(?:ttf|otf): /).map((line) => line.trim()))].join(" ");
   const licenseFile = `${spec.slug}-LICENSE.txt`;
   const faces = [];
+  const notices = new Set();
   // Fontsource's own order: extended subsets first, so the basic Latin face wins where ranges overlap.
   const subsets = [...spec.subsets].sort((a, b) => (a === "latin") - (b === "latin"));
   for (const cut of spec.cuts)
@@ -586,7 +604,9 @@ async function buildFamily(spec) {
       const file = fileName(metadata.id, subset, cut);
       const bytes = await bytesFor(spec.pkg, spec.version, file);
       const hash = sha256(bytes);
-      const axes = readAxes(bytes, file);
+      const tables = readTables(bytes, file);
+      const axes = readAxes(tables, file);
+      notices.add(readCopyright(tables, file));
       for (const axis of axes) {
         const declared = metadata.variable?.[axis.tag];
         if (!declared || Number(declared.min) !== axis.min || Number(declared.max) !== axis.max)
@@ -615,6 +635,13 @@ async function buildFamily(spec) {
         _range: unicode[subset],
       });
     }
+
+  // The faces' own notices decide attribution: Fontsource's metadata and LICENSE header credit Source Serif 4 and
+  // Source Sans 3 to "Google Inc.", while Adobe's notice (with its Reserved Font Name) is what the bytes carry.
+  const copyright = [...notices].join(" ");
+  const [header, ...rest] = license.split(/\n\n(?=This Font Software is licensed)/);
+  if (!rest.length) throw new Error(`${spec.pkg}: LICENSE has no "This Font Software is licensed" paragraph`);
+  const licenseText = [...notices].every((notice) => header.includes(notice)) ? license : [copyright, ...rest].join("\n\n");
 
   const css = [
     `/* Astro Blocks — font-${spec.slug} — MIT — https://github.com/${repository} */`,
@@ -671,6 +698,7 @@ async function buildFamily(spec) {
       `${describe}. Each subset is its own @font-face with Fontsource's unicode-range, so a page downloads only the faces its text uses.`,
       "The stylesheet points at pinned WOFF2 files by sha256 under /_astro/sbo-fonts/; Site Boulder serves them in preview and includes them in release and export.",
       `In another Astro project, fetch each face from the jsDelivr path in the comment above it (https://cdn.jsdelivr.net/npm/<path>) into public/_astro/sbo-fonts/<sha256>.woff2 and save https://cdn.jsdelivr.net/npm/${spec.pkg}@${spec.version}/LICENSE as public/_astro/sbo-fonts/licenses/${licenseFile}.`,
+      ...(licenseText === license ? [] : [`That file's copyright line is wrong; replace it with the notice in the stylesheet's banner, which the faces carry: ${copyright}`]),
     ].join(" "),
     meta: {
       version: "0.1.0",
@@ -701,7 +729,7 @@ async function buildFamily(spec) {
     },
     files: [{ path: `public/fonts/${spec.slug}.css`, type: "registry:file", target: `~/public/fonts/${spec.slug}.css` }],
   };
-  return { spec, css, faces, item, licenseFile, license };
+  return { spec, css, faces, item, licenseFile, license: licenseText };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
