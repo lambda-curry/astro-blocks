@@ -6,25 +6,25 @@ import HoursScale from "../ui/HoursScale.astro";
 
 const theme = Astro.url.searchParams.get("theme");
 const defaultLook = !theme || theme === "default";
-const lane = (from: string, to: string, time: string) => ({ from, to, time, label: "Lane swim" });
-const publicSwim = (from: string, to: string, time: string) => ({ from, to, time, label: "Public swim" });
-const early = lane("07:00", "09:00", "7–9 am");
-const midday = publicSwim("11:00", "14:00", "11 am–2 pm");
+const lane = (from: string, to: string) => ({ from, to, label: "Lane swim" });
+const publicSwim = (from: string, to: string) => ({ from, to, label: "Public swim" });
+const early = lane("07:00", "09:00");
+const midday = publicSwim("11:00", "14:00");
 const days = [
   { day: "Monday", spans: [early, midday] },
   { day: "Tuesday", note: "Closed for cleaning" },
   { day: "Wednesday", spans: [early, midday] },
-  { day: "Thursday", spans: [early, publicSwim("15:00", "20:00", "3–8 pm")] },
+  { day: "Thursday", spans: [early, publicSwim("15:00", "20:00")] },
   { day: "Friday", spans: [early, midday] },
   {
     day: "Saturday",
     spans: [
-      lane("08:00", "09:30", "8–9:30 am"),
-      publicSwim("10:00", "12:00", "10 am–noon"),
-      publicSwim("13:00", "16:00", "1–4 pm"),
+      lane("08:00", "09:30"),
+      publicSwim("10:00", "12:00"),
+      publicSwim("13:00", "16:00"),
     ],
   },
-  { day: "Sunday", spans: [publicSwim("10:00", "15:00", "10 am–3 pm")] },
+  { day: "Sunday", spans: [publicSwim("10:00", "15:00")] },
 ];
 ---
 
