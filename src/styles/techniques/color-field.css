@@ -9,10 +9,12 @@
    Markup: <section class="field-wash">…</section>; any block or card works. Set the text color you measured.
    Knobs: --field-base (the ground, --color-bg), --field-tint (the hue mixed in, --color-accent), --field-strength (how much
    tint reaches the far side, 22%), --field-angle (the wash's or split's direction, 160deg), --field-split (where the split
-   falls, 62%; on phones it becomes a bottom band at --field-split-narrow, 82%) and --field-steps (the horizon's darkest
+   falls, 62%; at or below 40rem it becomes a bottom band at --field-split-narrow, 82%) and --field-steps (the horizon's darkest
    step, 30%; its bands fill the lower 45%, so pad the bottom and keep text above them). Measure text at the strongest point it crosses; the
    wash keeps 4.5:1 for body text at the default strength on light themes. The field is dropped under forced colors and
-   becomes the plain base under prefers-contrast: more. */
+   becomes the plain base under prefers-contrast: more. The split narrows on a phone viewport or in any container of
+   40rem or less, so a narrow column on a wide screen needs container-type: inline-size on the parent; without one,
+   the viewport rule still keeps the diagonal off phones. */
 .field-wash,
 .field-split,
 .field-horizon {
@@ -33,8 +35,16 @@
     color-mix(in oklab, var(--_tint) var(--_strength), var(--_base)) var(--_split-at, var(--field-split, 62%))
   );
 }
-/* On a phone a diagonal would cut through the copy, so the second plane becomes a band along the bottom. */
+/* In a narrow space a diagonal would cut through the copy, so the second plane becomes a band along the bottom. Both
+   rules set the same two properties: the viewport one keeps phones safe with no container, the container one catches
+   a narrow column on a wide screen. */
 @media (max-width: 40rem) {
+  .field-split {
+    --_split-angle: 180deg;
+    --_split-at: var(--field-split-narrow, 82%);
+  }
+}
+@container (max-width: 40rem) {
   .field-split {
     --_split-angle: 180deg;
     --_split-at: var(--field-split-narrow, 82%);
