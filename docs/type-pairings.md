@@ -4,7 +4,7 @@ The catalog offers 26 self-hosted families and seven optional token pairings. Bl
 
 ## Font catalog
 
-Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–4.9 KB). Its `@font-face` rules point at pinned Fontsource WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`, with Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses. No font bytes are in the registry or a draft.
+Each family is its own registry item, `font-<slug>`, that installs one small stylesheet, `public/fonts/<slug>.css` (1.2–4.9 KB). Its `@font-face` rules point at pinned WOFF2 files by content address, `../_astro/sbo-fonts/<sha256>.woff2`. Fontsource families carry Fontsource's own `unicode-range` per subset, so a page downloads only the faces its text uses; Source Serif 4 and Source Sans 3 ship Adobe's whole variable fonts, one file per style. No font bytes are in the registry or a draft.
 
 | Item | Roles | Cut (axes read from the binary) | Latin faces |
 | --- | --- | --- | ---: |
@@ -173,7 +173,7 @@ Every family in the catalog uses the SIL Open Font License 1.1, which allows com
 
 - Each `public/fonts/*.css` starts with the registry's attribution line for its CSS (MIT), then a `/*!` comment with the family's copyright line, `SPDX-License-Identifier: OFL-1.1` and the path of its full license text. Keep that header.
 - Each WOFF2 carries its own copyright (name ID 0) and a link to the OFL (name ID 14), which [OFL FAQ 1.10](https://openfontlicense.org/ofl-faq/) calls legally sufficient. The verbatim upstream `LICENSE` of every family is in `font-pack.json` and is served beside the binaries.
-- The faces are byte-for-byte Fontsource WOFF2 subsets. The six faces the pairings shipped before (base64 in their CSS) have the same sha256 now.
+- Except Source Serif 4 and Source Sans 3, which are Adobe's unmodified release files, the faces are byte-for-byte Fontsource WOFF2 subsets. The six faces the pairings shipped before (base64 in their CSS) have the same sha256 now.
 
 ## Maintain
 
