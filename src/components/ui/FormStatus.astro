@@ -36,6 +36,7 @@ const sent = state === "sent";
     <div class="body">
       <Heading class="title">{title}</Heading>
       {text && <p class="text">{text}</p>}
+      <slot />
       {
         sent && next.length > 0 && (
           <div class="next">
@@ -127,6 +128,9 @@ const sent = state === "sent";
     border-block-end: 3px solid var(--color-success, var(--color-accent, #1f4f5f));
     border-inline-end: 3px solid var(--color-success, var(--color-accent, #1f4f5f));
     rotate: 45deg;
+  }
+  .mark:dir(rtl)::before {
+    rotate: -45deg;
   }
   .title {
     margin: 0;

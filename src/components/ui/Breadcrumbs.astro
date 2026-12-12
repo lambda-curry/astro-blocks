@@ -82,8 +82,9 @@ const folds = items.length > 2;
     border-inline-end: 1.5px solid color-mix(in oklab, currentColor 55%, transparent);
     rotate: 45deg;
   }
+  /* The logical border already mirrors in RTL; turning it the other way points the chevron toward the next item. */
   li:dir(rtl) + li::before {
-    rotate: -135deg;
+    rotate: -45deg;
   }
   a,
   .current span {

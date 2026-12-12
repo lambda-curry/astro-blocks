@@ -40,10 +40,12 @@ type Props = Shared & (Numbered | Sequence);
 const { label = "Pagination", previousLabel = "Previous", nextLabel = "Next" } = Astro.props;
 
 const numbered = typeof Astro.props.current === "number" && typeof Astro.props.total === "number";
+// A page number read from a query string can be NaN; treat it as page 1 rather than rendering no links.
+const finite = (n: number, fallback: number) => (Number.isFinite(n) ? n : fallback);
 const pages = numbered ? (Astro.props as Shared & Numbered) : undefined;
 const sequence = numbered ? undefined : (Astro.props as Shared & Sequence);
-const total = pages ? Math.max(1, Math.floor(pages.total)) : 0;
-const current = pages ? Math.min(total, Math.max(1, Math.floor(pages.current))) : 0;
+const total = pages ? Math.max(1, Math.floor(finite(pages.total, 1))) : 0;
+const current = pages ? Math.min(total, Math.max(1, Math.floor(finite(pages.current, 1)))) : 0;
 const pageHref = (n: number) => (n === 1 && pages?.firstHref ? pages.firstHref : (pages?.href ?? "").replaceAll("{n}", String(n)));
 const pageLabel = pages?.pageLabel ?? "Page";
 const status = (pages?.statusLabel ?? "Page {current} of {total}").replaceAll("{current}", String(current)).replaceAll("{total}", String(total));
@@ -248,6 +250,13 @@ for (const n of shown) {
   .gap {
     color: var(--_muted);
   }
+  /* Forced colors drop backgrounds, so the current page's mark is drawn as a border. */
+  @media (forced-colors: active) {
+    .page[aria-current="page"]::before {
+      background: none;
+      border-block-start: 3px solid CanvasText;
+    }
+  }
   .status {
     display: none;
     margin: 0;
@@ -255,16 +264,22 @@ for (const n of shown) {
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     text-align: center;
   }
-  /* Narrow: the numbers give way to a plain "Page 4 of 12" between previous and next, which keep their width. */
+  /* Narrow: the numbers give way to a plain "Page 4 of 12" on its own line, above previous and next, which share
+     the row and wrap long labels rather than squeezing the status out. */
   @container (max-width: 32rem) {
     .numbered {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .pages {
       display: none;
     }
     .status {
       display: block;
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .edge.end .step {
+      text-align: end;
     }
   }
 

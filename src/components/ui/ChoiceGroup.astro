@@ -66,11 +66,14 @@ const lockedAnswer = (option: Choice) => type === "radio" && required && option.
 const hintId = hint ? `${groupId}-hint` : undefined;
 const errorId = error ? `${groupId}-error` : undefined;
 const description = [describedBy, hintId, errorId];
+// An error summary links to the group's id; a fieldset only takes that focus when it is focusable.
+const tabindex = attrs.tabindex ?? (error ? -1 : undefined);
 ---
 
 <fieldset
   {...attrs}
   id={groupId}
+  tabindex={tabindex}
   class:list={["choice-group", type, layout, { invalid: error }, className]}
   aria-describedby={description.filter(Boolean).join(" ") || undefined}
 >
@@ -143,6 +146,10 @@ const description = [describedBy, hintId, errorId];
     border-inline-start: 3px solid var(--_error);
     padding-inline-start: 0.75rem;
   }
+  .choice-group:focus {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
   legend {
     font-family: var(--field-label-font);
     letter-spacing: var(--field-label-tracking);
@@ -169,8 +176,9 @@ const description = [describedBy, hintId, errorId];
   .list .options {
     gap: 0.35rem;
   }
+  /* 9rem lets two tiles share a phone column inside a card, invalid inset included (two 144px tiles from 296px); wider, it wraps like any grid. */
   .tiles .options {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     grid-auto-rows: 1fr;
   }
   .option {
@@ -261,16 +269,16 @@ const description = [describedBy, hintId, errorId];
     font-variant-numeric: tabular-nums;
     font-weight: var(--weight-action, 600);
   }
+  /* The native input fills its option, unseen: the browser's "select one" bubble then points at the whole option
+     rather than a pixel at its corner, and a screen magnifier follows the option. */
   input {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    inline-size: 1px;
-    block-size: 1px;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
     margin: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    opacity: 0;
+    cursor: inherit;
   }
   .option:hover:where(:not(:has(:disabled))) {
     border-color: var(--action-outline-color, currentColor);
@@ -327,6 +335,9 @@ const description = [describedBy, hintId, errorId];
     border-inline-end: 2px solid currentColor;
     rotate: 45deg;
   }
+  .checkbox:dir(rtl) .indicator::after {
+    rotate: -45deg;
+  }
   .chips.radio .indicator {
     display: none;
   }
@@ -364,6 +375,12 @@ const description = [describedBy, hintId, errorId];
       color: Highlight;
     }
     .option:has(:disabled) .indicator {
+      color: GrayText;
+    }
+    /* A fixed answer keeps its heavy edge, dashed and in GrayText like every disabled option. */
+    .chips .option:has(:checked:disabled) {
+      border-style: dashed;
+      border-color: GrayText;
       color: GrayText;
     }
   }
