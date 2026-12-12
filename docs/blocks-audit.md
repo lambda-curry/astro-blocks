@@ -8,7 +8,7 @@
 
 **Wave 7 candidate (2026-12-12, SBO-132, proposal, unreleased):** shared fixes the Wave 7 study proved, each checked on a production build against stock v0.1.47 (`sbo132-evidence/candidate/`).
 
-- **`marginalia`:** the margin grid asked the viewport (60rem), so in a 340px desktop column it opened and left 108px for prose. It now asks the nearest container (52rem); with no container the notes stay in reading order, the safe direction. The example and the techniques S13 panel gained `container-type: inline-size`; canvas and techniques renders at 1440/768/390 are unchanged.
+- **`marginalia`:** the margin grid asked the viewport (60rem), so in a 340px desktop column it opened and left 108px for prose. It now asks the nearest container (44rem, which keeps a 29rem prose measure beside the 13rem margin); with no container the notes stay in reading order, the safe direction. The example and the techniques S13 panel gained `container-type: inline-size`; canvas and techniques renders at 1440/768/390 are unchanged.
 - **`color-field`:** the split's 40rem viewport rule missed a 340px column on a wide screen, so the diagonal crossed the title. An `@container (max-width: 40rem)` rule now sets the same two properties beside the viewport rule, so a missing container still keeps phones safe.
 - **`annotated-figure`:** an edge marker's focus ring was clipped by the media's `overflow: clip` (1px at the default plate at 1440, 6px at a 40px plate). The clamp inset is now `max(22px, size × 0.54 + 8px)`; 0px clipped in both.
 - **`capacity-dots`:** `seats: 0` threw, so a closed or sold-out room could not be shown. It now draws a dashed empty outline beside "0 seated" and the room's note, in grid and table arrangements.
