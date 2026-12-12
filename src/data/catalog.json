@@ -3603,8 +3603,8 @@
       "files": [
         {
           "target": "src/components/ui/CapacityDots.astro",
-          "bytes": 9107,
-          "sha256": "9264d1e2591c3e5f30fec4c9deee9ce3ae9ff99afb8a701235dcb52f3d754f28"
+          "bytes": 9292,
+          "sha256": "eac58da1b826f74ac74fd97193fea544c5ab29150495e82d4f336fd7c48cf1f4"
         }
       ],
       "import": "../components/ui/CapacityDots.astro",
@@ -3829,7 +3829,7 @@
       "title": "Type lockup",
       "description": "Makes a name, a date or a statement read as set rather than typed: a display line stacked with its label and a ruled meta line, optical cap-height trims, and a heavy brand underline or low highlight band. One small CSS file; no images or JavaScript.",
       "category": "technique",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "tags": [
         "technique",
         "typography",
@@ -3853,8 +3853,8 @@
       "files": [
         {
           "target": "src/styles/techniques/type-lockup.css",
-          "bytes": 5274,
-          "sha256": "c0d2322596c889157da4e866e743c9fb2b1ecf7e828534062b76a4b59593a7fd"
+          "bytes": 6027,
+          "sha256": "75ea1a0199d7202ef0d9e3419364a6af68742110d80d6d24f0682d773068047c"
         }
       ],
       "usage": "---\nimport \"../styles/techniques/type-lockup.css\";\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3rem; padding-block: 3rem;\">\n  {/* A branch library with no photography: the name, set and trimmed, is the sign over the door. */}\n  <hgroup class=\"lockup\" style=\"--lockup-size: clamp(2.75rem, 2rem + 4vw, 4.5rem);\">\n    <p class=\"lockup-label\">Branch 07</p>\n    <h2 class=\"lockup-display\">Eastside Library</h2>\n    <p class=\"lockup-meta\">Open late Thursdays · 220 Market Street</p>\n  </hgroup>\n\n  {/* One phrase carries the brand color, once; the rest of the sentence stays plain. */}\n  <div style=\"display: grid; gap: 1.5rem; align-content: start;\">\n    <p style=\"margin: 0; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.15; font-weight: 650;\">\n      Supper is served <mark class=\"mark-highlight\" style=\"--mark-color: #f2d57e;\">from six until late</mark>, every night but Monday.\n    </p>\n    <p style=\"margin: 0; font-size: 1.25rem; line-height: 1.5;\">\n      We fix what the big shops replace: <em class=\"mark-under\" style=\"--mark-weight: 0.12em;\">radios, lamps and record players</em>.\n    </p>\n  </div>\n</div>\n",
@@ -3901,7 +3901,7 @@
       "title": "Diptych",
       "description": "Sets two pictures as one editorial spread: a larger lead and a second that steps down by an offset, with an optional caption laid over the second's edge on its own paper, stacking in reading order at narrow widths. One small CSS file; no JavaScript.",
       "category": "technique",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "tags": [
         "technique",
         "diptych",
@@ -3923,8 +3923,8 @@
       "files": [
         {
           "target": "src/styles/techniques/diptych.css",
-          "bytes": 2680,
-          "sha256": "b4d234d5b2e17ab9f54d1663614a20ce90511424a7af3f9b40dd919a4d709000"
+          "bytes": 2765,
+          "sha256": "ed623b5fd0d384378cf3f1965f5a0c4e2b74dc002b57eb9e4a4ccb5b20fc115d"
         }
       ],
       "usage": "---\nimport \"../styles/techniques/diptych.css\";\n// Gallery art served from public/gallery/; pair two of the owner's own pictures that explain each other.\n---\n\n<div class=\"diptych\" style=\"padding-block: 3rem;\">\n  <div class=\"diptych-spread\">\n    <figure class=\"diptych-lead\">\n      <img src=\"/gallery/field.svg\" width=\"1200\" height=\"900\" alt=\"Open fields under a pale sky, a red barn at the edge\" loading=\"lazy\" decoding=\"async\" />\n      <figcaption>The site, before: four hectares of grazing on the edge of the village.</figcaption>\n    </figure>\n    <figure class=\"diptych-second\">\n      <img src=\"/gallery/atelier.svg\" width=\"1200\" height=\"1500\" alt=\"The finished reading room: an arched window, a long table and a tree\" loading=\"lazy\" decoding=\"async\" />\n      <figcaption class=\"diptych-caption\">The reading room, after. The window faces the same field.</figcaption>\n    </figure>\n  </div>\n</div>\n",
@@ -3959,8 +3959,8 @@
       "files": [
         {
           "target": "src/styles/techniques/marginalia.css",
-          "bytes": 4775,
-          "sha256": "7d57f54f28234759c7602ba4b5072181f4b8484b75cd1f75983df362ef7278e4"
+          "bytes": 4793,
+          "sha256": "f7c9df3819eba3951b20815eeee7054894a7ad3bad51dd86e9612002734d7272"
         }
       ],
       "usage": "---\nimport \"../styles/techniques/marginalia.css\";\n---\n\n<article style=\"container-type: inline-size; padding-block: 3rem;\">\n  {/* A land trust's annual report: the main column argues, the margin carries the figures and sources. */}\n  <div class=\"marginalia\">\n    <p class=\"section-index\"><span>02</span> The year on the land</p>\n    <h2 style=\"margin: 0 0 1rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.1;\">We planted less and kept more</h2>\n    <aside class=\"margin-note\">\n      <p><strong>3,800</strong> trees planted, against 6,000 in 2025.</p>\n      <p>Survival counted in October, two plots per site.</p>\n    </aside>\n    <p>\n      For the first time we planted fewer trees than the year before, on purpose. Three dry summers taught us that a hedge which survives is worth\n      more than two that don't, so the volunteers spent the spring watering, mulching and replacing guards instead of opening new ground.\n    </p>\n    <p>\n      The result is the best survival rate we have recorded. It is slower work and it photographs badly, but the hedges along Mill Brook are now\n      tall enough to shelter the lane.\n    </p>\n    <aside class=\"margin-note\">\n      <p>Survey by the county ecologist, published in full on our reports page.</p>\n    </aside>\n    <p>\n      Next year we return to new planting at the old pace, on the north field, with the watering rota already in place before the first tree goes in.\n    </p>\n  </div>\n  <dl class=\"colophon\" style=\"margin-top: 3rem;\">\n    <div><dt>Report</dt><dd>Annual review 2026</dd></div>\n    <div><dt>Written by</dt><dd>The trustees</dd></div>\n    <div><dt>Published</dt><dd>14 February 2027</dd></div>\n  </dl>\n</article>\n",

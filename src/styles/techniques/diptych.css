@@ -46,18 +46,19 @@
   .diptych.is-flipped .diptych-lead {
     order: 2;
   }
-  /* The caption overlaps the second picture's lower edge toward the lead, on its own paper, the way a magazine sets one. */
+  /* The caption overlaps the second picture's lower edge toward the lead, on its own paper, the way a magazine sets one.
+     It reaches across the gap and stops at the lead column, so it never covers the lead or its caption. */
   .diptych .diptych-caption {
     position: relative;
     z-index: 1;
     inline-size: fit-content;
     max-inline-size: 28ch;
-    margin: -2.25rem 0 0 calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)) - 0.75rem);
+    margin: -2.25rem 0 0 calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)));
     padding: 0.75rem 1rem;
     background: var(--diptych-paper, var(--color-bg, #ffffff));
     color: var(--color-text, #1b1f22);
   }
   .diptych.is-flipped .diptych-caption {
-    margin-inline: auto calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)) - 0.75rem);
+    margin-inline: auto calc(-1 * var(--diptych-gap, clamp(1rem, 3cqi, 2rem)));
   }
 }
