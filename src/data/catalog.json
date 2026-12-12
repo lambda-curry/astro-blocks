@@ -3933,7 +3933,7 @@
     {
       "name": "marginalia",
       "title": "Marginalia",
-      "description": "Gives long reading a second voice: margin notes beside the paragraph they belong to, running section labels, and a colophon rail of facts, all falling back into reading order as indented asides on narrow screens. One small CSS file; no JavaScript.",
+      "description": "Gives long reading a second voice: margin notes beside the paragraph they belong to, running section labels, and a colophon rail of facts, all falling back into reading order as indented asides in narrow columns. One small CSS file; no JavaScript.",
       "category": "technique",
       "version": "0.1.0",
       "tags": [
@@ -3959,11 +3959,11 @@
       "files": [
         {
           "target": "src/styles/techniques/marginalia.css",
-          "bytes": 4194,
-          "sha256": "cc8c758d74b3238f8553593b3513fd58ac2891cd3390fdae806821e807d817c4"
+          "bytes": 4374,
+          "sha256": "00015f2557e1addaf1640912fff5b2683326d24eb6afcd16175a95e8c68e364b"
         }
       ],
-      "usage": "---\nimport \"../styles/techniques/marginalia.css\";\n---\n\n<article style=\"padding-block: 3rem;\">\n  {/* A land trust's annual report: the main column argues, the margin carries the figures and sources. */}\n  <div class=\"marginalia\">\n    <p class=\"section-index\"><span>02</span> The year on the land</p>\n    <h2 style=\"margin: 0 0 1rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.1;\">We planted less and kept more</h2>\n    <aside class=\"margin-note\">\n      <p><strong>3,800</strong> trees planted, against 6,000 in 2025.</p>\n      <p>Survival counted in October, two plots per site.</p>\n    </aside>\n    <p>\n      For the first time we planted fewer trees than the year before, on purpose. Three dry summers taught us that a hedge which survives is worth\n      more than two that don't, so the volunteers spent the spring watering, mulching and replacing guards instead of opening new ground.\n    </p>\n    <p>\n      The result is the best survival rate we have recorded. It is slower work and it photographs badly, but the hedges along Mill Brook are now\n      tall enough to shelter the lane.\n    </p>\n    <aside class=\"margin-note\">\n      <p>Survey by the county ecologist, published in full on our reports page.</p>\n    </aside>\n    <p>\n      Next year we return to new planting at the old pace, on the north field, with the watering rota already in place before the first tree goes in.\n    </p>\n  </div>\n  <dl class=\"colophon\" style=\"margin-top: 3rem;\">\n    <div><dt>Report</dt><dd>Annual review 2026</dd></div>\n    <div><dt>Written by</dt><dd>The trustees</dd></div>\n    <div><dt>Published</dt><dd>14 February 2027</dd></div>\n  </dl>\n</article>\n",
+      "usage": "---\nimport \"../styles/techniques/marginalia.css\";\n---\n\n<article style=\"container-type: inline-size; padding-block: 3rem;\">\n  {/* A land trust's annual report: the main column argues, the margin carries the figures and sources. */}\n  <div class=\"marginalia\">\n    <p class=\"section-index\"><span>02</span> The year on the land</p>\n    <h2 style=\"margin: 0 0 1rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.1;\">We planted less and kept more</h2>\n    <aside class=\"margin-note\">\n      <p><strong>3,800</strong> trees planted, against 6,000 in 2025.</p>\n      <p>Survival counted in October, two plots per site.</p>\n    </aside>\n    <p>\n      For the first time we planted fewer trees than the year before, on purpose. Three dry summers taught us that a hedge which survives is worth\n      more than two that don't, so the volunteers spent the spring watering, mulching and replacing guards instead of opening new ground.\n    </p>\n    <p>\n      The result is the best survival rate we have recorded. It is slower work and it photographs badly, but the hedges along Mill Brook are now\n      tall enough to shelter the lane.\n    </p>\n    <aside class=\"margin-note\">\n      <p>Survey by the county ecologist, published in full on our reports page.</p>\n    </aside>\n    <p>\n      Next year we return to new planting at the old pace, on the north field, with the watering rota already in place before the first tree goes in.\n    </p>\n  </div>\n  <dl class=\"colophon\" style=\"margin-top: 3rem;\">\n    <div><dt>Report</dt><dd>Annual review 2026</dd></div>\n    <div><dt>Written by</dt><dd>The trustees</dd></div>\n    <div><dt>Published</dt><dd>14 February 2027</dd></div>\n  </dl>\n</article>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/marginalia#v0.1.47"
     },
     {
