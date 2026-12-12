@@ -528,10 +528,16 @@ const galleryProps = `{\n${catalog
   .filter((item) => propsFields.some((field) => item[field] !== undefined))
   .map((item) => `${JSON.stringify(item.name)}:${JSON.stringify(Object.fromEntries(propsFields.map((field) => [field, item[field]])))}`)
   .join(",\n")}\n}\n`;
+// `authored` marks an item whose stage art-directs its no-theme canvas: CSS under this guard applies only when no
+// gallery theme or style is set, so that view is the stage's own design, not what installs. The gallery opens such an
+// item on that view and labels it Authored, never Stock.
+const authoredGuard = /:root:not\(\[data-theme\]\):not\(\[data-style\]\)/;
+const authored = new Set(examples.filter(({ path }) => path.endsWith(".stage.astro") && authoredGuard.test(read(path))).map(({ name }) => name));
 const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, props: _props, types: _types, slots: _slots, passthrough: _passthrough, files, ...item }) => ({
   ...item,
   files: files.map(({ target }) => ({ target })),
   ...(usage && { example: true }),
+  ...(authored.has(item.name) && { authored: true }),
 }));
 // Stages and composed scenes add gallery-only example links. Keep these alongside the catalog usage paths.
 const demoSources = [

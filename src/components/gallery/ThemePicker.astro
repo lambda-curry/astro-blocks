@@ -3,26 +3,42 @@
 import themes from "../../data/gallery-themes.json";
 
 interface Props {
-  current: string;
+  /** The theme shown, or on the homepage without a query, each theme some card opens on. */
+  current: string | string[];
+  /** The theme this page shows without a query. The homepage has none: its cards each open on their item's own. */
+  home?: string;
+  /**
+   * What the canvas shows with no theme ("default"): `stock` is exactly what installs; `authored` is the stage's own
+   * art direction, which applies only without a theme; `mixed` is the homepage, where cards are either.
+   */
+  view: "stock" | "authored" | "mixed";
 }
 
-const { current } = Astro.props;
-// The gallery opens on its lead theme without a query; Stock then needs an explicit ?theme=default.
-const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
+const { current, home, view } = Astro.props;
+const shown = [current].flat();
+const stock = themes.find(({ id }) => id === "default")!;
+const unthemed = {
+  stock: { label: stock.label, note: stock.note },
+  authored: { label: "Authored", note: "This block's gallery stage, art-directed with no theme. Not what installs: the Usage snippet shows the block stock" },
+  mixed: { label: "Own design", note: "No theme: each block as its gallery stage shows it, stock unless the stage art-directs it. Every Usage snippet installs stock" },
+}[view];
 ---
 
-<nav class="theme-picker" aria-label="Preview theme" data-theme-picker data-lead={lead}>
+<nav class="theme-picker" aria-label="Preview theme" data-theme-picker data-home={home}>
   <span class="label" aria-hidden="true">Theme</span>
   <ul>
     {
-      themes.map((theme) => (
-        <li>
-          <a href={theme.id === lead ? "?" : `?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={theme.note}>
-            <span class:list={["swatch", `swatch-${theme.id}`]} aria-hidden="true" />
-            {theme.label}
-          </a>
-        </li>
-      ))
+      themes.map((theme) => {
+        const { label, note } = theme.id === "default" ? unthemed : theme;
+        return (
+          <li>
+            <a href={theme.id === home ? "?" : `?theme=${theme.id}`} aria-current={shown.includes(theme.id) ? "true" : undefined} data-theme={theme.id} title={note}>
+              <span class:list={["swatch", `swatch-${theme.id}`]} aria-hidden="true" />
+              {label}
+            </a>
+          </li>
+        );
+      })
     }
   </ul>
 </nav>
@@ -55,9 +71,10 @@ const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "defau
       if (!link) return;
       event.preventDefault();
       const theme = link.dataset.theme ?? "default";
-      // Canvases are Stock without a query; gallery pages are on the lead theme without one.
+      // A canvas has no theme without a query. A block page shows its home theme without one; the homepage has no home
+      // theme, so a chosen one always stays in the query.
       const toCanvas = (url: URL) => (theme === "default" ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
-      const apply = (url: URL) => (theme === picker.dataset.lead ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
+      const apply = (url: URL) => (theme === picker.dataset.home ? url.searchParams.delete("theme") : url.searchParams.set("theme", theme));
       for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-theme-canvas]")) {
         const url = new URL(link.href, location.href);
         toCanvas(url);

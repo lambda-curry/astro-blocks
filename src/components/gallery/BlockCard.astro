@@ -8,18 +8,24 @@ interface Props {
   description: string;
   tags: string[];
   category: string;
-  theme: string;
+  /** The theme chosen on the homepage; without one the card opens on its item's home theme. */
+  theme?: string;
+  /** The item's stage art-directs its no-theme canvas, so it opens there. */
+  authored?: boolean;
   thumbnailHeight: number;
 }
 
-const { name, title, description, tags, category, theme, thumbnailHeight } = Astro.props;
+const { name, title, description, tags, category, theme: chosen, authored, thumbnailHeight } = Astro.props;
 import themes from "../../data/gallery-themes.json";
 import thumbnails from "../../data/gallery-thumbnails.json";
 import catalog from "../../data/gallery-catalog.json";
 
-// Pages open on the lead theme without a query; a canvas without one is Stock, exactly what installs.
+// An item opens on its home theme: its stage's own design (no theme) when the stage art-directs one, else the lead
+// theme. Its block page shows the home theme without a query; a canvas has no theme without one.
 const lead = themes.find((entry) => "lead" in entry && entry.lead)?.id ?? "default";
-const pageQuery = theme === lead ? "" : `?theme=${theme}`;
+const home = authored ? "default" : lead;
+const theme = chosen ?? home;
+const pageQuery = theme === home ? "" : `?theme=${theme}`;
 const canvasQuery = theme === "default" ? "" : `?theme=${theme}`;
 // A captured still stands in for the live canvas under each theme that has one; any other theme, or a block added
 // after the stills were generated, keeps the live frame. The hosted gallery loads stills from this release's tag on
