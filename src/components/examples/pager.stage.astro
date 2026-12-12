@@ -155,8 +155,10 @@ const format = (date: string) => dateLabel.format(new Date(date));
   .station, .show-name, .record-date { font: 500 0.85rem/1.4 var(--font-label, monospace); }
   .station { margin: 0 0 0.55rem; }
   .lamp { display: inline-block; inline-size: 0.64em; aspect-ratio: 1; margin-inline-end: 0.45em; border-radius: 50%; background: var(--color-accent, #1f4f5f); }
-  h1, h2 { overflow-wrap: normal; margin: 0; letter-spacing: -0.052em; font-family: var(--font-display, system-ui, sans-serif); font-weight: var(--weight-display, 650); line-height: 1; }
+  h1, h2 { overflow-wrap: normal; margin: 0; letter-spacing: -0.052em; font-family: var(--font-display, system-ui, sans-serif); font-weight: var(--weight-display, 650); line-height: var(--leading-display, 1.08); }
   h1 { font-size: min(clamp(2.15rem, 1.25rem + 4.6cqi, 5rem), 13cqi); }
+  /* The tight art leading belongs to the default specimen; a theme or site style keeps its own display leading. */
+  :global(:root:not([data-theme]):not([data-style])) :is(h1, h2) { line-height: 1; }
   .show-name { margin: 0.55rem 0 0; color: var(--color-muted, #555c62); }
   .results { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 0.8rem; margin-block: 0.9rem 0.35rem; }
   .results p, .bound { margin: 0; color: var(--color-muted, #555c62); }

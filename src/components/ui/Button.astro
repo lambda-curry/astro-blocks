@@ -115,13 +115,13 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
   /* Forced colors drop the fill and the inset shadow, so a pressed outline takes the system's selected colours instead.
      It is a fill, not a line, so the focus ring can't hide it. */
   @media (forced-colors: active) {
-    .outline[aria-pressed="true"] {
+    .outline[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]) {
       forced-color-adjust: none;
       border-color: Highlight;
       background: Highlight;
       color: HighlightText;
     }
-    .outline[aria-pressed="true"]:focus-visible {
+    .outline[aria-pressed="true"]:not(:disabled, [aria-disabled="true"]):focus-visible {
       outline-color: CanvasText;
     }
   }

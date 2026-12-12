@@ -145,7 +145,9 @@ const groups = [
   }
   .lead { padding-block: clamp(1.7rem, 5vw, 4.1rem) clamp(1.5rem, 4vw, 3rem); }
   article { max-inline-size: 52rem; }
-  article h1 { overflow-wrap: normal; margin: 0.35rem 0 0.8rem; font: var(--weight-display, 650) min(clamp(2.2rem, 1.55rem + 2.8vw, 4.9rem), 13cqi)/0.99 var(--font-display, system-ui, sans-serif); letter-spacing: -0.045em; text-wrap: balance; }
+  article h1 { overflow-wrap: normal; margin: 0.35rem 0 0.8rem; font: var(--weight-display, 650) min(clamp(2.2rem, 1.55rem + 2.8vw, 4.9rem), 13cqi)/var(--leading-display, 1.08) var(--font-display, system-ui, sans-serif); letter-spacing: -0.045em; text-wrap: balance; }
+  /* The tight art leading belongs to the default specimen; a theme or site style keeps its own display leading. */
+  :global(:root:not([data-theme]):not([data-style])) article h1 { line-height: 0.99; }
   article p { margin: 0 0 0.55rem; max-inline-size: 58ch; }
   .archive-stamp, .byline, .visit-when { font: 500 0.85rem/1.4 var(--font-label, monospace); }
   .archive-stamp { color: var(--color-accent, #1f4f5f); }

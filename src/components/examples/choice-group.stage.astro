@@ -169,6 +169,10 @@ const defaultLook = !themeParam || themeParam === "default";
     font-stretch: 125%;
     font-weight: 800;
     letter-spacing: -0.01em;
+    line-height: var(--leading-display, 1.08);
+  }
+  /* The tight art leading belongs to the default specimen; a theme or site style keeps its own display leading. */
+  :global(:root:not([data-theme]):not([data-style])) h2 {
     line-height: 1.02;
   }
   .sub {

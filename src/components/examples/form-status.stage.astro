@@ -237,6 +237,10 @@ const receiptOf = (list: { value: string; receipt: string }[], value: string) =>
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--step-4, clamp(2.4rem, 1.8rem + 2.6vw, 3.6rem));
     font-weight: 300;
+    line-height: var(--leading-display, 1.08);
+  }
+  /* The tight art leading belongs to the default specimen; a theme or site style keeps its own display leading. */
+  :global(:root:not([data-theme]):not([data-style])) .no {
     line-height: 0.9;
   }
   .no small {

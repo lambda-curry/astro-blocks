@@ -117,11 +117,13 @@ const current = view === "shows" ? "Shows" : view === "show" ? showTitle : episo
   h1 {
     overflow-wrap: normal;
     margin: 0 0 1rem;
-    font: var(--weight-display, 650) min(clamp(2.15rem, 1.05rem + 5.5cqi, 6.1rem), 12cqi)/0.96 var(--font-display, system-ui, sans-serif);
+    font: var(--weight-display, 650) min(clamp(2.15rem, 1.05rem + 5.5cqi, 6.1rem), 12cqi)/var(--leading-display, 1.08) var(--font-display, system-ui, sans-serif);
     letter-spacing: -0.058em;
     text-wrap: balance;
   }
   .copy h1 { max-inline-size: 13ch; }
+  /* The tight art leading belongs to the default specimen; a theme or site style keeps its own display leading. */
+  :global(:root:not([data-theme]):not([data-style])) h1 { line-height: 0.96; }
   .copy p:not(.signal) { margin: 0 0 0.55rem; max-inline-size: 43ch; }
   .date { font: 500 0.85rem/1.4 var(--font-label, monospace); color: color-mix(in oklab, var(--_ink) 85%, var(--_water)); }
   .trail-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; min-inline-size: 44px; min-block-size: 44px; color: inherit; font-weight: 700; text-underline-offset: 0.24em; }
