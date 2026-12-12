@@ -3,8 +3,8 @@
 import themes from "../../data/gallery-themes.json";
 
 interface Props {
-  /** The theme shown, or on the homepage without a query, each theme some card opens on. */
-  current: string | string[];
+  /** The theme shown. The homepage without a query has none: its cards open on different themes, so no chip is current. */
+  current?: string;
   /** The theme this page shows without a query. The homepage has none: its cards each open on their item's own. */
   home?: string;
   /**
@@ -15,7 +15,6 @@ interface Props {
 }
 
 const { current, home, view } = Astro.props;
-const shown = [current].flat();
 const stock = themes.find(({ id }) => id === "default")!;
 const unthemed = {
   stock: { label: stock.label, note: stock.note },
@@ -32,7 +31,7 @@ const unthemed = {
         const { label, note } = theme.id === "default" ? unthemed : theme;
         return (
           <li>
-            <a href={theme.id === home ? "?" : `?theme=${theme.id}`} aria-current={shown.includes(theme.id) ? "true" : undefined} data-theme={theme.id} title={note}>
+            <a href={theme.id === home ? "?" : `?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={note}>
               <span class:list={["swatch", `swatch-${theme.id}`]} aria-hidden="true" />
               {label}
             </a>
