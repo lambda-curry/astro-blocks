@@ -1,0 +1,119 @@
+---
+// Preview stage for FooterMinimal: ports SILL's late-night episode log into the host's sign-off and request line.
+// FooterMinimal renders the new note slot for the telephone link.
+import FooterMinimal from "../blocks/FooterMinimal.astro";
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
+const tracks = [
+  { time: "10:38", title: "Bus Shelter Dub", artist: "Antenna Club" },
+  { time: "10:45", title: "Under the Lift Bridge", artist: "Ellis Tran" },
+  { time: "10:52", title: "Antenna with Snow", artist: "Tape Choir" },
+];
+---
+
+{defaultLook && <>
+  <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />
+  <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+</>}
+
+<div class:list={["sill-signoff", { "sill-default": defaultLook }]}>
+  <main class="rail">
+    <p class="tape-label">
+      <span><span class="lamp" aria-hidden="true"></span> SILL / 88.3 FM</span>
+      <span>3 DEC 2026 · DULUTH</span>
+    </p>
+    <div class="closing">
+      <section aria-labelledby="sill-last-tracks">
+        <h1 id="sill-last-tracks">The closing tracks</h1>
+        <p class="show" lang="es">Ruido de fondo</p>
+        <ul class="log" role="list">
+          {tracks.map(({ time, title, artist }) => (
+            <li>
+              <span class="time">{time} p.m.</span>
+              <span><strong>{title}</strong><span class="artist">{artist}</span></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="signoff" aria-labelledby="sill-goodnight">
+        <h2 id="sill-goodnight">See you<br />next&nbsp;Thursday.</h2>
+        <p>Tape Choir was the last one tonight. I left the booth window open a crack for the harbor. Thanks for keeping me company, Duluth.</p>
+        <p class="signature">Lucía Vidal</p>
+      </section>
+    </div>
+  </main>
+  <FooterMinimal
+    name="SILL Community Radio"
+    year={2026}
+    credit={{ label: "Built with Site Boulder", href: "https://siteboulder.com/" }}
+  >
+    <Fragment slot="note">Thursdays, 9–11 p.m. CT · Request line <a href="tel:+12185550148">(218) 555-0148</a></Fragment>
+  </FooterMinimal>
+</div>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body:has(.sill-signoff)) { background: #e7ebdd; }
+  .sill-signoff {
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-bg, #ffffff);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .sill-default {
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --color-text: #172b25;
+    --color-muted: #40574b;
+    --color-bg: #e7ebdd;
+    --color-surface: #d8e1d3;
+    --color-accent: #9d321e;
+    --color-focus: #9d321e;
+    --color-rule: #718277;
+    --weight-display: 750;
+    --radius-sm: 0px;
+    --width-content: 69rem;
+  }
+  .rail {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  main { container: closing-rail / inline-size; padding-block: clamp(1.2rem, 5vw, 3.6rem) clamp(2rem, 5vw, 4rem); }
+  .tape-label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 2rem;
+    padding-block: 0.6rem;
+    margin: 0 0 1.5rem;
+    border-block: 1px solid color-mix(in oklab, currentColor 38%, transparent);
+    font: 500 0.85rem/1.35 var(--font-label, monospace);
+  }
+  .lamp { display: inline-block; inline-size: 0.64em; aspect-ratio: 1; margin-inline-end: 0.45em; border-radius: 50%; background: var(--color-accent, #1f4f5f); }
+  .closing { display: grid; gap: 1.5rem clamp(1.5rem, 6cqi, 5rem); align-items: start; }
+  h1, h2 { overflow-wrap: normal; margin: 0; font-family: var(--font-display, system-ui, sans-serif); font-weight: var(--weight-display, 650); letter-spacing: -0.045em; line-height: 1; }
+  h1 { font-size: min(clamp(1.75rem, 5.8cqi, 2.85rem), 13cqi); }
+  .show { display: block; margin: 0.55rem 0 0; font: 400 0.94rem/1.4 var(--font-label, monospace); letter-spacing: 0; color: var(--color-muted, #555c62); }
+  .log { list-style: none; padding: 0; margin: 1rem 0 0; border-block-start: 2px solid; }
+  .log li {
+    display: grid;
+    grid-template-columns: minmax(0, 6.4rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.2rem 0.75rem;
+    padding-block: 0.7rem;
+    border-block-end: 1px solid color-mix(in oklab, currentColor 24%, transparent);
+  }
+  .time { font: 500 0.82rem/1.35 var(--font-label, monospace); }
+  .artist { display: block; color: var(--color-muted, #555c62); }
+  .signoff { container-type: inline-size; padding: clamp(1rem, 4cqi, 2.7rem); background: var(--color-surface, #f3f4f1); border-inline-start: 3px solid var(--color-accent, #1f4f5f); }
+  .signoff h2 { font-size: min(clamp(1.8rem, 8cqi, 3.5rem), 14cqi); }
+  .signoff p { max-inline-size: 37ch; margin: 0.8rem 0 0; }
+  .signoff .signature { margin-block-start: 1.1rem; font: 600 0.88rem/1.35 var(--font-label, monospace); }
+  @container closing-rail (min-width: 43rem) {
+    .closing { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); }
+    .signoff h2 { font-size: min(14cqi, 3.5rem); }
+  }
+  @container (max-width: 19rem) {
+    .log li { grid-template-columns: 1fr; }
+  }
+</style>

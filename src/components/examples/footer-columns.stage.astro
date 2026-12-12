@@ -1,0 +1,208 @@
+---
+// Preview stage for FooterColumns: ports SILL's archive ending and the volunteer station's directory.
+// This replaces the stock signature and groups locally, so tuning, the late shift and studio access can live together.
+const theme = Astro.url.searchParams.get("theme");
+const defaultLook = !theme || theme === "default";
+const groups = [
+  { title: "On the air", links: [
+    { label: "This week’s late shifts", href: "#sill-schedule" },
+    { label: "The midnight handoff", href: "#sill-archive-reading" },
+    { label: "Radio reception in Duluth", href: "#sill-reception" },
+  ] },
+  { title: "Work the booth", links: [
+    { label: "Visit or volunteer", href: "#sill-open-studio" },
+    { label: "Send us music", href: "mailto:music@sill.example" },
+    { label: "Pitch a show", href: "mailto:programming@sill.example" },
+  ] },
+  { title: "Support and policies", links: [
+    { label: "Donate", href: "#sill-donate" },
+    { label: "Access and transcripts", href: "#sill-access" },
+    { label: "Privacy", href: "#sill-privacy" },
+    { label: "Recording rights", href: "#sill-rights" },
+  ] },
+];
+---
+
+{defaultLook && <>
+  <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />
+  <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+</>}
+
+<div class:list={["sill-directory", { "sill-default": defaultLook }]}>
+  <p class="stage-note" role="note">Edited local copy of <code>FooterColumns.astro</code>. The Usage snippet shows it stock.</p>
+  <main class="rail lead">
+    <article id="sill-archive-reading">
+      <p class="archive-stamp">BOOTH LOG / 05 DEC 2026</p>
+      <h1>The midnight handoff</h1>
+      <p>I handed the booth over at midnight. The next host ran their finger down the log, found an empty line and wrote the name of the first record. That’s how you learn the room: one handoff at a time.</p>
+      <p class="byline">Ellis Tran · Small Hours</p>
+      <a class="link" href="#sill-schedule">See what’s on late this week ↓</a>
+    </article>
+  </main>
+  <footer class="footer-columns">
+    <div class="rail">
+      <div class="directory">
+        <div class="signal">
+          <a class="station" href="#sill-archive-reading" aria-label="SILL 88.3 FM, back to the archive reading">
+            <span class="call">sill<span class="lamp" aria-hidden="true"></span></span>
+            <span class="fm">88.3 FM</span>
+          </a>
+          <p class="reception" id="sill-reception"><strong>Tune in around Duluth.</strong> Set a radio to 88.3 FM. If the signal is faint indoors, try a window.</p>
+          <div class="late" id="sill-schedule">
+            <h2>Late shifts <span>CT</span></h2>
+            <ul role="list">
+              <li><span>Thu 9 p.m.</span><strong lang="es">Ruido de fondo</strong></li>
+              <li><span>Sat midnight</span><strong>Small Hours</strong></li>
+              <li><span>Sun 4 p.m.</span><strong lang="es">Voces del río</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="groups">
+          {groups.map(({ title, links }) => (
+            <nav aria-label={title}>
+              <h2>{title}</h2>
+              <ul role="list">
+                {links.map(({ label, href }) => <li><a class="link" {href}>{label}</a></li>)}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <section class="visit" id="sill-open-studio" aria-labelledby="sill-visit-title">
+          <p class="visit-when">FIRST SATURDAY / NOON–3</p>
+          <h2 id="sill-visit-title">Open studio</h2>
+          <p>W. Superior St near 19th Ave W, Lincoln Park. Ask for the step-free entrance off the side lane.</p>
+          <p>Want to volunteer? Come at noon to meet the engineer and shadow a 30-minute shift.</p>
+          <a class="link" href="mailto:volunteer@sill.example?subject=Shadow%20a%20booth%20shift">Ask to shadow a shift</a>
+          <a class="link" href="tel:+12185550148" aria-label="Request line: (218) 555-0148">(218) 555-0148</a>
+        </section>
+      </div>
+      <section class="station-info" id="sill-donate" tabindex="-1" aria-labelledby="sill-donate-title">
+        <h2 id="sill-donate-title">Donate</h2>
+        <p>Listener gifts cover the transmitter’s power bill and the booth’s record sleeves. Bring a gift to <a class="link" href="#sill-open-studio">Open studio</a>.</p>
+      </section>
+      <section class="station-info" id="sill-access" tabindex="-1" aria-labelledby="sill-access-title">
+        <h2 id="sill-access-title">Access and transcripts</h2>
+        <p>Use the level entrance off the side lane. To request a transcript, <a class="link" href="mailto:hello@sill.example?subject=Transcript%20request">send the show name and date</a>.</p>
+      </section>
+      <section class="station-info" id="sill-privacy" tabindex="-1" aria-labelledby="sill-privacy-title">
+        <h2 id="sill-privacy-title">Privacy</h2>
+        <p>Request-line messages go to the host on duty. Hosts ask before naming a caller on air.</p>
+      </section>
+      <section class="station-info" id="sill-rights" tabindex="-1" aria-labelledby="sill-rights-title">
+        <h2 id="sill-rights-title">Recording rights</h2>
+        <p>Before rebroadcasting a clip, <a class="link" href="mailto:programming@sill.example?subject=Recording%20rights">ask the programming team</a> about the recording and the music in it.</p>
+      </section>
+      <div class="bottom">
+        <p>© 2026 SILL Community Radio</p>
+        <a class="link" href="mailto:hello@sill.example">hello@sill.example</a>
+        <a class="link" href="https://siteboulder.com/">Built with Site Boulder</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body:has(.sill-directory)) { background: #e7ebdd; }
+  .sill-directory {
+    container-type: inline-size;
+    --_rail: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-bg, #ffffff);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .sill-default {
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --color-text: #172b25;
+    --color-muted: #40574b;
+    --color-bg: #e7ebdd;
+    --color-surface: #d8e1d3;
+    --color-accent: #9d321e;
+    --color-focus: #9d321e;
+    --color-inverse-bg: #152a26;
+    --color-inverse-text: #edf0e1;
+    --sill-lamp: #ff917a;
+    --weight-display: 750;
+    --width-content: 69rem;
+  }
+  .stage-note {
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding: 0.5rem var(--_rail);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 18%, transparent);
+    color: var(--color-muted, #555c62);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .stage-note strong { color: var(--color-text, #1b1f22); }
+  .rail {
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  .lead { padding-block: clamp(1.7rem, 5vw, 4.1rem) clamp(1.5rem, 4vw, 3rem); }
+  article { max-inline-size: 52rem; }
+  article h1 { overflow-wrap: normal; margin: 0.35rem 0 0.8rem; font: var(--weight-display, 650) min(clamp(2.2rem, 1.55rem + 2.8vw, 4.9rem), 13cqi)/0.99 var(--font-display, system-ui, sans-serif); letter-spacing: -0.045em; text-wrap: balance; }
+  article p { margin: 0 0 0.55rem; max-inline-size: 58ch; }
+  .archive-stamp, .byline, .visit-when { font: 500 0.85rem/1.4 var(--font-label, monospace); }
+  .archive-stamp { color: var(--color-accent, #1f4f5f); }
+  article .byline { margin-block-start: 0.8rem; color: var(--color-muted, #555c62); }
+  .footer-columns {
+    container-type: inline-size;
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+    --_footer-focus: var(--color-inverse-text, #ffffff);
+  }
+  .directory { display: grid; gap: 1.65rem clamp(1rem, 3cqi, 3rem); padding-block: clamp(1.5rem, 4cqi, 3.3rem); }
+  .station { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0.55rem; margin-block-end: 0.5rem; text-decoration: none; }
+  .call { font: 800 clamp(2.7rem, 1.85rem + 3cqi, 4.9rem)/0.9 var(--font-display, system-ui, sans-serif); letter-spacing: -0.028em; }
+  .lamp { display: inline-block; inline-size: 0.18em; aspect-ratio: 1; margin-inline-start: 0.1em; border-radius: 50%; background: var(--sill-lamp, currentColor); vertical-align: 0.03em; }
+  .fm { font: 500 0.92rem/1.2 var(--font-label, monospace); white-space: nowrap; }
+  .reception { max-inline-size: 29ch; margin: 0 0 0.9rem; }
+  .late { container-type: inline-size; padding-inline-start: 0.65rem; border-inline-start: 2px solid var(--sill-lamp, currentColor); }
+  .late h2 { font-size: 0.96rem; }
+  .late h2 span { font-weight: 400; }
+  .late li { display: grid; gap: 0.15rem 0.6rem; line-height: 1.45; }
+  @container (min-width: 13rem) {
+    .late ul { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 0.6rem; }
+    .late li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  }
+  .late li > span { font: 400 0.83rem/1.55 var(--font-label, monospace); }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.25rem; }
+  .groups nav { border-block-start: 1px solid color-mix(in oklab, currentColor 46%, transparent); padding-block-start: 0.65rem; }
+  h2 { overflow-wrap: normal; margin: 0 0 0.38rem; font-size: 1.17rem; line-height: 1.15; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .link, .station { min-inline-size: 44px; min-block-size: 44px; color: inherit; }
+  .link { display: inline-flex; align-items: center; text-underline-offset: 0.23em; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 3px solid var(--_footer-focus, var(--color-focus, #1f4f5f)); outline-offset: 2px; }
+  .visit {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    align-self: start;
+    padding: 1rem 1.15rem 0.48rem;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-surface, #f3f4f1);
+    --_footer-focus: var(--color-focus, #1f4f5f);
+  }
+  .visit p { margin: 0 0 0.6rem; max-inline-size: 38ch; }
+  .visit h2 { font-family: var(--font-display, system-ui, sans-serif); font-size: 1.6rem; letter-spacing: -0.03em; }
+  .station-info { padding: 1rem; margin-block-end: 1rem; border: 1px solid color-mix(in oklab, currentColor 46%, transparent); }
+  .station-info:not(:target) { display: none; }
+  .station-info p { margin: 0; }
+  .bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 1.5rem; padding-block: 0.5rem; border-block-start: 1px solid color-mix(in oklab, currentColor 46%, transparent); font-size: 0.85rem; }
+  .bottom p { margin: 0; }
+  @container (min-width: 47rem) {
+    .directory { grid-template-columns: minmax(12rem, 0.9fr) minmax(0, 1.25fr); }
+    .visit { grid-column: 1 / -1; }
+  }
+  @container (min-width: 70rem) {
+    .directory { grid-template-columns: minmax(13rem, 0.94fr) minmax(0, 1.54fr) minmax(13rem, 0.8fr); }
+    .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+    .visit { grid-column: auto; }
+  }
+</style>

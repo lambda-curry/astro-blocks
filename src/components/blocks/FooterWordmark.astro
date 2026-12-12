@@ -69,7 +69,7 @@ const styleText = (value: unknown) =>
         )
       }
     </div>
-    <p class="wordmark" aria-hidden="true">
+    <p class="wordmark" aria-hidden={legalName && legalName !== name ? undefined : "true"}>
       <span class="fit"><span class="fit-text">{name}</span></span>
       <span class="measure">{name}</span>
     </p>
@@ -137,6 +137,7 @@ const styleText = (value: unknown) =>
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     text-underline-offset: 0.25em;
   }
@@ -166,6 +167,8 @@ const styleText = (value: unknown) =>
     letter-spacing: -0.04em;
     line-height: 0.86;
     white-space: nowrap;
+    /* The fitted name's glyph box rises above its 0.86 line, over the links: it must never take their clicks. */
+    pointer-events: none;
   }
   .measure {
     visibility: hidden;

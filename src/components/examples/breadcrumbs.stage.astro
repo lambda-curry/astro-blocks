@@ -1,0 +1,194 @@
+---
+// Preview stage for Breadcrumbs: ports SILL's stock episode trail into a Duluth night-shift episode lead.
+import Breadcrumbs from "../ui/Breadcrumbs.astro";
+
+const params = Astro.url.searchParams;
+const theme = params.get("theme");
+const defaultLook = !theme || theme === "default";
+const requestedView = params.get("view");
+const view = requestedView === "shows" || requestedView === "show" ? requestedView : "episode";
+const episodeTitle = "Porch lights after midnight";
+const showTitle = "Ruido de fondo";
+const href = (destination: "shows" | "show" | "episode") => {
+  const query = new URLSearchParams({ view: destination });
+  if (theme) query.set("theme", theme);
+  return Astro.url.pathname + "?" + query;
+};
+const trail = [
+  { label: "Shows", href: href("shows") },
+  { label: showTitle, href: href("show") },
+];
+const items = trail.slice(0, view === "shows" ? 0 : view === "show" ? 1 : 2);
+const current = view === "shows" ? "Shows" : view === "show" ? showTitle : episodeTitle;
+---
+
+{defaultLook && <>
+  <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />
+  <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+</>}
+
+<div class:list={["sill-episode", { "sill-default": defaultLook }]}>
+  <div class="trail"><Breadcrumbs {items} {current} /></div>
+  {view === "episode" ? (
+    <>
+      <section class="night" id="sill-episode-lead" aria-labelledby="sill-episode-title">
+        <div class="copy">
+          <p class="signal"><span class="lamp" aria-hidden="true"></span>SILL / 88.3 FM <span>· DULUTH</span></p>
+          <h1 id="sill-episode-title">{episodeTitle}</h1>
+          <p class="date"><time datetime="2026-12-03">3 December 2026</time> · Lucía Vidal</p>
+          <p>Dub plates, cumbia on cassette, and the sound of the lift bridge rolling in through the booth window.</p>
+          <a class="trail-link" href="#sill-episode-tracks">Read the track list <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="scene" aria-hidden="true">
+          <div class="bridge"><span></span></div>
+        </div>
+      </section>
+      <div class="archive">
+        <section id="sill-episode-tracks" aria-labelledby="sill-tracks-title">
+          <h2 id="sill-tracks-title">From the track log</h2>
+          <ul role="list">
+            <li><strong>Porchlight Riddim</strong><span>Low Signal Assembly</span></li>
+            <li><strong>Harbor Bell, West Pier</strong><span>Lucía Vidal</span></li>
+            <li><strong>Under the Lift Bridge</strong><span>Ellis Tran</span></li>
+          </ul>
+        </section>
+      </div>
+    </>
+  ) : (
+    <section class="parent" aria-labelledby="sill-parent-title">
+      <p class="signal"><span class="lamp" aria-hidden="true"></span>SILL / 88.3 FM <span>· DULUTH</span></p>
+      <h1 id="sill-parent-title" lang={view === "show" ? "es" : undefined}>{view === "shows" ? "Shows on 88.3 FM" : showTitle}</h1>
+      {view === "shows" ? (
+        <ul class="lineup" role="list">
+          <li><a class="trail-link" href={href("show")} lang="es">{showTitle}</a><span>Thursdays, 9–11 p.m. CT</span></li>
+          <li><strong>Small Hours</strong><span>Saturdays at midnight CT</span></li>
+          <li><strong lang="es">Voces del río</strong><span>Sundays at 4 p.m. CT</span></li>
+        </ul>
+      ) : (
+        <div class="show">
+          <p>Dub and cumbia with Lucía Vidal. Thursdays, 9–11 p.m. CT.</p>
+          <h2>From the archive</h2>
+          <a class="trail-link" href={href("episode")}>{episodeTitle}</a>
+        </div>
+      )}
+    </section>
+  )}
+</div>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body:has(.sill-episode)) { background: #e7ebdd; }
+  .sill-episode {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-bg, #ffffff);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .sill-default {
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --color-text: #172b25;
+    --color-muted: #40574b;
+    --color-bg: #e7ebdd;
+    --color-surface: #d8e1d3;
+    --color-accent: #9d321e;
+    --color-focus: #9d321e;
+    --color-inverse-bg: #152a26;
+    --color-inverse-text: #edf0e1;
+    --sill-lamp: #ff917a;
+    --weight-display: 750;
+    --radius-sm: 0px;
+  }
+  .trail { padding: 0.85rem clamp(0.75rem, 3cqi, 2rem); }
+  .night {
+    --_ink: var(--color-inverse-text, #ffffff);
+    --_water: var(--color-inverse-bg, #1b1f22);
+    --color-focus: var(--_ink);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--_water);
+    color: var(--_ink);
+    border-block-end: 3px solid var(--sill-lamp, var(--_ink));
+  }
+  .copy { padding: clamp(1rem, 5.5cqi, 4.4rem); align-self: center; }
+  .signal { margin: 0 0 0.8rem; font: 500 0.84rem/1.4 var(--font-label, monospace); }
+  .lamp { display: inline-block; inline-size: 0.66em; aspect-ratio: 1; margin-inline-end: 0.55em; border-radius: 50%; background: var(--sill-lamp, currentColor); }
+  h1 {
+    overflow-wrap: normal;
+    margin: 0 0 1rem;
+    font: var(--weight-display, 650) min(clamp(2.15rem, 1.05rem + 5.5cqi, 6.1rem), 12cqi)/0.96 var(--font-display, system-ui, sans-serif);
+    letter-spacing: -0.058em;
+    text-wrap: balance;
+  }
+  .copy h1 { max-inline-size: 13ch; }
+  .copy p:not(.signal) { margin: 0 0 0.55rem; max-inline-size: 43ch; }
+  .date { font: 500 0.85rem/1.4 var(--font-label, monospace); color: color-mix(in oklab, var(--_ink) 85%, var(--_water)); }
+  .trail-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; min-inline-size: 44px; min-block-size: 44px; color: inherit; font-weight: 700; text-underline-offset: 0.24em; }
+  .trail-link:focus-visible { outline: 3px solid var(--color-focus, #1f4f5f); outline-offset: 2px; }
+  .scene {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    pointer-events: none;
+    min-block-size: clamp(8rem, 35cqi, 14rem);
+    background:
+      radial-gradient(ellipse at 63% 50%, color-mix(in oklab, var(--_ink) 15%, var(--_water)), transparent 72%),
+      repeating-linear-gradient(0deg, transparent 0 17px, color-mix(in oklab, var(--_ink) 12%, transparent) 17px 18px),
+      var(--_water);
+  }
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: 70% 0 0;
+    background: repeating-linear-gradient(0deg, transparent 0 11px, color-mix(in oklab, var(--_ink) 22%, transparent) 11px 12px);
+    border-block-start: 1px solid color-mix(in oklab, var(--_ink) 54%, transparent);
+  }
+  .bridge {
+    --_line: color-mix(in oklab, var(--_ink) 60%, transparent);
+    position: absolute;
+    inset: 17% 8% 30%;
+    border-block-end: 2px solid var(--_line);
+  }
+  .bridge::before, .bridge::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 14%;
+    border: 1px solid var(--_line);
+    background: repeating-linear-gradient(47deg, transparent 0 14px, var(--_line) 14px 15px),
+      repeating-linear-gradient(-47deg, transparent 0 14px, var(--_line) 14px 15px);
+  }
+  .bridge::before { inset-inline-start: 0; }
+  .bridge::after { inset-inline-end: 0; }
+  .bridge span {
+    position: absolute;
+    inset: 39% 14% 35%;
+    border-block: 2px solid var(--_line);
+    background: repeating-linear-gradient(-45deg, transparent 0 15px, var(--_line) 15px 16px);
+  }
+  .bridge span::before, .bridge span::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -0.4rem;
+    inline-size: 0.42rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--sill-lamp, var(--_ink));
+  }
+  .bridge span::before { inset-inline-start: 0; }
+  .bridge span::after { inset-inline-end: 0; }
+  .archive, .parent { padding: clamp(1.45rem, 4cqi, 2.75rem) clamp(0.75rem, 3cqi, 2rem); }
+  .parent { max-inline-size: 46rem; }
+  h2 { overflow-wrap: normal; margin: 0 0 0.75rem; font: var(--weight-display, 650) 1.38rem/1.12 var(--font-display, system-ui, sans-serif); }
+  .archive ul, .lineup { list-style: none; padding: 0; margin: 0; border-block-start: 2px solid; }
+  .archive li, .lineup li { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; justify-content: space-between; padding-block: 0.45rem; border-block-end: 1px solid color-mix(in oklab, currentColor 26%, transparent); }
+  .archive li span, .lineup li span, .show p { color: var(--color-muted, #555c62); }
+  .show { padding: 0.8rem 1rem 0.35rem; background: var(--color-surface, #f3f4f1); }
+  .show p { margin: 0 0 1rem; }
+  .show h2 { margin: 0; }
+  @container (min-width: 43rem) {
+    .night { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.85fr); }
+    .archive section { max-inline-size: 38rem; }
+  }
+</style>

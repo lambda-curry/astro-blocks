@@ -1,0 +1,628 @@
+---
+// Preview stage for FooterColophon: ports the ending of Selmouth Lido (a fictional restored 1937 seawater lido) — a
+// customized local edit of installed FooterColophon.astro. After the page's last section, "Your first winter dip", the
+// footer carries the practical context a visitor scrolls down for: a sign-off, how to ask, a drawn site plan with
+// numbered routes, this season's hours with the rest of the year behind <details>, and access. Portable
+// footer-colophon.astro stays minimal and self-contained; no new shared props or registry variants.
+import Button from "../ui/Button.astro";
+
+const routes = [
+  { n: 1, x: 0.76, y: 0.09, short: "Station", mode: "Train", body: "Selmouth station. 12 minutes down the cliff path, which has 48 steps, or 15 minutes step-free along Marine Parade." },
+  { n: 2, x: 0.42, y: 0.34, short: "Bus stop", mode: "Bus", body: "Routes 4 and 14 stop at Lido / Promenade, two minutes from the gate." },
+  { n: 3, x: 0.21, y: 0.17, short: "Car park", mode: "Car", body: "Cliff Road car park, pay and display, 6 minutes on foot. There is no parking on the Promenade." },
+  { n: 4, x: 0.5, y: 0.49, short: "Main gate", mode: "Main gate", body: "On the Promenade, with six steps down to the terrace. 24 bike stands inside the gate." },
+  { n: 5, x: 0.13, y: 0.6, short: "Step-free gate", mode: "Step-free gate", body: "A ramp at the west end, with three blue badge bays beside it. Ring the bell and we'll open it." },
+];
+const rest = [
+  { season: "Spring", months: "Apr–May", pool: "7:00–18:00 daily", cafe: "8:00–17:30" },
+  { season: "Summer", months: "Jun–Sep", pool: "6:30–20:00 daily, Thursdays until 21:30", cafe: "7:30–19:30" },
+  { season: "Autumn", months: "Oct", pool: "7:00–17:00 daily", cafe: "8:00–16:30" },
+];
+const christmas = ["24 Dec: 7:00–12:00", "25 Dec: Christmas dip 8:00–10:00 only, booking opens 1 Dec", "1 Jan: New Year dip 10:00–13:00"];
+const access = [
+  "Step-free route and gate, with three blue badge bays",
+  "Pool hoist at the shallow end, and steps with two handrails",
+  "Accessible changing room and a Changing Places toilet",
+  "Carers come free with any ticket",
+  "Quiet dips Wednesdays and Fridays at 11:00",
+];
+const steps = [
+  { title: "Change in the warm", body: "The changing rooms are heated in winter. Lockers take a £1 coin and give it back." },
+  { title: "Get in slowly", body: "Use the steps at the shallow end, 0.9 m deep. Breathe out as the water reaches your chest." },
+  { title: "Two to five minutes", body: "At 9°C that is plenty. Stay near the side; a lifeguard watches every session." },
+  { title: "Warm up gently", body: "Hat on first, then dress quickly. A hot drink helps more than a hot shower." },
+];
+const bring = ["Swimsuit and towel", "A woolly hat", "Swim shoes", "A £1 coin", "A flask"];
+const links = [
+  { label: "Your first dip", href: "#first-title" },
+  { label: "Getting here", href: "#getting-here" },
+  { label: "Volunteer with us", href: "mailto:hello@selmouthlido.example?subject=Volunteering" },
+];
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/archivo.css" />}
+
+<div class="lido-end">
+  <p class="stage-note" role="note">Edited local copy of <code>FooterColophon.astro</code>. The Usage snippet shows it stock.</p>
+
+  <section class="first" aria-labelledby="first-title">
+    <div class="wrap">
+      <h2 class="marquee" id="first-title">Your first winter dip</h2>
+      <ol class="steps" role="list">
+        {
+          steps.map((step, i) => (
+            <li>
+              <span class="n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="bring"><strong>Bring</strong> {bring.join(" · ")}</p>
+      <div class="actions">
+        <Button href="#hours">Opening hours</Button>
+        <Button href="#access" variant="quiet">Step-free entry</Button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-colophon lido-colophon">
+    <div class="coping" aria-hidden="true"></div>
+    <div class="inner">
+      <div class="top">
+        <p class="signoff">Hat on, in slowly, out before you want to.</p>
+        <div class="contact">
+          <h2 class="col-title">Ask us</h2>
+          <p class="big"><a href="tel:+441632960418">01632 960 418</a></p>
+          <p class="big"><a href="mailto:hello@selmouthlido.example">hello@selmouthlido.example</a></p>
+          <p class="line">The gate kiosk answers from 7:00 until we close.</p>
+        </div>
+      </div>
+
+      <section class="where" id="getting-here" aria-labelledby="where-title">
+        <h2 class="col-title" id="where-title">Getting here</h2>
+        <p class="address">The Promenade, Selmouth</p>
+        <div class="where-grid">
+          <figure class="map">
+            <svg viewBox="0 0 1152 864" aria-hidden="true" focusable="false">
+              <rect width="1152" height="864" fill="#e4ebd3" />
+              <path d="M0 0h360v250H0zM470 0h682v150L470 60z" fill="#d3e0bd" />
+              <path d="M380 0h56l8 300h-60z" fill="#f6f3ea" stroke="#c8c0ad" stroke-width="3" />
+              <path d="M0 296h440l712 58v56L440 344H0z" fill="#f6f3ea" stroke="#c8c0ad" stroke-width="3" />
+              <path d="M430 0 1152 212" stroke="#8c8172" stroke-width="16" />
+              <path d="M430 0 1152 212" stroke="#f6f3ea" stroke-width="5" stroke-dasharray="4 14" />
+              <rect x="836" y="50" width="96" height="46" fill="#c94f3c" />
+              <path d="M860 104c-40 60-110 110-170 196" fill="none" stroke="#7a6f60" stroke-width="5" stroke-dasharray="10 10" />
+              <rect x="105" y="70" width="262" height="156" fill="#f6f3ea" stroke="#c8c0ad" stroke-width="3" />
+              <path d="M140 110h200M140 150h200M140 190h200" stroke="#c8c0ad" stroke-width="3" stroke-dasharray="2 14" />
+              <rect x="150" y="365" width="842" height="235" fill="#fbfaf6" stroke="#9fb3bb" stroke-width="3" />
+              <path d="M204 372h660v90H204a44 44 0 0 1 0-90z" fill="#fff" stroke="#c94f3c" stroke-width="4" />
+              <rect x="864" y="372" width="72" height="90" fill="#fff" stroke="#c94f3c" stroke-width="4" />
+              <rect x="270" y="485" width="610" height="86" fill="#9ad8e4" stroke="#0b5788" stroke-width="4" />
+              <path d="M285 506h580M285 528h580M285 550h580" stroke="#0b5788" stroke-width="2" opacity=".5" />
+              <circle cx="950" cy="515" r="30" fill="#c94f3c" />
+              <rect x="132" y="455" width="48" height="100" fill="#fbfaf6" stroke="#9fb3bb" stroke-width="3" />
+              <rect y="622" width="1152" height="14" fill="#a59d92" />
+              <rect y="636" width="1152" height="54" fill="#f1dcae" />
+              <rect y="690" width="1152" height="174" fill="#2f6f9f" />
+              <path d="M60 760q30-14 60 0t60 0M400 800q30-14 60 0t60 0M760 750q30-14 60 0t60 0M940 820q30-14 60 0t60 0" fill="none" stroke="#9ad8e4" stroke-width="5" />
+              <g class="labels" fill="#3d4a3a" font-size="30" font-weight="700" letter-spacing="3">
+                <text x="40" y="331">MARINE PARADE</text>
+                <text x="470" y="800" fill="#e4f4f7">SELMOUTH BAY</text>
+                <text x="690" y="262" font-size="24" transform="rotate(-50 690 262)">CLIFF PATH</text>
+              </g>
+            </svg>
+            {
+              routes.map((r) => (
+                <span class="pin" style={`--x: ${r.x}; --y: ${r.y}`} aria-hidden="true">
+                  <b>{r.n}</b>
+                  <span class="pin-name">{r.short}</span>
+                </span>
+              ))
+            }
+          </figure>
+          <ol class="routes" role="list">
+            {
+              routes.map((r) => (
+                <li>
+                  <span class="n" aria-hidden="true">{r.n}</span>
+                  <p><strong>{r.mode}.</strong> {r.body}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <div class="columns">
+        <section class="col" id="hours" aria-labelledby="hours-title">
+          <h2 class="col-title" id="hours-title">Opening hours</h2>
+          <p class="season-name">Winter, Nov–Mar</p>
+          <p class="pool-hours">7:00–15:30, closed Tuesdays</p>
+          <p class="line">Café 8:00–15:00. Last entry 45 minutes before the pool closes.</p>
+          <h3 class="sub-title">Christmas and New Year</h3>
+          <ul class="plain" role="list">{christmas.map((e) => <li>{e}</li>)}</ul>
+          <details class="year">
+            <summary>Hours for the rest of the year</summary>
+            <ul class="plain seasons" role="list">
+              {
+                rest.map((s) => (
+                  <li>
+                    <strong>{s.season}</strong> <span class="months">{s.months}</span>
+                    <br />
+                    Pool {s.pool}. <span class="months">Café {s.cafe}.</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
+        </section>
+
+        <section class="col" id="access" aria-labelledby="access-title">
+          <h2 class="col-title" id="access-title">Access</h2>
+          <ul class="plain ticks" role="list">{access.map((a) => <li>{a}</li>)}</ul>
+        </section>
+      </div>
+
+      <div class="base">
+        <p class="name">© 2026 Selmouth Lido Trust, a community-owned charity</p>
+        <nav aria-label="Footer">
+          <ul role="list">{links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+        </nav>
+        <a class="credit" href="https://siteboulder.com/">Built with Site Boulder</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<style>
+  /* Default specimen art direction: Selmouth Lido's pool water, lifebuoy red and wide Archivo. Yields to any theme or
+     site style the gallery visitor picks; the stage-local colours below then derive from that theme's tokens. */
+  :global(:root:not([data-theme]):not([data-style])) .lido-end {
+    --font-display: "Archivo", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-label: "Archivo", system-ui, sans-serif;
+    --font-action: "Archivo", system-ui, sans-serif;
+    --color-bg: #ffffff;
+    --color-text: #0d2a40;
+    --color-muted: #3b5466;
+    --color-accent: #0b5788;
+    --color-on-accent: #ffffff;
+    --color-focus: #0b5788;
+    --radius-action: 999px;
+    --radius-sm: 0.5rem;
+    --weight-action: 700;
+    --_water: #9ad8e4;
+    --_grout: #cfe0e6;
+    --_tile: #ffffff;
+  }
+  /* Below a short stage the pool water continues, in the default look only. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.lido-end)) {
+    background: #9ad8e4;
+  }
+  .lido-end {
+    --_water: color-mix(in oklab, var(--color-accent, #1f4f5f) 24%, var(--color-bg, #ffffff));
+    --_grout: color-mix(in oklab, var(--color-text, #1b1f22) 14%, var(--color-bg, #ffffff));
+    --_tile: var(--color-bg, #ffffff);
+    --_rope: repeating-linear-gradient(90deg, #c42c22 0 0.9rem, #fff 0.9rem 1.8rem, var(--color-accent, #1f4f5f) 1.8rem 2.7rem, #fff 2.7rem 3.6rem);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    line-height: var(--leading-body, 1.6);
+    overflow-wrap: anywhere;
+  }
+  .stage-note {
+    margin: 0;
+    padding: 0.65rem max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-muted, #555c62);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  .wrap,
+  .inner {
+    box-sizing: border-box;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--space-gutter, clamp(1.25rem, 4vw, 4rem)));
+    margin-inline: auto;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .first {
+    container-type: inline-size;
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+  .marquee {
+    max-inline-size: 18ch;
+    margin: 0 0 1.25rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.1rem, 1.6rem + 2.4vw, 3.4rem));
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .steps {
+    display: grid;
+    gap: 0 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding-block: 0.9rem;
+    border-block-start: 2px solid var(--color-text, #1b1f22);
+  }
+  .steps .n {
+    min-inline-size: 1.1em;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 2.6rem;
+    font-stretch: 62%;
+    font-weight: 800;
+    line-height: 0.85;
+    color: var(--color-accent, #1f4f5f);
+  }
+  .steps h3 {
+    margin: 0 0 0.2rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .steps p {
+    max-inline-size: 46ch;
+    margin: 0;
+    color: var(--color-muted, #555c62);
+  }
+  .bring {
+    margin: 0.5rem 0 1.5rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 2px solid var(--color-text, #1b1f22);
+  }
+  .bring strong {
+    margin-inline-end: 0.5rem;
+  }
+  @container (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+  }
+
+  .footer-colophon {
+    --_ink: var(--color-text, #1b1f22);
+    --_rule: color-mix(in oklab, var(--_ink) 40%, transparent);
+    --_muted: color-mix(in oklab, var(--_ink) 84%, var(--_water));
+    container-type: inline-size;
+    background: var(--_water);
+    color: var(--_ink);
+  }
+  .inner {
+    padding-block: clamp(2.5rem, 6cqi, 5rem) 1.5rem;
+  }
+  .coping {
+    block-size: 3rem;
+    border-block-end: 4px solid var(--_ink);
+    background:
+      linear-gradient(90deg, var(--_grout) 2px, transparent 2px) 0 0 / 3rem 100%,
+      linear-gradient(var(--_grout) 2px, transparent 2px) 0 0 / 100% 1.5rem,
+      var(--_tile);
+  }
+  .top {
+    display: grid;
+    gap: 2rem;
+    padding-block-end: clamp(2rem, 5cqi, 3.5rem);
+  }
+  .signoff {
+    max-inline-size: 18ch;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.1rem, 1.6rem + 2.4vw, 3.4rem));
+    font-stretch: 118%;
+    font-weight: var(--weight-display, 650);
+    letter-spacing: -0.022em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .col-title {
+    margin: 0 0 0.875rem;
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: 0.8125rem;
+    font-stretch: 112%;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  .sub-title {
+    margin: 1.5rem 0 0.5rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, 1rem);
+    font-weight: 800;
+  }
+  .line {
+    margin: 0.4rem 0 0;
+    font-size: var(--step--1, 0.9rem);
+    color: var(--_muted);
+  }
+  .big {
+    margin: 0;
+  }
+  .big a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: 700;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .where,
+  .columns {
+    border-block-start: 0.5rem solid transparent;
+    border-image: var(--_rope) 1;
+  }
+  .where {
+    padding-block: 1.5rem clamp(2rem, 5cqi, 3.5rem);
+  }
+  .address {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-stretch: 112%;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .where-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .map {
+    --_frame: 0.4rem;
+    position: relative;
+    container-type: inline-size;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--_frame);
+    border-radius: calc(var(--radius-sm, 0.375rem) + min(var(--_frame), var(--radius-sm, 0.375rem) * 100));
+    background: var(--_tile);
+  }
+  .map svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-sm, 0.375rem);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+  }
+  .pin {
+    position: absolute;
+    inset-inline-start: calc(var(--_frame) + (100% - 2 * var(--_frame)) * var(--x));
+    inset-block-start: calc(var(--_frame) + (100% - 2 * var(--_frame)) * var(--y));
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    translate: -0.9rem -50%;
+    pointer-events: none;
+  }
+  .pin b,
+  .routes .n {
+    display: grid;
+    place-items: center;
+    inline-size: 1.8rem;
+    block-size: 1.8rem;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #0d2a40;
+    color: #fff;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+  .pin b {
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  }
+  .pin-name {
+    display: none;
+    padding: 0.15rem 0.5rem;
+    border-radius: 0.3rem;
+    background: #fff;
+    color: #0d2a40;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  }
+  .labels {
+    display: none;
+  }
+  @container (min-width: 30rem) {
+    .pin-name {
+      display: inline-block;
+    }
+    .labels {
+      display: inline;
+    }
+  }
+  .routes {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .routes li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: start;
+    padding-block: 0.7rem;
+    border-block-end: 1px solid var(--_rule);
+  }
+  .routes li:first-child {
+    padding-block-start: 0;
+  }
+  .routes .n {
+    background: var(--_ink);
+    color: var(--_water);
+  }
+  .routes p {
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .columns {
+    display: grid;
+    gap: 2.5rem;
+    padding-block-start: 1.5rem;
+  }
+  .col {
+    min-inline-size: 0;
+    scroll-margin-block-start: 1rem;
+  }
+  .season-name {
+    margin: 0;
+    font-weight: 700;
+  }
+  .pool-hours {
+    margin: 0.15rem 0 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-stretch: 85%;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .months {
+    color: var(--_muted);
+  }
+  .plain {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .plain li {
+    padding-block: 0.3rem;
+  }
+  .year {
+    margin-block-start: 1.25rem;
+    border-block-start: 2px solid var(--_ink);
+  }
+  .year summary {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    gap: 1rem;
+    min-block-size: 44px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  /* A plus that turns to a minus, so the summary reads as something to open. */
+  .year summary::after {
+    content: "+" / "";
+    margin-inline-start: auto;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .year[open] summary::after {
+    content: "\2212" / "";
+  }
+  .ticks li {
+    position: relative;
+    padding-block: 0.5rem;
+    padding-inline-start: 1.6rem;
+    border-block-end: 1px dotted var(--_rule);
+  }
+  .ticks li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.15rem;
+    inset-block-start: 0.95rem;
+    inline-size: 0.75rem;
+    block-size: 0.4rem;
+    border-inline-start: 2.5px solid currentColor;
+    border-block-end: 2.5px solid currentColor;
+    rotate: -45deg;
+  }
+
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin-block-start: clamp(2.5rem, 6cqi, 4rem);
+    padding-block-start: 1rem;
+    border-block-start: 2px solid var(--_ink);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .name {
+    margin: 0;
+  }
+  .base ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .base a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  @container (min-width: 40rem) {
+    .credit {
+      margin-inline-start: auto;
+    }
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 5cqi, 4rem);
+    }
+  }
+  @container (min-width: 60rem) {
+    .top {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: end;
+    }
+    .where-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(2rem, 4cqi, 3.5rem);
+      align-items: start;
+    }
+  }
+  @media (forced-colors: active) {
+    .coping,
+    .where,
+    .columns {
+      border-color: CanvasText;
+    }
+  }
+</style>

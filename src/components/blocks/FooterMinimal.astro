@@ -11,7 +11,7 @@ interface Link {
 interface Props extends HTMLAttributes<"footer"> {
   name: string;
   links?: Link[];
-  /** One short line, such as an address or opening hours. */
+  /** One short line, such as an address or opening hours. A `note` slot replaces it when the line needs a link, such as a phone number. */
   note?: string;
   /** A small credit link kept at the end of the row, such as the site builder's. */
   credit?: Link;
@@ -29,7 +29,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 <footer {...attrs} class:list={["footer-minimal", className]}>
   <div class="row">
     <p class="copyright">© {year} {name}</p>
-    {note && <p class="note">{note}</p>}
+    {(note || Astro.slots.has("note")) && <p class="note"><slot name="note">{note}</slot></p>}
     {
       links.length > 0 && (
         <nav aria-label={navLabel}>
@@ -85,17 +85,21 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     padding: 0;
     list-style: none;
   }
-  a {
+  a,
+  .note :global(a) {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
+    min-inline-size: 44px;
     color: inherit;
     text-underline-offset: 0.25em;
   }
-  a:hover {
+  a:hover,
+  .note :global(a:hover) {
     color: var(--color-text, #1b1f22);
   }
-  a:focus-visible {
+  a:focus-visible,
+  .note :global(a:focus-visible) {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }

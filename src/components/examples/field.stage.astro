@@ -1,0 +1,268 @@
+---
+// Preview stage for Field: the fields of Odile Marsh's commission inquiry (Wave 6 perfumer study) in three movements,
+// Top, Heart and Base, on the plum band that closes her page. Stock Field and Button, themed through tokens only. Each
+// field carries its own error, with no summary above (that is FormStatus's stage). The form posts back to this page,
+// so nothing typed reaches the address bar: a missing name or a malformed email returns those fields' errors with the
+// first one focused, and a good inquiry returns a short confirmation. ?state=invalid, ?state=filled and ?state=sent
+// show those views without posting.
+import Field from "../ui/Field.astro";
+import Button from "../ui/Button.astro";
+
+const params = Astro.url.searchParams;
+const themeParam = params.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+const posted = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+const postTo = `${Astro.url.pathname}${Astro.url.search}`;
+const blankTo = `${Astro.url.pathname}${themeParam ? `?theme=${encodeURIComponent(themeParam)}` : ""}`;
+
+const state = params.get("state");
+const message = "It’s for my sister’s fortieth. She wears vetiver and hates anything sweet.";
+const filled = { name: "Harriet Ames", email: "harriet.ames@example.com", recipient: "gift", format: "post", date: "2027-05-14", message };
+const values: Record<string, string | undefined> = posted
+  ? Object.fromEntries(["name", "email", "recipient", "format", "date", "message"].map((key) => [key, String(posted.get(key) ?? "").trim()]))
+  : state === "invalid"
+    ? { name: "", email: "harriet.ames@", recipient: "gift", format: "", date: "", message }
+    : state === "filled" || state === "sent"
+      ? filled
+      : {};
+const errors: Record<string, string> = {};
+if (posted || state === "invalid") {
+  if (!values.name) errors.name = "Enter your name, as you’d like Odile to address you";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email ?? "")) errors.email = "Check the email address: it needs a name, an @ and a domain, like name@example.com";
+}
+const firstError = posted ? Object.keys(errors)[0] : undefined;
+const sent = (posted && !firstError) || state === "sent";
+const recipients = [
+  { label: "Choose…", value: "" },
+  { label: "For me", value: "self" },
+  { label: "A gift: they come to the consultation", value: "gift" },
+  { label: "A surprise: you come, and describe them", value: "surprise" },
+];
+// Short enough that the price shows in a phone-width select.
+const formats = [
+  { label: "Not sure yet", value: "" },
+  { label: "At the stillroom · £1,650", value: "stillroom" },
+  { label: "By post, with the kit · £1,780", value: "post" },
+];
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<section class="odile" data-odile="field" aria-labelledby="inquiry-title">
+  <div class="head">
+    <h2 id="inquiry-title"><em>Top, heart and base.</em></h2>
+    <p class="lede">An inquiry in three movements, like the perfume it starts. Only your name and email are needed.</p>
+  </div>
+  <div class="body">
+    {
+      sent ? (
+        <div class="sent" role="status" tabindex="-1" autofocus={posted ? true : undefined}>
+          <p class="sent-title"><em>Sent to Odile.</em></p>
+          <p>She’ll write to {values.email} within two working days, with two or three consultation dates.</p>
+          <Button href={blankTo} variant="quiet">Back to the form</Button>
+        </div>
+      ) : (
+        <form class="inquiry" method="post" action={postTo} novalidate>
+          <fieldset class="movement">
+            <legend><em>Top</em> About you</legend>
+            <div class="pair">
+              <Field label="Your name" name="name" autocomplete="name" required value={values.name} error={errors.name} autofocus={firstError === "name" ? true : undefined} />
+              <Field label="Email" name="email" type="email" autocomplete="email" spellcheck="false" required value={values.email} error={errors.email} hint="Odile replies from studio@odilemarsh.example." autofocus={firstError === "email" ? true : undefined} />
+            </div>
+          </fieldset>
+          <fieldset class="movement">
+            <legend><em>Heart</em> The commission</legend>
+            <div class="pair">
+              <Field label="Who is it for?" name="recipient" type="select" optionalLabel="(optional)" options={recipients} value={values.recipient} />
+              <Field label="Where would you like to meet?" name="format" type="select" optionalLabel="(optional)" options={formats} value={values.format} hint="Either way, the same eight weeks and three rounds of trials." />
+            </div>
+          </fieldset>
+          <fieldset class="movement">
+            <legend><em>Base</em> What lingers</legend>
+            <div class="pair wide">
+              <Field label="Needed by" name="date" type="date" optionalLabel="(optional)" value={values.date} hint="About eight weeks from the consultation. A gift letter can arrive sooner." />
+              <Field label="Anything else" name="message" type="textarea" rows={4} optionalLabel="(optional)" value={values.message} hint="A smell you remember, a perfume you loved or couldn’t stand, the occasion." />
+            </div>
+          </fieldset>
+          <div class="send">
+            <Button type="submit" size="lg">Send to Odile</Button>
+            <p>Odile reads every inquiry herself and replies within two working days. Nothing is owed until you choose a consultation date.</p>
+          </div>
+        </form>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  /* Default specimen art direction: the plum of the kit's lining card, lit by the amber of the bottle, with Fraunces
+     section heads. Yields to the gallery visitor's theme or site style, where the inquiry sits on its surface. */
+  :global(:root:not([data-theme]):not([data-style])) .odile {
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 380;
+    --weight-action: 600;
+    --color-bg: #3c1524;
+    --color-surface: #4d2132;
+    --color-text: #f8e9e0;
+    --color-muted: #dcc1c0;
+    --color-accent: #eba75e;
+    --color-on-accent: #2b0f18;
+    --color-link: #f6c79a;
+    --color-focus: #eba75e;
+    --color-error: #ffb4a3;
+    --color-success: #eba75e;
+    --color-rule: color-mix(in oklab, #f8e9e0 22%, transparent);
+    --field-frame: 0;
+    --field-bg: #50233a;
+    --radius-field: 0.625rem;
+    --radius-action: 999px;
+    --status-radius: 1rem;
+    --_glow: radial-gradient(60rem 36rem at 85% 0%, rgb(235 167 94 / 0.11), transparent 70%);
+    /* Native parts, such as the date picker's glyph, draw light on the plum. */
+    color-scheme: dark;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .odile :is(h2, legend, .sent-title) {
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  :global(body.canvas:has(.odile)) {
+    container-type: inline-size;
+  }
+  :global(:root:not([data-theme]):not([data-style]) body:has([data-odile="field"])) {
+    background: #3c1524;
+  }
+  /* The gallery sets a primitive in a content column; the inquiry spans the page as the site's closing band does. */
+  .odile {
+    /* The gutter is capped by the page width, so enlarged text keeps its column for words, not margins. */
+    --_rail: max(min(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), 6cqw), (100cqw - var(--width-content, 72rem)) / 2);
+    margin-inline: calc(50% - 50cqw);
+    padding: clamp(2.5rem, 6vw, 4.5rem) var(--_rail) clamp(3rem, 8vw, 6rem);
+    background: var(--_glow, none), var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .odile {
+    background: var(--_glow), var(--color-bg);
+  }
+  .odile :is(*, ::before, ::after) {
+    box-sizing: border-box;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .head h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.4rem, 1.8rem + 2.6vw, 3.6rem));
+    font-weight: 340;
+    line-height: 1.02;
+    overflow-wrap: normal;
+  }
+  .lede {
+    margin: 0.5rem 0 0;
+    max-inline-size: 34rem;
+    font-size: var(--step-1, 1.2rem);
+    line-height: 1.45;
+  }
+  @container (min-width: 46rem) {
+    .head,
+    .body {
+      margin-inline-start: 9.5rem;
+    }
+  }
+  .body {
+    max-inline-size: 54rem;
+    padding-block-start: clamp(2rem, 5vw, 3rem);
+  }
+
+  /* The form in three movements, each headed like a note in a perfume. */
+  .inquiry {
+    container-type: inline-size;
+    display: grid;
+    gap: clamp(2rem, 5cqi, 3rem);
+  }
+  .movement {
+    display: grid;
+    gap: 1.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 1.25rem 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .movement legend {
+    float: left;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .movement legend em {
+    margin-inline-end: 0.4rem;
+    color: var(--color-accent, currentColor);
+    font-weight: 300;
+  }
+  .pair {
+    display: grid;
+    gap: 1.25rem 1.5rem;
+  }
+  @container (min-width: 34rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pair.wide {
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    }
+  }
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .send p {
+    flex: 1 1 16rem;
+    margin: 0;
+    max-inline-size: 28rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+
+  /* The confirmation: short, in the band's own voice. FormStatus's receipt belongs to its own stage. */
+  .sent {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    max-inline-size: 36rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .sent:focus {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 0.5rem;
+  }
+  .sent p {
+    margin: 0;
+  }
+  .sent-title {
+    color: var(--color-accent, currentColor);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.9rem, 1.5rem + 1.8vw, 2.6rem));
+    font-weight: 340;
+    line-height: 1.05;
+  }
+</style>

@@ -1,0 +1,451 @@
+---
+// Preview stage for FooterWordmark: ports how Odile Marsh's compositions ledger ends, from the Wave 6 perfumer study.
+// The two latest compositions and the open line for No. 74, then the footer as an edited local copy of installed
+// FooterWordmark.astro: the stillroom's address and a way to write sit beside the nav, and the name is set in amber
+// italic Fraunces as the page's last word, on two fitted lines in a narrow column. Portable footer-wordmark.astro stays
+// minimal and stock.
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+
+const entries = [
+  {
+    no: 68,
+    title: "Smoked tea & tuberose",
+    text: "Lapsang smoke on top, a full tuberose in the heart, labdanum underneath. Loud for an hour, then a long amber hum.",
+    mix: [
+      { label: "Floral", share: 35, tint: "#dd8e9a" },
+      { label: "Resins & amber", share: 30, tint: "#cc8a33" },
+      { label: "Smoke & leather", share: 25, tint: "#7a625d" },
+      { label: "Spice", share: 10, tint: "#d0703f" },
+    ],
+  },
+  {
+    no: 73,
+    title: "Fig leaf & chalk",
+    text: "Green fig sap and a dry, chalky mineral note, with cedar and a clean musk underneath. Quiet, close, a daytime scent.",
+    mix: [
+      { label: "Green", share: 40, tint: "#8fa35e" },
+      { label: "Woods", share: 25, tint: "#a2724a" },
+      { label: "Musk & skin", share: 25, tint: "#e6c9b6" },
+      { label: "Citrus", share: 10, tint: "#e3c34b" },
+    ],
+  },
+];
+const links = [
+  { label: "The ledger", href: "#compositions" },
+  { label: "No. 73", href: "#no-73" },
+  { label: "The stillroom", href: "#stillroom" },
+];
+
+// The installed block's starting size: approximate advance widths in thousandths of an em, then CSS fits the name
+// exactly in whatever face the site uses. A stacked line gets its own starting size.
+const widths: Record<string, number> = { " ": 278, O: 778, M: 833, d: 611, i: 278, l: 278, e: 556, a: 556, r: 389, s: 556, h: 611 };
+const sizeOf = (text: string) => (75 / Math.max([...text].reduce((sum, c) => sum + (widths[c] ?? 600) / 1000 - 0.04, 0), 2)).toFixed(3);
+const name = "Odile Marsh";
+const stack = ["Odile", "Marsh"];
+---
+
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<div class="odile" data-odile="footer-wordmark">
+  <p class="stage-note" role="note">Edited local copy of <code>FooterWordmark.astro</code>. The Usage snippet shows it stock.</p>
+  <main>
+    <section class="entries" id="compositions" aria-labelledby="compositions-title">
+      <h2 id="compositions-title">The ledger</h2>
+      <ol>
+        {
+          entries.map((entry) => (
+            <li class="row" id={`no-${entry.no}`}>
+              <p class="no" aria-hidden="true"><small>No.</small>{entry.no}</p>
+              <div>
+                <h3><span class="visually-hidden">No. {entry.no}: </span>{entry.title}</h3>
+                <p>{entry.text}</p>
+              </div>
+              <div class="mix">
+                <div class="bar" aria-hidden="true">{entry.mix.map((m) => <span style={`--tint: ${m.tint}; flex: ${m.share}`} />)}</div>
+                <ul class="legend" aria-label={`Balance of No. ${entry.no}`}>{entry.mix.map((m) => <li style={`--tint: ${m.tint}`}>{m.label} {m.share}%</li>)}</ul>
+              </div>
+            </li>
+          ))
+        }
+        <li class="row open" id="no-74">
+          <p class="no" aria-hidden="true"><small>No.</small>74</p>
+          <p class="begun"><span class="visually-hidden">No. 74: </span><em>Begun.</em> To be composed from February.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer-wordmark">
+    <div class="shell">
+      <div class="top">
+        <dl class="contact">
+          <div id="stillroom"><dt>The stillroom</dt><dd>3 Tanner’s Court, Bristol<br />Visits by appointment, Tuesday to Saturday</dd></div>
+          <div><dt>Write</dt><dd><a href="mailto:studio@odilemarsh.example">studio@odilemarsh.example</a><br />Replies within two working days</dd></div>
+        </dl>
+        <nav aria-label="Footer">
+          <ul>{links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}</ul>
+        </nav>
+      </div>
+      <p class="wordmark whole" aria-hidden="true" style={`--_size: ${sizeOf(name)}cqi`}>
+        <span class="fit"><span class="fit-text">{name}</span></span>
+        <span class="measure">{name}</span>
+      </p>
+      <div class="stack" aria-hidden="true">
+        {
+          stack.map((line) => (
+            <p class="wordmark" style={`--_size: ${sizeOf(line)}cqi`}>
+              <span class="fit"><span class="fit-text">{line}</span></span>
+              <span class="measure">{line}</span>
+            </p>
+          ))
+        }
+      </div>
+      <div class="bottom">
+        <p>© {new Date().getFullYear()} Odile Marsh Perfumery Ltd</p>
+        <p><a href="https://siteboulder.com/">Site by Site Boulder</a></p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<style>
+  @property --_fit-length {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+  }
+  /* Default specimen art direction: blush clay by day, the plum of the kit's lining card at the close, the amber of the
+     bottle for the name. Yields to the gallery visitor's theme or site style, which colour the band as their inverse. */
+  :global(:root:not([data-theme]):not([data-style])) .odile {
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 380;
+    --color-bg: #f3e5db;
+    --color-text: #2b141b;
+    --color-muted: #6b4a51;
+    --color-accent: #6e2239;
+    --color-focus: #6e2239;
+    --color-rule: color-mix(in oklab, #2b141b 16%, transparent);
+    --color-inverse-bg: #3c1524;
+    --color-inverse-text: #f8e9e0;
+    --_name: #eba75e;
+    --_band-focus: #eba75e;
+    --radius-sm: 1rem;
+    --_glow: radial-gradient(70rem 40rem at 85% 0%, rgb(235 167 94 / 0.11), transparent 70%);
+  }
+  :global(:root:not([data-theme]):not([data-style])) .odile :is(h2, h3, .no, .begun, .wordmark) {
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  /* The name is the page's last word: anything the canvas shows below it is the footer's colour. */
+  :global(:root:not([data-theme]):not([data-style]) body:has([data-odile="footer-wordmark"])) {
+    background: #3c1524;
+  }
+  .odile {
+    /* The gutter is capped by the page width, so enlarged text keeps its column for words, not margins. */
+    --_gutter: min(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), 6vw);
+    --_rail: max(var(--_gutter), (100% - var(--width-content, 72rem)) / 2);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+  }
+  .odile :is(*, ::before, ::after) {
+    box-sizing: border-box;
+  }
+  .stage-note {
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 0.6rem var(--_rail);
+    background: color-mix(in oklab, var(--color-text, #1b1f22) 6%, var(--color-bg, #ffffff));
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 22%, transparent);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-muted, #555c62);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  /* The ledger: number, two-note title and text, the balance by family; No. 74 is still an open line. */
+  .entries {
+    container-type: inline-size;
+    padding: clamp(2.5rem, 7vw, 5rem) var(--_rail) clamp(3rem, 8vw, 5rem);
+  }
+  .entries > h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.9rem, 1.5rem + 1.8vw, 2.6rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.05;
+    overflow-wrap: normal;
+  }
+  .entries ol {
+    margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    padding-block: 1.5rem;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  /* At large text sizes the numeral column leaves the title too narrow to keep whole words, so the numeral sits above it. */
+  @container (max-width: 16em) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row > :nth-child(n) {
+      grid-column: 1 / -1;
+    }
+    .row > .no {
+      grid-row: auto;
+    }
+  }
+  @container (min-width: 46rem) {
+    .row {
+      grid-template-columns: 7rem minmax(0, 1fr) 20rem;
+      column-gap: 2.5rem;
+    }
+  }
+  .no {
+    grid-row: span 2;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.4rem, 1.8rem + 2.6vw, 3.6rem));
+    font-weight: 300;
+    line-height: 0.9;
+  }
+  .no small {
+    display: block;
+    margin-block-end: 0.35rem;
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-muted, #555c62);
+  }
+  .row h3 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.1;
+    overflow-wrap: normal;
+  }
+  .row p {
+    margin: 0.35rem 0 0;
+    max-inline-size: 34rem;
+  }
+  .mix {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding-block-start: 0.5rem;
+  }
+  @container (max-width: 46rem) {
+    .mix {
+      grid-column: 2;
+    }
+  }
+  .bar {
+    display: flex;
+    gap: 2px;
+    block-size: 0.6rem;
+  }
+  .bar span {
+    border-radius: 999px;
+    background: var(--tint);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .legend li::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    margin-inline-end: 0.35rem;
+    border-radius: 50%;
+    background: var(--tint);
+  }
+  .open {
+    align-items: end;
+    border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .open .no {
+    grid-row: auto;
+    color: var(--color-accent, currentColor);
+  }
+  p.begun {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+  }
+  .begun em {
+    margin-inline-end: 0.35rem;
+    color: var(--color-accent, currentColor);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: 340;
+  }
+  @container (min-width: 46rem) {
+    .open .begun {
+      grid-column: 2 / -1;
+    }
+  }
+
+  /* The footer: the installed block's markup, with the contact list in its top row and a stacked name for phones. */
+  .footer-wordmark {
+    --color-text: var(--color-inverse-text, #ffffff);
+    --color-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 76%, transparent);
+    --color-rule: color-mix(in oklab, var(--color-inverse-text, #ffffff) 22%, transparent);
+    --color-focus: var(--_band-focus, var(--color-inverse-text, #ffffff));
+    background: var(--_glow, none), var(--color-inverse-bg, #1b1f22);
+    color: var(--color-text);
+  }
+  .shell {
+    container-type: inline-size;
+    inline-size: min(var(--width-content, 72rem), 100% - 2 * var(--_gutter));
+    margin-inline: auto;
+    padding-block-start: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+  .contact {
+    display: grid;
+    gap: 1.25rem 3rem;
+    margin: 0;
+  }
+  @container (min-width: 36rem) {
+    .contact {
+      grid-template-columns: repeat(2, auto);
+    }
+  }
+  .contact dt {
+    color: var(--color-muted);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .contact dd {
+    margin: 0;
+  }
+  .footer-wordmark ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-wordmark a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+  nav a {
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  /* Fit to width without JavaScript (after Roman Komarov's technique), as in the installed block. The name is
+     decoration (the copyright line names the business), so it never takes a click from the links above it. */
+  .wordmark {
+    --_fit-length: initial;
+    --_fit-support: var(--_fit-length, 9999px);
+    display: flex;
+    container-type: inline-size;
+    margin: clamp(2rem, 6cqi, 4.5rem) 0 0;
+    overflow-x: clip;
+    color: var(--_name, currentColor);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--_size);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    line-height: 0.86;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .measure {
+    visibility: hidden;
+  }
+  .fit {
+    flex-grow: 1;
+    container-type: inline-size;
+    --_fit-length: 100cqi;
+    --_fit-available: var(--_fit-length);
+  }
+  .fit-text {
+    --_fit-length: 100cqi;
+    --_fit-ratio: tan(atan2(var(--_fit-available), var(--_fit-available) - var(--_fit-length)));
+    display: block;
+    inline-size: var(--_fit-available);
+    /* Fitted to 95% of the column: the italic's last stroke leans past its advance width and would be clipped. */
+    font-size: clamp(1em, 1em * var(--_fit-ratio) * 0.95, 10000px - var(--_fit-support));
+    letter-spacing: -0.04em;
+  }
+  .stack {
+    display: none;
+    margin-block-start: clamp(2rem, 6cqi, 4.5rem);
+  }
+  .stack .wordmark {
+    margin: 0;
+  }
+  @container (max-width: 36rem) {
+    .whole {
+      display: none;
+    }
+    .stack {
+      display: block;
+    }
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    padding-block: 1rem;
+    color: var(--color-muted);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .bottom p {
+    margin: 0;
+  }
+</style>

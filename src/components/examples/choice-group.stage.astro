@@ -1,0 +1,330 @@
+---
+// Preview stage for ChoiceGroup: ports Selmouth Lido's booking band — a customized local edit of installed
+// ChoiceGroup.astro, styled from this page. Session tiles with a sold-out dawn dip, tickets as a tariff list, and one
+// solid action. The form posts back here: no time chosen returns the group's own error, focused; a time returns the
+// gate ticket, whose quiet cancel posts again. Portable choice-group.astro stays minimal and self-contained; no new
+// shared props or registry variants.
+import ChoiceGroup from "../ui/ChoiceGroup.astro";
+import Button from "../ui/Button.astro";
+
+const sessions = [
+  { value: "0700", time: "7:00", end: "7:45", name: "Dawn dip, under floodlights", spaces: 0 },
+  { value: "0800", time: "8:00", end: "8:45", name: "Sunrise dip", spaces: 4 },
+  { value: "0930", time: "9:30", end: "10:15", name: "Morning dip", spaces: 12 },
+  { value: "1100", time: "11:00", end: "11:45", name: "Quiet dip: no music, half the numbers", spaces: 9 },
+  { value: "1230", time: "12:30", end: "13:15", name: "Lunch dip", spaces: 18 },
+  { value: "1400", time: "14:00", end: "14:45", name: "Family dip, ages 8 and up", spaces: 22 },
+];
+const tickets = [
+  { value: "adult", label: "Adult", meta: "£6.20" },
+  { value: "concession", label: "Concession", meta: "£4.80" },
+  { value: "child", label: "Child 8⁠–⁠15", meta: "£3.50" },
+  { value: "pass", label: "Season pass", meta: "Included" },
+];
+const form = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+const intent = form?.get("intent");
+const chosen = sessions.find((s) => s.value === form?.get("session") && s.spaces > 0);
+const ticket = tickets.find((t) => t.value === form?.get("ticket")) ?? tickets[0];
+const missing = intent === "reserve" && !chosen;
+const reserved = intent === "reserve" && chosen;
+const cancelled = intent === "cancel" ? sessions.find((s) => s.value === form?.get("session")) : undefined;
+const pay = ticket.value === "pass" ? "Show your season pass at the gate" : `Pay ${ticket.meta} at the gate, card or cash,`;
+const roomiest = sessions.reduce((best, s) => (s.spaces > best.spaces ? s : best));
+const lower = (s: (typeof sessions)[number]) => s.name.split(",")[0].toLowerCase();
+const postTo = `${Astro.url.pathname}${Astro.url.search}`;
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/archivo.css" />}
+
+<div class="lido-book">
+  <p class="stage-note" role="note">Edited local copy of <code>ChoiceGroup.astro</code>. The Usage snippet shows it stock.</p>
+  <section class="booking" id="book" aria-labelledby="book-title">
+    <h2 id="book-title">Book a dip</h2>
+    <p class="sub">
+      Reserve a space here and pay at the gate. Friday 11 December: each dip lasts 45 minutes, so come ten minutes early to change. Two spaces in every dip are kept for people who turn up.
+    </p>
+    {
+      reserved ? (
+        <div class="ticket" role="status">
+          <div class="stub" aria-hidden="true">
+            <span class="admit">Admit one</span>
+            <span class="stub-time">{chosen!.time}</span>
+            <span class="stub-date">Friday 11 December</span>
+          </div>
+          <div class="ticket-body">
+            <h3 tabindex="-1" autofocus>Reserved: {chosen!.time} {lower(chosen!)}</h3>
+            <p>
+              1 {ticket.label}. {pay} and give reference <strong>SL-11-{chosen!.value}-{ticket.value.slice(0, 3).toUpperCase()}</strong> at the kiosk by {chosen!.time}. After that we let the space go to someone waiting.
+            </p>
+            <form method="post" action={postTo}>
+              <input type="hidden" name="intent" value="cancel" />
+              <input type="hidden" name="session" value={chosen!.value} />
+              <Button type="submit" variant="quiet">Cancel this reservation</Button>
+            </form>
+          </div>
+        </div>
+      ) : (
+        <form class="card" method="post" action={postTo} novalidate>
+          <input type="hidden" name="intent" value="reserve" />
+          {cancelled && (
+            <p class="cancelled" role="status" tabindex="-1" autofocus>
+              Cancelled. Your {cancelled.time} space is back on the board.
+            </p>
+          )}
+          <ChoiceGroup
+            legend="Choose a time"
+            name="session"
+            id="session"
+            layout="tiles"
+            required
+            hint="Spaces left update as people book."
+            error={missing ? `Choose a time before you reserve. The ${roomiest.time} ${lower(roomiest)} has the most space, ${roomiest.spaces} left.` : undefined}
+            autofocus={missing ? true : undefined}
+            options={sessions.map((s) => ({
+              label: s.time,
+              value: s.value,
+              hint: `${s.name}, until ${s.end}`,
+              meta: s.spaces ? `${s.spaces} left` : "Sold out",
+              disabled: !s.spaces,
+            }))}
+          />
+          <ChoiceGroup
+            class="tariff"
+            legend="Ticket"
+            name="ticket"
+            id="ticket"
+            layout="list"
+            hint="Under 8s swim from April, when the water is above 14°C. Carers come free with any ticket."
+            options={tickets.map((t) => ({ ...t, checked: t.value === ticket.value }))}
+          />
+          <div class="actions">
+            <Button type="submit" size="lg">Reserve this dip</Button>
+            <Button href="tel:+441632960418" variant="quiet">Booking for a group? Ring us</Button>
+          </div>
+        </form>
+      )
+    }
+  </section>
+</div>
+
+<style>
+  /* Default specimen art direction: Selmouth Lido's pool water, white tiles and narrow Archivo numerals. Yields to any
+     theme or site style the gallery visitor picks. */
+  :global(:root:not([data-theme]):not([data-style])) .lido-book {
+    --font-display: "Archivo", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-action: "Archivo", system-ui, sans-serif;
+    --color-bg: #ffffff;
+    --color-text: #0d2a40;
+    --color-muted: #3b5466;
+    --color-accent: #0b5788;
+    --color-on-accent: #ffffff;
+    --color-focus: #0b5788;
+    --color-border: #4d6a7c;
+    --color-error: #b3261e;
+    --radius-action: 999px;
+    --radius-sm: 0.5rem;
+    --radius-lg: 1.25rem;
+    --weight-action: 700;
+    --_water: #9ad8e4;
+  }
+  .lido-book {
+    --_water: color-mix(in oklab, var(--color-accent, #1f4f5f) 24%, var(--color-bg, #ffffff));
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    line-height: var(--leading-body, 1.6);
+    overflow-wrap: anywhere;
+    padding-block-start: 1.25rem;
+  }
+  /* The booking band ends the page: pool water continues below it, in the default look only. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.lido-book)) {
+    background: #9ad8e4;
+  }
+  .stage-note {
+    margin: 0 0 1.25rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-muted, #555c62);
+  }
+  .stage-note code {
+    font-size: 0.92em;
+  }
+  /* The gallery sets a primitive in a content column; the booking band spans the page, as it does on the site. */
+  :global(body.canvas:has(.lido-book)) {
+    container-type: inline-size;
+  }
+  .booking {
+    --_inset: clamp(0.75rem, 3cqi, 2.25rem);
+    container-type: inline-size;
+    margin-inline: calc(50% - 50cqw);
+    padding: clamp(2rem, 6cqw, 4rem) max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100cqw - var(--width-content, 72rem)) / 2);
+    background: var(--_water);
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.1rem, 1.6rem + 2.4vw, 3.4rem));
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+  }
+  .sub {
+    max-inline-size: 54ch;
+    margin: 0 0 1.5rem;
+  }
+  .card {
+    display: grid;
+    gap: 2rem;
+    container-type: inline-size;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--_inset);
+    border: 2px solid var(--color-text, #1b1f22);
+    border-radius: calc(var(--radius-sm, 0.375rem) + min(var(--_inset), var(--radius-sm, 0.375rem) * 100));
+    background: var(--color-bg, #ffffff);
+  }
+  .cancelled {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm, 0.375rem);
+    background: color-mix(in oklab, var(--_water) 45%, var(--color-bg, #ffffff));
+    font-weight: 700;
+  }
+
+  /* A start time reads like the board at the gate: narrow heavy numerals. */
+  .card :global(.choice-group.tiles .text) {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-stretch: 72%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  /* Sold out is roped off, not faded: a light hatch, the time struck through, the meta in lifebuoy red. */
+  .card :global(.choice-group.tiles .option:has(:disabled)) {
+    border-color: color-mix(in oklab, var(--color-text, #1b1f22) 45%, transparent);
+    background: repeating-linear-gradient(135deg, transparent 0 9px, color-mix(in oklab, var(--color-text, #1b1f22) 8%, transparent) 9px 11px), var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+  .card :global(.choice-group.tiles .option:has(:disabled) .text) {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+  .card :global(.choice-group.tiles .option:has(:disabled) .meta) {
+    color: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  /* Tickets as the kiosk's tariff board: each price read across, large. The native radio fills its row inside the
+     row's border, so the row is 48px for a 44px target. */
+  .card :global(.choice-group.tariff .option) {
+    min-block-size: max(48px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
+  }
+  .card :global(.choice-group.tariff .meta) {
+    white-space: nowrap;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-stretch: 75%;
+    font-weight: 800;
+    color: var(--color-text, #1b1f22);
+  }
+  /* Too narrow for a ticket and its price side by side (a small phone, or large text): the price goes under the ticket,
+     so neither word is broken. In em, so it follows the visitor's text size. */
+  @container (max-width: 15em) {
+    .card :global(.choice-group.tariff .option) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .card :global(.choice-group.tariff .meta) {
+      grid-column: 2;
+      text-align: start;
+    }
+    .card :global(.choice-group.tariff .text) {
+      hyphens: auto;
+      font-stretch: 75%;
+    }
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text, #1b1f22) 30%, transparent);
+  }
+
+  /* The gate ticket: a stub torn from the roll, then what the kiosk needs. */
+  .ticket {
+    --_notch: 0.7rem;
+    display: grid;
+    max-inline-size: 46rem;
+    overflow: hidden;
+    border: 2px solid var(--color-text, #1b1f22);
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-bg, #ffffff);
+  }
+  .stub {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.25rem 1.5rem 1.4rem;
+    background: #ffd23d;
+    color: #0d2a40;
+    -webkit-mask: radial-gradient(circle var(--_notch) at 50% 100%, transparent 98%, #000) 0 0 / calc(var(--_notch) * 3) 100% repeat-x;
+    mask: radial-gradient(circle var(--_notch) at 50% 100%, transparent 98%, #000) 0 0 / calc(var(--_notch) * 3) 100% repeat-x;
+  }
+  .admit {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: 0.8rem;
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stub-time {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(3.2rem, 2.4rem + 4cqi, 4.6rem);
+    font-stretch: 68%;
+    font-weight: 800;
+    line-height: 0.95;
+  }
+  .stub-date {
+    font-weight: 700;
+  }
+  .ticket-body {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+  }
+  .ticket-body h3 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .ticket-body h3:focus,
+  .cancelled:focus {
+    outline: none;
+  }
+  .ticket-body h3:focus-visible,
+  .cancelled:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .ticket-body p,
+  .ticket-body form {
+    margin: 0;
+  }
+  @container (min-width: 36rem) {
+    .ticket {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+    .stub {
+      -webkit-mask: radial-gradient(circle var(--_notch) at 100% 50%, transparent 98%, #000) 0 0 / 100% calc(var(--_notch) * 3) repeat-y;
+      mask: radial-gradient(circle var(--_notch) at 100% 50%, transparent 98%, #000) 0 0 / 100% calc(var(--_notch) * 3) repeat-y;
+    }
+  }
+</style>

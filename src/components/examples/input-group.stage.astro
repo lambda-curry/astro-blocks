@@ -1,0 +1,199 @@
+---
+// Preview stage for InputGroup: ports Selmouth Lido's one real task, "tell me if you close for weather", with the
+// installed InputGroup unmodified. The form posts back to this page, so the address never reaches the URL: an empty or
+// malformed address returns the field's own error (focused, value kept), a good one returns "Alerts on" with a way to
+// turn them off again, in installed FormStatus's slot. Portable input-group.astro stays minimal and self-contained.
+import InputGroup from "../ui/InputGroup.astro";
+import Button from "../ui/Button.astro";
+import FormStatus from "../ui/FormStatus.astro";
+
+const form = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+const intent = form?.get("intent");
+const email = String(form?.get("email") ?? "").trim();
+const at = email.indexOf("@");
+const domain = at > -1 ? email.slice(at + 1) : "";
+// Name exactly what is wrong, so the message is true for every address it is shown for.
+const problem = (() => {
+  if (intent !== "alert") return undefined;
+  if (!email) return "Enter your email address, or ring the closure line on 01632 960 419 from 6:00.";
+  if (/\s/.test(email)) return `“${email}” has a space in it. Email addresses don't.`;
+  if (at === -1) return `“${email}” is missing an @. It should look like sam@example.com.`;
+  if (email.indexOf("@", at + 1) > -1) return `“${email}” has more than one @. An address has exactly one.`;
+  if (at === 0) return `“${email}” is missing your name before the @, like sam@example.com.`;
+  if (!domain) return `“${email}” is missing the part after the @, like @example.com.`;
+  if (!/^[^.]+(\.[^.]+)+$/.test(domain)) return `“${email}” is missing the end of the address, like .com or .co.uk.`;
+  return undefined;
+})();
+const sent = intent === "alert" && !problem;
+const off = intent === "alert-off";
+const masked = email.replace(/^(.)[^@]*(@.*)$/, "$1…$2");
+const postTo = `${Astro.url.pathname}${Astro.url.search}`;
+const themeParam = Astro.url.searchParams.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+---
+
+{defaultLook && <link rel="stylesheet" href="/fonts/archivo.css" />}
+
+<section class="lido-alerts" aria-labelledby="alerts-title">
+  <div class="layout">
+    <div class="why">
+      <h2 id="alerts-title">When the sea comes over the wall, we close.</h2>
+      <p>
+        A southerly gale on a high tide throws seawater and shingle into the pool. It happens four to six days most winters, and we decide by 6:00 that morning. Reservations for that day are cancelled; nobody has paid, so nobody needs a refund.
+      </p>
+    </div>
+    <div class="task">
+      {
+        sent ? (
+          <FormStatus
+            state="sent"
+            headingLevel={3}
+            autofocus
+            title="Alerts on"
+            text={`We'll email ${masked} by 6:00 on any day we close, and at no other time.`}
+          >
+            <form method="post" action={postTo}>
+              <input type="hidden" name="intent" value="alert-off" />
+              <input type="hidden" name="email" value={email} />
+              <Button type="submit" variant="quiet">Turn alerts off</Button>
+            </form>
+          </FormStatus>
+        ) : (
+          <form method="post" action={postTo} novalidate>
+            <input type="hidden" name="intent" value="alert" />
+            {
+              off && (
+                <p class="off" role="status" tabindex="-1" autofocus>
+                  Alerts off. {masked} won't hear from us.
+                </p>
+              )
+            }
+            <InputGroup
+              label="Email me if you close for weather"
+              name="email"
+              id="alert-email"
+              type="email"
+              action="Send me alerts"
+              autocomplete="email"
+              value={problem ? email : undefined}
+              error={problem}
+              autofocus={problem ? true : undefined}
+              hint="One email per closure, sent by 6:00. No newsletter, and every email has a link to stop."
+            />
+          </form>
+        )
+      }
+      <p class="line">
+        No email? The closure line, <a href="tel:+441632960419">01632 960 419</a>, says whether we're open from 6:00.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Default specimen art direction: Selmouth Lido's ink, pool blue and wide Archivo. Yields to any theme or site style
+     the gallery visitor picks. */
+  /* The stage is the whole page: pale pool water behind it, edge to edge, in the default look only. */
+  :global(:root:not([data-theme]):not([data-style]) body.canvas:has(.lido-alerts)) {
+    background: #e4f4f7;
+  }
+  :global(:root:not([data-theme]):not([data-style])) .lido-alerts {
+    --font-display: "Archivo", system-ui, sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+    --font-action: "Archivo", system-ui, sans-serif;
+    --field-label-font: "Archivo", system-ui, sans-serif;
+    --color-bg: #ffffff;
+    --color-surface: #e4f4f7;
+    --color-text: #0d2a40;
+    --color-muted: #3b5466;
+    --color-accent: #0b5788;
+    --color-on-accent: #ffffff;
+    --color-focus: #0b5788;
+    --color-border: #4d6a7c;
+    --field-bg: #ffffff;
+    --radius-action: 999px;
+    --radius-field: 0.5rem;
+    --radius-sm: 0.5rem;
+    --weight-action: 700;
+  }
+  .lido-alerts {
+    container-type: inline-size;
+    padding-block: clamp(2.5rem, 7vw, 4.5rem);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    line-height: var(--leading-body, 1.6);
+    overflow-wrap: anywhere;
+  }
+  .layout {
+    display: grid;
+    gap: 2rem;
+  }
+  .why {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+  h2 {
+    max-inline-size: 18ch;
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .why p {
+    max-inline-size: 50ch;
+    margin: 0;
+    color: var(--color-muted, #555c62);
+  }
+  .task {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    min-inline-size: 0;
+    max-inline-size: 36rem;
+  }
+  form {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .off {
+    margin: 0;
+    font-weight: 700;
+  }
+  .off:focus {
+    outline: none;
+  }
+  .off:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .line {
+    margin: 0;
+    font-size: var(--step--1, 0.9rem);
+    color: var(--color-muted, #555c62);
+  }
+  .line a {
+    display: inline-block;
+    padding-block: 0.7rem;
+    margin-block: -0.7rem;
+    color: var(--color-text, #1b1f22);
+    font-weight: 700;
+    white-space: nowrap;
+    text-underline-offset: 0.2em;
+  }
+  .line a:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  @container (min-width: 52rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 6cqi, 5rem);
+    }
+  }
+</style>

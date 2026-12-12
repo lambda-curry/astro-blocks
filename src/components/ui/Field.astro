@@ -196,21 +196,24 @@ const control = {
   }
   /* One height for every single-line control: a date, select or affixed input beside a text input lines up exactly. */
   input.control,
-  select.control,
-  .control.affixed {
+  select.control {
     block-size: max(44px, calc(1lh + 1.2rem + 2px));
+  }
+  /* An affixed control grows with a long unit that wraps, and is never shorter than the single-line height. */
+  .control.affixed {
+    min-block-size: max(44px, calc(1lh + 1.2rem + 2px));
   }
   .affixed {
     display: flex;
     align-items: center;
     gap: 0.45em;
-    padding-block: 0;
+    padding-block: 0.25rem;
   }
   .value {
     flex: 1 1 0;
     box-sizing: border-box;
     min-inline-size: min(44px, 50%);
-    block-size: 100%;
+    align-self: stretch;
     padding: 0;
     border: 0;
     background: transparent;
@@ -270,6 +273,9 @@ const control = {
     border-inline-end: 2px solid currentColor;
     rotate: 45deg;
     pointer-events: none;
+  }
+  .select:dir(rtl)::after {
+    rotate: -45deg;
   }
   .hint,
   .error {

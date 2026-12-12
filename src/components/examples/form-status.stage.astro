@@ -1,12 +1,373 @@
 ---
-// Preview stage: the form-status usage example above the fields its error links point to. Not part of the usage.
-import Example from "./form-status.astro";
+// Preview stage for FormStatus: Odile Marsh's commission inquiry (Wave 6 perfumer study) on the plum band that closes
+// her page, with stock FormStatus, Field, ChoiceGroup and Button themed through tokens only. The default view is the
+// error summary, whose links land on the email field and on the first choice of where to meet; ?state=sent is the
+// receipt that replaces the form, with what was sent in the status's slot. The form posts back to this page, so nothing
+// a visitor types reaches the address bar, and the result it returns takes focus.
+import FormStatus from "../ui/FormStatus.astro";
 import Field from "../ui/Field.astro";
 import ChoiceGroup from "../ui/ChoiceGroup.astro";
+import Button from "../ui/Button.astro";
+
+const params = Astro.url.searchParams;
+const themeParam = params.get("theme");
+const defaultLook = !themeParam || themeParam === "default";
+const posted = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+const postTo = `${Astro.url.pathname}${Astro.url.search}`;
+
+const recipients = [
+  { value: "self", label: "For me", receipt: "You" },
+  { value: "gift", label: "A gift", receipt: "A gift, with them at the consultation" },
+  { value: "surprise", label: "A surprise", receipt: "A surprise, with you at the consultation" },
+];
+// Prices sit in each option's hint, where a whole price always fits its line.
+const formats = [
+  { value: "stillroom", label: "At the stillroom", hint: "Two hours at the desk in Bristol. £1,650", receipt: "At the stillroom, Bristol" },
+  { value: "post", label: "By post, with the kit", hint: "Forty materials, then a 90-minute video call. £1,780", receipt: "By post, with the kit" },
+  { value: "unsure", label: "Not sure yet", hint: "Decide when you talk, at either price", receipt: "To decide when you talk" },
+];
+
+const keys = ["name", "email", "recipient", "format"] as const;
+const values: Record<string, string> = posted
+  ? Object.fromEntries(keys.map((key) => [key, String(posted.get(key) ?? "").trim()]))
+  : params.get("state") === "sent"
+    ? { name: "Harriet Ames", email: "harriet.ames@example.com", recipient: "gift", format: "post" }
+    : { name: "Harriet Ames", email: "harriet.ames@", recipient: "gift", format: "" };
+// Each link lands where the answer is given: a field's input, or a group's first choice, so arrow keys work at once.
+const errors: Record<string, { label: string; href: string }> = {};
+if (!values.name) errors.name = { label: "Enter your name, as you’d like Odile to address you", href: "#name" };
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = { label: "Check the email address: it needs a name, an @ and a domain, like name@example.com", href: "#email" };
+if (!recipients.some(({ value }) => value === values.recipient)) errors.recipient = { label: "Choose who the perfume is for", href: "#recipient-opt-0" };
+if (!formats.some(({ value }) => value === values.format)) errors.format = { label: "Choose where you’d like to meet, or ‘Not sure yet’", href: "#format-opt-0" };
+const problems = Object.values(errors);
+const sent = problems.length === 0;
+const count = ["", "One answer", "Two answers", "Three answers", "Four answers"][problems.length];
+const begun = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(new Date());
+const receiptOf = (list: { value: string; receipt: string }[], value: string) => list.find((item) => item.value === value)?.receipt;
 ---
 
-<Example />
-<form style="display: grid; gap: 1.5rem; max-inline-size: 44rem; padding-block-end: 3rem;" action="#form-errors">
-  <Field label="Email" name="email" type="email" value="robin.hale@" error="Enter an email address like name@example.com" />
-  <ChoiceGroup legend="How should we reply?" name="reply" error="Choose how we should reply" options={[{ label: "Email", value: "email" }, { label: "Phone call", value: "phone" }]} />
-</form>
+{
+  defaultLook && (
+    <>
+      <link rel="stylesheet" href="/fonts/fraunces.css" />
+      <link rel="stylesheet" href="/fonts/instrument-sans.css" />
+    </>
+  )
+}
+
+<section class="odile" data-odile="form-status" aria-labelledby="inquiry-title">
+  <div class="head">
+    <p class="no" aria-hidden="true"><small>No.</small>74</p>
+    <div>
+      <h2 id="inquiry-title"><span class="visually-hidden">No. 74: </span><em>{sent ? "Begun." : "Not composed yet."}</em></h2>
+      <p class="lede">{sent ? "What you sent is below, with what happens next." : "Tell Odile a little. The consultation does the rest."}</p>
+    </div>
+  </div>
+  <div class="body">
+    {
+      sent ? (
+        <div class="receipt">
+          <FormStatus
+            state="sent"
+            headingLevel={3}
+            autofocus={posted ? true : undefined}
+            title="Received, and on Odile’s desk."
+            text="She reads every inquiry herself, usually first thing, before the day’s weighing."
+            nextLabel="From here"
+            next={[
+              "Within two working days, Odile writes with two or three consultation dates.",
+              values.format === "post" ? "When you choose one, the £450 deposit holds it, and the kit is posted that week." : "When you choose one, the £450 deposit holds it. The rest is due before round three.",
+              "After you’ve talked, if it isn’t right, it stops there and nothing more is owed.",
+            ]}
+            action={{ label: "Add something by email", href: "mailto:studio@odilemarsh.example?subject=Commission%20No.%2074" }}
+          >
+            <dl class="label" aria-label="What you sent">
+              <div class="label-no"><dt>Commission</dt><dd>No. 74</dd></div>
+              <div><dt>For</dt><dd>{receiptOf(recipients, values.recipient)}</dd></div>
+              <div><dt>Consultation</dt><dd>{receiptOf(formats, values.format)}</dd></div>
+              <div><dt>Begun</dt><dd>{begun}</dd></div>
+              <div><dt>Replies go to</dt><dd>{values.email}</dd></div>
+            </dl>
+          </FormStatus>
+        </div>
+      ) : (
+        <form class="inquiry" method="post" action={postTo} novalidate>
+          <FormStatus
+            state="invalid"
+            headingLevel={3}
+            autofocus={posted ? true : undefined}
+            title={`${count} to check before this reaches Odile`}
+            text="Everything else you wrote is still here."
+            errors={problems}
+          />
+          <fieldset class="movement">
+            <legend><em>Top</em> About you</legend>
+            <div class="pair">
+              <Field label="Your name" name="name" autocomplete="name" required value={values.name} error={errors.name?.label} />
+              <Field label="Email" name="email" type="email" autocomplete="email" spellcheck="false" required value={values.email} error={errors.email?.label} hint="Odile replies from studio@odilemarsh.example." />
+            </div>
+          </fieldset>
+          <fieldset class="movement">
+            <legend><em>Heart</em> The commission</legend>
+            <ChoiceGroup
+              legend="Who is it for?"
+              name="recipient"
+              id="recipient"
+              required
+              error={errors.recipient?.label}
+              hint="A gift: they come to the consultation. A surprise: you do, and describe them."
+              options={recipients.map(({ value, label }) => ({ value, label, checked: values.recipient === value }))}
+            />
+            <ChoiceGroup
+              legend="Where would you like to meet?"
+              name="format"
+              id="format"
+              layout="list"
+              required
+              error={errors.format?.label}
+              options={formats.map(({ value, label, hint }) => ({ value, label, hint, checked: values.format === value }))}
+            />
+          </fieldset>
+          <div class="send">
+            <Button type="submit" size="lg">Send to Odile</Button>
+            <p>Odile reads every inquiry herself and replies within two working days.</p>
+          </div>
+        </form>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  /* Default specimen art direction: the plum of the kit's lining card, lit by the amber of the bottle; the receipt is a
+     paper label on it. Yields to the gallery visitor's theme or site style, where the inquiry sits on its surface. */
+  :global(:root:not([data-theme]):not([data-style])) .odile {
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, sans-serif;
+    --weight-display: 380;
+    --weight-action: 600;
+    --color-bg: #3c1524;
+    --color-surface: #4d2132;
+    --color-text: #f8e9e0;
+    --color-muted: #dcc1c0;
+    --color-accent: #eba75e;
+    --color-on-accent: #2b0f18;
+    --color-link: #f6c79a;
+    --color-focus: #eba75e;
+    --color-error: #ffb4a3;
+    --color-success: #eba75e;
+    --color-rule: color-mix(in oklab, #f8e9e0 22%, transparent);
+    --field-frame: 0;
+    --field-bg: #50233a;
+    --radius-field: 0.625rem;
+    --radius-action: 999px;
+    --status-radius: 1rem;
+    --_glow: radial-gradient(60rem 36rem at 85% 0%, rgb(235 167 94 / 0.11), transparent 70%);
+  }
+  :global(:root:not([data-theme]):not([data-style])) .odile :is(h2, h3, legend, .no, .label-no dd) {
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+  /* The receipt as a paper label: FormStatus reads these roles from its wrapper. */
+  :global(:root:not([data-theme]):not([data-style])) .receipt {
+    --color-surface: #f8f0e8;
+    --color-text: #2b141b;
+    --color-muted: #6b4a51;
+    --color-rule: color-mix(in oklab, #2b141b 16%, transparent);
+    --color-success: #6e2239;
+    --color-accent: #6e2239;
+    --color-link: #6e2239;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.3);
+  }
+  :global(body.canvas:has(.odile)) {
+    container-type: inline-size;
+  }
+  /* A short view leaves the canvas page below the band in the band's colour, not the page's white. */
+  :global(:root:not([data-theme]):not([data-style]) body:has([data-odile="form-status"])) {
+    background: #3c1524;
+  }
+  /* The gallery sets a primitive in a content column; the inquiry spans the page as the site's closing band does. */
+  .odile {
+    /* The gutter is capped by the page width, so enlarged text keeps its column for words, not margins. */
+    --_rail: max(min(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), 6cqw), (100cqw - var(--width-content, 72rem)) / 2);
+    margin-inline: calc(50% - 50cqw);
+    padding: clamp(2.5rem, 6vw, 4.5rem) var(--_rail) clamp(3rem, 8vw, 6rem);
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-family: var(--font-body, system-ui, sans-serif);
+    overflow-wrap: anywhere;
+    container-type: inline-size;
+    --_receipt-radius: var(--status-radius, var(--radius-sm, 0.375rem));
+  }
+  :global(:root:not([data-theme]):not([data-style])) .odile {
+    background: var(--_glow), var(--color-bg);
+  }
+  .odile :is(*, ::before, ::after) {
+    box-sizing: border-box;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* No. 74: the ledger's next entry, and the head of the inquiry. */
+  .head {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+  }
+  /* At large text sizes the numeral column leaves the title too narrow to keep whole words, so the numeral sits above it. */
+  @container (max-width: 16em) {
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .head > :nth-child(n) {
+      grid-column: 1 / -1;
+    }
+    .head > .no {
+      grid-row: auto;
+    }
+  }
+  .no {
+    margin: 0;
+    color: var(--color-accent, currentColor);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.4rem, 1.8rem + 2.6vw, 3.6rem));
+    font-weight: 300;
+    line-height: 0.9;
+  }
+  .no small {
+    display: block;
+    margin-block-end: 0.35rem;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .head h2 {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.4rem, 1.8rem + 2.6vw, 3.6rem));
+    font-weight: 340;
+    line-height: 1.02;
+  }
+  .lede {
+    margin: 0.5rem 0 0;
+    max-inline-size: 34rem;
+    font-size: var(--step-1, 1.2rem);
+    line-height: 1.45;
+  }
+  @container (min-width: 46rem) {
+    .head {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+    .body {
+      margin-inline-start: 9.5rem;
+    }
+  }
+  .body {
+    max-inline-size: 54rem;
+    padding-block-start: clamp(2rem, 5vw, 3rem);
+  }
+
+  /* The form in movements, each headed like a note in a perfume. */
+  .inquiry {
+    container-type: inline-size;
+    display: grid;
+    gap: clamp(2rem, 5cqi, 3rem);
+  }
+  .movement {
+    display: grid;
+    gap: 1.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 1.25rem 0 0;
+    border: 0;
+    border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+  }
+  .movement legend {
+    float: left;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .movement legend em {
+    margin-inline-end: 0.4rem;
+    color: var(--color-accent, currentColor);
+    font-weight: 300;
+  }
+  .pair {
+    display: grid;
+    gap: 1.25rem 1.5rem;
+  }
+  @container (min-width: 34rem) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .send p {
+    flex: 1 1 16rem;
+    margin: 0;
+    max-inline-size: 28rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+
+  /* What was sent, in the receipt's slot: set like the label of the bottle it begins. */
+  /* The card's corners belong to this wrapper, which clips the square status inside them, so its side bar runs
+     straight to the curve. The wrapper draws the focus ring the clip would otherwise cut. */
+  .receipt {
+    --status-radius: 0px;
+    max-inline-size: 46rem;
+    border-radius: var(--_receipt-radius);
+    overflow: clip;
+  }
+  .receipt:focus-within {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+  .label {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.75rem 1.5rem;
+    inline-size: 100%;
+    margin: 0.25rem 0 0;
+    padding: 1rem 0;
+    border-block: 1px solid var(--color-rule, color-mix(in oklab, currentColor 16%, transparent));
+  }
+  .label div {
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+  }
+  .label dt {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, 0.9rem);
+  }
+  .label dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .label-no dd {
+    color: var(--color-accent, currentColor);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, 1.9rem);
+    font-style: italic;
+    font-weight: 340;
+    line-height: 1;
+  }
+</style>

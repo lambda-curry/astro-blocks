@@ -1,22 +1,186 @@
 ---
+// Preview stage for Pager: ports SILL's hand-kept archive log, server-side search, and adjacent episodes.
+// The numbered and sequence modes use the stock installed Pager.
 import Pager from "../ui/Pager.astro";
+import InputGroup from "../ui/InputGroup.astro";
 
-const total = 12;
-const requested = Number(Astro.url.searchParams.get("page") ?? 4);
-const current = Number.isInteger(requested) && requested >= 1 && requested <= total ? requested : 4;
-const query = new URLSearchParams(Astro.url.search);
-query.delete("page");
-const pageHref = query.size ? `?${query}&page={n}` : "?page={n}";
+const entries = [
+  ["2026-12-10", "Voltage on the river", "Dub & cumbia", "Last Light on Rice’s Point", "Juniper Static"],
+  ["2026-11-26", "The city at the end of the dial", "Ambient & sound system", "Last Crossing (Dubplate)", "North Arm Echo"],
+  ["2026-11-19", "Las bocinas del barrio", "Sound system & dub", "Signals Lost (Version)", "Nora del Río"],
+  ["2026-11-12", "Low pressure over the lake", "Dub & cumbia", "Círculo lento (At Four A.M.)", "Sintonía Fría"],
+  ["2026-11-05", "Una noche en el patio", "Cumbia & ambient", "Night Shift (On Tape)", "Lake Cutters"],
+  ["2026-10-29", "Two sides of a blank tape", "Ambient & sound system", "Caja abierta (On Tape)", "Half Black Recordings"],
+  ["2026-10-22", "Echoes from the bus shelter", "Sound system & dub", "Andén vacío (At Four A.M.)", "Cinta Naranja"],
+  ["2026-10-15", "Everything we heard between the last bus and the first ferry", "Dub & cumbia", "Caja abierta (At Four A.M.)", "Mercado a Ciegas"],
+  ["2026-10-08", "A room made of bass", "Cumbia & ambient", "Sweet Static (Dubplate)", "Latchkey Riddims"],
+  ["2026-10-01", "Bailes para después de la lluvia", "Ambient & sound system", "Antenna with Snow", "Tape Choir"],
+  ["2026-09-24", "Dawn chorus from a borrowed car", "Sound system & dub", "Contra viento (On Tape)", "Los del Otro Lado"],
+  ["2026-09-17", "Records for a wet Thursday", "Dub & cumbia", "Last Crossing (Room Mix)", "Mercado a Ciegas"],
+  ["2026-09-10", "A quiet hour for loud speakers", "Cumbia & ambient", "Night Shift (At Four A.M.)", "Shoreline Delay"],
+  ["2026-09-03", "The sound of an unlocked door", "Ambient & sound system", "Contra viento (At Four A.M.)", "Latchkey Riddims"],
+  ["2026-08-27", "Reverberación en la azotea", "Sound system & dub", "Open Semaphore (At Four A.M.)", "Los del Otro Lado"],
+  ["2026-08-20", "Quiet frequencies from the west end", "Dub & cumbia", "Lado izquierdo", "Nieve Magnética"],
+  ["2026-08-13", "Borrowed speakers from the west end", "Cumbia & ambient", "Un paso más (Version)", "Taller Bruma"],
+].map(([date, title, style, track, artist]) => ({ date, title, style, track, artist }));
+
+const params = Astro.url.searchParams;
+const theme = params.get("theme");
+const defaultLook = !theme || theme === "default";
+const query = params.get("q")?.trim() ?? "";
+const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const terms = normalize(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const matches = entries.filter(({ title, style, track, artist }) => {
+  const text = normalize([title, style, track, artist].join(" "));
+  return terms.every((term) => text.includes(term));
+});
+const pageSize = 5;
+const total = Math.max(1, Math.ceil(matches.length / pageSize));
+const rawPage = params.get("page");
+const requested = rawPage && /^\d+$/.test(rawPage) ? Number(rawPage) : 1;
+const page = Math.max(1, Math.min(total, requested));
+const adjusted = rawPage !== null && (!/^\d+$/.test(rawPage) || page !== requested);
+const offset = (page - 1) * pageSize;
+const shown = matches.slice(offset, offset + pageSize);
+
+const context = new URLSearchParams();
+if (theme) context.set("theme", theme);
+if (query) context.set("q", query);
+const requestedRecord = params.get("record");
+const selected = matches.length ? entries.findIndex(({ date }) => date === requestedRecord) : -1;
+const record = entries[selected];
+if (record) context.set("record", record.date);
+
+const pageHref = Astro.url.pathname + "?" + (context.size ? context + "&" : "") + "page={n}#sill-log";
+const clear = new URLSearchParams(context);
+clear.delete("q");
+const clearHref = Astro.url.pathname + (clear.size ? "?" + clear : "") + "#sill-log";
+const recordHref = (date: string) => {
+  const target = new URLSearchParams(context);
+  target.set("record", date);
+  if (page > 1) target.set("page", String(page));
+  return Astro.url.pathname + "?" + target + "#sill-record";
+};
+
+const neighbour = (index: number) => {
+  const entry = entries[index];
+  return entry ? { label: entry.title, href: recordHref(entry.date) } : undefined;
+};
+const dateLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const format = (date: string) => dateLabel.format(new Date(date));
 ---
 
-<div style="display: grid; gap: 4rem; padding: 3rem 0;">
-  <Pager current={current} total={total} href={pageHref} label="Journal pages" />
+{defaultLook && <>
+  <link rel="stylesheet" href="/fonts/bricolage-grotesque.css" />
+  <link rel="stylesheet" href="/fonts/ibm-plex-mono.css" />
+</>}
 
-  <Pager
-    label="Lessons"
-    previousLabel="Previous lesson"
-    nextLabel="Next lesson"
-    previous={{ label: "Folding and pressing the signatures", href: "/learn/binding/folding" }}
-    next={{ label: "Sewing on tapes: the kettle stitch", href: "/learn/binding/sewing-on-tapes" }}
-  />
+<div class:list={["sill-pager", { "sill-default": defaultLook }]}>
+  <section class="archive" id="sill-log" aria-labelledby="sill-log-title">
+    <header class="ledger-head">
+      <div>
+        <p class="station"><span class="lamp" aria-hidden="true"></span>SILL / 88.3 FM</p>
+        <h1 id="sill-log-title">Broadcast log</h1>
+        <p class="show-name"><span lang="es">Ruido de fondo</span> · Thursdays after nine</p>
+      </div>
+      <form method="get" action={Astro.url.pathname + "#sill-log"} role="search" aria-label="Broadcast log">
+        {theme && <input type="hidden" name="theme" value={theme} />}
+        <InputGroup type="search" name="q" id="sill-query" label="Find a title, artist or track" action="Search" value={query} maxlength={120} />
+      </form>
+    </header>
+
+    <div class="results">
+      <p>{matches.length ? `${offset + 1}–${offset + shown.length} of ${matches.length} broadcasts` : "No matching broadcasts"}{query && <> for <strong>“{query}”</strong></>}</p>
+      {query && <a href={clearHref}>Clear search</a>}
+    </div>
+    {adjusted && matches.length > 0 && <p class="bound">The log has {total} {total === 1 ? "page" : "pages"}. Showing page {page}.</p>}
+    {shown.length > 0 ? (
+      <ul class="entries" role="list">
+        {shown.map(({ date, title, style, track, artist }) => (
+          <li>
+            <a href={recordHref(date)}>
+              <time datetime={date}>{format(date)}</time>
+              <span><strong>{title}</strong><span class="track">{track} · {artist}</span></span>
+              <span class="style">{style}</span>
+              <span aria-hidden="true">↘</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="empty">Try a host’s track, a title or a style like dub.</p>}
+    <Pager current={page} {total} href={pageHref} label="Broadcast log pages" />
+  </section>
+
+  {record && (
+    <section class="record" id="sill-record" aria-labelledby="sill-record-title">
+      <p class="record-date"><time datetime={record.date}>{format(record.date)}</time> · <span lang="es">Ruido de fondo</span></p>
+      <h2 id="sill-record-title">{record.title}</h2>
+      <p>From the set: <strong>{record.track}</strong> · {record.artist}</p>
+      <Pager
+        label="Adjacent broadcasts"
+        previousLabel="Previous broadcast"
+        nextLabel="Next broadcast"
+        previous={neighbour(selected + 1)}
+        next={neighbour(selected - 1)}
+      />
+    </section>
+  )}
 </div>
+
+<style>
+  :global(:root:not([data-theme]):not([data-style]) body:has(.sill-pager)) { background: #e7ebdd; }
+  .sill-pager {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-bg, #ffffff);
+    font-family: var(--font-body, system-ui, sans-serif);
+  }
+  .sill-default {
+    --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-body: "Bricolage Grotesque", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", monospace;
+    --color-text: #172b25;
+    --color-muted: #40574b;
+    --color-bg: #e7ebdd;
+    --color-surface: #d8e1d3;
+    --color-accent: #9d321e;
+    --color-on-accent: #fff9ec;
+    --color-focus: #9d321e;
+    --weight-display: 750;
+    --radius-sm: 0px;
+  }
+  .archive, .record { padding: clamp(1rem, 4cqi, 3rem) clamp(0.8rem, 4cqi, 3rem); }
+  .ledger-head { display: grid; align-items: end; gap: 1rem clamp(1rem, 3cqi, 2rem); }
+  .station, .show-name, .record-date { font: 500 0.85rem/1.4 var(--font-label, monospace); }
+  .station { margin: 0 0 0.55rem; }
+  .lamp { display: inline-block; inline-size: 0.64em; aspect-ratio: 1; margin-inline-end: 0.45em; border-radius: 50%; background: var(--color-accent, #1f4f5f); }
+  h1, h2 { overflow-wrap: normal; margin: 0; letter-spacing: -0.052em; font-family: var(--font-display, system-ui, sans-serif); font-weight: var(--weight-display, 650); line-height: 1; }
+  h1 { font-size: min(clamp(2.15rem, 1.25rem + 4.6cqi, 5rem), 13cqi); }
+  .show-name { margin: 0.55rem 0 0; color: var(--color-muted, #555c62); }
+  .results { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 0.8rem; margin-block: 0.9rem 0.35rem; }
+  .results p, .bound { margin: 0; color: var(--color-muted, #555c62); }
+  .results a { display: inline-flex; align-items: center; min-inline-size: 44px; min-block-size: 44px; color: inherit; text-underline-offset: 0.2em; font-weight: 700; }
+  .bound { margin-block: 0.5rem; border-inline-start: 2px solid var(--color-accent, #1f4f5f); padding-inline-start: 0.55rem; }
+  .entries { margin: 0.45rem 0 0.8rem; padding: 0; list-style: none; border-block-start: 2px solid; }
+  .entries li { border-block-end: 1px solid color-mix(in oklab, currentColor 31%, transparent); }
+  .entries li:nth-child(even), .record { background: var(--color-surface, #f3f4f1); }
+  .entries a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.2rem 0.8rem; min-block-size: 44px; padding: 0.58rem; color: inherit; text-decoration: none; }
+  .entries time, .style { font: 500 0.82rem/1.4 var(--font-label, monospace); color: var(--color-muted, #555c62); }
+  .track { display: block; font-size: 0.875rem; color: var(--color-muted, #555c62); }
+  .entries a:hover strong { text-decoration: underline; text-underline-offset: 0.18em; }
+  .entries a:focus-visible, .results a:focus-visible { outline: 3px solid var(--color-focus, #1f4f5f); outline-offset: -3px; }
+  .empty { margin-block: 0.7rem 0; padding-block-start: 0.75rem; border-block-start: 2px solid; }
+  .record { border-block-start: 2px solid var(--color-accent, #1f4f5f); }
+  .record-date { margin: 0 0 0.45rem; }
+  .record h2 { font-size: min(clamp(1.85rem, 1.15rem + 2.6cqi, 3.55rem), 12cqi); }
+  .record h2 + p { margin-block: 0.45rem 1rem; }
+  @container (max-width: 37.99rem) {
+    .entries a time, .entries a .style { grid-column: 1 / -1; }
+    .entries a > :last-child { grid-row: 2; grid-column: 2; }
+  }
+  @container (min-width: 38rem) {
+    .ledger-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .entries a { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) minmax(6rem, 0.4fr) auto; }
+  }
+</style>
