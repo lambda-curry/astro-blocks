@@ -33,7 +33,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
 <section class="specimen" id="specimen" aria-labelledby="specimen-title" data-specimen data-block={block.name} data-style-id={style.id}>
   <h1 id="specimen-title">
     <span class="bones">Good bones,</span>
-    <span class="yours" data-yours style={`font-family: ${style.tile.font}; font-weight: ${style.tile.weight}; letter-spacing: ${style.tile.tracking}; --yours: ${style.tile.scale}`}>your style.</span>
+    <span class="yours" data-yours style={`color: ${style.tile.phrase}; font-family: ${style.tile.font}; font-weight: ${style.tile.weight}; letter-spacing: ${style.tile.tracking}; --yours: ${style.tile.scale}`}>your style.</span>
   </h1>
 
   <figure class="plate" data-plate style={`--ground: ${style.tile.bg}`}>
@@ -187,7 +187,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         link.href = `/?block=${link.dataset.blockLink ?? state.block}&style=${link.dataset.style ?? state.style}#specimen`;
       }
       const yours = find("[data-yours]");
-      Object.assign(yours.style, { fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
+      Object.assign(yours.style, { color: tile.phrase, fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
       yours.style.setProperty("--yours", tile.scale);
       plate.style.setProperty("--ground", tile.bg);
       const page = new URL(location.href);
@@ -271,6 +271,11 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     position: absolute;
     inset: 0 0 auto;
     visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yours {
+      transition: color 0.42s cubic-bezier(0.65, 0, 0.2, 1);
+    }
   }
   figcaption {
     display: flex;
