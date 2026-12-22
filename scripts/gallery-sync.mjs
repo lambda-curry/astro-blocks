@@ -413,6 +413,9 @@ const released = (path) =>
       }),
   );
 
+// Site Boulder requires a message, intent and feedback on every source edit. A script observes no reaction.
+const described = (message, intent) => ({ message, intent, feedback: "unknown" });
+
 // Upgrading to a new release replaces only files that are untouched copies of a committed version
 // (identical to that file on a branch, tag or remote here). A customized file stops the sync instead.
 async function upgrade(siteId, batch, version, conflicts = []) {
@@ -422,7 +425,7 @@ async function upgrade(siteId, batch, version, conflicts = []) {
   if (customized.length) throw new Error(`Not overwriting customized files: ${customized.map(({ path }) => path).join(", ")}. Merge them by hand or pass them to registry_add as keep.`);
   console.log(`upgrading ${conflicts.map(({ path }) => path).join(", ")} (untouched copies of a committed version)`);
   const replace = conflicts.map(({ path, current }) => ({ path, expectedFileId: current.fileId, expectedRevision: current.revision }));
-  return tool("registry_add", { siteId, items: batch, version, replace });
+  return tool("registry_add", { siteId, ...described(`Updated gallery blocks to Astro Blocks ${version} so the gallery shows the released files.`, "update"), items: batch, version, replace });
 }
 
 async function sites() {
@@ -583,7 +586,7 @@ async function sync() {
   if (!dryRun)
     await phase("registry", async () => {
       for (const { items: batch } of batches) {
-        let added = await tool("registry_add", { siteId, items: batch, version: catalog.version });
+        let added = await tool("registry_add", { siteId, ...described(`Installed blocks from Astro Blocks ${catalog.version} so the gallery shows the released files.`, "extend"), items: batch, version: catalog.version });
         if (added.isError && added.error === "registry_conflict") added = await upgrade(siteId, batch, catalog.version, added.conflicts);
         if (added.isError) throw new Error(`registry_add ${batch.join(", ")}: ${added.error} ${added.message ?? ""} ${JSON.stringify(added.conflicts ?? added.available ?? "")}`);
         const written = added.files.filter(({ status }) => status !== "identical");
@@ -624,7 +627,7 @@ async function sync() {
     const flush = async () => {
       if (!batch.length) return;
       const write = batch.find(({ path }) => path === galleryMediaUrls);
-      const saved = await tool("edit_site", { siteId, change: { type: "files", files: batch } });
+      const saved = await tool("edit_site", { siteId, ...described(`Synced gallery pages and data with Astro Blocks ${catalog.version}.`, "update"), change: { type: "files", files: batch } });
       if (saved.isError) throw new Error(`edit_site: ${saved.error} ${saved.message ?? ""} ${JSON.stringify(saved.path ?? saved.current ?? "")}`);
       if (write) {
         const file = saved.files.find(({ path }) => path === galleryMediaUrls);
@@ -644,7 +647,7 @@ async function sync() {
     if (adoptedMedia) await saveMediaMapRecord(recordPath, mediaMapRecord(siteId, adoptedMedia));
     // Retired files go last, once the files that replace them are saved.
     if (plan.retire.length) {
-      const deleted = await tool("edit_site", { siteId, change: { type: "delete", files: plan.retire } });
+      const deleted = await tool("edit_site", { siteId, ...described(`Removed gallery files that Astro Blocks ${catalog.version} no longer ships.`, "remove"), change: { type: "delete", files: plan.retire } });
       if (deleted.isError) throw new Error(`edit_site delete: ${deleted.error} ${deleted.message ?? ""} ${JSON.stringify(deleted.path ?? deleted.current ?? "")}`);
       console.log(`edit_site: removed ${plan.retire.map(({ path }) => path).join(", ")}`);
     }
