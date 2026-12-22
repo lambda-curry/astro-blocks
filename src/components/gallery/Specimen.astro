@@ -1,0 +1,441 @@
+---
+// The opening showcase: one real block, live at the size of its plate, restyled in place.
+// Every control is an ordinary link the server can answer (?block=&style=). With JavaScript a style swaps the canvas's
+// own token sheets inside the running document, so the block never reloads and nothing about its markup changes.
+import catalog from "../../data/gallery-catalog.json";
+import themes from "../../data/gallery-themes.json";
+import StyleTile from "./StyleTile.astro";
+
+interface Props {
+  /** The style asked for in the page's query, when it is one. */
+  style?: string;
+  block?: string;
+}
+
+// Blocks whose stage reads the site's tokens throughout, so a style reaches every part of them.
+const specimens = [
+  { name: "hero-landscape-plate", brand: "Kittiwake House" },
+  { name: "hero-split", brand: "Halden Roe Architects" },
+  { name: "hero-immersive", brand: "Halfspeed Mastering" },
+  { name: "collection", brand: "Ashburn Print Room" },
+].map((entry) => ({ ...entry, title: catalog.items.find(({ name }) => name === entry.name)?.title ?? entry.name }));
+const curated = ["paper", "ink", "grove", "exhibition-white", "night-score", "poster-ink"];
+
+const block = specimens.find(({ name }) => name === Astro.props.block) ?? specimens[0];
+const style = themes.find(({ id }) => id === Astro.props.style) ?? themes.find(({ id }) => id === "paper")!;
+// A style asked for by address that isn't one of the six takes the last place, so the current one always shows.
+const shown = (curated.includes(style.id) ? curated : [...curated.slice(0, 5), style.id]).map((id) => themes.find((theme) => theme.id === id)!);
+const canvas = (name: string, id: string) => `/canvas/${name}${id === "default" ? "" : `?theme=${id}`}`;
+const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesheet] : []));
+---
+
+{sheets.map((href) => <link rel="stylesheet" href={href} />)}
+<section class="specimen" id="specimen" aria-labelledby="specimen-title" data-specimen data-block={block.name} data-style-id={style.id}>
+  <h1 id="specimen-title">
+    <span class="bones">Good bones,</span>
+    <span class="yours" data-yours style={`font-family: ${style.tile.font}; font-weight: ${style.tile.weight}; letter-spacing: ${style.tile.tracking}; --yours: ${style.tile.scale}`}>your style.</span>
+  </h1>
+
+  <figure class="plate" data-plate style={`--ground: ${style.tile.bg}`}>
+    <iframe src={canvas(block.name, style.id)} title={`${block.title}, live`} tabindex="-1" inert data-live></iframe>
+    <figcaption>
+      <a href={`/blocks/${block.name}?theme=${style.id}`} data-open>
+        <span data-block-title>{block.title}</span> <span class="in">in <span data-style-name>{style.label}</span></span>
+      </a>
+    </figcaption>
+  </figure>
+
+  <div class="controls">
+    <nav class="styles" aria-label="Style">
+      <p class="label" aria-hidden="true">Style <span class="in" data-style-name>{style.label}</span></p>
+      <ul>
+        {shown.map((theme) => (
+          <li>
+            <a href={`/?block=${block.name}&style=${theme.id}#specimen`} aria-current={theme.id === style.id ? "true" : undefined} data-style={theme.id} data-label={theme.label} data-tile={JSON.stringify(theme.tile)} title={theme.label}>
+              <span class="visually-hidden">{theme.label}</span>
+              <StyleTile id={theme.id} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <nav class="blocks" aria-label="Block">
+      <p class="label" aria-hidden="true">Block</p>
+      <ul>
+        {specimens.map(({ name, brand, title }) => (
+          <li>
+            <a href={`/?block=${name}&style=${style.id}#specimen`} aria-current={name === block.name ? "true" : undefined} data-block-link={name} data-title={title}>{brand}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="intro">
+    <slot />
+  </div>
+  <p class="visually-hidden" role="status" data-announce></p>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-specimen]");
+  const plate = root?.querySelector<HTMLElement>("[data-plate]");
+  if (root && plate) {
+    const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const state = { block: root.dataset.block!, style: root.dataset.styleId! };
+    const canvas = (block: string, style: string) => `/canvas/${block}${style === "default" ? "" : `?theme=${style}`}`;
+    // What Canvas.astro puts on a page for a style: attributes on <html>, then its sheets first in <body>.
+    type Dress = { theme?: string; style?: string; sheets: HTMLElement[] };
+    const dresses = new Map<string, Promise<Dress>>();
+    const leading = (body: HTMLElement) => {
+      const sheets: HTMLElement[] = [];
+      for (const node of body.children) {
+        if (!node.matches("link[rel=stylesheet], style")) break;
+        sheets.push(node as HTMLElement);
+      }
+      return sheets;
+    };
+    const dress = (style: string) => {
+      let wanted = dresses.get(style);
+      if (!wanted) {
+        wanted = fetch(canvas(state.block, style)).then(async (response) => {
+          if (!response.ok) throw new Error(String(response.status));
+          const page = new DOMParser().parseFromString(await response.text(), "text/html");
+          const { theme, style: site } = page.documentElement.dataset;
+          return { theme, style: site, sheets: leading(page.body) };
+        });
+        wanted.catch(() => dresses.delete(style));
+        dresses.set(style, wanted);
+      }
+      return wanted;
+    };
+    const within = (work: Promise<unknown>, ms: number) => Promise.race([work.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, ms))]);
+    let latest = 0;
+
+    const live = () => find<HTMLIFrameElement>("iframe[data-live]");
+    const load = async (turn: number) => {
+      const old = live();
+      const next = old.cloneNode() as HTMLIFrameElement;
+      next.src = canvas(state.block, state.style);
+      next.title = `${find("[data-block-title]").textContent}, live`;
+      next.classList.add("arriving");
+      const loaded = new Promise((resolve) => next.addEventListener("load", resolve, { once: true }));
+      old.before(next);
+      await within(loaded, 8000);
+      await within(next.contentDocument?.fonts.ready ?? Promise.resolve(), 800);
+      if (turn !== latest) return next.remove();
+      for (const frame of root.querySelectorAll("iframe[data-live]")) if (frame !== next) frame.remove();
+      next.classList.remove("arriving");
+    };
+    const restyle = async (turn: number, tile: { font: string; weight: number }) => {
+      const page = live().contentDocument;
+      const { theme, style, sheets } = await dress(state.style);
+      if (turn !== latest) return;
+      if (!page?.body || page.readyState !== "complete") return load(turn);
+      const before = leading(page.body);
+      const incoming = sheets.map((sheet) => page.importNode(sheet, true));
+      // Font faces may join early; the sheet that sets the tokens waits, switched off, for the swap itself.
+      const tokens = incoming.filter((sheet) => sheet.matches("[data-pairing], [data-site-style]"));
+      for (const sheet of tokens) sheet.setAttribute("media", "not all");
+      const ready = incoming.filter((sheet) => sheet instanceof (page.defaultView as Window & typeof globalThis).HTMLLinkElement).map((sheet) => new Promise((resolve) => ["load", "error"].forEach((type) => sheet.addEventListener(type, resolve, { once: true }))));
+      page.body.prepend(...incoming);
+      await within(Promise.all(ready), 1500);
+      await within(page.fonts.load(`${tile.weight} 40px ${tile.font}`), 600);
+      if (turn !== latest) return incoming.forEach((sheet) => sheet.remove());
+      const swap = () => {
+        for (const sheet of before) sheet.remove();
+        for (const sheet of tokens) sheet.removeAttribute("media");
+        const { dataset } = page.documentElement;
+        if (theme) dataset.theme = theme;
+        else delete dataset.theme;
+        if (style) dataset.style = style;
+        else delete dataset.style;
+      };
+      if (still.matches || !page.startViewTransition) return swap();
+      if (!page.getElementById("wipe")) {
+        const wipe = page.createElement("style");
+        wipe.id = "wipe";
+        wipe.textContent = "::view-transition-old(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){animation:wipe .42s cubic-bezier(.65,0,.2,1);mix-blend-mode:normal}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}";
+        page.head.append(wipe);
+      }
+      const transition = page.startViewTransition(swap);
+      transition.ready.catch(() => undefined);
+      await transition.updateCallbackDone;
+    };
+
+    const mark = (selector: string, on: (link: HTMLAnchorElement) => boolean) => {
+      for (const link of root.querySelectorAll<HTMLAnchorElement>(selector)) {
+        if (on(link)) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    const show = async (change: Partial<typeof state>) => {
+      const turn = ++latest;
+      const newBlock = change.block !== undefined && change.block !== state.block;
+      Object.assign(state, change);
+      mark("a[data-style]", (link) => link.dataset.style === state.style);
+      mark("a[data-block-link]", (link) => link.dataset.blockLink === state.block);
+      const style = find<HTMLAnchorElement>("a[data-style][aria-current]");
+      const tile = JSON.parse(style.dataset.tile!);
+      const title = find<HTMLAnchorElement>("a[data-block-link][aria-current]").dataset.title!;
+      find("[data-block-title]").textContent = title;
+      for (const name of root.querySelectorAll("[data-style-name]")) name.textContent = style.dataset.label!;
+      find("[data-announce]").textContent = `${title} in ${style.dataset.label}`;
+      find<HTMLAnchorElement>("[data-open]").href = `/blocks/${state.block}?theme=${state.style}`;
+      for (const link of root.querySelectorAll<HTMLAnchorElement>("a[data-style], a[data-block-link]")) {
+        link.href = `/?block=${link.dataset.blockLink ?? state.block}&style=${link.dataset.style ?? state.style}#specimen`;
+      }
+      const yours = find("[data-yours]");
+      Object.assign(yours.style, { fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
+      yours.style.setProperty("--yours", tile.scale);
+      plate.style.setProperty("--ground", tile.bg);
+      const page = new URL(location.href);
+      page.searchParams.set("block", state.block);
+      page.searchParams.set("style", state.style);
+      history.replaceState(history.state, "", page);
+      try {
+        await (newBlock ? load(turn) : restyle(turn, tile));
+      } catch {
+        if (turn === latest) await load(turn);
+      }
+      if (turn === latest) root.dataset.settled = `${state.block} ${state.style}`;
+    };
+    root.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-style], a[data-block-link]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+      event.preventDefault();
+      if (link.hasAttribute("aria-current")) return;
+      show(link.dataset.style ? { style: link.dataset.style } : { block: link.dataset.blockLink! });
+    });
+    // Fetch a style as soon as someone reaches for it, so the change itself has nothing to wait for.
+    for (const type of ["pointerover", "focusin"]) {
+      root.addEventListener(type, (event) => {
+        const style = (event.target as Element).closest<HTMLElement>("a[data-style]")?.dataset.style;
+        if (style) dress(style).catch(() => undefined);
+      });
+    }
+    root.dataset.ready = "";
+  }
+</script>
+
+<style>
+  .specimen {
+    --edge: max(var(--space-gutter), (100vw - var(--width-content)) / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: calc(50% - 50vw);
+    padding-inline: var(--edge);
+    scroll-margin-block-start: 0;
+  }
+  /* Above the plate, so a long descender crosses onto it instead of being cut. */
+  h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding-block: 1.1rem 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 18.4vw, 8rem);
+    font-stretch: 75%;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 0.92;
+    text-wrap: initial;
+  }
+  h1 span {
+    display: block;
+    white-space: nowrap;
+  }
+  /* The second half is set in whichever style is on the plate. Its line keeps one height, so no face moves the page. */
+  .yours {
+    block-size: calc(0.92em / var(--yours, 1));
+    color: var(--color-accent);
+    font-size: calc(1em * var(--yours, 1));
+    font-stretch: 100%;
+    line-height: 0.92;
+  }
+  .plate {
+    position: relative;
+    margin: 0;
+    margin-inline-end: calc(-1 * var(--edge));
+  }
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: clamp(24rem, 51svh, 30rem);
+    border: 0;
+    background: var(--ground);
+    pointer-events: none;
+  }
+  .arriving {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+  }
+  figcaption {
+    display: flex;
+    background: var(--color-bg);
+    font-size: var(--step--1);
+  }
+  figcaption a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35ch;
+    min-block-size: 44px;
+    color: var(--color-text);
+    font-weight: var(--weight-action);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  figcaption a::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  figcaption a:hover {
+    color: var(--color-accent);
+  }
+  figcaption a:focus-visible {
+    outline: none;
+  }
+  figcaption a:focus-visible::before {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+  .in {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+  .label {
+    margin: 0;
+    font-size: var(--step--1);
+    font-weight: var(--weight-action);
+  }
+  .controls {
+    display: grid;
+    gap: 1rem;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .styles .label {
+    display: none;
+  }
+  .styles ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 5px;
+    margin-inline: -5px;
+  }
+  .styles a {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    min-block-size: 44px;
+    text-decoration: none;
+  }
+  .styles a[aria-current] {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+  }
+  .styles a:hover:not([aria-current]) {
+    outline: 1px solid var(--color-text);
+    outline-offset: 3px;
+  }
+  .styles a:focus-visible,
+  .blocks a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .blocks ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+  .blocks .label {
+    display: none;
+  }
+  .blocks a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    border-block-end: 1px solid color-mix(in oklab, var(--color-text) 18%, transparent);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+  .blocks a:hover {
+    color: var(--color-text);
+  }
+  .blocks a[aria-current] {
+    border-block-end-color: var(--color-accent);
+    color: var(--color-text);
+    font-weight: var(--weight-action);
+  }
+  .intro {
+    margin-block-start: 1.5rem;
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (min-width: 60rem) {
+    .specimen {
+      grid-template: auto auto 1fr / 16.5rem minmax(0, 1fr);
+      grid-template-areas: "title title" "intro plate" "controls plate";
+      column-gap: clamp(1.75rem, 3vw, 3rem);
+    }
+    h1 {
+      grid-area: title;
+      display: flex;
+      align-items: baseline;
+      gap: 0.2em;
+      padding-block: 1.5rem 1.35rem;
+      font-size: clamp(6rem, 10.6vw, 10rem);
+    }
+    /* No line of its own, so it sits on the first half's baseline and never moves it. */
+    .yours {
+      block-size: 0;
+      line-height: 0;
+    }
+    .plate {
+      grid-area: plate;
+      align-self: start;
+    }
+    iframe {
+      block-size: clamp(30rem, 100svh - 10.6vw - 11.5rem, 48rem);
+    }
+    .intro {
+      grid-area: intro;
+      margin-block-start: 0;
+    }
+    .controls {
+      grid-area: controls;
+      align-content: start;
+      gap: 1.75rem;
+      margin-block-start: 1.75rem;
+    }
+    .styles .label,
+    .blocks .label {
+      display: flex;
+      justify-content: space-between;
+    }
+    .styles ul {
+      --tile-size: 2.4rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-block-start: 0.35rem;
+    }
+    .blocks ul {
+      grid-template-columns: minmax(0, 1fr);
+      margin-block-start: 0.15rem;
+    }
+  }
+</style>

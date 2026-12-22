@@ -1,0 +1,72 @@
+---
+// A featured block on the homepage: its own stage, live at the width of the column, with the reason to open it.
+interface Props {
+  name: string;
+  title: string;
+  note: string;
+}
+
+const { name, title, note } = Astro.props;
+---
+
+<article class="plate">
+  <iframe src={`/canvas/${name}`} title={`${title}, live`} loading="lazy" tabindex="-1" inert></iframe>
+  <h3><a href={`/blocks/${name}`}>{title}</a></h3>
+  <p>{note}</p>
+</article>
+
+<style>
+  .plate {
+    position: relative;
+    min-inline-size: 0;
+  }
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 27rem;
+    border: 0;
+    background: var(--color-surface);
+    pointer-events: none;
+  }
+  h3 {
+    margin: 0.9rem 0 0;
+    font-size: var(--step-2);
+    font-stretch: 78%;
+    word-spacing: 0.06em;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.018em;
+    line-height: 1.05;
+  }
+  a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .plate:hover a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  a:focus-visible::after {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  p {
+    max-inline-size: 48ch;
+    margin: 0.35rem 0 0;
+    color: var(--color-muted);
+  }
+  @media (min-width: 60rem) {
+    iframe {
+      block-size: clamp(34rem, 45vw, 42rem);
+    }
+  }
+</style>

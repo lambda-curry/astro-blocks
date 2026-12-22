@@ -1,0 +1,35 @@
+---
+// One style as a specimen chip: its ground, its ink, its accent and "Aa" in its display face.
+// The page links the face's stylesheet once; until it loads the chip shows the stack's fallback.
+import themes from "../../data/gallery-themes.json";
+
+interface Props {
+  id: string;
+}
+
+const tile = (themes.find((theme) => theme.id === Astro.props.id) ?? themes[0]).tile;
+---
+
+<span
+  class="tile"
+  aria-hidden="true"
+  style={`--tile-bg: ${tile.bg}; --tile-ink: ${tile.ink}; --tile-accent: ${tile.accent}; font-family: ${tile.font}; font-weight: ${tile.weight}; letter-spacing: ${tile.tracking}; --tile-scale: ${tile.scale}`}
+>Aa</span>
+
+<style>
+  .tile {
+    container-type: size;
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+    background: linear-gradient(to top, var(--tile-accent) 14%, var(--tile-bg) 14%);
+    color: var(--tile-ink);
+    font-size: calc(var(--tile-size, 1.5rem) * var(--tile-scale));
+    line-height: 1;
+    padding-block-end: 12%;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tile-ink) 18%, transparent);
+  }
+</style>
