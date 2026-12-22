@@ -4,7 +4,8 @@
    Archivo, the display face, is the registry's font-archivo; SiteHeader links its stylesheet on every page. */
 @import "./gallery-fonts.css";
 
-:root {
+/* Doubled so it outranks a draft's own tokens.css: both land in one build, and bundling decides which comes last. */
+:root:root {
   --color-bg: #faf8f3;
   --color-surface: #efebe2;
   --color-text: #14130f;

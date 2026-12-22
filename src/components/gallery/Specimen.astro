@@ -112,9 +112,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     };
     const within = (work: Promise<unknown>, ms: number) => Promise.race([work.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, ms))]);
     let latest = 0;
+    // A newer choice discards a frame that is still arriving, so that choice has to load its own.
+    let arriving = false;
 
     const live = () => find<HTMLIFrameElement>("iframe[data-live]");
     const load = async (turn: number) => {
+      arriving = true;
       const old = live();
       const next = old.cloneNode() as HTMLIFrameElement;
       next.src = canvas(state.block, state.style);
@@ -127,12 +130,14 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       if (turn !== latest) return next.remove();
       for (const frame of root.querySelectorAll("iframe[data-live]")) if (frame !== next) frame.remove();
       next.classList.remove("arriving");
+      arriving = false;
     };
     const restyle = async (turn: number, tile: { font: string; weight: number }) => {
       const page = live().contentDocument;
       const { theme, style, sheets } = await dress(state.style);
       if (turn !== latest) return;
-      if (!page?.body || page.readyState !== "complete") return load(turn);
+      // Until its first response lands, a frame holds a blank document that already counts as complete.
+      if (!page?.body || page.URL === "about:blank" || page.readyState !== "complete") return load(turn);
       const before = leading(page.body);
       const incoming = sheets.map((sheet) => page.importNode(sheet, true));
       // Font faces may join early; the sheet that sets the tokens waits, switched off, for the swap itself.
@@ -195,7 +200,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       page.searchParams.set("style", state.style);
       history.replaceState(history.state, "", page);
       try {
-        await (newBlock ? load(turn) : restyle(turn, tile));
+        await (newBlock || arriving ? load(turn) : restyle(turn, tile));
       } catch {
         if (turn === latest) await load(turn);
       }
@@ -220,7 +225,16 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
 </script>
 
 <style>
+  /* Holds the headline's width until Archivo arrives, or if it never does: the condensed cut is about three quarters of these. */
+  @font-face {
+    font-family: "Archivo stand-in";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Roboto Bold"), local("Roboto"), local("Liberation Sans Bold"), local("DejaVu Sans Bold");
+    font-weight: 100 900;
+    size-adjust: 72%;
+  }
   .specimen {
+    overflow-x: clip;
+    overflow-clip-margin: 0;
     --edge: max(var(--space-gutter), (100vw - var(--width-content)) / 2);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -234,7 +248,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     z-index: 1;
     margin: 0;
     padding-block: 1.1rem 1rem;
-    font-family: var(--font-display);
+    font-family: "Archivo", "Archivo stand-in", var(--font-display);
     font-size: clamp(3.5rem, 18.4vw, 8rem);
     font-stretch: 75%;
     font-weight: 800;
