@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Specimen from "../components/gallery/Specimen.astro";
-import Plate from "../components/gallery/Plate.astro";
+import Websites from "../components/gallery/Websites.astro";
 import BlockCard from "../components/gallery/BlockCard.astro";
 import CodeBlock from "../components/gallery/CodeBlock.astro";
 import ThemePicker from "../components/gallery/ThemePicker.astro";
@@ -27,15 +27,6 @@ const categories = [
 const heights: Record<string, number> = { "page-start": 820, section: 760, "page-end": 620, inline: 420 };
 const blocks = catalog.items.filter(({ example }) => example);
 const sections = blocks.filter(({ category }) => category !== "primitive" && category !== "technique" && categories.some(({ id }) => id === category));
-// Six authored stages to open first, each a different trade and a different way in.
-const featured = [
-  { name: "hero-playbill", note: "Big condensed type for the season, a tear-off ticket for the next date." },
-  { name: "hero-inline-media", note: "The photographs sit inside the sentence, at the size of a word." },
-  { name: "hero-contents", note: "An issue opens on its own contents page. No image needed." },
-  { name: "locations-visit", note: "A drawn plan, the gates beside it, and the step-free route marked on both." },
-  { name: "hero-poster-bill", note: "One night leads and the rest of the week follows. For venues, bars and anything with a running order." },
-  { name: "hero-menu-sheet", note: "Tonight’s menu, clipped to the first screen with its prices." },
-].map((entry) => ({ ...entry, title: catalog.items.find(({ name }) => name === entry.name)?.title ?? entry.name }));
 const query = Astro.url.searchParams;
 const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catalog.version}`;
 const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).length;
@@ -47,13 +38,7 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
     <a class="more" href="#blocks">Browse all {blocks.length} blocks</a>
   </Specimen>
 
-  <section class="featured" aria-labelledby="featured-title">
-    <h2 id="featured-title">Six to open first</h2>
-    <p class="aside">Each one is live at the width you see it, dressed by its own gallery stage rather than a theme.</p>
-    <div class="spread">
-      {featured.map(({ name, title, note }) => <Plate name={name} title={title} note={note} />)}
-    </div>
-  </section>
+  <Websites />
 
   <section class="catalog" id="blocks" aria-labelledby="blocks-title">
     <h2 id="blocks-title">All {blocks.length} blocks</h2>
@@ -234,19 +219,6 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
     font-weight: var(--weight-action);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
-  }
-  .featured {
-    padding-block: clamp(4.5rem, 10vw, 9rem) clamp(4rem, 9vw, 8rem);
-  }
-  .aside {
-    max-inline-size: 34ch;
-    margin: 1rem 0 0;
-    color: var(--color-muted);
-  }
-  .spread {
-    display: grid;
-    gap: 3rem;
-    margin-block-start: 2.5rem;
   }
   .catalog {
     padding-block-end: clamp(4rem, 9vw, 8rem);
@@ -503,42 +475,6 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
     }
   }
   @media (min-width: 60rem) {
-    .featured {
-      display: grid;
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      align-items: end;
-    }
-    .aside {
-      justify-self: end;
-    }
-    /* Three staggered pairs: the wide plate changes sides and its partner hangs lower or rises. */
-    .spread {
-      grid-column: 1 / -1;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 2.5vw, 2.5rem);
-      align-items: start;
-    }
-    .spread > :global(:nth-child(1)) {
-      grid-column: 1 / 8;
-    }
-    .spread > :global(:nth-child(2)) {
-      grid-column: 8 / -1;
-      margin-block-start: 8rem;
-    }
-    .spread > :global(:nth-child(3)) {
-      grid-column: 2 / 6;
-    }
-    .spread > :global(:nth-child(4)) {
-      grid-column: 6 / -1;
-      margin-block-start: 5rem;
-    }
-    .spread > :global(:nth-child(5)) {
-      grid-column: 1 / 8;
-    }
-    .spread > :global(:nth-child(6)) {
-      grid-column: 8 / 13;
-      margin-block-start: 6rem;
-    }
     /* Search, style and categories stay in reach through the whole catalog. */
     .toolbar {
       position: sticky;

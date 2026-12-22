@@ -103,6 +103,7 @@ export async function manifest(baseRoot = root) {
     "src/data/gallery-examples.json",
     "src/data/gallery-themes.json",
     "src/data/gallery-thumbnails.json",
+    "src/data/gallery-page-stills.json",
     "src/styles/theme.css",
     "src/styles/gallery-fonts.css",
     "src/styles/gallery-base.css",
@@ -156,7 +157,7 @@ export async function manifest(baseRoot = root) {
 // Gallery files an earlier sync wrote that the gallery no longer reads. The sync removes each one that is still
 // an untouched copy of a committed version. The gallery reads gallery-catalog.json now; Site Boulder's registry
 // still reads the repository's catalog.json, which stays.
-const retired = ["src/data/catalog.json"];
+const retired = ["src/data/catalog.json", "src/components/gallery/Plate.astro"];
 
 async function discover() {
   const resource = await (await fetch(new URL(`/.well-known/oauth-protected-resource${mcpUrl.pathname}`, mcpUrl))).json();
