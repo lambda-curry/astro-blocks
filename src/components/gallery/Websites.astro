@@ -8,7 +8,6 @@ import data from "../../data/gallery-page-stills.json";
 
 type Still = { width: number; height: number; parts: number[][] };
 const stills = data.stills as unknown as Record<string, { wide: Still; narrow: Still }>;
-const tickets = data.stills as unknown as Record<string, { width: number; height: number }>;
 // The workbench serves the stills from public/; the hosted gallery loads them from the file's commit or tag.
 const local: string | undefined = import.meta.env.PUBLIC_GALLERY_STILLS;
 const root = local ? local.replace(/thumbs$/, "pages") : data.cdn.replace("{ref}", data.ref);
@@ -162,27 +161,6 @@ const source = (id: string, size: "wide" | "narrow") => ({ src: `${root}/${id}-$
       );
     })
   }
-
-  <div class="pair">
-    <div class="pair-words">
-      <h3>Same ticket, different company</h3>
-      <p>
-        Northgate and Halden Roe both use <a href="/blocks/offer-path">{title("offer-path")}</a>: the same price, checklist and dashed tear line. Heavy sans, soft corners and an amber edge make $60 look like a
-        counter special. Condensed serif, square corners and one blue button make $2,400 look like a professional fee.
-      </p>
-    </div>
-    {
-      [
-        { id: "ticket-northgate", name: "Northgate", alt: "The offer ticket on Northgate’s page: $60 in heavy dark green type on pale mint, with a rounded green button edged in amber." },
-        { id: "ticket-halden-roe", name: "Halden Roe", alt: "The same ticket on Halden Roe’s page: $2,400 in tall condensed serif on warm gray, with a square blue button." },
-      ].map(({ id, name, alt }) => (
-        <figure>
-          <img src={`${root}/${id}.webp`} alt={alt} width={tickets[id].width} height={tickets[id].height} loading="lazy" decoding="async" />
-          <figcaption>{name}</figcaption>
-        </figure>
-      ))
-    }
-  </div>
 </section>
 
 <style>
@@ -417,37 +395,6 @@ const source = (id: string, size: "wide" | "narrow") => ({ src: `${root}/${id}-$
     font-weight: var(--weight-action);
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 0.75rem;
-    align-items: end;
-    margin-block-start: clamp(3rem, 6vw, 5rem);
-    padding-block-start: 1.5rem;
-    border-block-start: 1px solid var(--color-text);
-  }
-  .pair-words {
-    grid-column: 1 / -1;
-  }
-  .pair-words p {
-    max-inline-size: 50ch;
-    margin-block-start: 0.75rem;
-    color: var(--color-muted);
-  }
-  figure {
-    margin: 0;
-  }
-  figure img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-  }
-  figcaption {
-    margin-block-start: 0.5rem;
-    font-size: var(--step--1);
-    font-weight: var(--weight-action);
-  }
-
   /* The same width at which <picture> takes the desktop still. */
   @media (min-width: 45rem) {
     .window {
@@ -464,14 +411,6 @@ const source = (id: string, size: "wide" | "narrow") => ({ src: `${root}/${id}-$
       inset: var(--wide-y) auto auto var(--wide-x);
       inline-size: var(--wide-w);
       block-size: var(--wide-h);
-    }
-    .pair {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
-      gap: 1.5rem;
-    }
-    .pair-words {
-      grid-column: auto;
-      align-self: start;
     }
   }
   @media (min-width: 64rem) {

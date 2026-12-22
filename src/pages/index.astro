@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Specimen from "../components/gallery/Specimen.astro";
 import Websites from "../components/gallery/Websites.astro";
+import Prints from "../components/gallery/Prints.astro";
 import BlockCard from "../components/gallery/BlockCard.astro";
 import CodeBlock from "../components/gallery/CodeBlock.astro";
 import ThemePicker from "../components/gallery/ThemePicker.astro";
@@ -39,6 +40,8 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
   </Specimen>
 
   <Websites />
+
+  <Prints />
 
   <section class="catalog" id="blocks" aria-labelledby="blocks-title">
     <h2 id="blocks-title">All {blocks.length} blocks</h2>

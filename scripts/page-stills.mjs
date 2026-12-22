@@ -1,5 +1,5 @@
-// Capture the "From blocks to websites" stills on the homepage: three real gallery pages at desktop and phone width, and
-// the offer ticket two of them share, with the box of every part the homepage points at.
+// Capture the "From blocks to websites" stills on the homepage: three real gallery pages at desktop and phone width,
+// with the box of every part the homepage points at.
 // Usage: node scripts/page-stills.mjs [--base http://localhost:4321] [--quality 0.8]   (against a production build)
 // Stills land in public/gallery/pages/ and their sizes and boxes in src/data/gallery-page-stills.json. Boxes are
 // fractions of the still, so the homepage can frame a part at any size. The hosted gallery loads the stills from the
@@ -19,10 +19,6 @@ const pages = [
   { id: "northgate", path: "/pages/northgate", hide: ".page-note", parts: [".header-dock", ".price-board .board", ".offer-path"], end: ".ng-band" },
   { id: "half-speed", path: "/originals/showcase-halfspeed", hide: ".provenance", parts: [".poster-photo", ".stamp", ".bill"], end: ".hs-frame" },
   { id: "halden-roe", path: "/pages/halden-roe", hide: ".page-note", parts: [".header-editorial", ".hero-overlap", ".index-register"], end: ".hr-index" },
-];
-const tickets = [
-  { id: "ticket-northgate", path: "/pages/northgate" },
-  { id: "ticket-halden-roe", path: "/pages/halden-roe" },
 ];
 const sizes = { wide: { width: 1280, height: 860, scale: 1 }, narrow: { width: 390, height: 844, scale: 1.5 } };
 
@@ -88,15 +84,6 @@ for (const { id, path, hide, parts, end } of pages) {
     await page.close();
   }
 }
-// Both tickets share one frame height, the taller one's, so they stand side by side as a pair.
-const edge = 28;
-const shots = [];
-for (const { id, path } of tickets) {
-  const page = await open(path, { ...sizes.wide, scale: 2 }, ".page-note");
-  shots.push({ id, page, box: await page.locator(".offer-path .ticket").boundingBox() });
-}
-const tallest = Math.max(...shots.map(({ box }) => box.height));
-for (const { id, page, box } of shots) stills[id] = await save(page, id, { x: box.x - edge, y: box.y - edge, width: box.width + 2 * edge, height: tallest + 2 * edge });
 await browser.close();
 const cdn = "https://cdn.jsdelivr.net/gh/lambda-curry/astro-blocks@{ref}/public/gallery/pages";
 await writeFile(index, `${JSON.stringify({ cdn, ref: previous.ref ?? "main", stills }, null, 2)}\n`);
