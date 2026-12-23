@@ -53,7 +53,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       <a href={`/blocks/${block.name}?theme=${style.id}`} data-open>
         <span data-block-title>{block.title}</span> <span class="in">in <span data-style-name>{style.label}</span></span>
       </a>
-      <span class="loading" aria-hidden="true" data-loading></span>
+      <span class="note" aria-hidden="true" data-note></span>
     </figcaption>
   </figure>
 
@@ -116,6 +116,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         wanted = fetch(canvas(state.block, style), { signal: AbortSignal.timeout(4000) }).then(async (response) => {
           if (!response.ok) throw new Error(String(response.status));
           const page = new DOMParser().parseFromString(await response.text(), "text/html");
+          if (!page.body.matches(".canvas")) throw new Error("Not a canvas");
           const { theme, style: site } = page.documentElement.dataset;
           return { theme, style: site, sheets: leading(page.body) };
         });
@@ -128,6 +129,8 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     let latest = 0;
     // A newer choice discards a frame that is still arriving, so that choice has to load its own.
     let arriving = false;
+    // The latest choice is still on its way.
+    let busy = false;
     // Whether the plate has held a real canvas yet. Until it does, the placeholder stays and any choice can be retried.
     let verified = false;
 
@@ -291,28 +294,31 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     };
     const show = async (change: Partial<typeof state>) => {
       const turn = ++latest;
+      busy = true;
       Object.assign(state, change);
       choose();
       const name = nameOf(state);
       const announce = find("[data-announce]");
-      const loading = find("[data-loading]");
-      announce.textContent = loading.textContent = "";
+      const note = find("[data-note]");
+      announce.textContent = note.textContent = "";
       const slow = setTimeout(() => {
         if (turn !== latest) return;
         announce.textContent = `Loading ${name}`;
-        loading.textContent = "Loading…";
+        note.textContent = "Loading…";
       }, 500);
       const inPlace = !arriving && working() && state.block === shown.block;
       const loaded = await (inPlace ? restyle(turn) : load(turn)).catch(() => turn !== latest || load(turn));
       clearTimeout(slow);
       if (turn !== latest) return;
-      loading.textContent = "";
+      busy = false;
+      note.textContent = "";
       if (loaded !== false) announce.textContent = name;
       else if (working()) {
         Object.assign(state, shown);
         choose();
         announce.textContent = `${name} didn't load. Still showing ${nameOf(shown)}.`;
-      } else announce.textContent = `${name} didn't load. Choose it again to retry.`;
+        note.textContent = `${name} didn't load.`;
+      } else announce.textContent = note.textContent = `${name} didn't load. Choose it again to retry.`;
       root.dataset.settled = `${state.block} ${state.style}`;
     };
     // The first frame may already be cached by the time this module runs, or answer long after. The placeholder holds
@@ -320,11 +326,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     const initial = live();
     const first = ready(initial);
     const check = () => {
-      if (verified || arriving || !initial.isConnected) return;
+      if (verified || busy || !initial.isConnected) return;
       const page = initial.contentDocument;
       if (working()) {
         Object.assign(state, shown);
         choose();
+        find("[data-note]").textContent = "";
         if (latest) find("[data-announce]").textContent = `Showing ${nameOf(shown)}.`;
       } else if (!latest && (!page || (page.URL !== "about:blank" && page.readyState === "complete"))) show({});
     };
@@ -335,7 +342,11 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-style], a[data-block-link]");
       if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
       event.preventDefault();
-      if (link.hasAttribute("aria-current") && (arriving || working())) return;
+      // Choosing the current one again does nothing while it is loading or showing, and retries it otherwise.
+      if (link.hasAttribute("aria-current") && (busy || (working() && state.block === shown.block && state.style === shown.style))) {
+        if (!busy) find("[data-note]").textContent = "";
+        return;
+      }
       show(link.dataset.style ? { style: link.dataset.style } : { block: link.dataset.blockLink! });
     });
     // Fetch a style as soon as someone reaches for it, so the change itself has nothing to wait for.
@@ -474,6 +485,8 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
   }
   figcaption {
     display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
     background: var(--color-bg);
     font-size: var(--step--1);
   }
@@ -502,11 +515,9 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     outline: 3px solid var(--color-focus);
     outline-offset: -3px;
   }
-  .loading {
+  .note {
     align-self: center;
-    margin-inline-start: 1rem;
     color: var(--color-muted);
-    white-space: nowrap;
   }
   .in {
     color: var(--color-muted);

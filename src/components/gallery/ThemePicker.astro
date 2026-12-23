@@ -148,8 +148,9 @@ const sheets = themes.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.styles
 </script>
 
 <style>
+  /* The menu hangs from the bar that holds the picker, which spans the column, so it can't open past the page's edge
+     when the picker wraps to the start of a line. Wide columns have room to hang it from the picker itself. */
   .theme-picker {
-    position: relative;
     font-size: var(--step--1);
   }
   summary {
@@ -234,5 +235,10 @@ const sheets = themes.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.styles
   a:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+  @media (min-width: 80rem) {
+    .theme-picker {
+      position: relative;
+    }
   }
 </style>

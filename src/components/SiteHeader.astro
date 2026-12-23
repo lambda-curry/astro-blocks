@@ -49,6 +49,10 @@ const items = links.filter((link) => !isInstall(link));
   menu?.addEventListener("click", (event) => {
     if ((event.target as Element).closest("a") && menu.matches(":popover-open")) menu.hidePopover();
   });
+  // From this width the same links sit in the header row, so an open menu has nothing left to do.
+  matchMedia("(min-width: 60rem)").addEventListener("change", ({ matches }) => {
+    if (matches && menu?.matches(":popover-open")) menu.hidePopover();
+  });
 </script>
 
 <style>

@@ -109,7 +109,8 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
       </div>
       <div class="path">
         <h3>Upgrades, by hand</h3>
-        <p>Nothing updates a block after you install it. When you want a newer version, run the command again with its tag and review the diff before you keep it. <a href={`https://github.com/${catalog.repository}/releases`}>See releases</a></p>
+        <p>Nothing updates a block after you install it. When you want a newer version, run the command again with its tag and review the diff before you keep it.</p>
+        <a class="releases" href={`https://github.com/${catalog.repository}/releases`}>See releases</a>
       </div>
     </div>
   </section>
@@ -385,6 +386,12 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
     max-inline-size: 56ch;
     margin: 0.6rem 0 0;
     color: var(--color-muted);
+  }
+  .releases {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link);
   }
   .path :global(.code-block) {
     margin-block-start: 1.25rem;
