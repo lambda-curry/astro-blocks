@@ -8,7 +8,8 @@
    <article class="cut ticket"><div class="cut-stub">…</div><div>…</div></article>.
    Keep padding larger than --notch-r or --edge, and keep copy away from the notches.
    Knobs: --notch-x (the notches' distance from the inline start, and the stub's width: min(7rem, 32%),
-   a share of the card, so 200% text never pushes the stub past a phone), --notch-r (8-16px), --edge
+   a share of the card, so 200% text never pushes the stub past a phone; held one radius inside the far
+   edge), --notch-r (8-16px), --edge
    (6-14px), --cut-paper (a colour, or an image such as url(…) center / cover), --cut-shadow (transparent
    for none) and --cut-drop (the shadow's depth, 3px). The shadow's notches are cut wider by the drop, so
    no sliver of shadow shows inside a notch. --cut-offset still overrides the shadow's translate; keep it
@@ -20,8 +21,9 @@
    content box is shrunk to zero width on the notch line by logical padding, and the notch circles are
    centred on that box, so they land on the line in either direction, whatever a build does to :dir(). */
 .cut {
-  --_x: var(--notch-x, min(7rem, 32%));
   --_r: var(--notch-r, 12px);
+  /* The notch line, kept one radius inside the far edge, so a notch is always whole and a stub never fills its ticket. */
+  --_x: min(var(--notch-x, min(7rem, 32%)), 100% - var(--_r));
   --_e: var(--edge, 10px);
   --_d: var(--cut-drop, 3px);
   /* One circle per edge, centred on the notch line; the full layer minus the circles' union (so circles that overlap on
@@ -62,9 +64,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  /* A zero-width content box on the notch line, from the inline start in either direction, never past the surface. */
+  /* A zero-width content box on the notch line, from the inline start in either direction. */
   padding-block: 0;
-  padding-inline: min(var(--_x), 100%) calc(100% - var(--_x));
+  padding-inline: var(--_x) calc(100% - var(--_x));
   pointer-events: none;
   mask: var(--_mask);
   mask-composite: subtract, add;
@@ -94,9 +96,7 @@
 }
 /* The tear line: centred on the stub's inline end (the notch line), stopping at the notches' inner rims. A zero-width
    box is centred there by auto margins in a containing block that runs one stub width past that edge, so no arithmetic
-   on --rule-weight is needed and keyword widths such as thick centre too. The dashes are its outline, which never
-   widens what a page can scroll; a zero-width box's outline is twice the weight across, so it is scaled to half, and
-   the caps at the block ends are clipped off. */
+   on --rule-weight is needed and keyword widths such as thick centre too. */
 .cut-stub::after {
   content: "";
   position: absolute;
@@ -104,9 +104,7 @@
   inset-inline: 0 -100%;
   inline-size: 0;
   margin-inline: auto;
-  outline: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
-  scale: .5 1;
-  clip-path: inset(0 -100vw);
+  border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
   pointer-events: none;
 }
 @media (forced-colors: active) {

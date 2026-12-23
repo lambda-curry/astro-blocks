@@ -131,17 +131,18 @@ for (const name of browsers) {
         console.log(`${failures.length ? "FAIL" : "ok  "} ${name} ${build} ${kind} ${sample.id}${failures.length ? `: ${failures.join("; ")}` : ""}`);
       }
     }
-    // Edge cases from review: keyword rule weights, a hidden tear line, a strip wider than any viewport tile, and a
-    // notch distance wider than its surface, whose paper layers must not widen what the page can scroll (a ticket's
-    // stub track is --notch-x wide by design, so only the mask-only classes are checked).
+    // Edge cases from review: keyword rule weights, a 1px rule that must paint solid (a line smeared across two device
+    // pixels reads as no rule at all here), a hidden tear line, a strip wider than any viewport tile, and a
+    // notch distance wider than its surface, which must not widen what the page can scroll: the notch line stays one
+    // radius inside the far edge, so a stub never fills its ticket and its tear line never pokes past it.
     const ruled = (weight, dir) =>
       `<section data-case="weight-${weight}-${dir}"><article dir="${dir}" class="cut ticket probe" style="--notch-x: 7rem; --notch-r: ${R}px; --cut-drop: ${DROP}px; --cut-paper: #fff; --cut-shadow: #00f; --color-rule: #f00; --rule-weight: ${weight};"><div class="cut-stub"></div><div></div></article></section>`;
-    await tab.setContent(page(css, "ticket").replace(/<body>.*<\/body>/s, `<body>${["thick", "medium", "0"].flatMap((w) => ["ltr", "rtl"].map((d) => ruled(w, d))).join("")}</body>`));
+    await tab.setContent(page(css, "ticket").replace(/<body>.*<\/body>/s, `<body>${["thick", "medium", "1px", "0"].flatMap((w) => ["ltr", "rtl"].map((d) => ruled(w, d))).join("")}</body>`));
     for (const sample of await measure(tab)) {
       const [, weight, dir] = sample.id.split("-");
       const failures = weight === "0"
         ? judge(sample, { dir, x: 112 }, "bare").concat(sample.grid.some((row) => row.includes("r")) ? ["--rule-weight: 0 still draws a tear line"] : [])
-        : judge(sample, { dir, x: 112 }, "ticket", { thick: 5, medium: 3 }[weight]);
+        : judge(sample, { dir, x: 112 }, "ticket", { thick: 5, medium: 3, "1px": 1 }[weight]);
       failed += failures.length ? 1 : 0;
       console.log(`${failures.length ? "FAIL" : "ok  "} ${name} ${build} ticket --rule-weight: ${weight} ${dir}${failures.length ? `: ${failures.join("; ")}` : ""}`);
     }
@@ -168,7 +169,7 @@ for (const name of browsers) {
       console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} 3300px strip at --notch-x: 90% has one top notch at 2970px${ok ? "" : `: ${runs} hole run(s), first at ${at}px`}`);
     }
     // A ticket whose stub fills it puts the tear line on its outer edge, where the line must not widen the scroll area.
-    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px"></div></div>`).join("")}${["ltr", "rtl"].map((d) => `<div class="box" dir="${d}" style="inline-size:112px;overflow:auto"><article class="cut ticket" style="--notch-x:7rem;--rule-weight:thick;block-size:60px"><div class="cut-stub"></div><div></div></article></div>`).join("")}</body>`);
+    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped", "cut ticket"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px">${c === "cut ticket" ? '<div class="cut-stub"></div><div></div>' : ""}</div></div>`).join("")}${["ltr", "rtl"].map((d) => `<div class="box" dir="${d}" style="inline-size:112px;overflow:auto"><article class="cut ticket" style="--notch-x:7rem;--rule-weight:thick;block-size:60px"><div class="cut-stub"></div><div></div></article></div>`).join("")}</body>`);
     for (const [c, scroll, width] of (await tab.evaluate(() => [...document.querySelectorAll(".box")].map((b) => [`${b.firstElementChild.className} ${b.dir || "ltr"}`, b.scrollWidth, b.clientWidth])))) {
       const ok = scroll === width;
       failed += ok ? 0 : 1;
