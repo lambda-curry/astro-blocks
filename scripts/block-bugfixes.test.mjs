@@ -1583,8 +1583,10 @@ test("cut-edges positions its notches without a direction selector, as written a
   const pseudo = rulesMatching(css, /^\.cut::before,\s*\.cut::after$/).filter(({ body }) => /mask:/.test(body));
   assert.equal(pseudo.length, 1, "expected one masked .cut::before, .cut::after rule");
   assert.match(rulesMatching(css, /^\.cut$/)[0].body, /--_x:\s*max\(0px,\s*min\(var\(--notch-x,[^;]*\),\s*100% - var\(--_r\)\)\)/);
-  // The ticket's stub track asks for the requested distance, not --_x, whose percentage collapses a shrink-wrapped ticket.
+  // The ticket's stub track asks for the requested distance, not --_x, whose percentage collapses a shrink-wrapped
+  // ticket, and the stub keeps min-inline-size: 0, so its text never widens an auto column it sits in.
   assert.match(rulesMatching(css, /^\.cut\.ticket$/)[0].body, /grid-template-columns:\s*minmax\(0,\s*var\(--notch-x,[^;]*\)\)\s+minmax\(min\(var\(--_r\),\s*100%\),\s*1fr\)/);
+  assert.match(rulesMatching(css, /^\.cut-stub$/)[0].body, /min-inline-size:\s*0\s*;/);
   assert.match(pseudo[0].body, /padding-inline:\s*var\(--_x\)\s+calc\(100% - var\(--_x\)\)/);
   assert.match(lowered, /padding-inline:var\(--_x\) ?calc\(100% - var\(--_x\)\)/, "the lowered build must keep logical padding");
   assert.match(lowered, /-webkit-mask-composite:source-out,\s?source-over/, "the lowered build must keep the notch cut-out for WebKit");

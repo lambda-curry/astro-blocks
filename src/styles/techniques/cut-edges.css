@@ -6,7 +6,8 @@
    Markup: class="cut" on any surface for a pair of notches at --notch-x, class="cut pinked" or
    class="cut scalloped" for a trimmed bottom edge. The ticket recipe adds a stub and a tear line:
    <article class="cut ticket"><div class="cut-stub">…</div><div>…</div></article>.
-   Keep padding larger than --notch-r or --edge, and keep copy away from the notches.
+   Keep padding larger than --notch-r or --edge, and keep copy away from the notches. On a ticket, pad the
+   stub and the body, not the ticket: its paper and its columns measure the notch line from different boxes.
    Knobs: --notch-x (the notches' distance from the inline start, and the stub's width: min(7rem, 32%),
    a share of the card, so 200% text never pushes the stub past a phone; held one radius inside the far
    edge), --notch-r (8-16px), --edge
@@ -94,6 +95,8 @@
 }
 .cut-stub {
   position: relative;
+  /* The stub's text never widens the ticket's min-content, so a ticket in an auto column or a flex row never pushes
+     past it; a ticket sized to min-content alone therefore has no stub, so give it a width or a body. */
   min-inline-size: 0;
   box-sizing: border-box;
 }

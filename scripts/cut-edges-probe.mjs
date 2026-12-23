@@ -184,6 +184,17 @@ for (const name of browsers) {
       failed += ok ? 0 : 1;
       console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} fit-content ticket ${dir} keeps a 112px stub and its body text (stub ${stub}px, body ${body}px for ${text}px)`);
     }
+    // A ticket in an auto column (as hero-playbill's is) sizes from its body: a wide stub word must not push it past
+    // the column. And a ticket shrunk to its min-content in a flex row keeps its stub on the notch line.
+    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px;font:16px system-ui">${["ltr", "rtl"].map((d) => `<div dir="${d}" data-ctx="auto column" style="inline-size:240px;display:grid;grid-template-columns:minmax(0,1fr);margin-block-end:20px"><div style="display:grid"><article class="cut ticket mc" style="block-size:80px"><div class="cut-stub" style="padding:0 4px"><span style="font:700 48px system-ui">FRI</span></div><div style="padding-inline:12px"><span style="font:700 36px system-ui">DRIFTLESS</span></div></article></div></div><div dir="${d}" data-ctx="shrinking flex row" style="display:flex;inline-size:60px;margin-block-end:20px"><article class="cut ticket mc" style="--notch-x:7rem;block-size:60px"><div class="cut-stub"><span>21:00</span></div><div style="padding-inline:12px">Book now</div></article><div style="flex:0 0 400px"></div></div>`).join("")}</body>`);
+    for (const [ctx, dir, ticket, host, stub, text, line] of await tab.evaluate(() => [...document.querySelectorAll(".mc")].map((t) => {
+      const h = t.closest("[data-ctx]");
+      return [h.dataset.ctx, h.dir, t.getBoundingClientRect().width, h.getBoundingClientRect().width, t.children[0].getBoundingClientRect().width, t.querySelector("span").getBoundingClientRect().width, parseFloat(getComputedStyle(t, "::before")[h.dir === "rtl" ? "paddingRight" : "paddingLeft"])];
+    }))) {
+      const ok = ctx === "auto column" ? ticket <= host + 0.5 : Math.abs(stub - line) <= 0.5 && stub + 0.5 >= text;
+      failed += ok ? 0 : 1;
+      console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} ticket in a ${ctx} ${dir} ${ctx === "auto column" ? `stays in its ${host}px column (${ticket.toFixed(1)}px)` : `keeps its stub on the notch line (stub ${stub.toFixed(1)}px, line ${line.toFixed(1)}px, text ${text.toFixed(1)}px)`}`);
+    }
     // The edge classes are decoration only: adding one to an existing layout must not move or resize anything in it.
     const layout = (classes, dir) =>
       `<div dir="${dir}" style="inline-size:320px;margin-block-end:40px"><div class="${classes} layout" style="display:flex;gap:12px;padding:20px 16px 24px"><b style="flex:0 0 60px">21:00</b><span>Standards, slowly, at the piano</span></div></div>`;

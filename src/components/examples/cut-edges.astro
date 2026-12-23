@@ -26,12 +26,12 @@ import "../../styles/techniques/cut-edges.css";
     </dl>
   </div>
 
-  {/* A music room's programme band: bare .cut puts one pair of notches on the line between times and sets, no ticket markup. The time column is a share of the band, so 200% text still fits a phone. */}
-  <section class="cut" aria-labelledby="cut-programme" style="--notch-x: min(5.5rem, 38%); --notch-r: 12px; --cut-shadow: transparent; grid-column: 1 / -1; padding-block: 1.25rem;">
-    <h3 id="cut-programme" style="margin: 0 0 0.5rem; margin-inline-start: var(--notch-x); padding-inline: min(1rem, 4vw); font-size: 1.25rem;">This week</h3>
-    <ol role="list" style="margin: 0; padding: 0; list-style: none;">
-      <li style="display: grid; grid-template-columns: var(--notch-x) minmax(0, 1fr); padding-block: 0.4rem;"><strong style="padding-inline: min(1rem, 4vw) 0.5rem;">21:00</strong><span style="padding-inline: min(1rem, 4vw);">Standards, slowly · solo piano</span></li>
-      <li style="display: grid; grid-template-columns: var(--notch-x) minmax(0, 1fr); padding-block: 0.4rem;"><strong style="padding-inline: min(1rem, 4vw) 0.5rem;">23:00</strong><span style="padding-inline: min(1rem, 4vw);">The late set · trio with guest tenor</span></li>
+  {/* A music room's programme band: bare .cut puts one pair of notches on the line between times and sets, no ticket markup. The time column is a share of the band, and below 12em the time sits above its set, so 200% text in a narrow column splits neither. */}
+  <section class="cut programme" aria-labelledby="cut-programme" style="--notch-x: min(5.5rem, 38%); --notch-r: 12px; --cut-shadow: transparent;">
+    <h3 id="cut-programme">This week</h3>
+    <ol role="list">
+      <li><strong>21:00</strong><span>Standards, slowly · solo piano</span></li>
+      <li><strong>23:00</strong><span>The late set · trio with guest tenor</span></li>
     </ol>
   </section>
 
@@ -41,3 +41,41 @@ import "../../styles/techniques/cut-edges.css";
     <p style="margin: 0;">Order by Thursday noon. Collect from 8 am at the side door.</p>
   </div>
 </div>
+
+<style>
+  .programme {
+    container-type: inline-size;
+    grid-column: 1 / -1;
+    padding-block: 1.25rem;
+  }
+  .programme h3 {
+    margin: 0 0 0.5rem;
+    margin-inline-start: var(--notch-x);
+    padding-inline: min(1rem, 4vw);
+    font-size: 1.25rem;
+  }
+  .programme ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .programme li {
+    display: grid;
+    grid-template-columns: var(--notch-x) minmax(0, 1fr);
+    padding-block: 0.4rem;
+  }
+  .programme strong {
+    padding-inline: min(1rem, 4vw) 0.5rem;
+  }
+  .programme span {
+    padding-inline: min(1rem, 4vw);
+  }
+  @container (width < 12em) {
+    .programme h3 {
+      margin-inline-start: 0;
+    }
+    .programme li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
