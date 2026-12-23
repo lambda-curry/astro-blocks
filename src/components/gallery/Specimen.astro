@@ -36,8 +36,16 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     <span class="yours" data-yours style={`color: ${style.tile.phrase}; font-family: ${style.tile.font}; font-weight: ${style.tile.weight}; letter-spacing: ${style.tile.tracking}; --yours: ${style.tile.scale}`}>your style.</span>
   </h1>
 
-  <figure class="plate" data-plate style={`--ground: ${style.tile.bg}`}>
-    <iframe src={canvas(block.name, style.id)} title={`${block.title}, live`} tabindex="-1" inert data-live></iframe>
+  <figure class="plate" data-plate style={`--ground: ${style.tile.bg}; --mark: ${style.tile.phrase}`}>
+    <div class="viewport">
+      <iframe src={canvas(block.name, style.id)} title={`${block.title}, live`} tabindex="-1" inert data-live></iframe>
+      <div class="assembly" aria-hidden="true" data-layout={block.name}>
+        <span class="mast"></span>
+        <span class="art"></span>
+        <span class="heading"></span>
+        <span class="detail"></span>
+      </div>
+    </div>
     <figcaption>
       <a href={`/blocks/${block.name}?theme=${style.id}`} data-open>
         <span data-block-title>{block.title}</span> <span class="in">in <span data-style-name>{style.label}</span></span>
@@ -116,6 +124,33 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     let arriving = false;
 
     const live = () => find<HTMLIFrameElement>("iframe[data-live]");
+    const assembly = find(".assembly");
+    const reveal = () => assembly.classList.add("revealed");
+    const ready = async (frame: HTMLIFrameElement) => {
+      const current = frame.contentDocument;
+      if (!current || current.URL === "about:blank" || current.readyState !== "complete") {
+        await new Promise<void>((resolve) => {
+          const loaded = () => {
+            if (frame.contentDocument?.URL === "about:blank") return;
+            frame.removeEventListener("load", loaded);
+            resolve();
+          };
+          frame.addEventListener("load", loaded);
+        });
+      }
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const visible = Array.from(doc.images).filter((img) => {
+        const rect = img.getBoundingClientRect();
+        return rect.top < frame.clientHeight && rect.bottom > 0;
+      });
+      await within(Promise.allSettled([doc.fonts.ready, ...visible.map(img => img.decode())]), 1000);
+    };
+    // The first iframe may already be cached by the time this module runs.
+    const initial = live();
+    within(ready(initial), 8000).then(() => {
+      if (initial.isConnected) reveal();
+    });
     const load = async (turn: number) => {
       arriving = true;
       const old = live();
@@ -123,13 +158,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       next.src = canvas(state.block, state.style);
       next.title = `${find("[data-block-title]").textContent}, live`;
       next.classList.add("arriving");
-      const loaded = new Promise((resolve) => next.addEventListener("load", resolve, { once: true }));
       old.before(next);
-      await within(loaded, 8000);
-      await within(next.contentDocument?.fonts.ready ?? Promise.resolve(), 800);
+      await within(ready(next), 8000);
       if (turn !== latest) return next.remove();
       for (const frame of root.querySelectorAll("iframe[data-live]")) if (frame !== next) frame.remove();
       next.classList.remove("arriving");
+      reveal();
       arriving = false;
     };
     const restyle = async (turn: number, tile: { font: string; weight: number }) => {
@@ -195,6 +229,8 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       Object.assign(yours.style, { color: tile.phrase, fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
       yours.style.setProperty("--yours", tile.scale);
       plate.style.setProperty("--ground", tile.bg);
+      plate.style.setProperty("--mark", tile.phrase);
+      assembly.dataset.layout = state.block;
       const page = new URL(location.href);
       page.searchParams.set("block", state.block);
       page.searchParams.set("style", state.style);
@@ -272,6 +308,61 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     position: relative;
     margin: 0;
     margin-inline-end: calc(-1 * var(--edge));
+  }
+  .viewport {
+    position: relative;
+    container-type: inline-size;
+  }
+  .assembly {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--mark);
+    pointer-events: none;
+    animation: uncover 0s 9s forwards;
+  }
+  @keyframes uncover { to { visibility: hidden; } }
+  .assembly.revealed { opacity: 0; visibility: hidden; }
+  @media (scripting: none) { .assembly { display: none; } }
+  .assembly :where(span) {
+    position: absolute;
+    background: currentColor;
+    transform-origin: left bottom;
+  }
+  .mast { inset: 6% 5% auto; height: 3%; opacity: .45;
+    background: linear-gradient(90deg,currentColor 18%,transparent 18% 70%,currentColor 70% 77%,transparent 77% 81%,currentColor 81% 88%,transparent 88% 92%,currentColor 92%);
+  }
+  .art { inset: 0; opacity: .12; }
+  .heading { inset: auto 25% 24% 5%; height: 13%; opacity: .32; }
+  .detail { inset: auto 48% 13% 5%; height: 5%; opacity: .2; }
+  [data-layout="hero-immersive"] .art { top: 14%; }
+  [data-layout="hero-immersive"] .heading { right: 41%; height: 24%; }
+  [data-layout="hero-split"] .art { inset: 15% 5% 43%; }
+  @container (min-width: 52rem) {
+    [data-layout="hero-split"] .art { inset: 15% 51% 6% 5%; }
+    [data-layout="hero-split"] .heading { inset: auto 9% 32% 54%; height: 21%; }
+    [data-layout="hero-split"] .detail { inset: auto 16% 20% 54%; }
+  }
+  [data-layout="collection"] .heading { inset: 18% 55% auto 5%; height: 8%; }
+  [data-layout="collection"] .art, [data-layout="collection"] .detail {
+    inset: 34% 5% 12%;
+    height: auto;
+    background: repeating-linear-gradient(90deg,currentColor 0 23%,transparent 23% 25.66%);
+  }
+  [data-layout="collection"] .detail { inset-block: 91% 6%; }
+  @container (max-width: 40rem) {
+    [data-layout="collection"] :is(.art,.detail) { right: -88%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .assembly { transition: opacity 250ms ease-out, visibility 0s 250ms; }
+    .assembly span { animation: assemble 340ms cubic-bezier(.2,.75,.25,1) backwards; }
+    .assembly .mast { animation-delay: 45ms; }
+    .assembly .heading { animation-delay: 100ms; }
+    .assembly .detail { animation-delay: 165ms; }
+  }
+  @keyframes assemble {
+    from { opacity: 0; transform: translateY(8px) scaleX(.88); }
   }
   iframe {
     display: block;
