@@ -107,7 +107,7 @@ function judge(sample, spec, kind, weight = 2) {
       const centre = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
       for (const [name, c] of Object.entries(centres)) if (Math.abs(c - centre) > 1) failures.push(`${name} notch ${c}px vs tear line ${centre}px`);
       const across = Math.max(...xs) - Math.min(...xs) + 1;
-      if (Math.abs(across - weight) > 1) failures.push(`tear line is ${across}px across, expected ${weight}px`);
+      if (Math.abs(across - weight) > (weight === 1 ? 0 : 1)) failures.push(`tear line is ${across}px across, expected ${weight}px`);
       const ys = rule.map((p) => p.y);
       if (Math.min(...ys) < R - 1 || Math.max(...ys) > HEIGHT - R) failures.push(`tear line runs ${Math.min(...ys)}–${Math.max(...ys)}px, into the notches (rims at ${R} and ${HEIGHT - R}px)`);
     }
@@ -169,11 +169,20 @@ for (const name of browsers) {
       console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} 3300px strip at --notch-x: 90% has one top notch at 2970px${ok ? "" : `: ${runs} hole run(s), first at ${at}px`}`);
     }
     // A ticket whose stub fills it puts the tear line on its outer edge, where the line must not widen the scroll area.
-    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped", "cut ticket"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px">${c === "cut ticket" ? '<div class="cut-stub"></div><div></div>' : ""}</div></div>`).join("")}${["ltr", "rtl"].map((d) => `<div class="box" dir="${d}" style="inline-size:112px;overflow:auto"><article class="cut ticket" style="--notch-x:7rem;--rule-weight:thick;block-size:60px"><div class="cut-stub"></div><div></div></article></div>`).join("")}</body>`);
+    // A surface narrower than its notch radius must not widen it either.
+    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped", "cut ticket"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px">${c === "cut ticket" ? '<div class="cut-stub"></div><div></div>' : ""}</div></div>`).join("")}${["cut", "cut pinked", "cut scalloped"].map((c) => `<div class="box" style="inline-size:8px;overflow:auto"><div class="${c}" style="block-size:60px"></div></div>`).join("")}${["ltr", "rtl"].map((d) => `<div class="box" dir="${d}" style="inline-size:112px;overflow:auto"><article class="cut ticket" style="--notch-x:7rem;--rule-weight:thick;block-size:60px"><div class="cut-stub"></div><div></div></article></div>`).join("")}</body>`);
     for (const [c, scroll, width] of (await tab.evaluate(() => [...document.querySelectorAll(".box")].map((b) => [`${b.firstElementChild.className} ${b.dir || "ltr"}`, b.scrollWidth, b.clientWidth])))) {
       const ok = scroll === width;
       failed += ok ? 0 : 1;
       console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} ${width}px class="${c}" with --notch-x: 7rem scrolls ${scroll}px`);
+    }
+    // A shrink-wrapped ticket sizes from its stub's notch distance plus its body's content, as 0.1.1 did, and the body's
+    // text stays inside it.
+    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["ltr", "rtl"].map((d) => `<div dir="${d}" style="margin-block-end:40px"><article class="cut ticket fit" style="inline-size:fit-content;--notch-x:7rem;block-size:60px"><div class="cut-stub"></div><div style="padding-inline:12px;white-space:nowrap"><span>Book now</span></div></article></div>`).join("")}</body>`);
+    for (const [dir, stub, body, text] of await tab.evaluate(() => [...document.querySelectorAll(".fit")].map((t) => [t.parentElement.dir, t.children[0].getBoundingClientRect().width, t.children[1].getBoundingClientRect().width, t.querySelector("span").getBoundingClientRect().width + 24]))) {
+      const ok = Math.abs(stub - 112) <= 0.5 && body + 0.5 >= text;
+      failed += ok ? 0 : 1;
+      console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} fit-content ticket ${dir} keeps a 112px stub and its body text (stub ${stub}px, body ${body}px for ${text}px)`);
     }
     // The edge classes are decoration only: adding one to an existing layout must not move or resize anything in it.
     const layout = (classes, dir) =>

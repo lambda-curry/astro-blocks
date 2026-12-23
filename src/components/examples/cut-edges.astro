@@ -2,7 +2,7 @@
 import "../../styles/techniques/cut-edges.css";
 ---
 
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start; overflow-wrap: anywhere;">
   {/* An independent cinema's screening as a takeable ticket: the stub is as wide as the tear line, a share of the card so 200% text still fits a phone. */}
   <article class="cut ticket" style="--notch-r: 12px; min-block-size: 9rem;">
     <div class="cut-stub" style="display: grid; align-content: center; gap: 0.15rem; padding: 1rem 0.75rem; text-align: center;">
@@ -26,12 +26,12 @@ import "../../styles/techniques/cut-edges.css";
     </dl>
   </div>
 
-  {/* A music room's programme band: bare .cut puts one pair of notches on the line between times and sets, no ticket markup. */}
-  <section class="cut" aria-labelledby="cut-programme" style="--notch-x: 5.5rem; --notch-r: 12px; --cut-shadow: transparent; grid-column: 1 / -1; padding-block: 1.25rem;">
-    <h3 id="cut-programme" style="margin: 0 0 0.5rem 5.5rem; padding-inline: 1rem; font-size: 1.25rem;">This week</h3>
+  {/* A music room's programme band: bare .cut puts one pair of notches on the line between times and sets, no ticket markup. The time column is a share of the band, so 200% text still fits a phone. */}
+  <section class="cut" aria-labelledby="cut-programme" style="--notch-x: min(5.5rem, 38%); --notch-r: 12px; --cut-shadow: transparent; grid-column: 1 / -1; padding-block: 1.25rem;">
+    <h3 id="cut-programme" style="margin: 0 0 0.5rem; margin-inline-start: var(--notch-x); padding-inline: min(1rem, 4vw); font-size: 1.25rem;">This week</h3>
     <ol role="list" style="margin: 0; padding: 0; list-style: none;">
-      <li style="display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); padding-block: 0.4rem;"><strong style="padding-inline: 1rem 0.5rem;">21:00</strong><span style="padding-inline: 1rem;">Standards, slowly · solo piano</span></li>
-      <li style="display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); padding-block: 0.4rem;"><strong style="padding-inline: 1rem 0.5rem;">23:00</strong><span style="padding-inline: 1rem;">The late set · trio with guest tenor</span></li>
+      <li style="display: grid; grid-template-columns: var(--notch-x) minmax(0, 1fr); padding-block: 0.4rem;"><strong style="padding-inline: min(1rem, 4vw) 0.5rem;">21:00</strong><span style="padding-inline: min(1rem, 4vw);">Standards, slowly · solo piano</span></li>
+      <li style="display: grid; grid-template-columns: var(--notch-x) minmax(0, 1fr); padding-block: 0.4rem;"><strong style="padding-inline: min(1rem, 4vw) 0.5rem;">23:00</strong><span style="padding-inline: min(1rem, 4vw);">The late set · trio with guest tenor</span></li>
     </ol>
   </section>
 

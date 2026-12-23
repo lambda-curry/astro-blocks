@@ -22,8 +22,9 @@
    centred on that box, so they land on the line in either direction, whatever a build does to :dir(). */
 .cut {
   --_r: var(--notch-r, 12px);
-  /* The notch line, kept one radius inside the far edge, so a notch is always whole and a stub never fills its ticket. */
-  --_x: min(var(--notch-x, min(7rem, 32%)), 100% - var(--_r));
+  /* The notch line, kept one radius inside the far edge (and never before the start), so a notch is always whole and a
+     stub never fills its ticket. */
+  --_x: max(0px, min(var(--notch-x, min(7rem, 32%)), 100% - var(--_r)));
   --_e: var(--edge, 10px);
   --_d: var(--cut-drop, 3px);
   /* One circle per edge, centred on the notch line; the full layer minus the circles' union (so circles that overlap on
@@ -45,7 +46,9 @@
 }
 .cut.ticket {
   display: grid;
-  grid-template-columns: var(--_x) minmax(0, 1fr);
+  /* The stub asks for the notch distance and the body keeps one radius, so a definite ticket's stub lands on --_x, and
+     a shrink-wrapped ticket still sizes from the notch distance plus its body's content. */
+  grid-template-columns: minmax(0, var(--notch-x, min(7rem, 32%))) minmax(min(var(--_r), 100%), 1fr);
 }
 .cut.pinked {
   --_mask:
