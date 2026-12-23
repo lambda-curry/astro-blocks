@@ -1,6 +1,8 @@
 ---
-// Theme links work as ordinary navigation; with JavaScript they restyle the live frames in place.
+// One compact control for every style: a disclosure that names the current one and opens the full set of chips.
+// Its links work as ordinary navigation; with JavaScript they restyle the live frames in place.
 import themes from "../../data/gallery-themes.json";
+import StyleTile from "./StyleTile.astro";
 
 interface Props {
   /** The theme shown. The homepage without a query has none: its cards open on different themes, so no chip is current. */
@@ -19,26 +21,39 @@ const unthemed = {
   authored: { label: "Authored", note: "This block's gallery stage, art-directed with no theme. Not what installs: the Usage snippet shows the block stock" },
   mixed: { label: "Own design", note: "No theme: each block as its gallery stage shows it, stock unless the stage art-directs it. Every Usage snippet installs stock" },
 }[view];
+// The page's other choices stay in the address when a style is followed as a link.
+const href = (id: string) => {
+  const query = new URLSearchParams(Astro.url.search);
+  query.set("theme", id);
+  return `?${query}`;
+};
+const sheets = themes.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesheet] : []));
 ---
 
-<nav class="theme-picker" aria-label="Preview theme" data-theme-picker>
-  <span class="label" aria-hidden="true">Theme</span>
-  <ul>
-    {
-      themes.map((theme) => {
-        const { label, note } = theme.id === "default" ? unthemed : theme;
-        return (
-          <li>
-            <a href={`?theme=${theme.id}`} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} title={note}>
-              <span class:list={["swatch", `swatch-${theme.id}`]} aria-hidden="true" />
-              {label}
-            </a>
-          </li>
-        );
-      })
-    }
-  </ul>
-</nav>
+<details class="theme-picker" data-theme-picker data-sheets={sheets.join(" ")}>
+  <summary>
+    <span class="key">Style</span>
+    <span class="now" data-theme-now>{current ? (current === "default" ? unthemed.label : themes.find(({ id }) => id === current)?.label) : unthemed.label}</span>
+  </summary>
+  {/* Safari doesn't focus a clicked link. Focusable, the menu takes that focus itself; otherwise it lands outside and closes the menu before the click. */}
+  <nav aria-label="Preview style" tabindex="-1">
+    <ul>
+      {
+        themes.map((theme) => {
+          const { label, note } = theme.id === "default" ? unthemed : theme;
+          return (
+            <li>
+              <a href={href(theme.id)} aria-current={theme.id === current ? "true" : undefined} data-theme={theme.id} data-label={label} title={note}>
+                <span class="chip"><StyleTile id={theme.id} /></span>
+                {label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</details>
 
 <script>
   // A card shows its captured still under a theme that has one, and its live canvas under any other theme or when the
@@ -62,10 +77,25 @@ const unthemed = {
   document.addEventListener("error", ({ target }) => isStill(target) && swap(target, target.dataset.canvas ?? ""), true);
   for (const image of document.querySelectorAll<HTMLImageElement>("img[data-frame-still]")) if (image.complete && !image.naturalWidth) swap(image, image.dataset.canvas ?? "");
 
-  for (const picker of document.querySelectorAll<HTMLElement>("[data-theme-picker]")) {
+  const pickers = document.querySelectorAll<HTMLDetailsElement>("details[data-theme-picker]");
+  document.addEventListener("click", ({ target }) => pickers.forEach((picker) => !picker.contains(target as Node) && (picker.open = false)));
+  for (const picker of pickers) {
+    // The chips' display faces, linked only once someone opens the menu.
+    picker.addEventListener("toggle", () => {
+      for (const href of picker.dataset.sheets?.split(" ") ?? []) {
+        if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) continue;
+        document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
+      }
+    }, { once: true });
+    picker.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !picker.open) return;
+      picker.open = false;
+      picker.querySelector("summary")?.focus();
+    });
+    picker.addEventListener("focusout", ({ relatedTarget }) => relatedTarget && !picker.contains(relatedTarget as Node) && (picker.open = false));
     picker.addEventListener("click", (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-theme]");
-      if (!link) return;
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
       event.preventDefault();
       const theme = link.dataset.theme ?? "default";
       // A canvas has no theme without a query. A chosen theme stays in the page's query and its gallery links, so a reload
@@ -107,6 +137,10 @@ const unthemed = {
         if (other.dataset.theme === theme) other.setAttribute("aria-current", "true");
         else other.removeAttribute("aria-current");
       }
+      for (const other of document.querySelectorAll<HTMLDetailsElement>("details[data-theme-picker]")) {
+        const now = other.querySelector("[data-theme-now]");
+        if (now) now.textContent = other.querySelector<HTMLElement>(`a[data-theme="${theme}"]`)?.dataset.label ?? "";
+      }
       const page = new URL(location.href);
       apply(page);
       history.replaceState(null, "", page);
@@ -116,76 +150,90 @@ const unthemed = {
 
 <style>
   .theme-picker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-  }
-  .label {
-    color: var(--color-muted);
+    position: relative;
     font-size: var(--step--1);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 44px;
+    padding-inline: 0.9rem;
+    border: 1px solid var(--color-text);
     font-weight: var(--weight-action);
+    white-space: nowrap;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline-start: auto;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    translate: 0 -0.15em;
+    rotate: 45deg;
+  }
+  .theme-picker[open] summary {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .key {
+    font-weight: 400;
+    opacity: 0.75;
+  }
+  nav {
+    position: absolute;
+    inset: calc(100% + 0.375rem) 0 auto auto;
+    z-index: 15;
+    box-sizing: border-box;
+    inline-size: min(26rem, 100vw - 2 * var(--space-gutter));
+    padding: 0.75rem;
+    border: 1px solid var(--color-text);
+    background: var(--color-bg);
   }
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
-    min-block-size: 44px;
-    padding-inline: 0.75rem 0.9rem;
-    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
-    border-radius: 999px;
+    gap: 0.75rem;
+    min-block-size: 3.25rem;
     color: var(--color-text);
-    font-size: var(--step--1);
     font-weight: var(--weight-action);
+    line-height: 1.2;
     text-decoration: none;
   }
+  .chip {
+    --tile-size: 1.15rem;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
   a:hover {
-    border-color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   a[aria-current="true"] {
-    border-color: var(--color-text);
-    background: var(--color-text);
-    color: var(--color-bg);
+    color: var(--color-accent);
   }
-  .swatch {
-    inline-size: 0.9rem;
-    block-size: 0.9rem;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+  a[aria-current="true"] .chip {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
-  .swatch-default {
-    background: linear-gradient(135deg, #ffffff 50%, #1f4f5f 50%);
-  }
-  .swatch-ink {
-    background: linear-gradient(135deg, #101213 50%, #c8f53a 50%);
-  }
-  .swatch-paper {
-    background: linear-gradient(135deg, #f3f1ea 50%, #2a3fd1 50%);
-  }
-  .swatch-grove {
-    background: linear-gradient(135deg, #163225 50%, #f2b134 50%);
-  }
-  .swatch-drafting-table {
-    background: linear-gradient(135deg, #eff5fa 50%, #164eb1 50%);
-  }
-  .swatch-exhibition-white {
-    background: linear-gradient(135deg, #fbfaf7 50%, #512741 50%);
-  }
-  .swatch-night-score {
-    background: linear-gradient(135deg, #241426 50%, #ffbcae 50%);
-  }
-  .swatch-poster-ink {
-    background: linear-gradient(135deg, #f3ecff 50%, #4321a4 50%);
-  }
-  .swatch-public-counter {
-    background: linear-gradient(135deg, #f7fbf8 50%, #144938 50%);
+  summary:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
   }
 </style>

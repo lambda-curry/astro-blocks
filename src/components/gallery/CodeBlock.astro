@@ -20,10 +20,10 @@ const lines = code.trimEnd().split("\n").length;
     collapsed ? (
       <details>
         <summary>Show {lines} lines</summary>
-        <pre><code>{code.trimEnd()}</code></pre>
+        <pre tabindex="0" role="group" aria-label={label}><code>{code.trimEnd()}</code></pre>
       </details>
     ) : (
-      <pre><code>{code.trimEnd()}</code></pre>
+      <pre tabindex="0" role="group" aria-label={label}><code>{code.trimEnd()}</code></pre>
     )
   }
 </figure>
@@ -90,6 +90,10 @@ const lines = code.trimEnd().split("\n").length;
     font: 0.8125rem / 1.65 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
     background: none;
     tab-size: 2;
+  }
+  .code-block pre:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
   }
   details summary {
     min-block-size: 44px;

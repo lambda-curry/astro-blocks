@@ -1,0 +1,440 @@
+---
+// "From blocks to websites": three real gallery pages, one at a time, and what makes each look like itself.
+// Stills instead of frames: a page this long would be a heavy live preview, and one picture can move to the part a note
+// describes. Both choices are native radio groups read by :has(), so it all works without JavaScript.
+// scripts/page-stills.mjs captures the stills and measures each part's box.
+import catalog from "../../data/gallery-catalog.json";
+import data from "../../data/gallery-page-stills.json";
+
+type Still = { width: number; height: number; parts: number[][] };
+const stills = data.stills as unknown as Record<string, { wide: Still; narrow: Still }>;
+// The workbench serves the stills from public/; the hosted gallery loads them from the file's commit or tag.
+const local: string | undefined = import.meta.env.PUBLIC_GALLERY_STILLS;
+const root = local ? local.replace(/thumbs$/, "pages") : data.cdn.replace("{ref}", data.ref);
+const title = (name: string) => catalog.items.find((item) => item.name === name)?.title ?? name;
+
+const sites = [
+  {
+    id: "northgate",
+    name: "Northgate",
+    kind: "Bike repair",
+    href: "/pages/northgate",
+    open: "Open the Northgate page",
+    alt: "The Northgate Cycle Works page: a near-black price board on pale mint, a used-bikes photograph and a winter storage offer.",
+    mix: "Black board, pale mint, one blunt typeface.",
+    effect: "Together they read as a shop counter: prices first, everything legible from the door.",
+    notes: [
+      { title: "Links that already answer", text: "Each header link carries a fact, such as “$250⁠–⁠$700, 60-day warranty”. The menu works like the sign beside the till.", use: "header-dock" },
+      { title: "A price list as the opening", text: "Faint ruled lines and all-caps names turn plain rows into a letterboard. On pale mint, that dark slab is the first thing you see.", use: "hero-letterboard" },
+      { title: "Amber under the buttons", text: "The page stays green on green. A thin amber edge marks what you can press, so booking stands out without a second loud color.", use: "offer-path" },
+    ],
+    blocks: ["header-dock", "hero-letterboard", "facts", "offer-path", "gallery", "footer-colophon"],
+  },
+  {
+    id: "half-speed",
+    name: "Half Speed",
+    kind: "Listening bar",
+    href: "/originals/showcase-halfspeed",
+    open: "Open the Half Speed page",
+    alt: "The Half Speed page: the bar’s name in heavy cream type over a dark red photograph of a turntable, then five nights listed down a black sheet.",
+    mix: "Two-ink photo, heavy type, a rubber stamp.",
+    effect: "Together they read as a gig poster: loud at the top, a running order below.",
+    notes: [
+      { title: "A photograph in two inks", text: "The turntable is reduced to oxblood and amber. Cream letters can sit straight on top of it and stay readable.", use: "duotone" },
+      { title: "The house rule as a stamp", text: "“Walk-ins only · No reservations” runs around a tilted seal. A line of policy becomes part of the artwork.", use: "seal" },
+      { title: "The week on the same sheet", text: "Five nights run down the poster’s own black, with door prices as crooked tags. Hero and listings become one piece of paper.", use: "hero-poster-bill" },
+    ],
+    blocks: ["hero-poster-bill", "seal"],
+  },
+  {
+    id: "halden-roe",
+    name: "Halden Roe",
+    kind: "Architects",
+    href: "/pages/halden-roe",
+    open: "Open the Halden Roe page",
+    alt: "The Halden Roe Architects page: the practice’s name in condensed serif, a headline stepping over a photograph of timber boards, and a numbered project list.",
+    mix: "Condensed serif, one material photo, thin rules.",
+    effect: "Together they read as a printed folio: quiet, exact, in no hurry.",
+    notes: [
+      { title: "The name as a masthead", text: "Set across the page above a thick rule, like a journal’s front cover. The name does the work of a logo.", use: "header-editorial" },
+      { title: "A headline cut into the photo", text: "Every line sits on its own strip of page color and steps over the timber. Words and picture lock together, and the words stay clear.", use: "hero-overlap" },
+      { title: "Projects as a register", text: "Large serif numerals, then ruled facts: place, size, status. It looks like a drawing schedule, so the list itself feels architectural.", use: "index-register" },
+    ],
+    blocks: ["header-editorial", "hero-overlap", "index-register", "gallery", "offer-path", "footer-colophon"],
+  },
+];
+
+// The preview window's height over its width, at each still's size. A part taller than the window shows from its top.
+const windows = { wide: 0.68, narrow: 1.16 };
+const percent = (value: number) => `${Math.round(value * 1e4) / 100}%`;
+const place = (id: string, size: "wide" | "narrow", index: number) => {
+  const { width, height, parts } = stills[id][size];
+  const [, top, , tall] = parts[index];
+  const view = (windows[size] * width) / height;
+  const start = tall > view ? top - view * 0.03 : top + tall / 2 - view / 2;
+  return percent(-Math.min(Math.max(start, 0), Math.max(1 - view, 0)));
+};
+// The ring stands a little outside its part, unless the part already reaches the page's edge.
+const box = (id: string, size: "wide" | "narrow", index: number) => {
+  const { width, height, parts } = stills[id][size];
+  const [left, top, across, down] = parts[index];
+  const [padX, padY] = [0.014, (0.014 * width) / height];
+  const [x, y] = [Math.max(left - padX, 0), Math.max(top - padY, 0)];
+  return [x, y, Math.min(left + across + padX, 1) - x, Math.min(top + down + padY, 1) - y].map(percent);
+};
+const ring = (id: string, index: number) =>
+  (["wide", "narrow"] as const).map((size) => ["x", "y", "w", "h"].map((side, i) => `--${size}-${side}:${box(id, size, index)[i]}`).join(";")).join(";");
+const moves = (id: string) => (["wide", "narrow"] as const).flatMap((size) => [0, 1, 2].map((index) => `--${size}-${index + 1}:${place(id, size, index)}`)).join(";");
+const source = (id: string, size: "wide" | "narrow") => ({ src: `${root}/${id}-${size}.webp`, width: stills[id][size].width, height: stills[id][size].height });
+---
+
+<section class="websites" id="websites" aria-labelledby="websites-title">
+  <h2 id="websites-title">From blocks to websites</h2>
+  <p class="intro">One technique rarely makes a style. Two or three, chosen for the same business, do. Pick a site, then a detail.</p>
+
+  <fieldset class="sites">
+    <legend>Website</legend>
+    {
+      sites.map(({ id, name, kind }, index) => (
+        <label>
+          <input type="radio" name="website" value={id} checked={index === 0} />
+          <span class="site-name">{name}</span>
+          <span class="site-kind">{kind}</span>
+        </label>
+      ))
+    }
+  </fieldset>
+
+  {
+    sites.map(({ id, name, href, open, alt, mix, effect, notes, blocks }) => {
+      const narrow = source(id, "narrow");
+      const wide = source(id, "wide");
+      return (
+        <article class="site" data-site={id} aria-label={name}>
+          <div class="window" style={moves(id)}>
+            <div class="sheet">
+              <picture>
+                <source media="(max-width: 44.99rem)" srcset={narrow.src} width={narrow.width} height={narrow.height} />
+                <img src={wide.src} alt={alt} width={wide.width} height={wide.height} loading="lazy" decoding="async" />
+              </picture>
+              {notes.map((_, index) => (
+                <span class="ring" style={ring(id, index)} aria-hidden="true" />
+              ))}
+            </div>
+          </div>
+          <div class="reading">
+            <h3>{mix}</h3>
+            <p class="effect">{effect}</p>
+            <fieldset class="notes">
+              <legend>Detail to show in the preview of {name}</legend>
+              {notes.map((note, index) => (
+                <div class="note">
+                  <label>
+                    <input type="radio" name={`detail-${id}`} value={index + 1} checked={index === 0} aria-describedby={`${id}-${index + 1}`} />
+                    <span class="number" aria-hidden="true">{index + 1}</span>
+                    <span>{note.title}</span>
+                  </label>
+                  <div class="note-body">
+                    <p id={`${id}-${index + 1}`}>{note.text}</p>
+                    <p class="uses">
+                      <a href={`/blocks/${note.use}`}>{title(note.use)}</a>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </fieldset>
+          </div>
+          <div class="built">
+            <p id={`${id}-blocks`}>{id === "half-speed" ? "An original design. Install it as" : `Built from ${blocks.length} blocks`}</p>
+            <ul aria-labelledby={`${id}-blocks`}>
+              {blocks.map((block) => (
+                <li>
+                  <a href={`/blocks/${block}`}>{block}</a>
+                </li>
+              ))}
+            </ul>
+            <a class="open" href={href}>
+              {open}
+            </a>
+          </div>
+        </article>
+      );
+    })
+  }
+</section>
+
+<style>
+  .websites {
+    padding-block: clamp(4.5rem, 10vw, 8.5rem) clamp(4rem, 9vw, 7.5rem);
+    scroll-margin-block-start: 1.5rem;
+  }
+  h2,
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: var(--step-4);
+    font-stretch: 75%;
+    word-spacing: 0.06em;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+  }
+  h3 {
+    font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.15rem);
+    font-stretch: 78%;
+    word-spacing: 0.06em;
+    letter-spacing: -0.018em;
+    line-height: 1.04;
+  }
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .intro {
+    max-inline-size: 44ch;
+    margin-block-start: 1rem;
+    color: var(--color-muted);
+  }
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend,
+  input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .sites {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block: 2rem 1rem;
+    border-block-end: 1px solid var(--color-text);
+  }
+  .sites label {
+    display: grid;
+    align-content: end;
+    min-block-size: 44px;
+    padding-block: 0.5rem 0.7rem;
+    box-sizing: border-box;
+    color: var(--color-muted);
+  }
+  .sites label:has(:checked) {
+    color: var(--color-text);
+    box-shadow: 0 4px 0 var(--color-accent);
+  }
+  .site-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 0.75rem + 1.8vw, 2rem);
+    font-stretch: 80%;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.018em;
+    line-height: 1.1;
+  }
+  label:hover .site-name,
+  .note label:hover span:last-child {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .site-kind {
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+
+  .site {
+    display: none;
+    gap: 1.25rem;
+  }
+  .websites:has([value="northgate"]:checked) [data-site="northgate"],
+  .websites:has([value="half-speed"]:checked) [data-site="half-speed"],
+  .websites:has([value="halden-roe"]:checked) [data-site="halden-roe"] {
+    display: grid;
+  }
+
+  .window {
+    --move: var(--narrow-1);
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1 / 1.16;
+    background: var(--color-surface);
+    outline: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
+  }
+  .sheet {
+    position: relative;
+    translate: 0 var(--move);
+    transition: translate 650ms cubic-bezier(0.3, 0.7, 0.1, 1);
+  }
+  .sheet img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .site:has(.note:nth-of-type(2) :checked) .window {
+    --move: var(--narrow-2);
+  }
+  .site:has(.note:nth-of-type(3) :checked) .window {
+    --move: var(--narrow-3);
+  }
+  .ring {
+    position: absolute;
+    inset: var(--narrow-y) auto auto var(--narrow-x);
+    box-sizing: border-box;
+    inline-size: var(--narrow-w);
+    block-size: var(--narrow-h);
+    border: 3px solid var(--color-accent);
+    box-shadow: inset 0 0 0 2px var(--color-bg);
+    opacity: 0;
+    transition: opacity 200ms 250ms;
+  }
+  .site:has(.note:nth-of-type(1) :checked) .ring:nth-of-type(1),
+  .site:has(.note:nth-of-type(2) :checked) .ring:nth-of-type(2),
+  .site:has(.note:nth-of-type(3) :checked) .ring:nth-of-type(3) {
+    opacity: 1;
+  }
+
+  .effect {
+    margin-block-start: 0.5rem;
+  }
+  .notes {
+    margin-block-start: 1rem;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .note {
+    border-block-start: 1px solid var(--color-border);
+  }
+  .note label {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+    min-block-size: 48px;
+    font-weight: var(--weight-action);
+    line-height: 1.25;
+  }
+  .number {
+    display: grid;
+    place-items: center;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    box-sizing: border-box;
+    border: 1px solid var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+  :checked + .number {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .note-body {
+    display: none;
+    padding: 0 0 0.35rem 2.35rem;
+  }
+  .note:has(:checked) .note-body {
+    display: block;
+  }
+  .note-body p:first-child {
+    max-inline-size: 46ch;
+    color: var(--color-muted);
+    line-height: 1.45;
+  }
+  .websites a {
+    color: var(--color-link);
+    text-underline-offset: 0.2em;
+  }
+  .websites a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .websites a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .uses a,
+  .built a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  .built {
+    font-size: var(--step--1);
+  }
+  .built p {
+    color: var(--color-muted);
+  }
+  .built ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .built .open {
+    font-size: 1rem;
+    font-weight: var(--weight-action);
+  }
+
+  /* The same width at which <picture> takes the desktop still. */
+  @media (min-width: 45rem) {
+    .window {
+      --move: var(--wide-1);
+      aspect-ratio: 1 / 0.68;
+    }
+    .site:has(.note:nth-of-type(2) :checked) .window {
+      --move: var(--wide-2);
+    }
+    .site:has(.note:nth-of-type(3) :checked) .window {
+      --move: var(--wide-3);
+    }
+    .ring {
+      inset: var(--wide-y) auto auto var(--wide-x);
+      inline-size: var(--wide-w);
+      block-size: var(--wide-h);
+    }
+  }
+  @media (min-width: 64rem) {
+    .site {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 1rem clamp(1.5rem, 2.5vw, 2.5rem);
+      align-items: start;
+    }
+    .built {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 1.25rem;
+    }
+    .built .open {
+      margin-inline-start: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .ring {
+      transition: none;
+    }
+  }
+</style>

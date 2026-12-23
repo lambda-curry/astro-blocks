@@ -81,9 +81,9 @@ const { id, label, placeholder } = Astro.props;
     margin: 0;
     padding-block: 0.5rem;
     padding-inline: 2.75rem;
-    border: 1px solid color-mix(in oklab, var(--color-text) 16%, transparent);
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--color-bg) 70%, var(--color-surface));
+    border: 1px solid var(--color-text);
+    border-radius: 0;
+    background: var(--color-bg);
     color: var(--color-text);
     font: inherit;
     font-size: var(--step--1);
@@ -101,13 +101,6 @@ const { id, label, placeholder } = Astro.props;
   input::-webkit-search-cancel-button,
   input::-webkit-search-decoration {
     appearance: none;
-  }
-  input:hover {
-    border-color: color-mix(in oklab, var(--color-text) 45%, transparent);
-  }
-  input:focus {
-    border-color: var(--color-text);
-    background: var(--color-bg);
   }
   input:focus-visible {
     outline: 3px solid var(--color-focus);

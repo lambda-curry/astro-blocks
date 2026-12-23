@@ -1,7 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
-import HeroTypographic from "../components/blocks/HeroTypographic.astro";
-import FeaturesEditorial from "../components/blocks/FeaturesEditorial.astro";
+import Specimen from "../components/gallery/Specimen.astro";
+import Websites from "../components/gallery/Websites.astro";
+import Prints from "../components/gallery/Prints.astro";
 import BlockCard from "../components/gallery/BlockCard.astro";
 import CodeBlock from "../components/gallery/CodeBlock.astro";
 import ThemePicker from "../components/gallery/ThemePicker.astro";
@@ -15,11 +16,11 @@ const requested = Astro.url.searchParams.get("theme");
 // ("authored"), else the lead theme. A chosen theme applies to every card.
 const theme = themes.some(({ id }) => id === requested) ? requested! : undefined;
 const categories = [
-  { id: "header", label: "Headers", blurb: "Navigation that floats, overlays, sets a masthead or stays out of the way." },
   { id: "hero", label: "Heroes", blurb: "Openings with different jobs: an image beside the words, a full-bleed photograph, a poster sentence, an editorial spread, a front desk of tasks, or the next dates in a programme." },
-  { id: "walkthrough", label: "Walkthroughs", blurb: "Sequences, histories and step-by-step explanations." },
-  { id: "features", label: "Features", blurb: "Offers and capabilities, as a ruled list or a grid of different weights." },
+  { id: "header", label: "Headers", blurb: "Navigation that floats, overlays, sets a masthead or stays out of the way." },
   { id: "content", label: "Content", blurb: "Indexes to browse, long-form pages to read, records and programmes to look things up in, and comparisons to choose between." },
+  { id: "features", label: "Features", blurb: "Offers and capabilities, as a ruled list or a grid of different weights." },
+  { id: "walkthrough", label: "Walkthroughs", blurb: "Sequences, histories and step-by-step explanations." },
   { id: "footer", label: "Footers", blurb: "Endings from one quiet line to a closing invitation." },
   { id: "primitive", label: "Primitives", blurb: "Small pieces the sections share, installed with them automatically: buttons, breadcrumbs, pagers and form controls." },
   { id: "technique", label: "Techniques", blurb: "Optional visual devices, each with one job and no JavaScript: surfaces, photo treatments, type, objects and one scroll accent, as one small CSS file each or a component. Use none, one or several." },
@@ -27,42 +28,39 @@ const categories = [
 const heights: Record<string, number> = { "page-start": 820, section: 760, "page-end": 620, inline: 420 };
 const blocks = catalog.items.filter(({ example }) => example);
 const sections = blocks.filter(({ category }) => category !== "primitive" && category !== "technique" && categories.some(({ id }) => id === category));
+const query = Astro.url.searchParams;
 const example = `npx shadcn@latest add ${catalog.repository}/hero-split#v${catalog.version}`;
 const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).length;
 ---
 
-<Base title="Astro Blocks" description="Polished, open-source Astro sections you copy into your project, own and restyle.">
-  <HeroTypographic
-    title="Polished Astro sections you copy, own and restyle"
-    emphasis="own and restyle"
-    lede={`${sections.length} native .astro sections with scoped CSS, typed props and no client JavaScript. Add them with the shadcn CLI, or let the AI building your Site Boulder site add them for you.`}
-    actions={[
-      { label: "Browse the blocks", href: "#blocks" },
-      { label: "Read the source", href: `https://github.com/${catalog.repository}` },
-    ]}
-    facts={[`${sections.length} sections`, "No client JavaScript", "shadcn-compatible", "MIT licensed"]}
-  />
+<Base title="Astro Blocks" description="Open-source Astro sections you copy into your project, own and restyle.">
+  <Specimen block={query.get("block") ?? undefined} style={query.get("style") ?? undefined} theme={theme}>
+    <p class="lede">{sections.length} native Astro sections to copy, keep and restyle. Pick a style: same block, same markup, different tokens.</p>
+    <a class="more" href="#blocks">Browse all {blocks.length} blocks</a>
+  </Specimen>
+
+  <Websites />
+
+  <Prints />
 
   <section class="catalog" id="blocks" aria-labelledby="blocks-title">
-    <div class="catalog-head">
-      <h2 id="blocks-title">Blocks</h2>
+    <h2 id="blocks-title">All {blocks.length} blocks</h2>
+    <div class="toolbar">
+      <div class="search">
+        <SearchField id="block-search" label="Search blocks" placeholder="Try sticky, timeline, photography" />
+      </div>
       <ThemePicker current={theme} view="mixed" />
-    </div>
-    <div class="filters">
       <nav aria-label="Categories">
         <ul>
           {
             categories.map(({ id, label }) => (
               <li>
-                <a href={`#${id}`}>{label}</a>
+                <a href={`#${id}`}>{label} <span>{blocks.filter(({ category }) => category === id).length}</span></a>
               </li>
             ))
           }
         </ul>
       </nav>
-      <div class="search">
-        <SearchField id="block-search" label="Search blocks" placeholder="Search blocks, e.g. sticky or timeline" />
-      </div>
     </div>
     <p class="search-status" role="status" data-search-status></p>
     <div class="empty" hidden data-search-empty>
@@ -98,75 +96,46 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
   </section>
 
   <section class="install" id="install" aria-labelledby="install-title">
-    <h2 id="install-title">Install</h2>
-    <div class="install-grid">
-      <div class="install-path">
+    <h2 id="install-title">Install one. Then it’s yours.</h2>
+    <div class="paths">
+      <div class="path terminal">
         <h3>Any Astro project</h3>
         <p>The shadcn CLI copies the block and its dependencies into <code>src/components</code>. No Tailwind, React or <code>components.json</code> required.</p>
         <CodeBlock code={example} label="Terminal" />
       </div>
-      <div class="install-path">
+      <div class="path">
         <h3>A Site Boulder site</h3>
-        <p>
-          Ask the AI building your site to use Astro Blocks. It finds a block with <code>registry_search</code> and copies it into your private draft with <code>registry_add</code>, pinned to version {catalog.version}. Your copy never changes unless you change it.
-        </p>
+        <p>Ask the AI building your site to use Astro Blocks. It finds a block with <code>registry_search</code> and copies it into your private draft with <code>registry_add</code>, pinned to version {catalog.version}.</p>
+      </div>
+      <div class="path">
+        <h3>Upgrades, by hand</h3>
+        <p>Nothing updates a block after you install it. When you want a newer version, run the command again with its tag and review the diff before you keep it.</p>
+        <a class="releases" href={`https://github.com/${catalog.repository}/releases`}>See releases</a>
       </div>
     </div>
   </section>
 
-  <section class="page-band" aria-labelledby="pages-title">
-    <h2 id="pages-title">Pages</h2>
-    <p>
-      Four complete pages for fictional businesses, each built only from installed blocks under one style: a bike shop's
-      price board, an oral history archive after dark, a print shop's wall and an architecture practice's folio. Each says
-      which blocks and which style it uses, and opens under every other style.
-    </p>
-    <a href="/pages">See the pages</a>
+  <section class="index" aria-labelledby="index-title">
+    <h2 id="index-title">Further in</h2>
+    <ul>
+      <li><a href="/pages">Pages</a><p>Four complete pages for fictional businesses, each built only from installed blocks under one style.</p></li>
+      <li><a href="/typography">Type</a><p>{fontCount} self-hosted typefaces with a job, a use-when and an avoid-when, compared on full pages.</p></li>
+      <li><a href="/techniques">Techniques</a><p>Eight composition concepts, and surface, photo, type and motion techniques shown live in four brands.</p></li>
+      <li><a href="/originals">Originals</a><p>The expert-designed openings the hero blocks were rebuilt from, live with their own brands.</p></li>
+      <li><a href="/compositions">Compositions</a><p>One library’s content opened five ways in four brands.</p></li>
+      {examples.map((example) => <li><a href={example.preview.galleryRoute}>{example.title}</a><p>Several blocks combined for one visitor job, with the exact usage source.</p></li>)}
+    </ul>
   </section>
 
-  <section class="page-band" aria-labelledby="examples-title">
-    <h2 id="examples-title">Examples</h2>
-    <p>
-      Runnable compositions of several blocks, with live previews, the exact usage source, and when to use or avoid them.
-      Each one is a ready starting point for a common visitor job, to adapt rather than copy.
-    </p>
-    {examples.map((example) => <a href={example.preview.galleryRoute}>{example.title}</a>)}
+  <section class="principles" aria-labelledby="principles-title">
+    <h2 id="principles-title">Use one, five or none</h2>
+    <dl>
+      <div><dt>Design for the site first</dt><dd>Start from the audience, the material and the one thing the page must do. Reach for a block when it is the quickest route to a structure you already want.</dd></div>
+      <div><dt>Copy, then own it</dt><dd>An install is ordinary source with no runtime package. Rename it, cut what you don’t need or merge two blocks into one.</dd></div>
+      <div><dt>Tokens, not themes</dt><dd>Every block reads your semantic tokens for color, type, space and shape. Change them once and every block follows.</dd></div>
+      <div><dt>Accessible and fast by default</dt><dd>Container queries, 44px targets, visible focus, and client JavaScript only where the platform can’t do the job.</dd></div>
+    </dl>
   </section>
-
-  <section class="page-band" aria-labelledby="type-title">
-    <h2 id="type-title">Type</h2>
-    <p>
-      {fontCount} self-hosted typefaces, each its own registry item with a job, a use-when and an avoid-when, and optional type pairings. Compare full pages, then check the roles, phone wrap and language coverage of an individual face.
-    </p>
-    <a href="/typography">Open the type specimens</a>
-  </section>
-
-  <section class="page-band" aria-labelledby="techniques-title">
-    <h2 id="techniques-title">Concepts &amp; Techniques</h2>
-    <p>
-      Eight transferable composition concepts (section continuity, visual rhythm, editorial alignment, purposeful asymmetry, header-to-hero openings, text on photography, numbers as typography, and editorial density) built from existing editable blocks, plus fourteen surface, photo, type, object and motion techniques rendered live in four unrelated brands. Each shows the knob values it sets and the job that earns its place.
-    </p>
-    <a href="/techniques">See concepts &amp; techniques</a>
-  </section>
-
-  <section class="page-band" aria-labelledby="compositions-title">
-    <h2 id="compositions-title">Compositions</h2>
-    <p>
-      One library’s content opened five ways in four brands: a front desk of tasks, a programme, a poster, an editorial spread and a full-bleed photograph, then the rest of its page in the same identities.
-    </p>
-    <a href="/compositions">See the compositions</a>
-  </section>
-
-  <FeaturesEditorial
-    title="Optional by design"
-    intro="Astro Blocks is a toolbox, not a design system to comply with. The best site may use one block, five, or none."
-    items={[
-      { title: "Design for the site first", text: "Start from the audience, the material and the one thing the page must do. Reach for a block only when it is the quickest route to a structure you already want.", label: "Judgment" },
-      { title: "Copy, then own it", text: "An install is ordinary source with no runtime package and no updates pushed later. Rename it, restyle it, cut what you don't need or merge two blocks into one.", label: "Ownership" },
-      { title: "Tokens, not themes", text: "Every block reads your semantic tokens for color, type, space and shape. Change them once and every block follows; the themes and styles above are the same source.", label: "Styling" },
-      { title: "Accessible and fast by default", text: "Container queries, 44px targets, visible focus, one h1 per page, client JavaScript only where the platform can't do it, and one shared drawer for header menus.", label: "Quality" },
-    ]}
-  />
 </Base>
 
 <script>
@@ -204,186 +173,374 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
 </script>
 
 <style>
-  /* Site Boulder's Base gives the first section a large top margin; the hero brings its own space. */
-  :global(.site-main > .hero-typographic:first-child) {
+  /* The homepage is a wider sheet than the gallery's reading pages; the header and footer follow it. */
+  :global(:root:root) {
+    --width-content: 84rem;
+  }
+  :global(body) {
+    overflow-x: clip;
+  }
+  /* Site Boulder's Base gives the first section a large top margin; the showcase starts under the header. */
+  :global(.site-main > .specimen) {
     margin-block-start: 0;
   }
-  .install {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+  :global(.site-main) {
+    padding-block: 0;
   }
-  .install h2,
-  .catalog-head h2 {
+  h2 {
     margin: 0;
-    font-size: var(--step-3);
+    font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+    font-stretch: 75%;
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    line-height: 0.95;
+    word-spacing: 0.06em;
   }
-  .install-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-    gap: 2rem clamp(2rem, 5vw, 4rem);
-    margin-block-start: 1.5rem;
+  h3,
+  dt {
+    word-spacing: 0.06em;
   }
-  .install-path h3 {
+  h3 {
     margin: 0;
     font-size: var(--step-1);
+    font-stretch: 80%;
+    letter-spacing: -0.015em;
   }
-  .install-path p {
-    margin: 0.5rem 0 1.25rem;
-    color: var(--color-muted);
-  }
-  .install-path code {
+  code {
     font: 0.875em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  .page-band {
-    display: grid;
-    gap: 0.75rem 3rem;
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
-  }
-  @media (min-width: 52rem) {
-    .page-band {
-      grid-template-columns: 12rem minmax(0, 1fr) auto;
-      align-items: baseline;
-    }
-  }
-  .page-band h2 {
+  .lede {
     margin: 0;
-    font-size: var(--step-3);
+    font-size: 1.1875rem;
+    line-height: 1.42;
+    text-wrap: pretty;
   }
-  .page-band p {
-    max-inline-size: 60ch;
-    margin: 0;
-    color: var(--color-muted);
-  }
-  .page-band a {
+  .more {
     display: inline-flex;
     align-items: center;
-    justify-self: start;
     min-block-size: 44px;
-    color: var(--color-text);
+    margin-block-start: 0.35rem;
     font-weight: var(--weight-action);
+    text-decoration-thickness: 2px;
     text-underline-offset: 0.35em;
   }
   .catalog {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 14%, transparent);
+    padding-block-end: clamp(4rem, 9vw, 8rem);
+    scroll-margin-block-start: 1.5rem;
   }
-  .catalog-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 2rem;
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-block-start: 1.75rem;
   }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 2rem;
-    margin-block: 1.75rem 0.5rem;
+  .toolbar nav {
+    margin-inline: calc(-1 * var(--space-gutter));
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .filters ul {
+  .toolbar ul {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
+    gap: 1.35rem;
     margin: 0;
-    padding: 0;
+    padding: 0 var(--space-gutter);
     list-style: none;
   }
-  .filters a {
+  .toolbar nav a {
     display: inline-flex;
     align-items: center;
+    gap: 0.4em;
     min-block-size: 44px;
     color: var(--color-text);
+    font-size: var(--step--1);
     font-weight: var(--weight-action);
-    text-decoration-color: color-mix(in oklab, var(--color-text) 30%, transparent);
-    text-decoration-thickness: 1px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .toolbar nav a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
     text-underline-offset: 0.35em;
   }
-  .filters a:hover {
-    text-decoration-color: currentColor;
+  .toolbar nav a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
   }
-  .search {
-    flex: 1 1 18rem;
-    max-inline-size: 24rem;
+  .toolbar nav span {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
   }
   .search-status {
-    margin: 0;
+    margin: 0.5rem 0 0;
     color: var(--color-muted);
     font-size: var(--step--1);
+  }
+  /* Out of the layout but still in the accessibility tree, so the first count is announced. */
+  .search-status:empty {
+    position: absolute;
   }
   .empty {
     display: grid;
     justify-items: start;
     gap: 1rem;
-    margin-block: 1.5rem 0;
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    border: 1px dashed color-mix(in oklab, var(--color-text) 25%, transparent);
-    border-radius: var(--radius-lg);
+    margin-block: 2rem 0;
+    padding-block: 2rem;
+    border-block: 1px solid var(--color-text);
   }
   .empty[hidden] {
     display: none;
   }
   .empty p {
+    max-inline-size: 60ch;
     margin: 0;
-    color: var(--color-muted);
   }
   .empty strong {
-    color: var(--color-text);
     font-weight: var(--weight-action);
   }
   .empty em {
-    color: var(--color-text);
+    color: var(--color-accent);
     font-style: normal;
   }
   .empty button {
     min-block-size: 44px;
     padding-inline: 1.1rem;
-    border: 1px solid var(--color-text);
-    border-radius: 999px;
-    background: none;
-    color: var(--color-text);
+    border: 0;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     font: inherit;
-    font-size: var(--step--1);
     font-weight: var(--weight-action);
     cursor: pointer;
   }
   .empty button:hover {
     background: var(--color-text);
-    color: var(--color-bg);
   }
   .category {
-    padding-block-start: clamp(2rem, 5vw, 3.5rem);
-    scroll-margin-block-start: 1rem;
+    padding-block-start: clamp(2.5rem, 5vw, 4rem);
+    scroll-margin-block-start: 0;
   }
   .category[hidden] {
     display: none;
   }
   .category-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 1.5rem;
-    margin-block-end: 1.25rem;
-    padding-block-start: 0.75rem;
-    border-block-start: 2px solid var(--color-text);
+    display: grid;
+    gap: 0.35rem 2rem;
+    margin-block-end: 1.75rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--color-text);
   }
   .category-head h2 {
-    margin: 0;
-    font-size: var(--step-2);
+    font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+    letter-spacing: -0.018em;
   }
   .category-head p {
+    max-inline-size: 62ch;
     margin: 0;
     color: var(--color-muted);
-    font-size: var(--step--1);
   }
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 2.5rem 1.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 2.75rem clamp(1.25rem, 2.2vw, 2rem);
+  }
+  /* A contact sheet on phones: two across, picture and name. Each block's own page carries its description. */
+  @media (max-width: 40rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.75rem 0.875rem;
+    }
+    .cards :global(.card-title) {
+      margin-block-start: 0.55rem;
+      font-size: 1.0625rem;
+    }
+    .cards :global(.card-text),
+    .cards :global(.card-name) {
+      display: none;
+    }
   }
   .cards :global([data-card][hidden]) {
     display: none;
+  }
+  /* An ink sheet the width of the page, in the gallery's own tokens turned over. */
+  .install {
+    --color-bg: #14130f;
+    --color-surface: #22201a;
+    --color-text: #faf8f3;
+    --color-muted: #bdb8ab;
+    --color-link: #a9b8ff;
+    --color-focus: #a9b8ff;
+    margin-inline: calc(50% - 50vw);
+    padding-block: clamp(4rem, 8vw, 7rem);
+    padding-inline: max(var(--space-gutter), (100vw - var(--width-content)) / 2);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .paths {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 4vw, 4rem);
+    margin-block-start: clamp(2rem, 4vw, 3.5rem);
+  }
+  .path {
+    min-inline-size: 0;
+  }
+  .path p {
+    max-inline-size: 56ch;
+    margin: 0.6rem 0 0;
+    color: var(--color-muted);
+  }
+  .releases {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link);
+  }
+  .path :global(.code-block) {
+    margin-block-start: 1.25rem;
+  }
+  .index,
+  .principles {
+    padding-block-start: clamp(4rem, 9vw, 8rem);
+  }
+  .index ul {
+    display: grid;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .index li {
+    position: relative;
+    display: grid;
+    align-items: baseline;
+    gap: 0.25rem 2rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--color-text) 22%, transparent);
+  }
+  .index a {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+    font-stretch: 75%;
+    font-weight: 750;
+    letter-spacing: -0.018em;
+    line-height: 1.05;
+    text-decoration: none;
+  }
+  .index a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .index a:hover {
+    color: var(--color-accent);
+  }
+  .index a:focus-visible {
+    outline: none;
+  }
+  .index a:focus-visible::after {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+  }
+  .index p {
+    max-inline-size: 58ch;
+    margin: 0;
+    color: var(--color-muted);
+  }
+  .principles {
+    padding-block-end: clamp(4rem, 9vw, 8rem);
+  }
+  .principles dl {
+    display: grid;
+    gap: 2rem clamp(2rem, 4vw, 4rem);
+    margin: 2rem 0 0;
+  }
+  .principles dt {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-stretch: 80%;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+  }
+  .principles dd {
+    max-inline-size: 52ch;
+    margin: 0.4rem 0 0;
+    color: var(--color-muted);
+  }
+  @media (min-width: 48rem) {
+    .toolbar {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .toolbar nav {
+      grid-column: 1 / -1;
+      margin-inline: 0;
+    }
+    .toolbar ul {
+      flex-wrap: wrap;
+      padding-inline: 0;
+    }
+    .index li {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .category-head {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: baseline;
+    }
+  }
+  @media (min-width: 60rem) {
+    /* Search, style and categories stay in reach through the whole catalog. */
+    .toolbar {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 10;
+      gap: 0 1.5rem;
+      margin-inline: calc(50% - 50vw);
+      padding-block: 0.6rem;
+      padding-inline: max(var(--space-gutter), (100vw - var(--width-content)) / 2);
+      border-block-end: 1px solid var(--color-text);
+      background: var(--color-bg);
+    }
+    .category {
+      scroll-margin-block-start: 6rem;
+    }
+    .paths {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .terminal {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+    }
+    .terminal h3 {
+      grid-column: 1;
+    }
+    .terminal p {
+      grid-column: 1;
+    }
+    .terminal :global(.code-block) {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      align-self: start;
+      margin-block-start: 0;
+    }
+    .principles dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Everything on one line once there is room for all eight categories. */
+  @media (min-width: 84rem) {
+    .toolbar {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+    }
+    .toolbar nav {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .toolbar ul {
+      flex-wrap: nowrap;
+      gap: 1rem;
+    }
+    .category {
+      scroll-margin-block-start: 3.5rem;
+    }
   }
 </style>

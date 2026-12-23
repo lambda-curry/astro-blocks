@@ -1,6 +1,8 @@
 ---
-// The gallery's header is a registry block. Base passes CMS menu items, whose links use url.
-import HeaderMinimal from "./blocks/HeaderMinimal.astro";
+// The gallery's own header: one row at every width. Links beyond the brand sit in a native popover on phones and
+// inline from 60rem, from one list. Base passes CMS menu items, whose links use url; the install link, wherever the
+// menu puts it, becomes the row's single action.
+import Mark from "./gallery/Mark.astro";
 
 interface Props {
   name: string;
@@ -9,12 +11,220 @@ interface Props {
 }
 
 const { name, logo, links } = Astro.props;
+const trim = (path: string) => path.replace(/\/$/, "") || "/";
+const here = trim(Astro.url.pathname);
+const isInstall = ({ url }: { url: string }) => url.endsWith("#install");
+// A section link such as /#blocks is never "this page"; a real page is, with everything beneath it.
+const isCurrent = (url: string) => (url.startsWith("/") && !url.includes("#") && (here === trim(url) || here.startsWith(`${trim(url)}/`)) ? "page" : undefined);
+const install = links.find(isInstall) ?? { label: "Install", url: "/#install" };
+const items = links.filter((link) => !isInstall(link));
 ---
 
-<HeaderMinimal
-  brand={name}
-  logo={logo?.url ? { src: logo.url, alt: logo.alt } : undefined}
-  links={links.map(({ label, url }) => ({ label, href: url }))}
-  action={{ label: "Install a block", href: "/#install" }}
-/>
+<link rel="stylesheet" href="/fonts/archivo.css" />
+<header class="site-header">
+  <div class="row">
+    <a class="brand" href="/">
+      {logo?.url ? <img src={logo.url} alt={logo.alt ?? name} /> : <><Mark class="mark" /><span>{name}</span></>}
+    </a>
+    <button class="toggle" type="button" popovertarget="site-menu">
+      <span class="open-label">Menu</span><span class="close-label">Close</span>
+    </button>
+    <nav id="site-menu" popover aria-label="Primary">
+      <ul>
+        {items.map(({ label, url, target }) => (
+          <li>
+            <a href={url} target={target ?? undefined} rel={target === "_blank" ? "noopener noreferrer" : undefined} aria-current={isCurrent(url)}>{label}</a>
+          </li>
+        ))}
+        <li><a class="install" href={install.url}>{install.label}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 <slot />
+
+<script>
+  // Section links stay on this page, so nothing else would close the menu over them.
+  const menu = document.getElementById("site-menu");
+  menu?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a") && menu.matches(":popover-open")) menu.hidePopover();
+  });
+  // From this width the same links sit in the header row, so an open menu has nothing left to do.
+  matchMedia("(min-width: 60rem)").addEventListener("change", ({ matches }) => {
+    if (matches && menu?.matches(":popover-open")) menu.hidePopover();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 20;
+    border-block-end: 1px solid var(--color-text);
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    box-sizing: border-box;
+    inline-size: min(var(--width-content), 100% - 2 * var(--space-gutter));
+    min-block-size: 3.75rem;
+    margin-inline: auto;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-block-size: 44px;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-stretch: 80%;
+    word-spacing: 0.06em;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .brand img {
+    max-block-size: 2.25rem;
+    inline-size: auto;
+  }
+  .mark {
+    inline-size: 1.85rem;
+    block-size: auto;
+  }
+  .mark :global(path:nth-child(2)) {
+    transition: transform var(--duration, 180ms) var(--ease, ease);
+  }
+  /* The loose section slides home on hover. */
+  .brand:hover .mark :global(path:nth-child(2)) {
+    transform: translateX(-4.8px);
+  }
+  .toggle {
+    min-block-size: 44px;
+    margin-inline-end: -0.75rem;
+    padding-inline: 0.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--weight-action);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+    cursor: pointer;
+  }
+  .close-label,
+  .row:has(nav:popover-open) .open-label {
+    display: none;
+  }
+  .row:has(nav:popover-open) .close-label {
+    display: inline;
+  }
+  nav {
+    position: absolute;
+    inset: calc(100% + 1px) 0 auto;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0.75rem var(--space-gutter) 1.5rem;
+    border: 0;
+    border-block-end: 1px solid var(--color-text);
+    background: var(--color-bg);
+    color: inherit;
+  }
+  /* A popover leaves the header for the top layer, so its place is the page's, not the header's. */
+  nav:popover-open {
+    inset-block-start: calc(3.75rem + 1px);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    min-block-size: 3.25rem;
+    border-block-end: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-stretch: 80%;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  li a:hover,
+  li a[aria-current] {
+    color: var(--color-accent);
+  }
+  li .install {
+    justify-content: center;
+    margin-block-start: 1.25rem;
+    border: 0;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  li .install:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  @media (min-width: 60rem) {
+    .toggle {
+      display: none;
+    }
+    nav,
+    nav:popover-open {
+      display: block;
+      position: static;
+      inline-size: auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      overflow: visible;
+    }
+    ul {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    li a {
+      min-block-size: 44px;
+      padding-inline: 0.75rem;
+      border: 0;
+      font-family: var(--font-body);
+      font-size: var(--step--1);
+      font-weight: 500;
+      font-stretch: 100%;
+      letter-spacing: 0;
+    }
+    li a:hover,
+    li a[aria-current] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.45em;
+    }
+    li .install {
+      margin-block-start: 0;
+      margin-inline-start: 0.5rem;
+      padding-inline: 1.1rem;
+    }
+    li .install:hover {
+      text-decoration: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark :global(path) {
+      transition: none;
+    }
+  }
+</style>

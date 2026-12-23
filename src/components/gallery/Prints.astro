@@ -1,0 +1,286 @@
+---
+// "Mix the techniques": three standalone prints, each made from the registry's own technique files and nothing else but
+// placement. The pictures are the gallery's CC0 fixtures. Under each print are the techniques to install to repeat it.
+import catalog from "../../data/gallery-catalog.json";
+import galleryMedia from "../../data/gallery-media-urls.json";
+import "../../styles/techniques/color-field.css";
+import "../../styles/techniques/type-lockup.css";
+import "../../styles/techniques/grain.css";
+import "../../styles/techniques/duotone.css";
+import "../../styles/techniques/line-work.css";
+import "../../styles/techniques/image-mount.css";
+import "../../styles/techniques/diptych.css";
+import "../../styles/techniques/marginalia.css";
+
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const title = (name: string) => catalog.items.find((item) => item.name === name)?.title ?? name;
+const recipes = {
+  dusk: ["type-lockup", "color-field", "grain"],
+  sea: ["duotone", "line-work", "image-mount", "grain"],
+  ribs: ["diptych", "duotone", "image-mount", "marginalia"],
+};
+const face = catalog.items.find(({ name }) => name === "font-gloock") as { font?: { stylesheet: string } } | undefined;
+---
+
+{face?.font && <link rel="stylesheet" href={face.font.stylesheet} />}
+<section class="prints" id="mix" aria-labelledby="mix-title">
+  <h2 id="mix-title">Mix the techniques</h2>
+
+  <figure class="dusk">
+    <div class="sheet field-split grain" role="img" aria-label="The word Dusk in an enormous serif, plum on pink, turning pink where it crosses into a plum diagonal.">
+      <div class="word lockup field-split" aria-hidden="true">
+        <p class="lockup-display">Dusk</p>
+      </div>
+    </div>
+    <figcaption>{recipes.dusk.map((name) => <a href={`/blocks/${name}`}>{title(name)}</a>)}</figcaption>
+  </figure>
+
+  <figure class="sea">
+    <div class="sheet grain">
+      <div class="water hatch"></div>
+      <div class="mount mount-arch">
+        <div class="duotone">
+          <img src={media("/gallery/kittiwake-moonlit-sea.jpg")} alt="Moonlight breaking through fog onto a dark, rough sea." width="2000" height="2000" loading="lazy" decoding="async" />
+        </div>
+        <div class="water hatch"></div>
+      </div>
+    </div>
+    <figcaption>{recipes.sea.map((name) => <a href={`/blocks/${name}`}>{title(name)}</a>)}</figcaption>
+  </figure>
+
+  <figure class="ribs">
+    <div class="sheet">
+      <div class="diptych">
+        <div class="diptych-spread">
+          <div class="diptych-lead mount mount-frame">
+            <div class="duotone">
+              <img src={media("/gallery/architecture-06-concrete-stair.jpg")} alt="A concrete stair with a black steel balustrade, edged by tropical planting." width="1600" height="1065" loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <div class="diptych-second">
+            <div class="mount mount-frame">
+              <div class="duotone">
+                <img src={media("/gallery/cma-1991-220.jpg")} alt="Etching of two views of a ribbed, wavy-edged clam shell." width="1263" height="864" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            <div class="marginalia">
+              <p class="margin-note">Steel, then shell. The same fan, drawn twice.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption>{recipes.ribs.map((name) => <a href={`/blocks/${name}`}>{title(name)}</a>)}</figcaption>
+  </figure>
+
+  <p class="credit">Sea: Conrad Ziebland. Stair: Tanaphong Toochinda. Shell: Wenceslaus Hollar, Cleveland Museum of Art. All CC0.</p>
+</section>
+
+<style>
+  .prints {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    padding-block: 0 clamp(4.5rem, 10vw, 9rem);
+    scroll-margin-block-start: 1.5rem;
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-stretch: 75%;
+    font-weight: var(--weight-display);
+    word-spacing: 0.06em;
+    letter-spacing: -0.02em;
+    line-height: 0.98;
+  }
+  figure,
+  .prints p {
+    margin: 0;
+  }
+  figure {
+    min-inline-size: 0;
+  }
+  .sheet {
+    position: relative;
+    overflow: hidden;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    margin-block-start: 0.35rem;
+    font-size: var(--step--1);
+  }
+  figcaption a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  figcaption a:hover {
+    color: var(--color-link);
+  }
+  figcaption a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .credit {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  /* One word on two planes. The word is the same split with its colors swapped, clipped to the letters, so the two
+     always change on the same line. */
+  .dusk {
+    --pink: #f3bccb;
+    --plum: #38102f;
+    --field-angle: 118deg;
+    --field-split: 52%;
+    --field-split-narrow: 54%;
+    --field-strength: 100%;
+  }
+  .dusk .sheet {
+    --field-base: var(--pink);
+    --field-tint: var(--plum);
+    --grain-opacity: 0.16;
+    --grain-blend: soft-light;
+    block-size: clamp(14rem, 45vw, 38rem);
+    background-color: var(--pink);
+  }
+  .dusk .word {
+    --field-base: var(--plum);
+    --field-tint: var(--pink);
+    --lockup-size: min(36.5vw, 33.5rem);
+    position: absolute;
+    inset: 0;
+    inline-size: auto;
+    place-content: center;
+    background-color: var(--plum);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .dusk .lockup-display {
+    font-family: "Gloock", "Iowan Old Style", Georgia, serif;
+    font-weight: 400;
+    /* Tight letters end with a negative space too; give it back so the word stays centered. */
+    padding-inline-end: 0.07em;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+
+  .sea .sheet {
+    --cobalt: #1430c4;
+    --sky: #dde6ff;
+    --grain-bg: var(--sky);
+    --grain-opacity: 0.12;
+    --rule-weight: 1px;
+    --horizon: 34%;
+    aspect-ratio: 4 / 5;
+  }
+  .sea .water {
+    --line-color: var(--cobalt);
+    --hatch-angle: 0deg;
+    --hatch-gap: 9px;
+    position: absolute;
+    inset: auto 0 0;
+    block-size: var(--horizon);
+  }
+  .sea .mount {
+    position: absolute;
+    inset: 9% 9% 0 34%;
+    background: none;
+  }
+  .sea .duotone {
+    --duo-dark: #0d25ad;
+    --duo-light: var(--sky);
+    --duo-contrast: 1.4;
+    block-size: 100%;
+  }
+  .sea .mount .water {
+    --line-color: color-mix(in oklab, var(--sky) 60%, transparent);
+    block-size: calc(var(--horizon) / 0.91);
+  }
+
+  .ribs .sheet {
+    --ink: #161616;
+    --paper: #ecebe7;
+    --mount-paper: #fbfaf7;
+    --mount-inset: clamp(0.9rem, 2.4vw, 2.25rem);
+    --duo-dark: var(--ink);
+    --duo-light: #f6f4ee;
+    --color-rule: color-mix(in oklab, var(--ink) 18%, transparent);
+    box-sizing: border-box;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--paper);
+  }
+  .ribs .mount {
+    --mount-ratio: 6 / 5;
+  }
+  .ribs .diptych-second {
+    --duo-contrast: 1.5;
+  }
+  /* A phone shows the plate's two shells; beside the stair, only the first, whole. */
+  .ribs .diptych-second .mount {
+    --mount-ratio: 1263 / 864;
+  }
+  .ribs .diptych-second img {
+    object-position: 0 50%;
+  }
+  .ribs .marginalia {
+    margin-block-start: 0.75rem;
+  }
+  .ribs .duotone {
+    block-size: 100%;
+  }
+  .ribs .diptych .duotone img {
+    block-size: 100%;
+  }
+  .ribs .marginalia {
+    --note-rule: var(--ink);
+    --color-muted: var(--ink);
+  }
+
+  /* Wide enough for the diptych to step down side by side. */
+  @media (min-width: 45rem) {
+    .sea .sheet {
+      aspect-ratio: 3 / 2;
+    }
+    .sea .mount {
+      inset-inline: 52% 10%;
+    }
+    .ribs .mount,
+    .ribs .diptych-second .mount {
+      --mount-ratio: 4 / 5;
+    }
+  }
+  @media (min-width: 82rem) {
+    .prints {
+      grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
+      column-gap: 2rem;
+    }
+    .prints > h2,
+    .dusk,
+    .credit {
+      grid-column: 1 / -1;
+    }
+    .sea,
+    .ribs {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .sea .sheet {
+      aspect-ratio: auto;
+    }
+    .sea .mount {
+      inset-inline: 30% 10%;
+    }
+  }
+  @media (forced-colors: active) {
+    .dusk .word {
+      color: CanvasText;
+    }
+  }
+</style>
