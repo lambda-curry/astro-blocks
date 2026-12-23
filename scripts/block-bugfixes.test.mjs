@@ -17,7 +17,7 @@ test("line-work paints the whole wrapped ledger row and rules its actual edge", 
     await page.setContent(`<!doctype html><style>${css}
       body { margin: 0; background: white; font: 16px/20px sans-serif; }
       ol { width: 180px; margin: 0; padding: 0; list-style: none; }
-      li { padding-inline-start: 12px; }
+      li { border: 3px solid transparent; padding-inline-start: 12px; }
     </style>
     <ol class="ledger" style="--ledger-row: 20px; --line-color: red; --ledger-band: yellow;">
       <li>Short entry</li>
@@ -25,7 +25,7 @@ test("line-work paints the whole wrapped ledger row and rules its actual edge", 
       <li>Short entry</li>
     </ol>`);
     const wrapped = await page.locator("li").nth(1).boundingBox();
-    assert.equal(wrapped?.height, 60);
+    assert.equal(wrapped?.height, 66);
     const png = await page.screenshot();
     const pixels = await page.evaluate(async ({ png, y, height }) => {
       const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
