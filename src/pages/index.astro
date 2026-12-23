@@ -276,8 +276,9 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
     color: var(--color-muted);
     font-size: var(--step--1);
   }
+  /* Out of the layout but still in the accessibility tree, so the first count is announced. */
   .search-status:empty {
-    display: none;
+    position: absolute;
   }
   .empty {
     display: grid;
