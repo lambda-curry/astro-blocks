@@ -53,6 +53,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       <a href={`/blocks/${block.name}?theme=${style.id}`} data-open>
         <span data-block-title>{block.title}</span> <span class="in">in <span data-style-name>{style.label}</span></span>
       </a>
+      <span class="loading" aria-hidden="true" data-loading></span>
     </figcaption>
   </figure>
 
@@ -127,14 +128,13 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     let latest = 0;
     // A newer choice discards a frame that is still arriving, so that choice has to load its own.
     let arriving = false;
-    // Nothing on the plate works: the placeholder stays, and the current choice can be tried again.
-    let broken = false;
+    // Whether the plate has held a real canvas yet. Until it does, the placeholder stays and any choice can be retried.
+    let verified = false;
 
     const live = () => find<HTMLIFrameElement>("iframe[data-live]");
     const assembly = find(".assembly");
     const reveal = () => {
-      broken = false;
-      assembly.classList.remove("failed");
+      verified = true;
       assembly.classList.add("revealed");
     };
     // An error page loads like any other, but only Canvas.astro marks its body. A failed pairing sheet has no rules.
@@ -145,7 +145,16 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         return false;
       }
     };
-    const whole = (page: Document | null) => Boolean(page?.body?.matches(".canvas")) && Array.from(page!.querySelectorAll<HTMLLinkElement>("link[data-pairing]")).every(dressed);
+    const whole = (page: Document | null) => Boolean(page && page.readyState !== "loading" && page.body?.matches(".canvas")) && Array.from(page!.querySelectorAll<HTMLLinkElement>("link[data-pairing]")).every(dressed);
+    const working = () => {
+      if (!verified && !arriving && whole(live().contentDocument)) reveal();
+      return verified;
+    };
+    type Choice = typeof state;
+    const styleLink = ({ style }: Choice) => find<HTMLAnchorElement>(`a[data-style="${style}"]`);
+    const blockLink = ({ block }: Choice) => find<HTMLAnchorElement>(`a[data-block-link="${block}"]`);
+    const tileOf = (choice: Choice) => JSON.parse(styleLink(choice).dataset.tile!);
+    const nameOf = (choice: Choice) => `${blockLink(choice).dataset.title} in ${styleLink(choice).dataset.label}`;
     const ready = async (frame: HTMLIFrameElement) => {
       const current = frame.contentDocument;
       if (!current || current.URL === "about:blank" || current.readyState !== "complete") {
@@ -166,16 +175,6 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       });
       await within(Promise.allSettled([doc.fonts.ready, ...visible.map(img => img.decode())]), 1000);
     };
-    // The first iframe may already be cached by the time this module runs.
-    const initial = live();
-    within(ready(initial), 8000).then(() => {
-      if (!initial.isConnected || latest) return;
-      const page = initial.contentDocument;
-      const waiting = page && (page.URL === "about:blank" || page.readyState !== "complete");
-      if (waiting || whole(page)) return reveal();
-      broken = true;
-      show({});
-    });
     // False when the canvas didn't arrive; the frame that was working stays.
     const load = async (turn: number) => {
       arriving = true;
@@ -183,7 +182,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       const old = live();
       const next = old.cloneNode() as HTMLIFrameElement;
       next.src = canvas(state.block, state.style);
-      next.title = `${find("[data-block-title]").textContent}, live`;
+      next.title = `${blockLink(state).dataset.title}, live`;
       next.classList.add("arriving");
       old.parentElement!.insertBefore(next, old);
       await within(ready(next), 8000);
@@ -199,10 +198,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       for (const frame of root.querySelectorAll("iframe[data-live]")) if (frame !== next) frame.remove();
       next.classList.remove("arriving");
       Object.assign(shown, wanted);
+      describe();
       reveal();
       return true;
     };
-    const restyle = async (turn: number, tile: { font: string; weight: number }) => {
+    const restyle = async (turn: number) => {
+      const tile = tileOf(state);
       const page = live().contentDocument;
       const wanted = state.style;
       const { theme, style, sheets } = await dress(wanted);
@@ -233,6 +234,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         if (style) dataset.style = style;
         else delete dataset.style;
         shown.style = wanted;
+        describe();
       };
       if (still.matches || !page.startViewTransition) return swap();
       if (!page.getElementById("wipe")) {
@@ -252,61 +254,88 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         else link.removeAttribute("aria-current");
       }
     };
-    const label = () => {
+    // The controls follow the choice at once; everything that describes the plate waits for the plate.
+    const choose = () => {
       mark("a[data-style]", (link) => link.dataset.style === state.style);
       mark("a[data-block-link]", (link) => link.dataset.blockLink === state.block);
-      const style = find<HTMLAnchorElement>("a[data-style][aria-current]");
-      const tile = JSON.parse(style.dataset.tile!);
-      const title = find<HTMLAnchorElement>("a[data-block-link][aria-current]").dataset.title!;
-      find("[data-block-title]").textContent = title;
-      for (const name of root.querySelectorAll("[data-style-name]")) name.textContent = style.dataset.label!;
-      find<HTMLAnchorElement>("[data-open]").href = `/blocks/${state.block}?theme=${state.style}`;
+      assembly.dataset.layout = state.block;
+      plate.style.setProperty("--mark", tileOf(state).phrase);
+    };
+    const describe = () => {
+      const tile = tileOf(shown);
+      const style = styleLink(shown).dataset.label!;
+      find("[data-block-title]").textContent = blockLink(shown).dataset.title!;
+      for (const name of root.querySelectorAll("[data-style-name]")) name.textContent = style;
+      find<HTMLAnchorElement>("[data-open]").href = `/blocks/${shown.block}?theme=${shown.style}`;
       for (const link of root.querySelectorAll<HTMLAnchorElement>("a[data-style], a[data-block-link]")) {
         const url = new URL(link.href);
-        url.searchParams.set("block", link.dataset.blockLink ?? state.block);
-        url.searchParams.set("style", link.dataset.style ?? state.style);
+        url.searchParams.set("block", link.dataset.blockLink ?? shown.block);
+        url.searchParams.set("style", link.dataset.style ?? shown.style);
         link.href = url.pathname + url.search + url.hash;
       }
       // The catalog's style links carry this choice too, for one opened in a new tab.
       for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-theme-picker] a[data-theme]")) {
         const url = new URL(link.href);
-        url.searchParams.set("block", state.block);
-        url.searchParams.set("style", state.style);
+        url.searchParams.set("block", shown.block);
+        url.searchParams.set("style", shown.style);
         link.href = url.search;
       }
       const yours = find("[data-yours]");
       Object.assign(yours.style, { color: tile.phrase, fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
       yours.style.setProperty("--yours", tile.scale);
       plate.style.setProperty("--ground", tile.bg);
-      plate.style.setProperty("--mark", tile.phrase);
-      assembly.dataset.layout = state.block;
       const page = new URL(location.href);
-      page.searchParams.set("block", state.block);
-      page.searchParams.set("style", state.style);
+      page.searchParams.set("block", shown.block);
+      page.searchParams.set("style", shown.style);
       history.replaceState(history.state, "", page);
-      return { name: `${title} in ${style.dataset.label}`, tile };
     };
     const show = async (change: Partial<typeof state>) => {
       const turn = ++latest;
-      const newBlock = change.block !== undefined && change.block !== state.block;
       Object.assign(state, change);
-      const { name, tile } = label();
+      choose();
+      const name = nameOf(state);
       const announce = find("[data-announce]");
-      announce.textContent = "";
-      const loaded = await (newBlock || arriving || broken ? load(turn) : restyle(turn, tile)).catch(() => turn !== latest || load(turn));
+      const loading = find("[data-loading]");
+      announce.textContent = loading.textContent = "";
+      const slow = setTimeout(() => {
+        if (turn !== latest) return;
+        announce.textContent = `Loading ${name}`;
+        loading.textContent = "Loading…";
+      }, 500);
+      const inPlace = !arriving && working() && state.block === shown.block;
+      const loaded = await (inPlace ? restyle(turn) : load(turn)).catch(() => turn !== latest || load(turn));
+      clearTimeout(slow);
       if (turn !== latest) return;
-      if (loaded === false) {
-        if (broken) assembly.classList.add("failed");
-        else Object.assign(state, shown);
-        announce.textContent = `${name} didn't load. ${broken ? "Choose it again to retry." : `Still showing ${label().name}.`}`;
-      } else announce.textContent = name;
+      loading.textContent = "";
+      if (loaded !== false) announce.textContent = name;
+      else if (working()) {
+        Object.assign(state, shown);
+        choose();
+        announce.textContent = `${name} didn't load. Still showing ${nameOf(shown)}.`;
+      } else announce.textContent = `${name} didn't load. Choose it again to retry.`;
       root.dataset.settled = `${state.block} ${state.style}`;
     };
+    // The first frame may already be cached by the time this module runs, or answer long after. The placeholder holds
+    // until a canvas is there; an error page gets one more try.
+    const initial = live();
+    const first = ready(initial);
+    const check = () => {
+      if (verified || arriving || !initial.isConnected) return;
+      const page = initial.contentDocument;
+      if (working()) {
+        Object.assign(state, shown);
+        choose();
+        if (latest) find("[data-announce]").textContent = `Showing ${nameOf(shown)}.`;
+      } else if (!latest && (!page || (page.URL !== "about:blank" && page.readyState === "complete"))) show({});
+    };
+    assembly.classList.add("held");
+    within(first, 8000).then(check);
+    first.then(check);
     root.addEventListener("click", (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-style], a[data-block-link]");
       if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
       event.preventDefault();
-      if (link.hasAttribute("aria-current") && (arriving || !broken)) return;
+      if (link.hasAttribute("aria-current") && (arriving || working())) return;
       show(link.dataset.style ? { style: link.dataset.style } : { block: link.dataset.blockLink! });
     });
     // Fetch a style as soon as someone reaches for it, so the change itself has nothing to wait for.
@@ -383,7 +412,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     animation: uncover 0s 9s forwards;
   }
   @keyframes uncover { to { visibility: hidden; } }
-  .assembly.failed { animation: none; }
+  .assembly.held { animation: none; }
   .assembly.revealed { opacity: 0; visibility: hidden; }
   @media (scripting: none) { .assembly { display: none; } }
   .assembly :where(span) {
@@ -472,6 +501,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
   figcaption a:focus-visible::before {
     outline: 3px solid var(--color-focus);
     outline-offset: -3px;
+  }
+  .loading {
+    align-self: center;
+    margin-inline-start: 1rem;
+    color: var(--color-muted);
+    white-space: nowrap;
   }
   .in {
     color: var(--color-muted);
