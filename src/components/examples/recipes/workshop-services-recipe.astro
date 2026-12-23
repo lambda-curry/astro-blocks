@@ -1,12 +1,20 @@
 ---
 // Example: workshop-services-recipe — a service shop's help section, from choosing a service to a request note: three surfaces (choice, diagnosis, work order) in one visual language, inside a page that keeps its own opening and identity.
-// Sample copy for a fictional upholstery shop: replace every fact with your own. No prices, hours, address or booking system are claimed; the request is a note to copy.
+// Sample copy for a fictional upholstery shop: replace every fact with your own. It claims no prices, hours, address or booking.
 import AnnotatedFigure from "../../ui/AnnotatedFigure.astro";
 import Button from "../../ui/Button.astro";
 import ChoiceGroup from "../../ui/ChoiceGroup.astro";
 import Field from "../../ui/Field.astro";
 
-// Each ticket explains its service in place, visibly (what it covers, what to mention), so the page needs no second service explainer.
+// Empty: the form only builds a note to copy. To really send, set your site's EmDash form route, such as
+// "/_emdash/api/plugins/inquiries/submit", that redirects to this page (rendered on demand) with ?inquiry=sent or invalid.
+// It gets name, email, message, service, part, when and piece; the plugin's schema must list each one it should keep.
+const requestAction = "";
+const statusParam = "inquiry";
+const send = Boolean(requestAction);
+const result = send ? Astro.url.searchParams.get(statusParam) : null;
+
+// Each ticket explains its service, so the page needs no second explainer.
 const services = [
   { value: "recover", name: "Re-covering", line: "The fabric is worn, torn or tired.", covers: "New fabric over the same frame and padding, from a single seat to a whole sofa.", mention: "what the piece is, which parts are worn, and whether you have a fabric in mind." },
   { value: "cushions", name: "Cushions and padding", line: "Seats have gone flat, lumpy or hard.", covers: "New foam, fibre or feather fill, with the cushions re-covered if the fabric needs it.", mention: "how many cushions, roughly how big, and whether they're loose or fixed." },
@@ -104,32 +112,55 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
   </div>
 
   <div class="rail">
-    <form class="order" id="workshop-request" method="dialog" aria-labelledby="workshop-request-title" data-request>
+    {result === "sent" ? (
+      <div class="order" id="workshop-request" role="status" tabindex="-1" autofocus>
+        <div class="order-head"><h2 class="section-title">Request sent</h2></div>
+        <p class="section-lede">Thank you. We have your request and will reply by email.</p>
+      </div>
+    ) : (
+    <form class="order" id="workshop-request" method={send ? "post" : "dialog"} action={requestAction || undefined} enctype={send ? "multipart/form-data" : undefined} aria-labelledby="workshop-request-title" data-request>
       <div class="order-head">
         <svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="17" /><circle cx="19" cy="19" r="2" /><circle cx="29" cy="19" r="2" /><circle cx="19" cy="29" r="2" /><circle cx="29" cy="29" r="2" /></svg>
-        <h2 class="section-title" id="workshop-request-title" tabindex="-1">Your request note</h2>
+        <h2 class="section-title" id="workshop-request-title" tabindex="-1">Your request{!send && " note"}</h2>
         <span class="order-tag" aria-hidden="true">Work order</span>
       </div>
       <p class="request-status" role="status" data-request-status></p>
+      {result === "invalid" && <p class="request-status" role="alert" tabindex="-1" autofocus data-invalid>Your request wasn't sent. Check your name and email, shorten a very long description, then send it again.<noscript> Go back a page to find what you typed.</noscript></p>}
       <ChoiceGroup legend="Which service?" name="service" id="workshop-service" required options={serviceLabels} />
       <Field label="Which part is it?" name="part" id="workshop-part" type="select" hint="The numbered drawing shows each part. Left or right helps too." options={[{ label: "Not sure / the whole piece", value: "" }, ...parts.map(({ label, value }) => ({ label, value }))]} />
       <ChoiceGroup legend="When does it happen?" name="when" id="workshop-when" type="checkbox" hint="Choose all that apply. When it happens is often the best clue." options={whens} />
-      <Field label="What's it like?" name="details" id="workshop-details" type="textarea" rows={3} hint="What you see, hear or feel. Your own words are fine." />
-      <Field label="Your piece" name="piece" id="workshop-piece" hint="For example: a 1960s armchair, or four dining chairs." />
-      <Button type="submit">Make my request note</Button>
-      <div class="note" hidden data-note>
-        <pre data-note-text></pre>
-        <Button type="button" variant="outline" data-copy>Copy note</Button>
-      </div>
-      <p class="order-foot">This page doesn't send anything. Keep the note for when you talk to us.</p>
-      <noscript><p class="order-foot">The note builder needs JavaScript. Without it, write down the service, the part, when it happens and what it's like.</p></noscript>
+      <Field label="What's it like?" name={send ? "message" : "details"} id="workshop-details" type="textarea" rows={3} required={send} maxlength={send ? 2000 : undefined} hint="What you see, hear or feel. Your own words are fine." />
+      <Field label="Your piece" name="piece" id="workshop-piece" maxlength={send ? 100 : undefined} hint="For example: a 1960s armchair, or four dining chairs." />
+      {send ? (
+        <Field label="Name" name="name" id="workshop-name" required maxlength={80} autocomplete="name" />
+        <Field label="Email" name="email" id="workshop-email" type="email" required maxlength={160} autocomplete="email" />
+        <input class="trap" type="text" name="website" aria-hidden="true" tabindex="-1" autocomplete="off" />
+        <Button type="submit">Send my request</Button>
+        <p class="order-foot">This sends your answers, name and email to us, so we can reply.</p>
+      ) : (
+        <Button type="submit">Make my request note</Button>
+        <div class="note" hidden data-note>
+          <pre data-note-text></pre>
+          <Button type="button" variant="outline" data-copy>Copy note</Button>
+        </div>
+        <p class="order-foot">This page doesn't send anything. Keep the note for when you talk to us.</p>
+        <noscript><p class="order-foot">The note builder needs JavaScript. Without it, write down the service, the part, when it happens and what it's like.</p></noscript>
+      )}
     </form>
+    )}
   </div>
 </section>
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>(".workshop-services")) {
-    const form = root.querySelector<HTMLFormElement>("[data-request]")!;
+    const form = root.querySelector<HTMLFormElement>("[data-request]");
+    // Send mode keeps the answers in this tab until the next page, to refill the form if the request is refused.
+    let kept = "[]";
+    try {
+      kept = sessionStorage.getItem("workshop-request") ?? kept;
+      sessionStorage.removeItem("workshop-request");
+    } catch {}
+    if (!form) continue;
     const status = root.querySelector<HTMLElement>("[data-request-status]")!;
     const fields = form.elements as unknown as Record<string, RadioNodeList & HTMLSelectElement>;
     const labelFor = (input: Element | null) => input?.closest("label")?.textContent?.trim() ?? "";
@@ -168,7 +199,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
       event.preventDefault();
       const url = new URL(link.href);
       if (apply(url.searchParams)) {
-        // Replace only the parameters this action sets; anything else in the address (such as a theme) stays.
+        // Replace only the parameters this action sets; the rest of the address stays.
         const next = new URL(location.href);
         for (const key of ["service", "part", "when"].filter((key) => url.searchParams.has(key))) {
           next.searchParams.delete(key);
@@ -179,6 +210,18 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
       }
       root.querySelector<HTMLElement>("#workshop-request-title")?.focus();
     });
+    if (form.method === "post") {
+      if (root.querySelector("[data-invalid]"))
+        for (const [name, value] of JSON.parse(kept)) {
+          const choice = pick(name, value);
+          if (choice) choice.checked = true;
+          else if (name !== "website") fields[name].value = value;
+        }
+      form.addEventListener("submit", () => {
+        try { sessionStorage.setItem("workshop-request", JSON.stringify([...new FormData(form)])); } catch {}
+      });
+      continue;
+    }
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -206,8 +249,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
 </script>
 
 <style>
-  /* Brand knobs. One language across three surfaces: the services (stock), the diagnosis (chart) and the request (sheet),
-     joined by ink rules, a label face for numbers and tags, and one stamp color used sparingly. Take them from the page's own palette and type. */
+  /* Brand knobs for the three surfaces: services (stock), diagnosis (chart) and request (sheet). Take them from the page's own palette and type. */
   .workshop-services {
     --ex-shop-stock: var(--color-bg, #ffffff);
     --ex-shop-chart: var(--color-surface, #f3f4f1);
@@ -220,7 +262,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     --ex-shop-radius: var(--radius-sm, 0.375rem);
     --marker-bg: var(--ex-shop-ink);
     --marker-ink: var(--ex-shop-sheet);
-    /* A fixed 44px touch target; the key beside the drawing carries the same numbers at text size. */
+    /* A fixed 44px touch target. */
     --marker-size: 44px;
     color: var(--ex-shop-ink);
     overflow-wrap: anywhere;
@@ -247,7 +289,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
-  /* Services: the section's question and the services as ticket stubs. The page's own opening sits above it. */
+  /* Services as ticket stubs. The page's own opening sits above. */
   .opening {
     padding-block: clamp(2rem, 5vw, 4rem);
     background: var(--ex-shop-stock);
@@ -321,7 +363,9 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     background: var(--ex-shop-chart);
   }
   .service:focus-visible,
-  .symptom:focus-visible {
+  .symptom:focus-visible,
+  .order:focus-visible,
+  .request-status:focus-visible {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 3px;
   }
@@ -338,7 +382,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     font-size: 0.75em;
     font-weight: 700;
   }
-  /* Diagnosis: a chart surface ruled like graph paper; symptoms as ruled rows that show what each fills in. */
+  /* Diagnosis: a chart ruled like graph paper. */
   .chart {
     padding-block: clamp(2rem, 5vw, 4.5rem);
     background-color: var(--ex-shop-chart);
@@ -410,7 +454,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
   .workshop-services :global(.parts svg) {
     color: var(--ex-shop-ink);
   }
-  /* Request: a work-order sheet, framed in ink with a header strip, unlike the cards and rows above. */
+  /* Request: a work-order sheet. */
   .order {
     display: grid;
     gap: var(--space-5, 1.5rem);
@@ -448,7 +492,8 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     font-size: 0.75rem;
   }
   /* Empty, it stays in the accessibility tree (so its first message is announced) but takes no space. */
-  .request-status:empty {
+  .request-status:empty,
+  .trap {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -463,6 +508,9 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     border-inline-start: 4px solid var(--ex-shop-stamp);
     background: var(--ex-shop-chart);
     font-weight: var(--weight-action, 600);
+  }
+  .request-status[data-invalid] {
+    border-color: var(--color-error, #e5383b);
   }
   .note:not([hidden]) {
     display: grid;
@@ -487,7 +535,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     .services {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    /* Each ticket spans two shared rows, so the three stubs match in height whatever their Covers notes say. */
+    /* Tickets share rows, so their stubs match in height. */
     .ticket {
       display: grid;
       grid-row: span 2;
