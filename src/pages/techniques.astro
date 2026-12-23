@@ -6,6 +6,7 @@ import ScreenTone from "../components/ui/ScreenTone.astro";
 import Seal from "../components/ui/Seal.astro";
 import AnnotatedFigure from "../components/ui/AnnotatedFigure.astro";
 import catalog from "../data/gallery-catalog.json";
+import galleryMedia from "../data/gallery-media-urls.json";
 // The CSS techniques render from the exact files the registry installs.
 import "../styles/techniques/grain.css";
 import "../styles/techniques/duotone.css";
@@ -44,10 +45,11 @@ const fonts = ["barlow-condensed", "gloock", "source-sans-3", "ibm-plex-mono", "
 const stack = (slug: string) => fontItem(slug)?.font?.stack ?? "system-ui, sans-serif";
 // Fixture brands for the compositions, each on its own tokens and type.
 const combos = {
+  cedar: `--color-bg: #efebe2; --color-surface: #e3ddd0; --color-text: #1c1e20; --color-muted: #4a4f54; --color-accent: #a8380b; --color-rule: color-mix(in oklab, #1c1e20 25%, transparent); --font-display: ${stack("barlow-condensed")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("ibm-plex-mono")};`,
   ledger: `--color-bg: #f7f5f0; --color-surface: #ece8df; --color-text: #161514; --color-muted: #4f4b45; --color-accent: #8c2f1b; --color-rule: color-mix(in oklab, #161514 22%, transparent); --font-display: ${stack("source-serif-4")}; --font-body: ${stack("source-serif-4")}; --font-label: ${stack("ibm-plex-mono")};`,
   hearth: `--color-bg: #fbf6ec; --color-surface: #fffaf1; --color-text: #2a1d12; --color-muted: #5a4634; --color-accent: #9a3d12; --color-rule: color-mix(in oklab, #2a1d12 30%, transparent); --font-display: ${stack("fraunces")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("source-sans-3")};`,
   plain: `--color-bg: #fbfaf7; --color-surface: #f1efe9; --color-text: #191a1c; --color-muted: #4d5056; --color-accent: #2b4a3f; --color-rule: color-mix(in oklab, #191a1c 18%, transparent); --font-display: ${stack("source-serif-4")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("source-sans-3")};`,
-  harbor: `--color-bg: #f7f9fb; --color-surface: #e9eef3; --color-text: #0f1d2b; --color-muted: #44536a; --color-accent: #1d4f91; --color-rule: color-mix(in oklab, #0f1d2b 20%, transparent); --font-display: ${stack("public-sans")}; --font-body: ${stack("public-sans")}; --font-label: ${stack("ibm-plex-mono")};`,
+  harbor: `--color-bg: #f7f9fb; --color-surface: #e9eef3; --color-text: #0f1d2b; --color-muted: #33445b; --color-accent: #1d4f91; --color-rule: color-mix(in oklab, #0f1d2b 20%, transparent); --font-display: ${stack("public-sans")}; --font-body: ${stack("public-sans")}; --font-label: ${stack("ibm-plex-mono")};`,
   studio: `--color-bg: #131313; --color-surface: #1f1f1d; --color-text: #ecebe6; --color-muted: #b4b2aa; --color-accent: #d9a441; --color-rule: color-mix(in oklab, #ecebe6 22%, transparent); --font-display: ${stack("funnel-display")}; --font-body: ${stack("funnel-sans")}; --font-label: ${stack("funnel-sans")}; color-scheme: dark;`,
   rialto: `--color-bg: #0e1420; --color-surface: #f5efe3; --color-text: #f5efe3; --color-muted: #cfc6b6; --color-accent: #f0b44c; --font-display: ${stack("barlow-condensed")}; --font-body: ${stack("source-sans-3")}; --font-label: ${stack("ibm-plex-mono")};`,
 };
@@ -58,9 +60,16 @@ const photo = {
   width: 1040,
   height: 1300,
 };
+const treated = Astro.url.searchParams.get("finish") !== "plain";
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+const ledgerPhotos = {
+  bicycle: { path: "/gallery/cycle-02-shop-bicycle.jpg", width: 1600, height: 1411, alt: "A silver bicycle with pale tyres and a front basket on a display stand in a showroom.", credit: "Jim.henderson" },
+  wheel: { path: "/gallery/cycle-04-wheel-spokes.jpg", width: 1600, height: 1067, alt: "Close-up of a bicycle front hub and spokes against a warm orange background.", credit: "Pietro De Grandi peter_mc_greats" },
+  tools: { path: "/gallery/cycle-05-hand-tools.jpg", width: 1600, height: 1221, alt: "Bicycle hand tools on grey fabric: crimping pliers, a T-handle chain tool, side cutters and cable cutters.", credit: "Armchair" },
+};
 ---
 
-<Base title="Composition concepts and seventeen techniques" description="Eight composition concepts, sixteen installable techniques and one optional recipe, plus six compositions that combine techniques.">
+<Base title="Composition concepts and seventeen techniques" description="Eight composition concepts, sixteen installable techniques and one optional recipe, plus seven compositions that combine techniques.">
   {fonts.map((href) => <link rel="stylesheet" href={href} />)}
 
   <header class="tech-intro">
@@ -70,7 +79,7 @@ const photo = {
       Start with <a href="#concepts">eight transferable composition concepts</a> — section continuity, visual rhythm, editorial alignment, purposeful asymmetry, header-to-hero openings, text on photography, numbers as typography, and editorial density — built purely from existing editable blocks with nothing extra to install. Below them, sixteen installable techniques and one optional recipe show how to use those ideas. Branded panels show the settings and the material behind each technique. The three practical-facts examples live on their technique pages.
     </p>
     <p class="lede">
-      A site can use none of them, one, or several. What earns each one a place is a source in the owner’s own material and a job no other technique on the page is already doing: grain for the surface, a ticket edge for the object, duotone for the photos. Two techniques doing the same job is the defect, not the count. <a href="#together">Techniques working together</a> shows six such compositions.
+      A site can use none of them, one, or several. What earns each one a place is a source in the owner’s own material and a job no other technique on the page is already doing: grain for the surface, a ticket edge for the object, duotone for the photos. Two techniques doing the same job is the defect, not the count. <a href="#together">Techniques working together</a> shows seven such compositions.
     </p>
     <p class="lede">
       <a href="/technique-recipes/media-inlay">Compare four optional recipes and a hanging quote</a> across the gallery themes.
@@ -213,6 +222,7 @@ const photo = {
       <h2 id={`${head(2).id}-title`}>{head(2).title}</h2>
       <p>{head(2).job}</p>
       <p class="tech-source">Registry item <a href="/blocks/duotone"><code>duotone</code></a>, one CSS file: <code>@import "./techniques/duotone.css";</code></p>
+      <p class="tech-source"><a href="#combo-ledger-title">Compare the same photographs with and without the finish.</a></p>
     </div>
     <div class="tech-panels">
       <TechniquePanel brand="cedar" knobs="--duo-dark: #22323d; --duo-light: #efe6d6" grammar="treatment: steel and paper duotone across the owner's bench photos; job: unify phone shots from three mechanics into one set.">
@@ -244,6 +254,7 @@ const photo = {
       <h2 id={`${head(3).id}-title`}>{head(3).title}</h2>
       <p>{head(3).job}</p>
       <p class="tech-source">Recipe card <code>{head(3).source}</code></p>
+      <p class="tech-source"><a href="#combo-cedar-title">See the chainring on an opening and an assessment card.</a></p>
     </div>
     <div class="tech-panels">
       <TechniquePanel
@@ -669,13 +680,46 @@ const photo = {
     <div class="tech-head">
       <p class="tech-index">Compositions</p>
       <h2 id="together-title">Techniques working together</h2>
-      <p>Six unrelated sites, from none to three techniques, each doing a different job. They show the judgment, not a preset: copy the reasoning, then pick from the owner’s own material.</p>
+      <p>Compare the same openings, notices and photographs with and without their treatments.</p>
+      <nav class="combo-modes" aria-label="Compare the compositions">
+        <a href="/techniques#together" aria-current={treated ? "page" : undefined}>With treatments</a>
+        <a href="/techniques?finish=plain#together" aria-current={treated ? undefined : "page"}>Plain</a>
+      </nav>
     </div>
+
+    <article class="combo" aria-labelledby="combo-cedar-title">
+      <div class="combo-copy">
+        <h3 id="combo-cedar-title">One shop sign, two surfaces</h3>
+        <p>Cedar Street’s chainring runs across the opening and repeats at a smaller scale on the assessment card. The workshop hours stay on plain paper.</p>
+      </div>
+      <div class="combo-stage c-cedar" style={combos.cedar}>
+        <header class:list={["c-cedar-opening", treated && "motif"]}>
+          <p class="c-label c-cedar-sign"><img src="/gallery/motif-chainring.svg" alt="" width="32" height="32" /> Cedar Street Cycles</p>
+          <h4 class="c-headline">Ride it in.<br />We’ll take a look.</h4>
+          <p>Repairs and tune-ups for bikes that get ridden every day.</p>
+          <a class="c-action" href="#cedar-assessment">How assessments work</a>
+        </header>
+        <div class="c-cedar-body">
+          <section>
+            <h4 class="c-label">Workshop hours</h4>
+            <dl class="c-hours">
+              <div><dt>Tuesday–Friday</dt><dd>10 am–6 pm</dd></div>
+              <div><dt>Saturday</dt><dd>10 am–4 pm</dd></div>
+            </dl>
+          </section>
+          <aside class:list={["c-cedar-assessment", treated && "motif"]} aria-labelledby="cedar-assessment">
+            <p class="c-label">On the stand</p>
+            <h4 class="c-headline" id="cedar-assessment">We quote the work before we pick up a wrench.</h4>
+            <p>Bring the bike by for a free ten-minute assessment.</p>
+          </aside>
+        </div>
+      </div>
+    </article>
 
     <article class="combo" aria-labelledby="combo-ledger-title">
       <div class="combo-copy">
-        <h3 id="combo-ledger-title">Restrained editorial: two techniques and a lot of white space</h3>
-        <p>The Alder Ledger, a neighbourhood quarterly. Readers send the photos, so they arrive from every phone; the type and the margin carry everything else.</p>
+        <h3 id="combo-ledger-title">One photo finish, from the lead to the detail</h3>
+        <p>The Alder Ledger gives its feature photos the same ink and clipped corners. The tools keep their colour so readers can find the cutters by their blue handles.</p>
       </div>
       <div class="combo-stage c-ledger" style={combos.ledger}>
         <header class="c-masthead">
@@ -687,21 +731,35 @@ const photo = {
           <div class="c-story">
             <p class="c-label">Workshops</p>
             <h4 class="c-headline">The bench on Cedar Street</h4>
-            <p>Twelve years, three mechanics and one green stand by the window. What a neighbourhood bike shop knows about the people who ride past it.</p>
-            <p class="c-byline">Words by Mara Okafor · Photographs by readers</p>
+            <p>What a neighbourhood bike shop looks for before a commuter goes back out the door, from the whole bicycle down to a single loose spoke.</p>
+            <p class="c-byline">Words by Mara Okafor · Illustrative photographs</p>
           </div>
           <figure class="c-figure">
-            <div class="duotone" style="--duo-dark: #1c1b19; --duo-light: #f4f1ea;">
-              <img src={photo.src} width={photo.width} height={photo.height} alt="Drawing of a green commuter bike's rear wheel and drivetrain on a workshop stand by a window" loading="lazy" decoding="async" />
+            <div class:list={["mount", "c-ledger-photo", treated && "duotone mount-chamfer"]}>
+              <img src={media(ledgerPhotos.bicycle.path)} width={ledgerPhotos.bicycle.width} height={ledgerPhotos.bicycle.height} alt={ledgerPhotos.bicycle.alt} loading="lazy" decoding="async" />
             </div>
-            <figcaption>A reader’s picture, set in the Ledger’s ink like every other.</figcaption>
+            <figcaption>At the scale of the whole bike, start with the tyres and wheels. <span>Photo: {ledgerPhotos.bicycle.credit}, CC0.</span></figcaption>
+          </figure>
+        </div>
+        <div class="c-ledger-details">
+          <figure class="c-figure">
+            <div class:list={["mount", "c-ledger-photo", treated && "duotone mount-chamfer"]}>
+              <img src={media(ledgerPhotos.wheel.path)} width={ledgerPhotos.wheel.width} height={ledgerPhotos.wheel.height} alt={ledgerPhotos.wheel.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>At the hub, look at where each spoke seats in the flange. <span>Photo: {ledgerPhotos.wheel.credit}, CC0.</span></figcaption>
+          </figure>
+          <figure class="c-figure">
+            <div class="mount c-ledger-photo">
+              <img src={media(ledgerPhotos.tools.path)} width={ledgerPhotos.tools.width} height={ledgerPhotos.tools.height} alt={ledgerPhotos.tools.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>The blue-handled cutters trim the cable. The red-handled pliers crimp it. <span>Photo: {ledgerPhotos.tools.credit}, CC0.</span></figcaption>
           </figure>
         </div>
       </div>
       <dl class="combo-jobs">
-        <div><dt><a href="/blocks/duotone">duotone</a></dt><dd>Ink and paper across every reader photo, so a dozen phones read as one paper.</dd></div>
-        <div><dt><a href="/blocks/seal">seal</a></dt><dd>The founding year, once, in the masthead.</dd></div>
-        <div><dt>Left out</dt><dd>Grain, edges and screens. The page has no surface or object that needs them.</dd></div>
+        <div><dt><a href="/blocks/duotone">duotone</a></dt><dd>Steel blue and warm paper take both feature photographs into the same palette.</dd></div>
+        <div><dt><a href="/blocks/image-mount">image-mount</a></dt><dd>The chamfer recalls a steel workshop tag. Captions stay on the page.</dd></div>
+        <div><dt><a href="/blocks/seal">seal</a></dt><dd>The founding year sits in the masthead.</dd></div>
       </dl>
     </article>
 
@@ -789,29 +847,39 @@ const photo = {
 
     <article class="combo" aria-labelledby="combo-harbor-title">
       <div class="combo-copy">
-        <h3 id="combo-harbor-title">Civic and photo-free: three techniques, three jobs</h3>
-        <p>Harbor District Services has no photographs and shouldn’t pretend to. Its name, its blue and its paperwork are the material.</p>
+        <h3 id="combo-harbor-title">One civic blue, two column widths</h3>
+        <p>Harbor District Services takes its blue from its signs. It crosses the wide opening on a diagonal and falls into a bottom band in the narrow notice.</p>
       </div>
       <div class="combo-stage c-harbor" style={combos.harbor}>
-        <section class="field-wash c-harbor-band" style="--field-tint: #1d4f91; --field-strength: 18%; --field-angle: 155deg;" aria-label="Harbor District Services">
-          <hgroup class="lockup" style="--lockup-size: clamp(2.25rem, 1.2rem + 5cqi, 3.75rem);">
+        <section class:list={["c-harbor-band", treated && "field-split"]} aria-label="Harbor District Services">
+          <hgroup class="lockup" style="--lockup-size: clamp(min(2.25rem, 14cqi), min(1.2rem + 5cqi, 14cqi), 3.75rem);">
             <p class="lockup-label">District office · Room 104</p>
             <h4 class="lockup-display">Harbor District</h4>
             <p class="lockup-meta">Open today until 17:00</p>
           </hgroup>
         </section>
         <div class="c-harbor-body">
-          <p class="c-label">Collections this week</p>
-          <ol class="ledger c-ledger-rows" style="--ledger-row: 2.75rem;">
-            <li><span>Mon · Bins, north of Pier Road</span><span>from 6:00</span></li>
-            <li><span>Wed · Recycling, all streets</span><span>from 6:00</span></li>
-            <li><span>Fri · Garden waste, by request</span><span>book by Wed</span></li>
-          </ol>
+          <section aria-labelledby="harbor-collections">
+            <h4 class="c-label" id="harbor-collections">Collections this week</h4>
+            <ol class="ledger c-ledger-rows" style="--ledger-row: 2.75rem;">
+              <li><span>Mon · Bins, north of Pier Road</span><span>from 6:00</span></li>
+              <li><span>Wed · Recycling, all streets</span><span>from 6:00</span></li>
+              <li><span>Fri · Garden waste, by request</span><span>book by Wed</span></li>
+            </ol>
+          </section>
+          <div class="c-harbor-inset">
+            <aside class:list={["c-harbor-notice", treated && "field-split"]} aria-labelledby="harbor-notice">
+              <p class="c-label">Service notice</p>
+              <h4 class="c-headline" id="harbor-notice">Counter closed Friday</h4>
+              <p>Online services stay open. For an urgent permit:</p>
+              <a href="tel:+15035550142">Call 503 555 0142</a>
+            </aside>
+          </div>
         </div>
       </div>
       <dl class="combo-jobs">
         <div><dt><a href="/blocks/type-lockup">type-lockup</a></dt><dd>The district’s name, set like the lettering over the door.</dd></div>
-        <div><dt><a href="/blocks/color-field">color-field</a></dt><dd>A wash of the signage blue, so the opening has presence without a picture.</dd></div>
+        <div><dt><a href="/blocks/color-field">color-field</a></dt><dd>The same split follows the width of each surface.</dd></div>
         <div><dt><a href="/blocks/line-work">line-work</a></dt><dd>Ledger rows for the collection days, read like the paper notice.</dd></div>
       </dl>
     </article>
@@ -1415,6 +1483,23 @@ const photo = {
     margin: 0;
     color: var(--color-muted);
   }
+  .combo-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .combo-modes a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.875rem;
+    border: 1px solid currentColor;
+    color: inherit;
+  }
+  .combo-modes [aria-current="page"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
   .combo-stage {
     container-type: inline-size;
     min-inline-size: 0;
@@ -1472,6 +1557,74 @@ const photo = {
     line-height: 1.05;
     text-wrap: balance;
   }
+  .c-action,
+  .c-harbor-notice a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    font-weight: 650;
+    outline-offset: 2px;
+  }
+  .c-cedar {
+    --motif-image: url("/gallery/motif-chainring.svg");
+    --motif-color: color-mix(in oklab, var(--color-text) 9%, transparent);
+  }
+  .c-cedar-opening,
+  .c-cedar-body {
+    padding: clamp(min(1.25rem, 6cqi), 5cqi, 3.5rem);
+  }
+  .c-cedar-opening {
+    --motif-size: 120px;
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    background: var(--color-surface);
+    border-block-end: 1px solid var(--color-rule);
+  }
+  .c-cedar-opening .c-headline {
+    font-size: clamp(min(2.5rem, 14cqi), 11cqi, 7.5rem);
+    font-weight: 700;
+    line-height: 0.98;
+  }
+  .c-cedar-sign {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .c-cedar-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: clamp(1.25rem, 4cqi, 3rem);
+    align-items: start;
+  }
+  .c-cedar .c-hours div {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    overflow-wrap: normal;
+  }
+  .c-cedar-assessment {
+    --motif-size: 72px;
+    display: grid;
+    gap: 0.5rem;
+    padding: clamp(min(1rem, 5cqi), 3cqi, 2rem);
+    background: var(--color-surface);
+    border-inline-start: 3px solid var(--color-accent);
+  }
+  .c-cedar-assessment .c-headline {
+    max-inline-size: 23ch;
+    font-size: clamp(min(1.6rem, 10cqi), 5cqi, 2.625rem);
+    font-weight: 650;
+  }
+  .c-cedar-opening :where(p),
+  .c-cedar-assessment :where(p) {
+    margin: 0;
+  }
+  @media (prefers-contrast: more) {
+    .c-cedar :global(.motif)::before {
+      display: none;
+    }
+  }
   /* Okafor & Lind: no techniques */
   .c-plain {
     display: grid;
@@ -1505,16 +1658,47 @@ const photo = {
     color: var(--color-muted);
   }
   /* Harbor District: lockup, field, ledger */
+  .c-harbor {
+    --field-strength: 35%;
+    --field-angle: 120deg;
+    --field-split: 63%;
+    --field-split-narrow: 84%;
+  }
   .c-harbor-band {
-    padding: clamp(1.5rem, 6cqi, 3.5rem);
+    padding: clamp(min(1.5rem, 7cqi), 6cqi, 3.5rem);
+    border-block-end: 1px solid var(--color-rule);
   }
   .c-harbor-body {
     display: grid;
-    gap: 0.75rem;
+    align-items: start;
+    gap: clamp(1.25rem, 4cqi, 3rem);
     padding: clamp(1.25rem, 5cqi, 3rem);
   }
-  .c-ledger-rows {
+  @container (min-width: 49rem) {
+    .c-harbor-body {
+      grid-template-columns: minmax(0, 1fr) min(340px, 42%);
+    }
+  }
+  .c-harbor-inset {
+    container-type: inline-size;
+    inline-size: min(100%, 340px);
+  }
+  .c-harbor-notice {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: 1rem min(1rem, 5cqi) 2.5rem;
+    border: 1px solid var(--color-rule);
+  }
+  .c-harbor-notice p {
     margin: 0;
+  }
+  .c-harbor-notice .c-headline {
+    font-size: min(1.5rem, 11cqi);
+    font-weight: 650;
+  }
+  .c-ledger-rows {
+    margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
     font-variant-numeric: tabular-nums;
@@ -1614,13 +1798,33 @@ const photo = {
     gap: 0.5rem;
     margin: 0;
   }
-  .c-figure .duotone {
-    aspect-ratio: 4 / 5;
+  .c-ledger {
+    --duo-dark: #192b3b;
+    --duo-light: #f5ecdb;
+    --chamfer: clamp(0.625rem, 2cqi, 1.375rem);
+  }
+  .c-ledger-photo {
+    --color-surface: var(--duo-light);
+  }
+  .c-ledger-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    align-items: start;
+    gap: 1.25rem;
+    max-inline-size: 37rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--color-rule);
+  }
+  .c-ledger-details .c-ledger-photo {
+    --mount-ratio: 3 / 2;
   }
   .c-figure figcaption {
     color: var(--color-muted);
     font-size: 0.875rem;
     font-style: italic;
+  }
+  .c-figure figcaption span {
+    display: block;
   }
   /* Hearth */
   .c-band {

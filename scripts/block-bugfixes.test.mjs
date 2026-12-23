@@ -8,6 +8,38 @@ import { build } from "astro";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+test("line-work paints the whole wrapped ledger row and rules its actual edge", async () => {
+  const css = await readFile(join(ROOT, "src/styles/techniques/line-work.css"), "utf8");
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({ viewport: { width: 240, height: 160 }, deviceScaleFactor: 1 });
+    await page.setContent(`<!doctype html><style>${css}
+      body { margin: 0; background: white; font: 16px/20px sans-serif; }
+      ol { width: 180px; margin: 0; padding: 0; list-style: none; }
+      li { padding-inline-start: 12px; }
+    </style>
+    <ol class="ledger" style="--ledger-row: 20px; --line-color: red; --ledger-band: yellow;">
+      <li>Short entry</li>
+      <li>Wrapped entry<br>second line<br>third line</li>
+      <li>Short entry</li>
+    </ol>`);
+    const wrapped = await page.locator("li").nth(1).boundingBox();
+    assert.equal(wrapped?.height, 60);
+    const png = await page.screenshot();
+    const pixels = await page.evaluate(async ({ png, y, height }) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      context.drawImage(image, 0, 0);
+      const rgb = (row) => [...context.getImageData(2, row, 1, 1).data].slice(0, 3);
+      return [rgb(y - 1), rgb(y + 2), rgb(y + 20), rgb(y + 40), rgb(y + height - 1), rgb(y + height)];
+    }, { png: png.toString("base64"), y: wrapped.y, height: wrapped.height });
+    assert.deepEqual(pixels, [[255, 0, 0], [255, 255, 0], [255, 255, 0], [255, 255, 0], [255, 0, 0], [255, 255, 255]]);
+  } finally {
+    await browser.close();
+  }
+});
+
 function extractStyleBlock(source) {
   const match = source.match(/<style(?:\s[^>]*)?>([\s\S]*?)<\/style>/);
   assert.ok(match, "expected a <style> block");

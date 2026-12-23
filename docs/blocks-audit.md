@@ -148,7 +148,7 @@ Every registry item is accounted for. `tokens` has no canvas, so it is covered b
 | image-mount | technique | | ✓ | 2 |
 | diptych | technique | | ✓ | 4 |
 | marginalia | technique | | ✓ | 7 |
-| line-work | technique | | ✓ | 3 |
+| line-work | technique | | ✓ | 3. Since 0.1.1, ledger paint follows each row’s actual height. |
 | color-field | technique | | ✓ | 2 |
 | scroll-reveal | technique | | ✓ | 1 |
 | header-floating | header | button | ✓ + stage | 16 |
