@@ -55,7 +55,7 @@ const page = (css, kind) => `<!doctype html><html><head><style>${css}
 async function measure(tab) {
   const png = await tab.screenshot({ fullPage: true });
   return tab.evaluate(
-    async ({ data, width }) => {
+    async ({ data }) => {
       const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
       const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d");
       ctx.drawImage(bitmap, 0, 0);
@@ -72,17 +72,17 @@ async function measure(tab) {
         const top = Math.round(box.top + scrollY);
         // Rows inside the surface, two pixels in from each side, so the page beside it never reads as a hole.
         const grid = Array.from({ length: Math.round(box.height) }, (_, dy) =>
-          Array.from({ length: width - 4 }, (_, i) => kind(left + 2 + i, top + dy)).join(""),
+          Array.from({ length: Math.round(box.width) - 4 }, (_, i) => kind(left + 2 + i, top + dy)).join(""),
         );
         return { id: el.closest("[data-case]").dataset.case, grid };
       });
     },
-    { data: png.toString("base64"), width: WIDTH },
+    { data: png.toString("base64") },
   );
 }
 
 // Positions are in CSS px from the surface's left edge.
-function judge(sample, spec, kind) {
+function judge(sample, spec, kind, tear = 1) {
   const failures = [];
   const xsOf = (row, ch) => [...row].flatMap((c, i) => (c === ch ? [i + 2] : []));
   const expected = spec.dir === "rtl" ? WIDTH - spec.x : spec.x;
@@ -105,7 +105,7 @@ function judge(sample, spec, kind) {
     else {
       const xs = rule.map((p) => p.x);
       const centre = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
-      for (const [name, c] of Object.entries(centres)) if (Math.abs(c - centre) > 1) failures.push(`${name} notch ${c}px vs tear line ${centre}px`);
+      for (const [name, c] of Object.entries(centres)) if (Math.abs(c - centre) > tear) failures.push(`${name} notch ${c}px vs tear line ${centre}px`);
       const ys = rule.map((p) => p.y);
       if (Math.min(...ys) < R - 1 || Math.max(...ys) > HEIGHT - R) failures.push(`tear line runs ${Math.min(...ys)}–${Math.max(...ys)}px, into the notches (rims at ${R} and ${HEIGHT - R}px)`);
     }
@@ -128,6 +128,35 @@ for (const name of browsers) {
         failed += failures.length ? 1 : 0;
         console.log(`${failures.length ? "FAIL" : "ok  "} ${name} ${build} ${kind} ${sample.id}${failures.length ? `: ${failures.join("; ")}` : ""}`);
       }
+    }
+    // Edge cases from review: keyword rule weights, a hidden tear line, a strip wider than any viewport tile, and a
+    // notch distance wider than its surface, whose paper layers must not widen what the page can scroll (a ticket's
+    // stub track is --notch-x wide by design, so only the mask-only classes are checked).
+    const ruled = (weight, dir) =>
+      `<section data-case="weight-${weight}-${dir}"><article dir="${dir}" class="cut ticket probe" style="--notch-x: 7rem; --notch-r: ${R}px; --cut-drop: ${DROP}px; --cut-paper: #fff; --cut-shadow: #00f; --color-rule: #f00; --rule-weight: ${weight};"><div class="cut-stub"></div><div></div></article></section>`;
+    await tab.setContent(page(css, "ticket").replace(/<body>.*<\/body>/s, `<body>${["thick", "medium", "0"].flatMap((w) => ["ltr", "rtl"].map((d) => ruled(w, d))).join("")}</body>`));
+    for (const sample of await measure(tab)) {
+      const [, weight, dir] = sample.id.split("-");
+      const failures = weight === "0"
+        ? judge(sample, { dir, x: 112 }, "bare").concat(sample.grid.some((row) => row.includes("r")) ? ["--rule-weight: 0 still draws a tear line"] : [])
+        : judge(sample, { dir, x: 112 }, "ticket", 4);
+      failed += failures.length ? 1 : 0;
+      console.log(`${failures.length ? "FAIL" : "ok  "} ${name} ${build} ticket --rule-weight: ${weight} ${dir}${failures.length ? `: ${failures.join("; ")}` : ""}`);
+    }
+    await tab.setContent(`<!doctype html><style>${css} html,body{margin:0;background:#f0f}</style><body style="padding:40px"><section data-case="strip"><div class="cut probe" style="inline-size:3300px;block-size:80px;--notch-x:90%;--notch-r:${R}px;--cut-paper:#fff;--cut-shadow:#00f"></div></section></body>`);
+    {
+      const [{ grid }] = await measure(tab);
+      const runs = (grid[4].match(/h+/g) ?? []).length;
+      const at = grid[4].indexOf("h") + 2;
+      const ok = runs === 1 && Math.abs(at + R - 2970) <= 2;
+      failed += ok ? 0 : 1;
+      console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} 3300px strip at --notch-x: 90% has one top notch at 2970px${ok ? "" : `: ${runs} hole run(s), first at ${at}px`}`);
+    }
+    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px"></div></div>`).join("")}</body>`);
+    for (const [c, scroll] of (await tab.evaluate(() => [...document.querySelectorAll(".box")].map((b) => [b.firstElementChild.className, b.scrollWidth])))) {
+      const ok = scroll === 90;
+      failed += ok ? 0 : 1;
+      console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} 90px class="${c}" with --notch-x: 7rem scrolls ${scroll}px`);
     }
     // The edge classes are decoration only: adding one to an existing layout must not move or resize anything in it.
     const layout = (classes, dir) =>

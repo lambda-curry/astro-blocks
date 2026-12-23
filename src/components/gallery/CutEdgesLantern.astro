@@ -323,26 +323,42 @@ const sets = [
   }
 
   /* Under about 14rem (a phone at 150-200% text) a time column cannot hold "21:00": the rows stack and
-     both cuts move to one line two gutters in, which the slip, one gutter in, reaches at one gutter. */
+     both cuts move to one line 2rem in, which the slip, one 0.75rem gutter in, reaches at 1.25rem. */
   @container bl (max-width: 14rem) {
     .bl > * {
-      --bl-time: 2.5rem;
+      --bl-time: 2rem;
+    }
+    .bl-mast,
+    .bl-pair,
+    .bl-foot {
+      padding-inline: 0.75rem;
     }
     .bl-row,
     .bl-sets .bl-row,
     .bl-slip {
       grid-template-columns: minmax(0, 1fr);
     }
+    .bl-slip {
+      --notch-x: calc(var(--bl-time) - 0.75rem);
+    }
     .bl-row > :first-child,
     .bl-row > :not(:first-child) {
-      padding-inline: 1.25rem;
+      padding-inline: 0.75rem;
+    }
+    .bl-slip-body {
+      padding-inline: 0.75rem;
+    }
+    .bl-slip-body a {
+      justify-self: stretch;
+      justify-content: center;
+      text-align: center;
     }
     .bl-price {
       grid-column: auto;
     }
     .bl-stub {
       justify-items: start;
-      padding: 1rem 1.25rem 0;
+      padding: 1rem 0.75rem 0;
       text-align: start;
     }
     .bl-stub::after {

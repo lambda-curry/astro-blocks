@@ -14,24 +14,29 @@
    no sliver of shadow shows inside a notch. --cut-offset still overrides the shadow's translate; keep it
    vertical and equal to the drop.
    For a soft shadow, set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent.
+   The tear line is .cut-stub::after (0.1.1 drew it as the stub's border-inline-end): hide it with
+   --rule-weight: 0 or --color-rule: transparent, since a border on .cut-stub now draws a second line.
    Right to left: the notches follow the inline start with no direction selector. Each paper layer's
-   content box is shrunk to zero width on the notch line by logical padding, and the notch masks are
+   content box is shrunk to zero width on the notch line by logical padding, and the notch circles are
    centred on that box, so they land on the line in either direction, whatever a build does to :dir(). */
 .cut {
   --_x: var(--notch-x, min(7rem, 32%));
   --_r: var(--notch-r, 12px);
   --_e: var(--edge, 10px);
   --_d: var(--cut-drop, 3px);
-  /* One notch per tile, the tile centred on the notch line and wider than any card, so no second notch shows. */
-  --_span: max(200vw, 160rem);
+  /* One circle per edge, centred on the notch line and cut out of a full layer, so no strip is ever wide enough for a second notch. */
+  --_t: calc(2 * var(--_r) + 2px);
   --_mask:
-    radial-gradient(circle at 50% 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) 50% 0 / var(--_span) 51% repeat-x content-box border-box,
-    radial-gradient(circle at 50% 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) 50% 100% / var(--_span) 51% repeat-x content-box border-box;
+    radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(-1 * (var(--_r) + 1px)) / var(--_t) var(--_t) no-repeat content-box border-box,
+    radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(100% + var(--_r) + 1px) / var(--_t) var(--_t) no-repeat content-box border-box,
+    linear-gradient(#000 0 0) border-box;
   /* The shadow sits --cut-drop lower, so its notch circles grow by the drop and cover the paper's notch whole. */
   --_rs: calc(var(--_r) + var(--_d));
+  --_ts: calc(2 * var(--_rs) + 2px);
   --_shadow-mask:
-    radial-gradient(circle at 50% 0, #0000 var(--_rs), #000 calc(var(--_rs) + .5px)) 50% 0 / var(--_span) 51% repeat-x content-box border-box,
-    radial-gradient(circle at 50% 100%, #0000 var(--_rs), #000 calc(var(--_rs) + .5px)) 50% 100% / var(--_span) 51% repeat-x content-box border-box;
+    radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(-1 * (var(--_rs) + 1px)) / var(--_ts) var(--_ts) no-repeat content-box border-box,
+    radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(100% + var(--_rs) + 1px) / var(--_ts) var(--_ts) no-repeat content-box border-box,
+    linear-gradient(#000 0 0) border-box;
   position: relative;
   isolation: isolate;
 }
@@ -56,11 +61,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  /* A zero-width content box on the notch line, from the inline start in either direction. */
+  /* A zero-width content box on the notch line, from the inline start in either direction, never past the surface. */
   padding-block: 0;
-  padding-inline: var(--_x) calc(100% - var(--_x));
+  padding-inline: min(var(--_x), 100%) calc(100% - var(--_x));
   pointer-events: none;
   mask: var(--_mask);
+  mask-composite: exclude;
 }
 .cut::before {
   z-index: -1;
@@ -69,20 +75,28 @@
 .cut::after {
   z-index: -2;
   mask: var(--_shadow-mask);
+  mask-composite: exclude;
   background: var(--cut-shadow, color-mix(in oklab, var(--color-text, #1b1f22) 25%, transparent));
   translate: var(--cut-offset, 0 var(--_d));
+}
+/* The trimmed edges are a full layer plus a repeating edge that overlap by a pixel, so they add instead. */
+.cut.pinked::before,
+.cut.pinked::after,
+.cut.scalloped::before,
+.cut.scalloped::after {
+  mask-composite: add;
 }
 .cut-stub {
   position: relative;
   min-inline-size: 0;
   box-sizing: border-box;
 }
-/* The tear line: centred on the notch line, it stops at the notches' inner rims instead of crossing the holes. */
+/* The tear line: on the stub's inline end, where 0.1.1 drew its border, but stopping at the notches' inner rims. */
 .cut-stub::after {
   content: "";
   position: absolute;
   inset-block: var(--_r, 0px);
-  inset-inline-end: calc(var(--rule-weight, 1px) / -2);
+  inset-inline-end: 0;
   border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
   pointer-events: none;
 }

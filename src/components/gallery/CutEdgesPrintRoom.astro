@@ -301,6 +301,26 @@ const prices = [
     color: var(--pr-muted);
   }
 
+  /* Under about 14rem (a phone at 150-200% text) the chip and its copy cannot share a row: the chip sits above. */
+  @container pr (max-width: 14rem) {
+    .pr > * {
+      --pr-gutter: 0.75rem;
+    }
+    .pr-intro h3 {
+      font-size: 1.6rem;
+    }
+    .pr-swatch {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+    .pr-swatch > :not(.pr-chip) {
+      grid-column: auto;
+    }
+    .pr-chip {
+      grid-row: auto;
+    }
+  }
   @container pr (min-width: 34rem) {
     .pr-prices div {
       grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);

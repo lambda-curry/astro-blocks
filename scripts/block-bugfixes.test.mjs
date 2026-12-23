@@ -1577,12 +1577,17 @@ test("cut-edges positions its notches without a direction selector, as written a
   for (const [label, source] of [["as written", css.replace(/\/\*[\s\S]*?\*\//g, "")], ["lowered", lowered]]) {
     assert.doesNotMatch(source, directionSelector, `cut-edges.css ${label} must not select on direction`);
   }
-  // The mask layers are placed from a content box shrunk onto the notch line by logical padding.
+  // The notch circles are placed from a content box shrunk onto the notch line by logical padding (never past the
+  // surface), and cut out of a full layer, which only works if the lowered build keeps a prefixed exclude.
   const pseudo = rulesMatching(css, /^\.cut::before,\s*\.cut::after$/).filter(({ body }) => /mask:/.test(body));
   assert.equal(pseudo.length, 1, "expected one masked .cut::before, .cut::after rule");
-  assert.match(pseudo[0].body, /padding-inline:\s*var\(--_x\)\s+calc\(100% - var\(--_x\)\)/);
-  assert.match(lowered, /padding-inline:var\(--_x\)calc\(100% - var\(--_x\)\)|padding-inline:var\(--_x\) calc\(100% - var\(--_x\)\)/, "the lowered build must keep logical padding");
-  // The tear line is a pseudo-element that stops at the notches' rims, not a stub border running through the holes.
+  assert.match(pseudo[0].body, /padding-inline:\s*min\(var\(--_x\),\s*100%\)\s+calc\(100% - var\(--_x\)\)/);
+  assert.match(lowered, /padding-inline:min\(var\(--_x\), ?100%\) ?calc\(100% - var\(--_x\)\)/, "the lowered build must keep logical padding");
+  assert.match(lowered, /-webkit-mask-composite:xor/, "the lowered build must keep the notch cut-out for WebKit");
+  // The tear line is a pseudo-element that stops at the notches' rims, not a stub border running through the holes,
+  // and its position takes no arithmetic on --rule-weight, so keyword widths such as thick keep it in place.
   assert.doesNotMatch(rulesMatching(css, /^\.cut-stub$/)[0].body, /(?:^|[;\s])border[\w-]*\s*:/);
-  assert.match(rulesMatching(css, /^\.cut-stub::after$/)[0]?.body ?? "", /inset-block:\s*var\(--_r/);
+  const tear = rulesMatching(css, /^\.cut-stub::after$/)[0]?.body ?? "";
+  assert.match(tear, /inset-block:\s*var\(--_r/);
+  assert.match(tear, /inset-inline-end:\s*0\s*;/);
 });
