@@ -1587,11 +1587,13 @@ test("cut-edges positions its notches without a direction selector, as written a
   assert.match(lowered, /-webkit-mask-composite:source-out,\s?source-over/, "the lowered build must keep the notch cut-out for WebKit");
   // The tear line is a pseudo-element that stops at the notches' rims, not a stub border running through the holes,
   // and it is centred on the stub's end by auto margins, with no arithmetic on --rule-weight, so keyword widths such
-  // as thick stay centred.
+  // as thick stay centred. It is drawn as an outline, which never widens the scroll area when the stub fills a ticket.
   assert.doesNotMatch(rulesMatching(css, /^\.cut-stub$/)[0].body, /(?:^|[;\s])border[\w-]*\s*:/);
   const tear = rulesMatching(css, /^\.cut-stub::after$/)[0]?.body ?? "";
   assert.match(tear, /inset-block:\s*var\(--_r/);
   assert.match(tear, /inset-inline:\s*0\s+-100%\s*;/);
   assert.match(tear, /margin-inline:\s*auto\s*;/);
   assert.doesNotMatch(tear, /calc\([^)]*--rule-weight/);
+  assert.match(tear, /outline:\s*var\(--rule-weight, 1px\) dashed/);
+  assert.doesNotMatch(tear, /(?:^|[;\s])border[\w-]*\s*:/);
 });

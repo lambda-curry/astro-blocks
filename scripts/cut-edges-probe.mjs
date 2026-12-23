@@ -82,7 +82,7 @@ async function measure(tab) {
 }
 
 // Positions are in CSS px from the surface's left edge.
-function judge(sample, spec, kind, tear = 1) {
+function judge(sample, spec, kind, weight = 2) {
   const failures = [];
   const xsOf = (row, ch) => [...row].flatMap((c, i) => (c === ch ? [i + 2] : []));
   const expected = spec.dir === "rtl" ? WIDTH - spec.x : spec.x;
@@ -105,7 +105,9 @@ function judge(sample, spec, kind, tear = 1) {
     else {
       const xs = rule.map((p) => p.x);
       const centre = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
-      for (const [name, c] of Object.entries(centres)) if (Math.abs(c - centre) > tear) failures.push(`${name} notch ${c}px vs tear line ${centre}px`);
+      for (const [name, c] of Object.entries(centres)) if (Math.abs(c - centre) > 1) failures.push(`${name} notch ${c}px vs tear line ${centre}px`);
+      const across = Math.max(...xs) - Math.min(...xs) + 1;
+      if (Math.abs(across - weight) > 1) failures.push(`tear line is ${across}px across, expected ${weight}px`);
       const ys = rule.map((p) => p.y);
       if (Math.min(...ys) < R - 1 || Math.max(...ys) > HEIGHT - R) failures.push(`tear line runs ${Math.min(...ys)}–${Math.max(...ys)}px, into the notches (rims at ${R} and ${HEIGHT - R}px)`);
     }
@@ -139,14 +141,14 @@ for (const name of browsers) {
       const [, weight, dir] = sample.id.split("-");
       const failures = weight === "0"
         ? judge(sample, { dir, x: 112 }, "bare").concat(sample.grid.some((row) => row.includes("r")) ? ["--rule-weight: 0 still draws a tear line"] : [])
-        : judge(sample, { dir, x: 112 }, "ticket");
+        : judge(sample, { dir, x: 112 }, "ticket", { thick: 5, medium: 3 }[weight]);
       failed += failures.length ? 1 : 0;
       console.log(`${failures.length ? "FAIL" : "ok  "} ${name} ${build} ticket --rule-weight: ${weight} ${dir}${failures.length ? `: ${failures.join("; ")}` : ""}`);
     }
     // Short surfaces, where the top and bottom circles (and the shadow's wider ones) overlap: the notch column must
     // stay a hole through both circles, with no paper or shadow restored where they meet.
     await tab.setContent(`<!doctype html><style>${css} html,body{margin:0;background:#f0f}</style><body style="padding:40px;display:grid;gap:40px;justify-content:start">${[24, 34].map((h) => `<section data-case="short-${h}"><div class="cut probe" style="inline-size:200px;block-size:${h}px;--notch-x:100px;--notch-r:16px;--cut-drop:4px;--cut-paper:#fff;--cut-shadow:#00f"></div></section>`).join("")}</body>`);
-    for (const { id, grid } of await measure(tab)) {
+    for (const { grid } of await measure(tab)) {
       const h = grid.length;
       const bad = grid.flatMap((row, y) => {
         const c = row[100 - 2];
@@ -165,11 +167,12 @@ for (const name of browsers) {
       failed += ok ? 0 : 1;
       console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} 3300px strip at --notch-x: 90% has one top notch at 2970px${ok ? "" : `: ${runs} hole run(s), first at ${at}px`}`);
     }
-    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px"></div></div>`).join("")}</body>`);
-    for (const [c, scroll] of (await tab.evaluate(() => [...document.querySelectorAll(".box")].map((b) => [b.firstElementChild.className, b.scrollWidth])))) {
-      const ok = scroll === 90;
+    // A ticket whose stub fills it puts the tear line on its outer edge, where the line must not widen the scroll area.
+    await tab.setContent(`<!doctype html><style>${css}</style><body style="margin:0;padding:40px">${["cut", "cut pinked", "cut scalloped"].map((c) => `<div class="box" style="inline-size:90px;overflow:auto"><div class="${c}" style="--notch-x:7rem;block-size:60px"></div></div>`).join("")}${["ltr", "rtl"].map((d) => `<div class="box" dir="${d}" style="inline-size:112px;overflow:auto"><article class="cut ticket" style="--notch-x:7rem;--rule-weight:thick;block-size:60px"><div class="cut-stub"></div><div></div></article></div>`).join("")}</body>`);
+    for (const [c, scroll, width] of (await tab.evaluate(() => [...document.querySelectorAll(".box")].map((b) => [`${b.firstElementChild.className} ${b.dir || "ltr"}`, b.scrollWidth, b.clientWidth])))) {
+      const ok = scroll === width;
       failed += ok ? 0 : 1;
-      console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} 90px class="${c}" with --notch-x: 7rem scrolls ${scroll}px`);
+      console.log(`${ok ? "ok  " : "FAIL"} ${name} ${build} ${width}px class="${c}" with --notch-x: 7rem scrolls ${scroll}px`);
     }
     // The edge classes are decoration only: adding one to an existing layout must not move or resize anything in it.
     const layout = (classes, dir) =>

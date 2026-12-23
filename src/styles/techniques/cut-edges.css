@@ -92,9 +92,11 @@
   min-inline-size: 0;
   box-sizing: border-box;
 }
-/* The tear line: centred on the stub's inline end (the notch line), stopping at the notches' inner rims. Its box is
-   centred by auto margins in a containing block that runs one stub width past that edge, so no arithmetic on
-   --rule-weight is needed and keyword widths such as thick centre too. */
+/* The tear line: centred on the stub's inline end (the notch line), stopping at the notches' inner rims. A zero-width
+   box is centred there by auto margins in a containing block that runs one stub width past that edge, so no arithmetic
+   on --rule-weight is needed and keyword widths such as thick centre too. The dashes are its outline, which never
+   widens what a page can scroll; a zero-width box's outline is twice the weight across, so it is scaled to half, and
+   the caps at the block ends are clipped off. */
 .cut-stub::after {
   content: "";
   position: absolute;
@@ -102,7 +104,9 @@
   inset-inline: 0 -100%;
   inline-size: 0;
   margin-inline: auto;
-  border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
+  outline: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
+  scale: .5 1;
+  clip-path: inset(0 -100vw);
   pointer-events: none;
 }
 @media (forced-colors: active) {
