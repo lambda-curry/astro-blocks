@@ -8,7 +8,7 @@ import Field from "../../ui/Field.astro";
 
 // Empty: the form only builds a note to copy. To really send, set your site's EmDash form route, such as
 // "/_emdash/api/plugins/inquiries/submit", that redirects to this page (rendered on demand) with ?inquiry=sent or invalid.
-// It gets name, email, message, service, part, when and piece; the plugin's schema must list each one it should keep.
+// It gets name, email, message, service, part, when and piece; the customize notes have the plugin change that keeps the last four.
 const requestAction = "";
 const statusParam = "inquiry";
 const send = Boolean(requestAction);
@@ -52,7 +52,7 @@ const serviceLabels = services.map(({ value, name }) => ({ value, label: name })
 const prefill = (service?: string, part?: string, when?: string) => `?${new URLSearchParams({ ...(service && { service }), ...(part && { part }), ...(when && { when }) })}#workshop-request`;
 ---
 
-<section class="workshop-services" aria-labelledby="workshop-question">
+<section class="workshop-services" aria-labelledby="workshop-question" data-draft={send ? `workshop-request:${requestAction}` : undefined}>
   <div class="opening">
     <div class="rail">
       <h2 class="question" id="workshop-question">Worn, flat or wobbly?</h2>
@@ -154,13 +154,12 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
 <script>
   for (const root of document.querySelectorAll<HTMLElement>(".workshop-services")) {
     const form = root.querySelector<HTMLFormElement>("[data-request]");
-    // Send mode keeps the answers in this tab until the next page, to refill the form if the request is refused.
-    let kept = "[]";
-    try {
-      kept = sessionStorage.getItem("workshop-request") ?? kept;
-      sessionStorage.removeItem("workshop-request");
-    } catch {}
-    if (!form) continue;
+    // Send mode: a refused request's answers stay in this tab, through refreshes, until one is sent.
+    const draft = root.dataset.draft;
+    if (!form) {
+      try { sessionStorage.removeItem(draft!); } catch {}
+      continue;
+    }
     const status = root.querySelector<HTMLElement>("[data-request-status]")!;
     const fields = form.elements as unknown as Record<string, RadioNodeList & HTMLSelectElement>;
     const labelFor = (input: Element | null) => input?.closest("label")?.textContent?.trim() ?? "";
@@ -185,14 +184,28 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
           added.push(labelFor(when).toLowerCase());
         }
       }
-      // Cleared first, so tapping the same thing twice is announced twice.
+      // Cleared first, so a repeat tap is announced again.
       status.textContent = "";
       if (added.length) requestAnimationFrame(() => (status.textContent = `Added to your request: ${added.join(", ")}.`));
       return added.length > 0;
     };
+    if (draft) {
+      try {
+        const kept = root.querySelector("[data-invalid]") && sessionStorage.getItem(draft);
+        if (kept) form.reset();
+        for (const [name, value] of JSON.parse(kept || "[]")) {
+          const choice = pick(name, value);
+          if (choice) choice.checked = true;
+          else if (name !== "website") fields[name].value = value;
+        }
+      } catch {}
+      form.addEventListener("submit", () => {
+        try { sessionStorage.setItem(draft, JSON.stringify([...new FormData(form)])); } catch {}
+      });
+    }
     apply(new URLSearchParams(location.search));
     root.addEventListener("click", (event) => {
-      // A modified or middle click keeps its usual job, such as opening a new tab.
+      // Modified clicks keep their usual job.
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="?"]');
       if (!link || !root.contains(link)) return;
@@ -210,18 +223,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
       }
       root.querySelector<HTMLElement>("#workshop-request-title")?.focus();
     });
-    if (form.method === "post") {
-      if (root.querySelector("[data-invalid]"))
-        for (const [name, value] of JSON.parse(kept)) {
-          const choice = pick(name, value);
-          if (choice) choice.checked = true;
-          else if (name !== "website") fields[name].value = value;
-        }
-      form.addEventListener("submit", () => {
-        try { sessionStorage.setItem("workshop-request", JSON.stringify([...new FormData(form)])); } catch {}
-      });
-      continue;
-    }
+    if (draft) continue;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
@@ -491,7 +493,7 @@ const prefill = (service?: string, part?: string, when?: string) => `?${new URLS
     color: var(--ex-shop-stamp-ink);
     font-size: 0.75rem;
   }
-  /* Empty, it stays in the accessibility tree (so its first message is announced) but takes no space. */
+  /* Empty, it stays announceable but takes no space. */
   .request-status:empty,
   .trap {
     position: absolute;
