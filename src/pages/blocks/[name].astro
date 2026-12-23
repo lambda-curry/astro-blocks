@@ -198,6 +198,12 @@ const next = blocks[(index + 1) % blocks.length];
     gap: 1rem 2rem;
     margin-block-end: 1.25rem;
   }
+  /* The picker can wrap to the start of a line here, so its menu hangs from the whole bar and stays on the page. */
+  @media (max-width: 80rem) {
+    .bar :global(.theme-picker) {
+      position: static;
+    }
+  }
   .bar h2 {
     margin-inline-end: auto;
   }
