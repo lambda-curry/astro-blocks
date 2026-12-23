@@ -35,7 +35,8 @@ const sheets = themes.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.styles
     <span class="key">Style</span>
     <span class="now" data-theme-now>{current ? (current === "default" ? unthemed.label : themes.find(({ id }) => id === current)?.label) : unthemed.label}</span>
   </summary>
-  <nav aria-label="Preview style">
+  {/* Safari doesn't focus a clicked link. Focusable, the menu takes that focus itself; otherwise it lands outside and closes the menu before the click. */}
+  <nav aria-label="Preview style" tabindex="-1">
     <ul>
       {
         themes.map((theme) => {

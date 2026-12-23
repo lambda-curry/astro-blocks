@@ -140,7 +140,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       verified = true;
       assembly.classList.add("revealed");
     };
-    // An error page loads like any other, but only Canvas.astro marks its body. A failed pairing sheet has no rules.
+    // An error page loads like any other, but only Canvas.astro marks its body. A failed sheet has no rules.
     const dressed = (sheet: HTMLLinkElement) => {
       try {
         return Boolean(sheet.sheet?.cssRules.length);
@@ -148,6 +148,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         return false;
       }
     };
+    const linked = (sheets: HTMLElement[]) => sheets.every((sheet) => !sheet.matches("link") || dressed(sheet as HTMLLinkElement));
     const whole = (page: Document | null) => Boolean(page && page.readyState !== "loading" && page.body?.matches(".canvas")) && Array.from(page!.querySelectorAll<HTMLLinkElement>("link[data-pairing]")).every(dressed);
     const working = () => {
       if (!verified && !arriving && whole(live().contentDocument)) reveal();
@@ -194,7 +195,9 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         return true;
       }
       arriving = false;
-      if (!whole(next.contentDocument)) {
+      // A new style without its typeface isn't that style, so it doesn't replace a preview that works.
+      const page = next.contentDocument;
+      if (!whole(page) || (verified && wanted.style !== shown.style && !linked(leading(page!.body)))) {
         for (const frame of root.querySelectorAll("iframe.arriving")) frame.remove();
         return false;
       }
@@ -222,9 +225,9 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       const first = page.body.firstChild;
       for (const sheet of incoming) page.body.insertBefore(sheet, first);
       await within(Promise.all(ready), 4000);
-      if (!tokens.every((sheet) => !sheet.matches("link") || dressed(sheet as HTMLLinkElement))) {
+      if (!linked(incoming)) {
         incoming.forEach((sheet) => sheet.remove());
-        throw new Error("The style's token sheet didn't load");
+        throw new Error("The style's sheets didn't load");
       }
       await within(page.fonts.load(`${tile.weight} 40px ${tile.font}`), 600);
       if (turn !== latest) return incoming.forEach((sheet) => sheet.remove());
