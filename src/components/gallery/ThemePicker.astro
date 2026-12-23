@@ -83,7 +83,7 @@ const sheets = themes.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.styles
     picker.addEventListener("toggle", () => {
       for (const href of picker.dataset.sheets?.split(" ") ?? []) {
         if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) continue;
-        document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
+        document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
       }
     }, { once: true });
     picker.addEventListener("keydown", (event) => {

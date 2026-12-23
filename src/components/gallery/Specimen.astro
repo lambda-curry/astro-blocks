@@ -112,7 +112,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     const dress = (style: string) => {
       let wanted = dresses.get(style);
       if (!wanted) {
-        wanted = fetch(canvas(state.block, style)).then(async (response) => {
+        wanted = fetch(canvas(state.block, style), { signal: AbortSignal.timeout(4000) }).then(async (response) => {
           if (!response.ok) throw new Error(String(response.status));
           const page = new DOMParser().parseFromString(await response.text(), "text/html");
           const { theme, style: site } = page.documentElement.dataset;
@@ -127,10 +127,25 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     let latest = 0;
     // A newer choice discards a frame that is still arriving, so that choice has to load its own.
     let arriving = false;
+    // Nothing on the plate works: the placeholder stays, and the current choice can be tried again.
+    let broken = false;
 
     const live = () => find<HTMLIFrameElement>("iframe[data-live]");
     const assembly = find(".assembly");
-    const reveal = () => assembly.classList.add("revealed");
+    const reveal = () => {
+      broken = false;
+      assembly.classList.remove("failed");
+      assembly.classList.add("revealed");
+    };
+    // An error page loads like any other, but only Canvas.astro marks its body. A failed pairing sheet has no rules.
+    const dressed = (sheet: HTMLLinkElement) => {
+      try {
+        return Boolean(sheet.sheet?.cssRules.length);
+      } catch {
+        return false;
+      }
+    };
+    const whole = (page: Document | null) => Boolean(page?.body?.matches(".canvas")) && Array.from(page!.querySelectorAll<HTMLLinkElement>("link[data-pairing]")).every(dressed);
     const ready = async (frame: HTMLIFrameElement) => {
       const current = frame.contentDocument;
       if (!current || current.URL === "about:blank" || current.readyState !== "complete") {
@@ -154,7 +169,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     // The first iframe may already be cached by the time this module runs.
     const initial = live();
     within(ready(initial), 8000).then(() => {
-      if (initial.isConnected) reveal();
+      if (!initial.isConnected || latest) return;
+      const page = initial.contentDocument;
+      const waiting = page && (page.URL === "about:blank" || page.readyState !== "complete");
+      if (waiting || whole(page)) return reveal();
+      broken = true;
+      show({});
     });
     // False when the canvas didn't arrive; the frame that was working stays.
     const load = async (turn: number) => {
@@ -165,15 +185,14 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       next.src = canvas(state.block, state.style);
       next.title = `${find("[data-block-title]").textContent}, live`;
       next.classList.add("arriving");
-      old.before(next);
+      old.parentElement!.insertBefore(next, old);
       await within(ready(next), 8000);
       if (turn !== latest) {
         next.remove();
         return true;
       }
       arriving = false;
-      // An error page loads like any other, but only Canvas.astro marks its body.
-      if (!next.contentDocument?.body?.matches(".canvas")) {
+      if (!whole(next.contentDocument)) {
         for (const frame of root.querySelectorAll("iframe.arriving")) frame.remove();
         return false;
       }
@@ -189,15 +208,20 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       const { theme, style, sheets } = await dress(wanted);
       if (turn !== latest) return;
       // Until its first response lands, a frame holds a blank document that already counts as complete.
-      if (!page?.body || page.URL === "about:blank" || page.readyState !== "complete") return load(turn);
+      if (!page?.body?.matches(".canvas") || page.readyState !== "complete") return load(turn);
       const before = leading(page.body);
       const incoming = sheets.map((sheet) => page.importNode(sheet, true));
       // Font faces may join early; the sheet that sets the tokens waits, switched off, for the swap itself.
       const tokens = incoming.filter((sheet) => sheet.matches("[data-pairing], [data-site-style]"));
       for (const sheet of tokens) sheet.setAttribute("media", "not all");
       const ready = incoming.filter((sheet) => sheet instanceof (page.defaultView as Window & typeof globalThis).HTMLLinkElement).map((sheet) => new Promise((resolve) => ["load", "error"].forEach((type) => sheet.addEventListener(type, resolve, { once: true }))));
-      page.body.prepend(...incoming);
-      await within(Promise.all(ready), 1500);
+      const first = page.body.firstChild;
+      for (const sheet of incoming) page.body.insertBefore(sheet, first);
+      await within(Promise.all(ready), 4000);
+      if (!tokens.every((sheet) => !sheet.matches("link") || dressed(sheet as HTMLLinkElement))) {
+        incoming.forEach((sheet) => sheet.remove());
+        throw new Error("The style's token sheet didn't load");
+      }
       await within(page.fonts.load(`${tile.weight} 40px ${tile.font}`), 600);
       if (turn !== latest) return incoming.forEach((sheet) => sheet.remove());
       const swap = () => {
@@ -215,7 +239,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         const wipe = page.createElement("style");
         wipe.id = "wipe";
         wipe.textContent = "::view-transition-old(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){animation:wipe .42s cubic-bezier(.65,0,.2,1);mix-blend-mode:normal}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}";
-        page.head.append(wipe);
+        page.head.appendChild(wipe);
       }
       const transition = page.startViewTransition(swap);
       transition.ready.catch(() => undefined);
@@ -243,6 +267,13 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         url.searchParams.set("style", link.dataset.style ?? state.style);
         link.href = url.pathname + url.search + url.hash;
       }
+      // The catalog's style links carry this choice too, for one opened in a new tab.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-theme-picker] a[data-theme]")) {
+        const url = new URL(link.href);
+        url.searchParams.set("block", state.block);
+        url.searchParams.set("style", state.style);
+        link.href = url.search;
+      }
       const yours = find("[data-yours]");
       Object.assign(yours.style, { color: tile.phrase, fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
       yours.style.setProperty("--yours", tile.scale);
@@ -261,20 +292,21 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       Object.assign(state, change);
       const { name, tile } = label();
       const announce = find("[data-announce]");
-      announce.textContent = name;
-      const loaded = await (newBlock || arriving ? load(turn) : restyle(turn, tile)).catch(() => turn !== latest || load(turn));
+      announce.textContent = "";
+      const loaded = await (newBlock || arriving || broken ? load(turn) : restyle(turn, tile)).catch(() => turn !== latest || load(turn));
       if (turn !== latest) return;
       if (loaded === false) {
-        Object.assign(state, shown);
-        announce.textContent = `${name} didn't load. Still showing ${label().name}.`;
-      }
+        if (broken) assembly.classList.add("failed");
+        else Object.assign(state, shown);
+        announce.textContent = `${name} didn't load. ${broken ? "Choose it again to retry." : `Still showing ${label().name}.`}`;
+      } else announce.textContent = name;
       root.dataset.settled = `${state.block} ${state.style}`;
     };
     root.addEventListener("click", (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-style], a[data-block-link]");
       if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
       event.preventDefault();
-      if (link.hasAttribute("aria-current")) return;
+      if (link.hasAttribute("aria-current") && (arriving || !broken)) return;
       show(link.dataset.style ? { style: link.dataset.style } : { block: link.dataset.blockLink! });
     });
     // Fetch a style as soon as someone reaches for it, so the change itself has nothing to wait for.
@@ -351,6 +383,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     animation: uncover 0s 9s forwards;
   }
   @keyframes uncover { to { visibility: hidden; } }
+  .assembly.failed { animation: none; }
   .assembly.revealed { opacity: 0; visibility: hidden; }
   @media (scripting: none) { .assembly { display: none; } }
   .assembly :where(span) {
