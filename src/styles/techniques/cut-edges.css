@@ -24,19 +24,20 @@
   --_r: var(--notch-r, 12px);
   --_e: var(--edge, 10px);
   --_d: var(--cut-drop, 3px);
-  /* One circle per edge, centred on the notch line and cut out of a full layer, so no strip is ever wide enough for a second notch. */
+  /* One circle per edge, centred on the notch line; the full layer minus the circles' union (so circles that overlap on
+     a short surface stay cut), and no strip is ever wide enough for a second notch. */
   --_t: calc(2 * var(--_r) + 2px);
   --_mask:
+    linear-gradient(#000 0 0) border-box,
     radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(-1 * (var(--_r) + 1px)) / var(--_t) var(--_t) no-repeat content-box border-box,
-    radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(100% + var(--_r) + 1px) / var(--_t) var(--_t) no-repeat content-box border-box,
-    linear-gradient(#000 0 0) border-box;
+    radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(100% + var(--_r) + 1px) / var(--_t) var(--_t) no-repeat content-box border-box;
   /* The shadow sits --cut-drop lower, so its notch circles grow by the drop and cover the paper's notch whole. */
   --_rs: calc(var(--_r) + var(--_d));
   --_ts: calc(2 * var(--_rs) + 2px);
   --_shadow-mask:
+    linear-gradient(#000 0 0) border-box,
     radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(-1 * (var(--_rs) + 1px)) / var(--_ts) var(--_ts) no-repeat content-box border-box,
-    radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(100% + var(--_rs) + 1px) / var(--_ts) var(--_ts) no-repeat content-box border-box,
-    linear-gradient(#000 0 0) border-box;
+    radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(100% + var(--_rs) + 1px) / var(--_ts) var(--_ts) no-repeat content-box border-box;
   position: relative;
   isolation: isolate;
 }
@@ -66,7 +67,7 @@
   padding-inline: min(var(--_x), 100%) calc(100% - var(--_x));
   pointer-events: none;
   mask: var(--_mask);
-  mask-composite: exclude;
+  mask-composite: subtract, add;
 }
 .cut::before {
   z-index: -1;
@@ -75,7 +76,7 @@
 .cut::after {
   z-index: -2;
   mask: var(--_shadow-mask);
-  mask-composite: exclude;
+  mask-composite: subtract, add;
   background: var(--cut-shadow, color-mix(in oklab, var(--color-text, #1b1f22) 25%, transparent));
   translate: var(--cut-offset, 0 var(--_d));
 }
@@ -91,12 +92,16 @@
   min-inline-size: 0;
   box-sizing: border-box;
 }
-/* The tear line: on the stub's inline end, where 0.1.1 drew its border, but stopping at the notches' inner rims. */
+/* The tear line: centred on the stub's inline end (the notch line), stopping at the notches' inner rims. Its box is
+   centred by auto margins in a containing block that runs one stub width past that edge, so no arithmetic on
+   --rule-weight is needed and keyword widths such as thick centre too. */
 .cut-stub::after {
   content: "";
   position: absolute;
   inset-block: var(--_r, 0px);
-  inset-inline-end: 0;
+  inset-inline: 0 -100%;
+  inline-size: 0;
+  margin-inline: auto;
   border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
   pointer-events: none;
 }

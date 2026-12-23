@@ -139,9 +139,22 @@ for (const name of browsers) {
       const [, weight, dir] = sample.id.split("-");
       const failures = weight === "0"
         ? judge(sample, { dir, x: 112 }, "bare").concat(sample.grid.some((row) => row.includes("r")) ? ["--rule-weight: 0 still draws a tear line"] : [])
-        : judge(sample, { dir, x: 112 }, "ticket", 4);
+        : judge(sample, { dir, x: 112 }, "ticket");
       failed += failures.length ? 1 : 0;
       console.log(`${failures.length ? "FAIL" : "ok  "} ${name} ${build} ticket --rule-weight: ${weight} ${dir}${failures.length ? `: ${failures.join("; ")}` : ""}`);
+    }
+    // Short surfaces, where the top and bottom circles (and the shadow's wider ones) overlap: the notch column must
+    // stay a hole through both circles, with no paper or shadow restored where they meet.
+    await tab.setContent(`<!doctype html><style>${css} html,body{margin:0;background:#f0f}</style><body style="padding:40px;display:grid;gap:40px;justify-content:start">${[24, 34].map((h) => `<section data-case="short-${h}"><div class="cut probe" style="inline-size:200px;block-size:${h}px;--notch-x:100px;--notch-r:16px;--cut-drop:4px;--cut-paper:#fff;--cut-shadow:#00f"></div></section>`).join("")}</body>`);
+    for (const { id, grid } of await measure(tab)) {
+      const h = grid.length;
+      const bad = grid.flatMap((row, y) => {
+        const c = row[100 - 2];
+        const inCircle = y < 16 || y >= h - 16;
+        return (inCircle && c !== "h") || c === "s" ? [`${y}:${c}`] : [];
+      });
+      failed += bad.length ? 1 : 0;
+      console.log(`${bad.length ? "FAIL" : "ok  "} ${name} ${build} ${h}px-high surface keeps both notches cut${bad.length ? `: rows ${bad.slice(0, 6).join(" ")}` : ""}`);
     }
     await tab.setContent(`<!doctype html><style>${css} html,body{margin:0;background:#f0f}</style><body style="padding:40px"><section data-case="strip"><div class="cut probe" style="inline-size:3300px;block-size:80px;--notch-x:90%;--notch-r:${R}px;--cut-paper:#fff;--cut-shadow:#00f"></div></section></body>`);
     {

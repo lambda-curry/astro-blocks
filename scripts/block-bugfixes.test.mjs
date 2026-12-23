@@ -1578,16 +1578,20 @@ test("cut-edges positions its notches without a direction selector, as written a
     assert.doesNotMatch(source, directionSelector, `cut-edges.css ${label} must not select on direction`);
   }
   // The notch circles are placed from a content box shrunk onto the notch line by logical padding (never past the
-  // surface), and cut out of a full layer, which only works if the lowered build keeps a prefixed exclude.
+  // surface), and their union is subtracted from a full layer, which only works if the lowered build keeps the
+  // prefixed composite.
   const pseudo = rulesMatching(css, /^\.cut::before,\s*\.cut::after$/).filter(({ body }) => /mask:/.test(body));
   assert.equal(pseudo.length, 1, "expected one masked .cut::before, .cut::after rule");
   assert.match(pseudo[0].body, /padding-inline:\s*min\(var\(--_x\),\s*100%\)\s+calc\(100% - var\(--_x\)\)/);
   assert.match(lowered, /padding-inline:min\(var\(--_x\), ?100%\) ?calc\(100% - var\(--_x\)\)/, "the lowered build must keep logical padding");
-  assert.match(lowered, /-webkit-mask-composite:xor/, "the lowered build must keep the notch cut-out for WebKit");
+  assert.match(lowered, /-webkit-mask-composite:source-out,\s?source-over/, "the lowered build must keep the notch cut-out for WebKit");
   // The tear line is a pseudo-element that stops at the notches' rims, not a stub border running through the holes,
-  // and its position takes no arithmetic on --rule-weight, so keyword widths such as thick keep it in place.
+  // and it is centred on the stub's end by auto margins, with no arithmetic on --rule-weight, so keyword widths such
+  // as thick stay centred.
   assert.doesNotMatch(rulesMatching(css, /^\.cut-stub$/)[0].body, /(?:^|[;\s])border[\w-]*\s*:/);
   const tear = rulesMatching(css, /^\.cut-stub::after$/)[0]?.body ?? "";
   assert.match(tear, /inset-block:\s*var\(--_r/);
-  assert.match(tear, /inset-inline-end:\s*0\s*;/);
+  assert.match(tear, /inset-inline:\s*0\s+-100%\s*;/);
+  assert.match(tear, /margin-inline:\s*auto\s*;/);
+  assert.doesNotMatch(tear, /calc\([^)]*--rule-weight/);
 });
