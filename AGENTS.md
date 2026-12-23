@@ -72,7 +72,7 @@ Release checklist (site-only gallery sync follows the platform pin; record galle
   4. Would it survive a legitimate refactor?
 - Add a rule to `scripts/build-registry.mjs` only when breaking it breaks installs or consumers. Taste stays with the [quality playbook](docs/quality-playbook.md).
 - **CI** (`check.yml`) runs `npm run check`, `npm run validate` and `astro build`.
-- **On demand**, run `npm run shots` (see Commands) before changing a block's defaults or tokens, and `node scripts/shots-probe.mjs` plus `--self-test` after changing its image or display-text checks.
+- **On demand**, run `npm run shots` (see Commands) before changing a block's defaults or tokens, and `node scripts/shots-probe.mjs` plus `--self-test` after changing its image or display-text checks, and `node scripts/cut-edges-probe.mjs` after changing `cut-edges.css`: it measures notch, tear-line and shadow pixels in Chromium and WebKit, in every reading direction, as written and as the hosted build lowers it (`--css <file>` checks another copy).
 - Every site that installs a block faces Site Boulder's hosted `check_site`, which runs `astro check` with Cloudflare's Workers types. Their `Element.append` shadows the DOM's, so move nodes with `appendChild` in client scripts.
 - Retire a check only after its replacement fails on the same defect, and say which check now owns it.
 - TypeScript stays on 6.x: `astro check` (`@astrojs/check` 0.9.x) needs TypeScript's JavaScript API and doesn't support TypeScript 7. Revisit when it does.

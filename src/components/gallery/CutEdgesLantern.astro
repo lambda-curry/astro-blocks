@@ -1,0 +1,398 @@
+---
+// The Blue Lantern, a late-night jazz room, as a short page: the cut marks the boundary between the programme's time
+// column and its sets. The full-width programme band carries one pair of notches on that line; the booking slip repeats
+// the cut at a smaller radius on the same line and adds the dashed tear; the artist bio stays plain. Stock cut-edges.css,
+// art-directed only through its knobs. edges={false} renders the identical markup without the cut classes.
+import catalog from "../../data/gallery-catalog.json";
+import "../../styles/techniques/cut-edges.css";
+
+interface Props {
+  edges?: boolean;
+}
+const { edges = true } = Astro.props;
+type FontItem = { font?: { stylesheet: string; stack: string } } | undefined;
+const font = (slug: string) => catalog.items.find(({ name }) => name === `font-${slug}`) as FontItem;
+const faces = ["instrument-serif", "instrument-sans"].flatMap((slug) => font(slug)?.font?.stylesheet ?? []);
+const stack = (slug: string, fallback: string) => font(slug)?.font?.stack ?? fallback;
+const tokens = `--bl-display: ${stack("instrument-serif", "Georgia, serif")}; --bl-body: ${stack("instrument-sans", "system-ui, sans-serif")};`;
+
+const sets = [
+  { day: "Wed 10", time: "21:00", title: "Standards, slowly", who: "Marta Quell, solo piano", price: "£8" },
+  { day: "Thu 11", time: "21:00", title: "Hard bop night", who: "The Wick Lane Quintet", price: "£12" },
+  { day: "Fri 12", time: "21:00", title: "Early set", who: "Ines Okafor Trio", price: "£15" },
+  { day: "Fri 12", time: "23:00", title: "The late set", who: "Ines Okafor Trio with Sol Abara, tenor", price: "£18", late: true },
+  { day: "Sat 13", time: "22:00", title: "Open session", who: "House band; bring an instrument", price: "Free" },
+];
+---
+
+{faces.map((href) => <link rel="stylesheet" href={href} />)}
+<div class="bl" style={tokens}>
+  <header class="bl-mast">
+    <p class="bl-name">The Blue Lantern</p>
+    <nav aria-label="The Blue Lantern">
+      <a href="/programme">Programme</a>
+      <a href="/tables">Tables</a>
+      <a href="/find-us">Find us</a>
+    </nav>
+  </header>
+
+  <section class:list={["bl-program", edges && "cut"]} aria-labelledby="bl-program-title">
+    <div class="bl-row bl-head">
+      <p class="bl-label">This week</p>
+      <div>
+        <h3 id="bl-program-title">Two sets a night, Wednesday to Saturday</h3>
+        <p>Doors at 20:00. The kitchen serves until 00:30.</p>
+      </div>
+    </div>
+    <ol class="bl-sets" role="list">
+      {
+        sets.map((set) => (
+          <li class:list={["bl-row", set.late && "bl-late"]}>
+            <p class="bl-when">
+              <span>{set.day}</span>
+              <strong>{set.time}</strong>
+            </p>
+            <div class="bl-what">
+              <p class="bl-title">{set.title}</p>
+              <p>{set.who}</p>
+            </div>
+            <p class="bl-price">{set.price}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <div class="bl-pair">
+    <section class="bl-bio" aria-labelledby="bl-bio-title">
+      <p class="bl-label">Friday</p>
+      <h3 id="bl-bio-title">Ines Okafor Trio</h3>
+      <p>
+        Okafor learned the piano in her grandmother's church in Peckham and still plays the hymns she grew up on, slowed
+        until they turn into ballads. The trio has held a Friday at the Lantern since 2019.
+      </p>
+      <p>For the late set, the tenor player Sol Abara joins them for a set of Wayne Shorter tunes.</p>
+    </section>
+
+    <article class:list={["bl-slip", edges && "cut ticket"]} aria-labelledby="bl-slip-title">
+      <div class:list={["bl-stub", edges && "cut-stub"]}>
+        <span>Fri 12 Dec</span>
+        <strong>23:00</strong>
+        <span>Late set</span>
+      </div>
+      <div class="bl-slip-body">
+        <h3 id="bl-slip-title">Reserve a table</h3>
+        <p>Tables for two or four. £18 cover, paid at the door. We hold tables until 23:15.</p>
+        <a href="/tables/late-set">Book the late set</a>
+      </div>
+    </article>
+  </div>
+
+  <footer class="bl-foot">
+    <p>14 Wick Lane, Hackney Wick · Wednesday to Saturday, 20:00–01:30 · Step-free entrance on Mill Street</p>
+  </footer>
+</div>
+
+<style>
+  /* The Lantern's theme: plum-black room, oxblood programme band, cream paper for the slip, amber for the one action. */
+  .bl {
+    --bl-bg: #140f16;
+    --bl-ink: #f6efe3;
+    --bl-muted: #cdbfae;
+    --bl-band: #5c1a29;
+    --bl-paper: #f3e7d2;
+    --bl-paper-ink: #1d1418;
+    --bl-amber: #e8a948;
+    /* The programme's time column, and the line both cuts sit on. */
+    --bl-time: 5.5rem;
+    container: bl / inline-size;
+    box-sizing: border-box;
+    display: grid;
+    gap: clamp(2rem, 6cqi, 3.5rem);
+    padding: clamp(1.25rem, 4cqi, 2.5rem) 0 clamp(1.5rem, 4cqi, 2.5rem);
+    background: var(--bl-bg);
+    color: var(--bl-ink);
+    font-family: var(--bl-body);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .bl p,
+  .bl h3,
+  .bl ol {
+    margin: 0;
+  }
+  .bl a {
+    color: inherit;
+  }
+  .bl a:focus-visible {
+    outline: 2px solid var(--bl-amber);
+    outline-offset: 2px;
+  }
+  .bl-mast,
+  .bl-pair,
+  .bl-foot {
+    padding-inline: clamp(1.25rem, 4cqi, 2.5rem);
+  }
+  .bl-mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+  .bl-name {
+    font-family: var(--bl-display);
+    font-size: clamp(1.75rem, 1.2rem + 3cqi, 2.6rem);
+    font-style: italic;
+    line-height: 1;
+  }
+  .bl-mast nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .bl-mast nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    text-decoration: none;
+  }
+  .bl-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--bl-muted);
+  }
+
+  /* The programme band: a full-width plate whose notches sit on the line between times and sets. */
+  .bl-program {
+    --notch-x: var(--bl-time);
+    --notch-r: 15px;
+    --cut-paper: var(--bl-band);
+    --cut-shadow: transparent;
+    padding-block: 1.75rem;
+    background: var(--bl-band);
+  }
+  .bl-program.cut {
+    background: none;
+  }
+  .bl-row {
+    display: grid;
+    grid-template-columns: var(--bl-time) minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .bl-row > :first-child {
+    padding-inline: clamp(1rem, 3cqi, 2.5rem) 0.75rem;
+  }
+  .bl-row > :not(:first-child) {
+    padding-inline: 1rem clamp(1.25rem, 4cqi, 2.5rem);
+  }
+  .bl-head {
+    padding-block-end: 1.25rem;
+  }
+  .bl-head h3 {
+    font-family: var(--bl-display);
+    font-size: clamp(1.6rem, 1.1rem + 2.6cqi, 2.6rem);
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .bl-head h3 + p {
+    margin-block-start: 0.5rem;
+    color: var(--bl-muted);
+  }
+  .bl-sets {
+    padding: 0;
+    list-style: none;
+  }
+  .bl-sets li {
+    padding-block: 0.8rem;
+    border-block-start: 1px solid color-mix(in oklab, var(--bl-ink) 22%, transparent);
+  }
+  .bl-when {
+    display: grid;
+    font-size: 0.8125rem;
+    color: var(--bl-muted);
+  }
+  .bl-when strong {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--bl-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .bl-title {
+    font-family: var(--bl-display);
+    font-size: 1.35rem;
+    line-height: 1.15;
+  }
+  .bl-what p:not(.bl-title) {
+    color: var(--bl-muted);
+  }
+  .bl-price {
+    grid-column: 2;
+    font-variant-numeric: tabular-nums;
+  }
+  .bl-late .bl-title {
+    color: var(--bl-amber);
+  }
+
+  .bl-pair {
+    display: grid;
+    gap: 2rem;
+  }
+  .bl-bio {
+    display: grid;
+    gap: 0.6rem;
+    max-inline-size: 34rem;
+  }
+  .bl-bio h3 {
+    font-family: var(--bl-display);
+    font-size: clamp(1.6rem, 1.2rem + 2cqi, 2.2rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  /* The booking slip: the same cut at a smaller radius, on the same line, with the tear. */
+  .bl-slip {
+    --notch-x: calc(var(--bl-time) - clamp(1.25rem, 4cqi, 2.5rem));
+    --notch-r: 9px;
+    --cut-paper: var(--bl-paper);
+    --cut-shadow: color-mix(in oklab, var(--bl-band) 80%, black);
+    --cut-drop: 4px;
+    --color-rule: color-mix(in oklab, var(--bl-paper-ink) 45%, transparent);
+    --rule-weight: 1.5px;
+    display: grid;
+    grid-template-columns: var(--notch-x) minmax(0, 1fr);
+    align-self: start;
+    color: var(--bl-paper-ink);
+    background: var(--bl-paper);
+  }
+  .bl-slip.cut {
+    background: none;
+  }
+  .bl-stub {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: 1rem 0.35rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .bl-stub strong {
+    font-size: 1.15rem;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .bl-slip-body {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.25rem 1.25rem 1.1rem;
+  }
+  .bl-slip-body h3 {
+    font-family: var(--bl-display);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+  .bl-slip-body a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+    margin-block-start: 0.25rem;
+    padding: 0.4rem 0.9rem;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: var(--bl-paper-ink);
+    line-height: 1.2;
+    text-wrap: balance;
+    color: var(--bl-paper);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .bl-slip-body a:focus-visible {
+    outline-color: var(--bl-paper-ink);
+    outline-offset: 3px;
+  }
+  .bl-foot {
+    font-size: 0.875rem;
+    color: var(--bl-muted);
+  }
+
+  /* Under about 14rem (a phone at 150-200% text) a time column cannot hold "21:00": the rows stack and
+     both cuts move to one line 2rem in, which the slip, one 0.75rem gutter in, reaches at 1.25rem. */
+  @container bl (max-width: 14rem) {
+    .bl > * {
+      --bl-time: 2rem;
+    }
+    .bl-mast,
+    .bl-pair,
+    .bl-foot {
+      padding-inline: 0.75rem;
+    }
+    .bl-row,
+    .bl-sets .bl-row,
+    .bl-slip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bl-slip {
+      --notch-x: calc(var(--bl-time) - 0.75rem);
+    }
+    .bl-row > :first-child,
+    .bl-row > :not(:first-child) {
+      padding-inline: 0.75rem;
+    }
+    .bl-slip-body {
+      padding-inline: 0.75rem;
+    }
+    .bl-slip-body a {
+      justify-self: stretch;
+      justify-content: center;
+      text-align: center;
+    }
+    .bl-price {
+      grid-column: auto;
+    }
+    .bl-stub {
+      justify-items: start;
+      padding: 1rem 0.75rem 0;
+      text-align: start;
+    }
+    .bl-stub::after {
+      display: none;
+    }
+  }
+
+  /* A query styles the container's children, so the column width is set on them. */
+  @container bl (min-width: 34rem) {
+    .bl > * {
+      --bl-time: 8rem;
+    }
+    .bl-stub strong {
+      font-size: 1.35rem;
+    }
+    .bl-sets .bl-row {
+      grid-template-columns: var(--bl-time) minmax(0, 1fr) auto;
+    }
+    .bl-price {
+      grid-column: auto;
+    }
+  }
+  @container bl (min-width: 52rem) {
+    .bl > * {
+      --bl-time: 10.5rem;
+    }
+    /* The slip keeps the inline start, so its tear line stays under the programme's notches. */
+    .bl-pair {
+      grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 6cqi, 5rem);
+    }
+    .bl-slip {
+      grid-row: 1;
+      grid-column: 1;
+    }
+  }
+</style>

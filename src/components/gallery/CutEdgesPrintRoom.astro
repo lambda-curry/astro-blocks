@@ -1,0 +1,334 @@
+---
+// Bellfield Print Room, a hand block-printing studio, as a short page: the cut marks a change of material. A pinked edge
+// finishes the full-bleed photograph of the archive cloth the studio reprints, so the page below starts where the
+// shears stopped; a smaller pinked repeat trims each swatch label in the ordering section; the price list stays plain.
+// The photograph is the paper layer (--cut-paper takes an image), so the picture follows the edge and no text sits
+// under the mask. Stock cut-edges.css. edges={false} renders the identical markup without the cut classes.
+import catalog from "../../data/gallery-catalog.json";
+import galleryMedia from "../../data/gallery-media-urls.json";
+import "../../styles/techniques/cut-edges.css";
+
+interface Props {
+  edges?: boolean;
+}
+const { edges = true } = Astro.props;
+const media = (path: string) => (galleryMedia.urls as Record<string, string>)[path] ?? path;
+type FontItem = { font?: { stylesheet: string; stack: string } } | undefined;
+const font = (slug: string) => catalog.items.find(({ name }) => name === `font-${slug}`) as FontItem;
+const faces = ["alegreya", "source-sans-3"].flatMap((slug) => font(slug)?.font?.stylesheet ?? []);
+const stack = (slug: string, fallback: string) => font(slug)?.font?.stack ?? fallback;
+const cloth = media("/gallery/cma-1928-188.jpg");
+const tokens = `--pr-display: ${stack("alegreya", "Georgia, serif")}; --pr-body: ${stack("source-sans-3", "system-ui, sans-serif")}; --pr-cloth: url("${cloth}");`;
+
+const swatches = [
+  { name: "Madder on ecru", note: "The 1785 colours: red, plum and sage", chip: "#9d3b37", href: "/swatches/ormond-madder" },
+  { name: "Indigo on ecru", note: "One blue, printed twice for depth", chip: "#2e4068", href: "/swatches/ormond-indigo" },
+  { name: "Weld on linen", note: "Yellow and green on a heavier linen", chip: "#b8952f", href: "/swatches/ormond-weld" },
+];
+const prices = [
+  ["Cotton, 140 cm wide", "£38 a metre"],
+  ["Linen, 138 cm wide", "£46 a metre"],
+  ["Cutting", "To the nearest 10 cm, from 1 metre"],
+  ["Printing time", "About three weeks; we email when your length is dry"],
+  ["UK delivery", "£6, free on orders over £150"],
+];
+---
+
+{faces.map((href) => <link rel="stylesheet" href={href} />)}
+<div class="pr" style={tokens}>
+  <header class="pr-mast">
+    <p class="pr-name">Bellfield Print Room</p>
+    <nav aria-label="Bellfield Print Room">
+      <a href="/cloth">Cloth</a>
+      <a href="/swatches">Swatches</a>
+      <a href="/studio">Studio</a>
+    </nav>
+  </header>
+
+  <section class="pr-intro" aria-labelledby="pr-title">
+    <p class="pr-label">New this winter</p>
+    <h3 id="pr-title">Ormond, reprinted by hand</h3>
+    <p>
+      We cut new blocks from a French cotton printed around 1785 and print it by hand in three colourways, one colour at a
+      time. Every length is cut to order.
+    </p>
+  </section>
+
+  <figure class="pr-cloth-figure">
+    <div
+      class:list={["pr-cloth", edges && "cut pinked"]}
+      role="img"
+      aria-label="Block-printed cotton with large red, plum and blue flowers and sage leaves on trailing stems, on an ecru ground."
+    >
+    </div>
+    <figcaption>The 1785 cotton the blocks were cut from. Cleveland Museum of Art, 1928.188.</figcaption>
+  </figure>
+
+  <section class="pr-order" aria-labelledby="pr-order-title">
+    <div class="pr-order-head">
+      <h3 id="pr-order-title">Order a swatch first</h3>
+      <p>Swatches are 15 × 15 cm, £2 each and posted free, so you can see the colour in your own light.</p>
+    </div>
+    <ul class="pr-swatches" role="list">
+      {
+        swatches.map((s) => (
+          <li class:list={["pr-swatch", edges && "cut pinked"]} style={`--chip: ${s.chip};`}>
+            <span class="pr-chip" aria-hidden="true" />
+            <p class="pr-swatch-name">Ormond · {s.name}</p>
+            <p>{s.note}</p>
+            <a href={s.href} aria-label={`Order a swatch of Ormond, ${s.name.toLowerCase()}`}>Order a swatch</a>
+          </li>
+        ))
+      }
+    </ul>
+    <dl class="pr-prices">
+      {
+        prices.map(([term, value]) => (
+          <div>
+            <dt>{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <footer class="pr-foot">
+    <p>Unit 3, Tanner's Yard, Bellfield · Studio open Thursday to Saturday, 10:00–17:00</p>
+  </footer>
+</div>
+
+<style>
+  /* The print room's theme: ecru ground, madder ink, a sage rule. */
+  .pr {
+    --pr-bg: #f4efe4;
+    --pr-ink: #2a1c18;
+    --pr-muted: #5d4c42;
+    --pr-madder: #8f2f2b;
+    --pr-label-paper: #fffaf0;
+    --pr-rule: color-mix(in oklab, var(--pr-ink) 24%, transparent);
+    --pr-gutter: clamp(1.25rem, 4cqi, 2.75rem);
+    container: pr / inline-size;
+    box-sizing: border-box;
+    display: grid;
+    gap: clamp(1.75rem, 5cqi, 3rem);
+    padding-block: clamp(1.25rem, 4cqi, 2.5rem);
+    background: var(--pr-bg);
+    color: var(--pr-ink);
+    font-family: var(--pr-body);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .pr p,
+  .pr h3,
+  .pr ul,
+  .pr dl,
+  .pr dd,
+  .pr figure {
+    margin: 0;
+  }
+  .pr a {
+    color: inherit;
+  }
+  .pr a:focus-visible {
+    outline: 2px solid var(--pr-madder);
+    outline-offset: 2px;
+  }
+  .pr-mast,
+  .pr-intro,
+  .pr-order,
+  .pr-foot,
+  .pr-cloth-figure figcaption {
+    padding-inline: var(--pr-gutter);
+  }
+  .pr-mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+  .pr-name {
+    font-family: var(--pr-display);
+    font-size: clamp(1.5rem, 1.1rem + 2.4cqi, 2.2rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .pr-mast nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .pr-mast nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    text-decoration: none;
+  }
+  .pr-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pr-madder);
+  }
+  .pr-intro {
+    display: grid;
+    gap: 0.6rem;
+    max-inline-size: 44rem;
+  }
+  .pr-intro h3 {
+    font-family: var(--pr-display);
+    font-size: clamp(2.1rem, 1.3rem + 5cqi, 4.25rem);
+    font-weight: 500;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .pr-intro h3 + p {
+    max-inline-size: 36em;
+    font-size: 1.0625rem;
+  }
+
+  /* The archive cloth, edge to edge, its bottom edge pinked so the ordering section starts at the cut. */
+  .pr-cloth-figure {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .pr-cloth {
+    --edge: 14px;
+    --cut-paper: var(--pr-cloth) 50% 40% / cover;
+    --cut-shadow: transparent;
+    block-size: clamp(13rem, 42cqi, 30rem);
+    background: var(--pr-cloth) 50% 40% / cover;
+  }
+  .pr-cloth.cut {
+    background: none;
+  }
+  @media (forced-colors: active) {
+    .pr-cloth.cut {
+      background: var(--pr-cloth) 50% 40% / cover;
+    }
+  }
+  .pr-cloth-figure figcaption {
+    font-size: 0.8125rem;
+    color: var(--pr-muted);
+  }
+
+  .pr-order {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pr-order-head {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: 40rem;
+  }
+  .pr-order-head h3 {
+    font-family: var(--pr-display);
+    font-size: clamp(1.6rem, 1.2rem + 2cqi, 2.3rem);
+    font-weight: 500;
+    line-height: 1.05;
+  }
+  .pr-swatches {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  /* A swatch label: the same pinking at a third of the cloth's size, clearing the 6px teeth and 2px drop. */
+  .pr-swatch {
+    --edge: 6px;
+    --cut-drop: 2px;
+    --cut-paper: var(--pr-label-paper);
+    --cut-shadow: color-mix(in oklab, var(--pr-ink) 22%, transparent);
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.85rem;
+    align-content: start;
+    padding: 1rem 1rem 1.35rem;
+    background: var(--pr-label-paper);
+  }
+  .pr-swatch.cut {
+    background: none;
+  }
+  .pr-swatch > :not(.pr-chip) {
+    grid-column: 2;
+  }
+  .pr-chip {
+    grid-row: 1 / span 3;
+    inline-size: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, color-mix(in oklab, var(--chip) 70%, white), var(--chip) 70%);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pr-ink) 20%, transparent);
+  }
+  .pr-swatch-name {
+    font-family: var(--pr-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pr-swatch p:not(.pr-swatch-name) {
+    font-size: 0.9375rem;
+    color: var(--pr-muted);
+  }
+  .pr-swatch a {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-block-size: 44px;
+    font-weight: 600;
+    color: var(--pr-madder);
+  }
+  .pr-prices {
+    display: grid;
+    max-inline-size: 44rem;
+    border-block-start: 2px solid var(--pr-ink);
+  }
+  .pr-prices div {
+    display: grid;
+    gap: 0 1.5rem;
+    padding-block: 0.6rem;
+    border-block-end: 1px solid var(--pr-rule);
+  }
+  .pr-prices dt {
+    font-weight: 600;
+  }
+  .pr-foot {
+    font-size: 0.875rem;
+    color: var(--pr-muted);
+  }
+
+  /* Under about 14rem (a phone at 150-200% text) the chip and its copy cannot share a row: the chip sits above. */
+  @container pr (max-width: 14rem) {
+    .pr > * {
+      --pr-gutter: 0.75rem;
+    }
+    .pr-intro h3 {
+      font-size: 1.6rem;
+    }
+    .pr-swatch {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+    .pr-swatch > :not(.pr-chip) {
+      grid-column: auto;
+    }
+    .pr-chip {
+      grid-row: auto;
+    }
+  }
+  @container pr (min-width: 34rem) {
+    .pr-prices div {
+      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    }
+  }
+  @container pr (min-width: 48rem) {
+    .pr-swatches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

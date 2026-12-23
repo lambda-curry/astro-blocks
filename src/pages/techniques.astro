@@ -25,7 +25,7 @@ const techniques = [
   { id: "screen-tone", kind: "Component", source: "screen-tone", title: "Screen tone", job: "A two-token ramp seen through a printed screen: a fixed dot, line, hatch or grain screen that can fade in, or a threshold halftone whose marks grow with tone." },
   { id: "token-duotone", kind: "CSS item", source: "duotone", title: "Token duotone", job: "Maps every photo onto two brand tokens, shadows to the dark one and highlights to the light one, so an uneven set reads as one treatment." },
   { id: "brand-motif", kind: "Recipe", source: card("brand-motif-field"), title: "Brand-derived motif field", job: "Tiles one shape from the owner's own mark as a faint token-colored field, giving a quiet band identity without photos." },
-  { id: "cut-edges", kind: "CSS item", source: "cut-edges", title: "Cut and perforated edges", job: "Cuts ticket notches, pinked zigzags or scallops into a card's paper layer, never the content, so a ticket or price list reads as an object." },
+  { id: "cut-edges", kind: "CSS item", source: "cut-edges", title: "Cut and perforated edges", job: "Cuts paired notches, pinked zigzags or scallops into a surface's paper layer, never the content, to mark a boundary, a part that tears off or a change of material." },
   { id: "seal", kind: "Component", source: "seal", title: "Seal", job: "A circular ink stamp stating one real owner fact (a founding year, an address, a service date) with character." },
   { id: "annotated-figure", kind: "Component", source: "annotated-figure", title: "Annotated figure", job: "A picture with a job: numbered markers on a photo or diagram, leader lines to the exact spot, and a key that says it in words." },
   { id: "line-work", kind: "CSS item", source: "line-work", title: "Line-work", job: "Ruled, graph, ledger and hatch grounds and crop corners from repeating gradients, built on --rule-weight and --color-rule." },
@@ -279,6 +279,7 @@ const photo = {
       <h2 id={`${head(4).id}-title`}>{head(4).title}</h2>
       <p>{head(4).job}</p>
       <p class="tech-source">Registry item <a href="/blocks/cut-edges"><code>cut-edges</code></a>, one CSS file: <code>@import "./techniques/cut-edges.css";</code></p>
+      <p class="tech-source"><a href="/techniques/cut-edges">Cut edges across a page</a>: the same file through a jazz room and a print room, with plain and cut versions.</p>
     </div>
     <div class="tech-panels">
       <TechniquePanel
@@ -308,7 +309,7 @@ const photo = {
       </TechniquePanel>
       <TechniquePanel
         brand="lantern"
-        knobs={`.cut.ticket  --notch-x: 7rem; --notch-r: 12px   (and the same ticket in dir="rtl")\n.cut.scalloped  --edge: 12px; --cut-paper: var(--oxblood)`}
+        knobs={`.cut.ticket  --notch-x: 7rem; --notch-r: 12px\n.cut.scalloped  --edge: 12px; --cut-paper: var(--oxblood)`}
         grammar="device: ticket stub, like the door tickets; job: make each set a takeable object. Scallop: the late-kitchen card, like the paper doilies under the bar snacks."
       >
         <article class="cut ticket d-ticket" style="--notch-x: 7rem; --notch-r: 12px;">
@@ -320,15 +321,6 @@ const photo = {
             <h3 class="d-title d-display">The late set</h3>
             <p>Doors 22:30 · table B4 · trio with guest tenor.</p>
             <a href="/tickets">Book seats</a>
-          </div>
-        </article>
-        <article class="cut ticket d-ticket" dir="rtl" style="--notch-x: 7rem; --notch-r: 12px;">
-          <div class="cut-stub d-stub">
-            <span class="d-label">dir=rtl</span>
-            <strong>23:00</strong>
-          </div>
-          <div class="d-ticket-body">
-            <p>Mirror check: the notches follow the tear line to the logical end</p>
           </div>
         </article>
         <div class="cut scalloped d-tag" style="--edge: 12px; --cut-paper: var(--oxblood);">

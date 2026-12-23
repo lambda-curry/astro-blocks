@@ -572,6 +572,8 @@ const demoSources = [
   ...examples.filter(({ path }) => path.endsWith(".stage.astro")).map(({ path }) => read(path)),
   read("src/pages/compositions.astro"),
   read("src/pages/techniques.astro"),
+  read("src/components/gallery/CutEdgesLantern.astro"),
+  read("src/components/gallery/CutEdgesPrintRoom.astro"),
   ...namedExamples.map(({ usage }) => usage),
 ];
 const siteHref = /(?:^|[\s,{])["']?href["']?\s*[:=]\s*(?:{\s*)?(["'`])(\/(?!\/)[^\s"'`{}\\]*)\1/g;

@@ -1,51 +1,66 @@
 /* Astro Blocks — cut-edges — MIT — https://github.com/lambda-curry/astro-blocks */
-/* Cut edges: ticket notches, a pinked zigzag or a scalloped edge, cut into a card's paper layer.
+/* Cut edges: paired notches, a pinked zigzag or a scalloped edge, cut into a surface's paper layer.
    The mask is on a decorative ::before, never on the element holding content, so text and focus
    rings are never cropped; ::after repeats the mask as a hard offset shadow. No images, no script.
    Import once, after your tokens: @import "./techniques/cut-edges.css";
-   Markup: <article class="cut ticket"><div class="cut-stub">…</div><div>…</div></article>,
-   or class="cut pinked" / class="cut scalloped" on any card. Keep padding larger than --notch-r or --edge.
-   Knobs: --notch-x (tear line and stub width, min(7rem, 32%): a share of the card, so 200% text never
-   pushes the stub past a phone), --notch-r (8-16px), --edge (6-14px), --cut-paper, --cut-shadow
-   (transparent for none) and --cut-drop (the shadow's depth, 3px). The shadow's notches are cut wider by
-   the drop, so no sliver of shadow shows inside a notch. --cut-offset still overrides the shadow's
-   translate; keep it vertical and equal to the drop.
-   For a soft shadow, set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent. */
+   Markup: class="cut" on any surface for a pair of notches at --notch-x, class="cut pinked" or
+   class="cut scalloped" for a trimmed bottom edge. The ticket recipe adds a stub and a tear line:
+   <article class="cut ticket"><div class="cut-stub">…</div><div>…</div></article>.
+   Keep padding larger than --notch-r or --edge, and keep copy away from the notches. On a ticket, pad the
+   stub and the body, not the ticket: its paper and its columns measure the notch line from different boxes.
+   Knobs: --notch-x (the notches' distance from the inline start, and the stub's width: min(7rem, 32%),
+   a share of the card, so 200% text never pushes the stub past a phone; held one radius inside the far
+   edge), --notch-r (8-16px), --edge
+   (6-14px), --cut-paper (a colour, or an image such as url(…) center / cover), --cut-shadow (transparent
+   for none) and --cut-drop (the shadow's depth, 3px). The shadow's notches are cut wider by the drop, so
+   no sliver of shadow shows inside a notch. --cut-offset still overrides the shadow's translate; keep it
+   vertical and equal to the drop.
+   For a soft shadow, set --cut-shadow: transparent and put filter: drop-shadow() on the card's parent.
+   The tear line is .cut-stub::after (0.1.1 drew it as the stub's border-inline-end): hide it with
+   --rule-weight: 0 or --color-rule: transparent, since a border on .cut-stub now draws a second line.
+   Right to left: the notches follow the inline start with no direction selector. Each paper layer's
+   content box is shrunk to zero width on the notch line by logical padding, and the notch circles are
+   centred on that box, so they land on the line in either direction, whatever a build does to :dir(). */
 .cut {
-  --_x: var(--notch-x, min(7rem, 32%));
-  --_mx: var(--_x);
   --_r: var(--notch-r, 12px);
+  /* The notch line, kept one radius inside the far edge (and never before the start), so a notch is always whole and a
+     stub never fills its ticket. */
+  --_x: max(0px, min(var(--notch-x, min(7rem, 32%)), 100% - var(--_r)));
   --_e: var(--edge, 10px);
   --_d: var(--cut-drop, 3px);
+  /* One circle per edge, centred on the notch line; the full layer minus the circles' union (so circles that overlap on
+     a short surface stay cut), and no strip is ever wide enough for a second notch. */
+  --_t: calc(2 * var(--_r) + 2px);
   --_mask:
-    radial-gradient(circle at var(--_mx) 0, #0000 var(--_r), #000 calc(var(--_r) + .5px)) top / 100% 51% no-repeat,
-    radial-gradient(circle at var(--_mx) 100%, #0000 var(--_r), #000 calc(var(--_r) + .5px)) bottom / 100% 51% no-repeat;
+    linear-gradient(#000 0 0) border-box,
+    radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(-1 * (var(--_r) + 1px)) / var(--_t) var(--_t) no-repeat content-box border-box,
+    radial-gradient(circle, #000 var(--_r), #0000 calc(var(--_r) + .5px)) 50% calc(100% + var(--_r) + 1px) / var(--_t) var(--_t) no-repeat content-box border-box;
   /* The shadow sits --cut-drop lower, so its notch circles grow by the drop and cover the paper's notch whole. */
   --_rs: calc(var(--_r) + var(--_d));
+  --_ts: calc(2 * var(--_rs) + 2px);
   --_shadow-mask:
-    radial-gradient(circle at var(--_mx) 0, #0000 var(--_rs), #000 calc(var(--_rs) + .5px)) top / 100% 51% no-repeat,
-    radial-gradient(circle at var(--_mx) 100%, #0000 var(--_rs), #000 calc(var(--_rs) + .5px)) bottom / 100% 51% no-repeat;
+    linear-gradient(#000 0 0) border-box,
+    radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(-1 * (var(--_rs) + 1px)) / var(--_ts) var(--_ts) no-repeat content-box border-box,
+    radial-gradient(circle, #000 var(--_rs), #0000 calc(var(--_rs) + .5px)) 50% calc(100% + var(--_rs) + 1px) / var(--_ts) var(--_ts) no-repeat content-box border-box;
   position: relative;
   isolation: isolate;
 }
-/* The notch follows the logical tear line (border-inline-end) in right-to-left layouts. */
-.cut:dir(rtl) {
-  --_mx: calc(100% - var(--_x));
-}
 .cut.ticket {
   display: grid;
-  grid-template-columns: var(--_x) minmax(0, 1fr);
+  /* The stub asks for the notch distance and the body keeps one radius, so a definite ticket's stub lands on --_x, and
+     a shrink-wrapped ticket still sizes from the notch distance plus its body's content. */
+  grid-template-columns: minmax(0, var(--notch-x, min(7rem, 32%))) minmax(min(var(--_r), 100%), 1fr);
 }
 .cut.pinked {
   --_mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
-    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat border-box,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(2 * var(--_e)) var(--_e) repeat-x border-box;
   --_shadow-mask: var(--_mask);
 }
 .cut.scalloped {
   --_mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat,
-    radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x;
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--_e) + 1px) no-repeat border-box,
+    radial-gradient(circle at 50% 0, #000 calc(var(--_e) - .5px), #0000 var(--_e)) bottom / calc(2 * var(--_e)) var(--_e) repeat-x border-box;
   --_shadow-mask: var(--_mask);
 }
 .cut::before,
@@ -53,8 +68,12 @@
   content: "";
   position: absolute;
   inset: 0;
+  /* A zero-width content box on the notch line, from the inline start in either direction. */
+  padding-block: 0;
+  padding-inline: var(--_x) calc(100% - var(--_x));
   pointer-events: none;
   mask: var(--_mask);
+  mask-composite: subtract, add;
 }
 .cut::before {
   z-index: -1;
@@ -63,13 +82,36 @@
 .cut::after {
   z-index: -2;
   mask: var(--_shadow-mask);
+  mask-composite: subtract, add;
   background: var(--cut-shadow, color-mix(in oklab, var(--color-text, #1b1f22) 25%, transparent));
   translate: var(--cut-offset, 0 var(--_d));
 }
+/* The trimmed edges are a full layer plus a repeating edge that overlap by a pixel, so they add instead. */
+.cut.pinked::before,
+.cut.pinked::after,
+.cut.scalloped::before,
+.cut.scalloped::after {
+  mask-composite: add;
+}
 .cut-stub {
+  position: relative;
+  /* The stub's text never widens the ticket's min-content, so a ticket in an auto column or a flex row never pushes
+     past it; a ticket sized to min-content alone therefore has no stub, so give it a width or a body. */
   min-inline-size: 0;
   box-sizing: border-box;
+}
+/* The tear line: centred on the stub's inline end (the notch line), stopping at the notches' inner rims. A zero-width
+   box is centred there by auto margins in a containing block that runs one stub width past that edge, so no arithmetic
+   on --rule-weight is needed and keyword widths such as thick centre too. */
+.cut-stub::after {
+  content: "";
+  position: absolute;
+  inset-block: var(--_r, 0px);
+  inset-inline: 0 -100%;
+  inline-size: 0;
+  margin-inline: auto;
   border-inline-end: var(--rule-weight, 1px) dashed var(--color-rule, currentColor);
+  pointer-events: none;
 }
 @media (forced-colors: active) {
   .cut::before,

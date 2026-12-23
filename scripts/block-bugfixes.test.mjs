@@ -1559,3 +1559,46 @@ test("Wave 5 (SBO-125): stages are labelled, honest about media and portable to 
     if (rasters.length) assert.match(source, /gallery-media-urls\.json/, `${path} resolves its rasters through the hosted media map`);
   }
 });
+
+// SBO-209: Site Boulder's hosted build lowers :dir(rtl) to a :lang() list for browsers before Chrome 120, so a dir="rtl"
+// ticket in English text kept its notches on the left while its stub moved right. The notches must not depend on any
+// direction selector, as written or as that build ships it. scripts/cut-edges-probe.mjs proves the pixels in Chromium and
+// WebKit; this guards the shipped source and its lowered form.
+test("cut-edges positions its notches without a direction selector, as written and as the hosted build lowers it", async () => {
+  const { browserslistToTargets, transform } = await import("lightningcss");
+  const css = await readFile(join(ROOT, "src/styles/techniques/cut-edges.css"), "utf8");
+  const lowered = transform({
+    filename: "cut-edges.css",
+    code: Buffer.from(css),
+    minify: true,
+    targets: browserslistToTargets(["chrome 107", "edge 107", "firefox 104", "safari 16"]),
+  }).code.toString();
+  const directionSelector = /:dir\(|:lang\(|\[dir\b/;
+  for (const [label, source] of [["as written", css.replace(/\/\*[\s\S]*?\*\//g, "")], ["lowered", lowered]]) {
+    assert.doesNotMatch(source, directionSelector, `cut-edges.css ${label} must not select on direction`);
+  }
+  // The notch circles are placed from a content box shrunk onto the notch line by logical padding, and the line stays
+  // one radius inside the far edge, so a notch is whole and a stub never fills its ticket. Their union is subtracted from a full layer, which only works if the lowered build keeps the
+  // prefixed composite.
+  const pseudo = rulesMatching(css, /^\.cut::before,\s*\.cut::after$/).filter(({ body }) => /mask:/.test(body));
+  assert.equal(pseudo.length, 1, "expected one masked .cut::before, .cut::after rule");
+  assert.match(rulesMatching(css, /^\.cut$/)[0].body, /--_x:\s*max\(0px,\s*min\(var\(--notch-x,[^;]*\),\s*100% - var\(--_r\)\)\)/);
+  // The ticket's stub track asks for the requested distance, not --_x, whose percentage collapses a shrink-wrapped
+  // ticket, and the stub keeps min-inline-size: 0, so its text never widens an auto column it sits in.
+  assert.match(rulesMatching(css, /^\.cut\.ticket$/)[0].body, /grid-template-columns:\s*minmax\(0,\s*var\(--notch-x,[^;]*\)\)\s+minmax\(min\(var\(--_r\),\s*100%\),\s*1fr\)/);
+  assert.match(rulesMatching(css, /^\.cut-stub$/)[0].body, /min-inline-size:\s*0\s*;/);
+  assert.match(pseudo[0].body, /padding-inline:\s*var\(--_x\)\s+calc\(100% - var\(--_x\)\)/);
+  assert.match(lowered, /padding-inline:var\(--_x\) ?calc\(100% - var\(--_x\)\)/, "the lowered build must keep logical padding");
+  assert.match(lowered, /-webkit-mask-composite:source-out,\s?source-over/, "the lowered build must keep the notch cut-out for WebKit");
+  // The tear line is a pseudo-element that stops at the notches' rims, not a stub border running through the holes,
+  // and it is centred on the stub's end by auto margins, with no arithmetic on --rule-weight, so keyword widths such
+  // as thick stay centred. It is a border, not an outline scaled to half width, which smears an odd weight across two
+  // device pixels.
+  assert.doesNotMatch(rulesMatching(css, /^\.cut-stub$/)[0].body, /(?:^|[;\s])border[\w-]*\s*:/);
+  const tear = rulesMatching(css, /^\.cut-stub::after$/)[0]?.body ?? "";
+  assert.match(tear, /inset-block:\s*var\(--_r/);
+  assert.match(tear, /inset-inline:\s*0\s+-100%\s*;/);
+  assert.match(tear, /margin-inline:\s*auto\s*;/);
+  assert.doesNotMatch(tear, /calc\([^)]*--rule-weight/);
+  assert.match(tear, /border-inline-end:\s*var\(--rule-weight, 1px\) dashed/);
+});
