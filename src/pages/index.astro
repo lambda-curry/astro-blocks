@@ -34,7 +34,7 @@ const fontCount = catalog.items.filter(({ name }) => name.startsWith("font-")).l
 ---
 
 <Base title="Astro Blocks" description="Open-source Astro sections you copy into your project, own and restyle.">
-  <Specimen block={query.get("block") ?? undefined} style={query.get("style") ?? theme}>
+  <Specimen block={query.get("block") ?? undefined} style={query.get("style") ?? undefined} theme={theme}>
     <p class="lede">{sections.length} native Astro sections to copy, keep and restyle. Pick a style: same block, same markup, different tokens.</p>
     <a class="more" href="#blocks">Browse all {blocks.length} blocks</a>
   </Specimen>

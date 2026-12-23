@@ -10,6 +10,8 @@ interface Props {
   /** The style asked for in the page's query, when it is one. */
   style?: string;
   block?: string;
+  /** The catalog's theme, when one is chosen. It is a separate choice, so the links here carry it along unchanged. */
+  theme?: string;
 }
 
 // Blocks whose stage reads the site's tokens throughout, so a style reaches every part of them.
@@ -26,6 +28,7 @@ const style = themes.find(({ id }) => id === Astro.props.style) ?? themes.find((
 // A style asked for by address that isn't one of the six takes the last place, so the current one always shows.
 const shown = (curated.includes(style.id) ? curated : [...curated.slice(0, 5), style.id]).map((id) => themes.find((theme) => theme.id === id)!);
 const canvas = (name: string, id: string) => `/canvas/${name}${id === "default" ? "" : `?theme=${id}`}`;
+const page = (name: string, id: string) => `/?${new URLSearchParams({ block: name, style: id, ...(Astro.props.theme && { theme: Astro.props.theme }) })}#specimen`;
 const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesheet] : []));
 ---
 
@@ -59,7 +62,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       <ul>
         {shown.map((theme) => (
           <li>
-            <a href={`/?block=${block.name}&style=${theme.id}#specimen`} aria-current={theme.id === style.id ? "true" : undefined} data-style={theme.id} data-label={theme.label} data-tile={JSON.stringify(theme.tile)} title={theme.label}>
+            <a href={page(block.name, theme.id)} data-theme-link aria-current={theme.id === style.id ? "true" : undefined} data-style={theme.id} data-label={theme.label} data-tile={JSON.stringify(theme.tile)} title={theme.label}>
               <span class="visually-hidden">{theme.label}</span>
               <StyleTile id={theme.id} />
             </a>
@@ -72,7 +75,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       <ul>
         {specimens.map(({ name, brand, title }) => (
           <li>
-            <a href={`/?block=${name}&style=${style.id}#specimen`} aria-current={name === block.name ? "true" : undefined} data-block-link={name} data-title={title}>{brand}</a>
+            <a href={page(name, style.id)} data-theme-link aria-current={name === block.name ? "true" : undefined} data-block-link={name} data-title={title}>{brand}</a>
           </li>
         ))}
       </ul>
@@ -92,6 +95,8 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const state = { block: root.dataset.block!, style: root.dataset.styleId! };
+    // What the plate really holds, to go back to when a choice fails to load.
+    const shown = { ...state };
     const canvas = (block: string, style: string) => `/canvas/${block}${style === "default" ? "" : `?theme=${style}`}`;
     // What Canvas.astro puts on a page for a style: attributes on <html>, then its sheets first in <body>.
     type Dress = { theme?: string; style?: string; sheets: HTMLElement[] };
@@ -151,8 +156,10 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
     within(ready(initial), 8000).then(() => {
       if (initial.isConnected) reveal();
     });
+    // False when the canvas didn't arrive; the frame that was working stays.
     const load = async (turn: number) => {
       arriving = true;
+      const wanted = { ...state };
       const old = live();
       const next = old.cloneNode() as HTMLIFrameElement;
       next.src = canvas(state.block, state.style);
@@ -160,15 +167,26 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       next.classList.add("arriving");
       old.before(next);
       await within(ready(next), 8000);
-      if (turn !== latest) return next.remove();
+      if (turn !== latest) {
+        next.remove();
+        return true;
+      }
+      arriving = false;
+      // An error page loads like any other, but only Canvas.astro marks its body.
+      if (!next.contentDocument?.body?.matches(".canvas")) {
+        for (const frame of root.querySelectorAll("iframe.arriving")) frame.remove();
+        return false;
+      }
       for (const frame of root.querySelectorAll("iframe[data-live]")) if (frame !== next) frame.remove();
       next.classList.remove("arriving");
+      Object.assign(shown, wanted);
       reveal();
-      arriving = false;
+      return true;
     };
     const restyle = async (turn: number, tile: { font: string; weight: number }) => {
       const page = live().contentDocument;
-      const { theme, style, sheets } = await dress(state.style);
+      const wanted = state.style;
+      const { theme, style, sheets } = await dress(wanted);
       if (turn !== latest) return;
       // Until its first response lands, a frame holds a blank document that already counts as complete.
       if (!page?.body || page.URL === "about:blank" || page.readyState !== "complete") return load(turn);
@@ -190,6 +208,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         else delete dataset.theme;
         if (style) dataset.style = style;
         else delete dataset.style;
+        shown.style = wanted;
       };
       if (still.matches || !page.startViewTransition) return swap();
       if (!page.getElementById("wipe")) {
@@ -209,10 +228,7 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
         else link.removeAttribute("aria-current");
       }
     };
-    const show = async (change: Partial<typeof state>) => {
-      const turn = ++latest;
-      const newBlock = change.block !== undefined && change.block !== state.block;
-      Object.assign(state, change);
+    const label = () => {
       mark("a[data-style]", (link) => link.dataset.style === state.style);
       mark("a[data-block-link]", (link) => link.dataset.blockLink === state.block);
       const style = find<HTMLAnchorElement>("a[data-style][aria-current]");
@@ -220,10 +236,12 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       const title = find<HTMLAnchorElement>("a[data-block-link][aria-current]").dataset.title!;
       find("[data-block-title]").textContent = title;
       for (const name of root.querySelectorAll("[data-style-name]")) name.textContent = style.dataset.label!;
-      find("[data-announce]").textContent = `${title} in ${style.dataset.label}`;
       find<HTMLAnchorElement>("[data-open]").href = `/blocks/${state.block}?theme=${state.style}`;
       for (const link of root.querySelectorAll<HTMLAnchorElement>("a[data-style], a[data-block-link]")) {
-        link.href = `/?block=${link.dataset.blockLink ?? state.block}&style=${link.dataset.style ?? state.style}#specimen`;
+        const url = new URL(link.href);
+        url.searchParams.set("block", link.dataset.blockLink ?? state.block);
+        url.searchParams.set("style", link.dataset.style ?? state.style);
+        link.href = url.pathname + url.search + url.hash;
       }
       const yours = find("[data-yours]");
       Object.assign(yours.style, { color: tile.phrase, fontFamily: tile.font, fontWeight: tile.weight, letterSpacing: tile.tracking });
@@ -235,12 +253,22 @@ const sheets = shown.flatMap(({ tile }) => ("stylesheet" in tile ? [tile.stylesh
       page.searchParams.set("block", state.block);
       page.searchParams.set("style", state.style);
       history.replaceState(history.state, "", page);
-      try {
-        await (newBlock || arriving ? load(turn) : restyle(turn, tile));
-      } catch {
-        if (turn === latest) await load(turn);
+      return { name: `${title} in ${style.dataset.label}`, tile };
+    };
+    const show = async (change: Partial<typeof state>) => {
+      const turn = ++latest;
+      const newBlock = change.block !== undefined && change.block !== state.block;
+      Object.assign(state, change);
+      const { name, tile } = label();
+      const announce = find("[data-announce]");
+      announce.textContent = name;
+      const loaded = await (newBlock || arriving ? load(turn) : restyle(turn, tile)).catch(() => turn !== latest || load(turn));
+      if (turn !== latest) return;
+      if (loaded === false) {
+        Object.assign(state, shown);
+        announce.textContent = `${name} didn't load. Still showing ${label().name}.`;
       }
-      if (turn === latest) root.dataset.settled = `${state.block} ${state.style}`;
+      root.dataset.settled = `${state.block} ${state.style}`;
     };
     root.addEventListener("click", (event) => {
       const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-style], a[data-block-link]");
