@@ -132,6 +132,7 @@ export async function manifest(baseRoot = root) {
     "src/pages/typography.astro",
     "src/pages/typography/[study].astro",
     "src/pages/techniques.astro",
+    "src/pages/techniques/cut-edges.astro",
     "src/pages/technique-recipes/[study].astro",
     "src/pages/actions/index.astro",
     "src/pages/actions/[brand].astro",

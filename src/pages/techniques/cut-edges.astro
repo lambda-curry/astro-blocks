@@ -1,0 +1,333 @@
+---
+// Cut edges across a page: one installable stylesheet carried through two unrelated sites, so the cut reads as the
+// maker's detail rather than a repeated card. ?edges=plain renders the same markup without the cut classes.
+import Base from "../../layouts/Base.astro";
+import CutEdgesLantern from "../../components/gallery/CutEdgesLantern.astro";
+import CutEdgesPrintRoom from "../../components/gallery/CutEdgesPrintRoom.astro";
+import "../../styles/techniques/cut-edges.css";
+
+const edges = Astro.url.searchParams.get("edges") !== "plain";
+const swap = [
+  { label: "No cut", classes: "" },
+  { label: "cut", classes: "cut" },
+  { label: "cut pinked", classes: "cut pinked" },
+  { label: "cut scalloped", classes: "cut scalloped" },
+];
+const knobs = [
+  ["Where", "--notch-x", "How far the notches sit from the inline start: a length or a share of the surface. In a ticket it is also the stub's width. Line it up with a column the page already has."],
+  ["Size", "--notch-r, --edge", "The notch radius (8–16px) and the depth of a pinked or scalloped edge (6–14px). Repeat a cut smaller on a smaller object."],
+  ["Paper", "--cut-paper", "What the cut is made in: a colour, or an image such as url(…) center / cover, so a photograph follows the edge."],
+  ["Shadow", "--cut-shadow, --cut-drop", "A hard offset shadow under the paper, 3px deep by default. Set the colour to transparent on a plate that lies flat on the page."],
+  ["Tear line", "--rule-weight, --color-rule", "The dashed rule on a ticket's stub. It is centred on the notch line and stops at the notches' rims."],
+];
+---
+
+<Base title="Cut edges across a page" description="One cut-edges stylesheet carried through a jazz room and a print room: the cut marks a boundary, a part to tear off or a change of material, with plain and cut versions of the same markup.">
+  <div class="ce">
+    <header class="ce-head">
+      <p class="ce-kicker"><a href="/techniques#cut-edges">Techniques</a> · <a href="/blocks/cut-edges"><code>cut-edges</code></a></p>
+      <h1>Cut edges across a page</h1>
+      <p class="ce-lede">
+        A cut is a detail of the surface, not a kind of card. Use it where the material changes, where a part tears off, or
+        where a page already draws a line. Below, two unrelated sites carry the same stylesheet through a whole sequence:
+        one cut per job, repeated smaller, and plain sections left plain.
+      </p>
+      <nav class="ce-modes" aria-label="Compare the pages">
+        <a href="/techniques/cut-edges" aria-current={edges ? "page" : undefined}>With cuts</a>
+        <a href="/techniques/cut-edges?edges=plain" aria-current={edges ? undefined : "page"}>Plain</a>
+      </nav>
+    </header>
+
+    <section class="ce-comp" aria-labelledby="ce-lantern">
+      <div class="ce-comp-head">
+        <h2 id="ce-lantern">A jazz room: the cut marks a line the page already has</h2>
+        <p>
+          The programme band's two notches sit on the line between the times and the sets. The booking slip repeats the
+          cut at a smaller radius on the same line and adds the tear. The artist's bio is left plain.
+        </p>
+      </div>
+      <div class="ce-frame"><CutEdgesLantern edges={edges} /></div>
+    </section>
+
+    <section class="ce-comp" aria-labelledby="ce-print">
+      <div class="ce-comp-head">
+        <h2 id="ce-print">A print room: the cut marks a change of material</h2>
+        <p>
+          A pinked edge finishes the photograph of the cloth, so the order form starts where the shears stopped. The
+          photograph is the paper layer, so the picture follows the teeth and no text sits under the cut. The swatch labels
+          repeat the pinking at a third of the size. The price list is left plain.
+        </p>
+      </div>
+      <div class="ce-frame"><CutEdgesPrintRoom edges={edges} /></div>
+    </section>
+
+    <section class="ce-swap" aria-labelledby="ce-swap-title">
+      <div class="ce-comp-head">
+        <h2 id="ce-swap-title">One label, four edges</h2>
+        <p>The same markup, padding and copy each time. Only the class changes, so nothing inside the label moves.</p>
+      </div>
+      <ul class="ce-swap-list" role="list">
+        {
+          swap.map(({ label, classes }) => (
+            <li>
+              <div class:list={["ce-label", classes]}>
+                <p class="ce-label-name">Ormond · Madder on ecru</p>
+                <p>Swatch, 15 × 15 cm · £2, posted free</p>
+              </div>
+              <p class="ce-swap-class">{classes ? <code>class="{label}"</code> : label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="ce-detail" aria-labelledby="ce-detail-title">
+      <div class="ce-comp-head">
+        <h2 id="ce-detail-title">Close up</h2>
+        <p>
+          The bottom notch of the Lantern's booking slip at four times its size. The tear line is centred on the notch line
+          and stops at the rim, so the hole stays empty. The shadow's notch is cut wider by the shadow's depth, so no sliver shows inside.
+        </p>
+      </div>
+      <figure class="ce-zoom">
+        <div class="ce-zoom-window" aria-hidden="true" inert>
+          <div class="ce-zoom-slip cut ticket"><div class="cut-stub"></div><div></div></div>
+        </div>
+        <figcaption>Bottom notch of the booking slip: <code>--notch-r: 9px</code>, <code>--cut-drop: 4px</code>, <code>--rule-weight: 1.5px</code>.</figcaption>
+      </figure>
+    </section>
+
+    <section class="ce-knobs" aria-labelledby="ce-knobs-title">
+      <div class="ce-comp-head">
+        <h2 id="ce-knobs-title">What you can set</h2>
+        <p>
+          Install <a href="/blocks/cut-edges"><code>cut-edges</code></a> and import it once after your tokens. Add
+          <code>class="cut"</code> to any surface for a pair of notches, or <code>cut pinked</code> or
+          <code>cut scalloped</code> for a trimmed bottom edge. The ticket's stub and tear are one optional recipe.
+        </p>
+      </div>
+      <dl class="ce-knob-list">
+        {
+          knobs.map(([job, names, text]) => (
+            <div>
+              <dt>{job}</dt>
+              <dd>
+                <code>{names}</code>
+                <p>{text}</p>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="ce-note">
+        In right-to-left text the notches and the tear follow the inline start with no direction selector, so they mirror
+        whatever a build does to <code>:dir()</code>. Under forced colours the paper becomes a one-pixel outline. Keep copy
+        and focus rings clear of the notches; the cut is on a decorative layer and never crops them.
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ce {
+    container: ce / inline-size;
+    display: grid;
+    gap: clamp(3rem, 8cqi, 5.5rem);
+    padding-block: clamp(2rem, 6cqi, 4rem);
+    overflow-wrap: anywhere;
+  }
+  .ce p,
+  .ce h1,
+  .ce h2,
+  .ce figure,
+  .ce dl,
+  .ce dd {
+    margin: 0;
+  }
+  .ce-head {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 46rem;
+  }
+  .ce-kicker {
+    font-size: var(--step--1, 0.9rem);
+    color: var(--color-muted, #5b6168);
+  }
+  .ce-kicker a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+  }
+  .ce-head h1 {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-4, clamp(2.4rem, 1.8rem + 3vw, 4rem));
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .ce-lede {
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.4;
+  }
+  .ce-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .ce-modes a {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding-inline: 1rem;
+    border: 1px solid var(--color-border, #c9ced3);
+    border-radius: 999px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ce-modes a[aria-current="page"] {
+    background: var(--color-text, #1b1f22);
+    border-color: var(--color-text, #1b1f22);
+    color: var(--color-bg, #ffffff);
+  }
+  .ce-comp,
+  .ce-swap,
+  .ce-detail,
+  .ce-knobs {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .ce-comp-head {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 44rem;
+  }
+  .ce-comp-head h2 {
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.3rem + 0.8vw, 1.9rem));
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .ce-comp-head p {
+    color: var(--color-muted, #5b6168);
+  }
+  .ce-frame {
+    overflow: clip;
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: 0 0 0 1px var(--color-border, #c9ced3);
+  }
+
+  /* One label, four edges: the print room's swatch label with nothing but the class changed. */
+  .ce-swap-list {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 1.75rem;
+    list-style: none;
+    border-radius: var(--radius-lg, 12px);
+    background: #f4efe4;
+    color: #2a1c18;
+  }
+  .ce-swap-list li {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+  .ce-label {
+    --notch-x: 30%;
+    --notch-r: 10px;
+    --edge: 8px;
+    --cut-drop: 2px;
+    --cut-paper: #fffaf0;
+    --cut-shadow: color-mix(in oklab, #2a1c18 22%, transparent);
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.15rem 1rem 1.4rem;
+  }
+  .ce-label:not(.cut) {
+    background: #fffaf0;
+  }
+  .ce-label-name {
+    font-family: Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .ce-label p:not(.ce-label-name) {
+    font-size: 0.9375rem;
+    color: #5d4c42;
+  }
+  .ce-swap-class {
+    font-size: 0.8125rem;
+    color: #5d4c42;
+  }
+
+  /* Close up: an empty copy of the slip scaled about its bottom notch, which stays at the window's centre. */
+  .ce-zoom {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .ce-zoom-window {
+    position: relative;
+    overflow: clip;
+    block-size: clamp(14rem, 34cqi, 20rem);
+    border-radius: var(--radius-lg, 12px);
+    background: #140f16;
+  }
+  .ce-zoom-slip {
+    --notch-x: 5.5rem;
+    --notch-r: 9px;
+    --cut-paper: #f3e7d2;
+    --cut-shadow: color-mix(in oklab, #5c1a29 80%, black);
+    --cut-drop: 4px;
+    --color-rule: color-mix(in oklab, #1d1418 45%, transparent);
+    --rule-weight: 1.5px;
+    position: absolute;
+    inset-block-start: calc(50% - 8rem);
+    inset-inline-start: calc(50% - 5.5rem);
+    inline-size: 20rem;
+    block-size: 8rem;
+    transform: scale(4);
+    transform-origin: 5.5rem 8rem;
+  }
+  .ce-zoom figcaption,
+  .ce-note {
+    font-size: var(--step--1, 0.9rem);
+    color: var(--color-muted, #5b6168);
+  }
+
+  .ce-knob-list {
+    display: grid;
+    border-block-start: 1px solid var(--color-border, #c9ced3);
+  }
+  .ce-knob-list > div {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.85rem;
+    border-block-end: 1px solid var(--color-border, #c9ced3);
+  }
+  .ce-knob-list dt {
+    font-weight: 600;
+  }
+  .ce-knob-list dd {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .ce-note {
+    max-inline-size: 44rem;
+  }
+
+  @container ce (min-width: 40rem) {
+    .ce-swap-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ce-knob-list > div {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
+  }
+  @container ce (min-width: 64rem) {
+    .ce-swap-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1559,3 +1559,30 @@ test("Wave 5 (SBO-125): stages are labelled, honest about media and portable to 
     if (rasters.length) assert.match(source, /gallery-media-urls\.json/, `${path} resolves its rasters through the hosted media map`);
   }
 });
+
+// SBO-209: Site Boulder's hosted build lowers :dir(rtl) to a :lang() list for browsers before Chrome 120, so a dir="rtl"
+// ticket in English text kept its notches on the left while its stub moved right. The notches must not depend on any
+// direction selector, as written or as that build ships it. scripts/cut-edges-probe.mjs proves the pixels in Chromium and
+// WebKit; this guards the shipped source and its lowered form.
+test("cut-edges positions its notches without a direction selector, as written and as the hosted build lowers it", async () => {
+  const { browserslistToTargets, transform } = await import("lightningcss");
+  const css = await readFile(join(ROOT, "src/styles/techniques/cut-edges.css"), "utf8");
+  const lowered = transform({
+    filename: "cut-edges.css",
+    code: Buffer.from(css),
+    minify: true,
+    targets: browserslistToTargets(["chrome 107", "edge 107", "firefox 104", "safari 16"]),
+  }).code.toString();
+  const directionSelector = /:dir\(|:lang\(|\[dir\b/;
+  for (const [label, source] of [["as written", css.replace(/\/\*[\s\S]*?\*\//g, "")], ["lowered", lowered]]) {
+    assert.doesNotMatch(source, directionSelector, `cut-edges.css ${label} must not select on direction`);
+  }
+  // The mask layers are placed from a content box shrunk onto the notch line by logical padding.
+  const pseudo = rulesMatching(css, /^\.cut::before,\s*\.cut::after$/).filter(({ body }) => /mask:/.test(body));
+  assert.equal(pseudo.length, 1, "expected one masked .cut::before, .cut::after rule");
+  assert.match(pseudo[0].body, /padding-inline:\s*var\(--_x\)\s+calc\(100% - var\(--_x\)\)/);
+  assert.match(lowered, /padding-inline:var\(--_x\)calc\(100% - var\(--_x\)\)|padding-inline:var\(--_x\) calc\(100% - var\(--_x\)\)/, "the lowered build must keep logical padding");
+  // The tear line is a pseudo-element that stops at the notches' rims, not a stub border running through the holes.
+  assert.doesNotMatch(rulesMatching(css, /^\.cut-stub$/)[0].body, /(?:^|[;\s])border[\w-]*\s*:/);
+  assert.match(rulesMatching(css, /^\.cut-stub::after$/)[0]?.body ?? "", /inset-block:\s*var\(--_r/);
+});
