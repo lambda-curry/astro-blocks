@@ -1,0 +1,16 @@
+---
+import StickyTray from "../ui/StickyTray.astro";
+---
+
+<div style="max-inline-size: 48rem; padding-block: 2rem;">
+  <StickyTray label="Selection summary" tone="inverse">
+    <div style="display: grid; gap: 0.75rem;">
+      <p style="margin: 0;">Wrap a list or planner inside StickyTray so the docked bar always renders structurally below section headings and items.</p>
+      <p style="margin: 0;">Pass summary content via <code>slot="tray"</code> and buttons or links via <code>slot="actions"</code>.</p>
+    </div>
+    <div slot="tray">
+      <strong>3 items selected</strong> · Best option: Day pass (£20)
+    </div>
+    <a slot="actions" href="#checkout" style="color: inherit; font-weight: 600; min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: 0.75rem;">Continue</a>
+  </StickyTray>
+</div>

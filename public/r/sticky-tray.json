@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sticky-tray",
+  "title": "Sticky tray",
+  "author": "Lambda Curry <https://github.com/lambda-curry>",
+  "description": "Bottom-docked sticky summary bar primitive that wraps section content above the tray so it never overlaps headings above.",
+  "files": [
+    {
+      "path": "src/components/ui/StickyTray.astro",
+      "content": "---\n// Astro Blocks — sticky-tray — MIT — https://github.com/lambda-curry/astro-blocks\nimport type { HTMLAttributes } from \"astro/types\";\n\ninterface Props extends HTMLAttributes<\"div\"> {\n  /** Accessible landmark name for the sticky summary tray. */\n  label: string;\n  /** High-contrast surface polarity for the tray bar. */\n  tone?: \"inverse\" | \"surface\" | \"accent\" | \"base\";\n  /** Optional extra class applied to the tray bar itself. */\n  trayClass?: string;\n}\n\nconst {\n  label,\n  tone = \"inverse\",\n  trayClass,\n  class: className,\n  ...attributes\n} = Astro.props;\nconst hasTraySlot = Astro.slots.has(\"tray\");\nconst hasActions = Astro.slots.has(\"actions\");\n---\n\n{hasTraySlot ? (\n  <div class:list={[\"ab-tray-scope\", className]} {...attributes}>\n    <slot />\n    <aside aria-label={label} class:list={[\"ab-tray\", `tone-${tone}`, trayClass]}>\n      <div class=\"ab-tray-body\"><slot name=\"tray\" /></div>\n      {hasActions && <div class=\"ab-tray-actions\"><slot name=\"actions\" /></div>}\n    </aside>\n  </div>\n) : (\n  <aside aria-label={label} class:list={[\"ab-tray\", `tone-${tone}`, className, trayClass]} {...attributes}>\n    <div class=\"ab-tray-body\"><slot /></div>\n    {hasActions && <div class=\"ab-tray-actions\"><slot name=\"actions\" /></div>}\n  </aside>\n)}\n\n<style>\n  .ab-tray-scope {\n    position: relative;\n  }\n  .ab-tray {\n    container-type: inline-size;\n    position: sticky;\n    inset-block-end: var(--space-3, 0.75rem);\n    z-index: 20;\n    box-sizing: border-box;\n    overflow-wrap: anywhere;\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: var(--space-3, 0.75rem) var(--space-5, 1.5rem);\n    margin-block-start: var(--space-5, 1.5rem);\n    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);\n    border: var(--rule-weight, 1px) solid var(--color-border, #8e979e);\n    border-radius: var(--radius-sm, 0.375rem);\n    box-shadow: 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.28);\n    background: var(--color-bg, #ffffff);\n    color: var(--color-text, #1b1f22);\n  }\n  .tone-surface {\n    background: var(--color-surface, #f3f4f1);\n  }\n  .tone-inverse {\n    --color-bg: var(--color-inverse-bg, #1b1f22);\n    --color-text: var(--color-inverse-text, #ffffff);\n    --color-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 76%, var(--color-inverse-bg, #1b1f22));\n    --color-border: color-mix(in oklab, var(--color-inverse-text, #ffffff) 32%, transparent);\n    --color-link: var(--color-inverse-text, #ffffff);\n    --color-focus: var(--color-inverse-text, #ffffff);\n    background: var(--color-inverse-bg, #1b1f22);\n    color: var(--color-inverse-text, #ffffff);\n  }\n  .tone-accent {\n    --color-bg: var(--color-accent, #1f4f5f);\n    --color-text: var(--color-on-accent, #ffffff);\n    --color-muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 82%, var(--color-accent, #1f4f5f));\n    --color-border: color-mix(in oklab, var(--color-on-accent, #ffffff) 36%, transparent);\n    --color-link: var(--color-on-accent, #ffffff);\n    --color-focus: var(--color-on-accent, #ffffff);\n    background: var(--color-accent, #1f4f5f);\n    color: var(--color-on-accent, #ffffff);\n  }\n  .ab-tray-body {\n    flex: 1 1 16rem;\n    min-inline-size: 0;\n  }\n  .ab-tray-actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: var(--space-2, 0.5rem);\n  }\n  @container (min-width: 40rem) {\n    .ab-tray {\n      padding: var(--space-4, 1rem) var(--space-5, 1.5rem);\n    }\n  }\n</style>\n",
+      "type": "registry:file",
+      "target": "~/src/components/ui/StickyTray.astro"
+    }
+  ],
+  "meta": {
+    "version": "0.1.0",
+    "tags": [
+      "primitive",
+      "sticky",
+      "summary",
+      "tray",
+      "bar",
+      "planner",
+      "cart",
+      "accessible"
+    ],
+    "useWhen": "A multi-item list, schedule, or estimator needs a persistent summary and action bar that stays reachable while scrolling without obscuring section headings.",
+    "avoidWhen": "A page has a short single action or already uses a dedicated side column on desktop where a floating bottom bar would duplicate controls.",
+    "placement": "inline",
+    "summary": "bottom-docked sticky summary wrapper (label, tone?, trayClass?)"
+  },
+  "docs": "Import from src/components/ui/StickyTray.astro. Wrap your list or planner section inside <StickyTray label=\"...\"> with summary text in slot=\"tray\" and buttons/links in slot=\"actions\": the tray renders structurally below <slot /> at inset-block-end so it cannot cross headings above. Also works standalone at the end of a section when slot=\"tray\" is omitted. Supports tone=\"inverse\" | \"surface\" | \"accent\" | \"base\" and optional trayClass.",
+  "categories": [
+    "primitive"
+  ],
+  "type": "registry:item"
+}

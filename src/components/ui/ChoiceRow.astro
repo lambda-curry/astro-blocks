@@ -1,0 +1,95 @@
+---
+// Astro Blocks — choice-row — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"input">, "type"> {
+  /** Native selection control type. */
+  type?: "checkbox" | "radio";
+  /** Form field name. */
+  name: string;
+  /** Submitted / inspected value when selected. */
+  value: string;
+  /** row: compact full-width ruled option. card: bordered tile for grids. */
+  variant?: "row" | "card";
+}
+
+const {
+  type = "checkbox",
+  name,
+  value,
+  variant = "row",
+  class: className,
+  ...inputAttributes
+} = Astro.props;
+const hasAside = Astro.slots.has("aside");
+---
+
+<label class:list={["ab-choice", `variant-${variant}`, className]}>
+  <input class="ab-choice-input" type={type} name={name} value={value} {...inputAttributes} />
+  <span class="ab-choice-body"><slot /></span>
+  {hasAside && <span class="ab-choice-aside"><slot name="aside" /></span>}
+</label>
+
+<style>
+  .ab-choice {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3, 0.75rem);
+    min-block-size: 44px;
+    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+    border: var(--rule-weight, 1px) solid color-mix(in oklab, var(--color-border, #8e979e) 55%, transparent);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    cursor: pointer;
+    transition:
+      background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .ab-choice:has(.ab-choice-aside) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .variant-card {
+    padding: var(--space-4, 1rem);
+    background: var(--color-surface, #f3f4f1);
+  }
+  .ab-choice-input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--color-accent, #1f4f5f);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ab-choice-body {
+    display: block;
+    min-inline-size: 0;
+  }
+  .ab-choice-aside {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ab-choice:hover {
+    border-color: var(--color-accent, #1f4f5f);
+  }
+  .ab-choice:has(.ab-choice-input:checked) {
+    border-color: var(--color-accent, #1f4f5f);
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 10%, var(--color-bg, #ffffff));
+    box-shadow: inset 3px 0 0 var(--color-accent, #1f4f5f);
+  }
+  .ab-choice:has(.ab-choice-input:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .ab-choice:has(.ab-choice-input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+</style>
