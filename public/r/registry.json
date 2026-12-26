@@ -5650,6 +5650,76 @@
           "target": "~/src/components/blocks/CompareTray.astro"
         }
       ]
+    },
+    {
+      "name": "choice-row",
+      "type": "registry:item",
+      "title": "Choice row",
+      "description": "Zero-JS selectable checkbox or radio row/card primitive with a full 44px hit target, native :has(:checked) styling, keyboard focus ring, and an optional trailing aside slot.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/ChoiceRow.astro. Renders a native <label> wrapping a checkbox or radio <input>, default slot body, and optional slot=\"aside\" (tabular-nums, nowrap). Extra attributes pass through to the <input> (such as data-* or checked). Use variant=\"row\" for stacked lists or variant=\"card\" for grids.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "primitive",
+          "choice",
+          "checkbox",
+          "radio",
+          "selectable",
+          "planner",
+          "form",
+          "accessible"
+        ],
+        "useWhen": "Visitors tick or choose items in a planner, schedule, configurator, or preference list where each item needs custom markup inside a 44px-safe hit target.",
+        "avoidWhen": "A standard labelled form field group is enough (use ChoiceGroup) or items are links rather than selectable controls.",
+        "placement": "inline",
+        "summary": "selectable checkbox or radio row/card (type?, name, value, variant?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/ChoiceRow.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ChoiceRow.astro"
+        }
+      ]
+    },
+    {
+      "name": "sticky-tray",
+      "type": "registry:item",
+      "title": "Sticky tray",
+      "description": "Bottom-docked sticky summary bar primitive that wraps section content above the tray so it never overlaps headings above.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import from src/components/ui/StickyTray.astro. Wrap your list or planner section inside <StickyTray label=\"...\"> with summary text in slot=\"tray\" and buttons/links in slot=\"actions\": the tray renders structurally below <slot /> at inset-block-end so it cannot cross headings above. Also works standalone at the end of a section when slot=\"tray\" is omitted. Supports tone=\"inverse\" | \"surface\" | \"accent\" | \"base\" and optional trayClass.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "primitive",
+          "sticky",
+          "summary",
+          "tray",
+          "bar",
+          "planner",
+          "cart",
+          "accessible"
+        ],
+        "useWhen": "A multi-item list, schedule, or estimator needs a persistent summary and action bar that stays reachable while scrolling without obscuring section headings.",
+        "avoidWhen": "A page has a short single action or already uses a dedicated side column on desktop where a floating bottom bar would duplicate controls.",
+        "placement": "inline",
+        "summary": "bottom-docked sticky summary wrapper (label, tone?, trayClass?)"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/StickyTray.astro",
+          "type": "registry:file",
+          "target": "~/src/components/ui/StickyTray.astro"
+        }
+      ]
     }
   ]
 }

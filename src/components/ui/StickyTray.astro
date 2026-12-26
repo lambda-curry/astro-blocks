@@ -1,0 +1,102 @@
+---
+// Astro Blocks — sticky-tray — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Accessible landmark name for the sticky summary tray. */
+  label: string;
+  /** High-contrast surface polarity for the tray bar. */
+  tone?: "inverse" | "surface" | "accent" | "base";
+  /** Optional extra class applied to the tray bar itself. */
+  trayClass?: string;
+}
+
+const {
+  label,
+  tone = "inverse",
+  trayClass,
+  class: className,
+  ...attributes
+} = Astro.props;
+const hasTraySlot = Astro.slots.has("tray");
+const hasActions = Astro.slots.has("actions");
+---
+
+{hasTraySlot ? (
+  <div class:list={["ab-tray-scope", className]} {...attributes}>
+    <slot />
+    <aside aria-label={label} class:list={["ab-tray", `tone-${tone}`, trayClass]}>
+      <div class="ab-tray-body"><slot name="tray" /></div>
+      {hasActions && <div class="ab-tray-actions"><slot name="actions" /></div>}
+    </aside>
+  </div>
+) : (
+  <aside aria-label={label} class:list={["ab-tray", `tone-${tone}`, className, trayClass]} {...attributes}>
+    <div class="ab-tray-body"><slot /></div>
+    {hasActions && <div class="ab-tray-actions"><slot name="actions" /></div>}
+  </aside>
+)}
+
+<style>
+  .ab-tray-scope {
+    position: relative;
+  }
+  .ab-tray {
+    container-type: inline-size;
+    position: sticky;
+    inset-block-end: var(--space-3, 0.75rem);
+    z-index: 20;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3, 0.75rem) var(--space-5, 1.5rem);
+    margin-block-start: var(--space-5, 1.5rem);
+    padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+    border: var(--rule-weight, 1px) solid var(--color-border, #8e979e);
+    border-radius: var(--radius-sm, 0.375rem);
+    box-shadow: 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.28);
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+  }
+  .tone-surface {
+    background: var(--color-surface, #f3f4f1);
+  }
+  .tone-inverse {
+    --color-bg: var(--color-inverse-bg, #1b1f22);
+    --color-text: var(--color-inverse-text, #ffffff);
+    --color-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 76%, var(--color-inverse-bg, #1b1f22));
+    --color-border: color-mix(in oklab, var(--color-inverse-text, #ffffff) 32%, transparent);
+    --color-link: var(--color-inverse-text, #ffffff);
+    --color-focus: var(--color-inverse-text, #ffffff);
+    background: var(--color-inverse-bg, #1b1f22);
+    color: var(--color-inverse-text, #ffffff);
+  }
+  .tone-accent {
+    --color-bg: var(--color-accent, #1f4f5f);
+    --color-text: var(--color-on-accent, #ffffff);
+    --color-muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 82%, var(--color-accent, #1f4f5f));
+    --color-border: color-mix(in oklab, var(--color-on-accent, #ffffff) 36%, transparent);
+    --color-link: var(--color-on-accent, #ffffff);
+    --color-focus: var(--color-on-accent, #ffffff);
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .ab-tray-body {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+  .ab-tray-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+  }
+  @container (min-width: 40rem) {
+    .ab-tray {
+      padding: var(--space-4, 1rem) var(--space-5, 1.5rem);
+    }
+  }
+</style>

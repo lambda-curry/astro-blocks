@@ -9726,6 +9726,136 @@
       "clientScript": true,
       "usage": "---\nimport CompareTray from \"../components/blocks/CompareTray.astro\";\n---\n\n<CompareTray\n  title=\"Compare workshop builds\"\n  intro=\"Toggle up to three models to inspect geometry and drivetrain specs side by side.\"\n  max={3}\n  columns={[\n    { key: \"price\", label: \"Price\" },\n    { key: \"weight\", label: \"Weight\" },\n    { key: \"clearance\", label: \"Max tire\" },\n    { key: \"drivetrain\", label: \"Drivetrain\" },\n  ]}\n  items={[\n    {\n      id: \"flatiron\",\n      title: \"Flatiron Steel Gravel\",\n      badge: \"Gravel\",\n      subtitle: \"Steel · 1x12\",\n      summary: \"Chromoly frame tuned for washboard fire roads and multi-day dirt loops.\",\n      specs: { price: \"$2,480\", weight: \"9.8 kg\", clearance: \"50 mm\", drivetrain: \"1x12 GRX\" },\n    },\n    {\n      id: \"eldora\",\n      title: \"Eldora 140 Trail\",\n      badge: \"Trail\",\n      subtitle: \"Alloy · 140 mm\",\n      summary: \"Balanced 140mm alloy trail bike for technical Front Range singletrack.\",\n      specs: { price: \"$3,650\", weight: \"13.6 kg\", clearance: \"66 mm\", drivetrain: \"1x12 XT\" },\n    },\n    {\n      id: \"valmont\",\n      title: \"Valmont Belt Commuter\",\n      badge: \"Commuter\",\n      subtitle: \"Steel · belt drive\",\n      summary: \"Weather-sealed belt-drive commuter with dynamo lighting and full fenders.\",\n      specs: { price: \"$1,590\", weight: \"11.4 kg\", clearance: \"42 mm\", drivetrain: \"Belt + Alfine 8\" },\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare-tray#v0.1.50"
+    },
+    {
+      "name": "choice-row",
+      "title": "Choice row",
+      "description": "Zero-JS selectable checkbox or radio row/card primitive with a full 44px hit target, native :has(:checked) styling, keyboard focus ring, and an optional trailing aside slot.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "primitive",
+        "choice",
+        "checkbox",
+        "radio",
+        "selectable",
+        "planner",
+        "form",
+        "accessible"
+      ],
+      "useWhen": "Visitors tick or choose items in a planner, schedule, configurator, or preference list where each item needs custom markup inside a 44px-safe hit target.",
+      "avoidWhen": "A standard labelled form field group is enough (use ChoiceGroup) or items are links rather than selectable controls.",
+      "summary": "selectable checkbox or radio row/card (type?, name, value, variant?)",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/ChoiceRow.astro",
+          "bytes": 2982,
+          "sha256": "cc3e38b06f8364dda094d087396a885c190241722d9e79e3c19993e6700e7c2b"
+        }
+      ],
+      "import": "../components/ui/ChoiceRow.astro",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"checkbox\" | \"radio\"",
+          "required": false,
+          "default": "\"checkbox\"",
+          "description": "Native selection control type."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Form field name."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "Submitted / inspected value when selected."
+        },
+        {
+          "name": "variant",
+          "type": "\"row\" | \"card\"",
+          "required": false,
+          "default": "\"row\"",
+          "description": "row: compact full-width ruled option. card: bordered tile for grids."
+        }
+      ],
+      "passthrough": [
+        "input"
+      ],
+      "slots": [
+        "default",
+        "aside"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport ChoiceRow from \"../components/ui/ChoiceRow.astro\";\n---\n\n<div style=\"display: grid; gap: 0.75rem; max-inline-size: 40rem; padding-block: 2rem;\">\n  <ChoiceRow name=\"session\" value=\"harbour-walk\" checked>\n    <strong>Harbour walk</strong> — 7:00pm, The Regal (step-free)\n    <span slot=\"aside\">£8</span>\n  </ChoiceRow>\n  <ChoiceRow name=\"session\" value=\"night-swimmers\" variant=\"card\">\n    <strong>Night swimmers</strong> — 9:30pm, Lifeboat House\n    <span slot=\"aside\">£8</span>\n  </ChoiceRow>\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/choice-row#v0.1.50"
+    },
+    {
+      "name": "sticky-tray",
+      "title": "Sticky tray",
+      "description": "Bottom-docked sticky summary bar primitive that wraps section content above the tray so it never overlaps headings above.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "primitive",
+        "sticky",
+        "summary",
+        "tray",
+        "bar",
+        "planner",
+        "cart",
+        "accessible"
+      ],
+      "useWhen": "A multi-item list, schedule, or estimator needs a persistent summary and action bar that stays reachable while scrolling without obscuring section headings.",
+      "avoidWhen": "A page has a short single action or already uses a dedicated side column on desktop where a floating bottom bar would duplicate controls.",
+      "summary": "bottom-docked sticky summary wrapper (label, tone?, trayClass?)",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/components/ui/StickyTray.astro",
+          "bytes": 3471,
+          "sha256": "dbbd19444f94eb99ec390318a578d62da1c537de2ca97bc61d76ec51d67b4172"
+        }
+      ],
+      "import": "../components/ui/StickyTray.astro",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Accessible landmark name for the sticky summary tray."
+        },
+        {
+          "name": "tone",
+          "type": "\"inverse\" | \"surface\" | \"accent\" | \"base\"",
+          "required": false,
+          "default": "\"inverse\"",
+          "description": "High-contrast surface polarity for the tray bar."
+        },
+        {
+          "name": "trayClass",
+          "type": "string",
+          "required": false,
+          "description": "Optional extra class applied to the tray bar itself."
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "slots": [
+        "default",
+        "tray",
+        "actions"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport StickyTray from \"../components/ui/StickyTray.astro\";\n---\n\n<div style=\"max-inline-size: 48rem; padding-block: 2rem;\">\n  <StickyTray label=\"Selection summary\" tone=\"inverse\">\n    <div style=\"display: grid; gap: 0.75rem;\">\n      <p style=\"margin: 0;\">Wrap a list or planner inside StickyTray so the docked bar always renders structurally below section headings and items.</p>\n      <p style=\"margin: 0;\">Pass summary content via <code>slot=\"tray\"</code> and buttons or links via <code>slot=\"actions\"</code>.</p>\n    </div>\n    <div slot=\"tray\">\n      <strong>3 items selected</strong> · Best option: Day pass (£20)\n    </div>\n    <a slot=\"actions\" href=\"#checkout\" style=\"color: inherit; font-weight: 600; min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: 0.75rem;\">Continue</a>\n  </StickyTray>\n</div>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/sticky-tray#v0.1.50"
     }
   ],
   "examples": [
