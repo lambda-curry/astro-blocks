@@ -79,6 +79,8 @@ import FooterColophon from "../examples/footer-colophon.stage.astro";
 import DetailDialog from "../examples/detail-dialog.stage.astro";
 import FilterCollection from "../examples/filter-collection.stage.astro";
 import CompareTray from "../examples/compare-tray.stage.astro";
+import ChoiceRow from "../examples/choice-row.astro";
+import StickyTray from "../examples/sticky-tray.astro";
 
 interface Props {
   name: string;
@@ -163,6 +165,8 @@ const examples: Record<string, (props: Record<string, never>) => unknown> = {
   "detail-dialog": DetailDialog,
   "filter-collection": FilterCollection,
   "compare-tray": CompareTray,
+  "choice-row": ChoiceRow,
+  "sticky-tray": StickyTray,
 };
 const Example = examples[Astro.props.name];
 ---

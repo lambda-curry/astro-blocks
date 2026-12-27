@@ -327,7 +327,16 @@ test("Concepts & Techniques integrates eight gallery-only composition essays int
   const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
   const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
   const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
-  assert.equal(reg.items.length, 118, "gallery-only Concepts must not add installable registry items");
+  const conceptIds = [...concepts.matchAll(/id="(concept-[^"]+)"/g)].map(([, id]) => id);
+  assert.ok(conceptIds.length >= 8, "CompositionConcepts must define the composition essays");
+  const conceptItems = reg.items.filter(
+    (item) =>
+      conceptIds.includes(item.name) ||
+      item.name.startsWith("concept-") ||
+      item.categories?.includes("concept") ||
+      (item.files ?? []).some((f) => String(f.path).includes("CompositionConcepts")),
+  );
+  assert.deepEqual(conceptItems, [], "gallery-only Concepts must not add installable registry items");
   assert.match(tech, /CompositionConcepts/);
   assert.match(tech, /id="together"/);
   for (const id of [
@@ -1633,4 +1642,97 @@ test("cut-edges positions its notches without a direction selector, as written a
   assert.match(tear, /margin-inline:\s*auto\s*;/);
   assert.doesNotMatch(tear, /calc\([^)]*--rule-weight/);
   assert.match(tear, /border-inline-end:\s*var\(--rule-weight, 1px\) dashed/);
+});
+
+test("SBO-250: compiled StickyTray keeps keyboard focus unobscured and ChoiceRow wraps long aside copy without squeezing body", async () => {
+  const dir = await realpath(await mkdtemp(join(tmpdir(), "ab-sbo250-")));
+  try {
+    await mkdir(join(dir, "src/pages"), { recursive: true });
+    await mkdir(join(dir, "src/components/ui"), { recursive: true });
+    await symlink(join(ROOT, "node_modules"), join(dir, "node_modules"));
+    await copyFile(join(ROOT, "src/components/ui/StickyTray.astro"), join(dir, "src/components/ui/StickyTray.astro"));
+    await copyFile(join(ROOT, "src/components/ui/ChoiceRow.astro"), join(dir, "src/components/ui/ChoiceRow.astro"));
+    await copyFile(join(ROOT, "src/styles/tokens.css"), join(dir, "src/tokens.css"));
+    await writeFile(
+      join(dir, "src/pages/index.astro"),
+      `---
+import "../tokens.css";
+import StickyTray from "../components/ui/StickyTray.astro";
+import ChoiceRow from "../components/ui/ChoiceRow.astro";
+const rows = Array.from({ length: 40 }, (_, i) => i);
+---
+<html lang="en">
+  <head><meta charset="utf-8" /><title>SBO-250</title></head>
+  <body style="margin:0;padding:16px;font:16px/1.4 sans-serif;">
+    <StickyTray label="Selection summary" tone="inverse">
+      <div style="display:grid;gap:10px;">
+        {rows.map((i) => (
+          <ChoiceRow name="pick" value={\`item-\${i}\`}>
+            <strong>Screening {i + 1}</strong> — Evening programme at The Regal
+            <span slot="aside">{i === 0 ? "£8 per person, including booking fees and programme notes" : "£8"}</span>
+          </ChoiceRow>
+        ))}
+      </div>
+      <div slot="tray"><strong>0 selected</strong> · Pick a film to get started</div>
+      <a slot="actions" href="#passes" style="color:inherit;font-weight:600;min-block-size:44px;display:inline-flex;align-items:center;">Continue</a>
+    </StickyTray>
+  </body>
+</html>
+`,
+    );
+    await build({ root: dir, logLevel: "silent", output: "static", vite: { logLevel: "silent" } });
+    const html = await readFile(join(dir, "dist/index.html"), "utf8");
+    const cssLinks = [...html.matchAll(/href="([^"]+\.css)"/g)].map(([, href]) => href.replace(/^\//, ""));
+    const bundledCss = (await Promise.all(cssLinks.map((p) => readFile(join(dir, "dist", p), "utf8")))).join("\n");
+    const inlined = html.replace(/<link[^>]+rel="stylesheet"[^>]*>/g, "") + `<style>${bundledCss}</style>`;
+
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({ channel: "chrome" });
+    try {
+      for (const viewport of [
+        { width: 390, height: 900 },
+        { width: 375, height: 812 },
+      ]) {
+        const page = await browser.newPage({ viewport });
+        await page.setContent(inlined);
+
+        const layout = await page.evaluate(() => {
+          const body = document.querySelector(".ab-choice-body").getBoundingClientRect();
+          const overflowPx = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          return { bodyWidth: Math.round(body.width), overflowPx };
+        });
+        assert.equal(layout.overflowPx, 0, `ChoiceRow long aside must not overflow ${viewport.width}px viewport`);
+        assert.ok(layout.bodyWidth >= 150, `ChoiceRow body squeezed too narrow at ${viewport.width}px: ${layout.bodyWidth}px`);
+
+        for (let i = 0; i < 40; i++) {
+          await page.keyboard.press("Tab");
+          const check = await page.evaluate(() => {
+            const active = document.activeElement;
+            const row = active?.closest(".ab-choice");
+            const tray = document.querySelector(".ab-tray");
+            if (!row || !tray) return null;
+            const rr = row.getBoundingClientRect();
+            const tr = tray.getBoundingClientRect();
+            return {
+              value: active.getAttribute("value"),
+              rowTop: Math.round(rr.top),
+              rowBottom: Math.round(rr.bottom),
+              trayTop: Math.round(tr.top),
+              trayBottom: Math.round(tr.bottom),
+            };
+          });
+          assert.ok(check, `expected focused ChoiceRow on Tab #${i + 1} (${viewport.width}x${viewport.height})`);
+          assert.ok(
+            check.rowBottom <= check.trayTop + 1,
+            `Focused row ${check.value} (${check.rowTop}..${check.rowBottom}) obscured by StickyTray (${check.trayTop}..${check.trayBottom}) at ${viewport.width}x${viewport.height}`,
+          );
+        }
+        await page.close();
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
