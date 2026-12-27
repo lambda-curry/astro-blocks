@@ -1,6 +1,7 @@
 // Validate registry.json against the repository, run `shadcn build`, and derive
 // src/data/catalog.json: the compact, typed index Site Boulder's registry reads, usage included.
-// src/data/gallery-catalog.json: the same index without usage or props, which the gallery reads;
+// src/data/gallery-catalog.json: the same index without usage, props or guidance, which the gallery reads;
+// src/data/gallery-guidance.json: each item's useWhen and avoidWhen notes, read by block and typography pages;
 // src/data/gallery-props.json: each item's props, types and slots, which only its block page reads.
 // src/components/gallery/Block{Example,Sources,Usage}.astro: the gallery's explicit imports.
 // `--check` fails instead of writing when committed outputs are stale.
@@ -531,6 +532,9 @@ const galleryProps = `{\n${catalog
   .filter((item) => propsFields.some((field) => item[field] !== undefined))
   .map((item) => `${JSON.stringify(item.name)}:${JSON.stringify(Object.fromEntries(propsFields.map((field) => [field, item[field]])))}`)
   .join(",\n")}\n}\n`;
+const galleryGuidance = `{\n${catalog
+  .map((item) => `${JSON.stringify(item.name)}:${JSON.stringify({ useWhen: item.useWhen, avoidWhen: item.avoidWhen })}`)
+  .join(",\n")}\n}\n`;
 // `authored` marks an item whose stage art-directs its no-theme canvas, so that view is the stage's own design, not
 // what installs. A stage does it by reading the theme query in its frontmatter, which stages do only to switch their own
 // look on, or with CSS in a <style> block under the no-theme guard (either :not() order). Both are read from parsed
@@ -560,7 +564,7 @@ const stageAuthored = (source) => {
   return readsThemeQuery(fence?.[1] ?? "") || guardsNoTheme(fence ? source.slice(fence[0].length) : source);
 };
 const authored = new Set(examples.filter(({ path }) => path.endsWith(".stage.astro") && stageAuthored(read(path))).map(({ name }) => name));
-const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, props: _props, types: _types, slots: _slots, passthrough: _passthrough, files, ...item }) => ({
+const galleryItems = catalog.map(({ usage, summary: _summary, import: _import, version: _version, clientScript: _clientScript, npmDependencies: _npm, install: _install, props: _props, types: _types, slots: _slots, passthrough: _passthrough, useWhen: _useWhen, avoidWhen: _avoidWhen, files, ...item }) => ({
   ...item,
   files: files.map(({ target }) => ({ target })),
   ...(usage && { example: true }),
@@ -588,6 +592,7 @@ const galleryCatalog = `{"name":${JSON.stringify(registry.name)},"version":${JSO
 const galleryExamples = `[\n${namedExamples.map(({ usage: _usage, ...example }) => JSON.stringify(example)).join(",\n")}\n]\n`;
 const generated = {
   "src/data/gallery-catalog.json": galleryCatalog,
+  "src/data/gallery-guidance.json": galleryGuidance,
   "src/data/gallery-props.json": galleryProps,
   "src/data/gallery-examples.json": galleryExamples,
   "src/components/gallery/BlockExample.astro": [

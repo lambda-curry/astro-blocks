@@ -84,6 +84,9 @@ import StickyTray from "../examples/sticky-tray.astro";
 import SectionLayout from "../examples/section-layout.astro";
 import ReadingArticle from "../examples/reading-article.astro";
 import ProgramList from "../examples/program-list.astro";
+import HeroDispatch from "../examples/hero-dispatch.astro";
+import CompareChoices from "../examples/compare-choices.astro";
+import InquiryForm from "../examples/inquiry-form.astro";
 
 interface Props {
   name: string;
@@ -173,6 +176,9 @@ const examples: Record<string, (props: Record<string, never>) => unknown> = {
   "section-layout": SectionLayout,
   "reading-article": ReadingArticle,
   "program-list": ProgramList,
+  "hero-dispatch": HeroDispatch,
+  "compare-choices": CompareChoices,
+  "inquiry-form": InquiryForm,
 };
 const Example = examples[Astro.props.name];
 ---

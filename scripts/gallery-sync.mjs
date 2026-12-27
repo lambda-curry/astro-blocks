@@ -99,6 +99,7 @@ export async function manifest(baseRoot = root) {
     "DESIGN.md",
     "src/data/site.json",
     "src/data/gallery-catalog.json",
+    "src/data/gallery-guidance.json",
     "src/data/gallery-props.json",
     "src/data/gallery-examples.json",
     "src/data/gallery-themes.json",

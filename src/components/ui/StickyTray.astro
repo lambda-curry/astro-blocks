@@ -9,12 +9,15 @@ interface Props extends Omit<HTMLAttributes<"div">, "aria-label"> {
   tone?: "inverse" | "surface" | "accent" | "base";
   /** Optional extra class applied to the tray bar itself. */
   trayClass?: string;
+  /** Start the sticky tray bar hidden (for progressive scripts that reveal it once an item is selected). */
+  trayHidden?: boolean;
 }
 
 const {
   label,
   tone = "inverse",
   trayClass,
+  trayHidden = false,
   class: className,
   ...attributes
 } = Astro.props;
@@ -25,7 +28,7 @@ const hasActions = Astro.slots.has("actions");
 {hasTraySlot ? (
   <div class:list={["ab-tray-scope", className]} {...attributes}>
     <slot />
-    <aside aria-label={label} class:list={["ab-tray", `tone-${tone}`, trayClass]}>
+    <aside aria-label={label} class:list={["ab-tray", `tone-${tone}`, trayClass]} hidden={trayHidden || undefined}>
       <div class="ab-tray-inner">
         <div class="ab-tray-body"><slot name="tray" /></div>
         {hasActions && <div class="ab-tray-actions"><slot name="actions" /></div>}
@@ -33,7 +36,7 @@ const hasActions = Astro.slots.has("actions");
     </aside>
   </div>
 ) : (
-  <aside aria-label={label} class:list={["ab-tray", `tone-${tone}`, className, trayClass]} {...attributes}>
+  <aside aria-label={label} class:list={["ab-tray", `tone-${tone}`, className, trayClass]} hidden={trayHidden || undefined} {...attributes}>
     <div class="ab-tray-inner">
       <div class="ab-tray-body"><slot /></div>
       {hasActions && <div class="ab-tray-actions"><slot name="actions" /></div>}
@@ -64,6 +67,10 @@ const hasActions = Astro.slots.has("actions");
     box-shadow: 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.28);
     background: var(--color-bg, #ffffff);
     color: var(--color-text, #1b1f22);
+  }
+  .ab-tray[hidden],
+  .ab-tray-scope[hidden] {
+    display: none;
   }
   .ab-tray-inner {
     box-sizing: border-box;
@@ -108,7 +115,11 @@ const hasActions = Astro.slots.has("actions");
     gap: var(--space-2, 0.5rem);
   }
   @container (min-width: 40rem) {
-    .ab-tray-inner {
+    .ab-tray[hidden],
+  .ab-tray-scope[hidden] {
+    display: none;
+  }
+  .ab-tray-inner {
       padding: var(--space-4, 1rem) var(--space-5, 1.5rem);
     }
   }
