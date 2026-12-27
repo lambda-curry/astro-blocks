@@ -327,7 +327,10 @@ test("Concepts & Techniques integrates eight gallery-only composition essays int
   const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
   const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
   const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
-  assert.equal(reg.items.length, 118, "gallery-only Concepts must not add installable registry items");
+  const conceptItems = reg.items.filter(
+    (item) => item.name.startsWith("concept-") || item.categories?.includes("concept"),
+  );
+  assert.deepEqual(conceptItems, [], "gallery-only Concepts must not add installable registry items");
   assert.match(tech, /CompositionConcepts/);
   assert.match(tech, /id="together"/);
   for (const id of [
