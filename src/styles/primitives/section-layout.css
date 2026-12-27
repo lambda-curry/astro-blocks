@@ -104,6 +104,15 @@
   min-inline-size: 44px;
 }
 
+.ab-row__control a:not(.ab-button) {
+  color: var(--color-link, #1f4f5f);
+}
+
+.ab-row__control a:not(.ab-button):focus-visible {
+  outline: 2px solid var(--color-focus, #1f4f5f);
+  outline-offset: 2px;
+}
+
 .ab-row__control > :where(.ab-choice) {
   min-inline-size: min(7.5rem, 100%);
   max-inline-size: 100%;
@@ -129,6 +138,7 @@
 
 /* 3. Media frame (works with bare <img>, <picture>, <svg>, or EmDash edit wrapper <div><Image /></div>) */
 .ab-frame {
+  box-sizing: border-box;
   position: relative;
   overflow: clip;
   border: var(--frame-border, none);
