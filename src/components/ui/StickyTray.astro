@@ -48,7 +48,7 @@ const hasActions = Astro.slots.has("actions");
   .ab-tray-scope {
     position: relative;
   }
-  .ab-tray-scope :is(a, button, input, select, textarea, summary, label, [tabindex]) {
+  .ab-tray-scope :global(:is(a, button, input, select, textarea, summary, label, [tabindex])) {
     scroll-margin-block-end: var(--sticky-tray-clearance, 7rem);
   }
   .ab-tray {
