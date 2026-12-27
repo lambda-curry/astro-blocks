@@ -1,0 +1,179 @@
+---
+// Astro Blocks — program-list — MIT — https://github.com/lambda-curry/astro-blocks
+// One row inside ProgramList. Owns the ruled tabular grid, <time>, scoped title link
+// (never stretched over controls), optional detail slot, and `control` slot for a
+// ChoiceRow checkbox, requirement jump link, or Button without abandoning the section.
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"li">, "title"> {
+  /** Start time or day/time label, e.g. "Tue 9:00 am" or "19:30". */
+  time: string;
+  /** Optional end time, e.g. "21:15". */
+  end?: string;
+  /** Machine-readable ISO datetime for `<time>`. */
+  datetime?: string;
+  /** Session or entry title. */
+  title: string;
+  /** Attributes spread onto the title heading (e.g. EmDash edit attributes). */
+  titleAttrs?: Record<string, unknown>;
+  /** Optional destination for the title itself (scoped to title text so controls remain clickable). */
+  href?: string;
+  /** Venue, capacity, or preparation note, e.g. "12 places · bring clay". */
+  meta?: string;
+  /** Short status or category tag, e.g. "Induction required". */
+  tag?: string;
+  /** Quiet row for breaks, doors, or changeovers. */
+  kind?: "session" | "break";
+  /** Optional trailing action link when no custom `control` slot is supplied. */
+  action?: { label: string; href: string };
+  headingLevel?: 3 | 4;
+}
+
+const {
+  time,
+  end,
+  datetime,
+  title,
+  titleAttrs,
+  href,
+  meta,
+  tag,
+  kind = "session",
+  action,
+  headingLevel = 3,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const TitleTag = `h${headingLevel}` as "h3" | "h4";
+const hasControlSlot = Astro.slots.has("control");
+const hasBody = Astro.slots.has("default");
+---
+
+<li {...attrs} class:list={["pr-row", "ab-row", { "is-break": kind === "break" }, className]}>
+  <div class="pr-time ab-row__measure">
+    {datetime ? <time datetime={datetime}>{time}</time> : <span>{time}</span>}
+    {end && <span class="pr-end">–{end}</span>}
+  </div>
+
+  <div class="pr-main ab-row__main">
+    <div class="pr-head">
+      <TitleTag {...titleAttrs} class:list={["pr-title", titleAttrs?.class as string | undefined]}>
+        {href ? <a href={href}>{title}</a> : title}
+      </TitleTag>
+      {tag && <span class="pr-tag">{tag}</span>}
+    </div>
+    {meta && <p class="pr-meta">{meta}</p>}
+    {hasBody && (
+      <div class="pr-body">
+        <slot />
+      </div>
+    )}
+  </div>
+
+  {(hasControlSlot || action) && (
+    <div class="pr-control ab-row__control">
+      {hasControlSlot ? (
+        <slot name="control" />
+      ) : (
+        action && (
+          <a class="pr-action" href={action.href}>
+            {action.label} <span aria-hidden="true">→</span>
+          </a>
+        )
+      )}
+    </div>
+  )}
+</li>
+
+<style>
+  .pr-row.is-break {
+    background: color-mix(in oklab, currentColor 3%, transparent);
+  }
+
+  .pr-row.is-break .pr-title {
+    font-weight: 500;
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+
+  .pr-time {
+    font-weight: var(--weight-action, 600);
+    color: var(--color-accent, #1f4f5f);
+    white-space: normal;
+  }
+
+  .pr-end {
+    color: var(--color-muted, #555c62);
+    font-weight: 400;
+  }
+
+  .pr-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .pr-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.2;
+  }
+
+  .pr-title a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .pr-title a:focus-visible,
+  .pr-action:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+
+  .pr-tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border: var(--rule-weight, 1px) solid var(--_rule, var(--color-border, #8e979e));
+    border-radius: var(--radius-sm, 0.375rem);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--color-muted, #555c62);
+  }
+
+  .pr-meta {
+    margin: 0.3rem 0 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+
+  .pr-body {
+    margin-block-start: 0.4rem;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.5;
+  }
+
+  .pr-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    max-inline-size: 100%;
+    color: var(--color-link, #1f4f5f);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+
+  .pr-action:hover {
+    text-decoration: underline;
+  }
+</style>

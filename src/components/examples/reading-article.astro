@@ -1,0 +1,32 @@
+---
+import ReadingArticle from "../blocks/ReadingArticle.astro";
+const headings = [
+  { depth: 2, slug: "tide-line", text: "At the high tide line" },
+  { depth: 2, slug: "notes", text: "Field notes" },
+];
+---
+
+<ReadingArticle
+  trail={[
+    { label: "Home", href: "/" },
+    { label: "Notes", href: "/posts" },
+  ]}
+  label="Saltmarsh"
+  title="Spartina line along the north creek"
+  dek="Cordgrass clumps held the mud bank through three spring tides."
+  byline="Ana Vale"
+  date="2026-04-12"
+  dateLabel="12 April 2026"
+  headings={headings}
+  next={{ label: "Shell drift by the east culvert", href: "/posts/shell-drift" }}
+>
+  <a slot="meta" href="/category/saltmarsh">Saltmarsh</a>
+
+  <h2 id="tide-line">At the high tide line</h2>
+  <p>Stems stayed upright across a twelve-metre strip where silt had settled the week before.</p>
+
+  <h2 id="notes">Field notes</h2>
+  <p>Measured by pacing from the timber footbridge; no core samples taken.</p>
+
+  <p slot="after"><a href="/about">Report a correction</a></p>
+</ReadingArticle>

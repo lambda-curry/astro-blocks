@@ -5441,7 +5441,7 @@
       "categories": [
         "footer"
       ],
-      "docs": "Import from src/components/blocks/FooterWordmark.astro. Use a short name; tune fit if the face is unusually wide.",
+      "docs": "Import from src/components/blocks/FooterWordmark.astro. Use a short name; tune fit if the face is unusually wide. Optional note slot replaces plain note text with rich links; optional utility slot adds an action cluster via section-layout.",
       "meta": {
         "version": "0.1.6",
         "tags": [
@@ -5461,6 +5461,9 @@
           "type": "registry:file",
           "target": "~/src/components/blocks/FooterWordmark.astro"
         }
+      ],
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/section-layout#v0.1.50"
       ]
     },
     {
@@ -5718,6 +5721,123 @@
           "path": "src/components/ui/StickyTray.astro",
           "type": "registry:file",
           "target": "~/src/components/ui/StickyTray.astro"
+        }
+      ]
+    },
+    {
+      "name": "section-layout",
+      "type": "registry:item",
+      "title": "Section layout",
+      "description": "Four opt-in CSS layout mechanics shared across composed sections: tone bands and rails (.ab-band, .ab-rail), ruled tabular rows (.ab-row), EmDash-safe media frames (.ab-frame), and action clusters (.ab-actions).",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "primitive"
+      ],
+      "docs": "Import src/styles/primitives/section-layout.css in a page or block. Zero resets, zero client JS, exact tokens.css fallbacks. Works standalone or paired with Site Boulder starters.",
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "primitive",
+          "css",
+          "layout",
+          "band",
+          "row",
+          "frame",
+          "actions",
+          "tokens"
+        ],
+        "useWhen": "Composing sections or custom routes that share tone bands, ruled tabular rows, EmDash-safe media frames, or wrapping action rows without duplicating CSS.",
+        "avoidWhen": "A page uses only a single standalone section that already imports it as a dependency.",
+        "placement": "inline",
+        "summary": "shared CSS mechanics for bands, ruled rows, media frames and action clusters"
+      },
+      "files": [
+        {
+          "path": "src/styles/primitives/section-layout.css",
+          "type": "registry:file",
+          "target": "~/src/styles/primitives/section-layout.css"
+        }
+      ]
+    },
+    {
+      "name": "reading-article",
+      "type": "registry:item",
+      "title": "Reading article",
+      "description": "Editorial article shell with editable heading attributes, EmDash-safe media slot, topic/meta slot, prose styling for PortableText or Markdown, optional TOC disclosure/rail, and sequence pager.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/ReadingArticle.astro. Place directly inside <main> (in Site Boulder starters, replace `.page.wrap.section` with `<ReadingArticle>` directly rather than nesting inside `.page`, whose `.page > article` rule narrows the desktop TOC rail). Pass headingAttrs={post.edit.title} and dekAttrs={post.edit.excerpt} to keep EmDash inline editing live on the owned h1, <div slot=\"media\" {...post.edit.featured_image}><Image .../></div> for featured media, topic links in slot=\"meta\", <PortableText /> or Markdown in the default slot, and correction links or widgets in slot=\"after\".",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/section-layout#v0.1.50",
+        "lambda-curry/astro-blocks/breadcrumbs#v0.1.50",
+        "lambda-curry/astro-blocks/pager#v0.1.50"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "article",
+          "editorial",
+          "blog",
+          "post",
+          "emdash",
+          "prose",
+          "toc",
+          "accessible"
+        ],
+        "useWhen": "An article, field note, or guide needs clean readable measure, optional contents rail, prev/next sequence navigation, and live EmDash inline edit attributes.",
+        "avoidWhen": "A short two-sentence note or simple static page needs only a plain heading and paragraph.",
+        "placement": "section",
+        "summary": "editable long-form article shell (title, headingAttrs?, dek?, byline?, date?, headings?, media slot, meta slot, body slot, after slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/ReadingArticle.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/ReadingArticle.astro"
+        }
+      ]
+    },
+    {
+      "name": "program-list",
+      "type": "registry:item",
+      "title": "Program list",
+      "description": "Composable single-track schedule or studio timetable built from ProgramList and ProgramRow. Works from a sessions array or caller-owned ProgramRow children with checkboxes, live prices, or requirement links.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import ProgramList and optional ProgramRow from src/components/blocks/. For simple timetables pass sessions=[{time, title, meta?, action?}]. For selectable planners or EmDash items, render <ProgramRow> children inside <ProgramList> with <ChoiceRow slot=\"control\"> so checkboxes and title links never collide.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/section-layout#v0.1.50"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "schedule",
+          "program",
+          "timetable",
+          "sessions",
+          "planner",
+          "composable",
+          "accessible"
+        ],
+        "useWhen": "Listing studio sessions, weekly hours, or selectable screening schedules where rows may carry requirement links, capacities, or ChoiceRow checkboxes.",
+        "avoidWhen": "A multi-day conference needs parallel side-by-side track columns and day-jump bars (use Schedule).",
+        "placement": "section",
+        "summary": "composable single-track timetable (title?, sessions?, tone?, body slot, after slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/ProgramList.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/ProgramList.astro"
+        },
+        {
+          "path": "src/components/blocks/ProgramRow.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/ProgramRow.astro"
         }
       ]
     }

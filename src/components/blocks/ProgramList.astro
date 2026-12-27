@@ -1,0 +1,147 @@
+---
+// Astro Blocks — program-list — MIT — https://github.com/lambda-curry/astro-blocks
+// A single-track timetable or studio session ledger that works out of the box from a
+// `sessions` array AND accepts caller-authored `<ProgramRow>` children in its default
+// slot (so checkboxes, live pricing, requirement links, or EmDash edit attributes compose
+// cleanly inside the list without abandoning the block).
+import type { HTMLAttributes } from "astro/types";
+import "../../styles/primitives/section-layout.css";
+import ProgramRow from "./ProgramRow.astro";
+
+interface Session {
+  time: string;
+  end?: string;
+  datetime?: string;
+  title: string;
+  href?: string;
+  meta?: string;
+  tag?: string;
+  kind?: "session" | "break";
+  action?: { label: string; href: string };
+}
+
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  title?: string;
+  headingAttrs?: Record<string, unknown>;
+  /** One sentence of context, e.g. "Places are capacities, not vacancies." */
+  intro?: string;
+  /** Optional timezone or schedule note, e.g. "All times local (GMT)." */
+  note?: string;
+  /** Default data-driven sessions. Ignored when caller supplies `<ProgramRow>` children in the default slot. */
+  sessions?: Session[];
+  tone?: "base" | "surface" | "inverse" | "accent";
+  headingLevel?: 2 | 3;
+}
+
+const {
+  title,
+  headingAttrs,
+  intro,
+  note,
+  sessions = [],
+  tone = "base",
+  headingLevel = 2,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const rowHeadingLevel = (headingLevel + 1) as 3 | 4;
+const hasCustomRows = Astro.slots.has("default");
+const hasAfter = Astro.slots.has("after");
+---
+
+<section
+  {...attrs}
+  class:list={["program-list", "ab-band", `tone-${tone}`, className]}
+  data-tone={tone}
+>
+  <div class="pl-shell ab-rail">
+    {(title || intro || note) && (
+      <header class="pl-head">
+        {title && (
+          <Heading {...headingAttrs} class:list={["pl-title", headingAttrs?.class as string | undefined]}>
+            {title}
+          </Heading>
+        )}
+        {intro && <p class="pl-intro">{intro}</p>}
+        {note && <p class="pl-note">{note}</p>}
+      </header>
+    )}
+
+    <ol class="pl-list" role="list">
+      {hasCustomRows ? (
+        <slot />
+      ) : (
+        sessions.map((session) => (
+          <ProgramRow
+            time={session.time}
+            end={session.end}
+            datetime={session.datetime}
+            title={session.title}
+            href={session.href}
+            meta={session.meta}
+            tag={session.tag}
+            kind={session.kind}
+            action={session.action}
+            headingLevel={rowHeadingLevel}
+          />
+        ))
+      )}
+    </ol>
+
+    {hasAfter && (
+      <div class="pl-after">
+        <slot name="after" />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .program-list.tone-surface { --_pl-tone: surface; }
+
+  .pl-shell {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .pl-head {
+    display: grid;
+    gap: 0.45rem;
+    max-inline-size: 46rem;
+  }
+
+  .pl-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+
+  .pl-intro {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.5;
+  }
+
+  .pl-note {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  .pl-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pl-after {
+    margin-block-start: 0.25rem;
+  }
+</style>

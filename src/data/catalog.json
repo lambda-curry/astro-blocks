@@ -9133,12 +9133,14 @@
       "avoidWhen": "The header already shows a large wordmark, or the name runs past about sixteen characters. A repeated giant wordmark reads as filler.",
       "summary": "expressive brand name at the close (name, legalName?, note?, links?[{label,href,target?}], credit?, tone?)",
       "placement": "page-end",
-      "dependencies": [],
+      "dependencies": [
+        "section-layout"
+      ],
       "files": [
         {
           "target": "src/components/blocks/FooterWordmark.astro",
-          "bytes": 7450,
-          "sha256": "78be6bf442b15f8d19a09d1074170a1ca2bb48611e247175d830faceb6360529"
+          "bytes": 8534,
+          "sha256": "a3a78803939c877ee29e83ca82ce38b951d7bb1edb2f90324c3b23d87fc73b14"
         }
       ],
       "import": "../components/blocks/FooterWordmark.astro",
@@ -9205,7 +9207,10 @@
       "types": {
         "Link": "{ label: string; href: string; target?: string }"
       },
-      "slots": [],
+      "slots": [
+        "note",
+        "utility"
+      ],
       "clientScript": false,
       "usage": "---\nimport FooterWordmark from \"../components/blocks/FooterWordmark.astro\";\n---\n\n<FooterWordmark\n  name=\"Fernhill\"\n  note=\"An architecture studio for homes and small workplaces, in Bristol and by appointment.\"\n  links={[\n    { label: \"Work\", href: \"/work\" },\n    { label: \"Practice\", href: \"/practice\" },\n    { label: \"Journal\", href: \"/journal\" },\n    { label: \"Contact\", href: \"/contact\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-wordmark#v0.1.50"
@@ -9751,8 +9756,8 @@
       "files": [
         {
           "target": "src/components/ui/ChoiceRow.astro",
-          "bytes": 3438,
-          "sha256": "4266fde28212f88095f5e82942b689dfd6b753244e74f15ea50bb5fec1ac8189"
+          "bytes": 3723,
+          "sha256": "c157f93881a312465b9c5e0ff688a1584be4cf6f02ee3a40fe2f113e9a78918b"
         }
       ],
       "import": "../components/ui/ChoiceRow.astro",
@@ -9856,6 +9861,277 @@
       "clientScript": false,
       "usage": "---\nimport StickyTray from \"../components/ui/StickyTray.astro\";\n---\n\n<div style=\"max-inline-size: 48rem; padding-block: 2rem;\">\n  <StickyTray label=\"Selection summary\" tone=\"inverse\">\n    <div style=\"display: grid; gap: 0.75rem;\">\n      <p style=\"margin: 0;\">Wrap a list or planner inside StickyTray so the docked bar always renders structurally below section headings and items.</p>\n      <p style=\"margin: 0;\">Pass summary content via <code>slot=\"tray\"</code> and buttons or links via <code>slot=\"actions\"</code>.</p>\n    </div>\n    <div slot=\"tray\">\n      <strong>3 items selected</strong> · Best option: Day pass (£20)\n    </div>\n    <a slot=\"actions\" href=\"#checkout\" style=\"color: inherit; font-weight: 600; min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: 0.75rem;\">Continue</a>\n  </StickyTray>\n</div>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/sticky-tray#v0.1.50"
+    },
+    {
+      "name": "section-layout",
+      "title": "Section layout",
+      "description": "Four opt-in CSS layout mechanics shared across composed sections: tone bands and rails (.ab-band, .ab-rail), ruled tabular rows (.ab-row), EmDash-safe media frames (.ab-frame), and action clusters (.ab-actions).",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "primitive",
+        "css",
+        "layout",
+        "band",
+        "row",
+        "frame",
+        "actions",
+        "tokens"
+      ],
+      "useWhen": "Composing sections or custom routes that share tone bands, ruled tabular rows, EmDash-safe media frames, or wrapping action rows without duplicating CSS.",
+      "avoidWhen": "A page uses only a single standalone section that already imports it as a dependency.",
+      "summary": "shared CSS mechanics for bands, ruled rows, media frames and action clusters",
+      "placement": "inline",
+      "dependencies": [],
+      "files": [
+        {
+          "target": "src/styles/primitives/section-layout.css",
+          "bytes": 4769,
+          "sha256": "f396b76eac8f97530cc108ab3fc2ec5a17048dfae8c6b1ea23efb5011527619b"
+        }
+      ],
+      "usage": "---\nimport \"../styles/primitives/section-layout.css\";\n---\n\n<section class=\"ab-band\" data-tone=\"surface\" data-space=\"tight\">\n  <div class=\"ab-rail\">\n    <div class=\"ab-row\">\n      <div class=\"ab-row__measure\">Tue 09:00</div>\n      <div class=\"ab-row__main\"><strong>Open bench</strong> — 12 places, bring clay</div>\n      <div class=\"ab-row__control\"><a href=\"/visit#open-bench\">Requirements →</a></div>\n    </div>\n  </div>\n</section>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/section-layout#v0.1.50"
+    },
+    {
+      "name": "reading-article",
+      "title": "Reading article",
+      "description": "Editorial article shell with editable heading attributes, EmDash-safe media slot, topic/meta slot, prose styling for PortableText or Markdown, optional TOC disclosure/rail, and sequence pager.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "article",
+        "editorial",
+        "blog",
+        "post",
+        "emdash",
+        "prose",
+        "toc",
+        "accessible"
+      ],
+      "useWhen": "An article, field note, or guide needs clean readable measure, optional contents rail, prev/next sequence navigation, and live EmDash inline edit attributes.",
+      "avoidWhen": "A short two-sentence note or simple static page needs only a plain heading and paragraph.",
+      "summary": "editable long-form article shell (title, headingAttrs?, dek?, byline?, date?, headings?, media slot, meta slot, body slot, after slot)",
+      "placement": "section",
+      "dependencies": [
+        "section-layout",
+        "breadcrumbs",
+        "pager"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/ReadingArticle.astro",
+          "bytes": 14050,
+          "sha256": "44481706bdf8350c5c97f14be2791fb902d809a24df588361b8d29d88efc3a2c"
+        }
+      ],
+      "import": "../components/blocks/ReadingArticle.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "Article headline."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread directly onto the heading element (e.g. EmDash `post.edit.title`)."
+        },
+        {
+          "name": "dek",
+          "type": "string",
+          "required": false,
+          "description": "Optional standfirst / excerpt under the title."
+        },
+        {
+          "name": "dekAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the dek paragraph (e.g. EmDash `post.edit.excerpt`)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Short category or series label above the title."
+        },
+        {
+          "name": "byline",
+          "type": "string",
+          "required": false,
+          "description": "Author line as written, e.g. \"Ana Vale\"."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": false,
+          "description": "ISO date string for `<time datetime>`."
+        },
+        {
+          "name": "dateLabel",
+          "type": "string",
+          "required": false,
+          "description": "Formatted visible date, e.g. \"12 April 2026\". Defaults to `date`."
+        },
+        {
+          "name": "headings",
+          "type": "HeadingItem[]",
+          "required": false,
+          "default": "[]",
+          "description": "Optional headings array (from Astro `render()` or verified body IDs). Omit for no TOC."
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number }",
+          "required": false,
+          "description": "Optional lead image object. Use `slot=\"media\"` for EmDash `<Image>` edit wrappers or `<picture>`."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "Caption below the lead figure."
+        },
+        {
+          "name": "trail",
+          "type": "Link[]",
+          "required": false,
+          "description": "Breadcrumb trail above the masthead."
+        },
+        {
+          "name": "previous",
+          "type": "Link",
+          "required": false,
+          "description": "Sequence navigation rendered below the body."
+        },
+        {
+          "name": "next",
+          "type": "Link",
+          "required": false
+        },
+        {
+          "name": "contentsLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"On this page\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "article"
+      ],
+      "types": {
+        "HeadingItem": "{ depth: number; slug: string; text: string }",
+        "Link": "{ label: string; href: string }"
+      },
+      "slots": [
+        "meta",
+        "media",
+        "default",
+        "after"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport ReadingArticle from \"../components/blocks/ReadingArticle.astro\";\nconst headings = [\n  { depth: 2, slug: \"tide-line\", text: \"At the high tide line\" },\n  { depth: 2, slug: \"notes\", text: \"Field notes\" },\n];\n---\n\n<ReadingArticle\n  trail={[\n    { label: \"Home\", href: \"/\" },\n    { label: \"Notes\", href: \"/posts\" },\n  ]}\n  label=\"Saltmarsh\"\n  title=\"Spartina line along the north creek\"\n  dek=\"Cordgrass clumps held the mud bank through three spring tides.\"\n  byline=\"Ana Vale\"\n  date=\"2026-04-12\"\n  dateLabel=\"12 April 2026\"\n  headings={headings}\n  next={{ label: \"Shell drift by the east culvert\", href: \"/posts/shell-drift\" }}\n>\n  <a slot=\"meta\" href=\"/category/saltmarsh\">Saltmarsh</a>\n\n  <h2 id=\"tide-line\">At the high tide line</h2>\n  <p>Stems stayed upright across a twelve-metre strip where silt had settled the week before.</p>\n\n  <h2 id=\"notes\">Field notes</h2>\n  <p>Measured by pacing from the timber footbridge; no core samples taken.</p>\n\n  <p slot=\"after\"><a href=\"/about\">Report a correction</a></p>\n</ReadingArticle>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/reading-article#v0.1.50"
+    },
+    {
+      "name": "program-list",
+      "title": "Program list",
+      "description": "Composable single-track schedule or studio timetable built from ProgramList and ProgramRow. Works from a sessions array or caller-owned ProgramRow children with checkboxes, live prices, or requirement links.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "schedule",
+        "program",
+        "timetable",
+        "sessions",
+        "planner",
+        "composable",
+        "accessible"
+      ],
+      "useWhen": "Listing studio sessions, weekly hours, or selectable screening schedules where rows may carry requirement links, capacities, or ChoiceRow checkboxes.",
+      "avoidWhen": "A multi-day conference needs parallel side-by-side track columns and day-jump bars (use Schedule).",
+      "summary": "composable single-track timetable (title?, sessions?, tone?, body slot, after slot)",
+      "placement": "section",
+      "dependencies": [
+        "section-layout"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/ProgramList.astro",
+          "bytes": 3822,
+          "sha256": "25cc405bdc950f9512309b5f03e1528475559d598ea30269dbbf337eb31a3b32"
+        },
+        {
+          "target": "src/components/blocks/ProgramRow.astro",
+          "bytes": 4967,
+          "sha256": "78de857602f45e67a3aeb1d76a57f7f2c1b5690bd499c91afdcd2d286bd8b92c"
+        }
+      ],
+      "import": "../components/blocks/ProgramList.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false,
+          "description": "One sentence of context, e.g. \"Places are capacities, not vacancies.\""
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "description": "Optional timezone or schedule note, e.g. \"All times local (GMT).\""
+        },
+        {
+          "name": "sessions",
+          "type": "Session[]",
+          "required": false,
+          "default": "[]",
+          "description": "Default data-driven sessions. Ignored when caller supplies `<ProgramRow>` children in the default slot."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Session": "{ time: string; end?: string; datetime?: string; title: string; href?: string; meta?: string; tag?: string; kind?: \"session\" | \"break\"; action?: { label: string; href: string } }"
+      },
+      "slots": [
+        "default",
+        "after"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport ProgramList from \"../components/blocks/ProgramList.astro\";\nimport ProgramRow from \"../components/blocks/ProgramRow.astro\";\n---\n\n<ProgramList\n  title=\"Weekly studio sessions\"\n  intro=\"Places are capacities, not live vacancies.\"\n  sessions={[\n    { time: \"Tue 9:00 am\", title: \"Open bench\", meta: \"12 places · bring clay\", action: { label: \"Requirements\", href: \"/visit#open-bench\" } },\n    { time: \"Tue 11:30 am\", title: \"Studio induction\", meta: \"6 places · tools provided\", action: { label: \"Requirements\", href: \"/visit#induction\" } },\n    { time: \"Sat 2:00 pm\", title: \"Glaze lab\", meta: \"8 places\", tag: \"Induction required\", action: { label: \"Requirements\", href: \"/visit#glaze-lab\" } },\n  ]}\n/>\n\n<ProgramList title=\"Build your screening pass\" note=\"Select the sessions you plan to attend.\">\n  <ProgramRow time=\"18:30\" end=\"19:50\" title=\"Low Tide Shorts\" meta=\"Main Hall · £9\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"low-tide\" /> Add\n    </label>\n  </ProgramRow>\n  <ProgramRow time=\"20:15\" end=\"21:45\" title=\"Salt & Timber\" meta=\"Pier Screen · £11\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"salt-timber\" /> Add\n    </label>\n  </ProgramRow>\n</ProgramList>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/program-list#v0.1.50"
     }
   ],
   "examples": [

@@ -24,7 +24,7 @@ const {
 const hasAside = Astro.slots.has("aside");
 ---
 
-<label class:list={["ab-choice", `variant-${variant}`, className]}>
+<label class:list={["ab-choice", `variant-${variant}`, { "has-aside": hasAside }, className]}>
   <span class="ab-choice-inner">
     <input class="ab-choice-input" type={type} name={name} value={value} {...inputAttributes} />
     <span class="ab-choice-body"><slot /></span>
@@ -34,7 +34,6 @@ const hasAside = Astro.slots.has("aside");
 
 <style>
   .ab-choice {
-    container-type: inline-size;
     display: block;
     box-sizing: border-box;
     overflow-wrap: anywhere;
@@ -49,6 +48,12 @@ const hasAside = Astro.slots.has("aside");
       background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  /* Only establish an inline-size query container when an aside column exists; otherwise keep
+     intrinsic width so ChoiceRow never collapses inside flex rows or auto CSS Grid tracks. */
+  .ab-choice.has-aside {
+    container-type: inline-size;
+    min-inline-size: min(12rem, 100%);
   }
   .ab-choice-inner {
     display: grid;

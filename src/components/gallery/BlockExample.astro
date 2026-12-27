@@ -81,6 +81,9 @@ import FilterCollection from "../examples/filter-collection.stage.astro";
 import CompareTray from "../examples/compare-tray.stage.astro";
 import ChoiceRow from "../examples/choice-row.astro";
 import StickyTray from "../examples/sticky-tray.astro";
+import SectionLayout from "../examples/section-layout.astro";
+import ReadingArticle from "../examples/reading-article.astro";
+import ProgramList from "../examples/program-list.astro";
 
 interface Props {
   name: string;
@@ -167,6 +170,9 @@ const examples: Record<string, (props: Record<string, never>) => unknown> = {
   "compare-tray": CompareTray,
   "choice-row": ChoiceRow,
   "sticky-tray": StickyTray,
+  "section-layout": SectionLayout,
+  "reading-article": ReadingArticle,
+  "program-list": ProgramList,
 };
 const Example = examples[Astro.props.name];
 ---
