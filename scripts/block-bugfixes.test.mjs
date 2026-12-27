@@ -327,8 +327,14 @@ test("Concepts & Techniques integrates eight gallery-only composition essays int
   const tech = await readFile(join(ROOT, "src/pages/techniques.astro"), "utf8");
   const concepts = await readFile(join(ROOT, "src/components/gallery/CompositionConcepts.astro"), "utf8");
   const reg = JSON.parse(await readFile(join(ROOT, "registry.json"), "utf8"));
+  const conceptIds = [...concepts.matchAll(/id="(concept-[^"]+)"/g)].map(([, id]) => id);
+  assert.ok(conceptIds.length >= 8, "CompositionConcepts must define the composition essays");
   const conceptItems = reg.items.filter(
-    (item) => item.name.startsWith("concept-") || item.categories?.includes("concept"),
+    (item) =>
+      conceptIds.includes(item.name) ||
+      item.name.startsWith("concept-") ||
+      item.categories?.includes("concept") ||
+      (item.files ?? []).some((f) => String(f.path).includes("CompositionConcepts")),
   );
   assert.deepEqual(conceptItems, [], "gallery-only Concepts must not add installable registry items");
   assert.match(tech, /CompositionConcepts/);
@@ -1636,4 +1642,76 @@ test("cut-edges positions its notches without a direction selector, as written a
   assert.match(tear, /margin-inline:\s*auto\s*;/);
   assert.doesNotMatch(tear, /calc\([^)]*--rule-weight/);
   assert.match(tear, /border-inline-end:\s*var\(--rule-weight, 1px\) dashed/);
+});
+
+test("SBO-250: StickyTray keeps keyboard focus unobscured and ChoiceRow wraps long aside copy without squeezing body", async () => {
+  const traySrc = await readFile(join(ROOT, "src/components/ui/StickyTray.astro"), "utf8");
+  const choiceSrc = await readFile(join(ROOT, "src/components/ui/ChoiceRow.astro"), "utf8");
+  const trayCss = extractStyleBlock(traySrc).replace(/:global\(([^)]+)\)/g, "$1");
+  const choiceCss = extractStyleBlock(choiceSrc);
+  const { chromium } = await import("playwright-core");
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    const rows = Array.from(
+      { length: 40 },
+      (_, i) =>
+        `<label class="ab-choice variant-row"><span class="ab-choice-inner">` +
+        `<input class="ab-choice-input" type="checkbox" name="pick" value="item-${i}" />` +
+        `<span class="ab-choice-body"><strong>Screening ${i + 1}</strong> — Evening programme at The Regal</span>` +
+        `<span class="ab-choice-aside">${i === 0 ? "£8 per person, including booking fees and programme notes" : "£8"}</span>` +
+        `</span></label>`,
+    ).join("");
+    await page.setContent(`<!doctype html><style>
+      body { margin: 0; padding: 16px; font: 16px/1.4 sans-serif; }
+      .list { display: grid; gap: 10px; }
+      ${trayCss}
+      ${choiceCss}
+    </style>
+    <div class="ab-tray-scope">
+      <div class="list">${rows}</div>
+      <aside aria-label="Selection summary" class="ab-tray tone-inverse">
+        <div class="ab-tray-inner">
+          <div class="ab-tray-body">0 selected</div>
+          <div class="ab-tray-actions"><a href="#passes" style="color:inherit">Continue</a></div>
+        </div>
+      </aside>
+    </div>`);
+
+    // 1. Narrow ChoiceRow with long aside must not overflow or squeeze body below 150px.
+    const layout = await page.evaluate(() => {
+      const body = document.querySelector(".ab-choice-body").getBoundingClientRect();
+      const overflowPx = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      return { bodyWidth: Math.round(body.width), overflowPx };
+    });
+    assert.equal(layout.overflowPx, 0, "ChoiceRow long aside must not overflow 390px viewport");
+    assert.ok(layout.bodyWidth >= 150, `ChoiceRow body squeezed too narrow: ${layout.bodyWidth}px`);
+
+    // 2. Tabbing through all 40 ChoiceRows must never leave a focused row obscured behind the sticky tray.
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const check = await page.evaluate(() => {
+        const active = document.activeElement;
+        const row = active?.closest(".ab-choice");
+        const tray = document.querySelector(".ab-tray");
+        if (!row || !tray) return null;
+        const rr = row.getBoundingClientRect();
+        const tr = tray.getBoundingClientRect();
+        return {
+          value: active.getAttribute("value"),
+          rowTop: Math.round(rr.top),
+          rowBottom: Math.round(rr.bottom),
+          trayTop: Math.round(tr.top),
+          trayBottom: Math.round(tr.bottom),
+        };
+      });
+      assert.ok(check, `expected focused ChoiceRow on Tab #${i + 1}`);
+      assert.ok(
+        check.rowBottom <= check.trayTop + 1,
+        `Focused row ${check.value} (${check.rowTop}..${check.rowBottom}) obscured by StickyTray (${check.trayTop}..${check.trayBottom})`,
+      );
+    }
+  } finally {
+    await browser.close();
+  }
 });

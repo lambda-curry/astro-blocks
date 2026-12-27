@@ -25,19 +25,19 @@ const hasAside = Astro.slots.has("aside");
 ---
 
 <label class:list={["ab-choice", `variant-${variant}`, className]}>
-  <input class="ab-choice-input" type={type} name={name} value={value} {...inputAttributes} />
-  <span class="ab-choice-body"><slot /></span>
-  {hasAside && <span class="ab-choice-aside"><slot name="aside" /></span>}
+  <span class="ab-choice-inner">
+    <input class="ab-choice-input" type={type} name={name} value={value} {...inputAttributes} />
+    <span class="ab-choice-body"><slot /></span>
+    {hasAside && <span class="ab-choice-aside"><slot name="aside" /></span>}
+  </span>
 </label>
 
 <style>
   .ab-choice {
+    container-type: inline-size;
+    display: block;
     box-sizing: border-box;
     overflow-wrap: anywhere;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-3, 0.75rem);
     min-block-size: 44px;
     padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
     border: var(--rule-weight, 1px) solid color-mix(in oklab, var(--color-border, #8e979e) 55%, transparent);
@@ -50,8 +50,11 @@ const hasAside = Astro.slots.has("aside");
       border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
       box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
-  .ab-choice:has(.ab-choice-aside) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .ab-choice-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
   }
   .variant-card {
     padding: var(--space-4, 1rem);
@@ -68,13 +71,28 @@ const hasAside = Astro.slots.has("aside");
   .ab-choice-body {
     display: block;
     min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
   .ab-choice-aside {
+    grid-column: 2;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2, 0.5rem);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  }
+  @container (min-width: 24rem) {
+    .ab-choice-inner:has(.ab-choice-aside) {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
+    }
+    .ab-choice-aside {
+      grid-column: auto;
+      justify-content: flex-end;
+      text-align: end;
+      max-inline-size: 16rem;
+    }
   }
   .ab-choice:hover {
     border-color: var(--color-accent, #1f4f5f);
