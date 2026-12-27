@@ -23,9 +23,13 @@ interface Session {
   tag?: string;
   href?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   /** The venue, festival or season name: the identity, set large. */
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
+  /** Optional measure cap for the title (defaults to 12ch). */
+  titleMeasure?: string;
   /** A short line above the title, such as the venue or the edition. */
   kicker?: string;
   /** The span of the season in words, such as "12–21 June 2027". Set in display type under the title. */
@@ -45,6 +49,8 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
+  titleMeasure,
   kicker,
   dates,
   lede,
@@ -54,19 +60,34 @@ const {
   more,
   tone = "base",
   headingLevel = 1,
+  style,
   class: className,
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const SessionHeading = `h${headingLevel + 1}` as "h2" | "h3";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const hasHeadingSlot = Astro.slots.has("heading");
 const labelId = `${(attrs.id as string | undefined) ?? "program"}-next`;
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
+const customStyle = [styleText(style), titleMeasure ? `--_title-measure: ${titleMeasure}` : ""].filter(Boolean).join("; ");
 ---
 
-<section {...attrs} class:list={["hero-program", `tone-${tone}`, className]}>
+<section {...attrs} class:list={["hero-program", `tone-${tone}`, className]} style={customStyle || undefined}>
   <div class="inner">
     <div class="identity">
       {kicker && <p class="kicker">{kicker}</p>}
-      <Heading class="title">{title}</Heading>
+      {hasHeadingSlot ? (
+        <div class="heading-slot"><slot name="heading" /></div>
+      ) : (
+        <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
+      )}
       {dates && <p class="dates">{dates}</p>}
       {lede && <p class="lede">{lede}</p>}
       {
@@ -168,15 +189,25 @@ const labelId = `${(attrs.id as string | undefined) ?? "program"}-next`;
     letter-spacing: var(--label-tracking, 0.015em);
     text-transform: var(--label-transform, inherit);
   }
-  .title {
+  .title,
+  .heading-slot > :global(:is(h1, h2)) {
     margin: 0;
-    max-inline-size: 12ch;
+    max-inline-size: var(--_title-measure, 12ch);
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: clamp(2.6rem, 0.9rem + 7cqi, 7rem);
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: var(--leading-display, 1.08);
     text-wrap: balance;
+  }
+  .heading-slot > :global(:is(h1, h2) a) {
+    color: inherit;
+    text-decoration-thickness: max(2px, 0.05em);
+    text-underline-offset: 0.12em;
+  }
+  .heading-slot > :global(:is(h1, h2) a:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
   }
   .dates {
     margin: clamp(0.75rem, 2cqi, 1.25rem) 0 0;

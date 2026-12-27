@@ -12,9 +12,11 @@ interface Link {
 interface Action extends Link {
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props extends HTMLAttributes<"footer"> {
+interface Props extends Omit<HTMLAttributes<"footer">, "title"> {
   /** The closing invitation, named by what actually happens next. */
   title: string;
+  /** Attributes spread onto the footer CTA heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   text?: string;
   /** One or two actions; the first is primary. */
   actions: Action[];
@@ -28,7 +30,8 @@ interface Props extends HTMLAttributes<"footer"> {
   navLabel?: string;
 }
 
-const { title, text, actions, name, links = [], credit, year = new Date().getFullYear(), tone = "inverse", navLabel = "Footer", class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, text, actions, name, links = [], credit, year = new Date().getFullYear(), tone = "inverse", navLabel = "Footer", class: className, ...attrs } = Astro.props;
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 ---
@@ -36,8 +39,12 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 <footer {...attrs} class:list={["footer-cta", `tone-${tone}`, className]}>
   <div class="shell">
     <div class="cta">
-      <h2 class="title">{title}</h2>
-      {text && <p class="text">{text}</p>}
+      <h2 {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</h2>
+      {Astro.slots.has("note") ? (
+        <div class="text"><slot name="note" /></div>
+      ) : (
+        text && <p class="text">{text}</p>
+      )}
       <div class="actions">
         {
           actions.map(({ label, href, target, variant }, index) => (
@@ -179,5 +186,19 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     .bottom .credit {
       margin-inline-start: auto;
     }
+  }
+  .text :global(p) {
+    margin: 0;
+  }
+  .text :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+  .text :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

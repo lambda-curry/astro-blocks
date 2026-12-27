@@ -35,8 +35,10 @@ interface Action {
   href: string;
   target?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   lede?: string;
   /** The first is the solid first step; the second a quiet text link. */
   actions?: Action[];
@@ -44,8 +46,8 @@ interface Props extends HTMLAttributes<"section"> {
   titleBlock?: Cell[];
   /** A ruled row of facts under the sheet: who runs it, fees, the first step. */
   facts?: Cell[];
-  /** The reference photograph. Callouts are placed on it as shown, so keep the crop the same when you move them. */
-  image: { src: string; alt: string; width?: number; height?: number; mirror?: boolean; position?: string };
+  /** The reference photograph. Callouts are placed on it as shown, so keep the crop the same when you move them. Omit when using the media slot. */
+  image?: { src: string; alt: string; width?: number; height?: number; mirror?: boolean; position?: string };
   callouts?: Callout[];
   /** Names the callout list for assistive technology. */
   calloutsLabel?: string;
@@ -56,6 +58,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   lede,
   actions = [],
   titleBlock = [],
@@ -69,6 +72,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const narrow = callouts.map((c) => ({ xs: c.xs ?? c.x, ys: c.ys ?? c.y, pxs: c.pxs ?? c.px, pys: c.pys ?? c.py }));
 // Cells share the row by how much they say, so a long first step gets the room a short scale doesn't need.
@@ -81,8 +85,10 @@ const [primary, secondary] = actions;
   <div class="band">
     <div class="sheet cover">
       <figure class="cover-photo">
-        <div class="media" style={image.position ? `--_pos: ${image.position}` : undefined}>
-          <img src={image.src} alt={image.alt} width={image.width} height={image.height} class:list={{ mirror: image.mirror }} loading="eager" decoding="async" />
+        <div class="media" style={image?.position ? `--_pos: ${image.position}` : undefined}>
+          <slot name="media">
+            {image && <img src={image.src} alt={image.alt} width={image.width} height={image.height} class:list={{ mirror: image.mirror }} loading="eager" decoding="async" />}
+          </slot>
           <div class="grid" aria-hidden="true"></div>
           {
             callouts.length > 0 && (
@@ -139,7 +145,7 @@ const [primary, secondary] = actions;
       </figure>
       <div class="tb">
         <div class="tb-main">
-          <Heading class="title">{title}</Heading>
+          <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
           {lede && <p class="lede">{lede}</p>}
           {
             actions.length > 0 && (
@@ -251,7 +257,14 @@ const [primary, secondary] = actions;
     overflow: hidden;
     background: var(--color-surface, #f3f4f1);
   }
-  .media img {
+  .media > :global(div),
+  .media > :global(picture),
+  .media > :global(div > picture) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .media :global(img) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -259,7 +272,7 @@ const [primary, secondary] = actions;
     object-position: var(--_pos, 50% 0%);
     filter: saturate(var(--hero-sheet-saturate, 0.82));
   }
-  .media img.mirror {
+  .media :global(img.mirror) {
     transform: scaleX(-1);
   }
   .grid {

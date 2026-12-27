@@ -17,7 +17,9 @@ interface Entry {
   image?: { src: string; alt: string; width?: number; height?: number; illustrative?: boolean };
   number?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** One sentence of what the practice does: the page's h1. */
   title: string;
   /** The first step beside the statement. `figure` is set large inside `text` where it appears. */
@@ -38,8 +40,9 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 1 | 2;
 }
 
-const { title, step, register, nameLabel = "Project", headingLevel = 1, class: className, ...attrs } = Astro.props;
+const { headingAttrs, title, step, register, nameLabel = "Project", headingLevel = 1, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 // Split the step's text around its figure so the figure can be set in the display face.
 const parts = step?.figure && step.text.includes(step.figure) ? step.text.split(step.figure) : null;
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
@@ -47,7 +50,7 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 
 <section {...attrs} class:list={["hero-register", className]}>
   <div class="identity">
-    <Heading class="title">{title}</Heading>
+    <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
     {
       step && (
         <div class="step">

@@ -15,7 +15,9 @@ interface Task {
   /** Filled with the ink: the one task most visitors came for. */
   primary?: boolean;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The business name: the h1's text for assistive technology. */
   name: string;
   /** How the name breaks into fitted lines. Defaults to the name on one line. */
@@ -41,6 +43,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
+  headingAttrs,
   name,
   lines: givenLines,
   fit = "each",
@@ -57,6 +60,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const lines = givenLines?.length ? givenLines : [name];
 const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), "");
 // A starting size safely under the width even in a wide face (the fit only scales up); the CSS fit then measures
@@ -78,7 +82,7 @@ const hasAfter = Astro.slots.has("default");
         </div>
       )
     }
-    <Heading class="name">
+    <Heading {...headingRest} class:list={["name", headingClass as string | undefined]}>
       <span class="fitted-name__lockup" aria-hidden="true" style={`--_lines: ${lines.length}`}>
         {
           fit === "each" ? (

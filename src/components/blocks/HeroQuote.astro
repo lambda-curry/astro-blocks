@@ -17,7 +17,9 @@ interface Detail {
   /** A quieter line under it: place, price, count. */
   note?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The quote, verbatim, with who said it. Never paraphrase or invent one. */
   quote: { text: string; by: string; role?: string };
   /** The quote's closing phrase, exactly as it ends the text, set a little apart: "farther away." */
@@ -32,8 +34,9 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 1 | 2;
 }
 
-const { quote, drift, source, title, lede, details = [], headingLevel = 1, class: className, ...attrs } = Astro.props;
+const { headingAttrs, quote, drift, source, title, lede, details = [], headingLevel = 1, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const tail = drift && quote.text.endsWith(drift) ? drift : "";
 const head = quote.text.slice(0, quote.text.length - tail.length);
@@ -75,7 +78,7 @@ const hasHeader = Astro.slots.has("header");
   </figure>
   <div class="foot">
     <div class="id">
-      <Heading class="title">{title}</Heading>
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
       {lede && <p>{lede}</p>}
     </div>
     {

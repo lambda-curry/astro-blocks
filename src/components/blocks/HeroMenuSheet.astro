@@ -18,7 +18,9 @@ interface Link {
   href: string;
   target?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The business name: the page's h1. */
   name: string;
   /** The address or area under the name. */
@@ -40,6 +42,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
+  headingAttrs,
   name,
   place,
   links = [],
@@ -55,6 +58,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const Title = `h${headingLevel + 1}` as "h2" | "h3";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const external = (href: string) => /^https?:\/\//.test(href);
@@ -64,7 +68,7 @@ const hasMore = Astro.slots.has("default");
 <section {...attrs} class:list={["hero-menu-sheet", className]}>
   <div class="service">
     <div class="identity">
-      <Heading class="name">{name}</Heading>
+      <Heading {...headingRest} class:list={["name", headingClass as string | undefined]}>{name}</Heading>
       {place && <p class="place">{place}</p>}
     </div>
     {

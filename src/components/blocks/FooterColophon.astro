@@ -40,7 +40,11 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
 
 <footer {...attrs} class:list={["footer-colophon", `tone-${tone}`, className]}>
   <div class="inner">
-    {signoff && <p class="signoff">{signoff}</p>}
+    {Astro.slots.has("note") ? (
+      <div class="signoff-note"><slot name="note" /></div>
+    ) : (
+      signoff && <p class="signoff">{signoff}</p>
+    )}
     <div class="columns" style={`--_cols: ${Math.min(Math.max(columns.length, 1), 4)}`}>
       {
         columns.map((column) => (
@@ -258,5 +262,23 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
       grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
       column-gap: clamp(2rem, 4cqi, 4rem);
     }
+  }
+  .signoff-note {
+    margin: 0;
+    max-inline-size: 48ch;
+  }
+  .signoff-note :global(p) {
+    margin: 0;
+  }
+  .signoff-note :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+  .signoff-note :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

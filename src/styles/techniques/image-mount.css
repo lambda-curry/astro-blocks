@@ -19,8 +19,17 @@
   aspect-ratio: var(--mount-ratio, auto);
   background: var(--color-surface, #f3f4f1);
 }
+.mount > div,
+.mount > picture,
+.mount > div > picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
 .mount > img,
 .mount > picture > img,
+.mount > div > img,
+.mount > div > picture > img,
 .mount > svg {
   display: block;
   inline-size: 100%;
@@ -51,7 +60,9 @@
   box-shadow: inset 0 0 0 var(--rule-weight, 1px) var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
 }
 .mount-frame > img,
-.mount-frame > picture > img {
+.mount-frame > picture > img,
+.mount-frame > div > img,
+.mount-frame > div > picture > img {
   box-shadow: 0 0 0 var(--rule-weight, 1px) color-mix(in oklab, currentColor 18%, transparent);
 }
 /* Forced colors keep the picture and draw the mount's edge, so the shape still reads. */

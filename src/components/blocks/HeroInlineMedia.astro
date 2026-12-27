@@ -27,7 +27,9 @@ interface Link {
   href: string;
   target?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** One to three display lines; together they are the h1. */
   lines: Line[];
   /** Says what the pictures are, such as "Illustrative photographs". Required when they are not the business's own. */
@@ -50,6 +52,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
+  headingAttrs,
   lines,
   caption,
   brand,
@@ -67,6 +70,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const external = (href: string) => /^https?:\/\//.test(href);
 // The heading is named by its words only, so a picture's alt text never interrupts the sentence. A supplied id wins;
@@ -111,7 +115,7 @@ const shapes = ["pill", "leaf"] as const;
       )
     }
     <figure class="statement">
-      <Heading class="display" aria-labelledby={labelledBy}>
+      <Heading {...headingRest} class:list={["display", headingClass as string | undefined]} aria-labelledby={labelledBy}>
         {
           parts.map((line, index) => (
             <span class="line">

@@ -22,7 +22,9 @@ interface Detail {
   /** Makes the value a link, such as tel:, mailto: or a map. */
   href?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** Name the place or the promise in a few words; the tasks do the rest. */
   title: string;
   lede?: string;
@@ -44,6 +46,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
+  headingAttrs,
   title,
   lede,
   actions = [],
@@ -58,6 +61,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const labelId = `${(attrs.id as string | undefined) ?? "front-desk"}-tasks`;
 ---
 
@@ -72,7 +76,7 @@ const labelId = `${(attrs.id as string | undefined) ?? "front-desk"}-tasks`;
           </p>
         )
       }
-      <Heading class="title">{title}</Heading>
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
       {lede && <p class="lede">{lede}</p>}
       {
         actions.length > 0 && (

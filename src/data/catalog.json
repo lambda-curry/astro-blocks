@@ -3817,8 +3817,8 @@
       "files": [
         {
           "target": "src/styles/techniques/duotone.css",
-          "bytes": 1811,
-          "sha256": "43d8a23485c269a96d9b6043c54e010b192b7d509fabcaf7dec4bc0962d5b28d"
+          "bytes": 1935,
+          "sha256": "6fbb256a6f08f2a8e6b57cbb980899a62757b5c5983e9f371e46b473bc2216a9"
         }
       ],
       "usage": "---\nimport \"../styles/techniques/duotone.css\";\n\n// Use the owner's own photos, served from the site itself. This gallery art (public/gallery/bench-by-the-window.svg,\n// drawn for the registry, MIT) stands in for them; copy it into public/gallery/ or swap in a real photo.\nconst photo = \"/gallery/bench-by-the-window.svg\";\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem; padding-block: 3rem;\">\n  {/* Navy and paper, like the letterhead: every partner and office photo gets the same pair. */}\n  <figure style=\"display: grid; gap: 0.5rem; margin: 0;\">\n    <div class=\"duotone\" style=\"--duo-dark: #1d2b45; --duo-light: #f1ece2; aspect-ratio: 4 / 5;\">\n      <img src={photo} width=\"1040\" height=\"1300\" alt=\"Drawing of a green commuter bike's rear wheel and drivetrain on a workshop stand by a window\" loading=\"lazy\" decoding=\"async\" />\n    </div>\n    <figcaption>Navy and paper: --duo-dark #1d2b45, --duo-light #f1ece2.</figcaption>\n  </figure>\n\n  {/* Deep club green keeps shadow detail across parents' mixed daylight shots. */}\n  <figure style=\"display: grid; gap: 0.5rem; margin: 0;\">\n    <div class=\"duotone\" style=\"--duo-dark: #102a18; --duo-light: #eef3e6; aspect-ratio: 4 / 5;\">\n      <img src={photo} width=\"1040\" height=\"1300\" alt=\"The same drawing in club green and chalk\" loading=\"lazy\" decoding=\"async\" />\n    </div>\n    <figcaption>Green and chalk: --duo-dark #102a18, --duo-light #eef3e6.</figcaption>\n  </figure>\n</div>\n",
@@ -3889,8 +3889,8 @@
       "files": [
         {
           "target": "src/styles/techniques/image-mount.css",
-          "bytes": 3384,
-          "sha256": "44268a5cb5493f879232704946537a1cb53359b79e8bd38bb3b823d48c63f976"
+          "bytes": 3614,
+          "sha256": "df71c8653f8498bfdcaa167969f0a93eb086d33bfe361ccc16e7b5e0ff533c55"
         }
       ],
       "usage": "---\nimport \"../styles/techniques/image-mount.css\";\n// Gallery art served from public/gallery/; mount the owner's own photographs.\n---\n\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2rem; padding-block: 3rem; align-items: start;\">\n  {/* Arch: the studio's own arched window, echoed in the one portrait on its About page. */}\n  <figure style=\"margin: 0;\">\n    <div class=\"mount mount-arch\">\n      <img src=\"/gallery/atelier.svg\" width=\"1200\" height=\"1500\" alt=\"A reading room with a tall arched window and a long table\" loading=\"lazy\" decoding=\"async\" />\n    </div>\n    <figcaption style=\"margin-top: 0.5rem;\">Arch, natural 4:5</figcaption>\n  </figure>\n\n  {/* Chamfer: a machine shop's cut-corner plates, on the workshop photo. */}\n  <figure style=\"margin: 0;\">\n    <div class=\"mount mount-chamfer\" style=\"--chamfer: 1.5rem; --mount-ratio: 1 / 1;\">\n      <img src=\"/gallery/bench-by-the-window.svg\" width=\"1040\" height=\"1300\" alt=\"A green bike's drivetrain on a workshop stand\" loading=\"lazy\" decoding=\"async\" />\n    </div>\n    <figcaption style=\"margin-top: 0.5rem;\">Chamfer, cropped 1:1</figcaption>\n  </figure>\n\n  {/* Frame: a print shop sets each plate in a passe-partout of its own paper stock. */}\n  <figure style=\"margin: 0;\">\n    <div class=\"mount mount-frame\" style=\"--mount-paper: #efe9dc;\">\n      <img src=\"/gallery/field.svg\" width=\"1200\" height=\"900\" alt=\"Green fields under a pale sky with a red barn and a low sun\" loading=\"lazy\" decoding=\"async\" />\n    </div>\n    <figcaption style=\"margin-top: 0.5rem;\">Frame on paper</figcaption>\n  </figure>\n\n  {/* Fade: a coastal guesthouse lets the sea dissolve into the page under its welcome. */}\n  <figure style=\"margin: 0;\">\n    <div class=\"mount mount-fade\" style=\"--fade-start: 55%;\">\n      <img src=\"/gallery/tide.svg\" width=\"1600\" height=\"1000\" alt=\"A sailboat on calm water at dusk\" loading=\"lazy\" decoding=\"async\" />\n    </div>\n    <figcaption>Fade toward the page</figcaption>\n  </figure>\n</div>\n",
@@ -5208,8 +5208,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroSplit.astro",
-          "bytes": 7277,
-          "sha256": "43fe87e2869c3b323f6016915d1af814173e25f4ac1919811a8d04b549b0bddd"
+          "bytes": 8112,
+          "sha256": "513048e7be619b06fb322294bb3f20325b3ac402a5b795974b4ca4b6959371bb"
         }
       ],
       "import": "../components/blocks/HeroSplit.astro",
@@ -5218,6 +5218,12 @@
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
         },
         {
           "name": "lede",
@@ -5278,6 +5284,7 @@
         "Action": "{ label: string; href: string; variant?: \"solid\" | \"outline\" | \"quiet\" }"
       },
       "slots": [
+        "heading",
         "default",
         "meta",
         "media"
@@ -5313,8 +5320,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroImmersive.astro",
-          "bytes": 15172,
-          "sha256": "632991a91c4072e90756a9bd0dd67950de904454387f79804029a9fc567577f8"
+          "bytes": 16111,
+          "sha256": "149a78202eac2e60ac2d7140a40e8f97a425050cc5d847811546de679424f3ca"
         }
       ],
       "import": "../components/blocks/HeroImmersive.astro",
@@ -5323,6 +5330,12 @@
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
         },
         {
           "name": "lede",
@@ -5395,6 +5408,7 @@
       },
       "slots": [
         "media",
+        "heading",
         "default",
         "meta"
       ],
@@ -5431,8 +5445,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroTypographic.astro",
-          "bytes": 8937,
-          "sha256": "8884d7b641871d77795d08cc75c38a96c77dd7a5d50f9a280fb2acddefb63747"
+          "bytes": 10310,
+          "sha256": "45fc89e091da974882ef599c71780d67581f508484a65012f05da70daf9e3079"
         }
       ],
       "import": "../components/blocks/HeroTypographic.astro",
@@ -5442,6 +5456,12 @@
           "type": "string",
           "required": true,
           "description": "One statement sentence. The headline is the hero, so keep it under about 14 words."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
         },
         {
           "name": "emphasis",
@@ -5515,6 +5535,7 @@
         "Action": "{ label: string; href: string; variant?: \"solid\" | \"outline\" | \"quiet\" }"
       },
       "slots": [
+        "heading",
         "default"
       ],
       "clientScript": false,
@@ -5554,12 +5575,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroFrontDesk.astro",
-          "bytes": 10152,
-          "sha256": "899f5f77d8c2d3fb677a112d5fc1d90767bfe71b5f4f75b95ece88aeb3e916bc"
+          "bytes": 10444,
+          "sha256": "5f61ef318b3a0dc6a972a5f28620abd1e6d2cbc858a7a3373ff2dfed8f2182ec"
         }
       ],
       "import": "../components/blocks/HeroFrontDesk.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "title",
           "type": "string",
@@ -5669,8 +5696,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroEditorial.astro",
-          "bytes": 9367,
-          "sha256": "a8d2f21cee25243b038499c8127a67c196aab2dbd27a06f493cbb5a4a9d444ab"
+          "bytes": 11299,
+          "sha256": "aa3067a9be9a676ce536de8d7b1cab5297d674ebcf779d0bee04e0b0ba5b0efd"
         }
       ],
       "import": "../components/blocks/HeroEditorial.astro",
@@ -5680,6 +5707,18 @@
           "type": "string",
           "required": true,
           "description": "A display headline of a few words; it is set very large and steps across the spread."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
+        },
+        {
+          "name": "titleMeasure",
+          "type": "string",
+          "required": false,
+          "description": "Optional measure cap for the title (defaults to 12ch with media, 18ch without)."
         },
         {
           "name": "kicker",
@@ -5752,6 +5791,7 @@
         "Note": "{ label: string; value: string }"
       },
       "slots": [
+        "heading",
         "media",
         "default"
       ],
@@ -5791,8 +5831,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroProgram.astro",
-          "bytes": 10180,
-          "sha256": "b0462356e7d1bf29ab663d911c28a40c89d5b836dd6867c216d6c98e690c03a2"
+          "bytes": 11629,
+          "sha256": "e65e73e5b3b142370c715d0f963b398eee4c96b5f2bd4844596620a097d44442"
         }
       ],
       "import": "../components/blocks/HeroProgram.astro",
@@ -5802,6 +5842,18 @@
           "type": "string",
           "required": true,
           "description": "The venue, festival or season name: the identity, set large."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
+        },
+        {
+          "name": "titleMeasure",
+          "type": "string",
+          "required": false,
+          "description": "Optional measure cap for the title (defaults to 12ch)."
         },
         {
           "name": "kicker",
@@ -5866,7 +5918,9 @@
         "Action": "{ label: string; href: string; variant?: \"solid\" | \"outline\" | \"quiet\" }",
         "Session": "{ day: string; date: string; datetime?: string; title: string; time?: string; place?: string; tag?: string; href?: string }"
       },
-      "slots": [],
+      "slots": [
+        "heading"
+      ],
       "clientScript": false,
       "usage": "---\nimport HeroProgram from \"../components/blocks/HeroProgram.astro\";\n---\n\n<HeroProgram\n  kicker=\"The Lyric · Season 32\"\n  title=\"Winter programme\"\n  dates=\"8 January – 28 March 2027\"\n  lede=\"Forty screenings on one screen: restorations, first features and a Sunday matinée for families.\"\n  actions={[\n    { label: \"Book tickets\", href: \"/tickets\" },\n    { label: \"Members save 30%\", href: \"/membership\" },\n  ]}\n  sessions={[\n    { day: \"Fri\", date: \"8\", datetime: \"2027-01-08\", title: \"Harbour Lights (restored)\", time: \"19:30\", place: \"Screen 1\", tag: \"35mm\", href: \"/films/harbour-lights\" },\n    { day: \"Sat\", date: \"9\", datetime: \"2027-01-09\", title: \"A Field in Winter\", time: \"18:00\", place: \"Screen 1\", tag: \"Q&A\", href: \"/films/a-field-in-winter\" },\n    { day: \"Sun\", date: \"10\", datetime: \"2027-01-10\", title: \"The Lantern Keeper\", time: \"11:00\", place: \"Screen 1\", tag: \"Family\", href: \"/films/the-lantern-keeper\" },\n  ]}\n  more={{ label: \"Full winter programme\", href: \"/programme\" }}\n  tone=\"inverse\"\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-program#v0.1.50"
@@ -5899,8 +5953,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroLetterboard.astro",
-          "bytes": 8379,
-          "sha256": "ad36bca57073309ce0354292e60d57fa91c79a7b757ba16adc1c841178276499"
+          "bytes": 8577,
+          "sha256": "922f6ad4e7a4bd477699d8f2b5397d785b9f436f6fec82391c03b5fed9f0b068"
         }
       ],
       "import": "../components/blocks/HeroLetterboard.astro",
@@ -5910,6 +5964,12 @@
           "type": "string",
           "required": true,
           "description": "The board's title and the page's h1: \"Repairs & prices\"."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the board's main heading (for example EmDash `post.edit.title`)."
         },
         {
           "name": "intro",
@@ -6017,12 +6077,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroMenuSheet.astro",
-          "bytes": 8596,
-          "sha256": "0131c8b2d0df81d20b412cc6bac1d2fa4e4213043e1571c8ec469bbb2d1ae37f"
+          "bytes": 8888,
+          "sha256": "21b5520941ff560f616e055b5fdb4d36cffb267239355f1cfbc7011f71b3558d"
         }
       ],
       "import": "../components/blocks/HeroMenuSheet.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "name",
           "type": "string",
@@ -6133,12 +6199,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroRegister.astro",
-          "bytes": 7918,
-          "sha256": "68cceb9e28be25d2a0eb56dd9d5cec0a311065a0e8e3569e6081e95ef0b88600"
+          "bytes": 8208,
+          "sha256": "f7b8ce8fe4b9ccd8e7c5f7d6128b5cbe7c29e436d574f0af7d967318acb269a1"
         }
       ],
       "import": "../components/blocks/HeroRegister.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "title",
           "type": "string",
@@ -6210,12 +6282,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroContents.astro",
-          "bytes": 9725,
-          "sha256": "12318883e451fb78417e18af8fc7df2aec5fb35ed40c2914c671828fa33306d7"
+          "bytes": 10017,
+          "sha256": "dfba35f9829602b3918427e937fc3bc893c573cfa8f1a117820291e16a221c00"
         }
       ],
       "import": "../components/blocks/HeroContents.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "title",
           "type": "string",
@@ -6316,12 +6394,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroFittedName.astro",
-          "bytes": 18356,
-          "sha256": "21d5aaa947f5fdcae6bafb770ebbd918b97098248d51a9c3343f25fcbec459c4"
+          "bytes": 18648,
+          "sha256": "7bd47c91b1b21431e53c978e22d3a2b29c2ca77319fb76dc2f870cf9ea438bdf"
         }
       ],
       "import": "../components/blocks/HeroFittedName.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "name",
           "type": "string",
@@ -6438,12 +6522,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroQuote.astro",
-          "bytes": 9074,
-          "sha256": "5489f051599e67a0ca31be748a795e180c2c8757bdcdeba07c676ae04caa3ce8"
+          "bytes": 9364,
+          "sha256": "9e9984164abcff678d425fda5534115bdcda3a9981a151d34ec0c5e79c80cf71"
         }
       ],
       "import": "../components/blocks/HeroQuote.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "quote",
           "type": "{ text: string; by: string; role?: string }",
@@ -6525,12 +6615,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroInlineMedia.astro",
-          "bytes": 9843,
-          "sha256": "462a3d2b481514f46d395fef92cd21a84ef0f465f05d0eb128a190b7d2b3bdd4"
+          "bytes": 10135,
+          "sha256": "0a40f7ca9f7140f3d411ca357ee248427013ee5bce923f0e113db1990f7d90bc"
         }
       ],
       "import": "../components/blocks/HeroInlineMedia.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "lines",
           "type": "Line[]",
@@ -6645,12 +6741,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroLanes.astro",
-          "bytes": 18662,
-          "sha256": "28b72ca103b7dcc4ca4f3bd4a806636e5a7ee976660ab6e2a385e030466efc05"
+          "bytes": 18952,
+          "sha256": "f59d898506447b46405b3710678fbdedb0e5d4b5ab219bf50b885c3d1ee79deb"
         }
       ],
       "import": "../components/blocks/HeroLanes.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "title",
           "type": "string",
@@ -6735,12 +6837,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroOverlap.astro",
-          "bytes": 11732,
-          "sha256": "5e247e9fdfc9f7acd94e1533178545030a850c20694e7c09776d4ee60f37d008"
+          "bytes": 12022,
+          "sha256": "d18f02f0fb3807175756123d800a9346f8b7f59bdc8d815d43bbd7ca4749830e"
         }
       ],
       "import": "../components/blocks/HeroOverlap.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "title",
           "type": "string",
@@ -6821,8 +6929,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroLandscapePlate.astro",
-          "bytes": 14493,
-          "sha256": "860e19f5b46ddd565bb1d701d1cbe360ac8d9db081ae286c491c4bb5ddf1ee3a"
+          "bytes": 15449,
+          "sha256": "dc1e43e0e737f9dd1037bf3c0b6eca2247bfb804dd6a83329c902e24c5685c47"
         }
       ],
       "import": "../components/blocks/HeroLandscapePlate.astro",
@@ -6832,6 +6940,12 @@
           "type": "string",
           "required": true,
           "description": "The name across the sky, and the page's h1."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
         },
         {
           "name": "lede",
@@ -6897,7 +7011,8 @@
       },
       "slots": [
         "media",
-        "header"
+        "header",
+        "heading"
       ],
       "clientScript": false,
       "usage": "---\nimport HeroLandscapePlate from \"../components/blocks/HeroLandscapePlate.astro\";\n---\n\n<HeroLandscapePlate\n  title=\"Kittiwake House\"\n  lede=\"Nine rooms and a dining room on a cold North Atlantic headland. Fog most summer mornings, swimming only for the brave.\"\n  image={{ src: \"/gallery/kittiwake-misty-shore.jpg\", alt: \"Mist over a calm grey sea, with dark rocks at the edge of the shore.\", width: 2000, height: 1324 }}\n  tasks={[\n    { label: \"Rooms\", text: \"Nine rooms, from $195\", tail: \" a night\", href: \"#rooms\" },\n    { label: \"Dinner\", text: \"This week's menu\", tail: \", five courses\", href: \"#menu\" },\n    { label: \"Enquire\", text: \"Email or phone\", tail: \", with your dates\", href: \"/enquire\", arrow: \"across\" },\n  ]}\n  caption=\"Photograph: illustrative stock, not Kittiwake House.\"\n>\n</HeroLandscapePlate>\n",
@@ -6934,12 +7049,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroPosterBill.astro",
-          "bytes": 28951,
-          "sha256": "9b5808fa5965eee7302c379a2028fb0317ea10d3f05fe7453a87066095711b30"
+          "bytes": 29243,
+          "sha256": "69f8aafcb74008315c050e6feefa854f491aff6ed867d194ec4ba3597b98d244"
         }
       ],
       "import": "../components/blocks/HeroPosterBill.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "name",
           "type": "string",
@@ -7066,12 +7187,18 @@
       "files": [
         {
           "target": "src/components/blocks/HeroPlaybill.astro",
-          "bytes": 17865,
-          "sha256": "db8b58e5b96c11de62ab06e4ad702b95b4e2e9ed0a2817a6ff44171bea4e4554"
+          "bytes": 18142,
+          "sha256": "4b7f2e5a2ef451292eb0b4ce706c955517d81d8fd107be15d4a9f550e54ba9d1"
         }
       ],
       "import": "../components/blocks/HeroPlaybill.astro",
       "props": [
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the main heading (for example EmDash `post.edit.title`)."
+        },
         {
           "name": "title",
           "type": "string | string[]",
@@ -7194,8 +7321,8 @@
       "files": [
         {
           "target": "src/components/blocks/HeroDrawingSheet.astro",
-          "bytes": 17319,
-          "sha256": "153aa09a516fa680a71c40fe4e8183bb4c80cb3e957178debf1eb10a0bb5ffe4"
+          "bytes": 17884,
+          "sha256": "678155cf0adeaad9a90daa555c80e49ab73a95376f045bd5af64da4362cd1d6d"
         }
       ],
       "import": "../components/blocks/HeroDrawingSheet.astro",
@@ -7204,6 +7331,12 @@
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the title heading (for example EmDash `post.edit.title`)."
         },
         {
           "name": "lede",
@@ -7234,8 +7367,8 @@
         {
           "name": "image",
           "type": "{ src: string; alt: string; width?: number; height?: number; mirror?: boolean; position?: string }",
-          "required": true,
-          "description": "The reference photograph. Callouts are placed on it as shown, so keep the crop the same when you move them."
+          "required": false,
+          "description": "The reference photograph. Callouts are placed on it as shown, so keep the crop the same when you move them. Omit when using the media slot."
         },
         {
           "name": "callouts",
@@ -7272,7 +7405,8 @@
         "Action": "{ label: string; href: string; target?: string }"
       },
       "slots": [
-        "header"
+        "header",
+        "media"
       ],
       "clientScript": false,
       "usage": "---\nimport HeroDrawingSheet from \"../components/blocks/HeroDrawingSheet.astro\";\n---\n\n<HeroDrawingSheet\n  title=\"Native and climate‑adapted planting, drawn by hand.\"\n  lede=\"A four-person landscape architecture studio in Hood River, Oregon. Every project is drawn by hand before it goes into CAD.\"\n  actions={[\n    { label: \"Start an enquiry\", href: \"#enquire\" },\n    { label: \"See the three projects\", href: \"#work\" },\n  ]}\n  image={{\n    src: \"/gallery/tallgrass-tufted-hairgrass.jpg\",\n    alt: \"Tufted hairgrass (Deschampsia cespitosa): an open, airy seed head on a fine stem, in soft light against blurred green and brown ground.\",\n    width: 1800,\n    height: 1200,\n    mirror: true,\n  }}\n  callouts={[\n    { latin: \"Deschampsia cespitosa\", label: \"tufted hairgrass\", x: 4.5, y: 7.5, px: 13, py: 44, xs: 8, ys: 8, pxs: 13, pys: 32 },\n    { label: \"Flowering stem\", x: 39, y: 7.5, px: 28, py: 82.5, xs: 24, ys: 8, pxs: 28, pys: 60 },\n    { label: \"Spikelets\", x: 58, y: 7.5, px: 47, py: 68.8, xs: 38, ys: 8, pxs: 47, pys: 50 },\n  ]}\n  titleBlock={[\n    { label: \"Studio\", value: \"Hood River, Oregon\" },\n    { label: \"Sheet\", value: \"00 · Cover\" },\n    { label: \"Scale\", value: \"NTS\" },\n    { label: \"Date\", value: \"Booking spring 2027\" },\n  ]}\n  facts={[\n    { label: \"Run by\", value: \"Noor Haddad, licensed landscape architect\", wide: true },\n    { label: \"Projects a year\", value: \"About six residential and two public\" },\n    { label: \"Design fees\", value: \"Residential, usually from $12,000\" },\n    { label: \"First step\", value: \"A two-hour site walk, $450 flat, credited to the design fee\", wide: true },\n  ]}\n  note=\"Ref. photo · tufted hairgrass · not our project\"\n>\n</HeroDrawingSheet>\n",
@@ -7299,8 +7433,8 @@
       "files": [
         {
           "target": "src/components/blocks/StepsNumbered.astro",
-          "bytes": 8058,
-          "sha256": "d56a087ee3f40cffc6595a96b0c921186b1b9477d3644bbbeca03580dd44c61f"
+          "bytes": 8859,
+          "sha256": "a81142429deeb1979230320939b59467242c457b0e8878b4f56bd381b685aba4"
         }
       ],
       "import": "../components/blocks/StepsNumbered.astro",
@@ -7309,6 +7443,12 @@
           "name": "title",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the section heading (for example EmDash edit attributes)."
         },
         {
           "name": "intro",
@@ -7348,7 +7488,9 @@
       "types": {
         "Step": "{ title: string; text: string; detail?: string }"
       },
-      "slots": [],
+      "slots": [
+        "after"
+      ],
       "clientScript": false,
       "usage": "---\nimport StepsNumbered from \"../components/blocks/StepsNumbered.astro\";\n---\n\n<StepsNumbered\n  layout=\"track\"\n  title=\"How a course of care works\"\n  intro=\"One clinician sees you through every step, so you never repeat your story.\"\n  steps={[\n    { title: \"Assessment\", text: \"A full hour to understand the injury, your history and what you want to get back to.\", detail: \"60 minutes\" },\n    { title: \"Plan\", text: \"A written plan with milestones you can check yourself, not just a list of exercises.\", detail: \"Same day\" },\n    { title: \"Treatment\", text: \"Hands-on sessions alongside a home programme sized to your week.\", detail: \"Weekly\" },\n    { title: \"Review\", text: \"We retest against your first assessment and decide together when you are done.\", detail: \"At week six\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/steps-numbered#v0.1.50"
@@ -7375,8 +7517,8 @@
       "files": [
         {
           "target": "src/components/blocks/Timeline.astro",
-          "bytes": 6191,
-          "sha256": "9a8fa6b437f94b4536419501c51971fe5abd3b42677af8a13da1e8048c5bfd67"
+          "bytes": 6992,
+          "sha256": "333b1bf119f4849e657dedcd20a6823b5eb3ee3d0ab5c9a9c774a24347ceb586"
         }
       ],
       "import": "../components/blocks/Timeline.astro",
@@ -7385,6 +7527,12 @@
           "name": "title",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the section heading (for example EmDash edit attributes)."
         },
         {
           "name": "intro",
@@ -7410,7 +7558,9 @@
       "types": {
         "Entry": "{ label: string; title: string; text?: string; current?: boolean; image?: { src: string; alt: string; width?: number; height?: number } }"
       },
-      "slots": [],
+      "slots": [
+        "after"
+      ],
       "clientScript": false,
       "usage": "---\nimport Timeline from \"../components/blocks/Timeline.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst shop = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='800' fill='%23e9dfcf'/%3E%3Crect y='640' width='1200' height='160' fill='%23b9ab95'/%3E%3Crect x='240' y='170' width='720' height='470' fill='%235b4636'/%3E%3Crect x='280' y='300' width='380' height='300' fill='%23f3e3c0'/%3E%3Crect x='700' y='300' width='220' height='340' fill='%233b2d23'/%3E%3Ccircle cx='880' cy='470' r='9' fill='%23e8b24a'/%3E%3Cpath d='M220 220 H980 L940 300 H260Z' fill='%23a5452f'/%3E%3Cpath d='M260 300 h85 v26 h-85z M430 300 h85 v26 h-85z M600 300 h85 v26 h-85z M770 300 h85 v26 h-85z' fill='%23f3e3c0' opacity='.85'/%3E%3Crect x='300' y='190' width='600' height='26' fill='%233b2d23'/%3E%3Cg fill='%23c98b4f'%3E%3Cellipse cx='370' cy='560' rx='52' ry='28'/%3E%3Cellipse cx='470' cy='566' rx='46' ry='24'/%3E%3Cellipse cx='565' cy='558' rx='50' ry='28'/%3E%3Cellipse cx='420' cy='510' rx='44' ry='24'/%3E%3Cellipse cx='520' cy='512' rx='46' ry='24'/%3E%3C/g%3E%3Crect x='280' y='584' width='380' height='16' fill='%238a6f55'/%3E%3C/svg%3E\";\n---\n\n<Timeline\n  title=\"From one borrowed oven to four\"\n  intro=\"Quarry Bread grew one bake at a time.\"\n  items={[\n    { label: \"2016\", title: \"A borrowed oven\", text: \"Weekend loaves baked overnight in a friend's restaurant kitchen and sold from a market table.\" },\n    { label: \"2018\", title: \"Mill Lane opens\", text: \"Our own shop and a wood-fired deck oven, open four mornings a week.\", image: { src: shop, alt: \"The Mill Lane shopfront under a red awning, loaves in the window\", width: 1200, height: 800 } },\n    { label: \"2021\", title: \"Wholesale\", text: \"Bread for twelve cafés within cycling distance, delivered before seven.\" },\n    { label: \"Now\", title: \"A second bakery\", text: \"A night-bake kitchen across town so the shop can open every day.\", current: true },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/timeline#v0.1.50"
@@ -7437,8 +7587,8 @@
       "files": [
         {
           "target": "src/components/blocks/AlternatingRows.astro",
-          "bytes": 8634,
-          "sha256": "70e86525d1f4f15b64bbe722faab172148d2a98315fbdfe99321772c14275d2a"
+          "bytes": 9435,
+          "sha256": "9bbe654a27c58447fdcd2828f750cad2983ba9c15403d40155377ef2b87a7ce5"
         }
       ],
       "import": "../components/blocks/AlternatingRows.astro",
@@ -7447,6 +7597,12 @@
           "name": "title",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the section heading (for example EmDash edit attributes)."
         },
         {
           "name": "intro",
@@ -7492,7 +7648,9 @@
       "types": {
         "Row": "{ title: string; text: string; image?: { src: string; alt: string; width?: number; height?: number }; figure?: string; figureLabel?: string; link?: { label: string; href: string } }"
       },
-      "slots": [],
+      "slots": [
+        "after"
+      ],
       "clientScript": false,
       "usage": "---\nimport AlternatingRows from \"../components/blocks/AlternatingRows.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst atelier = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 1500' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e3d8'/%3E%3Cstop offset='1' stop-color='%23cfc6b6'/%3E%3C/linearGradient%3E%3ClinearGradient id='glass' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bcd3d6'/%3E%3Cstop offset='1' stop-color='%23eef3ee'/%3E%3C/linearGradient%3E%3ClinearGradient id='beam' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff8e8' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23fff8e8' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='floor' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239c8f7b'/%3E%3Cstop offset='1' stop-color='%236f6453'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='1500' fill='url(%23wall)'/%3E%3Cpath d='M300 1080 V520 A300 300 0 0 1 900 520 V1080Z' fill='url(%23glass)'/%3E%3Cpath d='M600 220 V1080 M300 760 H900' stroke='%23cfc6b6' stroke-width='16'/%3E%3Cpath d='M300 1080 L120 1500 H1080 L900 1080Z' fill='url(%23beam)'/%3E%3Crect y='1080' width='1200' height='420' fill='url(%23floor)' opacity='.55'/%3E%3Crect x='160' y='1150' width='520' height='34' fill='%233d352c'/%3E%3Crect x='200' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Crect x='620' y='1184' width='20' height='230' fill='%233d352c'/%3E%3Ccircle cx='860' cy='1110' r='96' fill='%235d7356'/%3E%3Crect x='845' y='1150' width='30' height='190' fill='%234a5c45'/%3E%3Crect x='800' y='1330' width='120' height='90' fill='%238a6f55'/%3E%3C/svg%3E\";\nconst fields = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e9e4d3'/%3E%3Cstop offset='1' stop-color='%23f5f0e1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='900' cy='230' r='90' fill='%23e8b24a'/%3E%3Cpath d='M0 420 C300 360 600 400 900 380 S1150 360 1200 370 V900 H0Z' fill='%237d9a5b'/%3E%3Cpath d='M0 520 C320 470 640 520 1200 470 V900 H0Z' fill='%235f7f45'/%3E%3Cpath d='M0 640 C360 590 760 650 1200 600 V900 H0Z' fill='%233f5f33'/%3E%3Cg stroke='%232e4826' stroke-width='10' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M100 900 L420 640'/%3E%3Cpath d='M300 900 L520 640'/%3E%3Cpath d='M520 900 L620 640'/%3E%3Cpath d='M740 900 L720 640'/%3E%3Cpath d='M960 900 L820 640'/%3E%3Cpath d='M1160 900 L920 640'/%3E%3C/g%3E%3Crect x='180' y='330' width='120' height='80' fill='%23a5452f'/%3E%3Cpath d='M170 335 L240 285 L310 335Z' fill='%236f2a1d'/%3E%3C/svg%3E\";\n---\n\n<AlternatingRows\n  numbered\n  title=\"How a Fernhill project runs\"\n  intro=\"Three phases, each with a clear handover, so you always know what comes next.\"\n  rows={[\n    {\n      title: \"Survey and brief\",\n      text: \"We spend a morning and an evening in the space before drawing anything, recording where the light falls and how you use each room.\",\n      figure: \"2 visits\",\n      figureLabel: \"before the first sketch\",\n    },\n    {\n      title: \"Design\",\n      text: \"Drawings and a light study for every main room, revised with you until the plan feels obvious.\",\n      image: { src: atelier, alt: \"A sunlit room with an arched window and a long table\", width: 1200, height: 1500 },\n      link: { label: \"See a finished study\", href: \"/work/light-study\" },\n    },\n    {\n      title: \"Build\",\n      text: \"We stay on as architects through construction, visiting site weekly and answering the builder's questions the same day.\",\n      image: { src: fields, alt: \"A small farmhouse in rolling green fields\", width: 1200, height: 900 },\n    },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/alternating-rows#v0.1.50"
@@ -7523,8 +7681,8 @@
       "files": [
         {
           "target": "src/components/blocks/OfferPath.astro",
-          "bytes": 10395,
-          "sha256": "fe17e5a25bd5fcbbf59975610c7d94a84f93dfd61ae8a0266a7b0e1405f16c7e"
+          "bytes": 11196,
+          "sha256": "6d61c50ff6f93c90866c8c76eda95e8403301eeff13e5826eff7b775b3658d9b"
         }
       ],
       "import": "../components/blocks/OfferPath.astro",
@@ -7533,6 +7691,12 @@
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the section heading (for example EmDash edit attributes)."
         },
         {
           "name": "intro",
@@ -7570,7 +7734,9 @@
         "Step": "{ title: string; text?: string; detail?: string }",
         "Offer": "{ kicker?: string; title: string; price: string; priceNote?: string; includes?: string[]; action: { label: string; href: string; target?: \"_self\" | \"_blank\" }; fine?: string }"
       },
-      "slots": [],
+      "slots": [
+        "after"
+      ],
       "clientScript": false,
       "usage": "---\nimport OfferPath from \"../components/blocks/OfferPath.astro\";\n---\n\n<OfferPath\n  title=\"How a project starts\"\n  intro=\"Every garden begins with a paid site visit, so you know what your plot allows before you commit to a design.\"\n  offer={{\n    kicker: \"Start here\",\n    title: \"Site visit and sketch\",\n    price: \"$350\",\n    priceNote: \"for gardens up to a quarter acre\",\n    includes: [\"Two hours on site with you\", \"Soil, light and drainage notes\", \"A first sketch within a week\"],\n    action: { label: \"Book a site visit\", href: \"/book\" },\n    fine: \"Credited against the design fee if you go ahead.\",\n  }}\n  steps={[\n    { title: \"Design\", text: \"A planting plan and layout, revised with you until it fits.\", detail: \"2–3 weeks\" },\n    { title: \"Build\", text: \"Our crew or yours, with weekly visits.\", detail: \"Quoted after design\" },\n    { title: \"First season\", text: \"One return visit to adjust planting.\", detail: \"Included\" },\n  ]}\n  boundary=\"We don't do commercial landscaping or tree surgery.\"\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/offer-path#v0.1.50"
@@ -7596,8 +7762,8 @@
       "files": [
         {
           "target": "src/components/blocks/FeaturesBento.astro",
-          "bytes": 10026,
-          "sha256": "137ee6b3650983b3cdb48e47dd1b004bf27cbc853579df232f04436a53debd24"
+          "bytes": 10827,
+          "sha256": "1651ecf43e43d942db532795e502a6432c80d1b13ba12628353b22b586787352"
         }
       ],
       "import": "../components/blocks/FeaturesBento.astro",
@@ -7606,6 +7772,12 @@
           "name": "title",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the section heading (for example EmDash edit attributes)."
         },
         {
           "name": "intro",
@@ -7631,7 +7803,9 @@
       "types": {
         "Tile": "{ title: string; text?: string; label?: string; image?: { src: string; alt: string; width?: number; height?: number }; size?: \"default\" | \"large\" | \"wide\" | \"tall\"; tone?: \"surface\" | \"accent\" | \"outline\"; href?: string }"
       },
-      "slots": [],
+      "slots": [
+        "after"
+      ],
       "clientScript": false,
       "usage": "---\nimport FeaturesBento from \"../components/blocks/FeaturesBento.astro\";\n// Placeholder art, inlined so this example renders in any project. Replace it with your own image.\nconst report = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1200' height='900' fill='%23d9dfe4'/%3E%3Cg transform='rotate(-4 600 450)'%3E%3Crect x='300' y='120' width='600' height='760' rx='18' fill='%231c2530' opacity='.18' transform='translate(16 22)'/%3E%3Crect x='300' y='120' width='600' height='760' rx='18' fill='%23fbfaf7'/%3E%3Crect x='360' y='180' width='150' height='18' rx='9' fill='%234a5bd6'/%3E%3Crect x='360' y='230' width='420' height='34' rx='8' fill='%231c2530'/%3E%3Crect x='360' y='282' width='300' height='34' rx='8' fill='%231c2530'/%3E%3Cg fill='%238a949e'%3E%3Crect x='360' y='352' width='470' height='12' rx='6'/%3E%3Crect x='360' y='380' width='440' height='12' rx='6'/%3E%3Crect x='360' y='408' width='360' height='12' rx='6'/%3E%3C/g%3E%3Crect x='360' y='460' width='480' height='250' rx='12' fill='%23eef0f3'/%3E%3Cpath d='M390 660 470 640 550 650 630 600 710 560 790 500' fill='none' stroke='%234a5bd6' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='790' cy='500' r='16' fill='%23fbfaf7' stroke='%234a5bd6' stroke-width='8'/%3E%3Cpath d='M390 690h420' stroke='%23c9cfd6' stroke-width='3'/%3E%3Cg fill='%238a949e'%3E%3Crect x='360' y='750' width='460' height='12' rx='6'/%3E%3Crect x='360' y='778' width='380' height='12' rx='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\";\n---\n\n<FeaturesBento\n  title=\"What Orbit does each week\"\n  intro=\"Everything below runs automatically once your events are connected.\"\n  items={[\n    {\n      title: \"One report in plain language\",\n      text: \"Every Monday, the five changes that matter, written as sentences your whole team can act on.\",\n      image: { src: report, alt: \"A one-page weekly report with a short summary and a rising trend line\", width: 1200, height: 900 },\n      size: \"large\",\n      href: \"/sample\",\n    },\n    { label: \"Saved per analyst each week\", title: \"4.2 hours\", tone: \"accent\" },\n    { label: \"Audited every year\", title: \"SOC 2\", tone: \"outline\" },\n    { title: \"Alerts that explain themselves\", text: \"Every alert names the segment, the size of the change and its likely cause, so nobody has to dig.\", size: \"wide\" },\n  ]}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/features-bento#v0.1.50"
@@ -7662,8 +7836,8 @@
       "files": [
         {
           "target": "src/components/blocks/FeaturesEditorial.astro",
-          "bytes": 9270,
-          "sha256": "39e450bc902f80a91eb85becbdd6ffa4cc750152d9aaa274d6d7cd7cebac93ad"
+          "bytes": 9944,
+          "sha256": "228b31c78b17727b1b35621c901ca0a6a84301816128233dcbcfd9f80942e4a7"
         }
       ],
       "import": "../components/blocks/FeaturesEditorial.astro",
@@ -7672,6 +7846,12 @@
           "name": "title",
           "type": "string",
           "required": true
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the section heading (for example EmDash edit attributes)."
         },
         {
           "name": "intro",
@@ -7716,7 +7896,8 @@
         "Item": "{ title: string; text: string; label?: string; href?: string }"
       },
       "slots": [
-        "default"
+        "default",
+        "after"
       ],
       "clientScript": false,
       "usage": "---\nimport FeaturesEditorial from \"../components/blocks/FeaturesEditorial.astro\";\n---\n\n<FeaturesEditorial\n  title=\"What we treat\"\n  intro=\"Most people come to us with one of these. If yours isn't here, ask; we will tell you honestly if we are the right clinic.\"\n  action={{ label: \"Ask about your injury\", href: \"/contact\" }}\n  items={[\n    { title: \"Sports injuries\", text: \"Sprains, strains and overuse injuries, with a return-to-play plan you can test yourself against.\", label: \"Most common\" },\n    { title: \"Back and neck pain\", text: \"Assessment of posture, load and work habits alongside hands-on treatment.\", href: \"/back-pain\" },\n    { title: \"After surgery\", text: \"Rehabilitation after joint replacement or ligament repair, coordinated with your surgeon.\" },\n    { title: \"Pelvic health\", text: \"Pre- and postnatal care with a specialist clinician in a private room.\", label: \"Women's health\" },\n  ]}\n/>\n",
@@ -9127,8 +9308,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterColumns.astro",
-          "bytes": 6025,
-          "sha256": "0068c1470095b1018df9062c44cc25ee850a2e4e40b4f0abccb530e1dfb4186e"
+          "bytes": 6515,
+          "sha256": "d4e875b26daaee0ad6a68c42b1dc9bdbb234976af2881abcea4e51206a1f3f09"
         }
       ],
       "import": "../components/blocks/FooterColumns.astro",
@@ -9199,7 +9380,9 @@
       "types": {
         "Link": "{ label: string; href: string; target?: string }"
       },
-      "slots": [],
+      "slots": [
+        "note"
+      ],
       "clientScript": false,
       "usage": "---\nimport FooterColumns from \"../components/blocks/FooterColumns.astro\";\n---\n\n<FooterColumns\n  name=\"Orbit\"\n  description=\"Plain-language product analytics for teams without a data department.\"\n  action={{ label: \"Start free\", href: \"/signup\" }}\n  columns={[\n    { title: \"Product\", links: [{ label: \"Weekly report\", href: \"/report\" }, { label: \"Alerts\", href: \"/alerts\" }, { label: \"Pricing\", href: \"/pricing\" }] },\n    { title: \"Company\", links: [{ label: \"About\", href: \"/about\" }, { label: \"Customers\", href: \"/customers\" }, { label: \"Careers\", href: \"/careers\" }] },\n    { title: \"Resources\", links: [{ label: \"Docs\", href: \"/docs\" }, { label: \"Security\", href: \"/security\" }, { label: \"Status\", href: \"/status\" }] },\n  ]}\n  legal={[\n    { label: \"Privacy\", href: \"/privacy\" },\n    { label: \"Terms\", href: \"/terms\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-columns#v0.1.50"
@@ -9226,8 +9409,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterWordmark.astro",
-          "bytes": 8534,
-          "sha256": "a3a78803939c877ee29e83ca82ce38b951d7bb1edb2f90324c3b23d87fc73b14"
+          "bytes": 8598,
+          "sha256": "07c4616096dc66d56757339cc9879aae74cbd8ca91485d87d84875180040eed2"
         }
       ],
       "import": "../components/blocks/FooterWordmark.astro",
@@ -9325,8 +9508,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterCta.astro",
-          "bytes": 5610,
-          "sha256": "cb86011c6b63446e864da2635ff18e1433170f0b1cb3d0c2cb130853dfd6adbf"
+          "bytes": 6358,
+          "sha256": "27e99bdc8426fc4185fa2cc1e070c47d90dee1a14197801f4f20a0896eed86ca"
         }
       ],
       "import": "../components/blocks/FooterCta.astro",
@@ -9336,6 +9519,12 @@
           "type": "string",
           "required": true,
           "description": "The closing invitation, named by what actually happens next."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the footer CTA heading (for example EmDash edit attributes)."
         },
         {
           "name": "text",
@@ -9392,7 +9581,9 @@
         "Link": "{ label: string; href: string; target?: string }",
         "Action": "{ label: string; href: string; target?: string; variant?: \"solid\" | \"outline\" | \"quiet\" }"
       },
-      "slots": [],
+      "slots": [
+        "note"
+      ],
       "clientScript": false,
       "usage": "---\nimport FooterCta from \"../components/blocks/FooterCta.astro\";\n---\n\n<FooterCta\n  title=\"Book your first assessment\"\n  text=\"Same-week appointments, and one clinician from the first session to the last.\"\n  actions={[\n    { label: \"Book online\", href: \"/book\" },\n    { label: \"Call 555-0142\", href: \"tel:+15555550142\" },\n  ]}\n  name=\"Tidewater Physio\"\n  links={[\n    { label: \"Clinicians\", href: \"/team\" },\n    { label: \"Prices\", href: \"/prices\" },\n    { label: \"Find us\", href: \"/visit\" },\n  ]}\n  credit={{ label: \"Built with Site Boulder\", href: \"https://siteboulder.com/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-cta#v0.1.50"
@@ -9420,8 +9611,8 @@
       "files": [
         {
           "target": "src/components/blocks/FooterColophon.astro",
-          "bytes": 7833,
-          "sha256": "e452f714789f11f36265d67191b8bed3b34e25d4db32f79773b0116e3cd6f8cb"
+          "bytes": 8375,
+          "sha256": "5b033a414498a7b79a1d7807fad624d9f9bf32435ac22311d4210a02b7396b78"
         }
       ],
       "import": "../components/blocks/FooterColophon.astro",
@@ -9482,7 +9673,9 @@
         "Link": "{ label: string; href: string; target?: \"_self\" | \"_blank\" }",
         "Column": "{ title: string; lines?: string[]; rows?: { label: string; value: string }[]; links?: Link[] }"
       },
-      "slots": [],
+      "slots": [
+        "note"
+      ],
       "clientScript": false,
       "usage": "---\nimport FooterColophon from \"../components/blocks/FooterColophon.astro\";\n---\n\n<FooterColophon\n  name=\"Quarry Bread\"\n  signoff=\"Bread until it's gone, usually by noon.\"\n  columns={[\n    { title: \"Visit\", lines: [\"14 Mill Lane\", \"Ground floor, side door on Saturdays\"], links: [{ label: \"Directions\", href: \"/visit\" }] },\n    { title: \"Hours\", rows: [{ label: \"Wed–Fri\", value: \"7 am–2 pm\" }, { label: \"Sat–Sun\", value: \"8 am–1 pm\" }, { label: \"Mon–Tue\", value: \"Closed\" }] },\n    { title: \"Order\", links: [{ label: \"Order for Saturday\", href: \"/order\" }, { label: \"hello@quarrybread.example\", href: \"mailto:hello@quarrybread.example\" }] },\n  ]}\n  links={[{ label: \"Wholesale\", href: \"/wholesale\" }, { label: \"Newsletter\", href: \"/newsletter\" }]}\n  credit={{ label: \"Site by Fieldnote Studio\", href: \"https://fieldnote.example/\" }}\n/>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/footer-colophon#v0.1.50"

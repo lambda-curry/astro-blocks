@@ -8,8 +8,10 @@ interface Action {
   href: string;
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   lede?: string;
   /** The first action is the primary one; keep it to one or two. */
   actions?: Action[];
@@ -27,6 +29,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   lede,
   actions = [],
   image,
@@ -40,6 +43,8 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const hasHeadingSlot = Astro.slots.has("heading");
 const hasMedia = Boolean(image) || Astro.slots.has("media");
 // The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
 const styleText = (value: unknown) =>
@@ -54,7 +59,11 @@ const styleText = (value: unknown) =>
 <section {...attrs} class:list={["hero-split", `media-${mediaSide}`, `align-${align}`, `tone-${tone}`, { "has-media": hasMedia }, className]} style={[styleText(style), `--_ratio: ${ratio}`].filter(Boolean).join("; ")}>
   <div class="inner">
     <div class="copy">
-      <Heading class="title">{title}</Heading>
+      {hasHeadingSlot ? (
+        <div class="heading-slot"><slot name="heading" /></div>
+      ) : (
+        <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
+      )}
       {lede && <p class="lede">{lede}</p>}
       <slot />
       {
@@ -127,7 +136,8 @@ const styleText = (value: unknown) =>
   .copy {
     min-inline-size: 0;
   }
-  .title {
+  .title,
+  .heading-slot > :global(:is(h1, h2)) {
     margin: 0;
     max-inline-size: 15ch;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -136,6 +146,15 @@ const styleText = (value: unknown) =>
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: var(--leading-tight, 1);
     text-wrap: balance;
+  }
+  .heading-slot > :global(:is(h1, h2) a) {
+    color: inherit;
+    text-decoration-thickness: max(2px, 0.05em);
+    text-underline-offset: 0.12em;
+  }
+  .heading-slot > :global(:is(h1, h2) a:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
   }
   .lede {
     margin: 1.25rem 0 0;
@@ -198,7 +217,8 @@ const styleText = (value: unknown) =>
     box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 10%, transparent);
     pointer-events: none;
   }
-  .media > :global(*) {
+  .media > :global(*),
+  .media :global(:is(img, picture, svg, video)) {
     display: block;
     inline-size: 100%;
     block-size: 100%;

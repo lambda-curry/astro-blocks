@@ -23,8 +23,10 @@ interface Offer {
   /** A condition or reassurance under the action. */
   fine?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   offer: Offer;
   /** The route after the first step. The offer counts as step 1. */
@@ -34,9 +36,10 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, offer, steps, boundary, headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, offer, steps, boundary, headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const Item = `h${headingLevel + 1}` as "h3" | "h4";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: "_self" | "_blank") => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -44,7 +47,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 <section {...attrs} class:list={["offer-path", className]}>
   <div class="head">
-    <Heading class="title">{title}</Heading>
+    <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
     {intro && <p class="intro">{intro}</p>}
   </div>
   <div class="layout">
@@ -87,6 +90,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
       {boundary && <p class="boundary">{boundary}</p>}
     </div>
   </div>
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -313,5 +323,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
       text-align: end;
       margin-block-start: 0.15rem;
     }
+  }
+  .after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

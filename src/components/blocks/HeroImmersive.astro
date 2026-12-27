@@ -8,8 +8,10 @@ interface Action {
   href: string;
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   lede?: string;
   actions?: Action[];
   /** A full-bleed photograph or artwork. Use the media slot instead for a picture or video element. */
@@ -32,6 +34,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   lede,
   actions = [],
   image,
@@ -47,6 +50,8 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const hasHeadingSlot = Astro.slots.has("heading");
 // The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
 const styleText = (value: unknown) =>
   typeof value === "string"
@@ -64,7 +69,11 @@ const styleText = (value: unknown) =>
     </slot>
   </div>
   <div class="content">
-    <Heading class="title">{title}</Heading>
+    {hasHeadingSlot ? (
+      <div class="heading-slot"><slot name="heading" /></div>
+    ) : (
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
+    )}
     {lede && <p class="lede">{lede}</p>}
     <slot />
     {
@@ -123,7 +132,8 @@ const styleText = (value: unknown) =>
     inset: 0;
     z-index: -2;
   }
-  .media > :global(*) {
+  .media > :global(*),
+  .media :global(:is(img, picture, svg, video)) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -301,7 +311,8 @@ const styleText = (value: unknown) =>
     justify-items: center;
     text-align: center;
   }
-  .title {
+  .title,
+  .heading-slot > :global(:is(h1, h2)) {
     margin: 0;
     max-inline-size: 16ch;
     font-family: var(--font-display, system-ui, sans-serif);
@@ -310,6 +321,15 @@ const styleText = (value: unknown) =>
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: var(--leading-tight, 1);
     text-wrap: balance;
+  }
+  .heading-slot > :global(:is(h1, h2) a) {
+    color: inherit;
+    text-decoration-thickness: max(2px, 0.05em);
+    text-underline-offset: 0.12em;
+  }
+  .heading-slot > :global(:is(h1, h2) a:focus-visible) {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
   }
   .lede {
     margin: 1.25rem 0 0;
@@ -408,6 +428,9 @@ const styleText = (value: unknown) =>
     .media > :global(*) {
       position: absolute;
       inset: 0;
+      object-position: var(--_narrow-position, var(--_position, center));
+    }
+    .media :global(:is(img, picture, svg, video)) {
       object-position: var(--_narrow-position, var(--_position, center));
     }
     .content {

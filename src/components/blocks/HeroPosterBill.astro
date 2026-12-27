@@ -32,7 +32,9 @@ interface Link {
   href: string;
   target?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The venue's name, printed across the poster as the page's h1. */
   name: string;
   /** A line under the name: address, hours and the house rule, in the label face. */
@@ -56,6 +58,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
+  headingAttrs,
   name,
   strapline,
   tag = "This week",
@@ -72,6 +75,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const Tag = `h${headingLevel + 1}` as "h2" | "h3";
 const Title = `h${headingLevel + 2}` as "h3" | "h4";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
@@ -140,7 +144,7 @@ const idBase = (attrs.id as string | undefined) ?? `bill-${slug || "poster"}-${i
 
   <div class="rail">
     <div class="masthead" style={sizes}>
-      <Heading class="name" id={`${idBase}-name`}>
+      <Heading {...headingRest} class:list={["name", headingClass as string | undefined]} id={`${idBase}-name`}>
         {
           words.map((word, i) =>
             i === 0 && seal ? (

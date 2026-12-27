@@ -8,9 +8,11 @@ interface Action {
   href: string;
   variant?: "solid" | "outline" | "quiet";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   /** One statement sentence. The headline is the hero, so keep it under about 14 words. */
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** A word or phrase from the title to set in the accent color. */
   emphasis?: string;
   lede?: string;
@@ -36,6 +38,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   emphasis,
   lede,
   actions = [],
@@ -50,6 +53,8 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const hasHeadingSlot = Astro.slots.has("heading");
 const at = emphasis ? title.indexOf(emphasis) : -1;
 const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(at + emphasis.length)] : [title, ""];
 ---
@@ -65,9 +70,13 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
         </ul>
       )
     }
-    <Heading class="title">
-      {before}{at >= 0 && <em>{emphasis}</em>}{after}
-    </Heading>
+    {hasHeadingSlot ? (
+      <div class="heading-slot"><slot name="heading" /></div>
+    ) : (
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>
+        {before}{at >= 0 && <em>{emphasis}</em>}{after}
+      </Heading>
+    )}
     {lede && <p class="lede">{lede}</p>}
     <slot />
     {
@@ -153,14 +162,33 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
     margin: 0;
     max-inline-size: 17ch;
     font-family: var(--font-display, system-ui, sans-serif);
-    /* The floor is also bounded by the column, so enlarged text (200%) can't hold a word wider than the column and
-       force overflow-wrap to split it. Sized so the floor never drops below its default-text size in a 240px column
+    /* The floor is also bounded by the column, so enlarged text (200%) can't hold a word wider than it.
+       Sized so the floor never drops below its default-text size in a 240px column
        (a phone at 200% text), and is unchanged at default text size down to that width. */
     font-size: clamp(min(2.6rem, 18cqi), 0.9rem + 7.4cqi, 8.25rem);
     font-weight: var(--weight-display, 650);
     letter-spacing: var(--tracking-display, -0.022em);
     line-height: var(--leading-tight, 1);
     text-wrap: balance;
+  }
+  .heading-slot > :global(:is(h1, h2)) {
+    margin: 0;
+    max-inline-size: 17ch;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(min(2.6rem, 18cqi), 0.9rem + 7.4cqi, 8.25rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-tight, 1);
+    text-wrap: balance;
+  }
+  .heading-slot > :global(:is(h1, h2) a) {
+    color: inherit;
+    text-decoration-thickness: max(2px, 0.05em);
+    text-underline-offset: 0.12em;
+  }
+  .heading-slot > :global(:is(h1, h2) a:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
   }
   .title em {
     color: var(--color-accent, #1f4f5f);
@@ -236,6 +264,14 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
     line-height: 1.24;
   }
   .layout-poster.poster-tight .title {
+    line-height: var(--leading-tight, 1);
+  }
+  .layout-poster .heading-slot > :global(:is(h1, h2)) {
+    max-inline-size: 13ch;
+    font-size: clamp(min(2.75rem, 19cqi), 0.5rem + 11cqi, 11.5rem);
+    line-height: 1.24;
+  }
+  .layout-poster.poster-tight .heading-slot > :global(:is(h1, h2)) {
     line-height: var(--leading-tight, 1);
   }
   .layout-poster .lede {

@@ -14,7 +14,9 @@ interface Fact {
   /** A price or number inside `value`, set in the display face. */
   figure?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   title: string;
   lede?: string;
   /** The panel's facts. The first leads: on phones the action follows it directly. */
@@ -27,8 +29,9 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 1 | 2;
 }
 
-const { title, lede, facts = [], action, image, caption, headingLevel = 1, class: className, ...attrs } = Astro.props;
+const { headingAttrs, title, lede, facts = [], action, image, caption, headingLevel = 1, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const [lead, ...more] = facts;
 const split = (fact: Fact) => (fact.figure && fact.value.includes(fact.figure) ? fact.value.split(fact.figure) : null);
@@ -51,7 +54,7 @@ const groups = [
         </figure>
       )
     }
-    <Heading class="title">
+    <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>
       <span class="layer ribbons" aria-hidden="true" data-text={title}></span>
       <span class="layer"><span class="line">{title}</span></span>
     </Heading>

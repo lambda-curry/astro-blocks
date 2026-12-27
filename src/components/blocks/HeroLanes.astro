@@ -39,7 +39,9 @@ interface Lane {
   /** Relative width of a lane in the wide row; defaults run 5, 4, 3, 3, 3. */
   weight?: number;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   title: string;
   /** Opening hours or a status, one item per line, beside the title. */
   hours?: string[];
@@ -52,8 +54,9 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 1 | 2;
 }
 
-const { title, hours = [], lanes, legend = true, legendLabel = "Map of the page", numbered = true, headingLevel = 1, class: className, ...attrs } = Astro.props;
+const { headingAttrs, title, hours = [], lanes, legend = true, legendLabel = "Map of the page", numbered = true, headingLevel = 1, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const LaneHeading = `h${headingLevel + 1}` as "h2" | "h3";
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const tall = lanes.filter((lane) => !lane.wide);
@@ -71,7 +74,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 <section {...attrs} class:list={["hero-lanes", className]}>
   <div class="intro">
-    <Heading class="title">{title}</Heading>
+    <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
     {
       hours.length > 0 && (
         <p class="hours">
