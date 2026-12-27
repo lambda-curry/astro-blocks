@@ -1,0 +1,781 @@
+---
+// Astro Blocks — compare-choices — MIT — https://github.com/lambda-curry/astro-blocks
+// A filterable, comparable catalogue of options backed by a pre-rendered, accessible
+// captioned comparison table. Composes section-layout, ChoiceRow and StickyTray.
+// Works at zero JavaScript (every fact and per-option action link stays visible), and
+// enhances in place for category filtering, shortlisting up to `max` items, retaining
+// hidden selections with remove buttons, and returning focus to a visible control on Clear.
+import type { HTMLAttributes } from "astro/types";
+import "../../styles/primitives/section-layout.css";
+import ChoiceRow from "../ui/ChoiceRow.astro";
+import StickyTray from "../ui/StickyTray.astro";
+
+interface CompareColumn {
+  key: string;
+  label: string;
+}
+
+interface CompareAction {
+  label: string;
+  href: string;
+}
+
+interface CompareItem {
+  id: string;
+  title: string;
+  /** Optional filter group, e.g. "Print" or "Object". */
+  category?: string;
+  subtitle?: string;
+  /** Map of column key -> display string. Omit or leave null/undefined/"" for unknown facts. */
+  specs: Record<string, string | null | undefined>;
+  /** Direct next step for this option, e.g. { label: "Request Folio", href: "/request?case=folio" }. */
+  action?: CompareAction;
+}
+
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Accessible caption for the comparison matrix (always rendered). */
+  caption: string;
+  /** Shared specification columns compared across items. */
+  columns: CompareColumn[];
+  /** Options to browse and compare. */
+  items: CompareItem[];
+  title?: string;
+  headingAttrs?: Record<string, unknown>;
+  /** Maximum items selectable side by side. Defaults to 2. */
+  max?: number;
+  /** Shown whenever a spec is omitted, null, or empty. Keeps missing facts honest. */
+  unknownLabel?: string;
+  /** Label for the filter "All" button when items carry categories. */
+  allLabel?: string;
+  /** Label for each card's compare checkbox. */
+  compareLabel?: string;
+  tone?: "base" | "surface" | "inverse" | "accent";
+  headingLevel?: 2 | 3;
+}
+
+const {
+  caption,
+  columns,
+  items,
+  title,
+  headingAttrs,
+  max = 2,
+  unknownLabel = "Unknown",
+  allLabel = "All",
+  compareLabel = "Compare",
+  tone = "base",
+  headingLevel = 2,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const ItemHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h2" | "h3" | "h4";
+const categories = [...new Set(items.map((item) => item.category?.trim()).filter((c): c is string => Boolean(c)))];
+const hasActions = items.some((item) => item.action);
+const hasIntro = Astro.slots.has("intro");
+const hasAfter = Astro.slots.has("after");
+const specValue = (item: CompareItem, key: string) => {
+  const raw = item.specs?.[key];
+  return raw !== undefined && raw !== null && String(raw).trim() !== "" ? String(raw) : unknownLabel;
+};
+---
+
+<section
+  {...attrs}
+  class:list={["compare-choices", "ab-band", `tone-${tone}`, className]}
+  data-tone={tone}
+  data-compare-choices
+  data-max={String(max)}
+>
+  <div class="cc-shell ab-rail">
+    {(title || hasIntro) && (
+      <header class="cc-head">
+        {title && (
+          <Heading {...headingAttrs} class:list={["cc-title", headingAttrs?.class as string | undefined]}>
+            {title}
+          </Heading>
+        )}
+        {hasIntro && (
+          <div class="cc-intro">
+            <slot name="intro" />
+          </div>
+        )}
+      </header>
+    )}
+
+    {categories.length > 1 && (
+      <div class="cc-filters" role="group" aria-label="Filter options">
+        <button type="button" class="cc-chip" data-cc-filter="" aria-pressed="true">
+          {allLabel}
+        </button>
+        {categories.map((cat) => (
+          <button type="button" class="cc-chip" data-cc-filter={cat} aria-pressed="false">
+            {cat}
+          </button>
+        ))}
+        <p class="cc-status" aria-live="polite" data-cc-filter-status>
+          Showing {items.length} of {items.length}
+        </p>
+      </div>
+    )}
+
+    <p class="cc-sr-only" aria-live="polite" data-cc-live></p>
+
+    <StickyTray label="Comparison shortlist" tone="inverse" trayHidden>
+      <ul class="cc-grid" role="list">
+        {items.map((item) => {
+          const cat = item.category?.trim() || "";
+          return (
+            <li class="cc-card" data-cc-card={item.id} data-cc-category={cat}>
+              <div class="cc-card-head">
+                <ItemHeading class="cc-card-title">{item.title}</ItemHeading>
+                {cat && <span class="cc-cat">{cat}</span>}
+              </div>
+              {item.subtitle && <p class="cc-subtitle">{item.subtitle}</p>}
+
+              <dl class="cc-specs">
+                {columns.map((col) => {
+                  const val = specValue(item, col.key);
+                  const isUnknown = val === unknownLabel;
+                  return (
+                    <div class="cc-spec-row">
+                      <dt>{col.label}</dt>
+                      <dd class:list={[{ "is-unknown": isUnknown }]}>{val}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+
+              <div class="cc-card-foot">
+                <ChoiceRow
+                  type="checkbox"
+                  name="cc-pick"
+                  value={item.id}
+                  data-cc-check={item.id}
+                  data-cc-title={item.title}
+                >
+                  {`${compareLabel} ${item.title}`}
+                </ChoiceRow>
+                {item.action && (
+                  <a class="cc-card-link" href={item.action.href}>
+                    {item.action.label} <span aria-hidden="true">→</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div slot="tray" class="cc-tray-summary">
+        <strong data-cc-tray-count>0 of {max} selected</strong>
+        <span data-cc-tray-names></span>
+      </div>
+      <div slot="actions" class="ab-actions">
+        <a class="cc-tray-jump" href="#cc-compare-anchor" data-cc-jump>View comparison</a>
+        <button type="button" class="cc-tray-clear" data-cc-clear-tray>Clear</button>
+      </div>
+    </StickyTray>
+
+    <div class="cc-matrix-wrap" data-cc-matrix-wrap>
+      <div class="cc-matrix-bar">
+        <p class="cc-matrix-heading" data-cc-matrix-heading>{caption}</p>
+        <p class="cc-matrix-hint" data-cc-hint hidden>Select up to {max} options above to compare side by side.</p>
+        <div class="cc-selected-pills" data-cc-pills></div>
+        <button type="button" class="cc-clear" data-cc-clear hidden>
+          Clear comparison
+        </button>
+      </div>
+
+      <div class="cc-scroll" role="region" tabindex="0" aria-label={caption} data-cc-scroll>
+        <table class="cc-table" data-cc-table>
+          <caption class="cc-sr-only">{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="cc-corner">Specification</th>
+              {items.map((item) => {
+                const cat = item.category?.trim() || "";
+                return (
+                  <th scope="col" data-cc-col={item.id}>
+                    <span class="cc-th-title">{item.title}</span>
+                    {cat && <span class="cc-th-meta">{cat}</span>}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {columns.map((col) => (
+              <tr>
+                <th scope="row">{col.label}</th>
+                {items.map((item) => {
+                  const val = specValue(item, col.key);
+                  return (
+                    <td data-cc-col={item.id} class:list={[{ "is-unknown": val === unknownLabel }]}>
+                      {val}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+            {hasActions && (
+              <tr class="cc-action-row">
+                <th scope="row">Next step</th>
+                {items.map((item) => (
+                  <td data-cc-col={item.id}>
+                    {item.action ? (
+                      <a class="cc-next-link" href={item.action.href}>
+                        {item.action.label} <span aria-hidden="true">→</span>
+                      </a>
+                    ) : (
+                      <span>—</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {hasAfter && (
+      <div class="cc-after">
+        <slot name="after" />
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-compare-choices]").forEach((root) => {
+    const max = Math.max(1, Number(root.dataset.max || "2"));
+    const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-cc-card]"));
+    const checks = Array.from(root.querySelectorAll<HTMLInputElement>("input[data-cc-check]"));
+    const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-cc-filter]"));
+    const filterStatus = root.querySelector<HTMLElement>("[data-cc-filter-status]");
+    const live = root.querySelector<HTMLElement>("[data-cc-live]");
+    const matrixWrap = root.querySelector<HTMLElement>("[data-cc-matrix-wrap]");
+    const matrixScroll = root.querySelector<HTMLElement>("[data-cc-scroll]");
+    const matrixHint = root.querySelector<HTMLElement>("[data-cc-hint]");
+    const pillsHost = root.querySelector<HTMLElement>("[data-cc-pills]");
+    const clearBtn = root.querySelector<HTMLButtonElement>("[data-cc-clear]");
+    const clearTrayBtn = root.querySelector<HTMLButtonElement>("[data-cc-clear-tray]");
+    const trayBar = root.querySelector<HTMLElement>(".ab-tray");
+    const trayCount = root.querySelector<HTMLElement>("[data-cc-tray-count]");
+    const trayNames = root.querySelector<HTMLElement>("[data-cc-tray-names]");
+    const jumpLink = root.querySelector<HTMLAnchorElement>("[data-cc-jump]");
+
+    if (matrixWrap && !matrixWrap.id) {
+      matrixWrap.id = `cc-matrix-${Math.random().toString(36).slice(2, 8)}`;
+      if (jumpLink) jumpLink.href = `#${matrixWrap.id}`;
+    }
+
+    const selected: string[] = [];
+
+    const titleOf = (id: string) =>
+      checks.find((c) => c.dataset.ccCheck === id)?.dataset.ccTitle || id;
+
+    function announce(msg: string) {
+      if (live) live.textContent = msg;
+    }
+
+    function sync() {
+      const atMax = selected.length >= max;
+
+      checks.forEach((input) => {
+        const id = input.dataset.ccCheck || "";
+        const isPicked = selected.includes(id);
+        input.checked = isPicked;
+        input.disabled = !isPicked && atMax;
+      });
+
+      const showOnlySelected = selected.length > 0;
+      if (matrixScroll) matrixScroll.hidden = !showOnlySelected;
+      if (matrixHint) matrixHint.hidden = showOnlySelected;
+      root.querySelectorAll<HTMLElement>("[data-cc-col]").forEach((cell) => {
+        const id = cell.dataset.ccCol || "";
+        cell.hidden = showOnlySelected ? !selected.includes(id) : false;
+      });
+
+      if (pillsHost) {
+        while (pillsHost.firstChild) pillsHost.removeChild(pillsHost.firstChild);
+        selected.forEach((id) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cc-pill";
+          btn.textContent = `${titleOf(id)} ×`;
+          btn.setAttribute("aria-label", `Remove ${titleOf(id)} from comparison`);
+          btn.addEventListener("click", () => {
+            const idx = selected.indexOf(id);
+            if (idx >= 0) selected.splice(idx, 1);
+            sync();
+            announce(`${titleOf(id)} removed. ${selected.length} of ${max} selected.`);
+            const remainingPills = Array.from(pillsHost.querySelectorAll<HTMLButtonElement>(".cc-pill"));
+            if (remainingPills.length > 0) {
+              remainingPills[Math.min(idx, remainingPills.length - 1)]?.focus();
+            } else {
+              const visibleCheck = checks.find((c) => !c.closest<HTMLElement>("[data-cc-card]")?.hidden);
+              (visibleCheck ?? filterButtons[0])?.focus();
+            }
+          });
+          pillsHost.appendChild(btn);
+        });
+      }
+
+      if (clearBtn) clearBtn.hidden = selected.length === 0;
+      if (trayBar) trayBar.hidden = selected.length === 0;
+      if (trayCount) trayCount.textContent = `${selected.length} of ${max} selected`;
+      if (trayNames) trayNames.textContent = selected.map(titleOf).join(" · ");
+    }
+
+    function applyFilter(cat: string) {
+      let visible = 0;
+      cards.forEach((card) => {
+        const match = !cat || card.dataset.ccCategory === cat;
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      filterButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String((btn.dataset.ccFilter || "") === cat));
+      });
+      if (filterStatus) {
+        filterStatus.textContent = `Showing ${visible} of ${cards.length}`;
+      }
+    }
+
+    function clearSelection() {
+      selected.length = 0;
+      sync();
+      announce("Comparison cleared.");
+      // Return focus to the first visible checkbox or filter control so focus never lands on a hidden element.
+      const visibleCheck = checks.find((c) => !c.closest<HTMLElement>("[data-cc-card]")?.hidden);
+      const fallback = filterButtons[0];
+      (visibleCheck ?? fallback)?.focus();
+    }
+
+    checks.forEach((input) => {
+      input.addEventListener("change", () => {
+        const id = input.dataset.ccCheck || "";
+        if (input.checked) {
+          if (!selected.includes(id) && selected.length < max) selected.push(id);
+        } else {
+          const idx = selected.indexOf(id);
+          if (idx >= 0) selected.splice(idx, 1);
+        }
+        sync();
+        announce(`${selected.length} of ${max} selected for comparison.`);
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => applyFilter(btn.dataset.ccFilter || ""));
+    });
+
+    clearBtn?.addEventListener("click", clearSelection);
+    clearTrayBtn?.addEventListener("click", clearSelection);
+
+    sync();
+  });
+</script>
+
+<style>
+  .compare-choices.tone-surface { --_cc-tone: surface; }
+
+  .cc-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .cc-head {
+    display: grid;
+    gap: 0.5rem;
+    max-inline-size: 48rem;
+  }
+
+  .cc-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+
+  .cc-intro {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.5;
+  }
+
+  .cc-intro :global(a:not(.ab-button)),
+  .cc-after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+
+  .cc-intro :global(a:not(.ab-button):focus-visible),
+  .cc-after :global(a:not(.ab-button):focus-visible),
+  .cc-selected-pills :global(.cc-pill:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .cc-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cc-chip {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 0.45rem 0.95rem;
+    border: var(--rule-weight, 1px) solid var(--color-border, #8e979e);
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+  }
+
+  .cc-chip[aria-pressed="true"] {
+    background: var(--color-accent, #1f4f5f);
+    border-color: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+
+  .cc-chip:focus-visible,
+  .cc-clear:focus-visible,
+  .cc-next-link:focus-visible,
+  .cc-scroll:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .cc-tray-jump:focus-visible,
+  .cc-tray-clear:focus-visible {
+    outline: 3px solid var(--color-inverse-text, #ffffff);
+    outline-offset: 2px;
+  }
+
+  .cc-status {
+    margin: 0 0 0 auto;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @container (min-width: 44rem) {
+    .cc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 64rem) {
+    .cc-grid {
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    }
+  }
+
+  .cc-card {
+    box-sizing: border-box;
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+    padding: clamp(1rem, 3cqi, 1.4rem);
+    border: var(--rule-weight, 1px) solid var(--_rule);
+    border-radius: calc(var(--radius-sm, 0.375rem) + min(0.35rem, var(--radius-sm, 0.375rem) * 100));
+    background: var(--color-surface, #f3f4f1);
+  }
+
+  .tone-surface .cc-card,
+  .tone-surface .cc-table thead th,
+  .tone-surface .cc-selected-pills :global(.cc-pill) {
+    background: var(--color-bg, #ffffff);
+  }
+
+  .cc-card[hidden] {
+    display: none;
+  }
+
+  .cc-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .cc-card-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
+    font-weight: var(--weight-display, 650);
+    line-height: 1.15;
+  }
+
+  .cc-cat {
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    color: var(--color-muted, #555c62);
+    font-weight: var(--weight-action, 600);
+  }
+
+  .cc-subtitle {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  .cc-specs {
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .cc-spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.35rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cc-spec-row dt {
+    color: var(--color-muted, #555c62);
+  }
+
+  .cc-spec-row dd {
+    margin: 0;
+    font-weight: var(--weight-action, 600);
+    text-align: end;
+  }
+
+  .is-unknown {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-muted, #555c62);
+  }
+
+  .cc-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-block-start: 0.5rem;
+    border-block-start: var(--rule-weight, 1px) solid var(--_rule);
+  }
+
+  .cc-card-foot :global(.ab-choice) {
+    flex: 1 1 9.5rem;
+  }
+
+  .cc-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    color: var(--color-link, #1f4f5f);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+  }
+
+  .cc-card-link:hover {
+    text-decoration: underline;
+  }
+
+  .cc-card-link:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .cc-scroll[hidden],
+  .cc-matrix-hint[hidden],
+  .cc-clear[hidden] {
+    display: none;
+  }
+
+  .cc-matrix-hint {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  .cc-matrix-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    gap: 0.75rem;
+    scroll-margin-top: var(--sticky-top, 6rem);
+  }
+
+  .cc-matrix-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+
+  .cc-matrix-heading {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+  }
+
+  .cc-selected-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .cc-selected-pills :global(.cc-pill) {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: 0.35rem 0.75rem;
+    border: var(--rule-weight, 1px) solid var(--color-border, #8e979e);
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    cursor: pointer;
+  }
+
+  .cc-clear {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    margin-inline-start: auto;
+    padding: 0.4rem 0.85rem;
+    border: var(--rule-weight, 1px) solid var(--color-border, #8e979e);
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+  }
+
+  .cc-scroll {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border: var(--rule-weight, 1px) solid var(--_rule);
+    border-radius: var(--radius-sm, 0.375rem);
+    background: var(--color-bg, #ffffff);
+  }
+
+  .cc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  .cc-table th,
+  .cc-table td {
+    padding: 0.75rem 1rem;
+    border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .cc-table thead th {
+    background: var(--color-surface, #f3f4f1);
+    font-weight: var(--weight-display, 650);
+  }
+
+  .cc-th-title {
+    display: block;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+  }
+
+  .cc-th-meta {
+    display: block;
+    color: var(--color-muted, #555c62);
+    font-weight: 400;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  }
+
+  .cc-table tbody th,
+  .cc-corner {
+    color: var(--color-muted, #555c62);
+    font-weight: var(--weight-action, 600);
+    white-space: nowrap;
+  }
+
+  .cc-next-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cc-next-link:hover {
+    text-decoration: underline;
+  }
+
+  .cc-tray-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .cc-tray-jump,
+  .cc-tray-clear {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cc-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

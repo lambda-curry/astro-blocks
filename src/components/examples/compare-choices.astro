@@ -1,0 +1,22 @@
+---
+import CompareChoices from "../blocks/CompareChoices.astro";
+---
+
+<CompareChoices
+  title="Returnable transit cases"
+  caption="Transit case dimensions, weights and weekly hire rates"
+  max={2}
+  columns={[
+    { key: "size", label: "Internal size" },
+    { key: "weight", label: "Weight" },
+    { key: "rate", label: "Weekly hire" },
+  ]}
+  items={[
+    { id: "folio", title: "Folio", category: "Print", specs: { size: "60 × 45 cm", weight: "4 kg", rate: "$18 / week" }, action: { label: "Request Folio", href: "/request?case=folio" } },
+    { id: "atlas", title: "Atlas", category: "Print", specs: { size: "90 × 65 cm", weight: "8 kg", rate: "$31 / week" }, action: { label: "Request Atlas", href: "/request?case=atlas" } },
+    { id: "cube", title: "Cube", category: "Object", specs: { size: "35 × 35 cm", weight: "6 kg", rate: "$22 / week" }, action: { label: "Request Cube", href: "/request?case=cube" } },
+    { id: "long", title: "Long", category: "Object", specs: { size: "100 × 30 cm", weight: null, rate: "$29 / week" }, action: { label: "Request Long", href: "/request?case=long" } },
+  ]}
+>
+  <p slot="intro">Filter by use or choose any two cases to compare side by side. Missing weights stay Unknown.</p>
+</CompareChoices>

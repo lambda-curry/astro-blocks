@@ -1,0 +1,504 @@
+---
+// Astro Blocks — inquiry-form — MIT — https://github.com/lambda-curry/astro-blocks
+// A complete, accessible inquiry or request form composed from section-layout, Field,
+// FormStatus and Button. Works cleanly with real server POST handlers (via values/errors/receipt
+// props) AND optional honest browser-draft storage (`storageMode="local-draft"`), disclosing
+// before submit when nothing is sent or booked and handling storage failures transparently.
+import type { HTMLAttributes } from "astro/types";
+import "../../styles/primitives/section-layout.css";
+import Button from "../ui/Button.astro";
+import Field from "../ui/Field.astro";
+import FormStatus from "../ui/FormStatus.astro";
+
+interface FieldError {
+  field: string;
+  label: string;
+}
+
+interface Receipt {
+  title: string;
+  text?: string;
+  next?: string[];
+  action?: { label: string; href: string };
+}
+
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  title: string;
+  headingAttrs?: Record<string, unknown>;
+  /** Form POST endpoint (or "#inquiry-form" for local-draft preview mode). */
+  action?: string;
+  /** Primary submit button label. */
+  submitLabel?: string;
+  /** Plain pre-submit disclosure shown above the form (e.g. response window or local-draft notice). */
+  notice?: string;
+  /** Retained non-sensitive values when re-rendering after server validation. */
+  values?: Record<string, string>;
+  /** Server-side validation errors, linked to field IDs in FormStatus and per-field errors. */
+  errors?: FieldError[];
+  /** Confirmed server receipt; replaces the form only after verified persistence. */
+  receipt?: Receipt;
+  /** "server" uses standard POST submission. "local-draft" adds progressive client validation and honest on-device storage when no backend is attached yet. */
+  storageMode?: "server" | "local-draft";
+  /** Storage key used when `storageMode="local-draft"`. */
+  storageKey?: string;
+  tone?: "base" | "surface" | "inverse" | "accent";
+  headingLevel?: 1 | 2 | 3;
+}
+
+const {
+  title,
+  headingAttrs,
+  action = "",
+  submitLabel = "Send inquiry",
+  notice,
+  values = {},
+  errors = [],
+  receipt,
+  storageMode = "server",
+  storageKey = "inquiry-draft",
+  tone = "base",
+  headingLevel = 2,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
+const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
+const hasIntro = Astro.slots.has("intro");
+const hasCustomFields = Astro.slots.has("fields");
+const hasAfter = Astro.slots.has("after");
+const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
+const effectiveNotice =
+  notice ??
+  (storageMode === "local-draft"
+    ? "This preview keeps your note on this device only. Nothing is sent or booked."
+    : undefined);
+---
+
+<section
+  {...attrs}
+  class:list={["inquiry-form", "ab-band", `tone-${tone}`, className]}
+  data-tone={tone}
+  data-inquiry-form={storageMode}
+  data-storage-key={storageKey}
+>
+  <div class="if-shell ab-rail">
+    <header class="if-head">
+      <Heading {...headingAttrs} class:list={["if-title", headingAttrs?.class as string | undefined]}>
+        {title}
+      </Heading>
+      {hasIntro && (
+        <div class="if-intro">
+          <slot name="intro" />
+        </div>
+      )}
+      {effectiveNotice && <p class="if-notice">{effectiveNotice}</p>}
+    </header>
+
+    {receipt ? (
+      <FormStatus
+        state="sent"
+        title={receipt.title}
+        text={receipt.text}
+        next={receipt.next}
+        action={receipt.action}
+        headingLevel={statusHeadingLevel}
+      />
+    ) : (
+      <>
+        {errors.length > 0 && (
+          <FormStatus
+            state="invalid"
+            title={`Check ${errors.length} ${errors.length === 1 ? "answer" : "answers"}`}
+            errors={errors.map((e) => ({ label: e.label, href: `#${e.field}` }))}
+            headingLevel={statusHeadingLevel}
+          />
+        )}
+
+        <div class="if-live-alert" role="alert" tabindex="-1" data-if-alert hidden></div>
+        <div class="if-live-receipt" role="status" tabindex="-1" data-if-receipt hidden></div>
+
+        {storageMode === "local-draft" && (
+          <noscript>
+            <p class="if-notice">JavaScript is required to save a draft on this device. No answers are sent without a connected form endpoint.</p>
+          </noscript>
+        )}
+
+        <form
+          class="if-form"
+          method={storageMode === "server" ? "post" : undefined}
+          action={storageMode === "server" ? action || undefined : undefined}
+          novalidate={storageMode === "local-draft"}
+          data-if-form
+        >
+          <fieldset class="if-fieldset" disabled={storageMode === "local-draft" ? true : undefined} data-if-enable-on-js={storageMode === "local-draft" ? "" : undefined}>
+            <div class="if-fields">
+              {hasCustomFields ? (
+                <slot name="fields" />
+              ) : (
+                <>
+                  <Field
+                    label="Your name"
+                    name="name"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    value={values.name}
+                    error={errorMap.name}
+                  />
+                  <Field
+                    label="Email address"
+                    name="email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    value={values.email}
+                    error={errorMap.email}
+                  />
+                  <Field
+                    label="Message"
+                    name="message"
+                    type="textarea"
+                    rows={5}
+                    required
+                    value={values.message}
+                    error={errorMap.message}
+                  />
+                </>
+              )}
+            </div>
+
+            <div class="if-actions ab-actions">
+              <Button type="submit" variant="solid" size="lg">
+                {submitLabel}
+              </Button>
+            </div>
+          </fieldset>
+        </form>
+      </>
+    )}
+
+    {hasAfter && (
+      <div class="if-after">
+        <slot name="after" />
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
+    const form = root.querySelector<HTMLFormElement>("[data-if-form]");
+    const fieldset = root.querySelector<HTMLFieldSetElement>("[data-if-enable-on-js]");
+    const alertBox = root.querySelector<HTMLElement>("[data-if-alert]");
+    const receiptBox = root.querySelector<HTMLElement>("[data-if-receipt]");
+    const storageKey = root.dataset.storageKey || "inquiry-draft";
+    if (!form || !alertBox || !receiptBox) return;
+
+    if (fieldset) fieldset.disabled = false;
+    let uid = 0;
+
+    function ensureId(control: HTMLElement): string {
+      if (control.id) return control.id;
+      const slug = (control.getAttribute("name") || "field").replace(/[^a-z0-9_-]/gi, "-");
+      let candidate = `if-${rootIndex}-${slug}-${++uid}`;
+      while (document.getElementById(candidate)) candidate = `if-${rootIndex}-${slug}-${++uid}`;
+      control.id = candidate;
+      return candidate;
+    }
+
+    function clearEl(el: HTMLElement) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function labelFor(control: HTMLElement): string {
+      const id = control.getAttribute("id");
+      if (id) {
+        const lbl = form?.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(id)}"]`);
+        if (lbl?.textContent) return lbl.textContent.trim();
+      }
+      const fieldset = control.closest("fieldset");
+      const legend = fieldset?.querySelector("legend");
+      if (legend?.textContent) return legend.textContent.trim();
+      return control.getAttribute("name") || "This field";
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearEl(alertBox);
+      clearEl(receiptBox);
+      alertBox.hidden = true;
+      receiptBox.hidden = true;
+
+      const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select")).filter(
+        (el) => !el.disabled && el.type !== "hidden" && el.type !== "submit" && el.type !== "button",
+      );
+
+      const problems: Array<{ id: string; message: string }> = [];
+      const seenRadioGroups = new Set<string>();
+
+      controls.forEach((el) => {
+        el.removeAttribute("aria-invalid");
+        if (el instanceof HTMLInputElement && el.type === "radio") {
+          const group = el.name;
+          if (!group || seenRadioGroups.has(group)) return;
+          seenRadioGroups.add(group);
+          const groupEls = controls.filter((c): c is HTMLInputElement => c instanceof HTMLInputElement && c.type === "radio" && c.name === group);
+          if (groupEls.some((r) => r.hasAttribute("required")) && !groupEls.some((r) => r.checked)) {
+            groupEls[0].setAttribute("aria-invalid", "true");
+            problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelFor(groupEls[0]).toLowerCase()}.` });
+          }
+          return;
+        }
+        if (el instanceof HTMLInputElement && el.type === "checkbox") {
+          if (el.hasAttribute("required") && !el.checked) {
+            el.setAttribute("aria-invalid", "true");
+            problems.push({ id: ensureId(el), message: `Check ${labelFor(el).toLowerCase()}.` });
+          }
+          return;
+        }
+        const val = el.value.trim();
+        let msg = "";
+        if (el.hasAttribute("required") && !val) {
+          msg = `Enter ${labelFor(el).toLowerCase()}.`;
+        } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          msg = "Enter a valid email address.";
+        }
+        if (msg) {
+          el.setAttribute("aria-invalid", "true");
+          problems.push({ id: ensureId(el), message: msg });
+        }
+      });
+
+      if (problems.length > 0) {
+        const heading = document.createElement("p");
+        heading.className = "if-status-title";
+        heading.textContent = `Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`;
+        alertBox.appendChild(heading);
+
+        const list = document.createElement("ul");
+        list.className = "if-error-list";
+        problems.forEach((p) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = `#${p.id}`;
+          a.textContent = p.message;
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        alertBox.appendChild(list);
+        alertBox.hidden = false;
+        alertBox.focus();
+        return;
+      }
+
+      const payload: Record<string, string | string[]> = {};
+      controls.forEach((el) => {
+        if (!el.name) return;
+        if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+          if (!el.checked) return;
+          if (el.type === "checkbox") {
+            const existing = payload[el.name];
+            if (Array.isArray(existing)) existing.push(el.value);
+            else if (typeof existing === "string") payload[el.name] = [existing, el.value];
+            else payload[el.name] = el.value;
+          } else {
+            payload[el.name] = el.value;
+          }
+          return;
+        }
+        payload[el.name] = el.value.trim();
+      });
+
+      let saved = false;
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify({ savedAt: new Date().toISOString(), fields: payload }));
+        saved = true;
+      } catch {
+        saved = false;
+      }
+
+      if (!saved) {
+        const heading = document.createElement("p");
+        heading.className = "if-status-title";
+        heading.textContent = "Could not save in this browser";
+        const body = document.createElement("p");
+        body.textContent = "Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved.";
+        alertBox.appendChild(heading);
+        alertBox.appendChild(body);
+        alertBox.hidden = false;
+        alertBox.focus();
+        return;
+      }
+
+      const heading = document.createElement("p");
+      heading.className = "if-status-title";
+      heading.textContent = "Saved on this device only";
+      const body = document.createElement("p");
+      body.textContent = "Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it.";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "if-edit-btn";
+      editBtn.textContent = "Edit draft";
+      editBtn.addEventListener("click", () => {
+        receiptBox.hidden = true;
+        form.hidden = false;
+        controls[0]?.focus();
+      });
+
+      receiptBox.appendChild(heading);
+      receiptBox.appendChild(body);
+      receiptBox.appendChild(editBtn);
+      form.hidden = true;
+      receiptBox.hidden = false;
+      receiptBox.focus();
+    });
+  });
+</script>
+
+<style>
+  .inquiry-form.tone-surface { --_if-tone: surface; }
+
+  .if-shell {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 44rem;
+  }
+
+  .if-head {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .if-title {
+    margin: 0;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+  }
+
+  .if-intro {
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.5;
+  }
+
+  .if-intro :global(a:not(.ab-button)),
+  .if-after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+
+  .if-intro :global(a:not(.ab-button):focus-visible),
+  .if-after :global(a:not(.ab-button):focus-visible),
+  .if-live-alert :global(a:focus-visible),
+  .if-live-receipt :global(.if-edit-btn:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .if-notice {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-inline-start: 3px solid var(--color-accent, #1f4f5f);
+    background: var(--color-surface, #f3f4f1);
+    color: var(--color-text, #1b1f22);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+
+  .tone-surface .if-notice,
+  .tone-surface .if-live-receipt {
+    background: var(--color-bg, #ffffff);
+  }
+
+  .if-form {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .if-fieldset {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .if-form[hidden],
+  .if-live-alert[hidden],
+  .if-live-receipt[hidden] {
+    display: none;
+  }
+
+  .if-fields {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .if-live-alert,
+  .if-live-receipt {
+    box-sizing: border-box;
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+
+  .if-live-alert {
+    border: 1px solid var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    border-inline-start-width: 4px;
+    background: var(--color-bg, #ffffff);
+  }
+
+  .if-live-receipt {
+    border-inline-start: 4px solid var(--color-accent, #1f4f5f);
+    background: var(--color-surface, #f3f4f1);
+  }
+
+  .if-live-alert:focus,
+  .if-live-receipt:focus {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 3px;
+  }
+
+  .if-live-alert :global(.if-status-title),
+  .if-live-receipt :global(.if-status-title) {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    font-weight: var(--weight-display, 650);
+  }
+
+  .if-live-alert :global(.if-error-list) {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .if-live-alert :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+  }
+
+  .if-live-receipt :global(.if-edit-btn) {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    margin-block-start: 0.75rem;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--color-border, #8e979e);
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--weight-action, 600);
+    cursor: pointer;
+  }
+</style>

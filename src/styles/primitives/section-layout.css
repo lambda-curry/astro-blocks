@@ -53,11 +53,16 @@
   --color-bg: var(--_band);
   --color-surface: color-mix(in oklab, var(--_ink) 10%, var(--_band));
   --color-text: var(--_ink);
-  --color-muted: color-mix(in oklab, var(--_ink) 80%, var(--_band));
+  --color-muted: color-mix(in oklab, var(--_ink) 86%, var(--_band));
   --color-accent: var(--_ink);
   --color-on-accent: var(--_band);
   --color-border: color-mix(in oklab, var(--_ink) 45%, transparent);
+  --color-error: var(--_ink);
   --action-border-color: var(--_ink);
+}
+
+.ab-band[data-tone="accent"] > * {
+  --color-muted: var(--_ink);
 }
 
 .ab-rail {

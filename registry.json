@@ -5840,6 +5840,123 @@
           "target": "~/src/components/blocks/ProgramRow.astro"
         }
       ]
+    },
+    {
+      "name": "hero-dispatch",
+      "type": "registry:item",
+      "title": "Hero dispatch",
+      "description": "Non-split, task-first opening that adapts to text-only headers, panoramic plates, tall vertical illustrations, or linked EmDash lead entries without forcing a 50/50 split.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "hero"
+      ],
+      "docs": "Import from src/components/blocks/HeroDispatch.astro. Works out of the box with title, intro, actions and optional image, or pass headingAttrs={post.edit.title} / <h1 slot=\"heading\"> and <div slot=\"media\" {...post.edit.featured_image}><Image .../></div> for EmDash live editing. Supports layout=\"masthead\" | \"band\" | \"aside\", tone=\"base\" | \"surface\" | \"inverse\" | \"accent\", and custom titleMeasure.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/section-layout#v0.1.50",
+        "lambda-curry/astro-blocks/button#v0.1.50"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "hero",
+          "opening",
+          "masthead",
+          "editorial",
+          "emdash",
+          "non-split",
+          "accessible"
+        ],
+        "useWhen": "A page wants a clear task-first or broadsheet opening with text only, a full-width horizon plate, or an asymmetric plate beside copy, including EmDash editable headlines.",
+        "avoidWhen": "A dramatic full-bleed dark photograph sits behind overlaid display type (use HeroImmersive) or a theatrical poster layout is needed.",
+        "placement": "page-start",
+        "summary": "non-split task-first opening (title?, intro?, actions?, image?, layout?, tone?, heading slot, media slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/HeroDispatch.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/HeroDispatch.astro"
+        }
+      ]
+    },
+    {
+      "name": "compare-choices",
+      "type": "registry:item",
+      "title": "Compare choices",
+      "description": "Accessible filterable catalogue and pre-rendered captioned comparison matrix composed from section-layout, ChoiceRow and StickyTray. Preserves Unknown facts, direct per-option request links, and safe keyboard focus on clear.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/CompareChoices.astro. Pass caption, columns, and items (each with specs and optional category and action). Renders all specs and next-step links in a captioned table with zero JS, and enhances in place for category filtering, shortlisting up to max items, visible removal pills, and safe focus return on Clear.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/section-layout#v0.1.50",
+        "lambda-curry/astro-blocks/choice-row#v0.1.50",
+        "lambda-curry/astro-blocks/sticky-tray#v0.1.50"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "compare",
+          "catalog",
+          "filter",
+          "table",
+          "shortlist",
+          "accessible",
+          "composable"
+        ],
+        "useWhen": "Visitors filter and compare 2 to 8 concrete options across shared specs, keep missing specs honestly marked Unknown, and jump straight to a prefilled inquiry link.",
+        "avoidWhen": "A static two-column feature matrix needs no filtering or shortlisting (use Compare).",
+        "placement": "section",
+        "summary": "filterable comparison catalogue and matrix (caption, columns, items, max?, unknownLabel?, intro slot, after slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/CompareChoices.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/CompareChoices.astro"
+        }
+      ]
+    },
+    {
+      "name": "inquiry-form",
+      "type": "registry:item",
+      "title": "Inquiry form",
+      "description": "Complete accessible inquiry or request form composed from section-layout, Field, FormStatus and Button. Supports real server POST handling and honest local-draft preview mode with pre-submit disclosure and storage error handling.",
+      "author": "Lambda Curry <https://github.com/lambda-curry>",
+      "categories": [
+        "content"
+      ],
+      "docs": "Import from src/components/blocks/InquiryForm.astro. Works out of the box with default name, email and message fields, or pass custom <Field>/<ChoiceGroup>/<ChoiceRow> controls in slot=\"fields\". Pass values, errors and receipt from your server POST handler, or set storageMode=\"local-draft\" in static previews to validate client-side and disclose on-device-only storage honestly.",
+      "registryDependencies": [
+        "lambda-curry/astro-blocks/section-layout#v0.1.50",
+        "lambda-curry/astro-blocks/field#v0.1.50",
+        "lambda-curry/astro-blocks/form-status#v0.1.50",
+        "lambda-curry/astro-blocks/button#v0.1.50"
+      ],
+      "meta": {
+        "version": "0.1.0",
+        "tags": [
+          "form",
+          "inquiry",
+          "contact",
+          "request",
+          "accessible",
+          "validation",
+          "composable"
+        ],
+        "useWhen": "A site needs an accessible contact, correction, booking request, or inquiry form with linked error summaries, honest receipts, and customizable fields.",
+        "avoidWhen": "A site only needs a single email signup field (use InputGroup).",
+        "placement": "section",
+        "summary": "accessible inquiry form shell (title, action?, submitLabel?, storageMode?, intro slot, fields slot, after slot)"
+      },
+      "files": [
+        {
+          "path": "src/components/blocks/InquiryForm.astro",
+          "type": "registry:file",
+          "target": "~/src/components/blocks/InquiryForm.astro"
+        }
+      ]
     }
   ]
 }

@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import CodeBlock from "../components/gallery/CodeBlock.astro";
 import catalog from "../data/gallery-catalog.json";
+import galleryGuidance from "../data/gallery-guidance.json";
 
 type Axis = { tag: string; min: number; default: number; max: number };
 type Font = {
@@ -24,7 +25,9 @@ type Font = {
   license: string;
   source: string;
 };
-type Item = { name: string; title: string; description: string; useWhen: string; avoidWhen: string; dependencies: string[]; tags?: string[]; font?: Font };
+type ItemGuidance = { useWhen: string; avoidWhen: string };
+type Item = { name: string; title: string; description: string; dependencies: string[]; tags?: string[]; font?: Font };
+const guidanceByName = galleryGuidance as Record<string, ItemGuidance>;
 
 const items = catalog.items as Item[];
 const fonts = items.filter((item): item is Item & { font: Font } => Boolean(item.font));
@@ -338,8 +341,8 @@ const faceIndex = roleGroups.map((group) => ({ ...group, items: fonts.filter(gro
               </div>
               <div class="specimen-meta">
                 <dl>
-                  <div><dt>Use when</dt><dd>{item.useWhen}</dd></div>
-                  <div><dt>Avoid when</dt><dd>{item.avoidWhen}</dd></div>
+                  <div><dt>Use when</dt><dd>{guidanceByName[item.name]?.useWhen}</dd></div>
+                  <div><dt>Avoid when</dt><dd>{guidanceByName[item.name]?.avoidWhen}</dd></div>
                   {companions.length > 0 && (
                     <div><dt>Pairs with</dt><dd>
                       {companions.map((companion, index) => <>{index > 0 && " · "}<a href={`#${slugOf(companion)}`}>{companion.font.family}</a></>)}

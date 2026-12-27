@@ -1,0 +1,16 @@
+---
+import HeroDispatch from "../blocks/HeroDispatch.astro";
+const horizon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Crect width='1600' height='900' fill='%23dfe7e4'/%3E%3Crect y='560' width='1600' height='340' fill='%23335058'/%3E%3Cpath d='M0 560 Q400 500 800 560 T1600 560 L1600 620 L0 620 Z' fill='%23567a7d'/%3E%3C/svg%3E";
+---
+
+<HeroDispatch
+  kicker="Field log · Saltmarsh"
+  title="Tidewater Field Notes"
+  intro="Seasonal observations along the north creek, written on site with no laboratory testing."
+  actions={[
+    { label: "Read latest note", href: "/posts" },
+    { label: "Field method", href: "/about", variant: "outline" },
+  ]}
+  image={{ src: horizon, alt: "Abstract tidal marsh horizon illustration", width: 1600, height: 900 }}
+  caption="Original watercolor-style illustration of the creek mouth, not a field photograph."
+/>

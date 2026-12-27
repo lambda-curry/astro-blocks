@@ -7,6 +7,7 @@ import Frame from "../../components/gallery/Frame.astro";
 import PropsTable from "../../components/gallery/PropsTable.astro";
 import ThemePicker from "../../components/gallery/ThemePicker.astro";
 import catalog from "../../data/gallery-catalog.json";
+import galleryGuidance from "../../data/gallery-guidance.json";
 import galleryProps from "../../data/gallery-props.json";
 import themes from "../../data/gallery-themes.json";
 
@@ -15,14 +16,13 @@ type CatalogItem = {
   title: string;
   description: string;
   category: string;
-  useWhen: string;
-  avoidWhen: string;
   placement?: string;
   dependencies: string[];
   files: { target: string }[];
   example?: boolean;
   authored?: boolean;
 };
+type ItemGuidance = { useWhen: string; avoidWhen: string };
 // Props, types and slots live in their own generated file, so the catalog every page reads stays small.
 type ItemProps = {
   props?: { name: string; type: string; required: boolean; default?: string; description?: string }[];
@@ -36,6 +36,7 @@ const blocks = items.filter(({ example }) => example);
 const index = blocks.findIndex(({ name }) => name === Astro.params.name);
 if (index === -1) return new Response("Not found", { status: 404 });
 const item = blocks[index];
+const guidance = (galleryGuidance as Record<string, ItemGuidance>)[item.name];
 const api = (galleryProps as Record<string, ItemProps>)[item.name];
 const requested = Astro.url.searchParams.get("theme");
 // A block opens on its home theme: its stage's own design (the canvas with no theme) when the stage art-directs one,
@@ -68,11 +69,11 @@ const next = blocks[(index + 1) % blocks.length];
       <dl class="judgment">
         <div>
           <dt>Use when</dt>
-          <dd>{item.useWhen}</dd>
+          <dd>{guidance?.useWhen}</dd>
         </div>
         <div>
           <dt>Avoid when</dt>
-          <dd>{item.avoidWhen}</dd>
+          <dd>{guidance?.avoidWhen}</dd>
         </div>
       </dl>
     </header>

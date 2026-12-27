@@ -1,0 +1,315 @@
+---
+// Astro Blocks — hero-dispatch — MIT — https://github.com/lambda-curry/astro-blocks
+// A non-split, task-first opening that adapts cleanly to text-only sites, wide panoramic plates,
+// tall vertical illustrations, or linked EmDash lead entries without forcing a 50/50 split or
+// a narrow 12ch display lock. Composes section-layout and Button.
+import type { HTMLAttributes } from "astro/types";
+import "../../styles/primitives/section-layout.css";
+import Button from "../ui/Button.astro";
+
+interface Action {
+  label: string;
+  href: string;
+  variant?: "solid" | "outline" | "quiet";
+  target?: "_self" | "_blank";
+}
+
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Main headline. Omit only when providing a custom heading slot (such as a linked CMS title). */
+  title?: string;
+  /** Attributes spread onto the owned heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
+  /** Short category, place, or date line above the title. */
+  kicker?: string;
+  /** One or two factual sentences setting scope or next action. */
+  intro?: string;
+  /** Primary (and optional secondary) action links. Replaced by the `actions` slot when supplied. */
+  actions?: Action[];
+  /** Optional media object. Use the `media` slot for EmDash `<Image>` wrappers, `<picture>`, or SVG. */
+  image?: { src: string; alt: string; width?: number; height?: number };
+  /** One factual caption under the media (e.g. stating an illustration is not a photograph). */
+  caption?: string;
+  /** masthead: broad typographic opening with full-width plate below. band: full-width opening band. aside: wide task column beside a framed vertical or square plate. */
+  layout?: "masthead" | "band" | "aside";
+  /** CSS aspect-ratio for the media frame ("16 / 9", "2 / 3", "auto"). */
+  ratio?: string;
+  /** cover crops to ratio; contain preserves the full artwork or diagram. */
+  fit?: "cover" | "contain";
+  /** Base inherits the page ground; surface/inverse/accent paint a full-width tone band. */
+  tone?: "base" | "surface" | "inverse" | "accent";
+  /** Optional measure cap for the heading, e.g. "18ch" or "26ch". Defaults to 22ch so editorial titles stay readable. */
+  titleMeasure?: string;
+  headingLevel?: 1 | 2;
+}
+
+const {
+  title,
+  headingAttrs,
+  kicker,
+  intro,
+  actions = [],
+  image,
+  caption,
+  layout = "masthead",
+  ratio,
+  fit = "cover",
+  tone = "base",
+  titleMeasure,
+  headingLevel = 1,
+  style,
+  class: className,
+  ...attrs
+} = Astro.props;
+
+const Heading = `h${headingLevel}` as "h1" | "h2";
+const hasHeadingSlot = Astro.slots.has("heading");
+const hasMedia = Boolean(image) || Astro.slots.has("media");
+const hasActionsSlot = Astro.slots.has("actions");
+const hasBody = Astro.slots.has("default");
+const hasExplicitRatio = ratio !== undefined;
+const effectiveRatio = hasExplicitRatio ? ratio : fit === "contain" ? "auto" : layout === "aside" ? "4 / 3" : "16 / 9";
+const hasDefiniteBox = fit !== "contain" && (effectiveRatio !== "auto" || (!hasExplicitRatio && layout !== "aside"));
+const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+
+const customStyle = [
+  typeof style === "string" ? style : "",
+  `--_ratio: ${effectiveRatio}`,
+  titleMeasure ? `--_title-measure: ${titleMeasure}` : "",
+]
+  .filter(Boolean)
+  .join("; ");
+---
+
+<section
+  {...attrs}
+  class:list={["hero-dispatch", "ab-band", `layout-${layout}`, `tone-${tone}`, { "has-media": hasMedia }, className]}
+  data-tone={tone}
+  data-space="tight"
+  style={customStyle || undefined}
+>
+  <div class="hd-inner ab-rail">
+    <div class="hd-task">
+      {kicker && <p class="hd-kicker">{kicker}</p>}
+      <div class="hd-heading">
+        {hasHeadingSlot ? (
+          <slot name="heading" />
+        ) : (
+          title && (
+            <Heading {...headingAttrs} class:list={["hd-title", headingAttrs?.class as string | undefined]}>
+              {title}
+            </Heading>
+          )
+        )}
+      </div>
+      {intro && <p class="hd-intro">{intro}</p>}
+      {hasBody && (
+        <div class="hd-body">
+          <slot />
+        </div>
+      )}
+      {(hasActionsSlot || actions.length > 0) && (
+        <div class="hd-actions ab-actions">
+          {hasActionsSlot ? (
+            <slot name="actions" />
+          ) : (
+            actions.map(({ label, href, variant, target }, i) => (
+              <Button href={href} size="lg" variant={variant ?? (i === 0 ? "solid" : "outline")} {...opens(target)}>
+                {label}
+              </Button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+
+    {hasMedia && (
+      <figure class="hd-figure">
+        <div
+          class="hd-frame ab-frame"
+          data-fit={fit}
+          data-custom-ratio={hasExplicitRatio ? "true" : undefined}
+          data-sized={hasDefiniteBox ? "true" : undefined}
+        >
+          <slot name="media">
+            {image && (
+              <img
+                src={image.src}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            )}
+          </slot>
+        </div>
+        {caption && <figcaption class="hd-caption">{caption}</figcaption>}
+      </figure>
+    )}
+  </div>
+</section>
+
+<style>
+  /* Keep tone-surface selector visible for placement inspectors while inheriting .ab-band polarity. */
+  .hero-dispatch.tone-surface { --_hd-tone: surface; }
+
+  .hd-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4cqi, 2.75rem);
+    align-items: start;
+  }
+
+  .hd-task {
+    display: grid;
+    gap: clamp(0.75rem, 2cqi, 1.25rem);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .hd-kicker {
+    margin: 0;
+    color: var(--color-muted, #555c62);
+    font-family: var(--font-label, var(--font-body, system-ui, sans-serif));
+    font-size: var(--label-size, var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)));
+    font-weight: var(--weight-action, 600);
+    letter-spacing: var(--label-tracking, 0.04em);
+    text-transform: var(--label-transform, uppercase);
+  }
+
+  .hd-heading {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .hd-title,
+  .hd-heading > :global(:is(h1, h2)) {
+    margin: 0;
+    max-inline-size: var(--_title-measure, 22ch);
+    font-family: var(--font-display, system-ui, sans-serif);
+    font-size: clamp(2.15rem, 1.15rem + 4.4cqi, 4.75rem);
+    font-weight: var(--weight-display, 650);
+    letter-spacing: var(--tracking-display, -0.022em);
+    line-height: var(--leading-display, 1.08);
+    text-wrap: balance;
+  }
+
+  .hd-heading > :global(:is(h1, h2) a) {
+    color: inherit;
+    text-decoration-thickness: max(2px, 0.06em);
+    text-underline-offset: 0.12em;
+  }
+
+  .hd-heading > :global(:is(h1, h2) a:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+
+  .hd-intro {
+    margin: 0;
+    max-inline-size: 58ch;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
+    line-height: 1.48;
+    text-wrap: pretty;
+  }
+
+  .hd-body {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .hd-body :global(a:not(.ab-button)),
+  .hd-actions :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+
+  .hd-body :global(a:not(.ab-button):focus-visible),
+  .hd-actions :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+
+  .hd-actions {
+    margin-block-start: 0.25rem;
+  }
+
+  .hd-figure {
+    margin: 0;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  /* Cover framing: fill the declared frame (explicit ratio, aside 4/3, or capped panoramic strip)
+     and pin the direct media child inside the box so tall intrinsic images (e.g. 400x2400 EmDash wrappers)
+     never stretch the frame height. */
+  .hd-frame:not([data-fit="contain"]) {
+    aspect-ratio: var(--_ratio, 16 / 9);
+  }
+
+  .layout-masthead .hd-frame:not([data-fit="contain"]):not([data-custom-ratio]),
+  .layout-band .hd-frame:not([data-fit="contain"]):not([data-custom-ratio]) {
+    aspect-ratio: auto;
+    block-size: clamp(13rem, 34cqi, 24rem);
+  }
+
+  .layout-aside .hd-frame:not([data-fit="contain"]):not([data-custom-ratio]) {
+    max-block-size: clamp(16rem, 48cqi, 32rem);
+  }
+
+  .hd-frame[data-sized="true"] > :global(:is(img, svg, video, picture, div)) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .hd-frame:not([data-sized="true"]) > :global(:is(div, picture)),
+  .hd-frame:not([data-sized="true"]) > :global(div > picture) {
+    block-size: auto;
+  }
+
+  .hd-frame:not([data-sized="true"]) :global(:is(img, svg, video)) {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: clamp(13rem, 34cqi, 24rem);
+  }
+
+  .layout-aside .hd-frame:not([data-sized="true"]) :global(:is(img, svg, video)) {
+    max-block-size: clamp(18rem, 48cqi, 32rem);
+  }
+
+  /* Contain framing: preserve natural artwork unclipped up to the cap. */
+  .hd-frame[data-fit="contain"] {
+    aspect-ratio: var(--_ratio, auto);
+  }
+
+  .hd-frame[data-fit="contain"] :global(:is(img, svg, video)) {
+    object-fit: contain;
+  }
+
+  .hd-caption {
+    margin-block-start: 0.6rem;
+    color: var(--color-muted, #555c62);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+
+  @container (min-width: 52rem) {
+    .layout-aside.has-media .hd-inner {
+      grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 0.95fr);
+      gap: clamp(2rem, 5cqi, 4rem);
+      align-items: start;
+    }
+
+    .layout-masthead .hd-task {
+      padding-block-end: 0.5rem;
+      border-block-end: var(--rule-weight, 1px) solid var(--_rule);
+    }
+  }
+</style>

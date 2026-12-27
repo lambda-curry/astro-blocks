@@ -9824,8 +9824,8 @@
       "files": [
         {
           "target": "src/components/ui/StickyTray.astro",
-          "bytes": 3913,
-          "sha256": "eb0e4d1f2ac3bfb294e3a20dae09d49bceadadd52f958ae663d7472b95293290"
+          "bytes": 4274,
+          "sha256": "59dc7f7628f0ecb17d00845af5939b7e39f29eb83464ebc532c5e96b75676b6d"
         }
       ],
       "import": "../components/ui/StickyTray.astro",
@@ -9848,6 +9848,13 @@
           "type": "string",
           "required": false,
           "description": "Optional extra class applied to the tray bar itself."
+        },
+        {
+          "name": "trayHidden",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Start the sticky tray bar hidden (for progressive scripts that reveal it once an item is selected)."
         }
       ],
       "passthrough": [
@@ -9886,8 +9893,8 @@
       "files": [
         {
           "target": "src/styles/primitives/section-layout.css",
-          "bytes": 4999,
-          "sha256": "b4c35863be8283c5bce6de859f11587e581c9d52b5e17727ea00f8d94ded9d13"
+          "bytes": 5097,
+          "sha256": "70a8376e87e45063252c8a7efa3be8459e485083e107d0e27686bd5ae3714fec"
         }
       ],
       "usage": "---\nimport \"../styles/primitives/section-layout.css\";\n---\n\n<section class=\"ab-band\" data-tone=\"surface\" data-space=\"tight\">\n  <div class=\"ab-rail\">\n    <div class=\"ab-row\">\n      <div class=\"ab-row__measure\">Tue 09:00</div>\n      <div class=\"ab-row__main\"><strong>Open bench</strong> — 12 places, bring clay</div>\n      <div class=\"ab-row__control\"><a href=\"/visit#open-bench\">Requirements →</a></div>\n    </div>\n  </div>\n</section>\n",
@@ -10132,6 +10139,382 @@
       "clientScript": false,
       "usage": "---\nimport ProgramList from \"../components/blocks/ProgramList.astro\";\nimport ProgramRow from \"../components/blocks/ProgramRow.astro\";\n---\n\n<ProgramList\n  title=\"Weekly studio sessions\"\n  intro=\"Places are capacities, not live vacancies.\"\n  sessions={[\n    { time: \"Tue 9:00 am\", title: \"Open bench\", meta: \"12 places · bring clay\", action: { label: \"Requirements\", href: \"/visit#open-bench\" } },\n    { time: \"Tue 11:30 am\", title: \"Studio induction\", meta: \"6 places · tools provided\", action: { label: \"Requirements\", href: \"/visit#induction\" } },\n    { time: \"Sat 2:00 pm\", title: \"Glaze lab\", meta: \"8 places\", tag: \"Induction required\", action: { label: \"Requirements\", href: \"/visit#glaze-lab\" } },\n  ]}\n/>\n\n<ProgramList title=\"Build your screening pass\" note=\"Select the sessions you plan to attend.\">\n  <ProgramRow time=\"18:30\" end=\"19:50\" title=\"Low Tide Shorts\" meta=\"Main Hall · £9\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"low-tide\" /> Add\n    </label>\n  </ProgramRow>\n  <ProgramRow time=\"20:15\" end=\"21:45\" title=\"Salt & Timber\" meta=\"Pier Screen · £11\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"salt-timber\" /> Add\n    </label>\n  </ProgramRow>\n</ProgramList>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/program-list#v0.1.50"
+    },
+    {
+      "name": "hero-dispatch",
+      "title": "Hero dispatch",
+      "description": "Non-split, task-first opening that adapts to text-only headers, panoramic plates, tall vertical illustrations, or linked EmDash lead entries without forcing a 50/50 split.",
+      "category": "hero",
+      "version": "0.1.0",
+      "tags": [
+        "hero",
+        "opening",
+        "masthead",
+        "editorial",
+        "emdash",
+        "non-split",
+        "accessible"
+      ],
+      "useWhen": "A page wants a clear task-first or broadsheet opening with text only, a full-width horizon plate, or an asymmetric plate beside copy, including EmDash editable headlines.",
+      "avoidWhen": "A dramatic full-bleed dark photograph sits behind overlaid display type (use HeroImmersive) or a theatrical poster layout is needed.",
+      "summary": "non-split task-first opening (title?, intro?, actions?, image?, layout?, tone?, heading slot, media slot)",
+      "placement": "page-start",
+      "dependencies": [
+        "section-layout",
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/HeroDispatch.astro",
+          "bytes": 9976,
+          "sha256": "7170cb1b784371d923e4e5b5da7fd46b229f876d9c016e2b44e71abe7fd0b3b6"
+        }
+      ],
+      "import": "../components/blocks/HeroDispatch.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Main headline. Omit only when providing a custom heading slot (such as a linked CMS title)."
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false,
+          "description": "Attributes spread onto the owned heading (for example EmDash `post.edit.title`)."
+        },
+        {
+          "name": "kicker",
+          "type": "string",
+          "required": false,
+          "description": "Short category, place, or date line above the title."
+        },
+        {
+          "name": "intro",
+          "type": "string",
+          "required": false,
+          "description": "One or two factual sentences setting scope or next action."
+        },
+        {
+          "name": "actions",
+          "type": "Action[]",
+          "required": false,
+          "default": "[]",
+          "description": "Primary (and optional secondary) action links. Replaced by the `actions` slot when supplied."
+        },
+        {
+          "name": "image",
+          "type": "{ src: string; alt: string; width?: number; height?: number }",
+          "required": false,
+          "description": "Optional media object. Use the `media` slot for EmDash `<Image>` wrappers, `<picture>`, or SVG."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "One factual caption under the media (e.g. stating an illustration is not a photograph)."
+        },
+        {
+          "name": "layout",
+          "type": "\"masthead\" | \"band\" | \"aside\"",
+          "required": false,
+          "default": "\"masthead\"",
+          "description": "masthead: broad typographic opening with full-width plate below. band: full-width opening band. aside: wide task column beside a framed vertical or square plate."
+        },
+        {
+          "name": "ratio",
+          "type": "string",
+          "required": false,
+          "description": "CSS aspect-ratio for the media frame (\"16 / 9\", \"2 / 3\", \"auto\")."
+        },
+        {
+          "name": "fit",
+          "type": "\"cover\" | \"contain\"",
+          "required": false,
+          "default": "\"cover\"",
+          "description": "cover crops to ratio; contain preserves the full artwork or diagram."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\"",
+          "description": "Base inherits the page ground; surface/inverse/accent paint a full-width tone band."
+        },
+        {
+          "name": "titleMeasure",
+          "type": "string",
+          "required": false,
+          "description": "Optional measure cap for the heading, e.g. \"18ch\" or \"26ch\". Defaults to 22ch so editorial titles stay readable."
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2",
+          "required": false,
+          "default": "1"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "Action": "{ label: string; href: string; variant?: \"solid\" | \"outline\" | \"quiet\"; target?: \"_self\" | \"_blank\" }"
+      },
+      "slots": [
+        "heading",
+        "default",
+        "actions",
+        "media"
+      ],
+      "clientScript": false,
+      "usage": "---\nimport HeroDispatch from \"../components/blocks/HeroDispatch.astro\";\nconst horizon = \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Crect width='1600' height='900' fill='%23dfe7e4'/%3E%3Crect y='560' width='1600' height='340' fill='%23335058'/%3E%3Cpath d='M0 560 Q400 500 800 560 T1600 560 L1600 620 L0 620 Z' fill='%23567a7d'/%3E%3C/svg%3E\";\n---\n\n<HeroDispatch\n  kicker=\"Field log · Saltmarsh\"\n  title=\"Tidewater Field Notes\"\n  intro=\"Seasonal observations along the north creek, written on site with no laboratory testing.\"\n  actions={[\n    { label: \"Read latest note\", href: \"/posts\" },\n    { label: \"Field method\", href: \"/about\", variant: \"outline\" },\n  ]}\n  image={{ src: horizon, alt: \"Abstract tidal marsh horizon illustration\", width: 1600, height: 900 }}\n  caption=\"Original watercolor-style illustration of the creek mouth, not a field photograph.\"\n/>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/hero-dispatch#v0.1.50"
+    },
+    {
+      "name": "compare-choices",
+      "title": "Compare choices",
+      "description": "Accessible filterable catalogue and pre-rendered captioned comparison matrix composed from section-layout, ChoiceRow and StickyTray. Preserves Unknown facts, direct per-option request links, and safe keyboard focus on clear.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "compare",
+        "catalog",
+        "filter",
+        "table",
+        "shortlist",
+        "accessible",
+        "composable"
+      ],
+      "useWhen": "Visitors filter and compare 2 to 8 concrete options across shared specs, keep missing specs honestly marked Unknown, and jump straight to a prefilled inquiry link.",
+      "avoidWhen": "A static two-column feature matrix needs no filtering or shortlisting (use Compare).",
+      "summary": "filterable comparison catalogue and matrix (caption, columns, items, max?, unknownLabel?, intro slot, after slot)",
+      "placement": "section",
+      "dependencies": [
+        "section-layout",
+        "choice-row",
+        "sticky-tray"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/CompareChoices.astro",
+          "bytes": 24011,
+          "sha256": "7e46dab1fa9a10f74d3dfe48fd5741dd20b61835400b3e06ae8a03d9b96dab5f"
+        }
+      ],
+      "import": "../components/blocks/CompareChoices.astro",
+      "props": [
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "description": "Accessible caption for the comparison matrix (always rendered)."
+        },
+        {
+          "name": "columns",
+          "type": "CompareColumn[]",
+          "required": true,
+          "description": "Shared specification columns compared across items."
+        },
+        {
+          "name": "items",
+          "type": "CompareItem[]",
+          "required": true,
+          "description": "Options to browse and compare."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "2",
+          "description": "Maximum items selectable side by side. Defaults to 2."
+        },
+        {
+          "name": "unknownLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Unknown\"",
+          "description": "Shown whenever a spec is omitted, null, or empty. Keeps missing facts honest."
+        },
+        {
+          "name": "allLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"All\"",
+          "description": "Label for the filter \"All\" button when items carry categories."
+        },
+        {
+          "name": "compareLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Compare\"",
+          "description": "Label for each card's compare checkbox."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "CompareColumn": "{ key: string; label: string }",
+        "CompareAction": "{ label: string; href: string }",
+        "CompareItem": "{ id: string; title: string; category?: string; subtitle?: string; specs: Record<string, string | null | undefined>; action?: CompareAction }"
+      },
+      "slots": [
+        "intro",
+        "after"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport CompareChoices from \"../components/blocks/CompareChoices.astro\";\n---\n\n<CompareChoices\n  title=\"Returnable transit cases\"\n  caption=\"Transit case dimensions, weights and weekly hire rates\"\n  max={2}\n  columns={[\n    { key: \"size\", label: \"Internal size\" },\n    { key: \"weight\", label: \"Weight\" },\n    { key: \"rate\", label: \"Weekly hire\" },\n  ]}\n  items={[\n    { id: \"folio\", title: \"Folio\", category: \"Print\", specs: { size: \"60 × 45 cm\", weight: \"4 kg\", rate: \"$18 / week\" }, action: { label: \"Request Folio\", href: \"/request?case=folio\" } },\n    { id: \"atlas\", title: \"Atlas\", category: \"Print\", specs: { size: \"90 × 65 cm\", weight: \"8 kg\", rate: \"$31 / week\" }, action: { label: \"Request Atlas\", href: \"/request?case=atlas\" } },\n    { id: \"cube\", title: \"Cube\", category: \"Object\", specs: { size: \"35 × 35 cm\", weight: \"6 kg\", rate: \"$22 / week\" }, action: { label: \"Request Cube\", href: \"/request?case=cube\" } },\n    { id: \"long\", title: \"Long\", category: \"Object\", specs: { size: \"100 × 30 cm\", weight: null, rate: \"$29 / week\" }, action: { label: \"Request Long\", href: \"/request?case=long\" } },\n  ]}\n>\n  <p slot=\"intro\">Filter by use or choose any two cases to compare side by side. Missing weights stay Unknown.</p>\n</CompareChoices>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/compare-choices#v0.1.50"
+    },
+    {
+      "name": "inquiry-form",
+      "title": "Inquiry form",
+      "description": "Complete accessible inquiry or request form composed from section-layout, Field, FormStatus and Button. Supports real server POST handling and honest local-draft preview mode with pre-submit disclosure and storage error handling.",
+      "category": "content",
+      "version": "0.1.0",
+      "tags": [
+        "form",
+        "inquiry",
+        "contact",
+        "request",
+        "accessible",
+        "validation",
+        "composable"
+      ],
+      "useWhen": "A site needs an accessible contact, correction, booking request, or inquiry form with linked error summaries, honest receipts, and customizable fields.",
+      "avoidWhen": "A site only needs a single email signup field (use InputGroup).",
+      "summary": "accessible inquiry form shell (title, action?, submitLabel?, storageMode?, intro slot, fields slot, after slot)",
+      "placement": "section",
+      "dependencies": [
+        "section-layout",
+        "field",
+        "form-status",
+        "button"
+      ],
+      "files": [
+        {
+          "target": "src/components/blocks/InquiryForm.astro",
+          "bytes": 16689,
+          "sha256": "afd0089bbfc4d408792be1f020563f4944fa87b1dc1530dc711420d35d446319"
+        }
+      ],
+      "import": "../components/blocks/InquiryForm.astro",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "headingAttrs",
+          "type": "Record<string, unknown>",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "Form POST endpoint (or \"#inquiry-form\" for local-draft preview mode)."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Send inquiry\"",
+          "description": "Primary submit button label."
+        },
+        {
+          "name": "notice",
+          "type": "string",
+          "required": false,
+          "description": "Plain pre-submit disclosure shown above the form (e.g. response window or local-draft notice)."
+        },
+        {
+          "name": "values",
+          "type": "Record<string, string>",
+          "required": false,
+          "default": "{}",
+          "description": "Retained non-sensitive values when re-rendering after server validation."
+        },
+        {
+          "name": "errors",
+          "type": "FieldError[]",
+          "required": false,
+          "default": "[]",
+          "description": "Server-side validation errors, linked to field IDs in FormStatus and per-field errors."
+        },
+        {
+          "name": "receipt",
+          "type": "Receipt",
+          "required": false,
+          "description": "Confirmed server receipt; replaces the form only after verified persistence."
+        },
+        {
+          "name": "storageMode",
+          "type": "\"server\" | \"local-draft\"",
+          "required": false,
+          "default": "\"server\"",
+          "description": "\"server\" uses standard POST submission. \"local-draft\" adds progressive client validation and honest on-device storage when no backend is attached yet."
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false,
+          "default": "\"inquiry-draft\"",
+          "description": "Storage key used when `storageMode=\"local-draft\"`."
+        },
+        {
+          "name": "tone",
+          "type": "\"base\" | \"surface\" | \"inverse\" | \"accent\"",
+          "required": false,
+          "default": "\"base\""
+        },
+        {
+          "name": "headingLevel",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "default": "2"
+        }
+      ],
+      "passthrough": [
+        "section"
+      ],
+      "types": {
+        "FieldError": "{ field: string; label: string }",
+        "Receipt": "{ title: string; text?: string; next?: string[]; action?: { label: string; href: string } }"
+      },
+      "slots": [
+        "intro",
+        "fields",
+        "after"
+      ],
+      "clientScript": true,
+      "usage": "---\nimport InquiryForm from \"../components/blocks/InquiryForm.astro\";\n---\n\n<InquiryForm\n  title=\"Request a drop-off\"\n  submitLabel=\"Save request\"\n  storageMode=\"local-draft\"\n  storageKey=\"example-inquiry\"\n>\n  <p slot=\"intro\">Tell us the garment and preferred drop-off window. Denim knees and coat zips only; we do not handle leather.</p>\n</InquiryForm>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/inquiry-form#v0.1.50"
     }
   ],
   "examples": [
