@@ -1,0 +1,181 @@
+/* Astro Blocks — section-layout — MIT — https://github.com/lambda-curry/astro-blocks
+   Four opt-in layout mechanics shared across composed sections: band polarity & rail,
+   ruled tabular rows, EmDash-safe media frames, and wrapping action clusters.
+   Zero resets, zero client JS, exact tokens.css fallbacks so blocks work standalone. */
+
+/* 1. Band & inner rail (container-query root, half section-gap, tone polarity cascade) */
+.ab-band {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  padding-block: calc(var(--section-gap, clamp(3rem, 8vw, 7rem)) / 2);
+  padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+  color: var(--color-text, #1b1f22);
+  --_rule: var(--color-rule, color-mix(in oklab, currentColor 18%, transparent));
+}
+
+:is(.wrap, .wrap-wide) > .ab-band[data-tone="base"],
+:is(.wrap, .wrap-wide) > .ab-band:not([data-tone]) {
+  padding-inline: 0;
+}
+
+.ab-band[data-space="tight"] {
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+.ab-band[data-tone="surface"] {
+  --_band: var(--color-surface, #f3f4f1);
+  --_ink: var(--color-text, #1b1f22);
+}
+
+.ab-band[data-tone="inverse"] {
+  --_band: var(--color-inverse-bg, #1b1f22);
+  --_ink: var(--color-inverse-text, #ffffff);
+}
+
+.ab-band[data-tone="accent"] {
+  --_band: var(--color-accent, #1f4f5f);
+  --_ink: var(--color-on-accent, #ffffff);
+}
+
+.ab-band[data-tone="surface"],
+.ab-band[data-tone="inverse"],
+.ab-band[data-tone="accent"] {
+  --color-link: var(--_ink);
+  --color-focus: var(--_ink);
+  padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
+  background: var(--_band);
+  color: var(--_ink);
+}
+
+.ab-band[data-tone="inverse"] > *,
+.ab-band[data-tone="accent"] > * {
+  --color-bg: var(--_band);
+  --color-surface: color-mix(in oklab, var(--_ink) 10%, var(--_band));
+  --color-text: var(--_ink);
+  --color-muted: color-mix(in oklab, var(--_ink) 80%, var(--_band));
+  --color-accent: var(--_ink);
+  --color-on-accent: var(--_band);
+  --color-border: color-mix(in oklab, var(--_ink) 45%, transparent);
+  --action-border-color: var(--_ink);
+}
+
+.ab-rail {
+  inline-size: min(var(--width-content, 72rem), 100%);
+  margin-inline: auto;
+}
+
+/* 2. Ruled ledger row (aligned tabular measure + shrinkable copy + optional control) */
+.ab-row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem 1.25rem;
+  align-items: baseline;
+  padding-block: 0.95rem;
+  border-block-start: var(--rule-weight, 1px) solid var(--_rule, var(--color-rule, color-mix(in oklab, currentColor 18%, transparent)));
+}
+
+.ab-row:last-child {
+  border-block-end: var(--rule-weight, 1px) solid var(--_rule, var(--color-rule, color-mix(in oklab, currentColor 18%, transparent)));
+}
+
+.ab-row__measure {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+  color: var(--color-muted, #555c62);
+  min-inline-size: 0;
+}
+
+.ab-row__main {
+  min-inline-size: 0;
+}
+
+.ab-row__control {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  justify-self: start;
+}
+
+.ab-row__control :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+.ab-row__control a:not(.ab-button) {
+  color: var(--color-link, #1f4f5f);
+}
+
+.ab-row__control a:not(.ab-button):focus-visible {
+  outline: 2px solid var(--color-focus, #1f4f5f);
+  outline-offset: 2px;
+}
+
+.ab-row__control > :where(.ab-choice) {
+  min-inline-size: min(7.5rem, 100%);
+  max-inline-size: 100%;
+}
+
+.ab-row__control > :where(.ab-choice.has-aside) {
+  inline-size: 14rem;
+  max-inline-size: 100%;
+}
+
+@container (min-width: 42rem) {
+  .ab-row {
+    grid-template-columns: minmax(6.5rem, 10rem) minmax(12rem, 1fr) fit-content(14rem);
+    align-items: start;
+  }
+  .ab-row[data-no-measure] {
+    grid-template-columns: minmax(12rem, 1fr) fit-content(14rem);
+  }
+  .ab-row__control {
+    justify-self: end;
+  }
+}
+
+/* 3. Media frame (works with bare <img>, <picture>, <svg>, or EmDash edit wrapper <div><Image /></div>) */
+.ab-frame {
+  box-sizing: border-box;
+  position: relative;
+  overflow: clip;
+  border: var(--frame-border, none);
+  border-radius: var(--radius-sm, 0.375rem);
+  box-shadow: var(--frame-shadow, none);
+  background: var(--color-surface, #f3f4f1);
+  aspect-ratio: var(--_ratio, auto);
+}
+
+.ab-frame :is(img, svg, video) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: var(--_fit, cover);
+}
+
+.ab-frame[data-fit="contain"] :is(img, svg, video) {
+  object-fit: contain;
+}
+
+.ab-frame > :is(div, picture),
+.ab-frame > div > picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* 4. Action cluster (safe wrap, 44px controls preserved, never styles arbitrary descendants) */
+.ab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+@container (max-width: 24rem) {
+  .ab-actions > * {
+    max-inline-size: 100%;
+  }
+}

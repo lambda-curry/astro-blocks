@@ -1,0 +1,27 @@
+---
+import ProgramList from "../blocks/ProgramList.astro";
+import ProgramRow from "../blocks/ProgramRow.astro";
+---
+
+<ProgramList
+  title="Weekly studio sessions"
+  intro="Places are capacities, not live vacancies."
+  sessions={[
+    { time: "Tue 9:00 am", title: "Open bench", meta: "12 places · bring clay", action: { label: "Requirements", href: "/visit#open-bench" } },
+    { time: "Tue 11:30 am", title: "Studio induction", meta: "6 places · tools provided", action: { label: "Requirements", href: "/visit#induction" } },
+    { time: "Sat 2:00 pm", title: "Glaze lab", meta: "8 places", tag: "Induction required", action: { label: "Requirements", href: "/visit#glaze-lab" } },
+  ]}
+/>
+
+<ProgramList title="Build your screening pass" note="Select the sessions you plan to attend.">
+  <ProgramRow time="18:30" end="19:50" title="Low Tide Shorts" meta="Main Hall · £9">
+    <label slot="control" style="display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer">
+      <input type="checkbox" name="show" value="low-tide" /> Add
+    </label>
+  </ProgramRow>
+  <ProgramRow time="20:15" end="21:45" title="Salt & Timber" meta="Pier Screen · £11">
+    <label slot="control" style="display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer">
+      <input type="checkbox" name="show" value="salt-timber" /> Add
+    </label>
+  </ProgramRow>
+</ProgramList>

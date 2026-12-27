@@ -1,6 +1,7 @@
 ---
 // Astro Blocks — footer-wordmark — MIT — https://github.com/lambda-curry/astro-blocks
 import type { HTMLAttributes } from "astro/types";
+import "../../styles/primitives/section-layout.css";
 
 interface Link {
   label: string;
@@ -54,7 +55,11 @@ const styleText = (value: unknown) =>
 <footer {...attrs} class:list={["footer-wordmark", `tone-${tone}`, className]} style={[styleText(style), `--_size: ${size.toFixed(3)}cqi; --_fit: ${fit}`].filter(Boolean).join("; ")}>
   <div class="shell">
     <div class="top">
-      {note && <p class="note">{note}</p>}
+      {Astro.slots.has("note") ? (
+        <div class="note"><slot name="note" /></div>
+      ) : (
+        note && <p class="note">{note}</p>
+      )}
       {
         links.length > 0 && (
           <nav aria-label={navLabel}>
@@ -68,6 +73,11 @@ const styleText = (value: unknown) =>
           </nav>
         )
       }
+      {Astro.slots.has("utility") && (
+        <div class="utility ab-actions">
+          <slot name="utility" />
+        </div>
+      )}
     </div>
     <p class="wordmark" aria-hidden={legalName && legalName !== name ? undefined : "true"}>
       <span class="fit"><span class="fit-text">{name}</span></span>
@@ -99,10 +109,17 @@ const styleText = (value: unknown) =>
   }
   .tone-inverse {
     --_muted: color-mix(in oklab, currentColor 70%, transparent);
+    --color-link: currentColor;
     --color-focus: currentColor;
     /* A dark theme sets these to a raised band, so the page never ends on a light slab. */
     background: var(--color-inverse-bg, #1b1f22);
     color: var(--color-inverse-text, #ffffff);
+  }
+  .tone-inverse .utility {
+    --color-accent: var(--color-inverse-text, #ffffff);
+    --color-on-accent: var(--color-inverse-bg, #1b1f22);
+    --color-focus: var(--color-inverse-text, #ffffff);
+    --action-border-color: currentColor;
   }
   .tone-plain {
     border-block-start: 1px solid var(--color-rule, color-mix(in oklab, currentColor 14%, transparent));
@@ -133,7 +150,9 @@ const styleText = (value: unknown) =>
     padding: 0;
     list-style: none;
   }
-  a {
+  a,
+  .note :global(a:not(.ab-button)),
+  .utility :global(:is(a, button):not(.ab-button)) {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
@@ -141,13 +160,27 @@ const styleText = (value: unknown) =>
     color: inherit;
     text-underline-offset: 0.25em;
   }
+  .utility :global(button:not(.ab-button)) {
+    box-sizing: border-box;
+    padding: 0.45rem 0.9rem;
+    border: var(--rule-weight, 1px) solid currentColor;
+    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+  .note :global(p) {
+    margin: 0;
+  }
   nav a {
     text-decoration: none;
   }
   nav a:hover {
     text-decoration: underline;
   }
-  a:focus-visible {
+  a:focus-visible,
+  .note :global(a:focus-visible),
+  .utility :global(:is(a, button):focus-visible) {
     outline: 3px solid var(--color-focus, #1f4f5f);
     outline-offset: 2px;
   }
