@@ -23,10 +23,12 @@ interface Group {
   title?: string;
   rows: Row[];
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   /** Names the comparison for every reader, such as "Three routes up Ben Arran, compared". Shown above it. */
   caption: string;
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   /** The things compared, two to six. */
   options: Option[];
@@ -54,6 +56,7 @@ interface Props extends HTMLAttributes<"section"> {
 const {
   caption,
   title,
+  headingAttrs,
   intro,
   options,
   groups,
@@ -75,6 +78,7 @@ const {
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const NameHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
 const GroupHeading = `h${title ? headingLevel + 2 : headingLevel + 1}` as "h3" | "h4" | "h5";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 
 // Letters and digits in any script survive the slug, so a caption in Greek or Japanese still gives an id.
 const slug = (text: string) =>
@@ -118,7 +122,7 @@ const styleText = (value: unknown) =>
   {
     (title || intro) && (
       <div class="head">
-        {title && <Heading class="title">{title}</Heading>}
+        {title && <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>}
         {intro && <p class="intro">{intro}</p>}
       </div>
     )
@@ -278,6 +282,13 @@ const styleText = (value: unknown) =>
             </li>
           ))}
         </ol>
+      </div>
+    )
+  }
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
       </div>
     )
   }
@@ -716,5 +727,19 @@ const styleText = (value: unknown) =>
     color: var(--color-link, #1f4f5f);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
+  }
+  .after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

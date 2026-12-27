@@ -47,6 +47,7 @@ const {
 
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const rowHeadingLevel = (headingLevel + 1) as 3 | 4;
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const hasCustomRows = Astro.slots.has("default");
 const hasAfter = Astro.slots.has("after");
 ---
@@ -60,7 +61,7 @@ const hasAfter = Astro.slots.has("after");
     {(title || intro || note) && (
       <header class="pl-head">
         {title && (
-          <Heading {...headingAttrs} class:list={["pl-title", headingAttrs?.class as string | undefined]}>
+          <Heading {...headingRest} class:list={["pl-title", headingClass as string | undefined]}>
             {title}
           </Heading>
         )}

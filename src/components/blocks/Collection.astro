@@ -6,6 +6,8 @@ import Pager from "../ui/Pager.astro";
 
 interface Item {
   title: string;
+  /** Attributes spread onto this item's title element (for example EmDash `post.edit.title`). */
+  titleAttrs?: Record<string, unknown>;
   /** One or two sentences: the deck of an article, what an event is, a project's brief. */
   text?: string;
   /** Where the item opens. The whole card or row becomes one link to it. */
@@ -38,8 +40,10 @@ interface Pages {
   /** Shown in narrow containers in place of the numbers, such as "Page {current} of {total}". */
   statusLabel?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   /** cards: image-led, in as many columns as fit. list: ruled rows with a date rail, no images. links: a compact grid of
    * top tasks in the visitor's words, each with one line of what it covers, such as "Pay my bill" or "Blocked drains". */
@@ -55,8 +59,14 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, layout = "cards", ratio = "4 / 3", action, items, pages, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, layout = "cards", ratio = "4 / 3", action, items, pages, headingLevel = 2, style, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const splitAttrs = (obj?: Record<string, unknown>) => {
+  if (!obj) return { cls: undefined as string | undefined, rest: {} as Record<string, unknown> };
+  const { class: cls, ...rest } = obj;
+  return { cls: typeof cls === "string" ? cls : undefined, rest };
+};
 // Without a section title, item titles take the section's level so the outline skips nothing.
 const ItemHeading = `h${title ? headingLevel + 1 : headingLevel}` as "h2" | "h3" | "h4";
 const cards = layout === "cards";
@@ -88,7 +98,7 @@ const styleText = (value: unknown) =>
       <div class="head">
         {(title || intro) && (
           <div class="lead">
-            {title && <Heading class="title">{title}</Heading>}
+            {title && <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>}
             {intro && <p class="intro">{intro}</p>}
           </div>
         )}
@@ -115,6 +125,7 @@ const styleText = (value: unknown) =>
             ) : null;
             // The list rail holds the date; an undated row puts its meta there instead.
             const railMeta = list && !when && meta;
+            const { cls: itemTitleClass, rest: itemTitleRest } = splitAttrs(item.titleAttrs);
             return (
               <li class:list={["item", { linked: item.href, "has-image": cards && item.image }]}>
                 {cards && item.image && (
@@ -130,7 +141,7 @@ const styleText = (value: unknown) =>
                       {!list && when}
                     </p>
                   )}
-                  <TitleTag class="item-title">
+                  <TitleTag {...itemTitleRest} class:list={["item-title", itemTitleClass]}>
                     {item.href ? (
                       <a href={item.href}>
                         {item.title}
@@ -154,6 +165,13 @@ const styleText = (value: unknown) =>
     pages && pages.total > 1 && (
       <div class="pagination">
         <Pager {...pages} />
+      </div>
+    )
+  }
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
       </div>
     )
   }
@@ -452,5 +470,19 @@ const styleText = (value: unknown) =>
   }
   .layout-links .kicker {
     margin-block-end: 0.25rem;
+  }
+  .after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

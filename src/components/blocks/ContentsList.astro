@@ -20,8 +20,10 @@ interface Entry {
   /** One sentence of description, for guides and chapters rather than recordings. */
   text?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   /** A line under the title: what the list is and where the rest lives. */
   intro?: string;
   entries: Entry[];
@@ -32,9 +34,10 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, entries, footnote, numerals = "arabic", headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, entries, footnote, numerals = "arabic", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const Item = `h${headingLevel + 1}` as "h3" | "h4";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const roman = (n: number) => ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"][n - 1] ?? String(n);
 const mark = (n: number) => (numerals === "roman" ? roman(n) : numerals === "none" ? "" : String(n));
@@ -43,7 +46,7 @@ const hasQuotes = entries.some((entry) => entry.quote);
 
 <section {...attrs} class:list={["contents-list", { "has-quotes": hasQuotes }, className]}>
   <div class="head">
-    <Heading class="title">{title}</Heading>
+    <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
     {intro && <p class="intro">{intro}</p>}
   </div>
   <ol class="entries" role="list">

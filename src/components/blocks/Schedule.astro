@@ -33,6 +33,8 @@ interface Props extends HTMLAttributes<"section"> {
   /** The section's id, used as written to start its day ids. Without it, day ids start with the title's slug; set it when two schedules share a page. */
   id?: string;
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   /** Every day stays on the page; more than one adds a bar of day links. */
   days: Day[];
@@ -58,6 +60,7 @@ interface Props extends HTMLAttributes<"section"> {
 const {
   id,
   title,
+  headingAttrs,
   intro,
   days,
   tracks,
@@ -76,6 +79,7 @@ const {
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const DayHeading = `h${headingLevel + 1}` as "h3" | "h4";
 const SessionHeading = `h${headingLevel + 2}` as "h4" | "h5";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 
 // Letters and digits in any script, so "Понедельник" and "Вторник" get ids of their own.
 const slug = (text: string) =>
@@ -176,7 +180,7 @@ const dayRows = Math.ceil(schedule.length / 4);
   {
     (title || intro || timezone) && (
       <div class="head">
-        {title && <Heading class="title">{title}</Heading>}
+        {title && <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>}
         {intro && <p class="intro">{intro}</p>}
         {timezone && <p class="zone">{fill(timezoneLabel, "timezone", timezone)}</p>}
       </div>
@@ -267,6 +271,13 @@ const dayRows = Math.ceil(schedule.length / 4);
       ))
     }
   </div>
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -547,8 +558,12 @@ const dayRows = Math.ceil(schedule.length / 4);
     line-height: 1.2;
     text-wrap: pretty;
   }
-  /* A linked title stretches over its session, so the whole entry is the target. */
+  /* A linked title stretches over its session, so the whole entry is the target.
+     Min-block-size 44px guarantees short single-line sessions without meta still meet the touch target floor. */
   .session-title a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
     color: inherit;
     text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
     text-decoration-thickness: 1px;
@@ -696,6 +711,21 @@ const dayRows = Math.ceil(schedule.length / 4);
     .columns .eyebrow:not(:has(.tag)) {
       margin: 0;
     }
+  }
+
+  .after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 
   @media print {
