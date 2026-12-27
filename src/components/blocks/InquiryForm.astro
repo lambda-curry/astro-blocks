@@ -64,6 +64,11 @@ const {
 
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const locals: App.Locals & { astroBlocksInquiryForm?: number } = Astro.locals;
+const instance = (locals.astroBlocksInquiryForm ?? 0) + 1;
+locals.astroBlocksInquiryForm = instance;
+const fieldPrefix = attrs.id ? `${attrs.id}-` : instance > 1 ? `inquiry-${instance}-` : "";
 const hasIntro = Astro.slots.has("intro");
 const hasCustomFields = Astro.slots.has("fields");
 const hasAfter = Astro.slots.has("after");
@@ -84,7 +89,7 @@ const effectiveNotice =
 >
   <div class="if-shell ab-rail">
     <header class="if-head">
-      <Heading {...headingAttrs} class:list={["if-title", headingAttrs?.class as string | undefined]}>
+      <Heading {...headingRest} class:list={["if-title", headingClass as string | undefined]}>
         {title}
       </Heading>
       {hasIntro && (
@@ -110,7 +115,7 @@ const effectiveNotice =
           <FormStatus
             state="invalid"
             title={`Check ${errors.length} ${errors.length === 1 ? "answer" : "answers"}`}
-            errors={errors.map((e) => ({ label: e.label, href: `#${e.field}` }))}
+            errors={errors.map((e) => ({ label: e.label, href: `#${hasCustomFields ? e.field : `${fieldPrefix}${e.field}`}` }))}
             headingLevel={statusHeadingLevel}
           />
         )}
@@ -138,6 +143,7 @@ const effectiveNotice =
               ) : (
                 <>
                   <Field
+                    id={`${fieldPrefix}name`}
                     label="Your name"
                     name="name"
                     type="text"
@@ -147,6 +153,7 @@ const effectiveNotice =
                     error={errorMap.name}
                   />
                   <Field
+                    id={`${fieldPrefix}email`}
                     label="Email address"
                     name="email"
                     type="email"
@@ -156,6 +163,7 @@ const effectiveNotice =
                     error={errorMap.email}
                   />
                   <Field
+                    id={`${fieldPrefix}message`}
                     label="Message"
                     name="message"
                     type="textarea"
@@ -231,7 +239,7 @@ const effectiveNotice =
       receiptBox.hidden = true;
 
       const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select")).filter(
-        (el) => !el.disabled && el.type !== "hidden" && el.type !== "submit" && el.type !== "button",
+        (el) => !el.matches(":disabled") && el.type !== "hidden" && el.type !== "submit" && el.type !== "button",
       );
 
       const problems: Array<{ id: string; message: string }> = [];
@@ -263,6 +271,8 @@ const effectiveNotice =
           msg = `Enter ${labelFor(el).toLowerCase()}.`;
         } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
           msg = "Enter a valid email address.";
+        } else if (el.willValidate && !el.checkValidity()) {
+          msg = el.validationMessage || `Check ${labelFor(el).toLowerCase()}.`;
         }
         if (msg) {
           el.setAttribute("aria-invalid", "true");
@@ -292,22 +302,26 @@ const effectiveNotice =
         return;
       }
 
+      const appendValue = (name: string, value: string) => {
+        const existing = payload[name];
+        if (Array.isArray(existing)) existing.push(value);
+        else if (typeof existing === "string") payload[name] = [existing, value];
+        else payload[name] = value;
+      };
       const payload: Record<string, string | string[]> = {};
       controls.forEach((el) => {
         if (!el.name) return;
         if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
           if (!el.checked) return;
-          if (el.type === "checkbox") {
-            const existing = payload[el.name];
-            if (Array.isArray(existing)) existing.push(el.value);
-            else if (typeof existing === "string") payload[el.name] = [existing, el.value];
-            else payload[el.name] = el.value;
-          } else {
-            payload[el.name] = el.value;
-          }
+          if (el.type === "checkbox") appendValue(el.name, el.value);
+          else payload[el.name] = el.value;
           return;
         }
-        payload[el.name] = el.value.trim();
+        if (el instanceof HTMLSelectElement && el.multiple) {
+          Array.from(el.selectedOptions).forEach((opt) => appendValue(el.name, opt.value));
+          return;
+        }
+        appendValue(el.name, el.value.trim());
       });
 
       let saved = false;

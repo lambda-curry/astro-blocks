@@ -62,17 +62,27 @@ const {
 } = Astro.props;
 
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const hasHeadingSlot = Astro.slots.has("heading");
 const hasMedia = Boolean(image) || Astro.slots.has("media");
 const hasActionsSlot = Astro.slots.has("actions");
 const hasBody = Astro.slots.has("default");
 const hasExplicitRatio = ratio !== undefined;
 const effectiveRatio = hasExplicitRatio ? ratio : fit === "contain" ? "auto" : layout === "aside" ? "4 / 3" : "16 / 9";
-const hasDefiniteBox = fit !== "contain" && (effectiveRatio !== "auto" || (!hasExplicitRatio && layout !== "aside"));
+const hasDefiniteBox =
+  (effectiveRatio !== "auto" && (fit !== "contain" || hasExplicitRatio)) ||
+  (fit !== "contain" && !hasExplicitRatio && layout !== "aside");
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
+const styleText = (value: unknown) =>
+  typeof value === "string"
+    ? value
+    : Object.entries(value ?? {})
+        .filter(([, item]) => item !== undefined && item !== null && item !== false && item !== "")
+        .map(([key, item]) => `${key.startsWith("--") ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${item}`)
+        .join("; ");
 
 const customStyle = [
-  typeof style === "string" ? style : "",
+  styleText(style),
   `--_ratio: ${effectiveRatio}`,
   titleMeasure ? `--_title-measure: ${titleMeasure}` : "",
 ]
@@ -95,7 +105,7 @@ const customStyle = [
           <slot name="heading" />
         ) : (
           title && (
-            <Heading {...headingAttrs} class:list={["hd-title", headingAttrs?.class as string | undefined]}>
+            <Heading {...headingRest} class:list={["hd-title", headingClass as string | undefined]}>
               {title}
             </Heading>
           )
@@ -287,6 +297,11 @@ const customStyle = [
   /* Contain framing: preserve natural artwork unclipped up to the cap. */
   .hd-frame[data-fit="contain"] {
     aspect-ratio: var(--_ratio, auto);
+  }
+
+  .hd-frame[data-sized="true"] :global(:is(img, svg, video)) {
+    inline-size: 100%;
+    block-size: 100%;
   }
 
   .hd-frame[data-fit="contain"] :global(:is(img, svg, video)) {

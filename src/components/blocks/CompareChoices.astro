@@ -71,6 +71,8 @@ const {
 
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const ItemHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h2" | "h3" | "h4";
+const limit = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : 2;
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const categories = [...new Set(items.map((item) => item.category?.trim()).filter((c): c is string => Boolean(c)))];
 const hasActions = items.some((item) => item.action);
 const hasIntro = Astro.slots.has("intro");
@@ -86,13 +88,13 @@ const specValue = (item: CompareItem, key: string) => {
   class:list={["compare-choices", "ab-band", `tone-${tone}`, className]}
   data-tone={tone}
   data-compare-choices
-  data-max={String(max)}
+  data-max={String(limit)}
 >
   <div class="cc-shell ab-rail">
     {(title || hasIntro) && (
       <header class="cc-head">
         {title && (
-          <Heading {...headingAttrs} class:list={["cc-title", headingAttrs?.class as string | undefined]}>
+          <Heading {...headingRest} class:list={["cc-title", headingClass as string | undefined]}>
             {title}
           </Heading>
         )}
@@ -169,7 +171,7 @@ const specValue = (item: CompareItem, key: string) => {
       </ul>
 
       <div slot="tray" class="cc-tray-summary">
-        <strong data-cc-tray-count>0 of {max} selected</strong>
+        <strong data-cc-tray-count>0 of {limit} selected</strong>
         <span data-cc-tray-names></span>
       </div>
       <div slot="actions" class="ab-actions">
@@ -181,7 +183,7 @@ const specValue = (item: CompareItem, key: string) => {
     <div class="cc-matrix-wrap" data-cc-matrix-wrap>
       <div class="cc-matrix-bar">
         <p class="cc-matrix-heading" data-cc-matrix-heading>{caption}</p>
-        <p class="cc-matrix-hint" data-cc-hint hidden>Select up to {max} options above to compare side by side.</p>
+        <p class="cc-matrix-hint" data-cc-hint hidden>Select up to {limit} options above to compare side by side.</p>
         <div class="cc-selected-pills" data-cc-pills></div>
         <button type="button" class="cc-clear" data-cc-clear hidden>
           Clear comparison
@@ -250,7 +252,8 @@ const specValue = (item: CompareItem, key: string) => {
 
 <script>
   document.querySelectorAll<HTMLElement>("[data-compare-choices]").forEach((root) => {
-    const max = Math.max(1, Number(root.dataset.max || "2"));
+    const parsedMax = Number(root.dataset.max || "2");
+    const max = Number.isFinite(parsedMax) ? Math.max(1, Math.floor(parsedMax)) : 2;
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-cc-card]"));
     const checks = Array.from(root.querySelectorAll<HTMLInputElement>("input[data-cc-check]"));
     const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-cc-filter]"));
