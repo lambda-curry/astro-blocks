@@ -29,8 +29,10 @@ interface Pair {
   /** One line about both, under the pair. */
   caption?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   /** Figures in reading order. A pair counts as two figures. */
   items: (Figure | Pair)[];
@@ -51,8 +53,9 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, items, layout = "sequence", rhythm = "center", counter = false, ratio, tone = "base", headingLevel = 2, style, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, items, layout = "sequence", rhythm = "center", counter = false, ratio, tone = "base", headingLevel = 2, style, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const isPair = (entry: Figure | Pair): entry is Pair => "pair" in entry;
 const total = items.reduce((sum, entry) => sum + (isPair(entry) ? 2 : 1), 0);
 const pad = (value: number) => String(value).padStart(String(total).length < 2 ? 2 : String(total).length, "0");
@@ -122,7 +125,7 @@ const region =
   {
     (title || intro) && (
       <div class="head">
-        {title && <Heading class="title" id={headingId}>{title}</Heading>}
+        {title && <Heading {...headingRest} class:list={["title", headingClass as string | undefined]} id={headingId}>{title}</Heading>}
         {intro && <p class="intro">{intro}</p>}
       </div>
     )
@@ -174,6 +177,13 @@ const region =
       })
     }
   </div>
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -201,6 +211,7 @@ const region =
   .tone-surface,
   .tone-inverse,
   .tone-accent {
+    --color-link: var(--_ink);
     --color-focus: var(--_ink);
     box-sizing: border-box;
     padding-inline: max(var(--space-gutter, clamp(1.25rem, 4vw, 4rem)), (100% - var(--width-content, 72rem)) / 2);
@@ -673,6 +684,20 @@ const region =
     .layout-wall figcaption {
       max-inline-size: 34ch;
     }
+  }
+  .after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .layout-rail .figures {

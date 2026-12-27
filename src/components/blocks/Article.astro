@@ -13,10 +13,14 @@ interface Link {
   label: string;
   href: string;
 }
-interface Props extends HTMLAttributes<"article"> {
+interface Props extends Omit<HTMLAttributes<"article">, "title"> {
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The standfirst: one or two sentences under the title that say what the piece argues or covers. */
   dek?: string;
+  /** Attributes spread onto the dek paragraph (for example EmDash `post.edit.excerpt`). */
+  dekAttrs?: Record<string, unknown>;
   /** A short line above the title, such as a section, a series or "Guide". */
   label?: string;
   /** Written as it should read, such as "By Ines Okafor, conservator". */
@@ -59,7 +63,9 @@ interface Props extends HTMLAttributes<"article"> {
 
 const {
   title,
+  headingAttrs,
   dek,
+  dekAttrs,
   label,
   byline,
   date,
@@ -84,6 +90,8 @@ const {
   ...attrs
 } = Astro.props;
 const Title = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const { class: dekClass, ...dekRest } = dekAttrs ?? {};
 const hasMedia = Boolean(image) || Astro.slots.has("media");
 
 // Sections are the level below the title and subsections the level below that. A subsection nests under
@@ -116,8 +124,13 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
       ) : null
     }
     {label && <p class="label">{label}</p>}
-    <Title class="title">{title}</Title>
-    {dek && <p class="dek">{dek}</p>}
+    <Title {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Title>
+    {dek && <p {...dekRest} class:list={["dek", dekClass as string | undefined]}>{dek}</p>}
+    {Astro.slots.has("meta") && (
+      <div class="meta-slot">
+        <slot name="meta" />
+      </div>
+    )}
     {
       hasMeta && (
         <p class="byline">
@@ -204,6 +217,13 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
       <slot />
     </div>
   </div>
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
+      </div>
+    )
+  }
   {
     (previous || next) && (
       <div class="neighbours">
@@ -321,9 +341,35 @@ const hasMeta = byline || date || dateLabel || updated || updatedLabel || readin
     max-block-size: 75svh;
     object-fit: cover;
   }
-  /* Pictures scale with their width; an embed keeps the height or aspect ratio it was given. */
-  .lead-media > :global(:is(img, picture, video, svg)) {
+  /* Pictures scale with their width, including inside EmDash edit wrappers; an embed keeps the height or aspect ratio it was given. */
+  .lead-media :global(:is(img, picture, video, svg)) {
+    display: block;
+    inline-size: 100%;
     block-size: auto;
+    max-block-size: 75svh;
+    object-fit: cover;
+  }
+  .meta-slot {
+    margin-block-start: 0.75rem;
+  }
+  .after {
+    max-inline-size: var(--_measure);
+    margin-block-start: clamp(2rem, 5cqi, 3rem);
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--_rule);
+  }
+  .meta-slot :global(a:not(.ab-button)),
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .meta-slot :global(a:not(.ab-button):focus-visible),
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
   .lead figcaption {
     max-inline-size: var(--_measure);

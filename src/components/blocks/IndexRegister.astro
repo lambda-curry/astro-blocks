@@ -20,6 +20,8 @@ interface Quote {
 }
 interface Entry {
   title: string;
+  /** Attributes spread onto this entry's heading (for example EmDash `post.edit.title`). */
+  titleAttrs?: Record<string, unknown>;
   href?: string;
   target?: "_self" | "_blank";
   /** One sentence of substance: what it is, what was done. */
@@ -33,8 +35,10 @@ interface Entry {
   /** Words from someone this entry was made for or with, only where the owner supplied them. */
   quote?: Quote;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   /** A short count or scope line beside the title: "3 projects", "Edition of 50". */
   kicker?: string;
   intro?: string;
@@ -46,9 +50,15 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, kicker, intro, columns = [], entries, illustrativeLabel = "Illustrative", headingLevel = 2, class: className, style, ...attrs } = Astro.props;
+const { title, headingAttrs, kicker, intro, columns = [], entries, illustrativeLabel = "Illustrative", headingLevel = 2, class: className, style, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const Item = `h${headingLevel + 1}` as "h3" | "h4";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const splitAttrs = (obj?: Record<string, unknown>) => {
+  if (!obj) return { cls: undefined as string | undefined, rest: {} as Record<string, unknown> };
+  const { class: cls, ...rest } = obj;
+  return { cls: typeof cls === "string" ? cls : undefined, rest };
+};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const pad = (n: number) => String(n).padStart(2, "0");
 const cols = Math.min(columns.length, 4);
@@ -77,7 +87,7 @@ const styleText = (value: unknown) =>
 
 <section {...attrs} id={id} class:list={["index-register", { "has-images": hasImages, late }, className]} style={[styleText(style), `--_cols: ${Math.max(cols, 1)}`].filter(Boolean).join("; ")} aria-labelledby={`${id}-title`}>
   <div class="head">
-    <Heading id={`${id}-title`} class="title">{title}</Heading>
+    <Heading {...headingRest} id={`${id}-title`} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
     {kicker && <p class="kicker">{kicker}</p>}
     {intro && <p class="intro">{intro}</p>}
   </div>
@@ -94,11 +104,13 @@ const styleText = (value: unknown) =>
   }
   <ol class="rows" role="list">
     {
-      entries.map((entry, index) => (
+      entries.map((entry, index) => {
+        const { cls: itemTitleClass, rest: itemTitleRest } = splitAttrs(entry.titleAttrs);
+        return (
         <li class:list={["row", { long: long(entry) }]}>
           <span class:list={["num", { long: long(entry) }]} aria-hidden="true">{entry.number ?? pad(index + 1)}</span>
           <div class="main">
-            <Item class="name">
+            <Item {...itemTitleRest} class:list={["name", itemTitleClass]}>
               {entry.href ? (
                 <a href={entry.href} {...opens(entry.target)}>
                   {entry.title}
@@ -146,7 +158,8 @@ const styleText = (value: unknown) =>
             </div>
           )}
         </li>
-      ))
+        );
+      })
     }
   </ol>
   </div>

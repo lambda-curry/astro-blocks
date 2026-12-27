@@ -17,8 +17,10 @@ interface Group {
   note?: string;
   items: Item[];
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   /** Groups in menu order: starters, mains; or services by type. Two or more sit in columns on wide screens. */
   groups: Group[];
@@ -31,9 +33,10 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, groups, leader = "dots", note, tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, groups, leader = "dots", note, tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const GroupHeading = (title ? `h${headingLevel + 1}` : `h${headingLevel}`) as "h2" | "h3" | "h4";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const hasFoot = Boolean(note) || Astro.slots.has("default");
 ---
 
@@ -41,7 +44,7 @@ const hasFoot = Boolean(note) || Astro.slots.has("default");
   {
     (title || intro) && (
       <div class="head">
-        {title && <Heading class="title">{title}</Heading>}
+        {title && <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>}
         {intro && <p class="intro">{intro}</p>}
       </div>
     )

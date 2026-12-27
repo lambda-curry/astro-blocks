@@ -36,8 +36,10 @@ interface CollectionItem {
   detailHighlights?: string[];
 }
 
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   searchLabel?: string;
   searchPlaceholder?: string;
@@ -55,6 +57,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   intro,
   searchLabel = "Search",
   searchPlaceholder = "Keyword or feature…",
@@ -74,6 +77,7 @@ const {
 const searchId = `${idPrefix ?? (attrs.id ? String(attrs.id) : `fc-${Math.random().toString(36).slice(2, 7)}`)}-search`;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const CardHeading = title ? (headingLevel === 2 ? "h3" : "h4") : Heading;
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const resolvedQuery = initialQuery ?? Astro.url.searchParams.get("q") ?? "";
 const resolvedFilters = filters.map((f) => {
   const param = f.value ?? Astro.url.searchParams.get(f.name) ?? "";
@@ -101,7 +105,7 @@ const initialVisible = new Set(
   <div class="fc-head">
     {(title || intro) && (
       <div>
-        {title && <Heading class="fc-title">{title}</Heading>}
+        {title && <Heading {...headingRest} class:list={["fc-title", headingClass as string | undefined]}>{title}</Heading>}
         {intro && <p class="fc-intro">{intro}</p>}
       </div>
     )}
@@ -276,6 +280,13 @@ const initialVisible = new Set(
       );
     })}
   </ul>
+  {
+    Astro.slots.has("after") && (
+      <div class="fc-after">
+        <slot name="after" />
+      </div>
+    )
+  }
 </section>
 
 <script>
@@ -747,5 +758,19 @@ const initialVisible = new Set(
     justify-content: flex-end;
     padding-top: var(--space-3, 0.75rem);
     border-top: 1px solid var(--color-border, #8e979e);
+  }
+  .fc-after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .fc-after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .fc-after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

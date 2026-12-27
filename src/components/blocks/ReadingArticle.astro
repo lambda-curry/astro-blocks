@@ -75,6 +75,8 @@ const {
 } = Astro.props;
 
 const Title = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const { class: dekClass, ...dekRest } = dekAttrs ?? {};
 const hasMedia = Boolean(image) || Astro.slots.has("media");
 const hasMetaSlot = Astro.slots.has("meta");
 const hasAfterSlot = Astro.slots.has("after");
@@ -104,11 +106,11 @@ const hasContents = contents.length > 0;
         </div>
       )}
       {label && <p class="ra-label">{label}</p>}
-      <Title {...headingAttrs} class:list={["ra-title", headingAttrs?.class as string | undefined]}>
+      <Title {...headingRest} class:list={["ra-title", headingClass as string | undefined]}>
         {title}
       </Title>
       {dek && (
-        <p {...dekAttrs} class:list={["ra-dek", dekAttrs?.class as string | undefined]}>
+        <p {...dekRest} class:list={["ra-dek", dekClass as string | undefined]}>
           {dek}
         </p>
       )}

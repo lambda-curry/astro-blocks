@@ -15,8 +15,10 @@ interface Action {
   href: string;
   target?: "_self" | "_blank";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   /** A line under the title: turnaround, season, "Prices include labour". */
   intro?: string;
   rows: Row[];
@@ -29,8 +31,9 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 1 | 2 | 3;
 }
 
-const { title, intro, rows, notice, actions = [], aside, surface = "board", headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, rows, notice, actions = [], aside, surface = "board", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // Split "from $120 per wheel", "$85–$120 / hr", "$85 – 120 / hr", "85 €–120 € / h", or "Free with a $50 purchase" around the first price expression.
 const PRICE_RE =
@@ -49,7 +52,7 @@ const split = (price: string) => {
 <section {...attrs} class:list={["price-board", `surface-${surface}`, className]}>
   <div class="board">
     <div class="head">
-      <Heading class="title">{title}</Heading>
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
       {intro && <p class="intro">{intro}</p>}
     </div>
     <ul class="rows" role="list">
@@ -93,6 +96,13 @@ const split = (price: string) => {
         </div>
       )
     }
+    {
+      Astro.slots.has("after") && (
+        <div class="after">
+          <slot name="after" />
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -119,6 +129,7 @@ const split = (price: string) => {
   .surface-board .board {
     --_ink: var(--sec-board-ink, var(--color-inverse-text, #ffffff));
     --_ground: var(--sec-board-ground, var(--color-inverse-bg, #141414));
+    --color-link: var(--_ink);
     --color-focus: var(--sec-board-focus, var(--_ink));
     --color-accent: var(--sec-board-accent, var(--_ink));
     --color-on-accent: var(--sec-board-on-accent, var(--_ground));
@@ -296,6 +307,20 @@ const split = (price: string) => {
     .intro {
       justify-self: end;
     }
+  }
+  .after {
+    margin-block-start: clamp(1.25rem, 3cqi, 2rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
   @media (forced-colors: active) {
     .surface-board .board {
