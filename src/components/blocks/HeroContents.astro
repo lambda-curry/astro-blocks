@@ -23,7 +23,9 @@ interface Action {
   href: string;
   target?: "_self" | "_blank";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The page's h1: what the collection is. */
   title: string;
   /** A place or series line above the title: "Port Annick, Maine". */
@@ -43,6 +45,7 @@ interface Props extends HTMLAttributes<"section"> {
 }
 
 const {
+  headingAttrs,
   title,
   kicker,
   lede,
@@ -58,6 +61,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 // The length label is a column heading drawn beside the contents label; JSON quoting makes it a CSS string.
 // The caller's style as text, written before the block's own; an object's camelCase keys become CSS names.
@@ -75,7 +79,7 @@ const vars = [styleText(style), lengthLabel && `--_length-label: ${JSON.stringif
   <div class="front">
   <div class="rail">
     {kicker && <p class="kicker">{kicker}</p>}
-    <Heading class="title">{title}</Heading>
+    <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
     {lede && <p class="lede">{lede}</p>}
     {
       actions.length > 0 && (

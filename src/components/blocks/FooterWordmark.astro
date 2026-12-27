@@ -190,9 +190,11 @@ const styleText = (value: unknown) =>
   .wordmark {
     --_fit-length: initial;
     --_fit-support: var(--_fit-length, 9999px);
+    box-sizing: border-box;
     display: flex;
     container-type: inline-size;
     margin: clamp(2rem, 6cqi, 4.5rem) 0 0;
+    padding-inline: 0.08em;
     overflow-x: clip;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--_size);
@@ -217,7 +219,7 @@ const styleText = (value: unknown) =>
     --_fit-ratio: tan(atan2(var(--_fit-available), var(--_fit-available) - var(--_fit-length)));
     display: block;
     inline-size: var(--_fit-available);
-    font-size: clamp(1em, 1em * var(--_fit-ratio) * var(--_fit, 1), 10000px - var(--_fit-support));
+    font-size: clamp(1em, 1em * var(--_fit-ratio) * var(--_fit, 1) * 0.985, 10000px - var(--_fit-support));
     /* Set again at this size: an em letter-spacing inherits as the starting size's pixels. */
     letter-spacing: -0.04em;
   }

@@ -18,9 +18,11 @@ interface Action {
   href: string;
   target?: "_self" | "_blank";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   /** The board's title and the page's h1: "Repairs & prices". */
   title: string;
+  /** Attributes spread onto the board's main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** Turnaround or terms beside the title. */
   intro?: string;
   rows: Row[];
@@ -42,6 +44,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   intro,
   rows,
   notice,
@@ -83,7 +86,7 @@ const hasStrip = hours.length > 0 || season || address || phone;
   }
   <slot name="header" />
   <div class="stage">
-    <PriceBoard title={title} intro={intro} rows={rows} notice={notice} actions={actions} aside={aside} surface="board" headingLevel={headingLevel} />
+    <PriceBoard title={title} headingAttrs={headingAttrs} intro={intro} rows={rows} notice={notice} actions={actions} aside={aside} surface="board" headingLevel={headingLevel} />
   </div>
 </section>
 

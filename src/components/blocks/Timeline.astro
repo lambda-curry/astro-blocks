@@ -12,17 +12,20 @@ interface Entry {
   /** An optional picture of the milestone, shown under its text. */
   image?: { src: string; alt: string; width?: number; height?: number };
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title?: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   /** Entries in order, oldest or first first. */
   items: Entry[];
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, items, headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, items, headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const EntryHeading = `h${headingLevel + 1}` as "h3" | "h4";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 ---
 
 <section {...attrs} class:list={["timeline", className]}>
@@ -30,7 +33,7 @@ const EntryHeading = `h${headingLevel + 1}` as "h3" | "h4";
     {
       (title || intro) && (
         <div class="intro">
-          {title && <Heading class="title">{title}</Heading>}
+          {title && <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>}
           {intro && <p>{intro}</p>}
         </div>
       )
@@ -55,6 +58,13 @@ const EntryHeading = `h${headingLevel + 1}` as "h3" | "h4";
       }
     </ol>
   </div>
+  {
+    Astro.slots.has("after") && (
+      <div class="after">
+        <slot name="after" />
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -195,5 +205,19 @@ const EntryHeading = `h${headingLevel + 1}` as "h3" | "h4";
       inset-block-start: var(--sticky-top, 6rem);
       margin: 0;
     }
+  }
+  .after {
+    margin-block-start: clamp(1.5rem, 4cqi, 2.5rem);
+  }
+  .after :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .after :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

@@ -10,8 +10,10 @@ interface Item {
   label?: string;
   href?: string;
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   title: string;
+  /** Attributes spread onto the section heading (for example EmDash edit attributes). */
+  headingAttrs?: Record<string, unknown>;
   intro?: string;
   action?: { label: string; href: string };
   /** Three to seven offers or services, each with a sentence or two. */
@@ -23,15 +25,16 @@ interface Props extends HTMLAttributes<"section"> {
   headingLevel?: 2 | 3;
 }
 
-const { title, intro, action, items, note, tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
+const { title, headingAttrs, intro, action, items, note, tone = "base", headingLevel = 2, class: className, ...attrs } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 ---
 
 <section {...attrs} class:list={["features-editorial", `tone-${tone}`, className]}>
   <div class="inner">
     <div class="lead">
-      <Heading class="title">{title}</Heading>
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]}>{title}</Heading>
       {intro && <p class="intro">{intro}</p>}
       {
         action && (
@@ -56,10 +59,11 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
       }
     </ul>
     {
-      (note || Astro.slots.has("default")) && (
+      (note || Astro.slots.has("default") || Astro.slots.has("after")) && (
         <div class="note">
           {note && <p>{note}</p>}
           <slot />
+          <slot name="after" />
         </div>
       )
     }
@@ -308,5 +312,16 @@ const ItemHeading = `h${headingLevel + 1}` as "h3" | "h4";
         inset-block-start: var(--sticky-top, 6rem);
       }
     }
+  }
+  .note :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-link, #1f4f5f);
+    text-underline-offset: 0.2em;
+  }
+  .note :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

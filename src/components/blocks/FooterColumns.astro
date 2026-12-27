@@ -37,7 +37,11 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     <div class="top">
       <div class="brand">
         <a class="name" href={homeHref}>{name}</a>
-        {description && <p class="description">{description}</p>}
+        {Astro.slots.has("note") ? (
+          <div class="description"><slot name="note" /></div>
+        ) : (
+          description && <p class="description">{description}</p>
+        )}
         {
           action && (
             <Button class="action" variant="outline" href={action.href} {...opens(action.target)}>
@@ -201,5 +205,19 @@ const opens = (target?: string) => (target ? { target, rel: target === "_blank" 
     .bottom .credit {
       margin-inline-start: auto;
     }
+  }
+  .description :global(p) {
+    margin: 0;
+  }
+  .description :global(a:not(.ab-button)) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+  .description :global(a:not(.ab-button):focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
   }
 </style>

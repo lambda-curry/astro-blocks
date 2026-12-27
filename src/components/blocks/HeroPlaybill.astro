@@ -53,6 +53,8 @@ interface Fact {
   link?: Link;
 }
 interface Props extends Omit<HTMLAttributes<"section">, "title"> {
+  /** Attributes spread onto the main heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   /** The lockup and the page's h1. A string wraps on its own; an array sets one line each, as the poster should break. */
   title: string | string[];
   /** Index of the line (when title is an array) printed in the second ink: the hinge of the sentence, such as "& a winter". */
@@ -78,6 +80,7 @@ interface Props extends Omit<HTMLAttributes<"section">, "title"> {
 }
 
 const {
+  headingAttrs,
   title,
   accentLine,
   kicker,
@@ -94,6 +97,7 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const Sub = `h${headingLevel + 1}` as "h2" | "h3";
 const lines = Array.isArray(title) ? title : [title];
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
@@ -116,7 +120,7 @@ const meta = [next.time, next.doors && `doors ${next.doors}`, next.note].filter(
   <div class="rail">
     <div class="lockup">
       {kicker && <p class="label kicker">{kicker}</p>}
-      <Heading class="title" id={`${idBase}-title`} style={fit}>
+      <Heading {...headingRest} class:list={["title", headingClass as string | undefined]} id={`${idBase}-title`} style={fit}>
         {lines.map((line, i) => <span class:list={["line", { accent: i === accentLine }]}>{line}</span>)}
       </Heading>
     </div>

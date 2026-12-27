@@ -17,9 +17,11 @@ interface Task {
   /** down: a section on this page; across: another page; out: another site. */
   arrow?: "down" | "across" | "out";
 }
-interface Props extends HTMLAttributes<"section"> {
+interface Props extends Omit<HTMLAttributes<"section">, "title"> {
   /** The name across the sky, and the page's h1. */
   title: string;
+  /** Attributes spread onto the title heading (for example EmDash `post.edit.title`). */
+  headingAttrs?: Record<string, unknown>;
   lede?: string;
   tasks: Task[];
   /** The photograph. Use the media slot for a <picture> or art-directed crops instead. */
@@ -38,6 +40,7 @@ interface Props extends HTMLAttributes<"section"> {
 
 const {
   title,
+  headingAttrs,
   lede,
   tasks,
   image,
@@ -52,6 +55,8 @@ const {
   ...attrs
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
+const { class: headingClass, ...headingRest } = headingAttrs ?? {};
+const hasHeadingSlot = Astro.slots.has("heading");
 const arrows = { down: "↓", across: "→", out: "↗" };
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const hasHeader = Astro.slots.has("header");
@@ -81,7 +86,11 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
       </div>
     )}
     <div class="words">
-      <Heading class="name">{title}</Heading>
+      {hasHeadingSlot ? (
+        <div class="heading-slot"><slot name="heading" /></div>
+      ) : (
+        <Heading {...headingRest} class:list={["name", headingClass as string | undefined]}>{title}</Heading>
+      )}
       {lede && <p class="lede">{lede}</p>}
       {caption && <p class="caption">{caption}</p>}
     </div>
@@ -201,8 +210,13 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     z-index: -2;
     background: color-mix(in oklab, var(--_veil) 88%, var(--color-text, #1b1f22));
   }
-  .photo :global(img),
+  .photo > :global(div),
   .photo :global(picture) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .photo :global(img) {
     display: block;
     inline-size: 100%;
     block-size: 106%;
@@ -231,7 +245,8 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
   .has-header .words {
     padding-block-start: var(--hero-plate-top, clamp(0.75rem, 2.5svh, 1.75rem));
   }
-  .name {
+  .name,
+  .heading-slot > :global(:is(h1, h2)) {
     margin: 0;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--hero-plate-name-size, clamp(4.25rem, 14.2cqi, 12.75rem));
@@ -240,10 +255,21 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
     letter-spacing: -0.028em;
     text-wrap: balance;
   }
-  .name-medium .name {
+  .heading-slot > :global(:is(h1, h2) a) {
+    color: inherit;
+    text-decoration-thickness: max(2px, 0.05em);
+    text-underline-offset: 0.12em;
+  }
+  .heading-slot > :global(:is(h1, h2) a:focus-visible) {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 4px;
+  }
+  .name-medium .name,
+  .name-medium .heading-slot > :global(:is(h1, h2)) {
     font-size: var(--hero-plate-name-size, clamp(3.25rem, 10.5cqi, 9.5rem));
   }
-  .name-long .name {
+  .name-long .name,
+  .name-long .heading-slot > :global(:is(h1, h2)) {
     font-size: var(--hero-plate-name-size, clamp(2.6rem, 7.5cqi, 7rem));
     line-height: 1;
   }
@@ -360,8 +386,7 @@ const vars = [styleText(style), `--_pos: ${position}; --_pos-wide: ${positionWid
           transparent 75%
         );
     }
-    .photo :global(img),
-    .photo :global(picture) {
+    .photo :global(img) {
       block-size: 100%;
       object-position: var(--_pos-wide);
     }
