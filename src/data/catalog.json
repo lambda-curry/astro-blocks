@@ -8760,8 +8760,8 @@
       "files": [
         {
           "target": "src/components/blocks/MenuList.astro",
-          "bytes": 10201,
-          "sha256": "fe6c2bcf96f958c863970f18a69ea34d8f9f8faabb1e9224ebe91bd3515036f2"
+          "bytes": 10744,
+          "sha256": "8888ae9cd2e18b3d677d1497a6d961c3236c6c08317470a7ef147cbe38955b0a"
         }
       ],
       "import": "../components/blocks/MenuList.astro",
@@ -10189,8 +10189,8 @@
       "files": [
         {
           "target": "src/styles/primitives/section-layout.css",
-          "bytes": 5097,
-          "sha256": "70a8376e87e45063252c8a7efa3be8459e485083e107d0e27686bd5ae3714fec"
+          "bytes": 5122,
+          "sha256": "77e384c3a8b6052406668edef780638fa29e41ce5ac9ca6a590111f0ab293558"
         }
       ],
       "usage": "---\nimport \"../styles/primitives/section-layout.css\";\n---\n\n<section class=\"ab-band\" data-tone=\"surface\" data-space=\"tight\">\n  <div class=\"ab-rail\">\n    <div class=\"ab-row\">\n      <div class=\"ab-row__measure\">Tue 09:00</div>\n      <div class=\"ab-row__main\"><strong>Open bench</strong> — 12 places, bring clay</div>\n      <div class=\"ab-row__control\"><a href=\"/visit#open-bench\">Requirements →</a></div>\n    </div>\n  </div>\n</section>\n",
@@ -10369,13 +10369,13 @@
       "files": [
         {
           "target": "src/components/blocks/ProgramList.astro",
-          "bytes": 3882,
-          "sha256": "ce6c0f6024b158c72cb623081d1b0694b09fce9fe4d579fbe0dd6c974d86bcd9"
+          "bytes": 3931,
+          "sha256": "2d5eac352ca2b0034f9c47e54341963b2dd9b392ab3c31bc510627700119e89e"
         },
         {
           "target": "src/components/blocks/ProgramRow.astro",
-          "bytes": 4967,
-          "sha256": "78de857602f45e67a3aeb1d76a57f7f2c1b5690bd499c91afdcd2d286bd8b92c"
+          "bytes": 5435,
+          "sha256": "9e41bd66c26df9c256a874bf8e947d581b36977a0a86ffe608b4782617991f25"
         }
       ],
       "import": "../components/blocks/ProgramList.astro",
@@ -10426,14 +10426,14 @@
         "section"
       ],
       "types": {
-        "Session": "{ time: string; end?: string; datetime?: string; title: string; href?: string; meta?: string; tag?: string; kind?: \"session\" | \"break\"; action?: { label: string; href: string } }"
+        "Session": "{ date?: string; time: string; end?: string; datetime?: string; title: string; href?: string; meta?: string; tag?: string; kind?: \"session\" | \"break\"; action?: { label: string; href: string } }"
       },
       "slots": [
         "default",
         "after"
       ],
       "clientScript": false,
-      "usage": "---\nimport ProgramList from \"../components/blocks/ProgramList.astro\";\nimport ProgramRow from \"../components/blocks/ProgramRow.astro\";\n---\n\n<ProgramList\n  title=\"Weekly studio sessions\"\n  intro=\"Places are capacities, not live vacancies.\"\n  sessions={[\n    { time: \"Tue 9:00 am\", title: \"Open bench\", meta: \"12 places · bring clay\", action: { label: \"Requirements\", href: \"/visit#open-bench\" } },\n    { time: \"Tue 11:30 am\", title: \"Studio induction\", meta: \"6 places · tools provided\", action: { label: \"Requirements\", href: \"/visit#induction\" } },\n    { time: \"Sat 2:00 pm\", title: \"Glaze lab\", meta: \"8 places\", tag: \"Induction required\", action: { label: \"Requirements\", href: \"/visit#glaze-lab\" } },\n  ]}\n/>\n\n<ProgramList title=\"Build your screening pass\" note=\"Select the sessions you plan to attend.\">\n  <ProgramRow time=\"18:30\" end=\"19:50\" title=\"Low Tide Shorts\" meta=\"Main Hall · £9\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"low-tide\" /> Add\n    </label>\n  </ProgramRow>\n  <ProgramRow time=\"20:15\" end=\"21:45\" title=\"Salt & Timber\" meta=\"Pier Screen · £11\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"salt-timber\" /> Add\n    </label>\n  </ProgramRow>\n</ProgramList>\n",
+      "usage": "---\nimport ProgramList from \"../components/blocks/ProgramList.astro\";\nimport ProgramRow from \"../components/blocks/ProgramRow.astro\";\n---\n\n<ProgramList\n  title=\"Weekly studio sessions\"\n  intro=\"Places are capacities, not live vacancies.\"\n  sessions={[\n    { date: \"Tuesdays · Jan 6–27\", time: \"9:00 am\", end: \"11:00 am\", title: \"Open bench\", meta: \"12 places · bring clay\", action: { label: \"Requirements\", href: \"/visit#open-bench\" } },\n    { time: \"Tue 11:30 am\", title: \"Studio induction\", meta: \"6 places · tools provided\", action: { label: \"Requirements\", href: \"/visit#induction\" } },\n    { time: \"Sat 2:00 pm\", title: \"Glaze lab\", meta: \"8 places\", tag: \"Induction required\", action: { label: \"Requirements\", href: \"/visit#glaze-lab\" } },\n  ]}\n/>\n\n<ProgramList title=\"Build your screening pass\" note=\"Select the sessions you plan to attend.\">\n  <ProgramRow time=\"18:30\" end=\"19:50\" title=\"Low Tide Shorts\" meta=\"Main Hall · £9\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"low-tide\" /> Add\n    </label>\n  </ProgramRow>\n  <ProgramRow time=\"20:15\" end=\"21:45\" title=\"Salt & Timber\" meta=\"Pier Screen · £11\">\n    <label slot=\"control\" style=\"display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;cursor:pointer\">\n      <input type=\"checkbox\" name=\"show\" value=\"salt-timber\" /> Add\n    </label>\n  </ProgramRow>\n</ProgramList>\n",
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/program-list#v0.1.51"
     },
     {

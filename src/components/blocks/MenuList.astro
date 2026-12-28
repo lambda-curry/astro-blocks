@@ -13,7 +13,7 @@ interface Item {
 }
 interface Group {
   title: string;
-  /** A line under the group title, such as "Served until 11:30" or "All rides include a safety check". */
+  /** Short note beside or under the group title, such as "Served until 11:30" or "2 lb bags". */
   note?: string;
   items: Item[];
 }
@@ -53,8 +53,10 @@ const hasFoot = Boolean(note) || Astro.slots.has("default");
     {
       groups.map((group) => (
         <div class="group">
-          <GroupHeading class="group-title">{group.title}</GroupHeading>
-          {group.note && <p class="group-note">{group.note}</p>}
+          <div class="group-head">
+            <GroupHeading class="group-title">{group.title}</GroupHeading>
+            {group.note && <p class="group-note">{group.note}</p>}
+          </div>
           <ul class="items">
             {group.items.map((item) => {
               const tags = item.tags?.filter(Boolean) ?? [];
@@ -178,12 +180,18 @@ const hasFoot = Boolean(note) || Astro.slots.has("default");
   }
   .group {
     min-inline-size: 0;
-    container-type: inline-size;
+  }
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding-block-end: 0.625rem;
+    border-block-end: calc(var(--rule-weight, 1px) * 2) solid currentColor;
   }
   .group-title {
     margin: 0;
-    padding-block-end: 0.625rem;
-    border-block-end: calc(var(--rule-weight, 1px) * 2) solid currentColor;
     font-family: var(--font-display, system-ui, sans-serif);
     font-size: var(--step-2, clamp(1.45rem, 1.2rem + 1vw, 2rem));
     font-weight: var(--weight-display, 650);
@@ -191,14 +199,16 @@ const hasFoot = Boolean(note) || Astro.slots.has("default");
     line-height: 1.15;
   }
   .group-note {
-    margin: 0.625rem 0 0;
+    margin: 0;
     color: var(--color-muted, #555c62);
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.35;
   }
   .items {
     margin: 0;
     padding: 0;
     list-style: none;
+    container-type: inline-size;
   }
   .item {
     padding-block: 0.875rem;
@@ -306,7 +316,19 @@ const hasFoot = Boolean(note) || Astro.slots.has("default");
   @container (min-width: 46rem) {
     .is-multi .groups {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 0;
       align-items: start;
+      margin-block-end: calc(-1 * clamp(2.25rem, 6cqi, 3.5rem));
+    }
+    .is-multi .group {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      margin-block-end: clamp(2.25rem, 6cqi, 3.5rem);
+    }
+    .is-multi .group-head {
+      align-self: stretch;
+      align-content: start;
     }
   }
   @container (min-width: 72rem) {
