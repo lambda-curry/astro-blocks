@@ -11,6 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join, normalize, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseAstro } from "@astrojs/compiler-rs";
 import ts from "typescript";
 import { renderedSlots } from "./component-slots.mjs";
 import { manifest as galleryManifest, maxFileBytes as gallerySyncMaxBytes, source as gallerySource } from "./gallery-sync.mjs";
@@ -261,6 +262,53 @@ const closure = (name, found = new Set()) => {
   return found;
 };
 
+// Extract real JS/TS module specifiers from the parsed Astro AST (frontmatter + real <script> nodes),
+// so comments, HTML comments, and string literals containing "<script>" never trigger false positives.
+function moduleSpecifiers(filePath, source) {
+  if (!filePath.endsWith(".astro")) return [];
+  const { ast } = parseAstro(source);
+  const found = [];
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    if (
+      (node.type === "ImportDeclaration" || node.type === "ExportNamedDeclaration" || node.type === "ExportAllDeclaration") &&
+      node.source?.type === "Literal" &&
+      typeof node.source.value === "string"
+    ) {
+      found.push(node.source.value);
+    }
+    if (node.type === "ImportExpression") {
+      if (node.source?.type === "Literal" && typeof node.source.value === "string") found.push(node.source.value);
+      else if (
+        node.source?.type === "TemplateLiteral" &&
+        (!node.source.expressions || node.source.expressions.length === 0) &&
+        typeof node.source.quasis?.[0]?.value?.cooked === "string"
+      ) {
+        found.push(node.source.quasis[0].value.cooked);
+      }
+    }
+    if (node.type === "TSImportType") {
+      const spec = node.source?.value ?? node.argument?.literal?.value;
+      if (typeof spec === "string") found.push(spec);
+    }
+    if (
+      node.type === "TSImportEqualsDeclaration" &&
+      node.moduleReference?.type === "TSExternalModuleReference" &&
+      node.moduleReference.expression?.type === "Literal" &&
+      typeof node.moduleReference.expression.value === "string"
+    ) {
+      found.push(node.moduleReference.expression.value);
+    }
+    for (const value of Object.values(node)) walk(value);
+  };
+  walk(ast);
+  return found;
+}
+
 const catalog = [];
 for (const item of registry.items) {
   const { name, title, description, categories: itemCategories = [], meta = {} } = item;
@@ -299,6 +347,9 @@ for (const item of registry.items) {
     if (bytes > maxFileBytes) fail(`${name}: ${file.path} is ${bytes} bytes; keep files under ${maxFileBytes}`);
     // Font binaries live in the pinned pack (src/data/font-pack.json), never inside a source file.
     if (/;base64,|data:font\//.test(content)) fail(`${name}: ${file.path} embeds base64 data; reference a pack binary by its /_astro/sbo-fonts/<sha256>.woff2 URL instead`);
+    // Generic registry components stay CMS-agnostic; CMS bindings live in the consuming site's pages/slots.
+    if (file.path.endsWith(".astro") && moduleSpecifiers(file.path, content).some((spec) => spec === "emdash" || spec.startsWith("emdash/")))
+      fail(`${name}: ${file.path} imports emdash directly; keep registry components CMS-agnostic and pass CMS edit attrs/media through props and slots`);
     const banner = file.path.endsWith(".astro") ? `---\n// Astro Blocks — ${name} — MIT — https://github.com/${repository}\n` : `/* Astro Blocks — ${name} — MIT — https://github.com/${repository}`;
     if (!content.startsWith(banner)) fail(`${name}: ${file.path} must start with the attribution line "${banner.trim()}"`);
     if (file.path !== "src/styles/tokens.css") checkTokenFallbacks(file.path, content);
