@@ -1,8 +1,11 @@
 // Render gallery canvases for visual review, plus the few checks a screenshot can't show.
 // Usage: node scripts/screenshots.mjs [--base http://localhost:4321] [--themes default,paper,ink] [--out qa]
-//          [--widths 390,1440] [--sheet] [--interact] [--stress] [--contrast] [--viewport] [names...]
+//          [--widths 390,1440] [--anchors] [--sheet] [--interact] [--stress] [--contrast] [--viewport]
+//          [--compare <base-dir>] [--candidate <cand-dir>] [names...]
 //   --widths    viewport widths to render; 390,768,1024,1440 covers the tablet steps, 320 is 1280px at 400% zoom
+//   --anchors   capture the 10-block representative anchor set (navigation, openings, editorial, pricing, forms, filtering, compare, ending)
 //   --sheet     one contact sheet per item (themes × widths) to look at
+//   --compare   join this run's manifest (or --candidate) against a baseline manifest dir into Before | After compare.html (no pixel-diff gate)
 //   --interact  at 390px: open and close popover and nav-drawer menus; at every width: keyboard focus is visible, targets are 44px
 //   --stress    long real-world copy, a pasted URL and images that fail to load, then overflow, touching and clipped display text are checked and captured
 //   Every capture first waits for the images it shows to decode (scrolling a full page so lazy images load), and
@@ -15,8 +18,11 @@
 //   --css       extra CSS injected before capture, e.g. a site's tokens: --css ":root{--radius-sm:0px;--radius-lg:0px}"
 //   --paths     check pages of any site instead of gallery canvases, e.g. an installed project: --base http://localhost:4400 --paths /,/square,/bare
 // Uses installed Google Chrome (or CHROME_PATH) through playwright-core. Exits 1 when a check finds a problem.
-import { mkdir, readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { chromium } from "playwright-core";
+import { ANCHOR_ITEMS, compareManifests } from "./screenshots-compare.mjs";
 
 const args = process.argv.slice(2);
 const option = (flag, fallback) => {
@@ -38,9 +44,28 @@ const fullPage = !flag("--viewport");
 const css = option("--css", "");
 const paths = option("--paths", "");
 const widthList = option("--widths", "390,1440");
+const compareBase = option("--compare", "");
+const compareCandidate = option("--candidate", "");
 const names = args.filter((arg) => !arg.startsWith("--"));
+
+if (compareBase && compareCandidate) {
+  const report = await compareManifests({ baseDir: compareBase, candidateDir: compareCandidate, outDir: out });
+  console.log(`compared ${report.summary.total} cells (${report.summary.changed} visual shifts, ${report.summary.identical} identical, ${report.summary.added} new, ${report.summary.missing} missing) -> ${out}/compare.html`);
+  if (report.integrityWarnings.length) {
+    console.log(report.integrityWarnings.join("\n"));
+    process.exitCode = 1;
+  }
+  process.exit();
+}
+
 const registry = JSON.parse(await readFile(new URL("../registry.json", import.meta.url), "utf8"));
-const targets = paths ? paths.split(",") : names.length ? names : registry.items.filter(({ categories }) => !categories?.includes("foundation")).map(({ name }) => name);
+const targets = paths
+  ? paths.split(",")
+  : flag("--anchors")
+    ? ANCHOR_ITEMS
+    : names.length
+      ? names
+      : registry.items.filter(({ categories }) => !categories?.includes("foundation")).map(({ name }) => name);
 const slug = (name) => name.replace(/^\//, "").replace(/[^\w-]+/g, "-") || "index";
 const widths = widthList.split(",").map((entry) => {
   // An empty entry (a trailing comma), a typo or an absurd number is a mistake, not a viewport.
@@ -63,6 +88,8 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const problems = [];
 const notes = [];
 const shots = new Map();
+const manifestCells = [];
+const hashText = (value) => createHash("sha256").update(value).digest("hex").slice(0, 16);
 const overflowOf = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const clippedDayLinks = () =>
   [...document.querySelectorAll(".schedule .day-nav a")].filter((link) => {
@@ -374,20 +401,46 @@ for (const viewport of widths) {
   for (const name of targets) {
     for (const theme of themes) {
       const label = `${name} ${theme} ${viewport.width}`;
+      const cellProblems = [];
+      const recordProblem = (msg) => {
+        problems.push(msg);
+        cellProblems.push(msg);
+      };
       const response = await open(page, name, theme);
-      if (!response?.ok()) problems.push(`${label}: HTTP ${response?.status()}`);
+      if (response?.status() !== 200) recordProblem(`${label}: HTTP ${response?.status() ?? 0}`);
+      const activeTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme") || document.documentElement.getAttribute("data-style") || "default");
+      if (!paths && theme !== "default" && activeTheme !== theme) recordProblem(`${label}: requested theme "${theme}" fell back to "${activeTheme}"`);
       const overflow = await overflowOf(page);
-      if (overflow > 0) problems.push(`${label}: ${overflow}px horizontal overflow`);
-      for (const day of await page.evaluate(clippedDayLinks)) problems.push(`${label}: clipped day link "${day}"`);
+      if (overflow > 0) recordProblem(`${label}: ${overflow}px horizontal overflow`);
+      for (const day of await page.evaluate(clippedDayLinks)) recordProblem(`${label}: clipped day link "${day}"`);
       const { undecoded, touching, clipped, notJudged, judged } = await page.evaluate(inspect, { whole: fullPage, media: true });
-      for (const image of undecoded) problems.push(`${label}: image did not decode: ${image}`);
+      for (const image of undecoded) recordProblem(`${label}: image did not decode: ${image}`);
       for (const note of notJudged) notes.push(`${label}: not judged: ${note}`);
       if (flag("--trace")) console.log(`${label}: inspected ${judged}, ${notJudged.length} not judged`);
-      for (const touch of touching) problems.push(`${label}: display text lines touch: ${touch}`);
-      for (const cut of clipped) problems.push(`${label}: display text clipped: ${cut}`);
+      for (const touch of touching) recordProblem(`${label}: display text lines touch: ${touch}`);
+      for (const cut of clipped) recordProblem(`${label}: display text clipped: ${cut}`);
+      const pageText = await page.evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").trim());
       const path = `${out}/${slug(name)}-${theme}-${viewport.width}.png`;
       await page.screenshot({ path, fullPage });
       shots.set(`${name}|${theme}|${viewport.width}`, path);
+      const cellEntry = {
+        item: name,
+        theme,
+        key: `${viewport.width}`,
+        file: basename(path),
+        width: viewport.width,
+        activeTheme,
+        httpStatus: response?.status() ?? 0,
+        overflow,
+        textHash: hashText(pageText),
+        notJudgedCount: notJudged.length,
+        problems: [...cellProblems],
+      };
+      manifestCells.push(cellEntry);
+      const recordCellProblem = (msg) => {
+        problems.push(msg);
+        cellEntry.problems.push(msg);
+      };
 
       if (flag("--interact")) {
         // Every control a visitor can tab to shows a focus indicator and is at least 44px tall.
@@ -404,7 +457,7 @@ for (const viewport of widths) {
           }
           return found;
         });
-        for (const control of controls) problems.push(`${label}: target under 44px: ${control}`);
+        for (const control of controls) recordCellProblem(`${label}: target under 44px: ${control}`);
         // Focus is visible when it changes pixels: compare the view focused and blurred. Computed styles
         // can't tell, because a ring can be clipped or drawn on a pseudo-element across a card.
         for (let step = 0; step < 4; step += 1) {
@@ -415,54 +468,121 @@ for (const viewport of widths) {
           const shown = await page.screenshot();
           await page.evaluate(() => document.activeElement.blur());
           await page.waitForTimeout(250);
-          if (shown.equals(await page.screenshot())) problems.push(`${label}: no visible focus on "${focused}"`);
+          if (shown.equals(await page.screenshot())) recordCellProblem(`${label}: no visible focus on "${focused}"`);
         }
         if (viewport.width === 390 && (await page.$("[popovertarget]"))) {
+          const menuProblems = [];
           await page.click("[popovertarget]");
           await page.waitForTimeout(300);
           const open = await page.evaluate(() => Boolean(document.querySelector(":popover-open")));
-          if (!open) problems.push(`${label}: menu did not open`);
-          const menuPath = `${out}/${slug(name)}-${theme}-390-menu.png`;
+          if (!open) {
+            problems.push(`${label}: menu did not open`);
+            menuProblems.push(`${label}: menu did not open`);
+          }
+          const menuPath = `${out}/${slug(name)}-${theme}-390-menu-popover.png`;
           await page.screenshot({ path: menuPath });
-          shots.set(`${name}|${theme}|menu`, menuPath);
+          shots.set(`${name}|${theme}|menu-popover`, menuPath);
+          const menuText = await page.evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").trim());
           await page.keyboard.press("Escape");
-          if (await page.evaluate(() => Boolean(document.querySelector(":popover-open")))) problems.push(`${label}: Escape did not close the menu`);
+          if (await page.evaluate(() => Boolean(document.querySelector(":popover-open")))) {
+            problems.push(`${label}: Escape did not close the menu`);
+            menuProblems.push(`${label}: Escape did not close the menu`);
+          }
+          manifestCells.push({
+            item: name,
+            theme,
+            key: "menu-popover",
+            file: basename(menuPath),
+            width: 390,
+            activeTheme,
+            httpStatus: response?.status() ?? 0,
+            overflow: 0,
+            textHash: hashText(menuText),
+            notJudgedCount: 0,
+            problems: menuProblems,
+          });
         }
         // nav-drawer menus (@ui-sdk/web drawer): the first visible menu button opens a modal sheet that Escape closes.
         const drawerButton = viewport.width === 390 ? await page.$(".nav-drawer .nd-trigger:visible") : null;
         if (drawerButton) {
+          const menuProblems = [];
           await drawerButton.click();
           await page.waitForTimeout(700);
           const open = await page.evaluate(() => Boolean(document.querySelector("ui-drawer-content[data-open]")));
-          if (!open) problems.push(`${label}: drawer did not open`);
-          const menuPath = `${out}/${slug(name)}-${theme}-390-menu.png`;
+          if (!open) {
+            problems.push(`${label}: drawer did not open`);
+            menuProblems.push(`${label}: drawer did not open`);
+          }
+          const menuPath = `${out}/${slug(name)}-${theme}-390-menu-drawer.png`;
           await page.screenshot({ path: menuPath });
-          shots.set(`${name}|${theme}|menu`, menuPath);
+          shots.set(`${name}|${theme}|menu-drawer`, menuPath);
+          const menuText = await page.evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").trim());
           await page.keyboard.press("Escape");
           await page.waitForTimeout(700);
-          if (await page.evaluate(() => Boolean(document.querySelector("ui-drawer-content[data-open]")))) problems.push(`${label}: Escape did not close the drawer`);
+          if (await page.evaluate(() => Boolean(document.querySelector("ui-drawer-content[data-open]")))) {
+            problems.push(`${label}: Escape did not close the drawer`);
+            menuProblems.push(`${label}: Escape did not close the drawer`);
+          }
+          manifestCells.push({
+            item: name,
+            theme,
+            key: "menu-drawer",
+            file: basename(menuPath),
+            width: 390,
+            activeTheme,
+            httpStatus: response?.status() ?? 0,
+            overflow: 0,
+            textHash: hashText(menuText),
+            notJudgedCount: 0,
+            problems: menuProblems,
+          });
         }
       }
 
       if (flag("--stress")) {
-        await open(page, name, theme);
+        const stressProblems = [];
+        const recordStressProblem = (msg) => {
+          problems.push(msg);
+          stressProblems.push(msg);
+        };
+        const stressResponse = await open(page, name, theme);
+        if (stressResponse?.status() !== 200) recordStressProblem(`${label} (stress): HTTP ${stressResponse?.status() ?? 0}`);
+        const stressActiveTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme") || document.documentElement.getAttribute("data-style") || "default");
+        if (!paths && theme !== "default" && stressActiveTheme !== theme) {
+          recordStressProblem(`${label} (stress): requested theme "${theme}" fell back to "${stressActiveTheme}"`);
+        }
         await page.evaluate(stress);
         const stressed = await overflowOf(page);
-        if (stressed > 0) problems.push(`${label}: ${stressed}px horizontal overflow with long copy`);
-        for (const day of await page.evaluate(clippedDayLinks)) problems.push(`${label}: clipped day link with long copy "${day}"`);
+        if (stressed > 0) recordStressProblem(`${label}: ${stressed}px horizontal overflow with long copy`);
+        for (const day of await page.evaluate(clippedDayLinks)) recordStressProblem(`${label}: clipped day link with long copy "${day}"`);
         // The stress pass breaks every image on purpose, so only the text is checked here.
         const { touching, clipped } = await page.evaluate(inspect, { whole: fullPage, media: false });
-        for (const touch of touching) problems.push(`${label}: display text lines touch with long copy: ${touch}`);
-        for (const cut of clipped) problems.push(`${label}: display text clipped with long copy: ${cut}`);
+        for (const touch of touching) recordStressProblem(`${label}: display text lines touch with long copy: ${touch}`);
+        for (const cut of clipped) recordStressProblem(`${label}: display text clipped with long copy: ${cut}`);
+        const stressedText = await page.evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").trim());
         const stressPath = `${out}/${slug(name)}-${theme}-${viewport.width}-stress.png`;
         await page.screenshot({ path: stressPath, fullPage });
         shots.set(`${name}|${theme}|${viewport.width}-stress`, stressPath);
+        manifestCells.push({
+          item: name,
+          theme,
+          key: `${viewport.width}-stress`,
+          file: basename(stressPath),
+          width: viewport.width,
+          activeTheme: stressActiveTheme,
+          httpStatus: stressResponse?.status() ?? 0,
+          overflow: stressed,
+          textHash: hashText(stressedText),
+          notJudgedCount: 0,
+          problems: stressProblems,
+        });
       }
     }
   }
   await page.close();
 }
 
+const globalProblems = [];
 if (flag("--contrast")) {
   // Blocks color everything through these tokens, so their pairs bound the contrast a block can have.
   const pairs = [
@@ -475,7 +595,18 @@ if (flag("--contrast")) {
   ];
   const page = await browser.newPage();
   for (const theme of themes) {
-    await open(page, targets[0], theme);
+    const contrastResponse = await open(page, targets[0], theme);
+    if (contrastResponse?.status() !== 200) {
+      const msg = `contrast ${theme}: HTTP ${contrastResponse?.status() ?? 0}`;
+      problems.push(msg);
+      globalProblems.push(msg);
+    }
+    const contrastActiveTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme") || document.documentElement.getAttribute("data-style") || "default");
+    if (!paths && theme !== "default" && contrastActiveTheme !== theme) {
+      const msg = `contrast ${theme}: requested theme "${theme}" fell back to "${contrastActiveTheme}"`;
+      problems.push(msg);
+      globalProblems.push(msg);
+    }
     const ratios = await page.evaluate((pairs) => {
       const probe = document.body.appendChild(document.createElement("i"));
       // A canvas resolves any CSS color (oklch, color-mix, hex) to sRGB channels.
@@ -497,7 +628,13 @@ if (flag("--contrast")) {
       });
     }, pairs);
     console.log(`contrast ${theme}: ${ratios.map(({ pair, ratio }) => `${pair} ${ratio}`).join(", ")}`);
-    for (const { pair, ratio, minimum } of ratios) if (ratio < minimum) problems.push(`contrast ${theme}: ${pair} is ${ratio}, needs ${minimum}`);
+    for (const { pair, ratio, minimum } of ratios) {
+      if (ratio < minimum) {
+        const msg = `contrast ${theme}: ${pair} is ${ratio}, needs ${minimum}`;
+        problems.push(msg);
+        globalProblems.push(msg);
+      }
+    }
   }
   await page.close();
 }
@@ -508,7 +645,7 @@ if (flag("--sheet")) {
   for (const name of targets) {
     const cells = [];
     for (const theme of themes)
-      for (const key of [...widths.map(({ width }) => `${width}`), "menu", ...widths.map(({ width }) => `${width}-stress`)]) {
+      for (const key of [...widths.map(({ width }) => `${width}`), "menu-popover", "menu-drawer", ...widths.map(({ width }) => `${width}-stress`)]) {
         const path = shots.get(`${name}|${theme}|${key}`);
         if (path) cells.push({ theme, key, data: (await readFile(path)).toString("base64") });
       }
@@ -526,6 +663,31 @@ if (flag("--sheet")) {
 }
 
 await browser.close();
+await writeFile(
+  `${out}/manifest.json`,
+  JSON.stringify(
+    {
+      schemaVersion: 1,
+      capturedAt: new Date().toISOString(),
+      base,
+      isPathsMode: Boolean(paths),
+      themes,
+      widths: widths.map(({ width }) => width),
+      anchors: flag("--anchors"),
+      items: targets,
+      globalProblems,
+      problems: [...problems],
+      cells: manifestCells,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+if (compareBase) {
+  const report = await compareManifests({ baseDir: compareBase, candidateDir: out, outDir: out });
+  console.log(`compared ${report.summary.total} cells (${report.summary.changed} visual shifts, ${report.summary.identical} identical, ${report.summary.added} new, ${report.summary.missing} missing) -> ${out}/compare.html`);
+  for (const warning of report.integrityWarnings) problems.push(`compare: ${warning}`);
+}
 console.log(`captured ${shots.size} screenshots in ${out}/${flag("--sheet") ? ` and ${targets.length} contact sheets` : ""}`);
 // Geometry the image and display-text checks don't model is listed, never guessed; it doesn't fail the run.
 if (notes.length) console.log(`${notes.join("\n")}\nnot judged: ${notes.length}`);

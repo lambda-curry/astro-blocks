@@ -13,12 +13,16 @@ Use this before changing a block's defaults and before every release. It gathers
 Run these with the dev server up (`npm run dev`):
 
 ```sh
-npm run check                                   # registry invariants: files, examples, banners, exact token fallbacks
+npm run check                                   # registry invariants: files, examples, banners, exact token fallbacks, zero emdash imports
+npm run shots -- --anchors --themes default,paper,ink --out qa/base --interact --stress
+npm run shots -- --anchors --themes default,paper,ink --out qa/cand --interact --stress --compare qa/base
 npm run shots -- --themes default,paper,ink,grove --widths 390,768,1024,1440 --out qa/<run> --sheet --interact --stress [names...]
 npm run shots -- --themes default,paper,ink,grove --contrast --out qa/<run>-contrast button
 npm run shots -- --themes default --css ":root{--radius-sm:0px;--radius-lg:0px}" --out qa/<run>-0px --sheet [names...]
 ```
 
+- `--anchors` captures the 10-block representative anchor set (`header-floating`, `hero-typographic`, `hero-immersive`, `collection`, `reading-article`, `price-board`, `inquiry-form`, `filter-collection`, `compare-tray`, `footer-cta`). Every run writes `<out>/manifest.json` and verifies non-default themes do not silently fall back to `default`.
+- `--compare <base-dir>` joins baseline and candidate manifests by `(item, theme, key)` and writes `<out>/compare.html` (paired **Before | After** review sheets) plus `compare-manifest.json`. Visual shifts are informational, never a brittle pixel-diff gate; missing cells, theme fallbacks, and hard layout/a11y defects still fail.
 - `qa/<run>/sheet-<name>.png` holds one contact sheet per block. Each theme gets a row with a render at each `--widths` step (390 and 1440 when omitted), the open menu, and the long-copy renders.
 - The command prints problems and exits 1 when it finds any:
   - an HTTP error;
