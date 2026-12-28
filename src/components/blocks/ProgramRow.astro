@@ -6,6 +6,8 @@
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends Omit<HTMLAttributes<"li">, "title"> {
+  /** Optional date or recurrence label shown above the time, e.g. "Fridays · Jan 9, 16, 23, 30" or "Sat, Jan 3". */
+  date?: string;
   /** Start time or day/time label, e.g. "Tue 9:00 am" or "19:30". */
   time: string;
   /** Optional end time, e.g. "21:15". */
@@ -30,6 +32,7 @@ interface Props extends Omit<HTMLAttributes<"li">, "title"> {
 }
 
 const {
+  date,
   time,
   end,
   datetime,
@@ -52,8 +55,10 @@ const hasBody = Astro.slots.has("default");
 
 <li {...attrs} class:list={["pr-row", "ab-row", { "is-break": kind === "break" }, className]}>
   <div class="pr-time ab-row__measure">
-    {datetime ? <time datetime={datetime}>{time}</time> : <span>{time}</span>}
-    {end && <span class="pr-end">–{end}</span>}
+    {date && <span class="pr-date">{date}</span>}
+    <span class="pr-range">
+      {datetime ? <time datetime={datetime}>{time}</time> : <span>{time}</span>}{end && <span class="pr-end">–{end}</span>}
+    </span>
   </div>
 
   <div class="pr-main ab-row__main">
@@ -97,14 +102,28 @@ const hasBody = Astro.slots.has("default");
   }
 
   .pr-time {
+    display: grid;
+    gap: 0.15rem;
     font-weight: var(--weight-action, 600);
     color: var(--color-accent, #1f4f5f);
+    line-height: 1.35;
     white-space: normal;
   }
 
+  .pr-date {
+    color: var(--color-text, #1b1f22);
+    font-weight: var(--weight-action, 600);
+  }
+
+  .pr-range {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+
   .pr-end {
-    color: var(--color-muted, #555c62);
-    font-weight: 400;
+    color: inherit;
+    font-weight: inherit;
   }
 
   .pr-head {

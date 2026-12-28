@@ -9,6 +9,7 @@ import "../../styles/primitives/section-layout.css";
 import ProgramRow from "./ProgramRow.astro";
 
 interface Session {
+  date?: string;
   time: string;
   end?: string;
   datetime?: string;
@@ -76,6 +77,7 @@ const hasAfter = Astro.slots.has("after");
       ) : (
         sessions.map((session) => (
           <ProgramRow
+            date={session.date}
             time={session.time}
             end={session.end}
             datetime={session.datetime}
