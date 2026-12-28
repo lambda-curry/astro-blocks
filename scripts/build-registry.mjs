@@ -295,6 +295,14 @@ function moduleSpecifiers(filePath, source) {
       const spec = node.source?.value ?? node.argument?.literal?.value;
       if (typeof spec === "string") found.push(spec);
     }
+    if (
+      node.type === "TSImportEqualsDeclaration" &&
+      node.moduleReference?.type === "TSExternalModuleReference" &&
+      node.moduleReference.expression?.type === "Literal" &&
+      typeof node.moduleReference.expression.value === "string"
+    ) {
+      found.push(node.moduleReference.expression.value);
+    }
     for (const value of Object.values(node)) walk(value);
   };
   walk(ast);

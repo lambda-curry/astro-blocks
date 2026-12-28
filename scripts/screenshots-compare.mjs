@@ -211,7 +211,8 @@ export function renderCompareHtml(report) {
           const candImg = row.candFile
             ? `<img src="${esc(encodePathUrl(row.candFile))}" alt="${esc(item)} candidate ${esc(row.theme)} ${esc(row.state)}" loading="lazy" />`
             : `<div class="empty">Missing in candidate</div>`;
-          const filterKind = row.status === "paired" && row.identicalBytes && !row.themeMismatch && !row.candMeta?.problems?.length ? "unchanged" : "changed";
+          const filterKind =
+            row.status === "paired" && row.identicalBytes && !row.contentChanged && !row.themeMismatch && !row.candMeta?.problems?.length ? "unchanged" : "changed";
 
           return `<article class="pair" data-kind="${filterKind}">
             <header class="pair-head">

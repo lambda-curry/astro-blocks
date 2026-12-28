@@ -556,7 +556,7 @@ for (const viewport of widths) {
         if (stressed > 0) recordStressProblem(`${label}: ${stressed}px horizontal overflow with long copy`);
         for (const day of await page.evaluate(clippedDayLinks)) recordStressProblem(`${label}: clipped day link with long copy "${day}"`);
         // The stress pass breaks every image on purpose, so only the text is checked here.
-        const { touching, clipped } = await page.evaluate(inspect, { whole: fullPage, media: false });
+        const { touching, clipped, notJudged: stressNotJudged } = await page.evaluate(inspect, { whole: fullPage, media: false });
         for (const touch of touching) recordStressProblem(`${label}: display text lines touch with long copy: ${touch}`);
         for (const cut of clipped) recordStressProblem(`${label}: display text clipped with long copy: ${cut}`);
         const stressedText = await page.evaluate(() => (document.body?.innerText || "").replace(/\s+/g, " ").trim());
@@ -573,7 +573,7 @@ for (const viewport of widths) {
           httpStatus: stressResponse?.status() ?? 0,
           overflow: stressed,
           textHash: hashText(stressedText),
-          notJudgedCount: 0,
+          notJudgedCount: stressNotJudged.length,
           problems: stressProblems,
         });
       }
