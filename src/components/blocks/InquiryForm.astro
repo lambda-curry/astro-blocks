@@ -309,8 +309,66 @@ const effectiveNotice =
       }
     }
 
+    type PendingUiSelectRestore = {
+      candidate: string | string[] | null;
+      isMultiple: boolean;
+      initialAttr: string | null;
+      initialDefaultAttr: string | null;
+      expectedInitial: string | string[] | null;
+      intervened: boolean;
+    };
+    const pendingUiSelectRestores = new WeakMap<UiSelectEl, PendingUiSelectRestore>();
+
+    function getEnabledUiSelectValues(el: UiSelectEl): Set<string> {
+      return new Set(
+        Array.from(el.querySelectorAll("ui-select-item"))
+          .filter((item) => !item.hasAttribute("disabled"))
+          .map((item) => item.getAttribute("value"))
+          .filter((v): v is string => v !== null && v.length > 0),
+      );
+    }
+
+    function filterRestorableUiSelectValue(
+      el: UiSelectEl,
+      candidate: string | string[] | null,
+      isMultiple: boolean,
+    ): { apply: boolean; value: string | string[] | null } {
+      const validValues = getEnabledUiSelectValues(el);
+      if (isMultiple) {
+        if (Array.isArray(candidate) && candidate.length === 0) return { apply: true, value: [] };
+        if (!Array.isArray(candidate)) return { apply: false, value: null };
+        const filtered = candidate.filter((entry) => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
+        return filtered.length > 0 ? { apply: true, value: filtered } : { apply: false, value: null };
+      }
+      if (candidate === null) return { apply: true, value: null };
+      if (typeof candidate === "string" && candidate.length > 0 && validValues.has(candidate)) {
+        return { apply: true, value: candidate };
+      }
+      return { apply: false, value: null };
+    }
+
+    function sameUiSelectValue(a: string | string[] | null | undefined, b: string | string[] | null): boolean {
+      const normA = a === undefined || a === "" ? null : a;
+      const normB = b === "" ? null : b;
+      if (Array.isArray(normA) || Array.isArray(normB)) {
+        if (!Array.isArray(normA) || !Array.isArray(normB)) return false;
+        return normA.length === normB.length && normA.every((v, i) => v === normB[i]);
+      }
+      return normA === normB;
+    }
+
     function readUiSelectValue(el: UiSelectEl): string | string[] | null {
       if (el.value !== undefined) return el.value;
+      const pending = pendingUiSelectRestores.get(el);
+      if (
+        pending &&
+        !pending.intervened &&
+        el.getAttribute("value") === pending.initialAttr &&
+        el.getAttribute("default-value") === pending.initialDefaultAttr
+      ) {
+        const checked = filterRestorableUiSelectValue(el, pending.candidate, pending.isMultiple);
+        if (checked.apply) return checked.value;
+      }
       return el.getAttribute("value") ?? el.getAttribute("default-value");
     }
 
@@ -333,67 +391,74 @@ const effectiveNotice =
       return undefined;
     }
 
-    function applyUiSelectValue(el: UiSelectEl, restored: string | string[] | null) {
+    function applyUiSelectValue(el: UiSelectEl, restored: string | string[] | null, isMultiple: boolean) {
       if (typeof customElements !== "undefined" && customElements.get("ui-select")) {
-        el.value = restored;
+        const checked = filterRestorableUiSelectValue(el, restored, isMultiple);
+        if (checked.apply) el.value = checked.value;
         return;
       }
-      let intervened = false;
+      const initialAttr = el.getAttribute("value");
+      const initialDefaultAttr = el.getAttribute("default-value");
+      const rawInitial = initialAttr ?? initialDefaultAttr;
+      const expectedInitial: string | string[] | null = isMultiple
+        ? rawInitial
+          ? rawInitial.split(",").map((part) => part.trim()).filter(Boolean)
+          : []
+        : rawInitial && rawInitial.length > 0
+          ? rawInitial
+          : null;
+
+      const entry: PendingUiSelectRestore = {
+        candidate: restored,
+        isMultiple,
+        initialAttr,
+        initialDefaultAttr,
+        expectedInitial,
+        intervened: false,
+      };
+      pendingUiSelectRestores.set(el, entry);
+
       const markIntervened = () => {
-        intervened = true;
+        entry.intervened = true;
       };
       el.addEventListener("input", markIntervened);
       el.addEventListener("change", markIntervened);
       el.addEventListener("valuechange", markIntervened);
-
-      const initialAttr = el.getAttribute("value");
-      const initialDefaultAttr = el.getAttribute("default-value");
-      const initialVal = initialAttr ?? initialDefaultAttr ?? null;
 
       if (typeof customElements !== "undefined" && typeof customElements.whenDefined === "function") {
         void customElements.whenDefined("ui-select").then(() => {
           el.removeEventListener("input", markIntervened);
           el.removeEventListener("change", markIntervened);
           el.removeEventListener("valuechange", markIntervened);
-          if (!el.isConnected || intervened) return;
+          pendingUiSelectRestores.delete(el);
+          if (!el.isConnected || entry.intervened) return;
           if (el.getAttribute("value") !== initialAttr || el.getAttribute("default-value") !== initialDefaultAttr) return;
-          const liveVal = el.value;
-          if (typeof liveVal === "string" && liveVal !== initialVal) return;
-          el.value = restored;
+          if (!sameUiSelectValue(el.value, expectedInitial)) return;
+          const checked = filterRestorableUiSelectValue(el, restored, isMultiple);
+          if (!checked.apply) return;
+          el.value = checked.value;
         });
       }
     }
 
     function restoreUiSelectValue(el: UiSelectEl, fieldName: string, saved: unknown, offsets: Map<string, number>) {
       const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
-      const validValues = new Set(
-        Array.from(el.querySelectorAll("ui-select-item"))
-          .filter((item) => !item.hasAttribute("disabled") || item.getAttribute("disabled") === "false")
-          .map((item) => item.getAttribute("value"))
-          .filter((v): v is string => v !== null && v.length > 0),
-      );
 
       if (isMultiple) {
         const rawList = Array.isArray(saved) ? saved : typeof saved === "string" ? (saved.length > 0 ? [saved] : []) : null;
         if (rawList === null) return;
-        if (rawList.length === 0) {
-          applyUiSelectValue(el, []);
-          return;
-        }
-        const filtered = rawList.filter((entry): entry is string => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
-        if (filtered.length === 0) return;
-        applyUiSelectValue(el, filtered);
+        const checked = filterRestorableUiSelectValue(el, rawList, true);
+        if (!checked.apply) return;
+        applyUiSelectValue(el, checked.value, true);
         return;
       }
 
       const rawSingle = takeSingleSaved(fieldName, saved, offsets);
       if (rawSingle === undefined) return;
-      if (rawSingle.length === 0) {
-        applyUiSelectValue(el, null);
-        return;
-      }
-      if (!validValues.has(rawSingle)) return;
-      applyUiSelectValue(el, rawSingle);
+      const candidate = rawSingle.length === 0 ? null : rawSingle;
+      const checked = filterRestorableUiSelectValue(el, candidate, false);
+      if (!checked.apply) return;
+      applyUiSelectValue(el, checked.value, false);
     }
 
     try {
