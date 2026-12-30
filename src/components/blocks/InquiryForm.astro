@@ -323,43 +323,77 @@ const effectiveNotice =
       });
     }
 
-    function restoreUiSelectValue(el: UiSelectEl, saved: unknown) {
-      const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
-      const domItems = Array.from(el.querySelectorAll("ui-select-item"));
-      const validValues =
-        domItems.length > 0
-          ? new Set(domItems.map((item) => item.getAttribute("value")).filter((v): v is string => v !== null))
-          : null;
-
-      let restored: string | string[] | null = null;
-      if (isMultiple) {
-        const rawList = Array.isArray(saved) ? saved : typeof saved === "string" ? [saved] : [];
-        const filtered = rawList.filter(
-          (entry): entry is string => typeof entry === "string" && entry.length > 0 && (!validValues || validValues.has(entry)),
-        );
-        if (filtered.length === 0) return;
-        restored = filtered;
-      } else {
-        const rawSingle =
-          typeof saved === "string" ? saved : Array.isArray(saved) && typeof saved[0] === "string" ? saved[0] : "";
-        if (rawSingle.length === 0) return;
-        if (validValues && !validValues.has(rawSingle)) return;
-        restored = rawSingle;
+    function takeSingleSaved(fieldName: string, saved: unknown, offsets: Map<string, number>): string | undefined {
+      if (typeof saved === "string") return saved;
+      if (Array.isArray(saved)) {
+        const idx = offsets.get(fieldName) ?? 0;
+        offsets.set(fieldName, idx + 1);
+        return typeof saved[idx] === "string" ? saved[idx] : undefined;
       }
+      return undefined;
+    }
 
+    function applyUiSelectValue(el: UiSelectEl, restored: string | string[] | null) {
       if (typeof customElements !== "undefined" && customElements.get("ui-select")) {
         el.value = restored;
         return;
       }
-      if (typeof restored === "string") {
-        el.setAttribute("value", restored);
-      }
+      let intervened = false;
+      const markIntervened = () => {
+        intervened = true;
+      };
+      el.addEventListener("input", markIntervened);
+      el.addEventListener("change", markIntervened);
+      el.addEventListener("valuechange", markIntervened);
+
+      const initialAttr = el.getAttribute("value");
+      const initialDefaultAttr = el.getAttribute("default-value");
+      const initialVal = initialAttr ?? initialDefaultAttr ?? null;
+
       if (typeof customElements !== "undefined" && typeof customElements.whenDefined === "function") {
         void customElements.whenDefined("ui-select").then(() => {
-          if (!el.isConnected) return;
+          el.removeEventListener("input", markIntervened);
+          el.removeEventListener("change", markIntervened);
+          el.removeEventListener("valuechange", markIntervened);
+          if (!el.isConnected || intervened) return;
+          if (el.getAttribute("value") !== initialAttr || el.getAttribute("default-value") !== initialDefaultAttr) return;
+          const liveVal = el.value;
+          if (typeof liveVal === "string" && liveVal !== initialVal) return;
           el.value = restored;
         });
       }
+    }
+
+    function restoreUiSelectValue(el: UiSelectEl, fieldName: string, saved: unknown, offsets: Map<string, number>) {
+      const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
+      const validValues = new Set(
+        Array.from(el.querySelectorAll("ui-select-item"))
+          .filter((item) => !item.hasAttribute("disabled") || item.getAttribute("disabled") === "false")
+          .map((item) => item.getAttribute("value"))
+          .filter((v): v is string => v !== null && v.length > 0),
+      );
+
+      if (isMultiple) {
+        const rawList = Array.isArray(saved) ? saved : typeof saved === "string" ? (saved.length > 0 ? [saved] : []) : null;
+        if (rawList === null) return;
+        if (rawList.length === 0) {
+          applyUiSelectValue(el, []);
+          return;
+        }
+        const filtered = rawList.filter((entry): entry is string => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
+        if (filtered.length === 0) return;
+        applyUiSelectValue(el, filtered);
+        return;
+      }
+
+      const rawSingle = takeSingleSaved(fieldName, saved, offsets);
+      if (rawSingle === undefined) return;
+      if (rawSingle.length === 0) {
+        applyUiSelectValue(el, null);
+        return;
+      }
+      if (!validValues.has(rawSingle)) return;
+      applyUiSelectValue(el, rawSingle);
     }
 
     try {
@@ -378,7 +412,7 @@ const effectiveNotice =
             if (!fieldName || !Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
             const saved = fieldsRecord[fieldName];
             if (isUiSelect(el)) {
-              restoreUiSelectValue(el, saved);
+              restoreUiSelectValue(el, fieldName, saved, fieldOffsets);
               return;
             }
             if (el instanceof HTMLInputElement) {
@@ -411,26 +445,15 @@ const effectiveNotice =
                   opt.selected = vals.includes(opt.value);
                 });
               } else {
-                const val =
-                  typeof saved === "string"
-                    ? saved
-                    : Array.isArray(saved) && typeof saved[0] === "string"
-                      ? saved[0]
-                      : null;
-                if (val !== null && Array.from(el.options).some((opt) => opt.value === val)) {
+                const val = takeSingleSaved(fieldName, saved, fieldOffsets);
+                if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
                   el.value = val;
                 }
               }
               return;
             }
-            if (typeof saved === "string") {
-              el.value = saved;
-            } else if (Array.isArray(saved)) {
-              const idx = fieldOffsets.get(fieldName) ?? 0;
-              const entry = saved[idx];
-              if (typeof entry === "string") el.value = entry;
-              fieldOffsets.set(fieldName, idx + 1);
-            }
+            const val = takeSingleSaved(fieldName, saved, fieldOffsets);
+            if (val !== undefined) el.value = val;
           });
         }
       }
@@ -531,31 +554,43 @@ const effectiveNotice =
         else payload[name] = value;
       };
       const payload: Record<string, string | string[]> = {};
+      const emptyArrayCandidates = new Set<string>();
       controls.forEach((el) => {
         const fieldName = el.getAttribute("name") || el.name;
         if (!fieldName) return;
         if (isUiSelect(el)) {
+          const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
           const raw = readUiSelectValue(el);
-          if (Array.isArray(raw)) {
-            raw.forEach((entry) => {
-              if (typeof entry === "string" && entry.length > 0) appendValue(fieldName, entry);
-            });
-          } else if (typeof raw === "string" && raw.length > 0) {
-            appendValue(fieldName, raw);
+          if (isMultiple) {
+            const values = Array.isArray(raw) ? raw.filter((entry): entry is string => typeof entry === "string" && entry.length > 0) : [];
+            if (values.length > 0) values.forEach((entry) => appendValue(fieldName, entry));
+            else emptyArrayCandidates.add(fieldName);
+          } else {
+            appendValue(fieldName, typeof raw === "string" ? raw : "");
           }
           return;
         }
         if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
-          if (!el.checked) return;
+          if (!el.checked) {
+            emptyArrayCandidates.add(fieldName);
+            return;
+          }
           if (el.type === "checkbox") appendValue(fieldName, el.value);
           else payload[fieldName] = el.value;
           return;
         }
         if (el instanceof HTMLSelectElement && el.multiple) {
-          Array.from(el.selectedOptions).forEach((opt) => appendValue(fieldName, opt.value));
+          const selected = Array.from(el.selectedOptions);
+          if (selected.length > 0) selected.forEach((opt) => appendValue(fieldName, opt.value));
+          else emptyArrayCandidates.add(fieldName);
           return;
         }
         appendValue(fieldName, el.value.trim());
+      });
+      emptyArrayCandidates.forEach((fieldName) => {
+        if (!Object.prototype.hasOwnProperty.call(payload, fieldName)) {
+          payload[fieldName] = [];
+        }
       });
 
       let saved = false;
