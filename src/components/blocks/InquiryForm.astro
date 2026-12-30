@@ -231,6 +231,56 @@ const effectiveNotice =
       return control.getAttribute("name") || "This field";
     }
 
+    interface UiSelectEl extends HTMLElement {
+      name?: string;
+      value?: string | string[] | null;
+      willValidate?: boolean;
+      validationMessage?: string;
+      checkValidity?: () => boolean;
+      api?: { focus?: () => void };
+    }
+    type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    type FormControl = NativeControl | UiSelectEl;
+
+    function isUiSelect(el: Element): el is UiSelectEl {
+      return el.localName === "ui-select";
+    }
+
+    function isControlDisabled(el: FormControl): boolean {
+      return el.matches(":disabled") || el.hasAttribute("disabled") || Boolean(el.closest("fieldset:disabled"));
+    }
+
+    function setControlInvalid(el: FormControl, invalid: boolean) {
+      const trigger = isUiSelect(el) ? el.querySelector<HTMLElement>("ui-select-trigger button") : null;
+      if (invalid) {
+        el.setAttribute("aria-invalid", "true");
+        trigger?.setAttribute("aria-invalid", "true");
+      } else {
+        el.removeAttribute("aria-invalid");
+        trigger?.removeAttribute("aria-invalid");
+      }
+    }
+
+    function focusControl(control: HTMLElement) {
+      if (isUiSelect(control)) {
+        const trigger = control.querySelector<HTMLElement>("ui-select-trigger button");
+        if (trigger) {
+          trigger.focus();
+          return;
+        }
+        if (typeof control.api?.focus === "function") {
+          control.api.focus();
+          return;
+        }
+      }
+      control.focus();
+    }
+
+    function readUiSelectValue(el: UiSelectEl): string | string[] | null {
+      if (el.value !== undefined) return el.value;
+      return el.getAttribute("default-value") ?? el.getAttribute("value");
+    }
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       clearEl(alertBox);
@@ -238,15 +288,35 @@ const effectiveNotice =
       alertBox.hidden = true;
       receiptBox.hidden = true;
 
-      const controls = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input, textarea, select")).filter(
-        (el) => !el.matches(":disabled") && el.type !== "hidden" && el.type !== "submit" && el.type !== "button",
-      );
+      const controls = Array.from(form.querySelectorAll<FormControl>("input, textarea, select, ui-select")).filter((el) => {
+        if (isControlDisabled(el)) return false;
+        if (isUiSelect(el)) return true;
+        if (el.closest("ui-select-input")) return false;
+        return el.type !== "hidden" && el.type !== "submit" && el.type !== "button";
+      });
 
       const problems: Array<{ id: string; message: string }> = [];
       const seenRadioGroups = new Set<string>();
 
       controls.forEach((el) => {
-        el.removeAttribute("aria-invalid");
+        setControlInvalid(el, false);
+        if (isUiSelect(el)) {
+          const raw = readUiSelectValue(el);
+          const hasValue = Array.isArray(raw)
+            ? raw.some((entry) => typeof entry === "string" && entry.trim().length > 0)
+            : typeof raw === "string" && raw.trim().length > 0;
+          let msg = "";
+          if (el.hasAttribute("required") && !hasValue) {
+            msg = `Select ${labelFor(el).toLowerCase()}.`;
+          } else if (typeof el.checkValidity === "function" && !el.checkValidity()) {
+            msg = el.validationMessage || `Select ${labelFor(el).toLowerCase()}.`;
+          }
+          if (msg) {
+            setControlInvalid(el, true);
+            problems.push({ id: ensureId(el), message: msg });
+          }
+          return;
+        }
         if (el instanceof HTMLInputElement && el.type === "radio") {
           const group = el.name;
           if (!group || seenRadioGroups.has(group)) return;
@@ -268,7 +338,7 @@ const effectiveNotice =
         const val = el.value.trim();
         let msg = "";
         if (el.hasAttribute("required") && !val) {
-          msg = `Enter ${labelFor(el).toLowerCase()}.`;
+          msg = el instanceof HTMLSelectElement ? `Select ${labelFor(el).toLowerCase()}.` : `Enter ${labelFor(el).toLowerCase()}.`;
         } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
           msg = "Enter a valid email address.";
         } else if (el.willValidate && !el.checkValidity()) {
@@ -293,6 +363,14 @@ const effectiveNotice =
           const a = document.createElement("a");
           a.href = `#${p.id}`;
           a.textContent = p.message;
+          a.addEventListener("click", (linkEvent) => {
+            const target = document.getElementById(p.id);
+            if (target && isUiSelect(target)) {
+              linkEvent.preventDefault();
+              target.scrollIntoView({ block: "nearest" });
+              focusControl(target);
+            }
+          });
           li.appendChild(a);
           list.appendChild(li);
         });
@@ -310,18 +388,30 @@ const effectiveNotice =
       };
       const payload: Record<string, string | string[]> = {};
       controls.forEach((el) => {
-        if (!el.name) return;
+        const fieldName = el.getAttribute("name") || el.name;
+        if (!fieldName) return;
+        if (isUiSelect(el)) {
+          const raw = readUiSelectValue(el);
+          if (Array.isArray(raw)) {
+            raw.forEach((entry) => {
+              if (typeof entry === "string" && entry.trim()) appendValue(fieldName, entry.trim());
+            });
+          } else if (typeof raw === "string" && raw.trim()) {
+            appendValue(fieldName, raw.trim());
+          }
+          return;
+        }
         if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
           if (!el.checked) return;
-          if (el.type === "checkbox") appendValue(el.name, el.value);
-          else payload[el.name] = el.value;
+          if (el.type === "checkbox") appendValue(fieldName, el.value);
+          else payload[fieldName] = el.value;
           return;
         }
         if (el instanceof HTMLSelectElement && el.multiple) {
-          Array.from(el.selectedOptions).forEach((opt) => appendValue(el.name, opt.value));
+          Array.from(el.selectedOptions).forEach((opt) => appendValue(fieldName, opt.value));
           return;
         }
-        appendValue(el.name, el.value.trim());
+        appendValue(fieldName, el.value.trim());
       });
 
       let saved = false;
@@ -357,7 +447,7 @@ const effectiveNotice =
       editBtn.addEventListener("click", () => {
         receiptBox.hidden = true;
         form.hidden = false;
-        controls[0]?.focus();
+        if (controls[0]) focusControl(controls[0]);
       });
 
       receiptBox.appendChild(heading);

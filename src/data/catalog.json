@@ -2921,6 +2921,165 @@
       "install": "npx shadcn@latest add lambda-curry/astro-blocks/field#v0.1.53"
     },
     {
+      "name": "select-field",
+      "title": "Select field",
+      "description": "Token-styled, keyboard-accessible @ui-sdk/web/select field with Field prop parity, automatic empty-value placeholder translation (unselected stays null so required works natively), optional clear button, disabled options, and light/dark/inverse/forced-colors menu polish.",
+      "category": "primitive",
+      "version": "0.1.0",
+      "tags": [
+        "select",
+        "dropdown",
+        "form",
+        "field",
+        "label",
+        "ui-sdk",
+        "accessible",
+        "clearable",
+        "booking",
+        "contact",
+        "interactive"
+      ],
+      "useWhen": "A form needs a styled, token-driven select menu whose open popup matches the site's light, dark, inverse or branded theme, or needs a clearable picker, keyboard typeahead, and disabled options—especially on pages that already use @ui-sdk/web primitives.",
+      "avoidWhen": "A simple form on a page with no other @ui-sdk/web primitives where a zero-JS native Field (type=\"select\") is sufficient, or when 2–5 short choices fit better as a visible ChoiceGroup.",
+      "summary": "styled @ui-sdk/web select field (label, name, options[{label,value,selected?,disabled?}], placeholder?, value?, clearable?, hint?, error?, required?)",
+      "placement": "inline",
+      "dependencies": [],
+      "npmDependencies": [
+        "@ui-sdk/core@0.1.0-beta.23",
+        "@ui-sdk/web@0.1.0-beta.23"
+      ],
+      "files": [
+        {
+          "target": "src/components/ui/SelectField.astro",
+          "bytes": 18236,
+          "sha256": "5b0dbdb09999ec738ef9a21d24a612405982ca53e65e8940bc19071a0e2086b4"
+        }
+      ],
+      "import": "../components/ui/SelectField.astro",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The visible label. Keep it short; put guidance in hint."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The submitted field name."
+        },
+        {
+          "name": "options",
+          "type": "Option[]",
+          "required": false,
+          "default": "[]",
+          "description": "Selectable options. A leading { label: \"Choose…\", value: \"\" } becomes placeholder and is omitted from items so unselected state stays null."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder shown while nothing is selected. Overrides an empty-value option's label."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "description": "Currently selected value. Empty string is treated as unselected so required validation works natively."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": false,
+          "description": "Guidance for the field, such as a format or what the answer is used for."
+        },
+        {
+          "name": "hintPosition",
+          "type": "\"below\" | \"above\"",
+          "required": false,
+          "default": "\"below\"",
+          "description": "Where to place hint: below keeps side-by-side controls top-aligned (default); above reads before choosing."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "description": "The error message for this field. Marks the control invalid and announces the message with it."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "description": "Keep the select focusable and submitted, while preventing changes."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show a clear button beside the trigger once a value is selected, resetting the value to null."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible label for the optional clear button."
+        },
+        {
+          "name": "optionalLabel",
+          "type": "string",
+          "required": false,
+          "description": "Visible optional cue, translated by the caller."
+        },
+        {
+          "name": "autocomplete",
+          "type": "string",
+          "required": false,
+          "description": "Autofill hint passed to ui-select, such as \"country\"."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "required": false,
+          "description": "Associated form id when the select sits outside its form."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "description": "The control's id, for the label and for error links such as href=\"#room\". Defaults to one derived from name."
+        },
+        {
+          "name": "errorLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Error:\"",
+          "description": "Read before the error message by screen readers, hidden on screen."
+        }
+      ],
+      "passthrough": [
+        "div"
+      ],
+      "types": {
+        "Option": "{ label: string; value: string; selected?: boolean; disabled?: boolean }"
+      },
+      "slots": [],
+      "clientScript": true,
+      "usage": "---\nimport SelectField from \"../components/ui/SelectField.astro\";\n---\n\n<div class=\"fields\">\n  <div class=\"row\">\n    <SelectField\n      label=\"Party size\"\n      name=\"party\"\n      required\n      options={[\n        { label: \"Choose…\", value: \"\" },\n        { label: \"1–2 people\", value: \"small\" },\n        { label: \"3–6 people\", value: \"medium\" },\n        { label: \"7 or more (private dining room by request)\", value: \"large\" },\n      ]}\n    />\n    <SelectField\n      label=\"Service window\"\n      name=\"window\"\n      clearable\n      optionalLabel=\"(optional)\"\n      value=\"afternoon\"\n      hint=\"Clear returns to the placeholder state.\"\n      options={[\n        { label: \"Any time\", value: \"\" },\n        { label: \"Morning (08:30–11:30)\", value: \"morning\" },\n        { label: \"Afternoon (13:00–16:30)\", value: \"afternoon\" },\n        { label: \"Weekend evening — fully booked\", value: \"weekend\", disabled: true },\n      ]}\n    />\n  </div>\n  <div class=\"row\">\n    <SelectField\n      label=\"Room\"\n      name=\"room\"\n      required\n      error=\"Choose a room before sending your request.\"\n      options={[\n        { label: \"Choose a room\", value: \"\" },\n        { label: \"Spool · $155 (step-free downstairs queen with walk-in shower)\", value: \"spool\" },\n        { label: \"Almanac · $145 (upstairs twin beds)\", value: \"almanac\" },\n        { label: \"Concertina · $185 (king bed with soaking tub)\", value: \"concertina\" },\n      ]}\n    />\n    <SelectField\n      label=\"Season\"\n      name=\"season\"\n      disabled\n      value=\"summer\"\n      hint=\"Online requests open for summer dates only.\"\n      options={[\n        { label: \"May 8 – October 18\", value: \"summer\" },\n        { label: \"Winter closure\", value: \"winter\" },\n      ]}\n    />\n  </div>\n</div>\n\n<style>\n  .fields {\n    container-type: inline-size;\n    display: grid;\n    gap: 1.5rem;\n    max-inline-size: 44rem;\n    padding-block: 3rem;\n  }\n  .row {\n    display: grid;\n    gap: 1.5rem;\n  }\n  @container (min-width: 32rem) {\n    .row {\n      grid-template-columns: repeat(2, minmax(0, 1fr));\n    }\n  }\n</style>\n",
+      "install": "npx shadcn@latest add lambda-curry/astro-blocks/select-field#v0.1.53"
+    },
+    {
       "name": "choice-group",
       "title": "Choice group",
       "description": "Radio or checkbox options as chips, a vertical list with descriptions, or structured tiles, with real radio/checkbox indicators, native keyboard navigation and 44px targets.",
@@ -10714,8 +10873,8 @@
       "files": [
         {
           "target": "src/components/blocks/InquiryForm.astro",
-          "bytes": 17586,
-          "sha256": "1b93ff3d348ca5f3e0f6fd7e207c55b2216f12d692f8ca5fbcab18599d657155"
+          "bytes": 21047,
+          "sha256": "b0f0d867de962c0b5c6d7298417276f1a407cefe95631725a77f116c60d12fd5"
         }
       ],
       "import": "../components/blocks/InquiryForm.astro",

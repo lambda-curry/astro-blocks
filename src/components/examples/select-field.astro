@@ -1,0 +1,77 @@
+---
+import SelectField from "../ui/SelectField.astro";
+---
+
+<div class="fields">
+  <div class="row">
+    <SelectField
+      label="Party size"
+      name="party"
+      required
+      options={[
+        { label: "Choose…", value: "" },
+        { label: "1–2 people", value: "small" },
+        { label: "3–6 people", value: "medium" },
+        { label: "7 or more (private dining room by request)", value: "large" },
+      ]}
+    />
+    <SelectField
+      label="Service window"
+      name="window"
+      clearable
+      optionalLabel="(optional)"
+      value="afternoon"
+      hint="Clear returns to the placeholder state."
+      options={[
+        { label: "Any time", value: "" },
+        { label: "Morning (08:30–11:30)", value: "morning" },
+        { label: "Afternoon (13:00–16:30)", value: "afternoon" },
+        { label: "Weekend evening — fully booked", value: "weekend", disabled: true },
+      ]}
+    />
+  </div>
+  <div class="row">
+    <SelectField
+      label="Room"
+      name="room"
+      required
+      error="Choose a room before sending your request."
+      options={[
+        { label: "Choose a room", value: "" },
+        { label: "Spool · $155 (step-free downstairs queen with walk-in shower)", value: "spool" },
+        { label: "Almanac · $145 (upstairs twin beds)", value: "almanac" },
+        { label: "Concertina · $185 (king bed with soaking tub)", value: "concertina" },
+      ]}
+    />
+    <SelectField
+      label="Season"
+      name="season"
+      disabled
+      value="summer"
+      hint="Online requests open for summer dates only."
+      options={[
+        { label: "May 8 – October 18", value: "summer" },
+        { label: "Winter closure", value: "winter" },
+      ]}
+    />
+  </div>
+</div>
+
+<style>
+  .fields {
+    container-type: inline-size;
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: 44rem;
+    padding-block: 3rem;
+  }
+  .row {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @container (min-width: 32rem) {
+    .row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
