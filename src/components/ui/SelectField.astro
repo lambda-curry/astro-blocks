@@ -1,0 +1,553 @@
+---
+// Astro Blocks — select-field — MIT — https://github.com/lambda-curry/astro-blocks
+import type { HTMLAttributes } from "astro/types";
+
+interface Option {
+  label: string;
+  value: string;
+  selected?: boolean;
+  disabled?: boolean;
+}
+
+interface Props extends Omit<HTMLAttributes<"div">, "id"> {
+  /** The visible label. Keep it short; put guidance in hint. */
+  label: string;
+  /** The submitted field name. */
+  name: string;
+  /** Selectable options. A leading { label: "Choose…", value: "" } becomes placeholder and is omitted from items so unselected state stays null. */
+  options?: Option[];
+  /** Placeholder shown while nothing is selected. Overrides an empty-value option's label. */
+  placeholder?: string;
+  /** Currently selected value. Empty string is treated as unselected so required validation works natively. */
+  value?: string;
+  /** Guidance for the field, such as a format or what the answer is used for. */
+  hint?: string;
+  /** Where to place hint: below keeps side-by-side controls top-aligned (default); above reads before choosing. */
+  hintPosition?: "below" | "above";
+  /** The error message for this field. Marks the control invalid and announces the message with it. */
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  /** Keep the select focusable and submitted, while preventing changes. */
+  readOnly?: boolean;
+  /** Show a clear button beside the trigger once a value is selected, resetting the value to null. */
+  clearable?: boolean;
+  /** Accessible label for the optional clear button. */
+  clearLabel?: string;
+  /** Visible optional cue, translated by the caller. */
+  optionalLabel?: string;
+  /** Autofill hint passed to ui-select, such as "country". */
+  autocomplete?: string;
+  /** Associated form id when the select sits outside its form. */
+  form?: string;
+  /** The control's id, for the label and for error links such as href="#room". Defaults to one derived from name. */
+  id?: string;
+  /** Read before the error message by screen readers, hidden on screen. */
+  errorLabel?: string;
+}
+
+const {
+  label,
+  name,
+  options = [],
+  placeholder,
+  value,
+  hint,
+  hintPosition = "below",
+  error,
+  required,
+  disabled,
+  readOnly,
+  clearable = false,
+  clearLabel,
+  optionalLabel,
+  autocomplete,
+  form,
+  id,
+  errorLabel = "Error:",
+  class: className,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
+  ...attrs
+} = Astro.props;
+
+// A name that is already a safe id is kept, so error links such as href="#room" stay predictable. Any other name
+// is cleaned and given a short hash of the original, so "billing[room]" and "billing-room" never share an id.
+const idFrom = (raw: string, fallback: string) => {
+  if (/^[A-Za-z][A-Za-z0-9_-]*$/.test(raw)) return raw;
+  let hash = 2166136261;
+  for (const char of raw) hash = Math.imul(hash ^ char.codePointAt(0)!, 16777619);
+  const clean = raw.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
+  return `${clean}-${(hash >>> 0).toString(36)}`;
+};
+
+const controlId = id ?? idFrom(name, "select-field");
+const hintId = hint ? `${controlId}-hint` : undefined;
+const errorId = error ? `${controlId}-error` : undefined;
+const describedByValue = [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined;
+const invalidValue = error ? ("true" as const) : ariaInvalid;
+
+// Native <select> callers pass a leading { label: "Choose…", value: "" } sentinel.
+// Translate ONLY empty-value entries into ui-select's placeholder and omit them from
+// <ui-select-item> so unselected state remains true null (native required/valueMissing works).
+// Deduplicate non-empty options by exact value (keeping first occurrence) so SSR and the
+// hydrated SDK stay 1:1 with zero duplicate item IDs or double aria-selected states.
+const emptyOption = options.find((opt) => opt.value === "");
+const seenOptionValues = new Set<string>();
+const selectableOptions: Option[] = [];
+for (const opt of options) {
+  if (opt.value === "" || seenOptionValues.has(opt.value)) continue;
+  seenOptionValues.add(opt.value);
+  selectableOptions.push(opt);
+}
+const resolvedPlaceholder = placeholder ?? emptyOption?.label ?? "Choose…";
+
+const explicitOption =
+  value !== undefined && value !== "" ? selectableOptions.find((opt) => opt.value === value) : undefined;
+const selectedOption = value === undefined ? selectableOptions.find((opt) => opt.selected) : undefined;
+const initialOption = explicitOption ?? selectedOption;
+const initialValue = initialOption?.value;
+const initialLabel = initialOption?.label ?? resolvedPlaceholder;
+const isInitiallyPlaceholder = initialOption === undefined;
+const resolvedClearLabel = clearLabel ?? `Clear ${label}`;
+---
+
+<div {...attrs} class:list={["field", "select-field", { invalid: error }, className]}>
+  <label for={controlId}>{label}{!required && optionalLabel && <span class="optional"> {optionalLabel}</span>}</label>
+  {hint && hintPosition === "above" && <p class="hint" id={hintId}>{hint}</p>}
+
+  <ui-select
+    id={controlId}
+    name={name}
+    placeholder={resolvedPlaceholder}
+    default-value={initialValue}
+    required={required || undefined}
+    disabled={disabled || undefined}
+    read-only={readOnly || undefined}
+    auto-complete={autocomplete}
+    form={form}
+    aria-invalid={invalidValue}
+  >
+    <div class:list={["trigger-row", { "is-clearable": clearable }]}>
+      <ui-select-trigger>
+        <button
+          type="button"
+          class="control trigger"
+          disabled={disabled || undefined}
+          aria-describedby={describedByValue}
+          aria-invalid={invalidValue}
+        >
+          <ui-select-value
+            class="trigger-value"
+            data-initial-label={initialLabel}
+            data-ssr-placeholder={isInitiallyPlaceholder ? "" : undefined}
+          ></ui-select-value>
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </ui-select-trigger>
+
+      {
+        clearable && (
+          <ui-select-clear>
+            <button
+              type="button"
+              class="clear-btn"
+              aria-label={resolvedClearLabel}
+              disabled={disabled || readOnly || undefined}
+              hidden={isInitiallyPlaceholder || disabled || readOnly || undefined}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </ui-select-clear>
+        )
+      }
+    </div>
+
+    <ui-select-content class="menu" side="bottom" align="start" side-offset="6" collision-padding="8" hidden>
+      <ui-select-list class="menu-list">
+        {
+          selectableOptions.map((option) => (
+            <ui-select-item class="menu-item" value={option.value} label={option.label} disabled={option.disabled || undefined}>
+              <span class="item-label">{option.label}</span>
+              <ui-select-item-indicator class="item-check" aria-hidden="true">✓</ui-select-item-indicator>
+            </ui-select-item>
+          ))
+        }
+      </ui-select-list>
+    </ui-select-content>
+  </ui-select>
+
+  {hint && hintPosition === "below" && <p class="hint" id={hintId}>{hint}</p>}
+  {
+    error && (
+      <p class="error" id={errorId}>
+        <span class="visually-hidden">{errorLabel} </span>
+        {error}
+      </p>
+    )
+  }
+</div>
+
+<script>
+  import "@ui-sdk/web/select";
+</script>
+
+<style>
+  /* Token-identical to Field.astro so SelectField beside Field aligns to the exact pixel in height,
+     border, radius, focus ring, and error bar across light, dark, inverse, and forced-colors themes. */
+  .field {
+    --_line: color-mix(in oklab, currentColor 60%, transparent);
+    --_error: var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
+    --_radius: var(--radius-field, var(--radius-sm, 0.375rem));
+    --_menu-inset: 0.35rem;
+    --_item-radius: min(var(--_radius), 14px);
+    --_menu-radius: calc(var(--_item-radius) + min(var(--_menu-inset) + 1px, var(--_item-radius) * 100));
+    overflow-wrap: anywhere;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    color: var(--color-text, #1b1f22);
+  }
+  @supports (color: light-dark(red, pink)) {
+    .field {
+      --_error: var(--color-error, light-dark(color-mix(in oklab, #e5383b 60%, currentColor), #ffb5aa));
+    }
+  }
+  .field.invalid {
+    border-inline-start: 3px solid var(--_error);
+    padding-inline-start: 0.75rem;
+  }
+  label {
+    font-family: var(--field-label-font);
+    letter-spacing: var(--field-label-tracking);
+    text-transform: var(--field-label-case);
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    font-weight: var(--weight-action, 600);
+    line-height: 1.35;
+  }
+  .optional {
+    font-weight: 400;
+    color: var(--color-muted, #555c62);
+  }
+  ui-select {
+    display: block;
+    flex: none;
+    min-inline-size: 0;
+  }
+  .trigger-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+    min-inline-size: 0;
+  }
+  ui-select-trigger,
+  ui-select-clear {
+    display: contents;
+  }
+  .control {
+    --_edge: var(--_line);
+    --_side: color-mix(in oklab, var(--_edge) calc(var(--field-frame, 1) * 100%), transparent);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+    min-block-size: 44px;
+    margin: 0;
+    padding: 0.6rem var(--field-inset, 0.75rem);
+    border: 1px solid;
+    border-color: var(--_side) var(--_side) var(--_edge);
+    border-radius: var(--_radius) var(--_radius) calc(var(--_radius) * var(--field-frame, 1)) calc(var(--_radius) * var(--field-frame, 1));
+    background: var(--field-bg, var(--color-bg, #ffffff));
+    color: inherit;
+    font: inherit;
+    /* 16px or more, so phones don't zoom into the field. */
+    font-size: max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)));
+    line-height: 1.4;
+    transition:
+      border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      box-shadow var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .trigger {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    block-size: max(44px, calc(1lh + 1.2rem + 2px));
+    text-align: start;
+    cursor: pointer;
+  }
+  .trigger-value {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .trigger-value[data-placeholder] {
+    color: var(--color-muted, #555c62);
+  }
+  /* SSR / pre-upgrade display: keep <ui-select-value> empty so @ui-sdk/web/select enables automatic value updates. */
+  ui-select:not(:defined) .trigger-value:empty::before {
+    content: attr(data-initial-label);
+  }
+  ui-select:not(:defined) .trigger-value[data-ssr-placeholder]:empty::before {
+    color: var(--color-muted, #555c62);
+  }
+  .chevron {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-block-start: -0.2rem;
+    margin-inline-end: 0.25rem;
+    border-block-end: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    rotate: 45deg;
+    transition: rotate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .trigger[data-open] .chevron {
+    margin-block-start: 0.2rem;
+    rotate: -135deg;
+  }
+  .trigger:dir(rtl) .chevron {
+    rotate: -45deg;
+  }
+  .trigger[data-open]:dir(rtl) .chevron {
+    rotate: 135deg;
+  }
+  .clear-btn {
+    --_edge: var(--_line);
+    --_side: color-mix(in oklab, var(--_edge) calc(var(--field-frame, 1) * 100%), transparent);
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    block-size: max(44px, calc(1lh + 1.2rem + 2px));
+    margin: 0;
+    padding: 0;
+    border: 1px solid;
+    border-color: var(--_side) var(--_side) var(--_edge);
+    border-radius: var(--_radius) var(--_radius) calc(var(--_radius) * var(--field-frame, 1)) calc(var(--_radius) * var(--field-frame, 1));
+    background: var(--field-bg, var(--color-bg, #ffffff));
+    color: var(--color-muted, #555c62);
+    font: inherit;
+    font-size: max(16px, var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)));
+    line-height: 1.4;
+    cursor: pointer;
+    transition:
+      border-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .clear-btn:hover:where(:not(:disabled)) {
+    --_edge: currentColor;
+    color: var(--color-text, #1b1f22);
+    background: var(--color-surface, #f3f4f1);
+  }
+  .clear-btn:focus-visible {
+    --_edge: var(--color-focus, #1f4f5f);
+    color: var(--color-text, #1b1f22);
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  .control:hover:where(:not(:disabled, [data-disabled])) {
+    --_edge: currentColor;
+  }
+  .control:focus-visible,
+  .trigger[data-open] {
+    --_edge: var(--color-focus, #1f4f5f);
+    box-shadow: inset 0 -1px 0 var(--_edge);
+  }
+  .control:focus-visible {
+    outline: 3px solid var(--color-focus, #1f4f5f);
+    outline-offset: 2px;
+  }
+  /* Dashed and muted rather than faded, so a disabled value stays readable. */
+  .control:is(:disabled, [data-disabled]) {
+    border-style: dashed;
+    color: var(--color-muted, #555c62);
+    -webkit-text-fill-color: currentColor;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  .trigger[data-readonly] {
+    cursor: default;
+  }
+
+  /* Popup menu: always opaque, concentrically rounded, responsive to trigger width and viewport edges. */
+  .menu[hidden],
+  .clear-btn[hidden],
+  .item-check[hidden] {
+    display: none !important;
+  }
+  .menu {
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--_menu-inset);
+    min-inline-size: min(var(--anchor-width, 14rem), calc(100vw - 1rem));
+    max-inline-size: min(max(var(--anchor-width, 14rem), 22rem), calc(100vw - 1rem), var(--available-width, calc(100vw - 1rem)));
+    max-block-size: min(18rem, var(--available-height, 18rem));
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg, #ffffff);
+    color: var(--color-text, #1b1f22);
+    border: 1px solid var(--_line);
+    border-radius: var(--_menu-radius);
+    box-shadow:
+      0 12px 28px color-mix(in oklab, var(--color-text, #1b1f22) 18%, transparent),
+      0 2px 6px color-mix(in oklab, var(--color-text, #1b1f22) 8%, transparent);
+    transform-origin: var(--transform-origin, top center);
+    transition:
+      opacity var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      transform var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .menu[data-starting-style],
+  .menu[data-ending-style] {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  .menu[data-side="top"][data-starting-style],
+  .menu[data-side="top"][data-ending-style] {
+    transform: translateY(4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu[data-starting-style],
+    .menu[data-ending-style],
+    .menu[data-side="top"][data-starting-style],
+    .menu[data-side="top"][data-ending-style] {
+      transform: none;
+    }
+  }
+  .menu-list {
+    display: grid;
+    gap: 0.15rem;
+    min-inline-size: 0;
+  }
+  .menu-item {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 44px;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--_item-radius);
+    color: var(--color-text, #1b1f22);
+    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    transition:
+      background-color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1)),
+      color var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .item-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .item-check {
+    justify-self: end;
+    font-size: 0.95em;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .menu-item[data-selected] {
+    font-weight: var(--weight-action, 600);
+    background: color-mix(in oklab, var(--color-accent, #1f4f5f) 10%, transparent);
+  }
+  .menu-item[data-highlighted] {
+    background: var(--color-accent, #1f4f5f);
+    color: var(--color-on-accent, #ffffff);
+  }
+  .menu[data-modality="keyboard"] .menu-item[data-highlighted] {
+    outline: 2px solid var(--color-focus, #1f4f5f);
+    outline-offset: -2px;
+  }
+  .menu-item[data-disabled] {
+    color: var(--color-muted, #555c62);
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .hint,
+  .error {
+    margin: 0;
+    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
+    line-height: 1.45;
+  }
+  .hint {
+    color: var(--color-muted, #555c62);
+  }
+  .error {
+    color: var(--_error);
+    font-weight: var(--weight-action, 600);
+  }
+  /* A server error, InquiryForm client error, or browser constraint validation after interaction. */
+  .invalid .control,
+  ui-select:user-invalid .control,
+  ui-select[aria-invalid="true"] .control,
+  .control[aria-invalid="true"] {
+    --_edge: var(--_error);
+    box-shadow:
+      inset 0 -1px 0 var(--_edge),
+      inset 0 0 0 calc(var(--field-frame, 1) * 1px) var(--_edge);
+  }
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .control,
+    .clear-btn {
+      border-color: ButtonBorder;
+      background: Field;
+      color: FieldText;
+      box-shadow: none;
+    }
+    .control:is(:disabled, [data-disabled]),
+    .clear-btn:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .control:focus-visible,
+    .clear-btn:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
+    .menu {
+      background: Canvas;
+      color: CanvasText;
+      border: 2px solid CanvasText;
+      box-shadow: none;
+    }
+    .menu-item {
+      color: CanvasText;
+    }
+    .menu-item[data-selected]:not([data-highlighted]) {
+      border: 1px solid CanvasText;
+    }
+    .menu-item[data-highlighted] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+      outline: 2px solid HighlightText;
+      outline-offset: -2px;
+    }
+    .menu-item[data-disabled] {
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+</style>
