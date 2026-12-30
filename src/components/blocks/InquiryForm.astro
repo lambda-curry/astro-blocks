@@ -195,555 +195,556 @@ const effectiveNotice =
 </section>
 
 <script is:inline>
-  (() => {
-    function isUiSelect(el) {
-      return el.localName === "ui-select";
-    }
+(() => {
+  function isUiSelect(el) {
+    return el.localName === "ui-select";
+  }
 
-    function isUiBoolAttr(el, attr) {
-      return el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
-    }
+  function isUiBoolAttr(el, attr) {
+    return el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
+  }
 
-    function isControlDisabled(el) {
-      if (!isUiSelect(el)) {
-        return el.matches(":disabled");
+  function isControlDisabled(el) {
+    if (!isUiSelect(el)) {
+      return el.matches(":disabled");
+    }
+    if (el.hasAttribute("disabled")) return true;
+    let fs = el.parentElement?.closest("fieldset[disabled]");
+    while (fs) {
+      const firstLegend = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
+      if (!firstLegend || !firstLegend.contains(el)) return true;
+      fs = fs.parentElement?.closest("fieldset[disabled]");
+    }
+    return false;
+  }
+
+  function focusControl(control) {
+    if (isUiSelect(control)) {
+      const trigger = control.querySelector("ui-select-trigger button, button");
+      if (trigger) {
+        trigger.focus();
+        return;
       }
-      if (el.hasAttribute("disabled")) return true;
-      let fs = el.parentElement?.closest("fieldset[disabled]");
-      while (fs) {
-        const firstLegend = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
-        if (!firstLegend || !firstLegend.contains(el)) return true;
-        fs = fs.parentElement?.closest("fieldset[disabled]");
+      if (typeof control.api?.focus === "function") {
+        control.api.focus();
+        return;
       }
-      return false;
     }
+    control.focus();
+  }
 
-    function focusControl(control) {
-      if (isUiSelect(control)) {
-        const trigger = control.querySelector("ui-select-trigger button, button");
-        if (trigger) {
-          trigger.focus();
-          return;
-        }
-        if (typeof control.api?.focus === "function") {
-          control.api.focus();
-          return;
+  document.querySelectorAll("[data-inquiry-form]").forEach((root) => {
+    if (root.dataset.ifLinkBound) return;
+    root.dataset.ifLinkBound = "1";
+    root.addEventListener("click", (event) => {
+      const targetEl = event.target instanceof Element ? event.target : null;
+      const link = targetEl?.closest('a[href^="#"]');
+      if (!link || !root.contains(link)) return;
+      const rawHash = link.getAttribute("href");
+      if (!rawHash || rawHash.length < 2) return;
+      const targetId = rawHash.slice(1);
+      let control = document.getElementById(targetId);
+      if (!control && targetId.includes("%")) {
+        try {
+          control = document.getElementById(decodeURIComponent(targetId));
+        } catch {
+          control = null;
         }
       }
-      control.focus();
-    }
-
-    document.querySelectorAll("[data-inquiry-form]").forEach((root) => {
-      if (root.dataset.ifLinkBound) return;
-      root.dataset.ifLinkBound = "1";
-      root.addEventListener("click", (event) => {
-        const targetEl = event.target instanceof Element ? event.target : null;
-        const link = targetEl?.closest('a[href^="#"]');
-        if (!link || !root.contains(link)) return;
-        const rawHash = link.getAttribute("href");
-        if (!rawHash || rawHash.length < 2) return;
-        const targetId = rawHash.slice(1);
-        let control = document.getElementById(targetId);
-        if (!control && targetId.includes("%")) {
-          try {
-            control = document.getElementById(decodeURIComponent(targetId));
-          } catch {
-            control = null;
-          }
-        }
-        if (!control || !isUiSelect(control)) return;
-        event.preventDefault();
-        control.scrollIntoView({ block: "nearest" });
-        focusControl(control);
-      });
+      if (!control || !isUiSelect(control)) return;
+      event.preventDefault();
+      control.scrollIntoView({ block: "nearest" });
+      focusControl(control);
     });
+  });
 
-    document.querySelectorAll('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
-      if (root.dataset.ifDraftBound) return;
-      root.dataset.ifDraftBound = "1";
+  document.querySelectorAll('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
+    if (root.dataset.ifDraftBound) return;
+    root.dataset.ifDraftBound = "1";
 
-      const form = root.querySelector("[data-if-form]");
-      const fieldset = root.querySelector("[data-if-enable-on-js]");
-      const alertBox = root.querySelector("[data-if-alert]");
-      const receiptBox = root.querySelector("[data-if-receipt]");
-      const storageKey = root.dataset.storageKey || "inquiry-draft";
-      if (!form || !alertBox || !receiptBox) return;
+    const form = root.querySelector("[data-if-form]");
+    const fieldset = root.querySelector("[data-if-enable-on-js]");
+    const alertBox = root.querySelector("[data-if-alert]");
+    const receiptBox = root.querySelector("[data-if-receipt]");
+    const storageKey = root.dataset.storageKey || "inquiry-draft";
+    if (!form || !alertBox || !receiptBox) return;
 
-      let ready = false;
-      let uid = 0;
-      const touchedSelects = new WeakSet();
+    let ready = false;
+    let uid = 0;
+    const touchedSelects = new WeakSet();
 
-      function ensureId(control) {
-        if (control.id) return control.id;
-        const slug = (control.getAttribute("name") || "field").replace(/[^a-z0-9_-]/gi, "-");
-        let candidate = `if-${rootIndex}-${slug}-${++uid}`;
-        while (document.getElementById(candidate)) candidate = `if-${rootIndex}-${slug}-${++uid}`;
-        control.id = candidate;
-        return candidate;
+    function ensureId(control) {
+      if (control.id) return control.id;
+      const slug = (control.getAttribute("name") || "field").replace(/[^a-z0-9_-]/gi, "-");
+      let candidate = `if-${rootIndex}-${slug}-${++uid}`;
+      while (document.getElementById(candidate)) candidate = `if-${rootIndex}-${slug}-${++uid}`;
+      control.id = candidate;
+      return candidate;
+    }
+
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function labelFor(control) {
+      const id = control.getAttribute("id");
+      if (id) {
+        const lbl = form.querySelector(`label[for="${CSS.escape(id)}"]`);
+        if (lbl?.textContent) return lbl.textContent.trim();
       }
+      const closestFieldset = control.closest("fieldset");
+      const legend = closestFieldset?.querySelector("legend");
+      if (legend?.textContent) return legend.textContent.trim();
+      return control.getAttribute("name") || "This field";
+    }
 
-      function clearEl(el) {
-        while (el.firstChild) el.removeChild(el.firstChild);
+    function setControlInvalid(el, invalid) {
+      const trigger = isUiSelect(el) ? el.querySelector("ui-select-trigger button, button") : null;
+      if (invalid) {
+        el.setAttribute("aria-invalid", "true");
+        trigger?.setAttribute("aria-invalid", "true");
+      } else {
+        el.removeAttribute("aria-invalid");
+        trigger?.removeAttribute("aria-invalid");
       }
+    }
 
-      function labelFor(control) {
-        const id = control.getAttribute("id");
-        if (id) {
-          const lbl = form.querySelector(`label[for="${CSS.escape(id)}"]`);
-          if (lbl?.textContent) return lbl.textContent.trim();
-        }
-        const closestFieldset = control.closest("fieldset");
-        const legend = closestFieldset?.querySelector("legend");
-        if (legend?.textContent) return legend.textContent.trim();
-        return control.getAttribute("name") || "This field";
-      }
-
-      function setControlInvalid(el, invalid) {
-        const trigger = isUiSelect(el) ? el.querySelector("ui-select-trigger button, button") : null;
-        if (invalid) {
-          el.setAttribute("aria-invalid", "true");
-          trigger?.setAttribute("aria-invalid", "true");
-        } else {
-          el.removeAttribute("aria-invalid");
-          trigger?.removeAttribute("aria-invalid");
-        }
-      }
-
-      function getEnabledUiSelectValues(el) {
-        const items = Array.from(el.querySelectorAll("ui-select-item"));
-        if (items.length > 0) {
-          return new Set(
-            items
-              .filter((item) => !item.hasAttribute("disabled"))
-              .map((item) => item.getAttribute("value"))
-              .filter((v) => v !== null && v.length > 0),
-          );
-        }
+    function getEnabledUiSelectValues(el) {
+      const items = Array.from(el.querySelectorAll("ui-select-item"));
+      if (items.length > 0) {
         return new Set(
-          Array.from(el.querySelectorAll("option"))
-            .filter((opt) => !opt.disabled)
-            .map((opt) => opt.value)
-            .filter((v) => v.length > 0),
+          items
+            .filter((item) => !item.hasAttribute("disabled"))
+            .map((item) => item.getAttribute("value"))
+            .filter((v) => v !== null && v.length > 0),
         );
       }
+      return new Set(
+        Array.from(el.querySelectorAll("option"))
+          .filter((opt) => !opt.disabled)
+          .map((opt) => opt.value)
+          .filter((v) => v.length > 0),
+      );
+    }
 
-      function getActiveControls() {
-        return Array.from(form.querySelectorAll("input, textarea, select, ui-select")).filter((el) => {
-          if (isControlDisabled(el)) return false;
-          if (isUiSelect(el)) return true;
-          if (el.closest("ui-select-input")) return false;
-          return el.type !== "hidden" && el.type !== "submit" && el.type !== "button" && el.type !== "reset";
-        });
+    function getActiveControls() {
+      return Array.from(form.querySelectorAll("input, textarea, select, ui-select")).filter((el) => {
+        if (isControlDisabled(el)) return false;
+        if (isUiSelect(el)) return true;
+        if (el.closest("ui-select-input")) return false;
+        return el.type !== "hidden" && el.type !== "submit" && el.type !== "button" && el.type !== "reset";
+      });
+    }
+
+    function takeSingleSaved(fieldName, saved, offsets) {
+      if (typeof saved === "string") return saved;
+      if (Array.isArray(saved)) {
+        const idx = offsets.get(fieldName) ?? 0;
+        offsets.set(fieldName, idx + 1);
+        return typeof saved[idx] === "string" ? saved[idx] : undefined;
       }
+      return undefined;
+    }
 
-      function takeSingleSaved(fieldName, saved, offsets) {
-        if (typeof saved === "string") return saved;
-        if (Array.isArray(saved)) {
-          const idx = offsets.get(fieldName) ?? 0;
-          offsets.set(fieldName, idx + 1);
-          return typeof saved[idx] === "string" ? saved[idx] : undefined;
-        }
-        return undefined;
+    function takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets) {
+      if (savedMulti && Object.prototype.hasOwnProperty.call(savedMulti, fieldName) && Array.isArray(savedMulti[fieldName])) {
+        const list = savedMulti[fieldName];
+        const idx = multiOffsets.get(fieldName) ?? 0;
+        multiOffsets.set(fieldName, idx + 1);
+        return Array.isArray(list[idx]) ? list[idx] : null;
       }
+      if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return null;
+      const saved = savedFields[fieldName];
+      if (Array.isArray(saved)) return saved;
+      if (typeof saved === "string") return saved.length > 0 ? [saved] : [];
+      return null;
+    }
 
-      function takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets) {
-        if (savedMulti && Object.prototype.hasOwnProperty.call(savedMulti, fieldName) && Array.isArray(savedMulti[fieldName])) {
-          const list = savedMulti[fieldName];
-          const idx = multiOffsets.get(fieldName) ?? 0;
-          multiOffsets.set(fieldName, idx + 1);
-          return Array.isArray(list[idx]) ? list[idx] : null;
-        }
-        if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return null;
-        const saved = savedFields[fieldName];
-        if (Array.isArray(saved)) return saved;
-        if (typeof saved === "string") return saved.length > 0 ? [saved] : [];
-        return null;
-      }
+    function restoreUiSelectValue(el, fieldName, fieldsRecord, multiRecord, offsets, multiOffsets) {
+      const isMultiple = isUiBoolAttr(el, "multiple");
+      const validValues = getEnabledUiSelectValues(el);
 
-      function restoreUiSelectValue(el, fieldName, fieldsRecord, multiRecord, offsets, multiOffsets) {
-        if (touchedSelects.has(el)) return;
-        const isMultiple = isUiBoolAttr(el, "multiple");
-        const validValues = getEnabledUiSelectValues(el);
-
-        if (isMultiple) {
-          const rawList = takeMultiSaved(fieldName, fieldsRecord, multiRecord, multiOffsets);
-          if (rawList === null) return;
-          if (rawList.length === 0) {
-            el.value = [];
-            return;
-          }
-          const filtered = rawList.filter((entry) => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
-          if (filtered.length > 0) el.value = filtered;
+      if (isMultiple) {
+        const rawList = takeMultiSaved(fieldName, fieldsRecord, multiRecord, multiOffsets);
+        if (touchedSelects.has(el) || rawList === null) return;
+        if (rawList.length === 0) {
+          el.value = [];
           return;
         }
-
-        if (!Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
-        const rawSingle = takeSingleSaved(fieldName, fieldsRecord[fieldName], offsets);
-        if (rawSingle === undefined) return;
-        if (rawSingle.length === 0) {
-          el.value = null;
-          return;
-        }
-        if (validValues.has(rawSingle)) {
-          el.value = rawSingle;
-        }
+        const filtered = rawList.filter((entry) => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
+        if (filtered.length > 0) el.value = filtered;
+        return;
       }
 
-      function restoreDraft() {
-        try {
-          const rawDraft = window.localStorage.getItem(storageKey);
-          if (!rawDraft) return;
-          const parsed = JSON.parse(rawDraft);
-          const savedFields =
-            parsed && typeof parsed === "object" && !Array.isArray(parsed)
-              ? parsed.fields
-              : undefined;
-          if (!savedFields || typeof savedFields !== "object" || Array.isArray(savedFields)) return;
-          const savedMulti =
-            parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.multiFields && typeof parsed.multiFields === "object" && !Array.isArray(parsed.multiFields)
-              ? parsed.multiFields
-              : null;
-          const fieldOffsets = new Map();
-          const multiOffsets = new Map();
-          getActiveControls().forEach((el) => {
-            const fieldName = el.getAttribute("name") || el.name;
-            if (!fieldName) return;
-            if (isUiSelect(el)) {
-              restoreUiSelectValue(el, fieldName, savedFields, savedMulti, fieldOffsets, multiOffsets);
-              return;
-            }
-            if (el instanceof HTMLSelectElement && el.multiple) {
-              const vals = takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets);
-              if (vals === null) return;
-              const cleanVals = vals.filter((entry) => typeof entry === "string");
-              Array.from(el.options).forEach((opt) => {
-                opt.selected = cleanVals.includes(opt.value);
-              });
-              return;
-            }
-            if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return;
-            const saved = savedFields[fieldName];
-            if (el instanceof HTMLInputElement) {
-              if (el.type === "file") return;
-              if (el.type === "checkbox") {
-                if (Array.isArray(saved)) {
-                  el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-                } else if (typeof saved === "string") {
-                  el.checked = saved === el.value;
-                }
-                return;
-              }
-              if (el.type === "radio") {
-                if (typeof saved === "string") {
-                  el.checked = saved === el.value;
-                } else if (Array.isArray(saved)) {
-                  el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-                }
-                return;
-              }
-            }
-            if (el instanceof HTMLSelectElement) {
-              const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-              if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
-                el.value = val;
-              }
-              return;
-            }
-            const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-            if (val !== undefined) el.value = val;
-          });
-        } catch {
-          // Storage unavailable or unreadable; keep rendered defaults.
-        }
+      if (!Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
+      const rawSingle = takeSingleSaved(fieldName, fieldsRecord[fieldName], offsets);
+      if (touchedSelects.has(el) || rawSingle === undefined) return;
+      if (rawSingle.length === 0) {
+        el.value = null;
+        return;
       }
-
-      function finishInit() {
-        if (ready || !form.isConnected) return;
-        if (fieldset) fieldset.disabled = false;
-        restoreDraft();
-        form.removeAttribute("aria-busy");
-        delete form.dataset.ifState;
-        ready = true;
+      if (validValues.has(rawSingle)) {
+        el.value = rawSingle;
       }
+    }
 
-      function showSdkUnavailable() {
-        form.removeAttribute("aria-busy");
-        form.dataset.ifState = "unavailable";
-        clearEl(alertBox);
-        const heading = document.createElement("p");
-        heading.className = "if-status-title";
-        heading.textContent = "Menu controls did not finish loading";
-        const body = document.createElement("p");
-        body.textContent = "Reload the page to try again. Any saved draft in this browser has been left untouched.";
-        alertBox.appendChild(heading);
-        alertBox.appendChild(body);
-        alertBox.hidden = false;
-      }
-
-      const uiSelects = Array.from(form.querySelectorAll("ui-select"));
-      if (uiSelects.length === 0) {
-        finishInit();
-      } else if (typeof customElements !== "undefined" && customElements.get("ui-select") && customElements.get("ui-select-item")) {
-        finishInit();
-      } else if (typeof customElements === "undefined" || typeof customElements.whenDefined !== "function") {
-        showSdkUnavailable();
-      } else {
-        // Track programmatic pre-upgrade value writes (including silent null / [] clears)
-        // without creating own properties that would interfere with SDK default-value upgrades.
-        const initialAttrs = new Map();
-        const eventCleanups = [];
-        uiSelects.forEach((el) => {
-          initialAttrs.set(el, [el.getAttribute("value"), el.getAttribute("default-value")]);
-          const markTouched = () => touchedSelects.add(el);
-          el.addEventListener("input", markTouched);
-          el.addEventListener("change", markTouched);
-          el.addEventListener("valuechange", markTouched);
-          eventCleanups.push(() => {
-            el.removeEventListener("input", markTouched);
-            el.removeEventListener("change", markTouched);
-            el.removeEventListener("valuechange", markTouched);
-          });
-          if (Object.prototype.hasOwnProperty.call(el, "value")) {
-            touchedSelects.add(el);
-            return;
-          }
-          try {
-            const watchProto = Object.create(Object.getPrototypeOf(el));
-            Object.defineProperty(watchProto, "value", {
-              configurable: true,
-              get() {
-                return undefined;
-              },
-              set(next) {
-                touchedSelects.add(this);
-                Object.defineProperty(this, "value", {
-                  value: next,
-                  writable: true,
-                  enumerable: true,
-                  configurable: true,
-                });
-              },
-            });
-            Object.setPrototypeOf(el, watchProto);
-          } catch {
-            // Fallback to attribute/event detection if prototype cannot be wrapped.
-          }
-        });
-
-        form.setAttribute("aria-busy", "true");
-        form.dataset.ifState = "loading";
-        const timer = window.setTimeout(() => {
-          if (ready || !form.isConnected) return;
-          showSdkUnavailable();
-        }, 5000);
-
-        void Promise.all([
-          customElements.whenDefined("ui-select"),
-          customElements.whenDefined("ui-select-item"),
-        ]).then(() => {
-          window.clearTimeout(timer);
-          eventCleanups.forEach((fn) => fn());
-          uiSelects.forEach((el) => {
-            const prev = initialAttrs.get(el);
-            if (prev && (el.getAttribute("value") !== prev[0] || el.getAttribute("default-value") !== prev[1])) {
-              touchedSelects.add(el);
-            }
-          });
-          if (ready || !form.isConnected) return;
-          clearEl(alertBox);
-          alertBox.hidden = true;
-          finishInit();
-        });
-      }
-
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!ready) {
-          if (!alertBox.hidden) alertBox.focus();
-          return;
-        }
-        clearEl(alertBox);
-        clearEl(receiptBox);
-        alertBox.hidden = true;
-        receiptBox.hidden = true;
-
-        const controls = getActiveControls();
-
-        const problems = [];
-        const seenRadioGroups = new Set();
-
-        controls.forEach((el) => {
-          setControlInvalid(el, false);
-          if (isUiSelect(el)) {
-            const raw = el.value;
-            const hasValue = Array.isArray(raw)
-              ? raw.some((entry) => typeof entry === "string" && entry.length > 0)
-              : typeof raw === "string" && raw.length > 0;
-            let msg = "";
-            if (el.hasAttribute("required") && !hasValue) {
-              msg = `Select ${labelFor(el).toLowerCase()}.`;
-            } else if (typeof el.checkValidity === "function" && !el.checkValidity()) {
-              msg = el.validationMessage || `Select ${labelFor(el).toLowerCase()}.`;
-            }
-            if (msg) {
-              setControlInvalid(el, true);
-              problems.push({ id: ensureId(el), message: msg });
-            }
-            return;
-          }
-          if (el instanceof HTMLInputElement && el.type === "radio") {
-            const group = el.name;
-            if (!group || seenRadioGroups.has(group)) return;
-            seenRadioGroups.add(group);
-            const groupEls = controls.filter((c) => c instanceof HTMLInputElement && c.type === "radio" && c.name === group);
-            if (groupEls.some((r) => r.hasAttribute("required")) && !groupEls.some((r) => r.checked)) {
-              groupEls[0].setAttribute("aria-invalid", "true");
-              problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelFor(groupEls[0]).toLowerCase()}.` });
-            }
-            return;
-          }
-          if (el instanceof HTMLInputElement && el.type === "checkbox") {
-            if (el.hasAttribute("required") && !el.checked) {
-              el.setAttribute("aria-invalid", "true");
-              problems.push({ id: ensureId(el), message: `Check ${labelFor(el).toLowerCase()}.` });
-            }
-            return;
-          }
-          const val = el.value.trim();
-          let msg = "";
-          if (el.hasAttribute("required") && !val) {
-            msg = el instanceof HTMLSelectElement ? `Select ${labelFor(el).toLowerCase()}.` : `Enter ${labelFor(el).toLowerCase()}.`;
-          } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-            msg = "Enter a valid email address.";
-          } else if (el.willValidate && !el.checkValidity()) {
-            msg = el.validationMessage || `Check ${labelFor(el).toLowerCase()}.`;
-          }
-          if (msg) {
-            el.setAttribute("aria-invalid", "true");
-            problems.push({ id: ensureId(el), message: msg });
-          }
-        });
-
-        if (problems.length > 0) {
-          const heading = document.createElement("p");
-          heading.className = "if-status-title";
-          heading.textContent = `Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`;
-          alertBox.appendChild(heading);
-
-          const list = document.createElement("ul");
-          list.className = "if-error-list";
-          problems.forEach((p) => {
-            const li = document.createElement("li");
-            const a = document.createElement("a");
-            a.href = `#${p.id}`;
-            a.textContent = p.message;
-            li.appendChild(a);
-            list.appendChild(li);
-          });
-          alertBox.appendChild(list);
-          alertBox.hidden = false;
-          alertBox.focus();
-          return;
-        }
-
-        const appendValue = (name, value) => {
-          const existing = payload[name];
-          if (Array.isArray(existing)) existing.push(value);
-          else if (typeof existing === "string") payload[name] = [existing, value];
-          else payload[name] = value;
-        };
-        const payload = {};
-        const multiFields = {};
-        const emptyArrayCandidates = new Set();
-        controls.forEach((el) => {
+    function restoreDraft() {
+      try {
+        const rawDraft = window.localStorage.getItem(storageKey);
+        if (!rawDraft) return;
+        const parsed = JSON.parse(rawDraft);
+        const savedFields =
+          parsed && typeof parsed === "object" && !Array.isArray(parsed)
+            ? parsed.fields
+            : undefined;
+        if (!savedFields || typeof savedFields !== "object" || Array.isArray(savedFields)) return;
+        const savedMulti =
+          parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.multiFields && typeof parsed.multiFields === "object" && !Array.isArray(parsed.multiFields)
+            ? parsed.multiFields
+            : null;
+        const fieldOffsets = new Map();
+        const multiOffsets = new Map();
+        getActiveControls().forEach((el) => {
           const fieldName = el.getAttribute("name") || el.name;
           if (!fieldName) return;
           if (isUiSelect(el)) {
-            const isMultiple = isUiBoolAttr(el, "multiple");
-            const raw = el.value;
-            if (isMultiple) {
-              const values = Array.isArray(raw) ? raw.filter((entry) => typeof entry === "string" && entry.length > 0) : [];
-              (multiFields[fieldName] ??= []).push(values);
-              if (values.length > 0) values.forEach((entry) => appendValue(fieldName, entry));
-              else emptyArrayCandidates.add(fieldName);
-            } else {
-              appendValue(fieldName, typeof raw === "string" ? raw : "");
-            }
-            return;
-          }
-          if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
-            if (!el.checked) {
-              emptyArrayCandidates.add(fieldName);
-              return;
-            }
-            if (el.type === "checkbox") appendValue(fieldName, el.value);
-            else payload[fieldName] = el.value;
+            restoreUiSelectValue(el, fieldName, savedFields, savedMulti, fieldOffsets, multiOffsets);
             return;
           }
           if (el instanceof HTMLSelectElement && el.multiple) {
-            const selected = Array.from(el.selectedOptions).map((opt) => opt.value);
-            (multiFields[fieldName] ??= []).push(selected);
-            if (selected.length > 0) selected.forEach((val) => appendValue(fieldName, val));
-            else emptyArrayCandidates.add(fieldName);
+            const vals = takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets);
+            if (vals === null) return;
+            const cleanVals = vals.filter((entry) => typeof entry === "string");
+            Array.from(el.options).forEach((opt) => {
+              opt.selected = cleanVals.includes(opt.value);
+            });
             return;
           }
-          appendValue(fieldName, el.value.trim());
-        });
-        emptyArrayCandidates.forEach((fieldName) => {
-          if (!Object.prototype.hasOwnProperty.call(payload, fieldName)) {
-            payload[fieldName] = [];
+          if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return;
+          const saved = savedFields[fieldName];
+          if (el instanceof HTMLInputElement) {
+            if (el.type === "file") return;
+            if (el.type === "checkbox") {
+              if (Array.isArray(saved)) {
+                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
+              } else if (typeof saved === "string") {
+                el.checked = saved === el.value;
+              }
+              return;
+            }
+            if (el.type === "radio") {
+              if (typeof saved === "string") {
+                el.checked = saved === el.value;
+              } else if (Array.isArray(saved)) {
+                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
+              }
+              return;
+            }
           }
+          if (el instanceof HTMLSelectElement) {
+            const val = takeSingleSaved(fieldName, saved, fieldOffsets);
+            if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
+              el.value = val;
+            }
+            return;
+          }
+          const val = takeSingleSaved(fieldName, saved, fieldOffsets);
+          if (val !== undefined) el.value = val;
         });
+      } catch {
+        // Storage unavailable or unreadable; keep rendered defaults.
+      }
+    }
 
-        let saved = false;
-        try {
-          const record =
-            Object.keys(multiFields).length > 0
-              ? { savedAt: new Date().toISOString(), fields: payload, multiFields }
-              : { savedAt: new Date().toISOString(), fields: payload };
-          window.localStorage.setItem(storageKey, JSON.stringify(record));
-          saved = true;
-        } catch {
-          saved = false;
-        }
+    function finishInit() {
+      if (ready || !form.isConnected) return;
+      if (fieldset) fieldset.disabled = false;
+      restoreDraft();
+      form.removeAttribute("aria-busy");
+      delete form.dataset.ifState;
+      ready = true;
+    }
 
-        if (!saved) {
-          const heading = document.createElement("p");
-          heading.className = "if-status-title";
-          heading.textContent = "Could not save in this browser";
-          const body = document.createElement("p");
-          body.textContent = "Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved.";
-          alertBox.appendChild(heading);
-          alertBox.appendChild(body);
-          alertBox.hidden = false;
-          alertBox.focus();
+    function showSdkUnavailable() {
+      form.removeAttribute("aria-busy");
+      form.dataset.ifState = "unavailable";
+      clearEl(alertBox);
+      const heading = document.createElement("p");
+      heading.className = "if-status-title";
+      heading.textContent = "Menu controls did not finish loading";
+      const body = document.createElement("p");
+      body.textContent = "Reload the page to try again. Any saved draft in this browser has been left untouched.";
+      alertBox.appendChild(heading);
+      alertBox.appendChild(body);
+      alertBox.hidden = false;
+    }
+
+    const uiSelects = Array.from(form.querySelectorAll("ui-select"));
+    if (uiSelects.length === 0) {
+      finishInit();
+    } else if (typeof customElements !== "undefined" && customElements.get("ui-select") && customElements.get("ui-select-item")) {
+      finishInit();
+    } else if (typeof customElements === "undefined" || typeof customElements.whenDefined !== "function") {
+      showSdkUnavailable();
+    } else {
+      // Track programmatic pre-upgrade value writes (including silent null / [] clears)
+      // without creating own properties that would interfere with SDK default-value upgrades.
+      const initialAttrs = new Map();
+      const eventCleanups = [];
+      uiSelects.forEach((el) => {
+        initialAttrs.set(el, [el.getAttribute("value"), el.getAttribute("default-value")]);
+        const markTouched = () => touchedSelects.add(el);
+        el.addEventListener("input", markTouched);
+        el.addEventListener("change", markTouched);
+        el.addEventListener("valuechange", markTouched);
+        eventCleanups.push(() => {
+          el.removeEventListener("input", markTouched);
+          el.removeEventListener("change", markTouched);
+          el.removeEventListener("valuechange", markTouched);
+        });
+        if (Object.prototype.hasOwnProperty.call(el, "value")) {
+          touchedSelects.add(el);
           return;
         }
+        try {
+          const watchProto = Object.create(Object.getPrototypeOf(el));
+          Object.defineProperty(watchProto, "value", {
+            configurable: true,
+            get() {
+              return undefined;
+            },
+            set(next) {
+              touchedSelects.add(this);
+              Object.defineProperty(this, "value", {
+                value: next,
+                writable: true,
+                enumerable: true,
+                configurable: true,
+              });
+            },
+          });
+          Object.setPrototypeOf(el, watchProto);
+        } catch {
+          // Fallback to attribute/event detection if prototype cannot be wrapped.
+        }
+      });
 
+      form.setAttribute("aria-busy", "true");
+      form.dataset.ifState = "loading";
+      const timer = window.setTimeout(() => {
+        if (ready || !form.isConnected) return;
+        showSdkUnavailable();
+      }, 5000);
+
+      void Promise.all([
+        customElements.whenDefined("ui-select"),
+        customElements.whenDefined("ui-select-item"),
+      ]).then(() => {
+        window.clearTimeout(timer);
+        eventCleanups.forEach((fn) => fn());
+        uiSelects.forEach((el) => {
+          const prev = initialAttrs.get(el);
+          if (prev && (el.getAttribute("value") !== prev[0] || el.getAttribute("default-value") !== prev[1])) {
+            touchedSelects.add(el);
+          }
+        });
+        if (ready || !form.isConnected) return;
+        clearEl(alertBox);
+        alertBox.hidden = true;
+        finishInit();
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!ready) {
+        if (!alertBox.hidden) alertBox.focus();
+        return;
+      }
+      clearEl(alertBox);
+      clearEl(receiptBox);
+      alertBox.hidden = true;
+      receiptBox.hidden = true;
+
+      const controls = getActiveControls();
+
+      const problems = [];
+      const seenRadioGroups = new Set();
+
+      controls.forEach((el) => {
+        setControlInvalid(el, false);
+        if (isUiSelect(el)) {
+          const raw = el.value;
+          const hasValue = Array.isArray(raw)
+            ? raw.some((entry) => typeof entry === "string" && entry.length > 0)
+            : typeof raw === "string" && raw.length > 0;
+          let msg = "";
+          if (el.hasAttribute("required") && !hasValue) {
+            msg = `Select ${labelFor(el).toLowerCase()}.`;
+          } else if (typeof el.checkValidity === "function" && !el.checkValidity()) {
+            msg = el.validationMessage || `Select ${labelFor(el).toLowerCase()}.`;
+          }
+          if (msg) {
+            setControlInvalid(el, true);
+            problems.push({ id: ensureId(el), message: msg });
+          }
+          return;
+        }
+        if (el instanceof HTMLInputElement && el.type === "radio") {
+          const group = el.name;
+          if (!group || seenRadioGroups.has(group)) return;
+          seenRadioGroups.add(group);
+          const groupEls = controls.filter((c) => c instanceof HTMLInputElement && c.type === "radio" && c.name === group);
+          if (groupEls.some((r) => r.hasAttribute("required")) && !groupEls.some((r) => r.checked)) {
+            groupEls[0].setAttribute("aria-invalid", "true");
+            problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelFor(groupEls[0]).toLowerCase()}.` });
+          }
+          return;
+        }
+        if (el instanceof HTMLInputElement && el.type === "checkbox") {
+          if (el.hasAttribute("required") && !el.checked) {
+            el.setAttribute("aria-invalid", "true");
+            problems.push({ id: ensureId(el), message: `Check ${labelFor(el).toLowerCase()}.` });
+          }
+          return;
+        }
+        const val = el.value.trim();
+        let msg = "";
+        if (el.hasAttribute("required") && !val) {
+          msg = el instanceof HTMLSelectElement ? `Select ${labelFor(el).toLowerCase()}.` : `Enter ${labelFor(el).toLowerCase()}.`;
+        } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          msg = "Enter a valid email address.";
+        } else if (el.willValidate && !el.checkValidity()) {
+          msg = el.validationMessage || `Check ${labelFor(el).toLowerCase()}.`;
+        }
+        if (msg) {
+          el.setAttribute("aria-invalid", "true");
+          problems.push({ id: ensureId(el), message: msg });
+        }
+      });
+
+      if (problems.length > 0) {
         const heading = document.createElement("p");
         heading.className = "if-status-title";
-        heading.textContent = "Saved on this device only";
-        const body = document.createElement("p");
-        body.textContent = "Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it.";
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "if-edit-btn";
-        editBtn.textContent = "Edit draft";
-        editBtn.addEventListener("click", () => {
-          receiptBox.hidden = true;
-          form.hidden = false;
-          if (controls[0]) focusControl(controls[0]);
-        });
+        heading.textContent = `Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`;
+        alertBox.appendChild(heading);
 
-        receiptBox.appendChild(heading);
-        receiptBox.appendChild(body);
-        receiptBox.appendChild(editBtn);
-        form.hidden = true;
-        receiptBox.hidden = false;
-        receiptBox.focus();
+        const list = document.createElement("ul");
+        list.className = "if-error-list";
+        problems.forEach((p) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = `#${p.id}`;
+          a.textContent = p.message;
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        alertBox.appendChild(list);
+        alertBox.hidden = false;
+        alertBox.focus();
+        return;
+      }
+
+      const payload = Object.create(null);
+      const multiFields = Object.create(null);
+      const emptyArrayCandidates = new Set();
+      const appendValue = (name, value) => {
+        const existing = payload[name];
+        if (Array.isArray(existing)) existing.push(value);
+        else if (typeof existing === "string") payload[name] = [existing, value];
+        else payload[name] = value;
+      };
+      controls.forEach((el) => {
+        const fieldName = el.getAttribute("name") || el.name;
+        if (!fieldName) return;
+        if (isUiSelect(el)) {
+          const isMultiple = isUiBoolAttr(el, "multiple");
+          const raw = el.value;
+          if (isMultiple) {
+            const values = Array.isArray(raw) ? raw.filter((entry) => typeof entry === "string" && entry.length > 0) : [];
+            if (!multiFields[fieldName]) multiFields[fieldName] = [];
+            multiFields[fieldName].push(values);
+            if (values.length > 0) values.forEach((entry) => appendValue(fieldName, entry));
+            else emptyArrayCandidates.add(fieldName);
+          } else {
+            appendValue(fieldName, typeof raw === "string" ? raw : "");
+          }
+          return;
+        }
+        if (el instanceof HTMLInputElement && (el.type === "checkbox" || el.type === "radio")) {
+          if (!el.checked) {
+            emptyArrayCandidates.add(fieldName);
+            return;
+          }
+          if (el.type === "checkbox") appendValue(fieldName, el.value);
+          else payload[fieldName] = el.value;
+          return;
+        }
+        if (el instanceof HTMLSelectElement && el.multiple) {
+          const selected = Array.from(el.selectedOptions).map((opt) => opt.value);
+          if (!multiFields[fieldName]) multiFields[fieldName] = [];
+          multiFields[fieldName].push(selected);
+          if (selected.length > 0) selected.forEach((val) => appendValue(fieldName, val));
+          else emptyArrayCandidates.add(fieldName);
+          return;
+        }
+        appendValue(fieldName, el.value.trim());
       });
+      emptyArrayCandidates.forEach((fieldName) => {
+        if (!Object.prototype.hasOwnProperty.call(payload, fieldName)) {
+          payload[fieldName] = [];
+        }
+      });
+
+      let saved = false;
+      try {
+        const record =
+          Object.keys(multiFields).length > 0
+            ? { savedAt: new Date().toISOString(), fields: payload, multiFields }
+            : { savedAt: new Date().toISOString(), fields: payload };
+        window.localStorage.setItem(storageKey, JSON.stringify(record));
+        saved = true;
+      } catch {
+        saved = false;
+      }
+
+      if (!saved) {
+        const heading = document.createElement("p");
+        heading.className = "if-status-title";
+        heading.textContent = "Could not save in this browser";
+        const body = document.createElement("p");
+        body.textContent = "Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved.";
+        alertBox.appendChild(heading);
+        alertBox.appendChild(body);
+        alertBox.hidden = false;
+        alertBox.focus();
+        return;
+      }
+
+      const heading = document.createElement("p");
+      heading.className = "if-status-title";
+      heading.textContent = "Saved on this device only";
+      const body = document.createElement("p");
+      body.textContent = "Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it.";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "if-edit-btn";
+      editBtn.textContent = "Edit draft";
+      editBtn.addEventListener("click", () => {
+        receiptBox.hidden = true;
+        form.hidden = false;
+        if (controls[0]) focusControl(controls[0]);
+      });
+
+      receiptBox.appendChild(heading);
+      receiptBox.appendChild(body);
+      receiptBox.appendChild(editBtn);
+      form.hidden = true;
+      receiptBox.hidden = false;
+      receiptBox.focus();
     });
-  })();
+  });
+})();
 </script>
 
 <style>
