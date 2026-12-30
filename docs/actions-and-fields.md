@@ -35,7 +35,7 @@ Each is a complete block for a site's `theme.css`, after its palette and type. T
 
 The palettes are part of the proof that these roles are independent of colour. Two of the four are deliberately not the usual answer: Kirkstall Heating is cool but not software blue (chalk `#eceeec`, slate ink `#19222c`, one ultramarine `#2b39c8`, like enamel signage), and Pierhouse Kitchen is a seafood restaurant in squid-ink violet `#5a2a86` on oyster silver `#ecebe8`, taken from the kitchen's own material instead of the sea.
 
-Check `--color-on-accent` on `--color-accent` at 4.5:1, and a filled field's bottom rule against its fill: the rule is the field's boundary, so it needs 3:1 (it mixes 55% of the text color, which clears that on every gallery theme).
+Check `--color-on-accent` on `--color-accent` at 4.5:1. Field mixes 60% of `currentColor` with transparent for its resting border or bottom rule. Check the rendered edge at 3:1 against both the field fill and the surrounding section, especially when the two backgrounds differ.
 
 ## Recipes
 
