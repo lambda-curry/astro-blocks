@@ -210,6 +210,10 @@ const effectiveNotice =
     return el.localName === "ui-select";
   }
 
+  function isUiBoolAttr(el: Element, attr: string): boolean {
+    return el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
+  }
+
   function isControlDisabled(el: FormControl): boolean {
     if (!isUiSelect(el)) {
       return el.matches(":disabled");
@@ -270,7 +274,7 @@ const effectiveNotice =
     const storageKey = root.dataset.storageKey || "inquiry-draft";
     if (!form || !alertBox || !receiptBox) return;
 
-    if (fieldset) fieldset.disabled = false;
+    let ready = false;
     let uid = 0;
 
     function ensureId(control: HTMLElement): string {
@@ -309,67 +313,22 @@ const effectiveNotice =
       }
     }
 
-    type PendingUiSelectRestore = {
-      candidate: string | string[] | null;
-      isMultiple: boolean;
-      initialAttr: string | null;
-      initialDefaultAttr: string | null;
-      expectedInitial: string | string[] | null;
-      intervened: boolean;
-    };
-    const pendingUiSelectRestores = new WeakMap<UiSelectEl, PendingUiSelectRestore>();
-
     function getEnabledUiSelectValues(el: UiSelectEl): Set<string> {
+      const items = Array.from(el.querySelectorAll("ui-select-item"));
+      if (items.length > 0) {
+        return new Set(
+          items
+            .filter((item) => !item.hasAttribute("disabled"))
+            .map((item) => item.getAttribute("value"))
+            .filter((v): v is string => v !== null && v.length > 0),
+        );
+      }
       return new Set(
-        Array.from(el.querySelectorAll("ui-select-item"))
-          .filter((item) => !item.hasAttribute("disabled"))
-          .map((item) => item.getAttribute("value"))
-          .filter((v): v is string => v !== null && v.length > 0),
+        Array.from(el.querySelectorAll("option"))
+          .filter((opt) => !opt.disabled)
+          .map((opt) => opt.value)
+          .filter((v) => v.length > 0),
       );
-    }
-
-    function filterRestorableUiSelectValue(
-      el: UiSelectEl,
-      candidate: string | string[] | null,
-      isMultiple: boolean,
-    ): { apply: boolean; value: string | string[] | null } {
-      const validValues = getEnabledUiSelectValues(el);
-      if (isMultiple) {
-        if (Array.isArray(candidate) && candidate.length === 0) return { apply: true, value: [] };
-        if (!Array.isArray(candidate)) return { apply: false, value: null };
-        const filtered = candidate.filter((entry) => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
-        return filtered.length > 0 ? { apply: true, value: filtered } : { apply: false, value: null };
-      }
-      if (candidate === null) return { apply: true, value: null };
-      if (typeof candidate === "string" && candidate.length > 0 && validValues.has(candidate)) {
-        return { apply: true, value: candidate };
-      }
-      return { apply: false, value: null };
-    }
-
-    function sameUiSelectValue(a: string | string[] | null | undefined, b: string | string[] | null): boolean {
-      const normA = a === undefined || a === "" ? null : a;
-      const normB = b === "" ? null : b;
-      if (Array.isArray(normA) || Array.isArray(normB)) {
-        if (!Array.isArray(normA) || !Array.isArray(normB)) return false;
-        return normA.length === normB.length && normA.every((v, i) => v === normB[i]);
-      }
-      return normA === normB;
-    }
-
-    function readUiSelectValue(el: UiSelectEl): string | string[] | null {
-      if (el.value !== undefined) return el.value;
-      const pending = pendingUiSelectRestores.get(el);
-      if (
-        pending &&
-        !pending.intervened &&
-        el.getAttribute("value") === pending.initialAttr &&
-        el.getAttribute("default-value") === pending.initialDefaultAttr
-      ) {
-        const checked = filterRestorableUiSelectValue(el, pending.candidate, pending.isMultiple);
-        if (checked.apply) return checked.value;
-      }
-      return el.getAttribute("value") ?? el.getAttribute("default-value");
     }
 
     function getActiveControls(): FormControl[] {
@@ -391,143 +350,154 @@ const effectiveNotice =
       return undefined;
     }
 
-    function applyUiSelectValue(el: UiSelectEl, restored: string | string[] | null, isMultiple: boolean) {
-      if (typeof customElements !== "undefined" && customElements.get("ui-select")) {
-        const checked = filterRestorableUiSelectValue(el, restored, isMultiple);
-        if (checked.apply) el.value = checked.value;
-        return;
-      }
-      const initialAttr = el.getAttribute("value");
-      const initialDefaultAttr = el.getAttribute("default-value");
-      const rawInitial = initialAttr ?? initialDefaultAttr;
-      const expectedInitial: string | string[] | null = isMultiple
-        ? rawInitial
-          ? rawInitial.split(",").map((part) => part.trim()).filter(Boolean)
-          : []
-        : rawInitial && rawInitial.length > 0
-          ? rawInitial
-          : null;
-
-      const entry: PendingUiSelectRestore = {
-        candidate: restored,
-        isMultiple,
-        initialAttr,
-        initialDefaultAttr,
-        expectedInitial,
-        intervened: false,
-      };
-      pendingUiSelectRestores.set(el, entry);
-
-      const markIntervened = () => {
-        entry.intervened = true;
-      };
-      el.addEventListener("input", markIntervened);
-      el.addEventListener("change", markIntervened);
-      el.addEventListener("valuechange", markIntervened);
-
-      if (typeof customElements !== "undefined" && typeof customElements.whenDefined === "function") {
-        void customElements.whenDefined("ui-select").then(() => {
-          el.removeEventListener("input", markIntervened);
-          el.removeEventListener("change", markIntervened);
-          el.removeEventListener("valuechange", markIntervened);
-          pendingUiSelectRestores.delete(el);
-          if (!el.isConnected || entry.intervened) return;
-          if (el.getAttribute("value") !== initialAttr || el.getAttribute("default-value") !== initialDefaultAttr) return;
-          if (!sameUiSelectValue(el.value, expectedInitial)) return;
-          const checked = filterRestorableUiSelectValue(el, restored, isMultiple);
-          if (!checked.apply) return;
-          el.value = checked.value;
-        });
-      }
-    }
-
     function restoreUiSelectValue(el: UiSelectEl, fieldName: string, saved: unknown, offsets: Map<string, number>) {
-      const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
+      const isMultiple = isUiBoolAttr(el, "multiple");
+      const validValues = getEnabledUiSelectValues(el);
 
       if (isMultiple) {
         const rawList = Array.isArray(saved) ? saved : typeof saved === "string" ? (saved.length > 0 ? [saved] : []) : null;
         if (rawList === null) return;
-        const checked = filterRestorableUiSelectValue(el, rawList, true);
-        if (!checked.apply) return;
-        applyUiSelectValue(el, checked.value, true);
+        if (rawList.length === 0) {
+          el.value = [];
+          return;
+        }
+        const filtered = rawList.filter((entry): entry is string => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
+        if (filtered.length > 0) el.value = filtered;
         return;
       }
 
       const rawSingle = takeSingleSaved(fieldName, saved, offsets);
       if (rawSingle === undefined) return;
-      const candidate = rawSingle.length === 0 ? null : rawSingle;
-      const checked = filterRestorableUiSelectValue(el, candidate, false);
-      if (!checked.apply) return;
-      applyUiSelectValue(el, checked.value, false);
+      if (rawSingle.length === 0) {
+        el.value = null;
+        return;
+      }
+      if (validValues.has(rawSingle)) {
+        el.value = rawSingle;
+      }
     }
 
-    try {
-      const rawDraft = window.localStorage.getItem(storageKey);
-      if (rawDraft) {
+    function restoreDraft() {
+      try {
+        const rawDraft = window.localStorage.getItem(storageKey);
+        if (!rawDraft) return;
         const parsed: unknown = JSON.parse(rawDraft);
         const savedFields =
           parsed && typeof parsed === "object" && !Array.isArray(parsed)
             ? (parsed as { fields?: unknown }).fields
             : undefined;
-        if (savedFields && typeof savedFields === "object" && !Array.isArray(savedFields)) {
-          const fieldsRecord = savedFields as Record<string, unknown>;
-          const fieldOffsets = new Map<string, number>();
-          getActiveControls().forEach((el) => {
-            const fieldName = el.getAttribute("name") || el.name;
-            if (!fieldName || !Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
-            const saved = fieldsRecord[fieldName];
-            if (isUiSelect(el)) {
-              restoreUiSelectValue(el, fieldName, saved, fieldOffsets);
-              return;
-            }
-            if (el instanceof HTMLInputElement) {
-              if (el.type === "file") return;
-              if (el.type === "checkbox") {
-                if (Array.isArray(saved)) {
-                  el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-                } else if (typeof saved === "string") {
-                  el.checked = saved === el.value;
-                }
-                return;
-              }
-              if (el.type === "radio") {
-                if (typeof saved === "string") {
-                  el.checked = saved === el.value;
-                } else if (Array.isArray(saved)) {
-                  el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-                }
-                return;
-              }
-            }
-            if (el instanceof HTMLSelectElement) {
-              if (el.multiple) {
-                const vals = Array.isArray(saved)
-                  ? saved.filter((entry): entry is string => typeof entry === "string")
-                  : typeof saved === "string"
-                    ? [saved]
-                    : [];
-                Array.from(el.options).forEach((opt) => {
-                  opt.selected = vals.includes(opt.value);
-                });
-              } else {
-                const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-                if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
-                  el.value = val;
-                }
+        if (!savedFields || typeof savedFields !== "object" || Array.isArray(savedFields)) return;
+        const fieldsRecord = savedFields as Record<string, unknown>;
+        const fieldOffsets = new Map<string, number>();
+        getActiveControls().forEach((el) => {
+          const fieldName = el.getAttribute("name") || el.name;
+          if (!fieldName || !Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
+          const saved = fieldsRecord[fieldName];
+          if (isUiSelect(el)) {
+            restoreUiSelectValue(el, fieldName, saved, fieldOffsets);
+            return;
+          }
+          if (el instanceof HTMLInputElement) {
+            if (el.type === "file") return;
+            if (el.type === "checkbox") {
+              if (Array.isArray(saved)) {
+                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
+              } else if (typeof saved === "string") {
+                el.checked = saved === el.value;
               }
               return;
             }
-            const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-            if (val !== undefined) el.value = val;
-          });
-        }
+            if (el.type === "radio") {
+              if (typeof saved === "string") {
+                el.checked = saved === el.value;
+              } else if (Array.isArray(saved)) {
+                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
+              }
+              return;
+            }
+          }
+          if (el instanceof HTMLSelectElement) {
+            if (el.multiple) {
+              const vals = Array.isArray(saved)
+                ? saved.filter((entry): entry is string => typeof entry === "string")
+                : typeof saved === "string"
+                  ? [saved]
+                  : [];
+              Array.from(el.options).forEach((opt) => {
+                opt.selected = vals.includes(opt.value);
+              });
+            } else {
+              const val = takeSingleSaved(fieldName, saved, fieldOffsets);
+              if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
+                el.value = val;
+              }
+            }
+            return;
+          }
+          const val = takeSingleSaved(fieldName, saved, fieldOffsets);
+          if (val !== undefined) el.value = val;
+        });
+      } catch {
+        // Storage unavailable or unreadable; keep rendered defaults.
       }
-    } catch {
-      // Storage unavailable or unreadable; keep rendered defaults.
+    }
+
+    function finishInit() {
+      if (ready || !form!.isConnected) return;
+      if (fieldset) fieldset.disabled = false;
+      restoreDraft();
+      form!.removeAttribute("aria-busy");
+      delete form!.dataset.ifState;
+      ready = true;
+    }
+
+    function showSdkUnavailable() {
+      form!.removeAttribute("aria-busy");
+      form!.dataset.ifState = "unavailable";
+      clearEl(alertBox!);
+      const heading = document.createElement("p");
+      heading.className = "if-status-title";
+      heading.textContent = "Menu controls did not finish loading";
+      const body = document.createElement("p");
+      body.textContent = "Reload the page to try again. Any saved draft in this browser has been left untouched.";
+      alertBox!.appendChild(heading);
+      alertBox!.appendChild(body);
+      alertBox!.hidden = false;
+    }
+
+    const hasUiSelect = form.querySelector("ui-select") !== null;
+    if (!hasUiSelect) {
+      finishInit();
+    } else if (typeof customElements !== "undefined" && customElements.get("ui-select") && customElements.get("ui-select-item")) {
+      finishInit();
+    } else if (typeof customElements === "undefined" || typeof customElements.whenDefined !== "function") {
+      showSdkUnavailable();
+    } else {
+      form.setAttribute("aria-busy", "true");
+      form.dataset.ifState = "loading";
+      const timer = window.setTimeout(() => {
+        if (ready || !form.isConnected) return;
+        showSdkUnavailable();
+      }, 5000);
+
+      void Promise.all([
+        customElements.whenDefined("ui-select"),
+        customElements.whenDefined("ui-select-item"),
+      ]).then(() => {
+        window.clearTimeout(timer);
+        if (ready || !form.isConnected) return;
+        clearEl(alertBox);
+        alertBox.hidden = true;
+        finishInit();
+      });
     }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (!ready) {
+        if (!alertBox.hidden) alertBox.focus();
+        return;
+      }
       clearEl(alertBox);
       clearEl(receiptBox);
       alertBox.hidden = true;
@@ -541,7 +511,7 @@ const effectiveNotice =
       controls.forEach((el) => {
         setControlInvalid(el, false);
         if (isUiSelect(el)) {
-          const raw = readUiSelectValue(el);
+          const raw = el.value;
           const hasValue = Array.isArray(raw)
             ? raw.some((entry) => typeof entry === "string" && entry.length > 0)
             : typeof raw === "string" && raw.length > 0;
@@ -624,8 +594,8 @@ const effectiveNotice =
         const fieldName = el.getAttribute("name") || el.name;
         if (!fieldName) return;
         if (isUiSelect(el)) {
-          const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
-          const raw = readUiSelectValue(el);
+          const isMultiple = isUiBoolAttr(el, "multiple");
+          const raw = el.value;
           if (isMultiple) {
             const values = Array.isArray(raw) ? raw.filter((entry): entry is string => typeof entry === "string" && entry.length > 0) : [];
             if (values.length > 0) values.forEach((entry) => appendValue(fieldName, entry));

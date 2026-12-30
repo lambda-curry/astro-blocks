@@ -3,7 +3,7 @@
   "name": "select-field",
   "title": "Select field",
   "author": "Lambda Curry <https://github.com/lambda-curry>",
-  "description": "Token-styled, keyboard-accessible @ui-sdk/web/select field with Field prop parity, automatic empty-value placeholder translation (unselected stays null so required works natively), optional clear button, disabled options, and light/dark/inverse/forced-colors menu polish.",
+  "description": "Branded, token-styled @ui-sdk/web/select dropdown field with Field prop parity, automatic empty-value placeholder translation (unselected stays null so required works natively), optional clear button, disabled options, and light/dark/inverse/forced-colors menu polish.",
   "dependencies": [
     "@ui-sdk/core@0.1.0-beta.23",
     "@ui-sdk/web@0.1.0-beta.23"
@@ -17,10 +17,14 @@
     }
   ],
   "meta": {
-    "version": "0.1.0",
+    "version": "0.1.54",
     "tags": [
       "select",
       "dropdown",
+      "branded",
+      "styled",
+      "picker",
+      "menu",
       "form",
       "field",
       "label",
@@ -31,12 +35,12 @@
       "contact",
       "interactive"
     ],
-    "useWhen": "A form needs a styled, token-driven select menu whose open popup matches the site's light, dark, inverse or branded theme, or needs a clearable picker, keyboard typeahead, and disabled options—especially on pages that already use @ui-sdk/web primitives.",
-    "avoidWhen": "A simple form on a page with no other @ui-sdk/web primitives where a zero-JS native Field (type=\"select\") is sufficient, or when 2–5 short choices fit better as a visible ChoiceGroup.",
+    "useWhen": "Preferred for branded or styled dropdown menus whose open popup should match the site's light, dark, inverse or branded tokens, or when you need a clearable picker, keyboard typeahead, and disabled options.",
+    "avoidWhen": "An ordinary unstyled browser picker is fine (use Field type=\"select\" with 0 B JS), visitors need to type to filter a long list (use @ui-sdk/web/combobox), or 2–5 short choices fit better as a visible ChoiceGroup.",
     "placement": "inline",
-    "summary": "styled @ui-sdk/web select field (label, name, options[{label,value,selected?,disabled?}], placeholder?, value?, clearable?, hint?, error?, required?)"
+    "summary": "branded @ui-sdk/web select dropdown field (label, name, options[{label,value,selected?,disabled?}], placeholder?, value?, clearable?, hint?, error?, required?)"
   },
-  "docs": "Import from src/components/ui/SelectField.astro inside any <form>, or inside <InquiryForm> with slot=\"fields\" on the child <SelectField> (or a wrapping <Fragment slot=\"fields\">). Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23 and imports @ui-sdk/web/select client-side only. Mirrors Field's prop API (label, name, options, value, hint, hintPosition, error, required, disabled, optionalLabel, id, errorLabel) plus placeholder, clearable, clearLabel, readOnly, autocomplete, and form. Native <select> option arrays starting with { label: \"Choose…\", value: \"\" } are automatically translated into <ui-select placeholder> and omitted from <ui-select-item> so unselected state stays null and native required/valueMissing works with zero workarounds. Reads the exact same semantic and field tokens as Field (--field-bg, --radius-field, --field-frame, --field-inset, --color-bg, --color-text, --color-accent, --color-on-accent, --color-focus, --color-error) so SelectField beside Field aligns to the exact pixel. Keep native <Field type=\"select\"> for zero-JS pages with no other @ui-sdk/web primitives.",
+  "docs": "Import from src/components/ui/SelectField.astro inside any <form>, or inside <InquiryForm> with slot=\"fields\" on the child <SelectField> (or a wrapping <Fragment slot=\"fields\">). Requires @ui-sdk/core@0.1.0-beta.23 and @ui-sdk/web@0.1.0-beta.23 and imports @ui-sdk/web/select client-side only. Use Field for an ordinary browser picker, SelectField for a branded or styled dropdown menu, and @ui-sdk/web/combobox when visitors type to filter. Mirrors Field's prop API (label, name, options, value, hint, hintPosition, error, required, disabled, optionalLabel, id, errorLabel) plus placeholder, clearable, clearLabel, readOnly, autocomplete, and form. Native <select> option arrays starting with { label: \"Choose…\", value: \"\" } are automatically translated into <ui-select placeholder> and omitted from <ui-select-item> so unselected state stays null and native required/valueMissing works cleanly. Reads the exact same semantic and field tokens as Field (--field-bg, --radius-field, --field-frame, --field-inset, --color-bg, --color-text, --color-accent, --color-on-accent, --color-focus, --color-error) so SelectField beside Field aligns to the pixel.",
   "categories": [
     "primitive"
   ],
