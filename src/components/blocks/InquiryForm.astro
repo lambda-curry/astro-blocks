@@ -195,6 +195,73 @@ const effectiveNotice =
 </section>
 
 <script>
+  interface UiSelectEl extends HTMLElement {
+    name?: string;
+    value?: string | string[] | null;
+    willValidate?: boolean;
+    validationMessage?: string;
+    checkValidity?: () => boolean;
+    api?: { focus?: () => void };
+  }
+  type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  type FormControl = NativeControl | UiSelectEl;
+
+  function isUiSelect(el: Element): el is UiSelectEl {
+    return el.localName === "ui-select";
+  }
+
+  function isControlDisabled(el: FormControl): boolean {
+    if (!isUiSelect(el)) {
+      return el.matches(":disabled");
+    }
+    if (el.hasAttribute("disabled")) return true;
+    let fs = el.parentElement?.closest("fieldset[disabled]");
+    while (fs) {
+      const firstLegend = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
+      if (!firstLegend || !firstLegend.contains(el)) return true;
+      fs = fs.parentElement?.closest("fieldset[disabled]");
+    }
+    return false;
+  }
+
+  function focusControl(control: HTMLElement) {
+    if (isUiSelect(control)) {
+      const trigger = control.querySelector<HTMLElement>("ui-select-trigger button, button");
+      if (trigger) {
+        trigger.focus();
+        return;
+      }
+      if (typeof control.api?.focus === "function") {
+        control.api.focus();
+        return;
+      }
+    }
+    control.focus();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-inquiry-form]").forEach((root) => {
+    root.addEventListener("click", (event) => {
+      const targetEl = event.target instanceof Element ? event.target : null;
+      const link = targetEl?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || !root.contains(link)) return;
+      const rawHash = link.getAttribute("href");
+      if (!rawHash || rawHash.length < 2) return;
+      const targetId = rawHash.slice(1);
+      let control = document.getElementById(targetId);
+      if (!control && targetId.includes("%")) {
+        try {
+          control = document.getElementById(decodeURIComponent(targetId));
+        } catch {
+          control = null;
+        }
+      }
+      if (!control || !isUiSelect(control)) return;
+      event.preventDefault();
+      control.scrollIntoView({ block: "nearest" });
+      focusControl(control);
+    });
+  });
+
   document.querySelectorAll<HTMLElement>('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
     const form = root.querySelector<HTMLFormElement>("[data-if-form]");
     const fieldset = root.querySelector<HTMLFieldSetElement>("[data-if-enable-on-js]");
@@ -225,33 +292,14 @@ const effectiveNotice =
         const lbl = form?.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(id)}"]`);
         if (lbl?.textContent) return lbl.textContent.trim();
       }
-      const fieldset = control.closest("fieldset");
-      const legend = fieldset?.querySelector("legend");
+      const closestFieldset = control.closest("fieldset");
+      const legend = closestFieldset?.querySelector("legend");
       if (legend?.textContent) return legend.textContent.trim();
       return control.getAttribute("name") || "This field";
     }
 
-    interface UiSelectEl extends HTMLElement {
-      name?: string;
-      value?: string | string[] | null;
-      willValidate?: boolean;
-      validationMessage?: string;
-      checkValidity?: () => boolean;
-      api?: { focus?: () => void };
-    }
-    type NativeControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-    type FormControl = NativeControl | UiSelectEl;
-
-    function isUiSelect(el: Element): el is UiSelectEl {
-      return el.localName === "ui-select";
-    }
-
-    function isControlDisabled(el: FormControl): boolean {
-      return el.matches(":disabled") || el.hasAttribute("disabled") || Boolean(el.closest("fieldset:disabled"));
-    }
-
     function setControlInvalid(el: FormControl, invalid: boolean) {
-      const trigger = isUiSelect(el) ? el.querySelector<HTMLElement>("ui-select-trigger button") : null;
+      const trigger = isUiSelect(el) ? el.querySelector<HTMLElement>("ui-select-trigger button, button") : null;
       if (invalid) {
         el.setAttribute("aria-invalid", "true");
         trigger?.setAttribute("aria-invalid", "true");
@@ -261,24 +309,133 @@ const effectiveNotice =
       }
     }
 
-    function focusControl(control: HTMLElement) {
-      if (isUiSelect(control)) {
-        const trigger = control.querySelector<HTMLElement>("ui-select-trigger button");
-        if (trigger) {
-          trigger.focus();
-          return;
-        }
-        if (typeof control.api?.focus === "function") {
-          control.api.focus();
-          return;
-        }
-      }
-      control.focus();
-    }
-
     function readUiSelectValue(el: UiSelectEl): string | string[] | null {
       if (el.value !== undefined) return el.value;
-      return el.getAttribute("default-value") ?? el.getAttribute("value");
+      return el.getAttribute("value") ?? el.getAttribute("default-value");
+    }
+
+    function getActiveControls(): FormControl[] {
+      return Array.from(form!.querySelectorAll<FormControl>("input, textarea, select, ui-select")).filter((el) => {
+        if (isControlDisabled(el)) return false;
+        if (isUiSelect(el)) return true;
+        if (el.closest("ui-select-input")) return false;
+        return el.type !== "hidden" && el.type !== "submit" && el.type !== "button" && el.type !== "reset";
+      });
+    }
+
+    function restoreUiSelectValue(el: UiSelectEl, saved: unknown) {
+      const isMultiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
+      const domItems = Array.from(el.querySelectorAll("ui-select-item"));
+      const validValues =
+        domItems.length > 0
+          ? new Set(domItems.map((item) => item.getAttribute("value")).filter((v): v is string => v !== null))
+          : null;
+
+      let restored: string | string[] | null = null;
+      if (isMultiple) {
+        const rawList = Array.isArray(saved) ? saved : typeof saved === "string" ? [saved] : [];
+        const filtered = rawList.filter(
+          (entry): entry is string => typeof entry === "string" && entry.length > 0 && (!validValues || validValues.has(entry)),
+        );
+        if (filtered.length === 0) return;
+        restored = filtered;
+      } else {
+        const rawSingle =
+          typeof saved === "string" ? saved : Array.isArray(saved) && typeof saved[0] === "string" ? saved[0] : "";
+        if (rawSingle.length === 0) return;
+        if (validValues && !validValues.has(rawSingle)) return;
+        restored = rawSingle;
+      }
+
+      if (typeof customElements !== "undefined" && customElements.get("ui-select")) {
+        el.value = restored;
+        return;
+      }
+      if (typeof restored === "string") {
+        el.setAttribute("value", restored);
+      }
+      if (typeof customElements !== "undefined" && typeof customElements.whenDefined === "function") {
+        void customElements.whenDefined("ui-select").then(() => {
+          if (!el.isConnected) return;
+          el.value = restored;
+        });
+      }
+    }
+
+    try {
+      const rawDraft = window.localStorage.getItem(storageKey);
+      if (rawDraft) {
+        const parsed: unknown = JSON.parse(rawDraft);
+        const savedFields =
+          parsed && typeof parsed === "object" && !Array.isArray(parsed)
+            ? (parsed as { fields?: unknown }).fields
+            : undefined;
+        if (savedFields && typeof savedFields === "object" && !Array.isArray(savedFields)) {
+          const fieldsRecord = savedFields as Record<string, unknown>;
+          const fieldOffsets = new Map<string, number>();
+          getActiveControls().forEach((el) => {
+            const fieldName = el.getAttribute("name") || el.name;
+            if (!fieldName || !Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
+            const saved = fieldsRecord[fieldName];
+            if (isUiSelect(el)) {
+              restoreUiSelectValue(el, saved);
+              return;
+            }
+            if (el instanceof HTMLInputElement) {
+              if (el.type === "file") return;
+              if (el.type === "checkbox") {
+                if (Array.isArray(saved)) {
+                  el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
+                } else if (typeof saved === "string") {
+                  el.checked = saved === el.value;
+                }
+                return;
+              }
+              if (el.type === "radio") {
+                if (typeof saved === "string") {
+                  el.checked = saved === el.value;
+                } else if (Array.isArray(saved)) {
+                  el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
+                }
+                return;
+              }
+            }
+            if (el instanceof HTMLSelectElement) {
+              if (el.multiple) {
+                const vals = Array.isArray(saved)
+                  ? saved.filter((entry): entry is string => typeof entry === "string")
+                  : typeof saved === "string"
+                    ? [saved]
+                    : [];
+                Array.from(el.options).forEach((opt) => {
+                  opt.selected = vals.includes(opt.value);
+                });
+              } else {
+                const val =
+                  typeof saved === "string"
+                    ? saved
+                    : Array.isArray(saved) && typeof saved[0] === "string"
+                      ? saved[0]
+                      : null;
+                if (val !== null && Array.from(el.options).some((opt) => opt.value === val)) {
+                  el.value = val;
+                }
+              }
+              return;
+            }
+            if (typeof saved === "string") {
+              el.value = saved;
+            } else if (Array.isArray(saved)) {
+              const idx = fieldOffsets.get(fieldName) ?? 0;
+              const entry = saved[idx];
+              if (typeof entry === "string") el.value = entry;
+              fieldOffsets.set(fieldName, idx + 1);
+            }
+          });
+        }
+      }
+    } catch {
+      // Storage unavailable or unreadable; keep rendered defaults.
     }
 
     form.addEventListener("submit", (event) => {
@@ -288,12 +445,7 @@ const effectiveNotice =
       alertBox.hidden = true;
       receiptBox.hidden = true;
 
-      const controls = Array.from(form.querySelectorAll<FormControl>("input, textarea, select, ui-select")).filter((el) => {
-        if (isControlDisabled(el)) return false;
-        if (isUiSelect(el)) return true;
-        if (el.closest("ui-select-input")) return false;
-        return el.type !== "hidden" && el.type !== "submit" && el.type !== "button";
-      });
+      const controls = getActiveControls();
 
       const problems: Array<{ id: string; message: string }> = [];
       const seenRadioGroups = new Set<string>();
@@ -303,8 +455,8 @@ const effectiveNotice =
         if (isUiSelect(el)) {
           const raw = readUiSelectValue(el);
           const hasValue = Array.isArray(raw)
-            ? raw.some((entry) => typeof entry === "string" && entry.trim().length > 0)
-            : typeof raw === "string" && raw.trim().length > 0;
+            ? raw.some((entry) => typeof entry === "string" && entry.length > 0)
+            : typeof raw === "string" && raw.length > 0;
           let msg = "";
           if (el.hasAttribute("required") && !hasValue) {
             msg = `Select ${labelFor(el).toLowerCase()}.`;
@@ -363,14 +515,6 @@ const effectiveNotice =
           const a = document.createElement("a");
           a.href = `#${p.id}`;
           a.textContent = p.message;
-          a.addEventListener("click", (linkEvent) => {
-            const target = document.getElementById(p.id);
-            if (target && isUiSelect(target)) {
-              linkEvent.preventDefault();
-              target.scrollIntoView({ block: "nearest" });
-              focusControl(target);
-            }
-          });
           li.appendChild(a);
           list.appendChild(li);
         });
@@ -394,10 +538,10 @@ const effectiveNotice =
           const raw = readUiSelectValue(el);
           if (Array.isArray(raw)) {
             raw.forEach((entry) => {
-              if (typeof entry === "string" && entry.trim()) appendValue(fieldName, entry.trim());
+              if (typeof entry === "string" && entry.length > 0) appendValue(fieldName, entry);
             });
-          } else if (typeof raw === "string" && raw.trim()) {
-            appendValue(fieldName, raw.trim());
+          } else if (typeof raw === "string" && raw.length > 0) {
+            appendValue(fieldName, raw);
           }
           return;
         }

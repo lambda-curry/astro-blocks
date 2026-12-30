@@ -90,16 +90,25 @@ const invalidValue = error ? ("true" as const) : ariaInvalid;
 // Native <select> callers pass a leading { label: "Choose…", value: "" } sentinel.
 // Translate ONLY empty-value entries into ui-select's placeholder and omit them from
 // <ui-select-item> so unselected state remains true null (native required/valueMissing works).
+// Deduplicate non-empty options by exact value (keeping first occurrence) so SSR and the
+// hydrated SDK stay 1:1 with zero duplicate item IDs or double aria-selected states.
 const emptyOption = options.find((opt) => opt.value === "");
-const selectableOptions = options.filter((opt) => opt.value !== "");
+const seenOptionValues = new Set<string>();
+const selectableOptions: Option[] = [];
+for (const opt of options) {
+  if (opt.value === "" || seenOptionValues.has(opt.value)) continue;
+  seenOptionValues.add(opt.value);
+  selectableOptions.push(opt);
+}
 const resolvedPlaceholder = placeholder ?? emptyOption?.label ?? "Choose…";
 
-const explicitValue = value !== undefined && value !== "" ? value : undefined;
-const selectedOptionValue = value === undefined ? selectableOptions.find((opt) => opt.selected)?.value : undefined;
-const initialValue = explicitValue ?? selectedOptionValue;
-const initialOption = initialValue !== undefined ? selectableOptions.find((opt) => opt.value === initialValue) : undefined;
-const initialLabel = initialOption?.label ?? initialValue ?? resolvedPlaceholder;
-const isInitiallyPlaceholder = initialValue === undefined;
+const explicitOption =
+  value !== undefined && value !== "" ? selectableOptions.find((opt) => opt.value === value) : undefined;
+const selectedOption = value === undefined ? selectableOptions.find((opt) => opt.selected) : undefined;
+const initialOption = explicitOption ?? selectedOption;
+const initialValue = initialOption?.value;
+const initialLabel = initialOption?.label ?? resolvedPlaceholder;
+const isInitiallyPlaceholder = initialOption === undefined;
 const resolvedClearLabel = clearLabel ?? `Clear ${label}`;
 ---
 
