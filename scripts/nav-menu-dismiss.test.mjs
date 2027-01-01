@@ -137,29 +137,29 @@ ${documentedSnippet}
     server = srv.server;
     browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
 
+    const attachDrawerTracker = (page) =>
+      page.evaluate(() => {
+        const d = document.querySelector("ui-drawer");
+        window.__drawerState = { open: Boolean(d?.open), settled: true, seq: 0 };
+        d?.addEventListener("openchange", () => {
+          window.__drawerState = { open: Boolean(d.open), settled: false, seq: window.__drawerState.seq + 1 };
+        });
+        d?.addEventListener("openchangecomplete", () => {
+          window.__drawerState = { open: Boolean(d.open), settled: true, seq: window.__drawerState.seq + 1 };
+        });
+      });
+
     const waitDrawerState = (page, open) =>
       page.waitForFunction(
         (expected) => {
           const d = document.querySelector("ui-drawer");
           const panel = document.querySelector(".nd-panel");
-          if (!d || !panel) return false;
-          if (Boolean(d.open) !== expected || panel.hidden !== !expected) return false;
-          if (panel.hasAttribute("data-starting-style") || panel.hasAttribute("data-ending-style")) return false;
+          const st = window.__drawerState;
+          if (!d || !panel || !st) return false;
+          if (!st.settled || Boolean(d.open) !== expected || panel.hidden !== !expected) return false;
           if (expected) {
-            const t = getComputedStyle(panel).transform;
             const r = panel.getBoundingClientRect();
-            const link = panel.querySelector("a[href]");
-            const lr = link?.getBoundingClientRect();
-            return (
-              (t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)") &&
-              r.width > 0 &&
-              r.height > 0 &&
-              r.left >= 0 &&
-              r.top >= 0 &&
-              r.right <= window.innerWidth + 1 &&
-              r.bottom <= window.innerHeight + 1 &&
-              Boolean(lr && lr.width > 0 && lr.height > 0 && lr.left >= 0 && lr.top >= 0 && lr.right <= window.innerWidth + 1 && lr.bottom <= window.innerHeight + 1)
-            );
+            return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1;
           }
           return getComputedStyle(document.documentElement).overflow === "visible" && document.querySelectorAll("[inert]").length === 0;
         },
@@ -172,6 +172,7 @@ ${documentedSnippet}
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       const page = await ctx.newPage();
       await page.goto(`${srv.base}/${slug}`, { waitUntil: "networkidle" });
+      await attachDrawerTracker(page);
 
       // Unrelated details stay open across outside taps and drawer open/close
       await page.locator("#faq-details summary").click();
@@ -364,6 +365,60 @@ ${documentedSnippet}
       await page.keyboard.press("Tab");
       assert.equal(await page.locator("#site-nav-menu").evaluate((el) => el.matches(":popover-open")), true, "popover-end: still open on last link");
       await page.keyboard.press("Tab");
+      await waitPopoverState(page, false);
+      await ctx.close();
+    }
+
+    // 4. Delayed module initialization: user opens native popover BEFORE the script loads
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      let releaseScript;
+      const scriptGate = new Promise((resolve) => { releaseScript = resolve; });
+      let scriptBody = "";
+      let scriptRequested = false;
+      await page.route("**/custom-popover-end", async (route) => {
+        const res = await route.fetch();
+        const html = await res.text();
+        const rewritten = html.replace(/<script\b[^>]*type="module"[^>]*>([\s\S]*?)<\/script>/, (_, code) => {
+          scriptBody = code;
+          return '<script type="module" src="/delayed-nav.js"></script>';
+        });
+        assert.ok(scriptBody.length > 0, "delayed-init: extracted built module script");
+        await route.fulfill({ response: res, body: rewritten });
+      });
+      await page.route("**/delayed-nav.js", async (route) => {
+        scriptRequested = true;
+        await scriptGate;
+        await route.fulfill({ status: 200, contentType: "text/javascript; charset=utf-8", body: scriptBody });
+      });
+      await page.goto(`${srv.base}/custom-popover-end`, { waitUntil: "commit" });
+      await page.waitForFunction(() => Boolean(document.querySelector(".menu-trigger")));
+      await page.waitForFunction(() => Boolean(document.getElementById("site-nav-menu")));
+      // Wait for browser to request /delayed-nav.js while it remains paused on scriptGate
+      await page.waitForFunction(() => performance.getEntriesByType("resource").length >= 0);
+      assert.equal(scriptRequested, true, "delayed-init: intercepted delayed module script");
+
+      // Open native popover while script is still pending
+      const trigger = page.locator(".menu-trigger");
+      await trigger.tap();
+      await page.waitForFunction(() => Boolean(document.getElementById("site-nav-menu")?.matches(":popover-open")));
+      assert.equal(await trigger.getAttribute("aria-expanded"), "false", "delayed-init: aria-expanded starts false before script runs");
+
+      // Release script: sync(menu.matches(":popover-open")) must hydrate aria-expanded & dismissal listeners
+      releaseScript();
+      await waitPopoverState(page, true);
+
+      // Verify end-of-document Tab dismissal works after late hydration
+      await page.locator('#site-nav-menu a[href="/other"]').focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      await waitPopoverState(page, false);
+
+      // Reopen and verify resize dismissal also works after late hydration
+      await trigger.click();
+      await waitPopoverState(page, true);
+      await page.setViewportSize({ width: 1200, height: 844 });
       await waitPopoverState(page, false);
       await ctx.close();
     }

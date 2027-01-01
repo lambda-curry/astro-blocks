@@ -115,6 +115,7 @@ When a bespoke header wants a lightweight anchored panel instead of a modal shee
       }
     };
     menu.addEventListener("toggle", () => sync(menu.matches(":popover-open")));
+    sync(menu.matches(":popover-open"));
     menu.addEventListener("click", (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
