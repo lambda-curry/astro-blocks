@@ -30,6 +30,115 @@ Section Office uses chalk, slate and ultramarine, and Narrows House uses sea-gla
 
 An agent-authored header reuses the same menu rather than building a second one. Install `nav-drawer`, then place `<NavDrawer links={…} action={…} title={brand} />` where the narrow-screen menu button goes. Hide it with the container query that shows the header's inline links, the way `HeaderFloating.astro` does with `.bar > .drawer`. Extra sheet content (hours, a phone number, the week) goes in the default slot and a pinned utility line in `footer`. If the header paints a band that recolors `--color-focus`, reset it on `:global(.nd-panel)`. `/canvas/header-drawers/<header>` shows every header over a scrolling page with route links, anchors and the current page marked. Add `?theme=` to see it in a gallery theme.
 
+### Light non-modal custom menu (native `popover="auto"`)
+
+When a bespoke header wants a lightweight anchored panel instead of a modal sheet, use native HTML `popover="auto"` rather than a bare `<details>` (which does not close on outside click/tap, `Escape`, `#anchor` activation, `Tab` out, or breakpoint resize) and never attach a global `<details>` closer that would interfere with FAQ or content disclosures:
+
+```astro
+<header class="site-bar">
+  <a class="brand" href="/">DGF Ranch</a>
+  <nav class="inline-nav" aria-label="Primary">
+    <a href="/other">Beef</a>
+    <a href="#cuts">Cuts</a>
+  </nav>
+  <button class="menu-trigger" type="button" popovertarget="site-nav-menu" aria-controls="site-nav-menu" aria-expanded="false">
+    Menu
+  </button>
+  <div id="site-nav-menu" class="menu-panel" popover="auto" data-nav-popover>
+    <nav aria-label="Primary">
+      <a href="/other">Beef</a>
+      <a href="#cuts">Cuts</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--color-border, #d5d7da); background: var(--color-surface, #fff); }
+  .brand, .inline-nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; box-sizing: border-box; }
+  .brand { font-weight: 700; }
+  .inline-nav { display: flex; gap: 1rem; }
+  .menu-trigger { display: none; min-height: 44px; min-width: 44px; padding: 0 0.875rem; border: 1px solid currentColor; border-radius: var(--radius-sm, 6px); background: transparent; color: inherit; font: inherit; cursor: pointer; box-sizing: border-box; anchor-name: --nav-menu-trigger; }
+  .menu-panel { inset: auto; inset-block-start: 4rem; inset-inline-end: 1rem; margin: 0; padding: 0.5rem 1rem; inline-size: min(18rem, calc(100vw - 2rem)); border: 1px solid var(--color-border, #1b1f22); border-radius: var(--radius-md, 8px); background: var(--color-surface, #fff); color: inherit; box-sizing: border-box; box-shadow: 0 12px 28px rgb(0 0 0 / 0.16); }
+  @supports (anchor-name: --a) {
+    .menu-panel { position-anchor: --nav-menu-trigger; inset-block-start: calc(anchor(bottom) + 0.5rem); inset-inline-end: anchor(right); }
+  }
+  .menu-panel nav { display: grid; }
+  .menu-panel a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; border-bottom: 1px solid var(--color-border, #eee); box-sizing: border-box; }
+  .menu-panel a:last-child { border-bottom: 0; }
+  @media (max-width: 48rem) {
+    .inline-nav { display: none; }
+    .menu-trigger { display: inline-flex; align-items: center; justify-content: center; }
+  }
+</style>
+
+<script>
+  for (const menu of document.querySelectorAll<HTMLElement>("[popover][data-nav-popover]")) {
+    const trigger = menu.id ? document.querySelector<HTMLButtonElement>(`button[popovertarget="${CSS.escape(menu.id)}"]`) : null;
+    if (!trigger) continue;
+    let pointerInside = false;
+    const isInside = (node: EventTarget | null) => node instanceof Node && (menu.contains(node) || trigger.contains(node));
+    const close = () => { if (menu.matches(":popover-open")) menu.hidePopover(); };
+    const onPointerDown = (e: PointerEvent) => { pointerInside = isInside(e.target); };
+    const onPointerUp = () => { pointerInside = false; };
+    const onFocusIn = (e: FocusEvent) => { if (!isInside(e.target)) close(); };
+    const onFocusOut = (e: FocusEvent) => {
+      if (isInside(e.relatedTarget)) return;
+      if (e.relatedTarget instanceof Node) { close(); return; }
+      queueMicrotask(() => {
+        if (!pointerInside && (!document.hasFocus() || !isInside(document.activeElement))) close();
+      });
+    };
+    const onWindowBlur = () => { close(); };
+    const watch = new ResizeObserver(() => {
+      const box = trigger.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) close();
+    });
+    const sync = (open: boolean) => {
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) {
+        document.addEventListener("pointerdown", onPointerDown, true);
+        document.addEventListener("pointerup", onPointerUp, true);
+        document.addEventListener("focusin", onFocusIn);
+        menu.addEventListener("focusout", onFocusOut);
+        trigger.addEventListener("focusout", onFocusOut);
+        window.addEventListener("blur", onWindowBlur);
+        watch.observe(trigger);
+      } else {
+        pointerInside = false;
+        document.removeEventListener("pointerdown", onPointerDown, true);
+        document.removeEventListener("pointerup", onPointerUp, true);
+        document.removeEventListener("focusin", onFocusIn);
+        menu.removeEventListener("focusout", onFocusOut);
+        trigger.removeEventListener("focusout", onFocusOut);
+        window.removeEventListener("blur", onWindowBlur);
+        watch.unobserve(trigger);
+      }
+    };
+    menu.addEventListener("toggle", () => sync(menu.matches(":popover-open")));
+    sync(menu.matches(":popover-open"));
+    menu.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, location.href);
+      close();
+      if (url.hash && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) {
+        let id = url.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch {}
+        const target = document.getElementById(id);
+        if (target) {
+          if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) target.setAttribute("tabindex", "-1");
+          queueMicrotask(() => target.focus());
+        }
+      }
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) close(); });
+  }
+</script>
+```
+
+Native `popover="auto"` handles top-layer placement, outside click/tap light-dismiss, and `Escape` with focus return to the trigger; the scoped CSS anchors the panel with 44px touch targets, and the scoped script keeps `aria-expanded` in sync on `toggle`, closes on link/`#anchor` activation, closes on non-modal `Tab` out (including leaving the document at the end of tab order), and closes if a resize hides the trigger. Verified directly from this snippet in `scripts/nav-menu-dismiss.test.mjs`.
+
 ## References
 
 - The Drift makes the current issue and its section routes easy to identify before the lead stories. Soundings pairs that editorial hierarchy with its own asymmetrical folio. [The Drift](https://www.thedriftmag.com/)
