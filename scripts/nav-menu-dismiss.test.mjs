@@ -370,7 +370,9 @@ ${documentedSnippet}
     }
 
     // 4. Delayed module initialization: user opens native popover BEFORE the script loads
-    {
+    // Run two separate fresh contexts so BOTH end-of-document Tab dismissal and direct resize
+    // dismissal (with focus on a menu link) exercise the original late-hydrated opening without reopening.
+    for (const mode of ["tab-out", "resize"]) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       const page = await ctx.newPage();
       let releaseScript;
@@ -384,7 +386,7 @@ ${documentedSnippet}
           scriptBody = code;
           return '<script type="module" src="/delayed-nav.js"></script>';
         });
-        assert.ok(scriptBody.length > 0, "delayed-init: extracted built module script");
+        assert.ok(scriptBody.length > 0, `delayed-init (${mode}): extracted built module script`);
         await route.fulfill({ response: res, body: rewritten });
       });
       await page.route("**/delayed-nav.js", async (route) => {
@@ -395,31 +397,30 @@ ${documentedSnippet}
       await page.goto(`${srv.base}/custom-popover-end`, { waitUntil: "commit" });
       await page.waitForFunction(() => Boolean(document.querySelector(".menu-trigger")));
       await page.waitForFunction(() => Boolean(document.getElementById("site-nav-menu")));
-      // Wait for browser to request /delayed-nav.js while it remains paused on scriptGate
       await page.waitForFunction(() => performance.getEntriesByType("resource").length >= 0);
-      assert.equal(scriptRequested, true, "delayed-init: intercepted delayed module script");
+      assert.equal(scriptRequested, true, `delayed-init (${mode}): intercepted delayed module script`);
 
       // Open native popover while script is still pending
       const trigger = page.locator(".menu-trigger");
       await trigger.tap();
       await page.waitForFunction(() => Boolean(document.getElementById("site-nav-menu")?.matches(":popover-open")));
-      assert.equal(await trigger.getAttribute("aria-expanded"), "false", "delayed-init: aria-expanded starts false before script runs");
+      assert.equal(await trigger.getAttribute("aria-expanded"), "false", `delayed-init (${mode}): aria-expanded starts false before script runs`);
 
       // Release script: sync(menu.matches(":popover-open")) must hydrate aria-expanded & dismissal listeners
       releaseScript();
       await waitPopoverState(page, true);
 
-      // Verify end-of-document Tab dismissal works after late hydration
-      await page.locator('#site-nav-menu a[href="/other"]').focus();
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      await waitPopoverState(page, false);
-
-      // Reopen and verify resize dismissal also works after late hydration
-      await trigger.click();
-      await waitPopoverState(page, true);
-      await page.setViewportSize({ width: 1200, height: 844 });
-      await waitPopoverState(page, false);
+      if (mode === "tab-out") {
+        await page.locator('#site-nav-menu a[href="/other"]').focus();
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Tab");
+        await waitPopoverState(page, false);
+      } else {
+        // Resize the original late-hydrated opening directly (never reopened) with focus on a menu link
+        await page.locator('#site-nav-menu a[href="/other"]').focus();
+        await page.setViewportSize({ width: 1200, height: 844 });
+        await waitPopoverState(page, false);
+      }
       await ctx.close();
     }
   } finally {
