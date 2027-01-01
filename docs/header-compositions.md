@@ -30,6 +30,63 @@ Section Office uses chalk, slate and ultramarine, and Narrows House uses sea-gla
 
 An agent-authored header reuses the same menu rather than building a second one. Install `nav-drawer`, then place `<NavDrawer links={…} action={…} title={brand} />` where the narrow-screen menu button goes. Hide it with the container query that shows the header's inline links, the way `HeaderFloating.astro` does with `.bar > .drawer`. Extra sheet content (hours, a phone number, the week) goes in the default slot and a pinned utility line in `footer`. If the header paints a band that recolors `--color-focus`, reset it on `:global(.nd-panel)`. `/canvas/header-drawers/<header>` shows every header over a scrolling page with route links, anchors and the current page marked. Add `?theme=` to see it in a gallery theme.
 
+### Light non-modal custom menu (native `popover="auto"`)
+
+When a bespoke header wants a lightweight anchored panel instead of a modal sheet, use native HTML `popover="auto"` rather than a bare `<details>` (which does not close on outside click/tap, `Escape`, `#anchor` activation, `Tab` out, or breakpoint resize) and never attach a global `<details>` closer that would interfere with FAQ or content disclosures:
+
+```astro
+<button class="menu-trigger" type="button" popovertarget="site-nav-menu" aria-controls="site-nav-menu" aria-expanded="false">
+  Menu
+</button>
+<div id="site-nav-menu" class="menu-panel" popover="auto" data-nav-popover>
+  <nav aria-label="Primary">
+    <a href="/beef">Beef</a>
+    <a href="#cuts">Cuts</a>
+  </nav>
+</div>
+
+<script>
+  for (const menu of document.querySelectorAll<HTMLElement>("[popover][data-nav-popover]")) {
+    const trigger = menu.id ? document.querySelector<HTMLButtonElement>(`button[popovertarget="${CSS.escape(menu.id)}"]`) : null;
+    if (!trigger) continue;
+    const close = () => { if (menu.matches(":popover-open")) menu.hidePopover(); };
+    const onFocusIn = (e: FocusEvent) => {
+      if (e.target instanceof Node && !menu.contains(e.target) && !trigger.contains(e.target)) close();
+    };
+    const watch = new ResizeObserver(() => {
+      const box = trigger.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) close();
+    });
+    const sync = (open: boolean) => {
+      trigger.setAttribute("aria-expanded", String(open));
+      if (open) { document.addEventListener("focusin", onFocusIn); watch.observe(trigger); }
+      else { document.removeEventListener("focusin", onFocusIn); watch.unobserve(trigger); }
+    };
+    menu.addEventListener("beforetoggle", (e) => sync((e as ToggleEvent).newState === "open"));
+    menu.addEventListener("toggle", () => sync(menu.matches(":popover-open")));
+    menu.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!link || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, location.href);
+      close();
+      if (url.hash && url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) {
+        let id = url.hash.slice(1);
+        try { id = decodeURIComponent(id); } catch {}
+        const target = document.getElementById(id);
+        if (target) {
+          if (!target.matches("a[href], button, input, select, textarea, [tabindex]")) target.setAttribute("tabindex", "-1");
+          queueMicrotask(() => target.focus());
+        }
+      }
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) close(); });
+  }
+</script>
+```
+
+Native `popover="auto"` handles top-layer placement, outside click/tap light-dismiss, and `Escape` with focus return to the trigger; the scoped script keeps `aria-expanded` in sync, closes on link/#anchor activation, closes on non-modal `Tab` out, and closes if a resize hides the trigger. Verified in `scripts/nav-menu-dismiss.test.mjs`.
+
 ## References
 
 - The Drift makes the current issue and its section routes easy to identify before the lead stories. Soundings pairs that editorial hierarchy with its own asymmetrical folio. [The Drift](https://www.thedriftmag.com/)
