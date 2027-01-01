@@ -119,7 +119,11 @@ const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
                         <span class="nd-label">{link.label}</span>
                         {link.hint && <span class="nd-hint">{link.hint}</span>}
                       </span>
-                      <span class="nd-arrow" aria-hidden="true">{link.target === "_blank" ? "↗" : "→"}</span>
+                      <span class="nd-arrow" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                          {link.target === "_blank" ? <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" /> : <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />}
+                        </svg>
+                      </span>
                     </a>
                   </li>
                 ))}
@@ -533,16 +537,30 @@ const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     line-height: 1.35;
   }
+  /* A drawn arrow in the muted ink, which mirrors in right-to-left with its nudge. */
   .nd-arrow {
+    --_nudge: 0.2rem;
     flex: none;
+    display: block;
+    inline-size: 1.15em;
+    block-size: 1.15em;
     color: var(--nav-drawer-muted, var(--color-muted, #555c62));
     transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .nd-arrow svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .nd-link:dir(rtl) .nd-arrow {
+    --_nudge: -0.2rem;
+    scale: -1 1;
   }
   .nd-link:hover {
     background: color-mix(in oklab, currentColor 6%, transparent);
   }
   .nd-link:hover .nd-arrow {
-    translate: 0.2rem 0;
+    translate: var(--_nudge) 0;
     color: inherit;
   }
   /* The current page: a bar on the leading edge and an underlined label, so it reads without color. */

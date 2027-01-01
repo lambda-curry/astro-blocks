@@ -36,10 +36,20 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
       class:list={classes}
     >
       <slot />
+      {variant === "quiet" && (
+      <span class="ab-arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" /></svg>
+      </span>
+      )}
     </a>
   ) : (
     <button type={type} {...buttonAttributes} class:list={classes}>
       <slot />
+      {variant === "quiet" && (
+      <span class="ab-arrow" aria-hidden="true">
+        <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" /></svg>
+      </span>
+      )}
     </button>
   )
 }
@@ -48,15 +58,17 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
   /* Brand character comes from optional tokens, all unset by default (see tokens.css):
      --radius-action (shape, falls back to --radius-sm), --font-action, --action-case and --action-tracking
      (unset, they inherit), --action-press (how far an action moves while pressed), --action-trail (a glyph
-     in its own cell after a solid or outline label) and --action-icon (the quiet arrow). */
+     in its own cell after a solid or outline label) and --action-icon (a text glyph that replaces the quiet action's
+     drawn arrow; unset, the arrow is an inline SVG). */
   .ab-button {
     --_bg: var(--color-accent, #1f4f5f);
     --_fg: var(--color-on-accent, #ffffff);
     --_pad-y: 0.62em;
+    --_gap: 0.5em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5em;
+    gap: var(--_gap);
     box-sizing: border-box;
     /* Never shorter than a Field control beside it: the same line height, padding and border at the same font size. */
     min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
@@ -148,20 +160,43 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     text-decoration-thickness: 1px;
     text-underline-offset: 0.28em;
   }
-  .quiet::after {
-    content: var(--action-icon, "→");
-    content: var(--action-icon, "→") / "";
+  /* The quiet arrow is a drawn SVG in a box whose size is read from --action-icon. Unset, the box is 1em square. Set to
+     a glyph ("↗", "›"), a string is not a length, so the size declarations are invalid at computed-value time and
+     compute to auto: the box collapses around its absolutely placed drawing and clips it away, and the glyph takes
+     its place in ::after. Set to "" or none, neither shows. "initial" restores the drawing. */
+  .quiet {
+    --_nudge: 0.2em;
+  }
+  .quiet:dir(rtl) {
+    --_nudge: -0.2em;
+  }
+  .ab-arrow {
+    position: relative;
+    flex: none;
+    overflow: clip;
+    inline-size: var(--action-icon, 1em);
+    block-size: var(--action-icon, 1em);
     transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
+  .ab-arrow svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .quiet:dir(rtl) .ab-arrow svg {
+    scale: -1 1;
+  }
+  .quiet::after {
+    content: var(--action-icon, none);
+    content: var(--action-icon, none) / "";
+    /* The collapsed box above is still a flex item with a gap on each side; this takes one back. */
+    margin-inline-start: calc(var(--_gap) * -1);
+    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .quiet:hover:where(:not(:disabled, [aria-disabled="true"])) .ab-arrow,
   .quiet:hover:where(:not(:disabled, [aria-disabled="true"]))::after {
-    translate: 0.2em 0;
-  }
-  .quiet:dir(rtl)::after {
-    content: var(--action-icon, "←");
-    content: var(--action-icon, "←") / "";
-  }
-  .quiet:dir(rtl):hover:where(:not(:disabled, [aria-disabled="true"]))::after {
-    translate: -0.2em 0;
+    translate: var(--_nudge) 0;
   }
   .quiet:is(:active, [aria-pressed="true"]) {
     text-decoration-thickness: 2px;
