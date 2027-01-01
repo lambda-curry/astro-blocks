@@ -10,7 +10,7 @@ A brand's buttons and inputs carry as much character as its type. Set them once 
 | `--action-outline-color` | Explicit edge color for outline buttons and `ChoiceGroup` chips/tiles (separate from `--action-border-color` so themes setting `transparent` keep visible edges). | mixed ink |
 | `--action-press` | How far an action moves while pressed; its shadow folds away. Match an offset shadow so it settles into it. | `0 0` |
 | `--action-trail` | A glyph in its own full-height cell after solid and outline labels: a split action. | none |
-| `--action-icon` | The quiet text action's glyph. | `"→"` |
+| `--action-icon` | Replaces the quiet text action's drawn arrow with a text glyph (`"↗"`, `"›"`). `""` or `none` removes the arrow; `initial` restores it. Never both. | drawn arrow |
 | `--field-bg` | The field's fill. | `--color-bg` |
 | `--radius-field` | Field shape. | `--radius-sm` |
 | `--field-frame` | `1` draws a box; `0` keeps only the bottom rule, for underlined and filled fields. | `1` |
@@ -19,6 +19,8 @@ A brand's buttons and inputs carry as much character as its type. Set them once 
 | `--status-radius` | Corner radius for `FormStatus` receipts and error summaries. | `--radius-sm` |
 
 `ChoiceGroup` also supports `layout="chips" | "list" | "tiles"` (`chips` default), per-option `hint` and `meta` lines, and `optionalLabel`. `Field` supports optional `prefix`/`suffix` unit slots, `optionalLabel`, and `hintPosition="below" | "above"` (`below` default to keep side-by-side controls top-aligned).
+
+**The quiet arrow** is an inline SVG (`stroke="currentColor"`, `aria-hidden`, 1em square), not a font glyph, so it stays crisp at any size, follows the label's color in forced-colors mode, and adds nothing to the link's name. It mirrors in right-to-left and its hover nudge runs the same way, with no `:dir()` rule: a build that targets older browsers rewrites `:dir(rtl)` into a `:lang()` list, which is wrong whenever `lang` and `dir` disagree. `--action-icon` hands the slot to text: the drawing's window reads its size and gap from the token, a string is not a length, so the window collapses and clips the drawing while the glyph shows in its place (no double arrow, no style queries, and no leftover gap for `""` or `none`; checked in Chromium and WebKit). Set `--action-icon` only to a string, `none` or `initial`. The glyph is your own text: it does not mirror in right-to-left. `FormStatus` actions, `NavDrawer` links and `Pager` use the same drawn arrows; `NavDrawer` and `Pager` don't read `--action-icon`.
 
 None of them changes a height. Fields, chips and buttons share one line height, padding and 1px border at the same font size, and a button is never shorter than a field beside it, so adjacent controls stay level in every direction. Focus stays a 3px ring in `--color-focus`; an unframed field also doubles its bottom rule while focused.
 

@@ -66,6 +66,10 @@ const {
   class: className,
   ...attrs
 } = Astro.props;
+// Each arrow is two drawings in a 1em window: the first shows left to right, the second in a right-to-left row,
+// so it mirrors with the writing direction (↗ becomes ↖) without a direction selector.
+const forward = ["M2.5 8h11M9 3.5 13.5 8 9 12.5", "M13.5 8h-11M7 3.5 2.5 8 7 12.5"];
+const external = ["M4.5 11.5 11.5 4.5M5.5 4.5h6v6", "M11.5 11.5 4.5 4.5M10.5 4.5h-6v6"];
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -119,7 +123,13 @@ const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
                         <span class="nd-label">{link.label}</span>
                         {link.hint && <span class="nd-hint">{link.hint}</span>}
                       </span>
-                      <span class="nd-arrow" aria-hidden="true">{link.target === "_blank" ? "↗" : "→"}</span>
+                      <span class="nd-arrow" aria-hidden="true">
+                        {(link.target === "_blank" ? external : forward).map((d) => (
+                          <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d={d} />
+                          </svg>
+                        ))}
+                      </span>
                     </a>
                   </li>
                 ))}
@@ -533,16 +543,29 @@ const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
     font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
     line-height: 1.35;
   }
+  /* A drawn arrow in the muted ink: a window on two drawings whose row a right-to-left context reverses, so it
+     mirrors without a :dir() selector; the nudge is inset-inline-start, so it follows direction too. */
   .nd-arrow {
+    position: relative;
     flex: none;
+    display: flex;
+    justify-content: left;
+    overflow: clip;
+    inline-size: 1.15em;
+    block-size: 1.15em;
     color: var(--nav-drawer-muted, var(--color-muted, #555c62));
-    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+    transition: inset-inline-start var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .nd-arrow svg {
+    flex: none;
+    inline-size: 1.15em;
+    block-size: 1.15em;
   }
   .nd-link:hover {
     background: color-mix(in oklab, currentColor 6%, transparent);
   }
   .nd-link:hover .nd-arrow {
-    translate: 0.2rem 0;
+    inset-inline-start: 0.2rem;
     color: inherit;
   }
   /* The current page: a bar on the leading edge and an underlined label, so it reads without color. */

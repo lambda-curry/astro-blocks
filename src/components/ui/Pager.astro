@@ -37,6 +37,9 @@ type Sequence = {
 };
 type Props = Shared & (Numbered | Sequence);
 
+// Each arrow is two drawings in a 1em window: the first shows left to right, the second in a right-to-left row.
+const toEnd = ["M2.5 8h11M9 3.5 13.5 8 9 12.5", "M13.5 8h-11M7 3.5 2.5 8 7 12.5"];
+const toStart = [toEnd[1], toEnd[0]];
 const { label = "Pagination", previousLabel = "Previous", nextLabel = "Next" } = Astro.props;
 
 const numbered = typeof Astro.props.current === "number" && typeof Astro.props.total === "number";
@@ -69,9 +72,7 @@ for (const n of shown) {
       <div class="edge start">
         {current > 1 && (
           <a class="step" href={pageHref(current - 1)} rel="prev">
-            <span class="arrow" aria-hidden="true">
-              ←
-            </span>
+            <span class="arrow" aria-hidden="true">{toStart.map((d) => <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>)}</span>
             {previousLabel}
           </a>
         )}
@@ -101,9 +102,7 @@ for (const n of shown) {
         {current < total && (
           <a class="step" href={pageHref(current + 1)} rel="next">
             {nextLabel}
-            <span class="arrow" aria-hidden="true">
-              →
-            </span>
+            <span class="arrow" aria-hidden="true">{toEnd.map((d) => <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>)}</span>
           </a>
         )}
       </div>
@@ -117,9 +116,7 @@ for (const n of shown) {
         {sequence.previous && (
           <a class="neighbour previous" href={sequence.previous.href} rel="prev">
             <span class="kicker">
-              <span class="arrow" aria-hidden="true">
-                ←
-              </span>
+              <span class="arrow" aria-hidden="true">{toStart.map((d) => <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>)}</span>
               {previousLabel}
             </span>
             <span class="neighbour-title">{sequence.previous.label}</span>
@@ -129,9 +126,7 @@ for (const n of shown) {
           <a class="neighbour next" href={sequence.next.href} rel="next">
             <span class="kicker">
               {nextLabel}
-              <span class="arrow" aria-hidden="true">
-                →
-              </span>
+              <span class="arrow" aria-hidden="true">{toEnd.map((d) => <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>)}</span>
             </span>
             <span class="neighbour-title">{sequence.next.label}</span>
           </a>
@@ -160,12 +155,23 @@ for (const n of shown) {
     outline-offset: -3px;
     border-radius: var(--radius-sm, 0.375rem);
   }
+  /* A drawn arrow, 1em square in the text's own color: a window on two drawings whose row a right-to-left context
+     reverses, so it mirrors without a :dir() selector. The nudge is inset-inline-start, so it follows direction too. */
   .arrow {
-    display: inline-block;
-    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+    position: relative;
+    display: flex;
+    justify-content: left;
+    flex: none;
+    align-self: center;
+    overflow: clip;
+    inline-size: 1em;
+    block-size: 1em;
+    transition: inset-inline-start var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
-  :dir(rtl) .arrow {
-    scale: -1 1;
+  .arrow svg {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
   }
 
   /* Numbered: previous and next at the edges, the page run between them on one ruled line. */
@@ -196,10 +202,10 @@ for (const n of shown) {
     text-underline-offset: 0.2em;
   }
   .step[rel="prev"]:hover .arrow {
-    translate: -0.2em 0;
+    inset-inline-start: -0.2em;
   }
   .step[rel="next"]:hover .arrow {
-    translate: 0.2em 0;
+    inset-inline-start: 0.2em;
   }
   .pages {
     display: flex;
@@ -322,10 +328,10 @@ for (const n of shown) {
     text-underline-offset: 0.18em;
   }
   .previous:hover .arrow {
-    translate: -0.2em 0;
+    inset-inline-start: -0.2em;
   }
   .next:hover .arrow {
-    translate: 0.2em 0;
+    inset-inline-start: 0.2em;
   }
   .neighbour:focus-visible {
     outline-offset: 0;

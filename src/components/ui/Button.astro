@@ -22,6 +22,9 @@ const classes = ["ab-button", variant, size, className];
 const link = typeof attributes.href === "string" ? (attributes as HTMLAttributes<"a">) : null;
 // One type attribute only: a default written before the spread would win over a passed type="submit".
 const { href, role, tabindex, ...linkAttributes } = link ?? {};
+// Two drawings, → then ←: the row they sit in reverses in a right-to-left context, so the window shows the one that
+// points to the inline end without any direction selector.
+const arrows = ["M2.5 8h11M9 3.5 13.5 8 9 12.5", "M13.5 8h-11M7 3.5 2.5 8 7 12.5"];
 const linkDisabled = link?.["aria-disabled"] === true || link?.["aria-disabled"] === "true";
 const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"button">;
 ---
@@ -36,10 +39,36 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
       class:list={classes}
     >
       <slot />
+      {variant === "quiet" && (
+        <span class="ab-arrow" aria-hidden="true">
+          <span class="ab-arrow-draw">
+            <span class="ab-arrow-pair">
+              {arrows.map((d) => (
+                <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={d} />
+                </svg>
+              ))}
+            </span>
+          </span>
+        </span>
+      )}
     </a>
   ) : (
     <button type={type} {...buttonAttributes} class:list={classes}>
       <slot />
+      {variant === "quiet" && (
+        <span class="ab-arrow" aria-hidden="true">
+          <span class="ab-arrow-draw">
+            <span class="ab-arrow-pair">
+              {arrows.map((d) => (
+                <svg viewBox="0 0 16 16" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d={d} />
+                </svg>
+              ))}
+            </span>
+          </span>
+        </span>
+      )}
     </button>
   )
 }
@@ -48,15 +77,17 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
   /* Brand character comes from optional tokens, all unset by default (see tokens.css):
      --radius-action (shape, falls back to --radius-sm), --font-action, --action-case and --action-tracking
      (unset, they inherit), --action-press (how far an action moves while pressed), --action-trail (a glyph
-     in its own cell after a solid or outline label) and --action-icon (the quiet arrow). */
+     in its own cell after a solid or outline label) and --action-icon (a text glyph that replaces the quiet action's
+     drawn arrow; unset, the arrow is an inline SVG). */
   .ab-button {
     --_bg: var(--color-accent, #1f4f5f);
     --_fg: var(--color-on-accent, #ffffff);
     --_pad-y: 0.62em;
+    --_gap: 0.5em;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5em;
+    gap: var(--_gap);
     box-sizing: border-box;
     /* Never shorter than a Field control beside it: the same line height, padding and border at the same font size. */
     min-block-size: max(44px, calc(1.4 * max(16px, 1em) + 1.2rem + 2px));
@@ -148,20 +179,53 @@ const { type = "button", ...buttonAttributes } = attributes as HTMLAttributes<"b
     text-decoration-thickness: 1px;
     text-underline-offset: 0.28em;
   }
+  /* The quiet arrow is two drawings, → and ←, in a 1em window; a right-to-left row lays them out the other way
+     round, so the window shows the one that points to the inline end. That, and the nudge below (inset-inline-start),
+     follow the element's own direction with no :dir() or :lang() selector, which a build that targets older
+     browsers rewrites wrongly.
+     --action-icon: the window's size and the padding that carries its gap are read from the token. Unset, the window
+     is 1em square. Set to a glyph ("↗", "›"), a string is not a length, so both declarations are invalid at
+     computed-value time and compute to auto and 0: the window collapses and clips the drawings away, and the glyph
+     takes its place in ::after. The negative margin cancels the flex gap that the collapsed box would leave, so
+     "" and none add no space and a glyph sits one gap from the label. "initial" restores the drawing. */
+  .ab-arrow {
+    flex: none;
+    margin-inline-start: calc(var(--_gap) * -1);
+    padding-inline-start: var(--action-icon, var(--_gap));
+  }
+  .ab-arrow-draw {
+    display: block;
+    position: relative;
+    overflow: clip;
+    inline-size: var(--action-icon, 1em);
+    block-size: var(--action-icon, 1em);
+    transition: inset-inline-start var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+  }
+  .ab-arrow-pair {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    display: flex;
+    inline-size: 2em;
+    block-size: 1em;
+  }
+  .ab-arrow-pair svg {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+  }
   .quiet::after {
-    content: var(--action-icon, "→");
-    content: var(--action-icon, "→") / "";
-    transition: translate var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
+    content: var(--action-icon, none);
+    content: var(--action-icon, none) / "";
+    position: relative;
+    /* Cancels the flex gap, then the indent puts one gap before a glyph; an empty string has no line, so no indent. */
+    margin-inline-start: calc(var(--_gap) * -1);
+    text-indent: var(--_gap);
+    transition: inset-inline-start var(--duration, 160ms) var(--ease, cubic-bezier(0.2, 0.7, 0.2, 1));
   }
+  .quiet:hover:where(:not(:disabled, [aria-disabled="true"])) .ab-arrow-draw,
   .quiet:hover:where(:not(:disabled, [aria-disabled="true"]))::after {
-    translate: 0.2em 0;
-  }
-  .quiet:dir(rtl)::after {
-    content: var(--action-icon, "←");
-    content: var(--action-icon, "←") / "";
-  }
-  .quiet:dir(rtl):hover:where(:not(:disabled, [aria-disabled="true"]))::after {
-    translate: -0.2em 0;
+    inset-inline-start: 0.2em;
   }
   .quiet:is(:active, [aria-pressed="true"]) {
     text-decoration-thickness: 2px;
