@@ -57,6 +57,7 @@ const {
   details = [],
   tone = "base",
   headingLevel = 1,
+  id: rawRootId,
   class: className,
   ...attrs
 } = Astro.props;
@@ -64,15 +65,19 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-const explicitId = attrs.id as string | undefined;
-if (explicitId) usedIds.add(explicitId);
-const baseLabelId = explicitId ? `${explicitId}-tasks` : "front-desk-tasks";
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
+const baseLabelId = resolvedRootId ? `${resolvedRootId}-tasks` : "front-desk-tasks";
 let labelId = baseLabelId;
 for (let n = 2; usedIds.has(labelId); n++) labelId = `${baseLabelId}-${n}`;
 usedIds.add(labelId);
 ---
 
-<section {...attrs} class:list={["hero-front-desk", `tone-${tone}`, className]}>
+<section {...attrs} id={resolvedRootId} class:list={["hero-front-desk", `tone-${tone}`, className]}>
   <div class="inner">
     <div class="copy">
       {

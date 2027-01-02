@@ -63,9 +63,18 @@ const {
   closeLabel = "Close",
   hoursLabel = "Hours",
   navLabel = "Primary",
+  id: rawRootId,
   class: className,
   ...attrs
 } = Astro.props;
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
@@ -78,13 +87,9 @@ const hasCounter = Boolean(phone) || hours.length > 0;
 const hasSheet = links.length > 0 || hasCounter || Boolean(address) || Boolean(hoursNote);
 // The wide bar shows the links, phone, hours and action; the address and hours note live only in the sheet.
 const sheetOnly = Boolean(address) || Boolean(hoursNote);
-if (attrs.id) {
-  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
-  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
-}
 ---
 
-<header {...attrs} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
+<header {...attrs} id={resolvedRootId} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
   <div class="bar">
     <a class="brand" href={homeHref} aria-label={composed || descriptor ? brand : undefined}>
         {

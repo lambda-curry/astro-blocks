@@ -37,9 +37,14 @@ const centerSize = !center ? 0 : center.length <= 3 ? 32 : center.length === 4 ?
 const kickerSize = !kicker ? 0 : kicker.length <= 5 ? 11.5 : kicker.length <= 8 ? 9.5 : 8;
 const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-if (id) usedIds.add(id);
-const baseArcId = id
-  ? `${id}-arc`
+let resolvedId = id?.trim() || undefined;
+if (resolvedId) {
+  const baseRoot = resolvedId;
+  for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedId);
+}
+const baseArcId = resolvedId
+  ? `${resolvedId}-arc`
   : `seal-${[kicker, center, fact].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}-arc`;
 let arcId = baseArcId;
 for (let n = 2; usedIds.has(arcId); n++) arcId = `${baseArcId}-${n}`;
@@ -47,7 +52,7 @@ usedIds.add(arcId);
 const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
 ---
 
-<span {...attrs} id={id} class:list={["seal", className, { worn }]}>
+<span {...attrs} id={resolvedId} class:list={["seal", className, { worn }]}>
   <svg viewBox="0 0 200 200" role={decorative ? undefined : "img"} aria-label={decorative ? undefined : spoken} aria-hidden={decorative ? "true" : undefined} focusable="false">
     <path id={arcId} d={`M100,${100 - radius} a${radius},${radius} 0 1,1 0,${2 * radius} a${radius},${radius} 0 1,1 0,${-2 * radius}`} fill="none" />
     <circle class="seal-line" cx="100" cy="100" r="95" stroke-width="3" />

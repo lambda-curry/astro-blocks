@@ -27,13 +27,17 @@ interface Props extends HTMLAttributes<"header"> {
 }
 
 const {
-  brand, homeHref = "/", logo, discipline, links = [], action,
+  id: rawRootId, brand, homeHref = "/", logo, discipline, links = [], action,
   menuId = "studio-index", menuLabel = "Index", closeLabel = "Close",
   class: className, ...attrs
 } = Astro.props;
-if (attrs.id) {
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
   const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
-  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
 }
 const composed = Astro.slots.has("brand");
 const hasUtility = Astro.slots.has("utility");
@@ -43,7 +47,7 @@ const here = trim(Astro.url.pathname);
 const current = (href: string) => href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined;
 ---
 
-<header {...attrs} class:list={["header-studio", className]}>
+<header {...attrs} id={resolvedRootId} class:list={["header-studio", className]}>
   <div class="studio">
     <div class="identity">
       <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>

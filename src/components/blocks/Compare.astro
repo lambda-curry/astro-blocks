@@ -94,8 +94,13 @@ const all = rowsOf.flatMap(({ rows }) => rows);
 const hasNote = (row: Row) => row.note !== undefined && Number.isInteger(row.note) && row.note >= 1 && row.note <= notes.length;
 const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-if (id) usedIds.add(id);
-const basePrefix = id?.trim() || slug(caption) || "compare";
+let resolvedId = id?.trim() || undefined;
+if (resolvedId) {
+  const baseRoot = resolvedId;
+  for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedId);
+}
+const basePrefix = resolvedId || slug(caption) || "compare";
 const compareIdsFor = (p: string) => [
   `${p}-caption`,
   ...(notes.length > 0
@@ -134,7 +139,7 @@ const styleText = (value: unknown) =>
         .join("; ");
 ---
 
-<section {...attrs} id={id} class:list={["compare", `variant-${variant}`, className]} style={[styleText(style), `--_options: ${options.length}; --_span: ${span}`].filter(Boolean).join("; ")}>
+<section {...attrs} id={resolvedId} class:list={["compare", `variant-${variant}`, className]} style={[styleText(style), `--_options: ${options.length}; --_span: ${span}`].filter(Boolean).join("; ")}>
   {
     (title || intro) && (
       <div class="head">

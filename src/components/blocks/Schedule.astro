@@ -87,10 +87,15 @@ const slug = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-const rawPrefix = id?.trim() || (title && slug(title)) || "schedule";
 const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-if (id) usedIds.add(id);
+let resolvedId = id?.trim() || undefined;
+if (resolvedId) {
+  const baseRoot = resolvedId;
+  for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedId);
+}
+const rawPrefix = resolvedId || (title && slug(title)) || "schedule";
 const trackName = (track?: string) => track?.trim() || undefined;
 const trackList = [
   ...new Set((tracks ?? days.flatMap(({ sessions }) => sessions.map(({ track }) => track))).flatMap((track) => trackName(track) ?? [])),
@@ -179,7 +184,7 @@ const dayRows = Math.ceil(schedule.length / 4);
 
 <section
   {...attrs}
-  id={id}
+  id={resolvedId}
   class:list={["schedule", `variant-${variant}`, `tone-${tone}`, { columns }, className]}
   style={[
     styleText(style),

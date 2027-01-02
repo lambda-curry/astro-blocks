@@ -81,18 +81,6 @@ const idFrom = (raw: string, fallback: string) => {
   return `${clean}-${(hash >>> 0).toString(36)}`;
 };
 
-const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
-const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-const baseId = id?.trim() || idFrom(name, "select-field");
-const fieldIdsFor = (c: string) => [c, ...(hint ? [`${c}-hint`] : []), ...(error ? [`${c}-error`] : [])];
-let controlId = baseId;
-for (let n = 2; fieldIdsFor(controlId).some((item) => usedIds.has(item)); n++) controlId = `${baseId}-${n}`;
-for (const item of fieldIdsFor(controlId)) usedIds.add(item);
-const hintId = hint ? `${controlId}-hint` : undefined;
-const errorId = error ? `${controlId}-error` : undefined;
-const describedByValue = [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined;
-const invalidValue = error ? ("true" as const) : ariaInvalid;
-
 // Native <select> callers pass a leading { label: "Choose…", value: "" } sentinel.
 // Translate ONLY empty-value entries into ui-select's placeholder and omit them from
 // <ui-select-item> so unselected state remains true null (native required/valueMissing works).
@@ -106,6 +94,27 @@ for (const opt of options) {
   seenOptionValues.add(opt.value);
   selectableOptions.push(opt);
 }
+const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+const baseId = id?.trim() || idFrom(name, "select-field");
+const sdkIdPart = (val: string) => val.replace(/[\s%]/g, encodeURIComponent);
+const fieldIdsFor = (c: string) => [
+  c,
+  `${c}-trigger`,
+  `${c}-content`,
+  `${c}-list`,
+  `${c}-label`,
+  ...(hint ? [`${c}-hint`] : []),
+  ...(error ? [`${c}-error`] : []),
+  ...selectableOptions.map((opt) => `${c}-option-${sdkIdPart(opt.value)}`),
+];
+let controlId = baseId;
+for (let n = 2; fieldIdsFor(controlId).some((item) => usedIds.has(item)); n++) controlId = `${baseId}-${n}`;
+for (const item of fieldIdsFor(controlId)) usedIds.add(item);
+const hintId = hint ? `${controlId}-hint` : undefined;
+const errorId = error ? `${controlId}-error` : undefined;
+const describedByValue = [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined;
+const invalidValue = error ? ("true" as const) : ariaInvalid;
 const resolvedPlaceholder = placeholder ?? emptyOption?.label ?? "Choose…";
 
 const explicitOption =

@@ -64,6 +64,7 @@ import InputGroup from "../components/ui/InputGroup.astro";
 import HeroFrontDesk from "../components/blocks/HeroFrontDesk.astro";
 import HeroProgram from "../components/blocks/HeroProgram.astro";
 import Compare from "../components/blocks/Compare.astro";
+import Schedule from "../components/blocks/Schedule.astro";
 import Seal from "../components/ui/Seal.astro";
 import FilterCollection from "../components/blocks/FilterCollection.astro";
 import CompareTray from "../components/blocks/CompareTray.astro";
@@ -99,11 +100,12 @@ const itemsB = [
   <body>
     <HeaderFloating brand="Floating One" sticky={false} links={navLinks} />
     <HeaderFloating brand="Floating Collide" sticky={false} links={navLinks} menuId="site-menu" />
+    <HeaderFloating id="site-menu" brand="Floating Root Collide" sticky={false} links={navLinks} />
     <div style="position: relative; min-height: 5rem; background: #1f4f5f;">
       <HeaderTransparent brand="Transparent Two" solidOnScroll={false} links={navLinks} />
     </div>
-    <HeaderCatalog brand="Catalog One" departments={navLinks} />
-    <HeaderCatalog brand="Catalog Two" departments={navLinks} />
+    <HeaderCatalog brand="Catalog One" departments={navLinks}><span slot="mark">A</span></HeaderCatalog>
+    <HeaderCatalog brand="Catalog Two" departments={navLinks}><span slot="mark">B</span></HeaderCatalog>
     <HeaderEditorial layout="edition" brand="Edition One" links={navLinks} />
     <HeaderEditorial layout="edition" brand="Edition Two" links={navLinks} />
     <HeaderStudio brand="Studio One" links={navLinks} />
@@ -115,13 +117,17 @@ const itemsB = [
       <h1>Compat Behavior Probe</h1>
 
       <div class="row">
-        <NavDrawer triggerLabel="Drawer One" links={navLinks} />
-        <NavDrawer triggerLabel="Drawer Two" links={navLinks} />
+        <Field label="SDK Drawer Content Collision Pre" name="nav-drawer-content" />
+        <Field label="SDK Drawer Description Collision Pre" name="nav-drawer-description" />
+        <NavDrawer triggerLabel="Drawer One" description="Drawer one desc" links={navLinks} />
+        <NavDrawer triggerLabel="Drawer Two" description="Drawer two desc" links={navLinks} />
+        <Field label="SDK Drawer Content Collision Post" name="nav-drawer-2-content" />
         <NavDrawer menuId="explicit-drawer" triggerLabel="Explicit Drawer" links={navLinks} />
       </div>
 
       <section id="forms-area" class="panel">
         <InquiryForm title="Default Draft 1" storageMode="local-draft" submitLabel="Save Draft 1" data-probe-draft="1" />
+        <InquiryForm id="name" title="Root Collides Default Field" storageMode="local-draft" submitLabel="Save Root Collide" data-probe-draft="rootcollide" />
         <InquiryForm title="Default Draft 2" storageMode="local-draft" submitLabel="Save Draft 2" data-probe-draft="2" />
         <InquiryForm title="Colliding Explicit Key" storageMode="local-draft" storageKey="inquiry-draft" submitLabel="Save Collide" data-probe-draft="collide" />
         <InquiryForm title="Empty Key" storageMode="local-draft" storageKey="" submitLabel="Save Empty" data-probe-draft="empty" />
@@ -165,6 +171,18 @@ const itemsB = [
           <Field label="Stock hint" name="stock-hint" />
           <Field label="Reverse hint" name="rev-hint" />
           <Field label="Reverse" name="rev" hint="Reverse derived-id collision check" />
+          <Field label="SDK Trigger Pre" name="sdk-sel-trigger" />
+          <SelectField
+            label="SDK Select Pre"
+            name="sdk-sel"
+            options={[{ label: "Choose…", value: "" }, { label: "One", value: "one" }]}
+          />
+          <SelectField
+            label="SDK Select Post"
+            name="sdk-sel-post"
+            options={[{ label: "Choose…", value: "" }, { label: "Two", value: "two" }]}
+          />
+          <Field label="SDK Trigger Post" name="sdk-sel-post-trigger" />
           <Field label="Email (Form 1)" name="email" type="email" hint="Hint 1" />
           <SelectField
             label="Topic (Form 1)"
@@ -233,6 +251,16 @@ const itemsB = [
           <Seal text="STUDIO EDITION" center="2026" />
           <Seal id="explicit-seal" text="STUDIO EDITION" center="2026" />
         </div>
+
+        <Schedule
+          title="Workshop"
+          days={[{ label: "Monday", sessions: [{ time: "09:00", title: "Opening" }] }]}
+        />
+        <Schedule
+          id="workshop-monday"
+          title="Follow-up"
+          days={[{ label: "Tuesday", sessions: [{ time: "10:00", title: "Closing" }] }]}
+        />
       </section>
 
       <FilterCollection id="det-fc-1" idPrefix="det1" title="Detached Scope 1" toggleLabel="Pick A" items={itemsA} />
@@ -279,6 +307,26 @@ try {
     `import { defineConfig } from "astro/config";\nexport default defineConfig({ output: "static", devToolbar: { enabled: false } });\n`,
   );
   await writeFile(join(dir, "src/pages/index.astro"), mixedPageSource);
+  await writeFile(
+    join(dir, "src/components/AsyncDelay.astro"),
+    `---\nconst { ms = 0 } = Astro.props;\nawait new Promise((r) => setTimeout(r, ms));\n---\n<slot />\n`,
+  );
+  const asyncOrderPage = (salesMs, supportMs) => `---
+import "../styles/tokens.css";
+import AsyncDelay from "../components/AsyncDelay.astro";
+import InquiryForm from "../components/blocks/InquiryForm.astro";
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><title>Async Order</title></head>
+  <body>
+    <AsyncDelay ms={${salesMs}}><InquiryForm title="Sales" storageMode="local-draft" data-async-form="sales" /></AsyncDelay>
+    <AsyncDelay ms={${supportMs}}><InquiryForm title="Support" storageMode="local-draft" data-async-form="support" /></AsyncDelay>
+  </body>
+</html>
+`;
+  await writeFile(join(dir, "src/pages/async-order-1.astro"), asyncOrderPage(5, 40));
+  await writeFile(join(dir, "src/pages/async-order-2.astro"), asyncOrderPage(40, 5));
 
   process.chdir(dir);
   await build({ root: dir, logLevel: "silent" });
@@ -465,6 +513,7 @@ try {
   ]);
   const draftsOk =
     distinctKeys.size === 5 &&
+    reloadedDrafts.keyCollide === "inquiry-draft" &&
     reloadedDrafts.name1 === "Alice Form One" &&
     reloadedDrafts.msg1 === "Message strictly for form one" &&
     reloadedDrafts.name2 === "Bob Form Two" &&
@@ -591,6 +640,36 @@ try {
       afterReverseClear1.scrollPaddingBottom === "",
     JSON.stringify({ afterReverseClear2, afterReverseClear1 }),
   );
+
+  // 6. Async parent completion-order reversal must NEVER swap local-draft keys between Sales and Support
+  await page.evaluate(() => window.localStorage.clear());
+  await page.goto(`${srv.base}/async-order-1`, { waitUntil: "networkidle" });
+  await page.locator('[data-async-form="sales"] input[name="name"]').fill("Sales Lead");
+  await page.locator('[data-async-form="sales"] input[name="email"]').fill("sales@example.com");
+  await page.locator('[data-async-form="sales"] textarea[name="message"]').fill("Quote for 50 units");
+  await page.locator('[data-async-form="sales"] button[type="submit"]').click();
+  await page.locator('[data-async-form="support"] input[name="name"]').fill("Support Ticket");
+  await page.locator('[data-async-form="support"] input[name="email"]').fill("support@example.com");
+  await page.locator('[data-async-form="support"] textarea[name="message"]').fill("Broken hinge on order 9");
+  await page.locator('[data-async-form="support"] button[type="submit"]').click();
+
+  await page.goto(`${srv.base}/async-order-2`, { waitUntil: "networkidle" });
+  const asyncRestored = await page.evaluate(() => ({
+    salesKey: document.querySelector('[data-async-form="sales"]')?.getAttribute("data-storage-key"),
+    supportKey: document.querySelector('[data-async-form="support"]')?.getAttribute("data-storage-key"),
+    salesName: document.querySelector('[data-async-form="sales"] input[name="name"]')?.value,
+    salesMsg: document.querySelector('[data-async-form="sales"] textarea[name="message"]')?.value,
+    supportName: document.querySelector('[data-async-form="support"] input[name="name"]')?.value,
+    supportMsg: document.querySelector('[data-async-form="support"] textarea[name="message"]')?.value,
+  }));
+  const asyncOk =
+    asyncRestored.salesKey === "inquiry-draft" &&
+    asyncRestored.supportKey === "inquiry-draft-2" &&
+    asyncRestored.salesName === "Sales Lead" &&
+    asyncRestored.salesMsg === "Quote for 50 units" &&
+    asyncRestored.supportName === "Support Ticket" &&
+    asyncRestored.supportMsg === "Broken hinge on order 9";
+  record("local-draft-stable-under-reversed-async-server-order", asyncOk, JSON.stringify(asyncRestored));
 
   record("zero-page-errors", consoleErrors.length === 0, consoleErrors.join(" | "));
 } finally {

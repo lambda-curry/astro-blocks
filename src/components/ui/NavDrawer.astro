@@ -63,14 +63,20 @@ const {
   menuId = "nav-drawer",
   fallbackAction = true,
   fallbackLinks = [],
+  id: rawRootId,
   class: className,
   ...attrs
 } = Astro.props;
 const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-if (attrs.id) usedIds.add(String(attrs.id));
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 const baseMenuId = menuId.trim() || "nav-drawer";
-const drawerIdsFor = (c: string) => [c, `${c}-trigger`, `${c}-title`];
+const drawerIdsFor = (c: string) => [c, `${c}-trigger`, `${c}-content`, `${c}-title`, `${c}-description`];
 let resolvedMenuId = baseMenuId;
 for (let n = 2; drawerIdsFor(resolvedMenuId).some((item) => usedIds.has(item)); n++) resolvedMenuId = `${baseMenuId}-${n}`;
 for (const item of drawerIdsFor(resolvedMenuId)) usedIds.add(item);
@@ -93,7 +99,7 @@ const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
 ];
 ---
 
-<div {...attrs} class:list={["nav-drawer", `side-${side}`, className]}>
+<div {...attrs} id={resolvedRootId} class:list={["nav-drawer", `side-${side}`, className]}>
   <ui-drawer id={resolvedMenuId} side={side} data-side-narrow={wideSide && side} data-side-wide={wideSide}>
     <ui-drawer-trigger>
       <button class:list={["nd-trigger", { "icon-only": iconOnly }]} type="button" aria-label={iconOnly ? triggerLabel : undefined}>

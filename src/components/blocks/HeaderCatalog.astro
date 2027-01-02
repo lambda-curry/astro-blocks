@@ -65,16 +65,27 @@ const {
   menuLabel = "Browse",
   closeLabel = "Close",
   navLabel = "Departments",
+  id: rawRootId,
   class: className,
   ...attrs
 } = Astro.props;
 const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (locals.astroBlocksIds ??= new Set<string>());
-if (attrs.id) usedIds.add(String(attrs.id));
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 const baseMenuId = menuId.trim() || "catalog-menu";
-const catalogIdsFor = (c: string) => [`${c}-q`, ...(departments.length > 0 ? [c, `${c}-trigger`, `${c}-title`] : [])];
+const catalogIdsFor = (c: string) => [
+  `${c}-q`,
+  ...(departments.length > 0 ? [c, `${c}-trigger`, `${c}-content`, `${c}-title`, `${c}-description`] : []),
+];
 let resolvedMenuId = baseMenuId;
 for (let n = 2; catalogIdsFor(resolvedMenuId).some((item) => usedIds.has(item)); n++) resolvedMenuId = `${baseMenuId}-${n}`;
+const fieldId = `${resolvedMenuId}-q`;
+usedIds.add(fieldId);
 const { action: searchAction = "/search", name: searchName = "q", label: searchLabel = "Search the shop", button: searchButton = "Search" } = search;
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -84,12 +95,10 @@ const composed = Astro.slots.has("brand");
 // The mark is rendered first and kept only if it produced markup, so a conditional logo that renders nothing leaves no gap.
 const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
 const hasMark = markHtml.length > 0;
-const fieldId = `${resolvedMenuId}-q`;
-usedIds.add(fieldId);
 const hasTop = Boolean(note) || links.length > 0;
 ---
 
-<header {...attrs} class:list={["header-catalog", `tone-${tone}`, className]}>
+<header {...attrs} id={resolvedRootId} class:list={["header-catalog", `tone-${tone}`, className]}>
   {
     hasTop && (
       <div class:list={["topline", { "no-sheet": departments.length === 0 }]}>

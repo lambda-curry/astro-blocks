@@ -56,6 +56,7 @@ const {
   receipt,
   storageMode = "server",
   storageKey,
+  id: rawRootId,
   tone = "base",
   headingLevel = 2,
   class: className,
@@ -65,19 +66,17 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const L: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksDraftKeys?: Set<string>; astroBlocksInquiryForm?: number } = Astro.locals;
-const instance = (L.astroBlocksInquiryForm ?? 0) + 1;
-L.astroBlocksInquiryForm = instance;
+const L: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (L.astroBlocksIds ??= new Set<string>());
-const usedKeys = (L.astroBlocksDraftKeys ??= new Set<string>());
-if (attrs.id) usedIds.add(String(attrs.id));
-const fp = attrs.id ? `${attrs.id}-` : instance > 1 ? `inquiry-${instance}-` : "";
-const bk = (typeof storageKey === "string" ? storageKey.trim() : "") || (attrs.id ? `inquiry-draft:${attrs.id}` : "inquiry-draft");
-let resolvedStorageKey = bk;
-if (storageMode === "local-draft") {
-  for (let n = 2; usedKeys.has(resolvedStorageKey); n++) resolvedStorageKey = `${bk}-${n}`;
-  usedKeys.add(resolvedStorageKey);
+let resolvedId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedId) {
+  const baseRoot = resolvedId;
+  for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedId);
 }
+const fp = resolvedId ? `${resolvedId}-` : "";
+const explicitKey = typeof storageKey === "string" ? storageKey.trim() : "";
+const resolvedStorageKey = explicitKey || (resolvedId ? `inquiry-draft:${resolvedId}` : "inquiry-draft");
 const hasIntro = Astro.slots.has("intro");
 const hasCustomFields = Astro.slots.has("fields");
 const hasAfter = Astro.slots.has("after");
@@ -100,10 +99,12 @@ const effectiveNotice =
 
 <section
   {...attrs}
+  id={resolvedId}
   class:list={["inquiry-form", "ab-band", `tone-${tone}`, className]}
   data-tone={tone}
   data-inquiry-form={storageMode}
   data-storage-key={resolvedStorageKey}
+  data-storage-key-explicit={explicitKey ? "1" : undefined}
 >
   <div class="if-shell ab-rail">
     <header class="if-head">
@@ -254,17 +255,25 @@ const effectiveNotice =
     });
   });
 
-  const ck = new Set();
-  document.querySelectorAll('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
-    if (root.dataset.ifDraftBound) return;
-    root.dataset.ifDraftBound = "1";
-    const form = root.querySelector("[data-if-form]"), fieldset = root.querySelector("[data-if-enable-on-js]");
-    const alertBox = root.querySelector("[data-if-alert]"), receiptBox = root.querySelector("[data-if-receipt]");
-    const rk = (root.dataset.storageKey || "").trim() || "inquiry-draft";
-    let storageKey = rk;
-    for (let n = 2; ck.has(storageKey); n++) storageKey = `${rk}-${n}`;
-    ck.add(storageKey);
-    if (!form || !alertBox || !receiptBox) return;
+  const initDrafts = () => {
+    const roots = Array.from(document.querySelectorAll('[data-inquiry-form="local-draft"]'));
+    const ck = new Set(roots.filter((r) => r.dataset.ifDraftBound).map((r) => r.dataset.storageKey).filter(Boolean));
+    const km = new WeakMap();
+    const claim = (r) => {
+      const rk = (r.dataset.storageKey || "").trim() || (r.id ? `inquiry-draft:${r.id}` : "inquiry-draft");
+      let k = rk;
+      for (let n = 2; ck.has(k); n++) k = `${rk}-${n}`;
+      ck.add(k); r.dataset.storageKey = k; km.set(r, k);
+    };
+    roots.filter((r) => !r.dataset.ifDraftBound && r.dataset.storageKeyExplicit === "1").forEach(claim);
+    roots.filter((r) => !r.dataset.ifDraftBound && r.dataset.storageKeyExplicit !== "1").forEach(claim);
+    roots.forEach((root, rootIndex) => {
+      if (root.dataset.ifDraftBound) return;
+      root.dataset.ifDraftBound = "1";
+      const form = root.querySelector("[data-if-form]"), fieldset = root.querySelector("[data-if-enable-on-js]");
+      const alertBox = root.querySelector("[data-if-alert]"), receiptBox = root.querySelector("[data-if-receipt]");
+      const storageKey = km.get(root) || "inquiry-draft";
+      if (!form || !alertBox || !receiptBox) return;
 
     let ready = false;
     let uid = 0;
@@ -632,25 +641,12 @@ const effectiveNotice =
 
       if (problems.length > 0) {
         alertBox.appendChild(makeP(`Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`, "if-status-title"));
-        const list = document.createElement("ul");
-        list.className = "if-error-list";
-        problems.forEach((p) => {
-          const li = document.createElement("li");
-          const a = document.createElement("a");
-          a.href = `#${p.id}`;
-          a.textContent = p.message;
-          li.appendChild(a);
-          list.appendChild(li);
-        });
-        alertBox.appendChild(list);
-        alertBox.hidden = false;
-        alertBox.focus();
-        return;
+        const list = document.createElement("ul"); list.className = "if-error-list";
+        problems.forEach((p) => { const li = document.createElement("li"), a = document.createElement("a"); a.href = `#${p.id}`; a.textContent = p.message; li.appendChild(a); list.appendChild(li); });
+        alertBox.appendChild(list); alertBox.hidden = false; alertBox.focus(); return;
       }
 
-      const payload = Object.create(null);
-      const multiFields = Object.create(null);
-      const emptyArrayCandidates = new Set();
+      const payload = Object.create(null), multiFields = Object.create(null), emptyArrayCandidates = new Set();
       const appendValue = (name, value) => {
         const existing = payload[name];
         if (Array.isArray(existing)) existing.push(value);
@@ -712,175 +708,47 @@ const effectiveNotice =
       if (!saved) {
         alertBox.appendChild(makeP("Could not save in this browser", "if-status-title"));
         alertBox.appendChild(makeP("Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved."));
-        alertBox.hidden = false;
-        alertBox.focus();
-        return;
+        alertBox.hidden = false; alertBox.focus(); return;
       }
-
       const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "if-edit-btn";
-      editBtn.textContent = "Edit draft";
-      editBtn.addEventListener("click", () => {
-        receiptBox.hidden = true;
-        form.hidden = false;
-        if (controls[0]) focusControl(controls[0]);
-      });
-
+      editBtn.type = "button"; editBtn.className = "if-edit-btn"; editBtn.textContent = "Edit draft";
+      editBtn.addEventListener("click", () => { receiptBox.hidden = true; form.hidden = false; if (controls[0]) focusControl(controls[0]); });
       receiptBox.appendChild(makeP("Saved on this device only", "if-status-title"));
       receiptBox.appendChild(makeP("Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it."));
-      receiptBox.appendChild(editBtn);
-      form.hidden = true;
-      receiptBox.hidden = false;
-      receiptBox.focus();
+      receiptBox.appendChild(editBtn); form.hidden = true; receiptBox.hidden = false; receiptBox.focus();
     });
   });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDrafts, { once: true });
+  else initDrafts();
 })();
 </script>
 
 <style>
   .inquiry-form.tone-surface { --_if-tone: surface; }
-
-  .if-shell {
-    display: grid;
-    gap: 1.5rem;
-    max-inline-size: 44rem;
-  }
-
-  .if-head {
-    display: grid;
-    gap: 0.65rem;
-  }
-
-  .if-title {
-    margin: 0;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
-  }
-
-  .if-intro {
-    color: var(--color-muted, #555c62);
-    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
-    line-height: 1.5;
-  }
-
+  .if-shell { display: grid; gap: 1.5rem; max-inline-size: 44rem; }
+  .if-head { display: grid; gap: 0.65rem; }
+  .if-title { margin: 0; font-family: var(--font-display, system-ui, sans-serif); font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)); font-weight: var(--weight-display, 650); letter-spacing: var(--tracking-display, -0.022em); line-height: var(--leading-display, 1.08); }
+  .if-intro { color: var(--color-muted, #555c62); font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)); line-height: 1.5; }
   .if-intro :global(a:not(.ab-button)),
-  .if-after :global(a:not(.ab-button)) {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    color: var(--color-link, #1f4f5f);
-    text-underline-offset: 0.2em;
-  }
-
+  .if-after :global(a:not(.ab-button)) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-link, #1f4f5f); text-underline-offset: 0.2em; }
   .if-intro :global(a:not(.ab-button):focus-visible),
   .if-after :global(a:not(.ab-button):focus-visible),
   .if-live-alert :global(a:focus-visible),
-  .if-live-receipt :global(.if-edit-btn:focus-visible) {
-    outline: 3px solid var(--color-focus, #1f4f5f);
-    outline-offset: 2px;
-  }
-
-  .if-notice {
-    margin: 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-accent, #1f4f5f);
-    background: var(--color-surface, #f3f4f1);
-    color: var(--color-text, #1b1f22);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    line-height: 1.45;
-  }
-
+  .if-live-receipt :global(.if-edit-btn:focus-visible) { outline: 3px solid var(--color-focus, #1f4f5f); outline-offset: 2px; }
+  .if-notice { margin: 0; padding: 0.75rem 1rem; border-inline-start: 3px solid var(--color-accent, #1f4f5f); background: var(--color-surface, #f3f4f1); color: var(--color-text, #1b1f22); font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)); line-height: 1.45; }
   .tone-surface .if-notice,
-  .tone-surface .if-live-receipt {
-    background: var(--color-bg, #ffffff);
-  }
-
-  .if-form {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  .if-fieldset {
-    display: grid;
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-inline-size: 0;
-  }
-
-  .if-form[hidden],
-  .if-live-alert[hidden],
-  .if-live-receipt[hidden] {
-    display: none;
-  }
-
-  .if-fields {
-    display: grid;
-    gap: 1.15rem;
-  }
-
-  .if-live-alert,
-  .if-live-receipt {
-    box-sizing: border-box;
-    padding: 1.15rem 1.25rem;
-    border-radius: var(--radius-sm, 0.375rem);
-  }
-
-  .if-live-alert {
-    border: 1px solid var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
-    border-inline-start-width: 4px;
-    background: var(--color-bg, #ffffff);
-  }
-
-  .if-live-receipt {
-    border-inline-start: 4px solid var(--color-accent, #1f4f5f);
-    background: var(--color-surface, #f3f4f1);
-  }
-
-  .if-live-alert:focus,
-  .if-live-receipt:focus {
-    outline: 3px solid var(--color-focus, #1f4f5f);
-    outline-offset: 3px;
-  }
-
-  .if-live-alert :global(.if-status-title),
-  .if-live-receipt :global(.if-status-title) {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
-    font-weight: var(--weight-display, 650);
-  }
-
-  .if-live-alert :global(.if-error-list) {
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .if-live-alert :global(a) {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    color: var(--color-link, #1f4f5f);
-  }
-
-  .if-live-receipt :global(.if-edit-btn) {
-    box-sizing: border-box;
-    min-block-size: 44px;
-    margin-block-start: 0.75rem;
-    padding: 0.45rem 0.95rem;
-    border: 1px solid var(--color-border, #8e979e);
-    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: var(--weight-action, 600);
-    cursor: pointer;
-  }
+  .tone-surface .if-live-receipt { background: var(--color-bg, #ffffff); }
+  .if-form { display: grid; gap: 1.5rem; }
+  .if-fieldset { display: grid; gap: 1.5rem; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .if-form[hidden], .if-live-alert[hidden], .if-live-receipt[hidden] { display: none; }
+  .if-fields { display: grid; gap: 1.15rem; }
+  .if-live-alert, .if-live-receipt { box-sizing: border-box; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm, 0.375rem); }
+  .if-live-alert { border: 1px solid var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor)); border-inline-start-width: 4px; background: var(--color-bg, #ffffff); }
+  .if-live-receipt { border-inline-start: 4px solid var(--color-accent, #1f4f5f); background: var(--color-surface, #f3f4f1); }
+  .if-live-alert:focus, .if-live-receipt:focus { outline: 3px solid var(--color-focus, #1f4f5f); outline-offset: 3px; }
+  .if-live-alert :global(.if-status-title), .if-live-receipt :global(.if-status-title) { margin: 0 0 0.5rem; font-family: var(--font-display, system-ui, sans-serif); font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)); font-weight: var(--weight-display, 650); }
+  .if-live-alert :global(.if-error-list) { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.25rem; }
+  .if-live-alert :global(a) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-link, #1f4f5f); }
+  .if-live-receipt :global(.if-edit-btn) { box-sizing: border-box; min-block-size: 44px; margin-block-start: 0.75rem; padding: 0.45rem 0.95rem; border: 1px solid var(--color-border, #8e979e); border-radius: var(--radius-action, var(--radius-sm, 0.375rem)); background: transparent; color: inherit; font: inherit; font-weight: var(--weight-action, 600); cursor: pointer; }
 </style>

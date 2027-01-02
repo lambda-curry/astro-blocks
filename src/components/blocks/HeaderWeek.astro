@@ -71,13 +71,18 @@ const {
   menuLabel = "Menu",
   closeLabel = "Close",
   navLabel = "Primary",
+  id: rawRootId,
   class: className,
   style,
   ...attrs
 } = Astro.props;
-if (attrs.id) {
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
   const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
-  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
 }
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -92,7 +97,7 @@ const week = days.slice(0, 7);
 const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", `--_days: ${Math.max(week.length, 1)}`].filter(Boolean).join("; ");
 ---
 
-<header {...attrs} class:list={["header-week", `tone-${tone}`, className]} style={rootStyle}>
+<header {...attrs} id={resolvedRootId} class:list={["header-week", `tone-${tone}`, className]} style={rootStyle}>
   <div class="bar">
     <div class="identity">
       <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
