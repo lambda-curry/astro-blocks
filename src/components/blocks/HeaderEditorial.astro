@@ -35,22 +35,12 @@ interface Props extends HTMLAttributes<"header"> {
 
 const {
   brand, homeHref = "/", logo, tagline, meta, links = [], action, navLabel = "Sections",
-  layout = "centered", menuId, menuLabel = navLabel, closeLabel = "Close",
+  layout = "centered", menuId = "edition-sections", menuLabel = navLabel, closeLabel = "Close",
   class: className, ...attrs
 } = Astro.props;
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-let resolvedMenuId: string | undefined;
-if (layout === "edition" && links.length > 0) {
-  if (menuId) {
-    resolvedMenuId = menuId;
-    usedIds.add(resolvedMenuId);
-  } else {
-    resolvedMenuId = "edition-sections";
-    let n = 2;
-    while (usedIds.has(resolvedMenuId)) resolvedMenuId = `edition-sections-${n++}`;
-    usedIds.add(resolvedMenuId);
-  }
+if (attrs.id) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
 }
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
@@ -73,7 +63,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
           </nav>
         )}
         {links.length > 0 && (
-          <NavDrawer class="drawer" menuId={resolvedMenuId} title={navLabel} description={meta} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false}>
+          <NavDrawer class="drawer" menuId={menuId} title={navLabel} description={meta} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false}>
             <Fragment slot="trigger"><span>{menuLabel}</span><span class="directory-mark" aria-hidden="true">+</span></Fragment>
           </NavDrawer>
         )}

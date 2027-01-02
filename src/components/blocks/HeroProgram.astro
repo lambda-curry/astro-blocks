@@ -68,20 +68,14 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
 const SessionHeading = `h${headingLevel + 1}` as "h2" | "h3";
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const hasHeadingSlot = Astro.slots.has("heading");
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
 const explicitId = attrs.id as string | undefined;
-let labelId: string;
-if (explicitId) {
-  usedIds.add(explicitId);
-  labelId = `${explicitId}-next`;
-  usedIds.add(labelId);
-} else {
-  labelId = "program-next";
-  let n = 2;
-  while (usedIds.has(labelId)) labelId = `program-next-${n++}`;
-  usedIds.add(labelId);
-}
+if (explicitId) usedIds.add(explicitId);
+const baseLabelId = explicitId ? `${explicitId}-next` : "program-next";
+let labelId = baseLabelId;
+for (let n = 2; usedIds.has(labelId); n++) labelId = `${baseLabelId}-${n}`;
+usedIds.add(labelId);
 const styleText = (value: unknown) =>
   typeof value === "string"
     ? value

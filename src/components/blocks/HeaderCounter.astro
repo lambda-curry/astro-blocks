@@ -78,15 +78,9 @@ const hasCounter = Boolean(phone) || hours.length > 0;
 const hasSheet = links.length > 0 || hasCounter || Boolean(address) || Boolean(hoursNote);
 // The wide bar shows the links, phone, hours and action; the address and hours note live only in the sheet.
 const sheetOnly = Boolean(address) || Boolean(hoursNote);
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-if (attrs.id) usedIds.add(String(attrs.id));
-let resolvedMenuId = menuId;
-if (hasSheet) {
-  if (Astro.props.menuId === undefined) {
-    for (let n = 2; usedIds.has(resolvedMenuId); n++) resolvedMenuId = `${menuId}-${n}`;
-  }
-  usedIds.add(resolvedMenuId);
+if (attrs.id) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
 }
 ---
 
@@ -151,7 +145,7 @@ if (hasSheet) {
     }
     {
       hasSheet && (
-        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={resolvedMenuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} fallbackLinks={address ? [address] : []}>
+        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={menuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} fallbackLinks={address ? [address] : []}>
           {(hours.length > 0 || hoursNote) && (
             <div class="sheet-hours">
               <p class="sheet-label">{hoursLabel}</p>

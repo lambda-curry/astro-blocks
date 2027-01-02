@@ -243,12 +243,13 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 
   const DETACHED_TRAY_GAP = 12;
   let hadDetachedScrollPadding = false;
+  const observedDetachedBars = new WeakSet<HTMLElement>();
   const syncDetachedTrays = () => {
     const bars = [...document.querySelectorAll<HTMLElement>("[data-compare-section].ct-detached [data-ct-bar]")];
     const openBars: HTMLElement[] = [];
     for (const el of bars) {
       if (el.hidden) {
-        el.style.removeProperty("--_ct-stack-offset");
+        if (el.style.getPropertyValue("--_ct-stack-offset")) el.style.removeProperty("--_ct-stack-offset");
       } else {
         openBars.push(el);
       }
@@ -262,14 +263,26 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
     }
     let offset = 0;
     for (const el of openBars) {
-      if (offset === 0) el.style.removeProperty("--_ct-stack-offset");
-      else el.style.setProperty("--_ct-stack-offset", `${offset}px`);
+      const nextOffset = offset === 0 ? "" : `${offset}px`;
+      if (el.style.getPropertyValue("--_ct-stack-offset") !== nextOffset) {
+        if (nextOffset) el.style.setProperty("--_ct-stack-offset", nextOffset);
+        else el.style.removeProperty("--_ct-stack-offset");
+      }
       const height = Math.ceil(el.getBoundingClientRect().height || el.offsetHeight);
       offset += height + DETACHED_TRAY_GAP;
     }
-    document.documentElement.style.scrollPaddingBottom = `${offset + DETACHED_TRAY_GAP}px`;
+    const nextPad = `${offset + DETACHED_TRAY_GAP}px`;
+    if (document.documentElement.style.scrollPaddingBottom !== nextPad) {
+      document.documentElement.style.scrollPaddingBottom = nextPad;
+    }
     hadDetachedScrollPadding = true;
   };
+  const detachedBarObserver =
+    typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+          if (hadDetachedScrollPadding) syncDetachedTrays();
+        })
+      : null;
   window.addEventListener("resize", () => {
     if (hadDetachedScrollPadding) syncDetachedTrays();
   });
@@ -281,6 +294,10 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
       HTMLElement & { api?: { toggle: (id: string, e?: Event) => void; remove: (id: string) => void; clear: () => void } }
     >("[data-ab-tray]");
     const bar = section.querySelector<HTMLElement>("[data-ct-bar]");
+    if (section.classList.contains("ct-detached") && bar && detachedBarObserver && !observedDetachedBars.has(bar)) {
+      observedDetachedBars.add(bar);
+      detachedBarObserver.observe(bar);
+    }
     const count = section.querySelector<HTMLElement>("[data-ct-count]");
     const live = section.querySelector<HTMLElement>("[data-ct-live]");
     const chips = section.querySelector<HTMLUListElement>("[data-ct-chips]");

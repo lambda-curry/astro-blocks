@@ -28,20 +28,10 @@ interface Props extends HTMLAttributes<"header"> {
   navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, links = [], action, sticky = true, menuId, menuLabel = "Menu", navLabel = "Primary", class: className, ...attrs } = Astro.props;
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-let resolvedMenuId: string | undefined;
-if (links.length > 0) {
-  if (menuId) {
-    resolvedMenuId = menuId;
-    usedIds.add(resolvedMenuId);
-  } else {
-    resolvedMenuId = "site-menu";
-    let n = 2;
-    while (usedIds.has(resolvedMenuId)) resolvedMenuId = `site-menu-${n++}`;
-    usedIds.add(resolvedMenuId);
-  }
+const { brand, homeHref = "/", logo, links = [], action, sticky = true, menuId = "site-menu", menuLabel = "Menu", navLabel = "Primary", class: className, ...attrs } = Astro.props;
+if (attrs.id) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
 }
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
@@ -71,7 +61,7 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
       )
     }
     {action && <Button class="action" size="sm" href={action.href} {...opens(action.target)}>{action.label}</Button>}
-    {links.length > 0 && <NavDrawer class="drawer" menuId={resolvedMenuId} title={brand} triggerLabel={menuLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} />}
+    {links.length > 0 && <NavDrawer class="drawer" menuId={menuId} title={brand} triggerLabel={menuLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} />}
   </div>
 </header>
 

@@ -61,25 +61,20 @@ const {
   links = [],
   note,
   tone = "base",
-  menuId,
+  menuId = "catalog-menu",
   menuLabel = "Browse",
   closeLabel = "Close",
   navLabel = "Departments",
   class: className,
   ...attrs
 } = Astro.props;
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-let resolvedMenuId: string;
-if (menuId) {
-  resolvedMenuId = menuId;
-  usedIds.add(resolvedMenuId);
-} else {
-  resolvedMenuId = "catalog-menu";
-  let n = 2;
-  while (usedIds.has(resolvedMenuId)) resolvedMenuId = `catalog-menu-${n++}`;
-  usedIds.add(resolvedMenuId);
-}
+const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+if (attrs.id) usedIds.add(String(attrs.id));
+const baseMenuId = menuId.trim() || "catalog-menu";
+const catalogIdsFor = (c: string) => [`${c}-q`, ...(departments.length > 0 ? [c, `${c}-trigger`, `${c}-title`] : [])];
+let resolvedMenuId = baseMenuId;
+for (let n = 2; catalogIdsFor(resolvedMenuId).some((item) => usedIds.has(item)); n++) resolvedMenuId = `${baseMenuId}-${n}`;
 const { action: searchAction = "/search", name: searchName = "q", label: searchLabel = "Search the shop", button: searchButton = "Search" } = search;
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";

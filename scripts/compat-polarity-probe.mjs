@@ -363,6 +363,17 @@ try {
     await page.goto(`${baseUrl}/${theme.id}/`, { waitUntil: "networkidle" });
 
     const data = await page.evaluate(() => {
+      const toRgba = (cssColor) => {
+        if (!cssColor) return "";
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 1;
+        const ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = cssColor;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        return `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+      };
       const probe = (sel) => {
         const el = document.querySelector(sel);
         if (!el) return null;
@@ -371,6 +382,7 @@ try {
           bg: cs.backgroundColor,
           fg: cs.color,
           borderTop: cs.borderTopColor,
+          borderTopRgba: toRgba(cs.borderTopColor),
           boxShadow: cs.boxShadow,
           textDeco: cs.textDecorationColor,
           tokenAccent: cs.getPropertyValue("--color-accent").trim(),
@@ -503,9 +515,9 @@ try {
       if (theme.id === "drafting-table") {
         // drafting-table defines fixed hex --color-rule: #7a91ad; inverse/accent band must reset it to ink-derived mix.
         const fixedRule = parseColor("rgb(122, 145, 173)");
-        const rowBorder = parseColor(row.borderTop);
-        const resetOk = !sameColor(rowBorder, fixedRule);
-        record(theme.id, `${label} resets fixed-hex --color-rule`, resetOk, `rowBorder=${row.borderTop}`);
+        const rowBorder = parseColor(row.borderTopRgba);
+        const resetOk = Boolean(rowBorder) && !sameColor(rowBorder, fixedRule);
+        record(theme.id, `${label} resets fixed-hex --color-rule`, resetOk, `rowBorder=${row.borderTop} (${row.borderTopRgba})`);
       }
     }
 

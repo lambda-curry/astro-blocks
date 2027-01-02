@@ -25,22 +25,12 @@ interface Props extends HTMLAttributes<"header"> {
 }
 
 const {
-  brand, homeHref = "/", logo, links = [], action, menuId,
+  brand, homeHref = "/", logo, links = [], action, menuId = "photo-rail-menu",
   menuLabel = "Explore", closeLabel = "Close", class: className, ...attrs
 } = Astro.props;
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-let resolvedMenuId: string | undefined;
-if (links.length > 0) {
-  if (menuId) {
-    resolvedMenuId = menuId;
-    usedIds.add(resolvedMenuId);
-  } else {
-    resolvedMenuId = "photo-rail-menu";
-    let n = 2;
-    while (usedIds.has(resolvedMenuId)) resolvedMenuId = `photo-rail-menu-${n++}`;
-    usedIds.add(resolvedMenuId);
-  }
+if (attrs.id) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  (locals.astroBlocksIds ??= new Set<string>()).add(String(attrs.id));
 }
 const composed = Astro.slots.has("brand");
 const hasUtility = Astro.slots.has("utility");
@@ -80,7 +70,7 @@ const current = (href: string) => href.startsWith("/") && !href.startsWith("//")
           </nav>
         )}
         {links.length > 0 && (
-          <NavDrawer class="drawer" menuId={resolvedMenuId} title={menuLabel} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action} fallbackAction={false}>
+          <NavDrawer class="drawer" menuId={menuId} title={menuLabel} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={menuLabel} links={links} action={action} fallbackAction={false}>
             <Fragment slot="trigger"><span>{menuLabel}</span><span class="menu-mark" aria-hidden="true"></span></Fragment>
             {hasUtility && <div class="sheet-utility" slot="footer"><slot name="utility" /></div>}
           </NavDrawer>

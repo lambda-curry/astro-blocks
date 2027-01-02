@@ -98,6 +98,7 @@ const itemsB = [
   </head>
   <body>
     <HeaderFloating brand="Floating One" sticky={false} links={navLinks} />
+    <HeaderFloating brand="Floating Collide" sticky={false} links={navLinks} menuId="site-menu" />
     <div style="position: relative; min-height: 5rem; background: #1f4f5f;">
       <HeaderTransparent brand="Transparent Two" solidOnScroll={false} links={navLinks} />
     </div>
@@ -122,6 +123,8 @@ const itemsB = [
       <section id="forms-area" class="panel">
         <InquiryForm title="Default Draft 1" storageMode="local-draft" submitLabel="Save Draft 1" data-probe-draft="1" />
         <InquiryForm title="Default Draft 2" storageMode="local-draft" submitLabel="Save Draft 2" data-probe-draft="2" />
+        <InquiryForm title="Colliding Explicit Key" storageMode="local-draft" storageKey="inquiry-draft" submitLabel="Save Collide" data-probe-draft="collide" />
+        <InquiryForm title="Empty Key" storageMode="local-draft" storageKey="" submitLabel="Save Empty" data-probe-draft="empty" />
         <InquiryForm
           id="explicit-inquiry"
           title="Explicit Draft"
@@ -158,6 +161,10 @@ const itemsB = [
 
         <form class="panel" data-custom-form="1">
           <h2>Custom Form 1</h2>
+          <Field label="Stock" name="stock" hint="Forward derived-id collision check" />
+          <Field label="Stock hint" name="stock-hint" />
+          <Field label="Reverse hint" name="rev-hint" />
+          <Field label="Reverse" name="rev" hint="Reverse derived-id collision check" />
           <Field label="Email (Form 1)" name="email" type="email" hint="Hint 1" />
           <SelectField
             label="Topic (Form 1)"
@@ -333,19 +340,19 @@ try {
   // 2. Clicking Form 2's labels focuses Form 2's own inputs (not Form 1's), and ARIA wiring stays scoped
   const form2FieldLabel = page.locator('[data-custom-form="2"] .field:not(.select-field) label').first();
   await form2FieldLabel.click();
-  const focusAfterField = await page.evaluate(() => ({
-    inForm2: Boolean(document.activeElement?.closest('[data-custom-form="2"]')),
-    activeId: document.activeElement?.id ?? "",
-    describedByMatchesOwnHint: (() => {
-      const el = document.querySelector('[data-custom-form="2"] .field:not(.select-field) input');
-      const hintId = el?.getAttribute("aria-describedby")?.split(/\s+/)[0];
-      const hintEl = hintId ? document.getElementById(hintId) : null;
-      return Boolean(hintEl && hintEl.closest('[data-custom-form="2"]') && hintEl.textContent?.includes("Hint 2"));
-    })(),
-  }));
+  const focusAfterField = await page.evaluate(() => {
+    const el = document.querySelector('[data-custom-form="2"] .field:not(.select-field) input');
+    const hintId = el?.getAttribute("aria-describedby")?.split(/\s+/)[0];
+    const hintEl = hintId ? document.getElementById(hintId) : null;
+    return {
+      isOwnInput: Boolean(el && document.activeElement === el),
+      activeId: document.activeElement?.id ?? "",
+      describedByMatchesOwnHint: Boolean(hintEl && hintEl.closest('[data-custom-form="2"]') && hintEl.textContent?.includes("Hint 2")),
+    };
+  });
   record(
     "form2-field-label-focus-and-hint",
-    focusAfterField.inForm2 && focusAfterField.describedByMatchesOwnHint,
+    focusAfterField.isOwnInput && focusAfterField.describedByMatchesOwnHint,
     JSON.stringify(focusAfterField),
   );
 
@@ -359,11 +366,14 @@ try {
 
   const form2InputGroupLabel = page.locator('[data-custom-form="2"] .input-group label').first();
   await form2InputGroupLabel.click();
-  const focusAfterInputGroup = await page.evaluate(() => ({
-    inForm2: Boolean(document.activeElement?.closest('[data-custom-form="2"]')),
-    activeId: document.activeElement?.id ?? "",
-  }));
-  record("form2-input-group-label-focus", focusAfterInputGroup.inForm2, JSON.stringify(focusAfterInputGroup));
+  const focusAfterInputGroup = await page.evaluate(() => {
+    const el = document.querySelector('[data-custom-form="2"] .input-group input');
+    return {
+      isOwnInput: Boolean(el && document.activeElement === el),
+      activeId: document.activeElement?.id ?? "",
+    };
+  });
+  record("form2-input-group-label-focus", focusAfterInputGroup.isOwnInput, JSON.stringify(focusAfterInputGroup));
 
   const choiceGroupWiring = await page.evaluate(() => {
     const input = document.querySelector('[data-custom-form="2"] .choice-group input[type="radio"]');
@@ -420,24 +430,47 @@ try {
   await page.locator('[data-probe-draft="explicit"] textarea[name="message"]').fill("Explicit key draft");
   await page.locator('[data-probe-draft="explicit"] button[type="submit"]').click();
 
+  await page.locator('[data-probe-draft="collide"] input[name="name"]').fill("Dan Collide");
+  await page.locator('[data-probe-draft="collide"] input[name="email"]').fill("dan@example.com");
+  await page.locator('[data-probe-draft="collide"] textarea[name="message"]').fill("Colliding explicit key draft");
+  await page.locator('[data-probe-draft="collide"] button[type="submit"]').click();
+
+  await page.locator('[data-probe-draft="empty"] input[name="name"]').fill("Eve Empty");
+  await page.locator('[data-probe-draft="empty"] input[name="email"]').fill("eve@example.com");
+  await page.locator('[data-probe-draft="empty"] textarea[name="message"]').fill("Empty key draft");
+  await page.locator('[data-probe-draft="empty"] button[type="submit"]').click();
+
   await page.reload({ waitUntil: "networkidle" });
   const reloadedDrafts = await page.evaluate(() => ({
     key1: document.querySelector('[data-probe-draft="1"]')?.getAttribute("data-storage-key"),
     key2: document.querySelector('[data-probe-draft="2"]')?.getAttribute("data-storage-key"),
+    keyCollide: document.querySelector('[data-probe-draft="collide"]')?.getAttribute("data-storage-key"),
+    keyEmpty: document.querySelector('[data-probe-draft="empty"]')?.getAttribute("data-storage-key"),
     keyExplicit: document.querySelector('[data-probe-draft="explicit"]')?.getAttribute("data-storage-key"),
     name1: document.querySelector('[data-probe-draft="1"] input[name="name"]')?.value,
     msg1: document.querySelector('[data-probe-draft="1"] textarea[name="message"]')?.value,
     name2: document.querySelector('[data-probe-draft="2"] input[name="name"]')?.value,
     msg2: document.querySelector('[data-probe-draft="2"] textarea[name="message"]')?.value,
+    nameCollide: document.querySelector('[data-probe-draft="collide"] input[name="name"]')?.value,
+    nameEmpty: document.querySelector('[data-probe-draft="empty"] input[name="name"]')?.value,
     nameExplicit: document.querySelector('[data-probe-draft="explicit"] input[name="name"]')?.value,
     rawExplicitStored: Boolean(window.localStorage.getItem("explicit-custom-storage-key")),
   }));
+  const distinctKeys = new Set([
+    reloadedDrafts.key1,
+    reloadedDrafts.key2,
+    reloadedDrafts.keyCollide,
+    reloadedDrafts.keyEmpty,
+    reloadedDrafts.keyExplicit,
+  ]);
   const draftsOk =
-    reloadedDrafts.key1 !== reloadedDrafts.key2 &&
+    distinctKeys.size === 5 &&
     reloadedDrafts.name1 === "Alice Form One" &&
     reloadedDrafts.msg1 === "Message strictly for form one" &&
     reloadedDrafts.name2 === "Bob Form Two" &&
     reloadedDrafts.msg2 === "Message strictly for form two" &&
+    reloadedDrafts.nameCollide === "Dan Collide" &&
+    reloadedDrafts.nameEmpty === "Eve Empty" &&
     reloadedDrafts.nameExplicit === "Carol Explicit" &&
     reloadedDrafts.rawExplicitStored;
   record("local-draft-isolated-persistence-across-reload", draftsOk, JSON.stringify(reloadedDrafts));
@@ -474,6 +507,35 @@ try {
     bothOpen.scrollPaddingPx >= bothOpen.r1.height + bothOpen.r2.height;
   record("detached-compare-trays-no-overlap", stackedOk, JSON.stringify(bothOpen));
 
+  // Content-only height growth of lower tray without window resize (ResizeObserver)
+  await page.evaluate(() => {
+    const bar1 = document.querySelector("#det-ct-1 [data-ct-bar]");
+    bar1.style.minHeight = `${Math.ceil(bar1.getBoundingClientRect().height) + 36}px`;
+  });
+  await page.waitForTimeout(100);
+  const afterContentGrowth = await page.evaluate(() => {
+    const bar1 = document.querySelector("#det-ct-1 [data-ct-bar]");
+    const bar2 = document.querySelector("#det-ct-2 [data-ct-bar]");
+    const r1 = bar1.getBoundingClientRect();
+    const r2 = bar2.getBoundingClientRect();
+    const spb = document.documentElement.style.scrollPaddingBottom;
+    return {
+      r1: { top: Math.round(r1.top), bottom: Math.round(r1.bottom), height: Math.round(r1.height) },
+      r2: { top: Math.round(r2.top), bottom: Math.round(r2.bottom), height: Math.round(r2.height) },
+      nonOverlapping: r2.bottom <= r1.top,
+      scrollPaddingPx: Number.parseFloat(spb) || 0,
+    };
+  });
+  record(
+    "detached-compare-trays-resize-observer-no-overlap",
+    afterContentGrowth.nonOverlapping && afterContentGrowth.scrollPaddingPx >= afterContentGrowth.r1.height + afterContentGrowth.r2.height,
+    JSON.stringify(afterContentGrowth),
+  );
+  await page.evaluate(() => {
+    const bar1 = document.querySelector("#det-ct-1 [data-ct-bar]");
+    bar1.style.minHeight = "";
+  });
+
   // Clear Tray 1 (click directly if reachable, otherwise fall back to toggle so we still test scrollPaddingBottom)
   if (bothOpen.clear1Reachable) {
     await page.locator("#det-ct-1 [data-ct-clear]").click();
@@ -504,6 +566,30 @@ try {
     "detached-compare-tray-scroll-padding-cleared-when-all-closed",
     afterClear2.bar1Hidden === true && afterClear2.bar2Hidden === true && afterClear2.scrollPaddingBottom === "",
     JSON.stringify(afterClear2),
+  );
+
+  // Reverse close order: open both, clear Tray 2 first, verify Tray 1 retains scrollPaddingBottom, then clear Tray 1
+  await page.locator('#det-fc-1 [data-ct-toggle][data-id="a1"]').click();
+  await page.locator('#det-fc-2 [data-ct-toggle][data-id="b1"]').click();
+  await page.locator("#det-ct-2 [data-ct-clear]").click();
+  const afterReverseClear2 = await page.evaluate(() => ({
+    bar1Hidden: document.querySelector("#det-ct-1 [data-ct-bar]")?.hidden,
+    bar2Hidden: document.querySelector("#det-ct-2 [data-ct-bar]")?.hidden,
+    scrollPaddingPx: Number.parseFloat(document.documentElement.style.scrollPaddingBottom) || 0,
+  }));
+  await page.locator("#det-ct-1 [data-ct-clear]").click();
+  const afterReverseClear1 = await page.evaluate(() => ({
+    bar1Hidden: document.querySelector("#det-ct-1 [data-ct-bar]")?.hidden,
+    scrollPaddingBottom: document.documentElement.style.scrollPaddingBottom,
+  }));
+  record(
+    "detached-compare-tray-reverse-close-order",
+    afterReverseClear2.bar1Hidden === false &&
+      afterReverseClear2.bar2Hidden === true &&
+      afterReverseClear2.scrollPaddingPx > 0 &&
+      afterReverseClear1.bar1Hidden === true &&
+      afterReverseClear1.scrollPaddingBottom === "",
+    JSON.stringify({ afterReverseClear2, afterReverseClear1 }),
   );
 
   record("zero-page-errors", consoleErrors.length === 0, consoleErrors.join(" | "));

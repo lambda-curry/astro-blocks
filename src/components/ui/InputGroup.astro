@@ -55,19 +55,13 @@ const idFrom = (raw: string, fallback: string) => {
   const clean = raw.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
   return `${clean}-${(hash >>> 0).toString(36)}`;
 };
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-const baseId = idFrom(name, "input");
-let controlId: string;
-if (id) {
-  controlId = id;
-  usedIds.add(controlId);
-} else {
-  controlId = baseId;
-  let n = 2;
-  while (usedIds.has(controlId)) controlId = `${baseId}-${n++}`;
-  usedIds.add(controlId);
-}
+const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+const baseId = id?.trim() || idFrom(name, "input");
+const fieldIdsFor = (c: string) => [c, ...(hint ? [`${c}-hint`] : []), ...(error ? [`${c}-error`] : [])];
+let controlId = baseId;
+for (let n = 2; fieldIdsFor(controlId).some((item) => usedIds.has(item)); n++) controlId = `${baseId}-${n}`;
+for (const item of fieldIdsFor(controlId)) usedIds.add(item);
 const hintId = hint ? `${controlId}-hint` : undefined;
 const errorId = error ? `${controlId}-error` : undefined;
 ---

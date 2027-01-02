@@ -65,30 +65,32 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const locals = Astro.locals as Record<string, unknown>;
-const instance = ((locals.astroBlocksInquiryForm as number | undefined) ?? 0) + 1;
-locals.astroBlocksInquiryForm = instance;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-const claimId = (base: string, explicit?: string) => {
-  if (explicit) return usedIds.add(explicit), explicit;
-  let id = base;
-  for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`;
-  return usedIds.add(id), id;
-};
+const L: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksDraftKeys?: Set<string>; astroBlocksInquiryForm?: number } = Astro.locals;
+const instance = (L.astroBlocksInquiryForm ?? 0) + 1;
+L.astroBlocksInquiryForm = instance;
+const usedIds = (L.astroBlocksIds ??= new Set<string>());
+const usedKeys = (L.astroBlocksDraftKeys ??= new Set<string>());
 if (attrs.id) usedIds.add(String(attrs.id));
-const fieldPrefix = attrs.id ? `${attrs.id}-` : instance > 1 ? `inquiry-${instance}-` : "";
-const resolvedStorageKey = storageKey ?? (attrs.id ? `inquiry-draft:${attrs.id}` : instance > 1 ? `inquiry-draft-${instance}` : "inquiry-draft");
+const fp = attrs.id ? `${attrs.id}-` : instance > 1 ? `inquiry-${instance}-` : "";
+const bk = (typeof storageKey === "string" ? storageKey.trim() : "") || (attrs.id ? `inquiry-draft:${attrs.id}` : "inquiry-draft");
+let resolvedStorageKey = bk;
+if (storageMode === "local-draft") {
+  for (let n = 2; usedKeys.has(resolvedStorageKey); n++) resolvedStorageKey = `${bk}-${n}`;
+  usedKeys.add(resolvedStorageKey);
+}
 const hasIntro = Astro.slots.has("intro");
 const hasCustomFields = Astro.slots.has("fields");
 const hasAfter = Astro.slots.has("after");
-const defaultFieldIds = hasCustomFields
-  ? null
-  : {
-      name: claimId(`${fieldPrefix}name`, attrs.id ? `${fieldPrefix}name` : undefined),
-      email: claimId(`${fieldPrefix}email`, attrs.id ? `${fieldPrefix}email` : undefined),
-      message: claimId(`${fieldPrefix}message`, attrs.id ? `${fieldPrefix}message` : undefined),
-    };
 const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
+const picked = new Set<string>();
+const pickId = (k: string, base: string) => {
+  const f = (c: string) => (errorMap[k] ? [c, `${c}-error`] : [c]);
+  let id = base;
+  for (let n = 2; f(id).some((x) => usedIds.has(x) || picked.has(x)); n++) id = `${base}-${n}`;
+  f(id).forEach((x) => picked.add(x));
+  return id;
+};
+const defaultFieldIds = hasCustomFields ? null : { name: pickId("name", `${fp}name`), email: pickId("email", `${fp}email`), message: pickId("message", `${fp}message`) };
 const effectiveNotice =
   notice ??
   (storageMode === "local-draft"
@@ -133,7 +135,7 @@ const effectiveNotice =
             title={`Check ${errors.length} ${errors.length === 1 ? "answer" : "answers"}`}
             errors={errors.map((e) => ({
               label: e.label,
-              href: `#${hasCustomFields ? e.field : (defaultFieldIds?.[e.field as keyof typeof defaultFieldIds] ?? `${fieldPrefix}${e.field}`)}`,
+              href: `#${hasCustomFields ? e.field : (defaultFieldIds?.[e.field as keyof typeof defaultFieldIds] ?? `${fp}${e.field}`)}`,
             }))}
             headingLevel={statusHeadingLevel}
           />
@@ -252,15 +254,16 @@ const effectiveNotice =
     });
   });
 
+  const ck = new Set();
   document.querySelectorAll('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
     if (root.dataset.ifDraftBound) return;
     root.dataset.ifDraftBound = "1";
-
-    const form = root.querySelector("[data-if-form]");
-    const fieldset = root.querySelector("[data-if-enable-on-js]");
-    const alertBox = root.querySelector("[data-if-alert]");
-    const receiptBox = root.querySelector("[data-if-receipt]");
-    const storageKey = root.dataset.storageKey || "inquiry-draft";
+    const form = root.querySelector("[data-if-form]"), fieldset = root.querySelector("[data-if-enable-on-js]");
+    const alertBox = root.querySelector("[data-if-alert]"), receiptBox = root.querySelector("[data-if-receipt]");
+    const rk = (root.dataset.storageKey || "").trim() || "inquiry-draft";
+    let storageKey = rk;
+    for (let n = 2; ck.has(storageKey); n++) storageKey = `${rk}-${n}`;
+    ck.add(storageKey);
     if (!form || !alertBox || !receiptBox) return;
 
     let ready = false;

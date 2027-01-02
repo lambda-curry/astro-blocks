@@ -87,14 +87,10 @@ const slug = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-const rawPrefix = id || (title && slug(title)) || "schedule";
-const locals = Astro.locals as Record<string, unknown>;
-const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
-let prefix = rawPrefix;
-if (!id) {
-  for (let n = 2; usedIds.has(prefix); n++) prefix = `${rawPrefix}-${n}`;
-}
-usedIds.add(prefix);
+const rawPrefix = id?.trim() || (title && slug(title)) || "schedule";
+const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+if (id) usedIds.add(id);
 const trackName = (track?: string) => track?.trim() || undefined;
 const trackList = [
   ...new Set((tracks ?? days.flatMap(({ sessions }) => sessions.map(({ track }) => track))).flatMap((track) => trackName(track) ?? [])),
@@ -152,16 +148,22 @@ const planned = days.map((day) => {
   return { ...day, slots: ordered };
 });
 // A day keeps its readable id; only a repeated or empty one gets its position appended.
-const taken = new Set<string>();
-const schedule = planned.map((day, index) => {
-  const key = slug(day.date ?? day.label);
-  const base = `${prefix}-${key || "day"}`;
-  let dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
-  for (let n = index + 2; taken.has(dayId); n++) dayId = `${base}-${n}`;
-  taken.add(dayId);
-  usedIds.add(dayId);
-  return { ...day, id: dayId };
-});
+const dayIdsFor = (p: string) => {
+  const taken = new Set<string>();
+  return planned.map((day, index) => {
+    const key = slug(day.date ?? day.label);
+    const base = `${p}-${key || "day"}`;
+    let dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
+    for (let n = index + 2; taken.has(dayId); n++) dayId = `${base}-${n}`;
+    taken.add(dayId);
+    return dayId;
+  });
+};
+let prefix = rawPrefix;
+for (let n = 2; dayIdsFor(prefix).some((item) => usedIds.has(item)); n++) prefix = `${rawPrefix}-${n}`;
+const dayIds = dayIdsFor(prefix);
+for (const item of dayIds) usedIds.add(item);
+const schedule = planned.map((day, index) => ({ ...day, id: dayIds[index] }));
 const fill = (template: string, key: string, value: string) => template.split(`{${key}}`).join(value);
 // The caller's style as text, written before the block's own so it can't override them. An object's camelCase keys become CSS names.
 const styleText = (value: unknown) =>
