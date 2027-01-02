@@ -88,23 +88,13 @@ const slug = (text: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
 const rawPrefix = id || (title && slug(title)) || "schedule";
-const locals: App.Locals & { astroBlocksSchedulePrefixes?: Map<string, number> } = Astro.locals;
-const seenPrefixes = (locals.astroBlocksSchedulePrefixes ??= new Map<string, number>());
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
 let prefix = rawPrefix;
-if (id) {
-  seenPrefixes.set(rawPrefix, (seenPrefixes.get(rawPrefix) ?? 0) + 1);
-} else {
-  let count = (seenPrefixes.get(rawPrefix) ?? 0) + 1;
-  seenPrefixes.set(rawPrefix, count);
-  if (count > 1) {
-    prefix = `${rawPrefix}-${count}`;
-    while (seenPrefixes.has(prefix)) {
-      count += 1;
-      prefix = `${rawPrefix}-${count}`;
-    }
-    seenPrefixes.set(prefix, 1);
-  }
+if (!id) {
+  for (let n = 2; usedIds.has(prefix); n++) prefix = `${rawPrefix}-${n}`;
 }
+usedIds.add(prefix);
 const trackName = (track?: string) => track?.trim() || undefined;
 const trackList = [
   ...new Set((tracks ?? days.flatMap(({ sessions }) => sessions.map(({ track }) => track))).flatMap((track) => trackName(track) ?? [])),
@@ -169,6 +159,7 @@ const schedule = planned.map((day, index) => {
   let dayId = !key || taken.has(base) ? `${base}-${index + 1}` : base;
   for (let n = index + 2; taken.has(dayId); n++) dayId = `${base}-${n}`;
   taken.add(dayId);
+  usedIds.add(dayId);
   return { ...day, id: dayId };
 });
 const fill = (template: string, key: string, value: string) => template.split(`{${key}}`).join(value);

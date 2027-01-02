@@ -75,13 +75,14 @@ const {
   style,
   ...attrs
 } = Astro.props;
-const locals: App.Locals & { astroBlocksMenuIds?: Set<string> } = Astro.locals;
-const usedMenuIds = (locals.astroBlocksMenuIds ??= new Set<string>());
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+if (attrs.id) usedIds.add(String(attrs.id));
 let resolvedMenuId = menuId;
 if (Astro.props.menuId === undefined) {
-  for (let n = 2; usedMenuIds.has(resolvedMenuId); n++) resolvedMenuId = `${menuId}-${n}`;
+  for (let n = 2; usedIds.has(resolvedMenuId); n++) resolvedMenuId = `${menuId}-${n}`;
 }
-usedMenuIds.add(resolvedMenuId);
+usedIds.add(resolvedMenuId);
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
