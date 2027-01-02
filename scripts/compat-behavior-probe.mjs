@@ -166,23 +166,37 @@ const itemsB = [
         </InquiryForm>
 
         <InquiryForm
+          title="Server Default 1"
+          storageMode="server"
+          errors={[{ field: "email", label: "Enter default email 1." }]}
+          data-probe-srv-default="1"
+        />
+        <InquiryForm
+          title="Server Default 2"
+          storageMode="server"
+          errors={[{ field: "email", label: "Enter default email 2." }]}
+          data-probe-srv-default="2"
+        />
+        <InquiryForm
           title="Server Custom 1"
           storageMode="server"
-          errors={[{ field: "phone", label: "Enter phone for form 1." }]}
+          errors={[{ field: "phone", label: "Enter phone for form 1." }, { field: "mobile", label: "Enter mobile 1." }]}
           data-probe-server="1"
         >
           <div slot="fields">
             <Field label="Phone 1" name="phone" required />
+            <Field label="Mobile 1" name="mobile" required />
           </div>
         </InquiryForm>
         <InquiryForm
           title="Server Custom 2"
           storageMode="server"
-          errors={[{ field: "phone", label: "Enter phone for form 2." }]}
+          errors={[{ field: "phone", label: "Enter phone for form 2." }, { field: "mobile", label: "Enter mobile 2." }]}
           data-probe-server="2"
         >
           <div slot="fields">
-            <Field label="Phone 2" name="phone" required />
+            <Field label="Phone 2" name="phone" data-id="tracking-id" required />
+            <Field label="Mobile 2" name="mobile" data-id="mobile" required />
           </div>
         </InquiryForm>
 
@@ -496,19 +510,32 @@ import InquiryForm from "../components/blocks/InquiryForm.astro";
     radioErr.text.toLowerCase().startsWith("select preferred window");
   record("inquiry-form-choice-row-error-label", choiceRowOk, JSON.stringify(choiceRowErrors));
 
-  // 3b. Server-mode custom-field InquiryForm error links point to each form's own rendered control
+  // 3b. Server-mode default & custom-field InquiryForm error links point to each form's own rendered control (ignoring data-id)
   const serverErrLinks = await page.evaluate(() => {
+    const d1 = document.querySelector('[data-probe-srv-default="1"]');
+    const d2 = document.querySelector('[data-probe-srv-default="2"]');
+    const da1 = d1?.querySelector('a[href^="#"]')?.getAttribute("href") ?? "";
+    const da2 = d2?.querySelector('a[href^="#"]')?.getAttribute("href") ?? "";
+    const di1 = d1?.querySelector('input[name="email"]')?.id ?? "";
+    const di2 = d2?.querySelector('input[name="email"]')?.id ?? "";
     const f1 = document.querySelector('[data-probe-server="1"]');
     const f2 = document.querySelector('[data-probe-server="2"]');
-    const a1 = f1?.querySelector('a[href^="#"]')?.getAttribute("href") ?? "";
-    const a2 = f2?.querySelector('a[href^="#"]')?.getAttribute("href") ?? "";
-    const i1 = f1?.querySelector('input[name="phone"]')?.id ?? "";
-    const i2 = f2?.querySelector('input[name="phone"]')?.id ?? "";
-    return { a1, i1, a2, i2, own1: a1 === `#${i1}`, own2: a2 === `#${i2}`, distinct: i1 !== i2 };
+    const f1Links = [...(f1?.querySelectorAll('a[href^="#"]') ?? [])].map((a) => a.getAttribute("href"));
+    const f2Links = [...(f2?.querySelectorAll('a[href^="#"]') ?? [])].map((a) => a.getAttribute("href"));
+    const p1 = f1?.querySelector('input[name="phone"]')?.id ?? "";
+    const p2 = f2?.querySelector('input[name="phone"]')?.id ?? "";
+    const m1 = f1?.querySelector('input[name="mobile"]')?.id ?? "";
+    const m2 = f2?.querySelector('input[name="mobile"]')?.id ?? "";
+    return {
+      defaultScoped: da1 === `#${di1}` && da2 === `#${di2}` && di1 !== di2,
+      phoneScoped: f1Links[0] === `#${p1}` && f2Links[0] === `#${p2}` && p1 !== p2,
+      mobileScoped: f1Links[1] === `#${m1}` && f2Links[1] === `#${m2}` && m1 !== m2,
+      da1, di1, da2, di2, f1Links, f2Links, p1, p2, m1, m2,
+    };
   });
   record(
     "server-custom-field-error-links-scoped",
-    serverErrLinks.own1 && serverErrLinks.own2 && serverErrLinks.distinct,
+    serverErrLinks.defaultScoped && serverErrLinks.phoneScoped && serverErrLinks.mobileScoped,
     JSON.stringify(serverErrLinks),
   );
 

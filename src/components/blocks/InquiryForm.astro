@@ -66,37 +66,29 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const L: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
-const usedIds = (L.astroBlocksIds ??= new Set<string>());
+const L: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksPreclaimed?: Set<string> } = Astro.locals;
+const usedIds = (L.astroBlocksIds ??= new Set<string>()), pre = (L.astroBlocksPreclaimed ??= new Set<string>());
 const callerId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
 let resolvedId = callerId;
-if (resolvedId) {
-  const baseRoot = resolvedId;
-  for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${baseRoot}-${n}`;
-  usedIds.add(resolvedId);
-}
+if (resolvedId) { for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${callerId}-${n}`; usedIds.add(resolvedId); }
 const fp = resolvedId ? `${resolvedId}-` : "";
 const explicitKey = typeof storageKey === "string" ? storageKey.trim() : "";
 const resolvedStorageKey = explicitKey || (callerId ? `inquiry-draft:${callerId}` : "inquiry-draft");
 const hasIntro = Astro.slots.has("intro"), hasCustomFields = Astro.slots.has("fields"), hasAfter = Astro.slots.has("after");
 const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
-const picked = new Set<string>();
 const pickId = (k: string, base: string) => {
   const f = (c: string) => (errorMap[k] ? [c, `${c}-error`] : [c]);
   let id = base;
-  for (let n = 2; f(id).some((x) => usedIds.has(x) || picked.has(x)); n++) id = `${base}-${n}`;
-  f(id).forEach((x) => picked.add(x));
-  return id;
+  for (let n = 2; f(id).some((x) => usedIds.has(x)); n++) id = `${base}-${n}`;
+  f(id).forEach((x) => usedIds.add(x)); pre.add(id); return id;
 };
 const defaultFieldIds = hasCustomFields ? null : { name: pickId("name", `${fp}name`), email: pickId("email", `${fp}email`), message: pickId("message", `${fp}message`) };
 const fieldsHtml = hasCustomFields && !receipt ? await Astro.slots.render("fields") : "";
 const resolveErr = (f: string) => {
   if (!hasCustomFields) return defaultFieldIds?.[f as keyof typeof defaultFieldIds] ?? `${fp}${f}`;
-  const q = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (new RegExp(`\\bid="${q}"`).test(fieldsHtml)) return f;
-  for (const [t] of fieldsHtml.matchAll(/<[^>]+>/g)) {
-    if (new RegExp(`\\bname="${q}"`).test(t)) { const m = t.match(/\bid="([^"]+)"/); if (m) return m[1]; }
-  }
+  const q = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), tags = [...fieldsHtml.matchAll(/<[^>]+>/g)].map((m) => m[0]);
+  if (tags.some((t) => new RegExp(`\\sid="${q}"`).test(t))) return f;
+  for (const t of tags) { if (new RegExp(`\\sname="${q}"`).test(t)) { const m = t.match(/\sid="([^"]+)"/); if (m) return m[1]; } }
   return f;
 };
 const effectiveNotice =
