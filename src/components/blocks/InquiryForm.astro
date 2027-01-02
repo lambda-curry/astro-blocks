@@ -66,8 +66,8 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const L: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksPreclaimed?: Set<string> } = Astro.locals;
-const usedIds = (L.astroBlocksIds ??= new Set<string>()), pre = (L.astroBlocksPreclaimed ??= new Set<string>());
+const L: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksPreclaimed?: Map<string, string>; astroBlocksClaimSeq?: number } = Astro.locals;
+const usedIds = (L.astroBlocksIds ??= new Set<string>()), pre = (L.astroBlocksPreclaimed ??= new Map<string, string>());
 const callerId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
 let resolvedId = callerId;
 if (resolvedId) { for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${callerId}-${n}`; usedIds.add(resolvedId); }
@@ -76,20 +76,29 @@ const explicitKey = typeof storageKey === "string" ? storageKey.trim() : "";
 const resolvedStorageKey = explicitKey || (callerId ? `inquiry-draft:${callerId}` : "inquiry-draft");
 const hasIntro = Astro.slots.has("intro"), hasCustomFields = Astro.slots.has("fields"), hasAfter = Astro.slots.has("after");
 const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
+const claimNonce = `ab-${(L.astroBlocksClaimSeq = (L.astroBlocksClaimSeq ?? 0) + 1)}-${Math.random().toString(36).slice(2)}`;
 const pickId = (k: string, base: string) => {
   const f = (c: string) => (errorMap[k] ? [c, `${c}-error`] : [c]);
   let id = base;
   for (let n = 2; f(id).some((x) => usedIds.has(x)); n++) id = `${base}-${n}`;
-  f(id).forEach((x) => usedIds.add(x)); pre.add(id); return id;
+  f(id).forEach((x) => usedIds.add(x)); pre.set(id, claimNonce); return id;
 };
-const defaultFieldIds = hasCustomFields ? null : { name: pickId("name", `${fp}name`), email: pickId("email", `${fp}email`), message: pickId("message", `${fp}message`) };
+const df = hasCustomFields || receipt ? null : { name: pickId("name", `${fp}name`), email: pickId("email", `${fp}email`), message: pickId("message", `${fp}message`) };
 const fieldsHtml = hasCustomFields && !receipt ? await Astro.slots.render("fields") : "";
+const parsedTags = fieldsHtml
+  ? [...fieldsHtml.matchAll(/<[a-zA-Z][^>"']*(?:"[^"]*"[^>"']*|'[^']*'[^>"']*)*>/g)].map(([tag]) => {
+      const a: { id?: string; name?: string } = {};
+      for (const m of tag.replace(/^<[a-zA-Z][\w:-]*/, "").matchAll(/\s+([a-zA-Z_:][\w:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+        const k = m[1].toLowerCase(), v = m[2] ?? m[3] ?? m[4] ?? "";
+        if (k === "id") a.id = v; else if (k === "name") a.name = v;
+      }
+      return a;
+    })
+  : [];
 const resolveErr = (f: string) => {
-  if (!hasCustomFields) return defaultFieldIds?.[f as keyof typeof defaultFieldIds] ?? `${fp}${f}`;
-  const q = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), tags = [...fieldsHtml.matchAll(/<[^>]+>/g)].map((m) => m[0]);
-  if (tags.some((t) => new RegExp(`\\sid="${q}"`).test(t))) return f;
-  for (const t of tags) { if (new RegExp(`\\sname="${q}"`).test(t)) { const m = t.match(/\sid="([^"]+)"/); if (m) return m[1]; } }
-  return f;
+  if (!hasCustomFields) return df?.[f as keyof typeof df] ?? `${fp}${f}`;
+  if (parsedTags.some((a) => a.id === f)) return f;
+  return parsedTags.find((a) => a.name === f && a.id)?.id ?? f;
 };
 const effectiveNotice =
   notice ??
@@ -162,9 +171,9 @@ const effectiveNotice =
                 <Fragment set:html={fieldsHtml} />
               ) : (
                 <>
-                  <Field id={defaultFieldIds!.name} label="Your name" name="name" type="text" required autocomplete="name" value={values.name} error={errorMap.name} />
-                  <Field id={defaultFieldIds!.email} label="Email address" name="email" type="email" required autocomplete="email" value={values.email} error={errorMap.email} />
-                  <Field id={defaultFieldIds!.message} label="Message" name="message" type="textarea" rows={5} required value={values.message} error={errorMap.message} />
+                  <Field id={df!.name} data-ab-claim={claimNonce} label="Your name" name="name" type="text" required autocomplete="name" value={values.name} error={errorMap.name} />
+                  <Field id={df!.email} data-ab-claim={claimNonce} label="Email address" name="email" type="email" required autocomplete="email" value={values.email} error={errorMap.email} />
+                  <Field id={df!.message} data-ab-claim={claimNonce} label="Message" name="message" type="textarea" rows={5} required value={values.message} error={errorMap.message} />
                 </>
               )}
             </div>
@@ -306,128 +315,73 @@ const effectiveNotice =
         if (isControlDisabled(el)) return false;
         if (isUiSelect(el)) return true;
         if (el.closest("ui-select-input")) return false;
-        return el.type !== "hidden" && el.type !== "submit" && el.type !== "button" && el.type !== "reset";
+        return !["hidden", "submit", "button", "reset"].includes(el.type);
       });
     }
-
-    function takeSingleSaved(fieldName, saved, offsets) {
+    function takeSingleSaved(n, saved, offsets) {
       if (typeof saved === "string") return saved;
-      if (Array.isArray(saved)) {
-        const idx = offsets.get(fieldName) ?? 0;
-        offsets.set(fieldName, idx + 1);
-        return typeof saved[idx] === "string" ? saved[idx] : undefined;
-      }
+      if (Array.isArray(saved)) { const i = offsets.get(n) ?? 0; offsets.set(n, i + 1); return typeof saved[i] === "string" ? saved[i] : undefined; }
       return undefined;
     }
-
-    function takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets) {
-      if (savedMulti && hasOwn(savedMulti, fieldName) && Array.isArray(savedMulti[fieldName])) {
-        const list = savedMulti[fieldName];
-        const idx = multiOffsets.get(fieldName) ?? 0;
-        multiOffsets.set(fieldName, idx + 1);
-        return Array.isArray(list[idx]) ? list[idx] : null;
-      }
-      if (!hasOwn(savedFields, fieldName)) return null;
-      const saved = savedFields[fieldName];
-      if (Array.isArray(saved)) return saved;
-      if (typeof saved === "string") return saved.length > 0 ? [saved] : [];
-      return null;
+    function takeMultiSaved(n, sf, sm, mo) {
+      if (sm && hasOwn(sm, n) && Array.isArray(sm[n])) { const i = mo.get(n) ?? 0; mo.set(n, i + 1); return Array.isArray(sm[n][i]) ? sm[n][i] : null; }
+      if (!hasOwn(sf, n)) return null;
+      const s = sf[n];
+      return Array.isArray(s) ? s : typeof s === "string" ? (s.length > 0 ? [s] : []) : null;
     }
-
-    function restoreUiSelectValue(el, fieldName, fieldsRecord, multiRecord, offsets, multiOffsets) {
-      const isMultiple = isUiBoolAttr(el, "multiple");
-      const validValues = getEnabledUiSelectValues(el);
-
-      if (isMultiple) {
-        const rawList = takeMultiSaved(fieldName, fieldsRecord, multiRecord, multiOffsets);
-        if (touchedSelects.has(el) || rawList === null) return;
-        if (rawList.length === 0) {
-          el.value = [];
-          return;
-        }
-        const filtered = rawList.filter((entry) => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
-        if (filtered.length > 0) el.value = filtered;
+    function restoreUiSelectValue(el, n, sf, sm, fo, mo) {
+      const valid = getEnabledUiSelectValues(el);
+      if (isUiBoolAttr(el, "multiple")) {
+        const list = takeMultiSaved(n, sf, sm, mo);
+        if (touchedSelects.has(el) || list === null) return;
+        if (list.length === 0) { el.value = []; return; }
+        const ok = list.filter((e) => typeof e === "string" && e.length > 0 && valid.has(e));
+        if (ok.length > 0) el.value = ok;
         return;
       }
-
-      if (!hasOwn(fieldsRecord, fieldName)) return;
-      const rawSingle = takeSingleSaved(fieldName, fieldsRecord[fieldName], offsets);
-      if (touchedSelects.has(el) || rawSingle === undefined) return;
-      if (rawSingle.length === 0) {
-        el.value = null;
-        return;
-      }
-      if (validValues.has(rawSingle)) {
-        el.value = rawSingle;
-      }
+      if (!hasOwn(sf, n)) return;
+      const v = takeSingleSaved(n, sf[n], fo);
+      if (touchedSelects.has(el) || v === undefined) return;
+      if (v.length === 0) el.value = null; else if (valid.has(v)) el.value = v;
     }
-
     function restoreDraft() {
       try {
-        const rawDraft = window.localStorage.getItem(storageKey);
-        if (!rawDraft) return;
-        const parsed = JSON.parse(rawDraft);
-        const savedFields =
-          parsed && typeof parsed === "object" && !Array.isArray(parsed)
-            ? parsed.fields
-            : undefined;
-        if (!savedFields || typeof savedFields !== "object" || Array.isArray(savedFields)) return;
-        const savedMulti =
-          parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.multiFields && typeof parsed.multiFields === "object" && !Array.isArray(parsed.multiFields)
-            ? parsed.multiFields
-            : null;
-        const fieldOffsets = new Map();
-        const multiOffsets = new Map();
+        const raw = window.localStorage.getItem(storageKey);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        const sf = p && typeof p === "object" && !Array.isArray(p) ? p.fields : undefined;
+        if (!sf || typeof sf !== "object" || Array.isArray(sf)) return;
+        const sm = p.multiFields && typeof p.multiFields === "object" && !Array.isArray(p.multiFields) ? p.multiFields : null;
+        const fo = new Map(), mo = new Map();
         getActiveControls().forEach((el) => {
-          const fieldName = el.getAttribute("name") || el.name;
-          if (!fieldName) return;
-          if (isUiSelect(el)) {
-            restoreUiSelectValue(el, fieldName, savedFields, savedMulti, fieldOffsets, multiOffsets);
-            return;
-          }
+          const n = el.getAttribute("name") || el.name;
+          if (!n) return;
+          if (isUiSelect(el)) { restoreUiSelectValue(el, n, sf, sm, fo, mo); return; }
           if (el instanceof HTMLSelectElement && el.multiple) {
-            const vals = takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets);
+            const vals = takeMultiSaved(n, sf, sm, mo);
             if (vals === null) return;
-            const cleanVals = vals.filter((entry) => typeof entry === "string");
-            Array.from(el.options).forEach((opt) => {
-              opt.selected = cleanVals.includes(opt.value);
-            });
+            const clean = vals.filter((e) => typeof e === "string");
+            Array.from(el.options).forEach((o) => { o.selected = clean.includes(o.value); });
             return;
           }
-          if (!hasOwn(savedFields, fieldName)) return;
-          const saved = savedFields[fieldName];
+          if (!hasOwn(sf, n)) return;
+          const s = sf[n];
           if (el instanceof HTMLInputElement) {
             if (el.type === "file") return;
-            if (el.type === "checkbox") {
-              if (Array.isArray(saved)) {
-                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-              } else if (typeof saved === "string") {
-                el.checked = saved === el.value;
-              }
-              return;
-            }
-            if (el.type === "radio") {
-              if (typeof saved === "string") {
-                el.checked = saved === el.value;
-              } else if (Array.isArray(saved)) {
-                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-              }
+            if (el.type === "checkbox" || el.type === "radio") {
+              if (Array.isArray(s)) el.checked = s.some((e) => typeof e === "string" && e === el.value);
+              else if (typeof s === "string") el.checked = s === el.value;
               return;
             }
           }
+          const v = takeSingleSaved(n, s, fo);
           if (el instanceof HTMLSelectElement) {
-            const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-            if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
-              el.value = val;
-            }
+            if (v !== undefined && Array.from(el.options).some((o) => !o.disabled && o.value === v)) el.value = v;
             return;
           }
-          const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-          if (val !== undefined) el.value = val;
+          if (v !== undefined) el.value = v;
         });
-      } catch {
-        // Storage unavailable or unreadable; keep rendered defaults.
-      }
+      } catch {}
     }
 
     function finishInit() {

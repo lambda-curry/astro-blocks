@@ -177,6 +177,12 @@ const itemsB = [
           errors={[{ field: "email", label: "Enter default email 2." }]}
           data-probe-srv-default="2"
         />
+        <Field id="email-6" name="signup" label="Newsletter" />
+        <InquiryForm
+          title="Receipt Form"
+          storageMode="server"
+          receipt={{ title: "Sent", text: "Received." }}
+        />
         <InquiryForm
           title="Server Custom 1"
           storageMode="server"
@@ -191,12 +197,18 @@ const itemsB = [
         <InquiryForm
           title="Server Custom 2"
           storageMode="server"
-          errors={[{ field: "phone", label: "Enter phone for form 2." }, { field: "mobile", label: "Enter mobile 2." }]}
+          errors={[
+            { field: "phone", label: "Enter phone for form 2." },
+            { field: "mobile", label: "Enter mobile 2." },
+            { field: "quantity", label: "Enter quantity." },
+          ]}
           data-probe-server="2"
         >
           <div slot="fields">
             <Field label="Phone 2" name="phone" data-id="tracking-id" required />
             <Field label="Mobile 2" name="mobile" data-id="mobile" required />
+            <Field label="Quantity 1" id="quantity-1" name="quantity" />
+            <Field label="Quantity 2" id="quantity" name="quantity" title="Quantity > 0" required />
           </div>
         </InquiryForm>
 
@@ -526,16 +538,20 @@ import InquiryForm from "../components/blocks/InquiryForm.astro";
     const p2 = f2?.querySelector('input[name="phone"]')?.id ?? "";
     const m1 = f1?.querySelector('input[name="mobile"]')?.id ?? "";
     const m2 = f2?.querySelector('input[name="mobile"]')?.id ?? "";
+    const qTarget = f2?.querySelector('input[id="quantity"]')?.getAttribute("title") ?? "";
+    const newsletterId = document.querySelector('input[name="signup"]')?.id ?? "";
+    const leakedClaimAttr = Boolean(document.querySelector("[data-ab-claim]"));
     return {
-      defaultScoped: da1 === `#${di1}` && da2 === `#${di2}` && di1 !== di2,
+      defaultScoped: da1 === `#${di1}` && da2 === `#${di2}` && di1 !== di2 && newsletterId !== di2 && !leakedClaimAttr,
       phoneScoped: f1Links[0] === `#${p1}` && f2Links[0] === `#${p2}` && p1 !== p2,
       mobileScoped: f1Links[1] === `#${m1}` && f2Links[1] === `#${m2}` && m1 !== m2,
-      da1, di1, da2, di2, f1Links, f2Links, p1, p2, m1, m2,
+      quotedGtScoped: f2Links[2] === "#quantity" && qTarget === "Quantity > 0",
+      da1, di1, da2, di2, newsletterId, leakedClaimAttr, f1Links, f2Links, p1, p2, m1, m2,
     };
   });
   record(
     "server-custom-field-error-links-scoped",
-    serverErrLinks.defaultScoped && serverErrLinks.phoneScoped && serverErrLinks.mobileScoped,
+    serverErrLinks.defaultScoped && serverErrLinks.phoneScoped && serverErrLinks.mobileScoped && serverErrLinks.quotedGtScoped,
     JSON.stringify(serverErrLinks),
   );
 
