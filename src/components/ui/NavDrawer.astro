@@ -60,12 +60,25 @@ const {
   iconOnly = false,
   closeLabel = "Close",
   navLabel = "Primary",
-  menuId = "nav-drawer",
+  menuId,
   fallbackAction = true,
   fallbackLinks = [],
   class: className,
   ...attrs
 } = Astro.props;
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+if (attrs.id) usedIds.add(String(attrs.id));
+let resolvedMenuId: string;
+if (menuId) {
+  resolvedMenuId = menuId;
+  usedIds.add(resolvedMenuId);
+} else {
+  resolvedMenuId = "nav-drawer";
+  let n = 2;
+  while (usedIds.has(resolvedMenuId)) resolvedMenuId = `nav-drawer-${n++}`;
+  usedIds.add(resolvedMenuId);
+}
 // Each arrow is two drawings in a 1em window: the first shows left to right, the second in a right-to-left row,
 // so it mirrors with the writing direction (↗ becomes ↖) without a direction selector.
 const forward = ["M2.5 8h11M9 3.5 13.5 8 9 12.5", "M13.5 8h-11M7 3.5 2.5 8 7 12.5"];
@@ -86,7 +99,7 @@ const fallback: Array<Link & { kind: "link" | "extra" | "action" }> = [
 ---
 
 <div {...attrs} class:list={["nav-drawer", `side-${side}`, className]}>
-  <ui-drawer id={menuId} side={side} data-side-narrow={wideSide && side} data-side-wide={wideSide}>
+  <ui-drawer id={resolvedMenuId} side={side} data-side-narrow={wideSide && side} data-side-wide={wideSide}>
     <ui-drawer-trigger>
       <button class:list={["nd-trigger", { "icon-only": iconOnly }]} type="button" aria-label={iconOnly ? triggerLabel : undefined}>
         <slot name="trigger">

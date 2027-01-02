@@ -68,7 +68,20 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
 const SessionHeading = `h${headingLevel + 1}` as "h2" | "h3";
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const hasHeadingSlot = Astro.slots.has("heading");
-const labelId = `${(attrs.id as string | undefined) ?? "program"}-next`;
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const explicitId = attrs.id as string | undefined;
+let labelId: string;
+if (explicitId) {
+  usedIds.add(explicitId);
+  labelId = `${explicitId}-next`;
+  usedIds.add(labelId);
+} else {
+  labelId = "program-next";
+  let n = 2;
+  while (usedIds.has(labelId)) labelId = `program-next-${n++}`;
+  usedIds.add(labelId);
+}
 const styleText = (value: unknown) =>
   typeof value === "string"
     ? value

@@ -86,7 +86,20 @@ const slug = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-const prefix = (id ?? slug(caption)) || "compare";
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const basePrefix = slug(caption) || "compare";
+let prefix: string;
+if (id) {
+  prefix = id;
+  usedIds.add(id);
+  usedIds.add(`${prefix}-caption`);
+} else {
+  prefix = basePrefix;
+  let n = 2;
+  while (usedIds.has(`${prefix}-caption`)) prefix = `${basePrefix}-${n++}`;
+  usedIds.add(`${prefix}-caption`);
+}
 const captionId = `${prefix}-caption`;
 const cards = variant === "cards";
 

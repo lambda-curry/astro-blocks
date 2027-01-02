@@ -55,7 +55,7 @@ const {
   errors = [],
   receipt,
   storageMode = "server",
-  storageKey = "inquiry-draft",
+  storageKey,
   tone = "base",
   headingLevel = 2,
   class: className,
@@ -65,13 +65,29 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const locals: App.Locals & { astroBlocksInquiryForm?: number } = Astro.locals;
-const instance = (locals.astroBlocksInquiryForm ?? 0) + 1;
+const locals = Astro.locals as Record<string, unknown>;
+const instance = ((locals.astroBlocksInquiryForm as number | undefined) ?? 0) + 1;
 locals.astroBlocksInquiryForm = instance;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const claimId = (base: string, explicit?: string) => {
+  if (explicit) return usedIds.add(explicit), explicit;
+  let id = base;
+  for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`;
+  return usedIds.add(id), id;
+};
+if (attrs.id) usedIds.add(String(attrs.id));
 const fieldPrefix = attrs.id ? `${attrs.id}-` : instance > 1 ? `inquiry-${instance}-` : "";
+const resolvedStorageKey = storageKey ?? (attrs.id ? `inquiry-draft:${attrs.id}` : instance > 1 ? `inquiry-draft-${instance}` : "inquiry-draft");
 const hasIntro = Astro.slots.has("intro");
 const hasCustomFields = Astro.slots.has("fields");
 const hasAfter = Astro.slots.has("after");
+const defaultFieldIds = hasCustomFields
+  ? null
+  : {
+      name: claimId(`${fieldPrefix}name`, attrs.id ? `${fieldPrefix}name` : undefined),
+      email: claimId(`${fieldPrefix}email`, attrs.id ? `${fieldPrefix}email` : undefined),
+      message: claimId(`${fieldPrefix}message`, attrs.id ? `${fieldPrefix}message` : undefined),
+    };
 const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
 const effectiveNotice =
   notice ??
@@ -85,7 +101,7 @@ const effectiveNotice =
   class:list={["inquiry-form", "ab-band", `tone-${tone}`, className]}
   data-tone={tone}
   data-inquiry-form={storageMode}
-  data-storage-key={storageKey}
+  data-storage-key={resolvedStorageKey}
 >
   <div class="if-shell ab-rail">
     <header class="if-head">
@@ -115,7 +131,10 @@ const effectiveNotice =
           <FormStatus
             state="invalid"
             title={`Check ${errors.length} ${errors.length === 1 ? "answer" : "answers"}`}
-            errors={errors.map((e) => ({ label: e.label, href: `#${hasCustomFields ? e.field : `${fieldPrefix}${e.field}`}` }))}
+            errors={errors.map((e) => ({
+              label: e.label,
+              href: `#${hasCustomFields ? e.field : (defaultFieldIds?.[e.field as keyof typeof defaultFieldIds] ?? `${fieldPrefix}${e.field}`)}`,
+            }))}
             headingLevel={statusHeadingLevel}
           />
         )}
@@ -142,36 +161,9 @@ const effectiveNotice =
                 <slot name="fields" />
               ) : (
                 <>
-                  <Field
-                    id={`${fieldPrefix}name`}
-                    label="Your name"
-                    name="name"
-                    type="text"
-                    required
-                    autocomplete="name"
-                    value={values.name}
-                    error={errorMap.name}
-                  />
-                  <Field
-                    id={`${fieldPrefix}email`}
-                    label="Email address"
-                    name="email"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    value={values.email}
-                    error={errorMap.email}
-                  />
-                  <Field
-                    id={`${fieldPrefix}message`}
-                    label="Message"
-                    name="message"
-                    type="textarea"
-                    rows={5}
-                    required
-                    value={values.message}
-                    error={errorMap.message}
-                  />
+                  <Field id={defaultFieldIds!.name} label="Your name" name="name" type="text" required autocomplete="name" value={values.name} error={errorMap.name} />
+                  <Field id={defaultFieldIds!.email} label="Email address" name="email" type="email" required autocomplete="email" value={values.email} error={errorMap.email} />
+                  <Field id={defaultFieldIds!.message} label="Message" name="message" type="textarea" rows={5} required value={values.message} error={errorMap.message} />
                 </>
               )}
             </div>
@@ -196,13 +188,15 @@ const effectiveNotice =
 
 <script is:inline>
 (() => {
-  function isUiSelect(el) {
-    return el.localName === "ui-select";
-  }
-
-  function isUiBoolAttr(el, attr) {
-    return el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
-  }
+  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const isUiSelect = (el) => el.localName === "ui-select";
+  const isUiBoolAttr = (el, attr) => el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
+  const makeP = (text, cls) => {
+    const p = document.createElement("p");
+    if (cls) p.className = cls;
+    p.textContent = text;
+    return p;
+  };
 
   function isControlDisabled(el) {
     if (!isUiSelect(el)) {
@@ -286,17 +280,31 @@ const effectiveNotice =
       while (el.firstChild) el.removeChild(el.firstChild);
     }
 
+    function readLabelText(el) {
+      if (!el) return "";
+      const c = el.cloneNode(true);
+      c.querySelectorAll("input,select,textarea,button,ui-select,.ab-choice-aside,.option-hint,.hint,.meta,.optional,[aria-hidden='true']").forEach((n) => n.remove());
+      return (c.textContent || "").replace(/\s+/g, " ").trim();
+    }
+
+    function fieldsetLegendFor(control) {
+      for (let fs = control.closest("fieldset"); fs && form.contains(fs); fs = fs.parentElement?.closest("fieldset")) {
+        const text = readLabelText(Array.from(fs.children).find((c) => c.tagName === "LEGEND"));
+        if (text) return text;
+      }
+      return "";
+    }
+
     function labelFor(control) {
       const id = control.getAttribute("id");
-      if (id) {
-        const lbl = form.querySelector(`label[for="${CSS.escape(id)}"]`);
-        if (lbl?.textContent) return lbl.textContent.trim();
-      }
-      const closestFieldset = control.closest("fieldset");
-      const legend = closestFieldset?.querySelector("legend");
-      if (legend?.textContent) return legend.textContent.trim();
-      return control.getAttribute("name") || "This field";
+      const fromFor = id ? readLabelText(form.querySelector(`label[for="${CSS.escape(id)}"]`)) : "";
+      if (fromFor) return fromFor;
+      const wrap = control.closest("label");
+      const fromWrap = wrap && form.contains(wrap) ? readLabelText(wrap) : "";
+      return fromWrap || fieldsetLegendFor(control) || control.getAttribute("name") || "This field";
     }
+
+    const labelPhrase = (text) => text.toLowerCase().replace(/\.+$/, "");
 
     function setControlInvalid(el, invalid) {
       const trigger = isUiSelect(el) ? el.querySelector("ui-select-trigger button, button") : null;
@@ -347,13 +355,13 @@ const effectiveNotice =
     }
 
     function takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets) {
-      if (savedMulti && Object.prototype.hasOwnProperty.call(savedMulti, fieldName) && Array.isArray(savedMulti[fieldName])) {
+      if (savedMulti && hasOwn(savedMulti, fieldName) && Array.isArray(savedMulti[fieldName])) {
         const list = savedMulti[fieldName];
         const idx = multiOffsets.get(fieldName) ?? 0;
         multiOffsets.set(fieldName, idx + 1);
         return Array.isArray(list[idx]) ? list[idx] : null;
       }
-      if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return null;
+      if (!hasOwn(savedFields, fieldName)) return null;
       const saved = savedFields[fieldName];
       if (Array.isArray(saved)) return saved;
       if (typeof saved === "string") return saved.length > 0 ? [saved] : [];
@@ -376,7 +384,7 @@ const effectiveNotice =
         return;
       }
 
-      if (!Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
+      if (!hasOwn(fieldsRecord, fieldName)) return;
       const rawSingle = takeSingleSaved(fieldName, fieldsRecord[fieldName], offsets);
       if (touchedSelects.has(el) || rawSingle === undefined) return;
       if (rawSingle.length === 0) {
@@ -420,7 +428,7 @@ const effectiveNotice =
             });
             return;
           }
-          if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return;
+          if (!hasOwn(savedFields, fieldName)) return;
           const saved = savedFields[fieldName];
           if (el instanceof HTMLInputElement) {
             if (el.type === "file") return;
@@ -469,13 +477,8 @@ const effectiveNotice =
       form.removeAttribute("aria-busy");
       form.dataset.ifState = "unavailable";
       clearEl(alertBox);
-      const heading = document.createElement("p");
-      heading.className = "if-status-title";
-      heading.textContent = "Menu controls did not finish loading";
-      const body = document.createElement("p");
-      body.textContent = "Reload the page to try again. Any saved draft in this browser has been left untouched.";
-      alertBox.appendChild(heading);
-      alertBox.appendChild(body);
+      alertBox.appendChild(makeP("Menu controls did not finish loading", "if-status-title"));
+      alertBox.appendChild(makeP("Reload the page to try again. Any saved draft in this browser has been left untouched."));
       alertBox.hidden = false;
     }
 
@@ -502,7 +505,7 @@ const effectiveNotice =
           el.removeEventListener("change", markTouched);
           el.removeEventListener("valuechange", markTouched);
         });
-        if (Object.prototype.hasOwnProperty.call(el, "value")) {
+        if (hasOwn(el, "value")) {
           touchedSelects.add(el);
           return;
         }
@@ -580,9 +583,9 @@ const effectiveNotice =
             : typeof raw === "string" && raw.length > 0;
           let msg = "";
           if (el.hasAttribute("required") && !hasValue) {
-            msg = `Select ${labelFor(el).toLowerCase()}.`;
+            msg = `Select ${labelPhrase(labelFor(el))}.`;
           } else if (typeof el.checkValidity === "function" && !el.checkValidity()) {
-            msg = el.validationMessage || `Select ${labelFor(el).toLowerCase()}.`;
+            msg = el.validationMessage || `Select ${labelPhrase(labelFor(el))}.`;
           }
           if (msg) {
             setControlInvalid(el, true);
@@ -597,25 +600,26 @@ const effectiveNotice =
           const groupEls = controls.filter((c) => c instanceof HTMLInputElement && c.type === "radio" && c.name === group);
           if (groupEls.some((r) => r.hasAttribute("required")) && !groupEls.some((r) => r.checked)) {
             groupEls[0].setAttribute("aria-invalid", "true");
-            problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelFor(groupEls[0]).toLowerCase()}.` });
+            const groupLabel = fieldsetLegendFor(groupEls[0]) || labelFor(groupEls[0]);
+            problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelPhrase(groupLabel)}.` });
           }
           return;
         }
         if (el instanceof HTMLInputElement && el.type === "checkbox") {
           if (el.hasAttribute("required") && !el.checked) {
             el.setAttribute("aria-invalid", "true");
-            problems.push({ id: ensureId(el), message: `Check ${labelFor(el).toLowerCase()}.` });
+            problems.push({ id: ensureId(el), message: `Check ${labelPhrase(labelFor(el))}.` });
           }
           return;
         }
         const val = el.value.trim();
         let msg = "";
         if (el.hasAttribute("required") && !val) {
-          msg = el instanceof HTMLSelectElement ? `Select ${labelFor(el).toLowerCase()}.` : `Enter ${labelFor(el).toLowerCase()}.`;
+          msg = el instanceof HTMLSelectElement ? `Select ${labelPhrase(labelFor(el))}.` : `Enter ${labelPhrase(labelFor(el))}.`;
         } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
           msg = "Enter a valid email address.";
         } else if (el.willValidate && !el.checkValidity()) {
-          msg = el.validationMessage || `Check ${labelFor(el).toLowerCase()}.`;
+          msg = el.validationMessage || `Check ${labelPhrase(labelFor(el))}.`;
         }
         if (msg) {
           el.setAttribute("aria-invalid", "true");
@@ -624,11 +628,7 @@ const effectiveNotice =
       });
 
       if (problems.length > 0) {
-        const heading = document.createElement("p");
-        heading.className = "if-status-title";
-        heading.textContent = `Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`;
-        alertBox.appendChild(heading);
-
+        alertBox.appendChild(makeP(`Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`, "if-status-title"));
         const list = document.createElement("ul");
         list.className = "if-error-list";
         problems.forEach((p) => {
@@ -691,9 +691,7 @@ const effectiveNotice =
         appendValue(fieldName, el.value.trim());
       });
       emptyArrayCandidates.forEach((fieldName) => {
-        if (!Object.prototype.hasOwnProperty.call(payload, fieldName)) {
-          payload[fieldName] = [];
-        }
+        if (!hasOwn(payload, fieldName)) payload[fieldName] = [];
       });
 
       let saved = false;
@@ -709,23 +707,13 @@ const effectiveNotice =
       }
 
       if (!saved) {
-        const heading = document.createElement("p");
-        heading.className = "if-status-title";
-        heading.textContent = "Could not save in this browser";
-        const body = document.createElement("p");
-        body.textContent = "Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved.";
-        alertBox.appendChild(heading);
-        alertBox.appendChild(body);
+        alertBox.appendChild(makeP("Could not save in this browser", "if-status-title"));
+        alertBox.appendChild(makeP("Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved."));
         alertBox.hidden = false;
         alertBox.focus();
         return;
       }
 
-      const heading = document.createElement("p");
-      heading.className = "if-status-title";
-      heading.textContent = "Saved on this device only";
-      const body = document.createElement("p");
-      body.textContent = "Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it.";
       const editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.className = "if-edit-btn";
@@ -736,8 +724,8 @@ const effectiveNotice =
         if (controls[0]) focusControl(controls[0]);
       });
 
-      receiptBox.appendChild(heading);
-      receiptBox.appendChild(body);
+      receiptBox.appendChild(makeP("Saved on this device only", "if-status-title"));
+      receiptBox.appendChild(makeP("Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it."));
       receiptBox.appendChild(editBtn);
       form.hidden = true;
       receiptBox.hidden = false;

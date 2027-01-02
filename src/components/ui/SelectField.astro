@@ -81,7 +81,19 @@ const idFrom = (raw: string, fallback: string) => {
   return `${clean}-${(hash >>> 0).toString(36)}`;
 };
 
-const controlId = id ?? idFrom(name, "select-field");
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const baseId = idFrom(name, "select-field");
+let controlId: string;
+if (id) {
+  controlId = id;
+  usedIds.add(controlId);
+} else {
+  controlId = baseId;
+  let n = 2;
+  while (usedIds.has(controlId)) controlId = `${baseId}-${n++}`;
+  usedIds.add(controlId);
+}
 const hintId = hint ? `${controlId}-hint` : undefined;
 const errorId = error ? `${controlId}-error` : undefined;
 const describedByValue = [describedBy, hintId, errorId].filter(Boolean).join(" ") || undefined;

@@ -61,13 +61,25 @@ const {
   links = [],
   note,
   tone = "base",
-  menuId = "catalog-menu",
+  menuId,
   menuLabel = "Browse",
   closeLabel = "Close",
   navLabel = "Departments",
   class: className,
   ...attrs
 } = Astro.props;
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+let resolvedMenuId: string;
+if (menuId) {
+  resolvedMenuId = menuId;
+  usedIds.add(resolvedMenuId);
+} else {
+  resolvedMenuId = "catalog-menu";
+  let n = 2;
+  while (usedIds.has(resolvedMenuId)) resolvedMenuId = `catalog-menu-${n++}`;
+  usedIds.add(resolvedMenuId);
+}
 const { action: searchAction = "/search", name: searchName = "q", label: searchLabel = "Search the shop", button: searchButton = "Search" } = search;
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -77,7 +89,8 @@ const composed = Astro.slots.has("brand");
 // The mark is rendered first and kept only if it produced markup, so a conditional logo that renders nothing leaves no gap.
 const markHtml = Astro.slots.has("mark") ? (await Astro.slots.render("mark")).trim() : "";
 const hasMark = markHtml.length > 0;
-const fieldId = `${menuId}-q`;
+const fieldId = `${resolvedMenuId}-q`;
+usedIds.add(fieldId);
 const hasTop = Boolean(note) || links.length > 0;
 ---
 
@@ -136,7 +149,7 @@ const hasTop = Boolean(note) || links.length > 0;
         departments.length > 0 && (
           <NavDrawer
             class="drawer"
-            menuId={menuId}
+            menuId={resolvedMenuId}
             title={menuLabel}
             triggerLabel={menuLabel}
             closeLabel={closeLabel}

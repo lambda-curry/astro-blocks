@@ -59,7 +59,19 @@ const idFrom = (raw: string, fallback: string) => {
   const clean = raw.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
   return `${clean}-${(hash >>> 0).toString(36)}`;
 };
-const groupId = id ?? idFrom(name, "choices");
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const baseId = idFrom(name, "choices");
+let groupId: string;
+if (id) {
+  groupId = id;
+  usedIds.add(groupId);
+} else {
+  groupId = baseId;
+  let n = 2;
+  while (usedIds.has(groupId)) groupId = `${baseId}-${n++}`;
+  usedIds.add(groupId);
+}
 // A checked but disabled radio would satisfy `required` and then submit nothing, so in a live required group it
 // starts unchecked. A wholly disabled (display-only) group keeps its preselection.
 const lockedAnswer = (option: Choice) => type === "radio" && required && option.disabled && !attrs.disabled;

@@ -241,6 +241,39 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
     });
   }
 
+  const DETACHED_TRAY_GAP = 12;
+  let hadDetachedScrollPadding = false;
+  const syncDetachedTrays = () => {
+    const bars = [...document.querySelectorAll<HTMLElement>("[data-compare-section].ct-detached [data-ct-bar]")];
+    const openBars: HTMLElement[] = [];
+    for (const el of bars) {
+      if (el.hidden) {
+        el.style.removeProperty("--_ct-stack-offset");
+      } else {
+        openBars.push(el);
+      }
+    }
+    if (openBars.length === 0) {
+      if (hadDetachedScrollPadding) {
+        document.documentElement.style.scrollPaddingBottom = "";
+        hadDetachedScrollPadding = false;
+      }
+      return;
+    }
+    let offset = 0;
+    for (const el of openBars) {
+      if (offset === 0) el.style.removeProperty("--_ct-stack-offset");
+      else el.style.setProperty("--_ct-stack-offset", `${offset}px`);
+      const height = Math.ceil(el.getBoundingClientRect().height || el.offsetHeight);
+      offset += height + DETACHED_TRAY_GAP;
+    }
+    document.documentElement.style.scrollPaddingBottom = `${offset + DETACHED_TRAY_GAP}px`;
+    hadDetachedScrollPadding = true;
+  };
+  window.addEventListener("resize", () => {
+    if (hadDetachedScrollPadding) syncDetachedTrays();
+  });
+
   for (const section of document.querySelectorAll<HTMLElement>("[data-compare-section]")) {
     const max = Number(section.dataset.max ?? 3);
     const columns: { key: string; label: string }[] = JSON.parse(section.dataset.columns ?? "[]");
@@ -309,8 +342,6 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 
     const render = (ids: string[], announce = true) => {
       if (bar) bar.hidden = ids.length === 0;
-      // Keep keyboard focus clear of the floating bar.
-      if (scope && bar) document.documentElement.style.scrollPaddingBottom = ids.length ? `${bar.offsetHeight + 24}px` : "";
       const label = `${ids.length} of ${max} selected`;
       if (count) count.textContent = label;
       if (announce && live) live.textContent = ids.length ? `${label} for comparison.` : "Comparison selection cleared.";
@@ -377,6 +408,8 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
           );
         }
       }
+      // Stack open detached bars cleanly and keep scroll-padding-bottom covering all visible bars.
+      if (bar && section.classList.contains("ct-detached")) syncDetachedTrays();
     };
 
     tray?.addEventListener("valuechange", (event) => {
@@ -447,7 +480,7 @@ const { class: headingClass, ...headingRest } = headingAttrs ?? {};
   .ct-detached .ct-bar {
     position: fixed;
     inset-inline: var(--space-4, 1rem);
-    bottom: var(--space-3, 0.75rem);
+    bottom: calc(var(--space-3, 0.75rem) + var(--_ct-stack-offset, 0px));
     z-index: 20;
     max-width: var(--width-content, 72rem);
     margin: 0 auto;

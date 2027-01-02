@@ -35,7 +35,20 @@ const circumference = 2 * Math.PI * radius;
 const fontSize = Math.min(16, Math.max(9.5, circumference / (ring.length * 0.95)));
 const centerSize = !center ? 0 : center.length <= 3 ? 32 : center.length === 4 ? 24 : center.length === 5 ? 20 : 16;
 const kickerSize = !kicker ? 0 : kicker.length <= 5 ? 11.5 : kicker.length <= 8 ? 9.5 : 8;
-const arcId = `${id ?? `seal-${[kicker, center, fact].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}-arc`;
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const baseArcId = `seal-${[kicker, center, fact].filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}-arc`;
+let arcId: string;
+if (id) {
+  usedIds.add(id);
+  arcId = `${id}-arc`;
+  usedIds.add(arcId);
+} else {
+  arcId = baseArcId;
+  let n = 2;
+  while (usedIds.has(arcId)) arcId = `${baseArcId}-${n++}`;
+  usedIds.add(arcId);
+}
 const spoken = label ?? [kicker, center, fact].filter(Boolean).join(" ");
 ---
 

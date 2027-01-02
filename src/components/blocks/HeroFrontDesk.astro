@@ -62,7 +62,20 @@ const {
 } = Astro.props;
 const Heading = `h${headingLevel}` as "h1" | "h2";
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const labelId = `${(attrs.id as string | undefined) ?? "front-desk"}-tasks`;
+const locals = Astro.locals as Record<string, unknown>;
+const usedIds = (locals.astroBlocksIds as Set<string> | undefined) ?? (locals.astroBlocksIds = new Set<string>());
+const explicitId = attrs.id as string | undefined;
+let labelId: string;
+if (explicitId) {
+  usedIds.add(explicitId);
+  labelId = `${explicitId}-tasks`;
+  usedIds.add(labelId);
+} else {
+  labelId = "front-desk-tasks";
+  let n = 2;
+  while (usedIds.has(labelId)) labelId = `front-desk-tasks-${n++}`;
+  usedIds.add(labelId);
+}
 ---
 
 <section {...attrs} class:list={["hero-front-desk", `tone-${tone}`, className]}>
