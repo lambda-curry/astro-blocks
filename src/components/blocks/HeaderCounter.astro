@@ -66,6 +66,13 @@ const {
   class: className,
   ...attrs
 } = Astro.props;
+const locals: App.Locals & { astroBlocksMenuIds?: Set<string> } = Astro.locals;
+const usedMenuIds = (locals.astroBlocksMenuIds ??= new Set<string>());
+let resolvedMenuId = menuId;
+if (Astro.props.menuId === undefined) {
+  for (let n = 2; usedMenuIds.has(resolvedMenuId); n++) resolvedMenuId = `${menuId}-${n}`;
+}
+usedMenuIds.add(resolvedMenuId);
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
@@ -141,7 +148,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     }
     {
       hasSheet && (
-        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={menuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} fallbackLinks={address ? [address] : []}>
+        <NavDrawer class={sheetOnly ? "drawer sheet-only" : "drawer"} menuId={resolvedMenuId} side="bottom" wideSide="end" title={brand} description={descriptor} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false} fallbackLinks={address ? [address] : []}>
           {(hours.length > 0 || hoursNote) && (
             <div class="sheet-hours">
               <p class="sheet-label">{hoursLabel}</p>
@@ -221,6 +228,8 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
   .tone-inverse {
     --_band: var(--color-inverse-bg, #1b1f22);
     --_ink: var(--color-inverse-text, #ffffff);
+    --_fill: var(--color-inverse-text, #ffffff);
+    --_on-fill: var(--color-inverse-bg, #1b1f22);
   }
   .tone-accent {
     --_band: var(--color-accent, #1f4f5f);
@@ -228,12 +237,16 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     --_fill: var(--color-on-accent, #ffffff);
     --_on-fill: var(--color-accent, #1f4f5f);
   }
-  .header-counter:not(.tone-base):not(.tone-surface) {
+  .header-counter:is(.tone-inverse, .tone-accent) {
+    --_rule: color-mix(in oklab, var(--_ink) 24%, transparent);
     --color-focus: var(--_ink);
   }
-  .tone-accent .bar > .action {
+  .header-counter:is(.tone-inverse, .tone-accent) .bar > .action {
     --color-accent: var(--_fill);
     --color-on-accent: var(--_on-fill);
+    --action-border-color: var(--_fill);
+    --action-outline-color: var(--_fill);
+    --action-shadow: none;
   }
 
   /* Phones: the name and the sheet button share a row while the name has at least 11rem; with larger text the button
@@ -436,7 +449,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     background: color-mix(in oklab, var(--_ink) 7%, transparent);
   }
   .callbar .book:hover {
-    background: color-mix(in oklab, var(--_fill) 86%, var(--_ink));
+    background: color-mix(in oklab, var(--_fill) 86%, var(--_on-fill));
   }
 
   /* The sheet's own content under its links: the hours and the ways to reach the counter. */

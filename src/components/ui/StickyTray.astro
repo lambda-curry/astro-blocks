@@ -84,25 +84,40 @@ const hasActions = Astro.slots.has("actions");
   .tone-surface {
     background: var(--color-surface, #f3f4f1);
   }
-  .tone-inverse {
-    --color-bg: var(--color-inverse-bg, #1b1f22);
-    --color-text: var(--color-inverse-text, #ffffff);
-    --color-muted: color-mix(in oklab, var(--color-inverse-text, #ffffff) 76%, var(--color-inverse-bg, #1b1f22));
-    --color-border: color-mix(in oklab, var(--color-inverse-text, #ffffff) 32%, transparent);
-    --color-link: var(--color-inverse-text, #ffffff);
-    --color-focus: var(--color-inverse-text, #ffffff);
-    background: var(--color-inverse-bg, #1b1f22);
-    color: var(--color-inverse-text, #ffffff);
+  .ab-tray.tone-inverse {
+    --_band: var(--color-inverse-bg, #1b1f22);
+    --_ink: var(--color-inverse-text, #ffffff);
+    --_muted: color-mix(in oklab, var(--_ink) 76%, var(--_band));
+    --_border: color-mix(in oklab, var(--_ink) 32%, transparent);
   }
-  .tone-accent {
-    --color-bg: var(--color-accent, #1f4f5f);
-    --color-text: var(--color-on-accent, #ffffff);
-    --color-muted: color-mix(in oklab, var(--color-on-accent, #ffffff) 82%, var(--color-accent, #1f4f5f));
-    --color-border: color-mix(in oklab, var(--color-on-accent, #ffffff) 36%, transparent);
-    --color-link: var(--color-on-accent, #ffffff);
-    --color-focus: var(--color-on-accent, #ffffff);
-    background: var(--color-accent, #1f4f5f);
-    color: var(--color-on-accent, #ffffff);
+  .ab-tray.tone-accent {
+    --_band: var(--color-accent, #1f4f5f);
+    --_ink: var(--color-on-accent, #ffffff);
+    --_muted: var(--_ink);
+    --_border: color-mix(in oklab, var(--_ink) 36%, transparent);
+  }
+  .ab-tray.tone-inverse,
+  .ab-tray.tone-accent {
+    --color-bg: var(--_band);
+    --color-surface: color-mix(in oklab, var(--_ink) 10%, var(--_band));
+    --color-text: var(--_ink);
+    --color-muted: var(--_muted);
+    --color-border: var(--_border);
+    --color-rule: color-mix(in oklab, var(--_ink) 24%, transparent);
+    --color-link: var(--_ink);
+    --color-focus: var(--_ink);
+    --field-bg: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
+    background: var(--_band);
+    color: var(--_ink);
+  }
+  /* Swap accent tokens on the inner wrapper so .tone-accent does not form a custom-property cycle with --_band. */
+  .ab-tray.tone-inverse > .ab-tray-inner,
+  .ab-tray.tone-accent > .ab-tray-inner {
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
   }
   .ab-tray-body {
     flex: 1 1 16rem;

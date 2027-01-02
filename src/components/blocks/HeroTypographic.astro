@@ -134,6 +134,7 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
   .tone-inverse,
   .tone-accent {
     --color-muted: var(--_ink);
+    --color-rule: color-mix(in oklab, var(--_ink) 22%, transparent);
   }
   /* On a colored band the emphasis can't rely on the accent color, so it keeps the ink and gains an underline instead. */
   .tone-inverse .title em,
@@ -143,11 +144,14 @@ const [before, after] = at >= 0 && emphasis ? [title.slice(0, at), title.slice(a
     text-decoration-thickness: 0.06em;
     text-underline-offset: 0.12em;
   }
-  .hero-typographic:not(.tone-base) .actions {
+  .hero-typographic:is(.tone-inverse, .tone-accent) .actions {
     --color-accent: var(--_ink);
     --color-on-accent: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
   }
-  .hero-typographic:not(.tone-base) .actions :global(.ab-button.outline) {
+  .hero-typographic:is(.tone-inverse, .tone-accent) .actions :global(.ab-button.outline) {
     border-color: currentColor;
   }
   .inner {

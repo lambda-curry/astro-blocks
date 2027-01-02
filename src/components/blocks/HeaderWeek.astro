@@ -75,6 +75,13 @@ const {
   style,
   ...attrs
 } = Astro.props;
+const locals: App.Locals & { astroBlocksMenuIds?: Set<string> } = Astro.locals;
+const usedMenuIds = (locals.astroBlocksMenuIds ??= new Set<string>());
+let resolvedMenuId = menuId;
+if (Astro.props.menuId === undefined) {
+  for (let n = 2; usedMenuIds.has(resolvedMenuId); n++) resolvedMenuId = `${menuId}-${n}`;
+}
+usedMenuIds.add(resolvedMenuId);
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
@@ -132,7 +139,7 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
         </Button>
       )
     }
-    <NavDrawer class="drawer" menuId={menuId} title={brand} description={strap} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false}>
+    <NavDrawer class="drawer" menuId={resolvedMenuId} title={brand} description={strap} triggerLabel={menuLabel} closeLabel={closeLabel} navLabel={navLabel} links={links} action={action} fallbackAction={false}>
       <div class="sheet-week">
         <p class="sheet-label">{railLabel}</p>
         <ol>
@@ -219,7 +226,15 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
   .tone-inverse {
     --_band: var(--color-inverse-bg, #1b1f22);
     --_ink: var(--color-inverse-text, #ffffff);
+    --_rule: color-mix(in oklab, var(--_ink) 26%, transparent);
     --color-focus: var(--_ink);
+  }
+  .tone-inverse .bar > .action {
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
   }
 
   .bar,
@@ -437,7 +452,11 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
   }
-  .tone-inverse .rail .current a {
+  .tone-inverse .rail a[aria-current="page"] {
+    box-shadow: inset 0 -4px 0 var(--_ink);
+  }
+  .tone-inverse .rail .current a,
+  .tone-inverse .rail .current .cell {
     background: var(--_ink);
     color: var(--_band);
   }

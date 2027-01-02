@@ -106,9 +106,16 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     --_band: var(--color-accent, #1f4f5f);
     --_ink: var(--color-on-accent, #ffffff);
   }
-  .header-dock:not(.tone-base):not(.tone-surface) {
+  .header-dock:is(.tone-inverse, .tone-accent) {
     --_rule: color-mix(in oklab, var(--_ink) 26%, transparent);
     --color-focus: var(--_ink);
+  }
+  .header-dock:is(.tone-inverse, .tone-accent) > * {
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
   }
 
   .status {
@@ -276,6 +283,7 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
   }
+  .tone-inverse .primary a,
   .tone-accent .primary a {
     background: var(--_ink);
     color: var(--_band);
@@ -283,6 +291,7 @@ const count = Math.min(Math.max(tasks.length, 1), 5);
   .primary a:hover {
     background: color-mix(in oklab, var(--color-accent, #1f4f5f) 86%, var(--_ink));
   }
+  .tone-inverse .primary a:hover,
   .tone-accent .primary a:hover {
     background: color-mix(in oklab, var(--_ink) 86%, var(--_band));
   }

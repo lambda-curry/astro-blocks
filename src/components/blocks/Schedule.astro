@@ -87,7 +87,24 @@ const slug = (text: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
-const prefix = id || (title && slug(title)) || "schedule";
+const rawPrefix = id || (title && slug(title)) || "schedule";
+const locals: App.Locals & { astroBlocksSchedulePrefixes?: Map<string, number> } = Astro.locals;
+const seenPrefixes = (locals.astroBlocksSchedulePrefixes ??= new Map<string, number>());
+let prefix = rawPrefix;
+if (id) {
+  seenPrefixes.set(rawPrefix, (seenPrefixes.get(rawPrefix) ?? 0) + 1);
+} else {
+  let count = (seenPrefixes.get(rawPrefix) ?? 0) + 1;
+  seenPrefixes.set(rawPrefix, count);
+  if (count > 1) {
+    prefix = `${rawPrefix}-${count}`;
+    while (seenPrefixes.has(prefix)) {
+      count += 1;
+      prefix = `${rawPrefix}-${count}`;
+    }
+    seenPrefixes.set(prefix, 1);
+  }
+}
 const trackName = (track?: string) => track?.trim() || undefined;
 const trackList = [
   ...new Set((tracks ?? days.flatMap(({ sessions }) => sessions.map(({ track }) => track))).flatMap((track) => trackName(track) ?? [])),
@@ -335,6 +352,17 @@ const dayRows = Math.ceil(schedule.length / 4);
     --color-accent: var(--_accent);
     --color-link: var(--_ink);
     --color-focus: var(--_ink);
+  }
+  .schedule:is(.tone-inverse, .tone-accent) {
+    --color-rule: color-mix(in oklab, var(--_ink) 22%, transparent);
+  }
+  .schedule:is(.tone-inverse, .tone-accent) > :global(*) {
+    --color-on-accent: var(--_band);
+    --color-border: color-mix(in oklab, var(--_ink) 45%, transparent);
+    --field-bg: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
   }
   .head {
     max-inline-size: 42rem;
