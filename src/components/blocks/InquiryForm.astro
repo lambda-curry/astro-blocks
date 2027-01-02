@@ -68,7 +68,8 @@ const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const L: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
 const usedIds = (L.astroBlocksIds ??= new Set<string>());
-let resolvedId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+const callerId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+let resolvedId = callerId;
 if (resolvedId) {
   const baseRoot = resolvedId;
   for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${baseRoot}-${n}`;
@@ -76,10 +77,8 @@ if (resolvedId) {
 }
 const fp = resolvedId ? `${resolvedId}-` : "";
 const explicitKey = typeof storageKey === "string" ? storageKey.trim() : "";
-const resolvedStorageKey = explicitKey || (resolvedId ? `inquiry-draft:${resolvedId}` : "inquiry-draft");
-const hasIntro = Astro.slots.has("intro");
-const hasCustomFields = Astro.slots.has("fields");
-const hasAfter = Astro.slots.has("after");
+const resolvedStorageKey = explicitKey || (callerId ? `inquiry-draft:${callerId}` : "inquiry-draft");
+const hasIntro = Astro.slots.has("intro"), hasCustomFields = Astro.slots.has("fields"), hasAfter = Astro.slots.has("after");
 const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
 const picked = new Set<string>();
 const pickId = (k: string, base: string) => {
@@ -90,6 +89,16 @@ const pickId = (k: string, base: string) => {
   return id;
 };
 const defaultFieldIds = hasCustomFields ? null : { name: pickId("name", `${fp}name`), email: pickId("email", `${fp}email`), message: pickId("message", `${fp}message`) };
+const fieldsHtml = hasCustomFields && !receipt ? await Astro.slots.render("fields") : "";
+const resolveErr = (f: string) => {
+  if (!hasCustomFields) return defaultFieldIds?.[f as keyof typeof defaultFieldIds] ?? `${fp}${f}`;
+  const q = f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (new RegExp(`\\bid="${q}"`).test(fieldsHtml)) return f;
+  for (const [t] of fieldsHtml.matchAll(/<[^>]+>/g)) {
+    if (new RegExp(`\\bname="${q}"`).test(t)) { const m = t.match(/\bid="([^"]+)"/); if (m) return m[1]; }
+  }
+  return f;
+};
 const effectiveNotice =
   notice ??
   (storageMode === "local-draft"
@@ -134,10 +143,7 @@ const effectiveNotice =
           <FormStatus
             state="invalid"
             title={`Check ${errors.length} ${errors.length === 1 ? "answer" : "answers"}`}
-            errors={errors.map((e) => ({
-              label: e.label,
-              href: `#${hasCustomFields ? e.field : (defaultFieldIds?.[e.field as keyof typeof defaultFieldIds] ?? `${fp}${e.field}`)}`,
-            }))}
+            errors={errors.map((e) => ({ label: e.label, href: `#${resolveErr(e.field)}` }))}
             headingLevel={statusHeadingLevel}
           />
         )}
@@ -161,7 +167,7 @@ const effectiveNotice =
           <fieldset class="if-fieldset" disabled={storageMode === "local-draft" ? true : undefined} data-if-enable-on-js={storageMode === "local-draft" ? "" : undefined}>
             <div class="if-fields">
               {hasCustomFields ? (
-                <slot name="fields" />
+                <Fragment set:html={fieldsHtml} />
               ) : (
                 <>
                   <Field id={defaultFieldIds!.name} label="Your name" name="name" type="text" required autocomplete="name" value={values.name} error={errorMap.name} />
@@ -194,64 +200,37 @@ const effectiveNotice =
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const isUiSelect = (el) => el.localName === "ui-select";
   const isUiBoolAttr = (el, attr) => el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
-  const makeP = (text, cls) => {
-    const p = document.createElement("p");
-    if (cls) p.className = cls;
-    p.textContent = text;
-    return p;
-  };
-
+  const makeP = (text, cls) => { const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = text; return p; };
   function isControlDisabled(el) {
-    if (!isUiSelect(el)) {
-      return el.matches(":disabled");
-    }
+    if (!isUiSelect(el)) return el.matches(":disabled");
     if (el.hasAttribute("disabled")) return true;
-    let fs = el.parentElement?.closest("fieldset[disabled]");
-    while (fs) {
-      const firstLegend = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
-      if (!firstLegend || !firstLegend.contains(el)) return true;
-      fs = fs.parentElement?.closest("fieldset[disabled]");
+    for (let fs = el.parentElement?.closest("fieldset[disabled]"); fs; fs = fs.parentElement?.closest("fieldset[disabled]")) {
+      const fl = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
+      if (!fl || !fl.contains(el)) return true;
     }
     return false;
   }
-
   function focusControl(control) {
     if (isUiSelect(control)) {
       const trigger = control.querySelector("ui-select-trigger button, button");
-      if (trigger) {
-        trigger.focus();
-        return;
-      }
-      if (typeof control.api?.focus === "function") {
-        control.api.focus();
-        return;
-      }
+      if (trigger) { trigger.focus(); return; }
+      if (typeof control.api?.focus === "function") { control.api.focus(); return; }
     }
     control.focus();
   }
-
   document.querySelectorAll("[data-inquiry-form]").forEach((root) => {
     if (root.dataset.ifLinkBound) return;
     root.dataset.ifLinkBound = "1";
     root.addEventListener("click", (event) => {
-      const targetEl = event.target instanceof Element ? event.target : null;
-      const link = targetEl?.closest('a[href^="#"]');
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
       if (!link || !root.contains(link)) return;
       const rawHash = link.getAttribute("href");
       if (!rawHash || rawHash.length < 2) return;
-      const targetId = rawHash.slice(1);
-      let control = document.getElementById(targetId);
-      if (!control && targetId.includes("%")) {
-        try {
-          control = document.getElementById(decodeURIComponent(targetId));
-        } catch {
-          control = null;
-        }
-      }
+      const tid = rawHash.slice(1);
+      let control = document.getElementById(tid);
+      if (!control && tid.includes("%")) { try { control = document.getElementById(decodeURIComponent(tid)); } catch { control = null; } }
       if (!control || !isUiSelect(control)) return;
-      event.preventDefault();
-      control.scrollIntoView({ block: "nearest" });
-      focusControl(control);
+      event.preventDefault(); control.scrollIntoView({ block: "nearest" }); focusControl(control);
     });
   });
 
@@ -260,7 +239,7 @@ const effectiveNotice =
     const ck = new Set(roots.filter((r) => r.dataset.ifDraftBound).map((r) => r.dataset.storageKey).filter(Boolean));
     const km = new WeakMap();
     const claim = (r) => {
-      const rk = (r.dataset.storageKey || "").trim() || (r.id ? `inquiry-draft:${r.id}` : "inquiry-draft");
+      const rk = (r.dataset.storageKey || "").trim() || "inquiry-draft";
       let k = rk;
       for (let n = 2; ck.has(k); n++) k = `${rk}-${n}`;
       ck.add(k); r.dataset.storageKey = k; km.set(r, k);
@@ -275,58 +254,41 @@ const effectiveNotice =
       const storageKey = km.get(root) || "inquiry-draft";
       if (!form || !alertBox || !receiptBox) return;
 
-    let ready = false;
-    let uid = 0;
+    let ready = false, uid = 0;
     const touchedSelects = new WeakSet();
-
     function ensureId(control) {
       if (control.id) return control.id;
       const slug = (control.getAttribute("name") || "field").replace(/[^a-z0-9_-]/gi, "-");
-      let candidate = `if-${rootIndex}-${slug}-${++uid}`;
-      while (document.getElementById(candidate)) candidate = `if-${rootIndex}-${slug}-${++uid}`;
-      control.id = candidate;
-      return candidate;
+      let c = `if-${rootIndex}-${slug}-${++uid}`;
+      while (document.getElementById(c)) c = `if-${rootIndex}-${slug}-${++uid}`;
+      return (control.id = c);
     }
-
-    function clearEl(el) {
-      while (el.firstChild) el.removeChild(el.firstChild);
-    }
-
+    const clearEl = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
     function readLabelText(el) {
       if (!el) return "";
       const c = el.cloneNode(true);
       c.querySelectorAll("input,select,textarea,button,ui-select,.ab-choice-aside,.option-hint,.hint,.meta,.optional,[aria-hidden='true']").forEach((n) => n.remove());
       return (c.textContent || "").replace(/\s+/g, " ").trim();
     }
-
     function fieldsetLegendFor(control) {
       for (let fs = control.closest("fieldset"); fs && form.contains(fs); fs = fs.parentElement?.closest("fieldset")) {
-        const text = readLabelText(Array.from(fs.children).find((c) => c.tagName === "LEGEND"));
-        if (text) return text;
+        const t = readLabelText(Array.from(fs.children).find((c) => c.tagName === "LEGEND"));
+        if (t) return t;
       }
       return "";
     }
-
     function labelFor(control) {
       const id = control.getAttribute("id");
       const fromFor = id ? readLabelText(form.querySelector(`label[for="${CSS.escape(id)}"]`)) : "";
       if (fromFor) return fromFor;
       const wrap = control.closest("label");
-      const fromWrap = wrap && form.contains(wrap) ? readLabelText(wrap) : "";
-      return fromWrap || fieldsetLegendFor(control) || control.getAttribute("name") || "This field";
+      return (wrap && form.contains(wrap) ? readLabelText(wrap) : "") || fieldsetLegendFor(control) || control.getAttribute("name") || "This field";
     }
-
     const labelPhrase = (text) => text.toLowerCase().replace(/\.+$/, "");
-
     function setControlInvalid(el, invalid) {
       const trigger = isUiSelect(el) ? el.querySelector("ui-select-trigger button, button") : null;
-      if (invalid) {
-        el.setAttribute("aria-invalid", "true");
-        trigger?.setAttribute("aria-invalid", "true");
-      } else {
-        el.removeAttribute("aria-invalid");
-        trigger?.removeAttribute("aria-invalid");
-      }
+      if (invalid) { el.setAttribute("aria-invalid", "true"); trigger?.setAttribute("aria-invalid", "true"); }
+      else { el.removeAttribute("aria-invalid"); trigger?.removeAttribute("aria-invalid"); }
     }
 
     function getEnabledUiSelectValues(el) {

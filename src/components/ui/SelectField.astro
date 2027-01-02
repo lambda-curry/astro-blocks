@@ -101,9 +101,11 @@ const sdkIdPart = (val: string) => val.replace(/[\s%]/g, encodeURIComponent);
 const fieldIdsFor = (c: string) => [
   c,
   `${c}-trigger`,
+  `${c}-value`,
   `${c}-content`,
   `${c}-list`,
   `${c}-label`,
+  `${c}-input`,
   ...(hint ? [`${c}-hint`] : []),
   ...(error ? [`${c}-error`] : []),
   ...selectableOptions.map((opt) => `${c}-option-${sdkIdPart(opt.value)}`),

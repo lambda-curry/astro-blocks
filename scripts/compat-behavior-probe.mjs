@@ -165,6 +165,27 @@ const itemsB = [
           </div>
         </InquiryForm>
 
+        <InquiryForm
+          title="Server Custom 1"
+          storageMode="server"
+          errors={[{ field: "phone", label: "Enter phone for form 1." }]}
+          data-probe-server="1"
+        >
+          <div slot="fields">
+            <Field label="Phone 1" name="phone" required />
+          </div>
+        </InquiryForm>
+        <InquiryForm
+          title="Server Custom 2"
+          storageMode="server"
+          errors={[{ field: "phone", label: "Enter phone for form 2." }]}
+          data-probe-server="2"
+        >
+          <div slot="fields">
+            <Field label="Phone 2" name="phone" required />
+          </div>
+        </InquiryForm>
+
         <form class="panel" data-custom-form="1">
           <h2>Custom Form 1</h2>
           <Field label="Stock" name="stock" hint="Forward derived-id collision check" />
@@ -183,6 +204,18 @@ const itemsB = [
             options={[{ label: "Choose…", value: "" }, { label: "Two", value: "two" }]}
           />
           <Field label="SDK Trigger Post" name="sdk-sel-post-trigger" />
+          <Field label="Color Value Pre" name="color-value" />
+          <SelectField
+            label="Color Pre"
+            name="color"
+            options={[{ label: "Choose…", value: "" }, { label: "Red", value: "red" }]}
+          />
+          <SelectField
+            label="Color Post"
+            name="color2"
+            options={[{ label: "Choose…", value: "" }, { label: "Blue", value: "blue" }]}
+          />
+          <Field label="Color Value Post" name="color2-value" />
           <Field label="Email (Form 1)" name="email" type="email" hint="Hint 1" />
           <SelectField
             label="Topic (Form 1)"
@@ -314,14 +347,18 @@ try {
   const asyncOrderPage = (salesMs, supportMs) => `---
 import "../styles/tokens.css";
 import AsyncDelay from "../components/AsyncDelay.astro";
+import Field from "../components/ui/Field.astro";
 import InquiryForm from "../components/blocks/InquiryForm.astro";
 ---
 <!doctype html>
 <html lang="en">
   <head><meta charset="utf-8" /><title>Async Order</title></head>
   <body>
+    <Field label="Contact Pre" name="contact" />
     <AsyncDelay ms={${salesMs}}><InquiryForm title="Sales" storageMode="local-draft" data-async-form="sales" /></AsyncDelay>
     <AsyncDelay ms={${supportMs}}><InquiryForm title="Support" storageMode="local-draft" data-async-form="support" /></AsyncDelay>
+    <AsyncDelay ms={${salesMs}}><InquiryForm id="contact" title="Id Sales" storageMode="local-draft" data-async-id="sales" /></AsyncDelay>
+    <AsyncDelay ms={${supportMs}}><InquiryForm id="contact-2" title="Id Support" storageMode="local-draft" data-async-id="support" /></AsyncDelay>
   </body>
 </html>
 `;
@@ -458,6 +495,29 @@ import InquiryForm from "../components/blocks/InquiryForm.astro";
     Boolean(radioErr) &&
     radioErr.text.toLowerCase().startsWith("select preferred window");
   record("inquiry-form-choice-row-error-label", choiceRowOk, JSON.stringify(choiceRowErrors));
+
+  // 3b. Server-mode custom-field InquiryForm error links point to each form's own rendered control
+  const serverErrLinks = await page.evaluate(() => {
+    const f1 = document.querySelector('[data-probe-server="1"]');
+    const f2 = document.querySelector('[data-probe-server="2"]');
+    const a1 = f1?.querySelector('a[href^="#"]')?.getAttribute("href") ?? "";
+    const a2 = f2?.querySelector('a[href^="#"]')?.getAttribute("href") ?? "";
+    const i1 = f1?.querySelector('input[name="phone"]')?.id ?? "";
+    const i2 = f2?.querySelector('input[name="phone"]')?.id ?? "";
+    return { a1, i1, a2, i2, own1: a1 === `#${i1}`, own2: a2 === `#${i2}`, distinct: i1 !== i2 };
+  });
+  record(
+    "server-custom-field-error-links-scoped",
+    serverErrLinks.own1 && serverErrLinks.own2 && serverErrLinks.distinct,
+    JSON.stringify(serverErrLinks),
+  );
+
+  // 3c. Clicking color-value / color2-value Field labels focuses their own inputs (no SDK -value collision)
+  await page.locator('[data-custom-form="1"] label', { hasText: "Color Value Pre" }).click();
+  const colorPreFocused = await page.evaluate(() => document.activeElement?.getAttribute("name") === "color-value");
+  await page.locator('[data-custom-form="1"] label', { hasText: "Color Value Post" }).click();
+  const colorPostFocused = await page.evaluate(() => document.activeElement?.getAttribute("name") === "color2-value");
+  record("select-sdk-value-id-no-collision", colorPreFocused && colorPostFocused, JSON.stringify({ colorPreFocused, colorPostFocused }));
 
   // 4. SBO-272 #7: Two default local-draft InquiryForms persist distinct values across reload without cross-talk
   await page.evaluate(() => window.localStorage.clear());
@@ -652,6 +712,14 @@ import InquiryForm from "../components/blocks/InquiryForm.astro";
   await page.locator('[data-async-form="support"] input[name="email"]').fill("support@example.com");
   await page.locator('[data-async-form="support"] textarea[name="message"]').fill("Broken hinge on order 9");
   await page.locator('[data-async-form="support"] button[type="submit"]').click();
+  await page.locator('[data-async-id="sales"] input[name="name"]').fill("Id Sales Lead");
+  await page.locator('[data-async-id="sales"] input[name="email"]').fill("idsales@example.com");
+  await page.locator('[data-async-id="sales"] textarea[name="message"]').fill("Id sales message");
+  await page.locator('[data-async-id="sales"] button[type="submit"]').click();
+  await page.locator('[data-async-id="support"] input[name="name"]').fill("Id Support Lead");
+  await page.locator('[data-async-id="support"] input[name="email"]').fill("idsupport@example.com");
+  await page.locator('[data-async-id="support"] textarea[name="message"]').fill("Id support message");
+  await page.locator('[data-async-id="support"] button[type="submit"]').click();
 
   await page.goto(`${srv.base}/async-order-2`, { waitUntil: "networkidle" });
   const asyncRestored = await page.evaluate(() => ({
@@ -661,6 +729,10 @@ import InquiryForm from "../components/blocks/InquiryForm.astro";
     salesMsg: document.querySelector('[data-async-form="sales"] textarea[name="message"]')?.value,
     supportName: document.querySelector('[data-async-form="support"] input[name="name"]')?.value,
     supportMsg: document.querySelector('[data-async-form="support"] textarea[name="message"]')?.value,
+    idSalesKey: document.querySelector('[data-async-id="sales"]')?.getAttribute("data-storage-key"),
+    idSupportKey: document.querySelector('[data-async-id="support"]')?.getAttribute("data-storage-key"),
+    idSalesName: document.querySelector('[data-async-id="sales"] input[name="name"]')?.value,
+    idSupportName: document.querySelector('[data-async-id="support"] input[name="name"]')?.value,
   }));
   const asyncOk =
     asyncRestored.salesKey === "inquiry-draft" &&
@@ -668,7 +740,11 @@ import InquiryForm from "../components/blocks/InquiryForm.astro";
     asyncRestored.salesName === "Sales Lead" &&
     asyncRestored.salesMsg === "Quote for 50 units" &&
     asyncRestored.supportName === "Support Ticket" &&
-    asyncRestored.supportMsg === "Broken hinge on order 9";
+    asyncRestored.supportMsg === "Broken hinge on order 9" &&
+    asyncRestored.idSalesKey === "inquiry-draft:contact" &&
+    asyncRestored.idSupportKey === "inquiry-draft:contact-2" &&
+    asyncRestored.idSalesName === "Id Sales Lead" &&
+    asyncRestored.idSupportName === "Id Support Lead";
   record("local-draft-stable-under-reversed-async-server-order", asyncOk, JSON.stringify(asyncRestored));
 
   record("zero-page-errors", consoleErrors.length === 0, consoleErrors.join(" | "));
