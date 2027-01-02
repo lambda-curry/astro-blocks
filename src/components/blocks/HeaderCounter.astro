@@ -63,9 +63,18 @@ const {
   closeLabel = "Close",
   hoursLabel = "Hours",
   navLabel = "Primary",
+  id: rawRootId,
   class: className,
   ...attrs
 } = Astro.props;
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
@@ -80,7 +89,7 @@ const hasSheet = links.length > 0 || hasCounter || Boolean(address) || Boolean(h
 const sheetOnly = Boolean(address) || Boolean(hoursNote);
 ---
 
-<header {...attrs} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
+<header {...attrs} id={resolvedRootId} class:list={["header-counter", `tone-${tone}`, { sticky }, className]}>
   <div class="bar">
     <a class="brand" href={homeHref} aria-label={composed || descriptor ? brand : undefined}>
         {
@@ -221,6 +230,8 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
   .tone-inverse {
     --_band: var(--color-inverse-bg, #1b1f22);
     --_ink: var(--color-inverse-text, #ffffff);
+    --_fill: var(--color-inverse-text, #ffffff);
+    --_on-fill: var(--color-inverse-bg, #1b1f22);
   }
   .tone-accent {
     --_band: var(--color-accent, #1f4f5f);
@@ -228,12 +239,16 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     --_fill: var(--color-on-accent, #ffffff);
     --_on-fill: var(--color-accent, #1f4f5f);
   }
-  .header-counter:not(.tone-base):not(.tone-surface) {
+  .header-counter:is(.tone-inverse, .tone-accent) {
+    --_rule: color-mix(in oklab, var(--_ink) 24%, transparent);
     --color-focus: var(--_ink);
   }
-  .tone-accent .bar > .action {
+  .header-counter:is(.tone-inverse, .tone-accent) .bar > .action {
     --color-accent: var(--_fill);
     --color-on-accent: var(--_on-fill);
+    --action-border-color: var(--_fill);
+    --action-outline-color: var(--_fill);
+    --action-shadow: none;
   }
 
   /* Phones: the name and the sheet button share a row while the name has at least 11rem; with larger text the button
@@ -436,7 +451,7 @@ const sheetOnly = Boolean(address) || Boolean(hoursNote);
     background: color-mix(in oklab, var(--_ink) 7%, transparent);
   }
   .callbar .book:hover {
-    background: color-mix(in oklab, var(--_fill) 86%, var(--_ink));
+    background: color-mix(in oklab, var(--_fill) 86%, var(--_on-fill));
   }
 
   /* The sheet's own content under its links: the hours and the ways to reach the counter. */

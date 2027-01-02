@@ -60,6 +60,7 @@ const {
   more,
   tone = "base",
   headingLevel = 1,
+  id: rawRootId,
   style,
   class: className,
   ...attrs
@@ -68,7 +69,18 @@ const Heading = `h${headingLevel}` as "h1" | "h2";
 const SessionHeading = `h${headingLevel + 1}` as "h2" | "h3";
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
 const hasHeadingSlot = Astro.slots.has("heading");
-const labelId = `${(attrs.id as string | undefined) ?? "program"}-next`;
+const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
+const baseLabelId = resolvedRootId ? `${resolvedRootId}-next` : "program-next";
+let labelId = baseLabelId;
+for (let n = 2; usedIds.has(labelId); n++) labelId = `${baseLabelId}-${n}`;
+usedIds.add(labelId);
 const styleText = (value: unknown) =>
   typeof value === "string"
     ? value
@@ -79,7 +91,7 @@ const styleText = (value: unknown) =>
 const customStyle = [styleText(style), titleMeasure ? `--_title-measure: ${titleMeasure}` : ""].filter(Boolean).join("; ");
 ---
 
-<section {...attrs} class:list={["hero-program", `tone-${tone}`, className]} style={customStyle || undefined}>
+<section {...attrs} id={resolvedRootId} class:list={["hero-program", `tone-${tone}`, className]} style={customStyle || undefined}>
   <div class="inner">
     <div class="identity">
       {kicker && <p class="kicker">{kicker}</p>}

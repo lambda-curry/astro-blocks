@@ -55,7 +55,8 @@ const {
   errors = [],
   receipt,
   storageMode = "server",
-  storageKey = "inquiry-draft",
+  storageKey,
+  id: rawRootId,
   tone = "base",
   headingLevel = 2,
   class: className,
@@ -65,14 +66,40 @@ const {
 const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
 const statusHeadingLevel = (headingLevel === 1 ? 2 : 3) as 2 | 3;
 const { class: headingClass, ...headingRest } = headingAttrs ?? {};
-const locals: App.Locals & { astroBlocksInquiryForm?: number } = Astro.locals;
-const instance = (locals.astroBlocksInquiryForm ?? 0) + 1;
-locals.astroBlocksInquiryForm = instance;
-const fieldPrefix = attrs.id ? `${attrs.id}-` : instance > 1 ? `inquiry-${instance}-` : "";
-const hasIntro = Astro.slots.has("intro");
-const hasCustomFields = Astro.slots.has("fields");
-const hasAfter = Astro.slots.has("after");
+const L: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksPreclaimed?: Map<string, string>; astroBlocksClaimSeq?: number } = Astro.locals;
+const usedIds = (L.astroBlocksIds ??= new Set<string>()), pre = (L.astroBlocksPreclaimed ??= new Map<string, string>());
+const callerId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+let resolvedId = callerId;
+if (resolvedId) { for (let n = 2; usedIds.has(resolvedId); n++) resolvedId = `${callerId}-${n}`; usedIds.add(resolvedId); }
+const fp = resolvedId ? `${resolvedId}-` : "";
+const explicitKey = typeof storageKey === "string" ? storageKey.trim() : "";
+const resolvedStorageKey = explicitKey || (callerId ? `inquiry-draft:${callerId}` : "inquiry-draft");
+const hasIntro = Astro.slots.has("intro"), hasCustomFields = Astro.slots.has("fields"), hasAfter = Astro.slots.has("after");
 const errorMap = Object.fromEntries(errors.map((e) => [e.field, e.label]));
+const claimNonce = `ab-${(L.astroBlocksClaimSeq = (L.astroBlocksClaimSeq ?? 0) + 1)}-${Math.random().toString(36).slice(2)}`;
+const pickId = (k: string, base: string) => {
+  const f = (c: string) => (errorMap[k] ? [c, `${c}-error`] : [c]);
+  let id = base;
+  for (let n = 2; f(id).some((x) => usedIds.has(x)); n++) id = `${base}-${n}`;
+  f(id).forEach((x) => usedIds.add(x)); pre.set(id, claimNonce); return id;
+};
+const df = hasCustomFields || receipt ? null : { name: pickId("name", `${fp}name`), email: pickId("email", `${fp}email`), message: pickId("message", `${fp}message`) };
+const fieldsHtml = hasCustomFields && !receipt ? await Astro.slots.render("fields") : "";
+const parsedTags = fieldsHtml
+  ? [...fieldsHtml.matchAll(/<[a-zA-Z][^>"']*(?:"[^"]*"[^>"']*|'[^']*'[^>"']*)*>/g)].map(([tag]) => {
+      const a: { id?: string; name?: string } = {};
+      for (const m of tag.replace(/^<[a-zA-Z][\w:-]*/, "").matchAll(/\s+([a-zA-Z_:][\w:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+        const k = m[1].toLowerCase(), v = m[2] ?? m[3] ?? m[4] ?? "";
+        if (k === "id") a.id = v; else if (k === "name") a.name = v;
+      }
+      return a;
+    })
+  : [];
+const resolveErr = (f: string) => {
+  if (!hasCustomFields) return df?.[f as keyof typeof df] ?? `${fp}${f}`;
+  if (parsedTags.some((a) => a.id === f)) return f;
+  return parsedTags.find((a) => a.name === f && a.id)?.id ?? f;
+};
 const effectiveNotice =
   notice ??
   (storageMode === "local-draft"
@@ -82,10 +109,12 @@ const effectiveNotice =
 
 <section
   {...attrs}
+  id={resolvedId}
   class:list={["inquiry-form", "ab-band", `tone-${tone}`, className]}
   data-tone={tone}
   data-inquiry-form={storageMode}
-  data-storage-key={storageKey}
+  data-storage-key={resolvedStorageKey}
+  data-storage-key-explicit={explicitKey ? "1" : undefined}
 >
   <div class="if-shell ab-rail">
     <header class="if-head">
@@ -115,7 +144,7 @@ const effectiveNotice =
           <FormStatus
             state="invalid"
             title={`Check ${errors.length} ${errors.length === 1 ? "answer" : "answers"}`}
-            errors={errors.map((e) => ({ label: e.label, href: `#${hasCustomFields ? e.field : `${fieldPrefix}${e.field}`}` }))}
+            errors={errors.map((e) => ({ label: e.label, href: `#${resolveErr(e.field)}` }))}
             headingLevel={statusHeadingLevel}
           />
         )}
@@ -139,39 +168,12 @@ const effectiveNotice =
           <fieldset class="if-fieldset" disabled={storageMode === "local-draft" ? true : undefined} data-if-enable-on-js={storageMode === "local-draft" ? "" : undefined}>
             <div class="if-fields">
               {hasCustomFields ? (
-                <slot name="fields" />
+                <Fragment set:html={fieldsHtml} />
               ) : (
                 <>
-                  <Field
-                    id={`${fieldPrefix}name`}
-                    label="Your name"
-                    name="name"
-                    type="text"
-                    required
-                    autocomplete="name"
-                    value={values.name}
-                    error={errorMap.name}
-                  />
-                  <Field
-                    id={`${fieldPrefix}email`}
-                    label="Email address"
-                    name="email"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    value={values.email}
-                    error={errorMap.email}
-                  />
-                  <Field
-                    id={`${fieldPrefix}message`}
-                    label="Message"
-                    name="message"
-                    type="textarea"
-                    rows={5}
-                    required
-                    value={values.message}
-                    error={errorMap.message}
-                  />
+                  <Field id={df!.name} data-ab-claim={claimNonce} label="Your name" name="name" type="text" required autocomplete="name" value={values.name} error={errorMap.name} />
+                  <Field id={df!.email} data-ab-claim={claimNonce} label="Email address" name="email" type="email" required autocomplete="email" value={values.email} error={errorMap.email} />
+                  <Field id={df!.message} data-ab-claim={claimNonce} label="Message" name="message" type="textarea" rows={5} required value={values.message} error={errorMap.message} />
                 </>
               )}
             </div>
@@ -196,117 +198,98 @@ const effectiveNotice =
 
 <script is:inline>
 (() => {
-  function isUiSelect(el) {
-    return el.localName === "ui-select";
-  }
-
-  function isUiBoolAttr(el, attr) {
-    return el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
-  }
-
+  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const isUiSelect = (el) => el.localName === "ui-select";
+  const isUiBoolAttr = (el, attr) => el.hasAttribute(attr) && el.getAttribute(attr) !== "false";
+  const makeP = (text, cls) => { const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = text; return p; };
   function isControlDisabled(el) {
-    if (!isUiSelect(el)) {
-      return el.matches(":disabled");
-    }
+    if (!isUiSelect(el)) return el.matches(":disabled");
     if (el.hasAttribute("disabled")) return true;
-    let fs = el.parentElement?.closest("fieldset[disabled]");
-    while (fs) {
-      const firstLegend = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
-      if (!firstLegend || !firstLegend.contains(el)) return true;
-      fs = fs.parentElement?.closest("fieldset[disabled]");
+    for (let fs = el.parentElement?.closest("fieldset[disabled]"); fs; fs = fs.parentElement?.closest("fieldset[disabled]")) {
+      const fl = Array.from(fs.children).find((c) => c.tagName === "LEGEND");
+      if (!fl || !fl.contains(el)) return true;
     }
     return false;
   }
-
   function focusControl(control) {
     if (isUiSelect(control)) {
       const trigger = control.querySelector("ui-select-trigger button, button");
-      if (trigger) {
-        trigger.focus();
-        return;
-      }
-      if (typeof control.api?.focus === "function") {
-        control.api.focus();
-        return;
-      }
+      if (trigger) { trigger.focus(); return; }
+      if (typeof control.api?.focus === "function") { control.api.focus(); return; }
     }
     control.focus();
   }
-
   document.querySelectorAll("[data-inquiry-form]").forEach((root) => {
     if (root.dataset.ifLinkBound) return;
     root.dataset.ifLinkBound = "1";
     root.addEventListener("click", (event) => {
-      const targetEl = event.target instanceof Element ? event.target : null;
-      const link = targetEl?.closest('a[href^="#"]');
+      const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
       if (!link || !root.contains(link)) return;
       const rawHash = link.getAttribute("href");
       if (!rawHash || rawHash.length < 2) return;
-      const targetId = rawHash.slice(1);
-      let control = document.getElementById(targetId);
-      if (!control && targetId.includes("%")) {
-        try {
-          control = document.getElementById(decodeURIComponent(targetId));
-        } catch {
-          control = null;
-        }
-      }
+      const tid = rawHash.slice(1);
+      let control = document.getElementById(tid);
+      if (!control && tid.includes("%")) { try { control = document.getElementById(decodeURIComponent(tid)); } catch { control = null; } }
       if (!control || !isUiSelect(control)) return;
-      event.preventDefault();
-      control.scrollIntoView({ block: "nearest" });
-      focusControl(control);
+      event.preventDefault(); control.scrollIntoView({ block: "nearest" }); focusControl(control);
     });
   });
 
-  document.querySelectorAll('[data-inquiry-form="local-draft"]').forEach((root, rootIndex) => {
-    if (root.dataset.ifDraftBound) return;
-    root.dataset.ifDraftBound = "1";
+  const initDrafts = () => {
+    const roots = Array.from(document.querySelectorAll('[data-inquiry-form="local-draft"]'));
+    const ck = new Set(roots.filter((r) => r.dataset.ifDraftBound).map((r) => r.dataset.storageKey).filter(Boolean));
+    const km = new WeakMap();
+    const claim = (r) => {
+      const rk = (r.dataset.storageKey || "").trim() || "inquiry-draft";
+      let k = rk;
+      for (let n = 2; ck.has(k); n++) k = `${rk}-${n}`;
+      ck.add(k); r.dataset.storageKey = k; km.set(r, k);
+    };
+    roots.filter((r) => !r.dataset.ifDraftBound && r.dataset.storageKeyExplicit === "1").forEach(claim);
+    roots.filter((r) => !r.dataset.ifDraftBound && r.dataset.storageKeyExplicit !== "1").forEach(claim);
+    roots.forEach((root, rootIndex) => {
+      if (root.dataset.ifDraftBound) return;
+      root.dataset.ifDraftBound = "1";
+      const form = root.querySelector("[data-if-form]"), fieldset = root.querySelector("[data-if-enable-on-js]");
+      const alertBox = root.querySelector("[data-if-alert]"), receiptBox = root.querySelector("[data-if-receipt]");
+      const storageKey = km.get(root) || "inquiry-draft";
+      if (!form || !alertBox || !receiptBox) return;
 
-    const form = root.querySelector("[data-if-form]");
-    const fieldset = root.querySelector("[data-if-enable-on-js]");
-    const alertBox = root.querySelector("[data-if-alert]");
-    const receiptBox = root.querySelector("[data-if-receipt]");
-    const storageKey = root.dataset.storageKey || "inquiry-draft";
-    if (!form || !alertBox || !receiptBox) return;
-
-    let ready = false;
-    let uid = 0;
+    let ready = false, uid = 0;
     const touchedSelects = new WeakSet();
-
     function ensureId(control) {
       if (control.id) return control.id;
       const slug = (control.getAttribute("name") || "field").replace(/[^a-z0-9_-]/gi, "-");
-      let candidate = `if-${rootIndex}-${slug}-${++uid}`;
-      while (document.getElementById(candidate)) candidate = `if-${rootIndex}-${slug}-${++uid}`;
-      control.id = candidate;
-      return candidate;
+      let c = `if-${rootIndex}-${slug}-${++uid}`;
+      while (document.getElementById(c)) c = `if-${rootIndex}-${slug}-${++uid}`;
+      return (control.id = c);
     }
-
-    function clearEl(el) {
-      while (el.firstChild) el.removeChild(el.firstChild);
+    const clearEl = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
+    function readLabelText(el) {
+      if (!el) return "";
+      const c = el.cloneNode(true);
+      c.querySelectorAll("input,select,textarea,button,ui-select,.ab-choice-aside,.option-hint,.hint,.meta,.optional,[aria-hidden='true']").forEach((n) => n.remove());
+      return (c.textContent || "").replace(/\s+/g, " ").trim();
     }
-
+    function fieldsetLegendFor(control) {
+      for (let fs = control.closest("fieldset"); fs && form.contains(fs); fs = fs.parentElement?.closest("fieldset")) {
+        const t = readLabelText(Array.from(fs.children).find((c) => c.tagName === "LEGEND"));
+        if (t) return t;
+      }
+      return "";
+    }
     function labelFor(control) {
       const id = control.getAttribute("id");
-      if (id) {
-        const lbl = form.querySelector(`label[for="${CSS.escape(id)}"]`);
-        if (lbl?.textContent) return lbl.textContent.trim();
-      }
-      const closestFieldset = control.closest("fieldset");
-      const legend = closestFieldset?.querySelector("legend");
-      if (legend?.textContent) return legend.textContent.trim();
-      return control.getAttribute("name") || "This field";
+      const fromFor = id ? readLabelText(form.querySelector(`label[for="${CSS.escape(id)}"]`)) : "";
+      if (fromFor) return fromFor;
+      const wrap = control.closest("label");
+      return (wrap && form.contains(wrap) ? readLabelText(wrap) : "") || fieldsetLegendFor(control) || control.getAttribute("name") || "This field";
     }
-
+    const labelPhrase = (text) => text.toLowerCase().replace(/\.+$/, "");
     function setControlInvalid(el, invalid) {
       const trigger = isUiSelect(el) ? el.querySelector("ui-select-trigger button, button") : null;
-      if (invalid) {
-        el.setAttribute("aria-invalid", "true");
-        trigger?.setAttribute("aria-invalid", "true");
-      } else {
-        el.removeAttribute("aria-invalid");
-        trigger?.removeAttribute("aria-invalid");
-      }
+      if (invalid) { el.setAttribute("aria-invalid", "true"); trigger?.setAttribute("aria-invalid", "true"); }
+      else { el.removeAttribute("aria-invalid"); trigger?.removeAttribute("aria-invalid"); }
     }
 
     function getEnabledUiSelectValues(el) {
@@ -332,128 +315,73 @@ const effectiveNotice =
         if (isControlDisabled(el)) return false;
         if (isUiSelect(el)) return true;
         if (el.closest("ui-select-input")) return false;
-        return el.type !== "hidden" && el.type !== "submit" && el.type !== "button" && el.type !== "reset";
+        return !["hidden", "submit", "button", "reset"].includes(el.type);
       });
     }
-
-    function takeSingleSaved(fieldName, saved, offsets) {
+    function takeSingleSaved(n, saved, offsets) {
       if (typeof saved === "string") return saved;
-      if (Array.isArray(saved)) {
-        const idx = offsets.get(fieldName) ?? 0;
-        offsets.set(fieldName, idx + 1);
-        return typeof saved[idx] === "string" ? saved[idx] : undefined;
-      }
+      if (Array.isArray(saved)) { const i = offsets.get(n) ?? 0; offsets.set(n, i + 1); return typeof saved[i] === "string" ? saved[i] : undefined; }
       return undefined;
     }
-
-    function takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets) {
-      if (savedMulti && Object.prototype.hasOwnProperty.call(savedMulti, fieldName) && Array.isArray(savedMulti[fieldName])) {
-        const list = savedMulti[fieldName];
-        const idx = multiOffsets.get(fieldName) ?? 0;
-        multiOffsets.set(fieldName, idx + 1);
-        return Array.isArray(list[idx]) ? list[idx] : null;
-      }
-      if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return null;
-      const saved = savedFields[fieldName];
-      if (Array.isArray(saved)) return saved;
-      if (typeof saved === "string") return saved.length > 0 ? [saved] : [];
-      return null;
+    function takeMultiSaved(n, sf, sm, mo) {
+      if (sm && hasOwn(sm, n) && Array.isArray(sm[n])) { const i = mo.get(n) ?? 0; mo.set(n, i + 1); return Array.isArray(sm[n][i]) ? sm[n][i] : null; }
+      if (!hasOwn(sf, n)) return null;
+      const s = sf[n];
+      return Array.isArray(s) ? s : typeof s === "string" ? (s.length > 0 ? [s] : []) : null;
     }
-
-    function restoreUiSelectValue(el, fieldName, fieldsRecord, multiRecord, offsets, multiOffsets) {
-      const isMultiple = isUiBoolAttr(el, "multiple");
-      const validValues = getEnabledUiSelectValues(el);
-
-      if (isMultiple) {
-        const rawList = takeMultiSaved(fieldName, fieldsRecord, multiRecord, multiOffsets);
-        if (touchedSelects.has(el) || rawList === null) return;
-        if (rawList.length === 0) {
-          el.value = [];
-          return;
-        }
-        const filtered = rawList.filter((entry) => typeof entry === "string" && entry.length > 0 && validValues.has(entry));
-        if (filtered.length > 0) el.value = filtered;
+    function restoreUiSelectValue(el, n, sf, sm, fo, mo) {
+      const valid = getEnabledUiSelectValues(el);
+      if (isUiBoolAttr(el, "multiple")) {
+        const list = takeMultiSaved(n, sf, sm, mo);
+        if (touchedSelects.has(el) || list === null) return;
+        if (list.length === 0) { el.value = []; return; }
+        const ok = list.filter((e) => typeof e === "string" && e.length > 0 && valid.has(e));
+        if (ok.length > 0) el.value = ok;
         return;
       }
-
-      if (!Object.prototype.hasOwnProperty.call(fieldsRecord, fieldName)) return;
-      const rawSingle = takeSingleSaved(fieldName, fieldsRecord[fieldName], offsets);
-      if (touchedSelects.has(el) || rawSingle === undefined) return;
-      if (rawSingle.length === 0) {
-        el.value = null;
-        return;
-      }
-      if (validValues.has(rawSingle)) {
-        el.value = rawSingle;
-      }
+      if (!hasOwn(sf, n)) return;
+      const v = takeSingleSaved(n, sf[n], fo);
+      if (touchedSelects.has(el) || v === undefined) return;
+      if (v.length === 0) el.value = null; else if (valid.has(v)) el.value = v;
     }
-
     function restoreDraft() {
       try {
-        const rawDraft = window.localStorage.getItem(storageKey);
-        if (!rawDraft) return;
-        const parsed = JSON.parse(rawDraft);
-        const savedFields =
-          parsed && typeof parsed === "object" && !Array.isArray(parsed)
-            ? parsed.fields
-            : undefined;
-        if (!savedFields || typeof savedFields !== "object" || Array.isArray(savedFields)) return;
-        const savedMulti =
-          parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.multiFields && typeof parsed.multiFields === "object" && !Array.isArray(parsed.multiFields)
-            ? parsed.multiFields
-            : null;
-        const fieldOffsets = new Map();
-        const multiOffsets = new Map();
+        const raw = window.localStorage.getItem(storageKey);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        const sf = p && typeof p === "object" && !Array.isArray(p) ? p.fields : undefined;
+        if (!sf || typeof sf !== "object" || Array.isArray(sf)) return;
+        const sm = p.multiFields && typeof p.multiFields === "object" && !Array.isArray(p.multiFields) ? p.multiFields : null;
+        const fo = new Map(), mo = new Map();
         getActiveControls().forEach((el) => {
-          const fieldName = el.getAttribute("name") || el.name;
-          if (!fieldName) return;
-          if (isUiSelect(el)) {
-            restoreUiSelectValue(el, fieldName, savedFields, savedMulti, fieldOffsets, multiOffsets);
-            return;
-          }
+          const n = el.getAttribute("name") || el.name;
+          if (!n) return;
+          if (isUiSelect(el)) { restoreUiSelectValue(el, n, sf, sm, fo, mo); return; }
           if (el instanceof HTMLSelectElement && el.multiple) {
-            const vals = takeMultiSaved(fieldName, savedFields, savedMulti, multiOffsets);
+            const vals = takeMultiSaved(n, sf, sm, mo);
             if (vals === null) return;
-            const cleanVals = vals.filter((entry) => typeof entry === "string");
-            Array.from(el.options).forEach((opt) => {
-              opt.selected = cleanVals.includes(opt.value);
-            });
+            const clean = vals.filter((e) => typeof e === "string");
+            Array.from(el.options).forEach((o) => { o.selected = clean.includes(o.value); });
             return;
           }
-          if (!Object.prototype.hasOwnProperty.call(savedFields, fieldName)) return;
-          const saved = savedFields[fieldName];
+          if (!hasOwn(sf, n)) return;
+          const s = sf[n];
           if (el instanceof HTMLInputElement) {
             if (el.type === "file") return;
-            if (el.type === "checkbox") {
-              if (Array.isArray(saved)) {
-                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-              } else if (typeof saved === "string") {
-                el.checked = saved === el.value;
-              }
-              return;
-            }
-            if (el.type === "radio") {
-              if (typeof saved === "string") {
-                el.checked = saved === el.value;
-              } else if (Array.isArray(saved)) {
-                el.checked = saved.some((entry) => typeof entry === "string" && entry === el.value);
-              }
+            if (el.type === "checkbox" || el.type === "radio") {
+              if (Array.isArray(s)) el.checked = s.some((e) => typeof e === "string" && e === el.value);
+              else if (typeof s === "string") el.checked = s === el.value;
               return;
             }
           }
+          const v = takeSingleSaved(n, s, fo);
           if (el instanceof HTMLSelectElement) {
-            const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-            if (val !== undefined && Array.from(el.options).some((opt) => !opt.disabled && opt.value === val)) {
-              el.value = val;
-            }
+            if (v !== undefined && Array.from(el.options).some((o) => !o.disabled && o.value === v)) el.value = v;
             return;
           }
-          const val = takeSingleSaved(fieldName, saved, fieldOffsets);
-          if (val !== undefined) el.value = val;
+          if (v !== undefined) el.value = v;
         });
-      } catch {
-        // Storage unavailable or unreadable; keep rendered defaults.
-      }
+      } catch {}
     }
 
     function finishInit() {
@@ -469,13 +397,8 @@ const effectiveNotice =
       form.removeAttribute("aria-busy");
       form.dataset.ifState = "unavailable";
       clearEl(alertBox);
-      const heading = document.createElement("p");
-      heading.className = "if-status-title";
-      heading.textContent = "Menu controls did not finish loading";
-      const body = document.createElement("p");
-      body.textContent = "Reload the page to try again. Any saved draft in this browser has been left untouched.";
-      alertBox.appendChild(heading);
-      alertBox.appendChild(body);
+      alertBox.appendChild(makeP("Menu controls did not finish loading", "if-status-title"));
+      alertBox.appendChild(makeP("Reload the page to try again. Any saved draft in this browser has been left untouched."));
       alertBox.hidden = false;
     }
 
@@ -502,7 +425,7 @@ const effectiveNotice =
           el.removeEventListener("change", markTouched);
           el.removeEventListener("valuechange", markTouched);
         });
-        if (Object.prototype.hasOwnProperty.call(el, "value")) {
+        if (hasOwn(el, "value")) {
           touchedSelects.add(el);
           return;
         }
@@ -580,9 +503,9 @@ const effectiveNotice =
             : typeof raw === "string" && raw.length > 0;
           let msg = "";
           if (el.hasAttribute("required") && !hasValue) {
-            msg = `Select ${labelFor(el).toLowerCase()}.`;
+            msg = `Select ${labelPhrase(labelFor(el))}.`;
           } else if (typeof el.checkValidity === "function" && !el.checkValidity()) {
-            msg = el.validationMessage || `Select ${labelFor(el).toLowerCase()}.`;
+            msg = el.validationMessage || `Select ${labelPhrase(labelFor(el))}.`;
           }
           if (msg) {
             setControlInvalid(el, true);
@@ -597,25 +520,26 @@ const effectiveNotice =
           const groupEls = controls.filter((c) => c instanceof HTMLInputElement && c.type === "radio" && c.name === group);
           if (groupEls.some((r) => r.hasAttribute("required")) && !groupEls.some((r) => r.checked)) {
             groupEls[0].setAttribute("aria-invalid", "true");
-            problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelFor(groupEls[0]).toLowerCase()}.` });
+            const groupLabel = fieldsetLegendFor(groupEls[0]) || labelFor(groupEls[0]);
+            problems.push({ id: ensureId(groupEls[0]), message: `Select ${labelPhrase(groupLabel)}.` });
           }
           return;
         }
         if (el instanceof HTMLInputElement && el.type === "checkbox") {
           if (el.hasAttribute("required") && !el.checked) {
             el.setAttribute("aria-invalid", "true");
-            problems.push({ id: ensureId(el), message: `Check ${labelFor(el).toLowerCase()}.` });
+            problems.push({ id: ensureId(el), message: `Check ${labelPhrase(labelFor(el))}.` });
           }
           return;
         }
         const val = el.value.trim();
         let msg = "";
         if (el.hasAttribute("required") && !val) {
-          msg = el instanceof HTMLSelectElement ? `Select ${labelFor(el).toLowerCase()}.` : `Enter ${labelFor(el).toLowerCase()}.`;
+          msg = el instanceof HTMLSelectElement ? `Select ${labelPhrase(labelFor(el))}.` : `Enter ${labelPhrase(labelFor(el))}.`;
         } else if (el.type === "email" && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
           msg = "Enter a valid email address.";
         } else if (el.willValidate && !el.checkValidity()) {
-          msg = el.validationMessage || `Check ${labelFor(el).toLowerCase()}.`;
+          msg = el.validationMessage || `Check ${labelPhrase(labelFor(el))}.`;
         }
         if (msg) {
           el.setAttribute("aria-invalid", "true");
@@ -624,30 +548,13 @@ const effectiveNotice =
       });
 
       if (problems.length > 0) {
-        const heading = document.createElement("p");
-        heading.className = "if-status-title";
-        heading.textContent = `Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`;
-        alertBox.appendChild(heading);
-
-        const list = document.createElement("ul");
-        list.className = "if-error-list";
-        problems.forEach((p) => {
-          const li = document.createElement("li");
-          const a = document.createElement("a");
-          a.href = `#${p.id}`;
-          a.textContent = p.message;
-          li.appendChild(a);
-          list.appendChild(li);
-        });
-        alertBox.appendChild(list);
-        alertBox.hidden = false;
-        alertBox.focus();
-        return;
+        alertBox.appendChild(makeP(`Check ${problems.length} ${problems.length === 1 ? "answer" : "answers"}`, "if-status-title"));
+        const list = document.createElement("ul"); list.className = "if-error-list";
+        problems.forEach((p) => { const li = document.createElement("li"), a = document.createElement("a"); a.href = `#${p.id}`; a.textContent = p.message; li.appendChild(a); list.appendChild(li); });
+        alertBox.appendChild(list); alertBox.hidden = false; alertBox.focus(); return;
       }
 
-      const payload = Object.create(null);
-      const multiFields = Object.create(null);
-      const emptyArrayCandidates = new Set();
+      const payload = Object.create(null), multiFields = Object.create(null), emptyArrayCandidates = new Set();
       const appendValue = (name, value) => {
         const existing = payload[name];
         if (Array.isArray(existing)) existing.push(value);
@@ -691,9 +598,7 @@ const effectiveNotice =
         appendValue(fieldName, el.value.trim());
       });
       emptyArrayCandidates.forEach((fieldName) => {
-        if (!Object.prototype.hasOwnProperty.call(payload, fieldName)) {
-          payload[fieldName] = [];
-        }
+        if (!hasOwn(payload, fieldName)) payload[fieldName] = [];
       });
 
       let saved = false;
@@ -709,187 +614,49 @@ const effectiveNotice =
       }
 
       if (!saved) {
-        const heading = document.createElement("p");
-        heading.className = "if-status-title";
-        heading.textContent = "Could not save in this browser";
-        const body = document.createElement("p");
-        body.textContent = "Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved.";
-        alertBox.appendChild(heading);
-        alertBox.appendChild(body);
-        alertBox.hidden = false;
-        alertBox.focus();
-        return;
+        alertBox.appendChild(makeP("Could not save in this browser", "if-status-title"));
+        alertBox.appendChild(makeP("Browser storage is unavailable or blocked. Your answers remain in the form below; nothing was sent or saved."));
+        alertBox.hidden = false; alertBox.focus(); return;
       }
-
-      const heading = document.createElement("p");
-      heading.className = "if-status-title";
-      heading.textContent = "Saved on this device only";
-      const body = document.createElement("p");
-      body.textContent = "Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it.";
       const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "if-edit-btn";
-      editBtn.textContent = "Edit draft";
-      editBtn.addEventListener("click", () => {
-        receiptBox.hidden = true;
-        form.hidden = false;
-        if (controls[0]) focusControl(controls[0]);
-      });
-
-      receiptBox.appendChild(heading);
-      receiptBox.appendChild(body);
-      receiptBox.appendChild(editBtn);
-      form.hidden = true;
-      receiptBox.hidden = false;
-      receiptBox.focus();
+      editBtn.type = "button"; editBtn.className = "if-edit-btn"; editBtn.textContent = "Edit draft";
+      editBtn.addEventListener("click", () => { receiptBox.hidden = true; form.hidden = false; if (controls[0]) focusControl(controls[0]); });
+      receiptBox.appendChild(makeP("Saved on this device only", "if-status-title"));
+      receiptBox.appendChild(makeP("Nothing was sent or booked. Your draft is stored in this browser so you can review or edit it."));
+      receiptBox.appendChild(editBtn); form.hidden = true; receiptBox.hidden = false; receiptBox.focus();
     });
   });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDrafts, { once: true });
+  else initDrafts();
 })();
 </script>
 
 <style>
   .inquiry-form.tone-surface { --_if-tone: surface; }
-
-  .if-shell {
-    display: grid;
-    gap: 1.5rem;
-    max-inline-size: 44rem;
-  }
-
-  .if-head {
-    display: grid;
-    gap: 0.65rem;
-  }
-
-  .if-title {
-    margin: 0;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem));
-    font-weight: var(--weight-display, 650);
-    letter-spacing: var(--tracking-display, -0.022em);
-    line-height: var(--leading-display, 1.08);
-  }
-
-  .if-intro {
-    color: var(--color-muted, #555c62);
-    font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem));
-    line-height: 1.5;
-  }
-
+  .if-shell { display: grid; gap: 1.5rem; max-inline-size: 44rem; }
+  .if-head { display: grid; gap: 0.65rem; }
+  .if-title { margin: 0; font-family: var(--font-display, system-ui, sans-serif); font-size: var(--step-3, clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem)); font-weight: var(--weight-display, 650); letter-spacing: var(--tracking-display, -0.022em); line-height: var(--leading-display, 1.08); }
+  .if-intro { color: var(--color-muted, #555c62); font-size: var(--step-0, clamp(1rem, 0.96rem + 0.2vw, 1.125rem)); line-height: 1.5; }
   .if-intro :global(a:not(.ab-button)),
-  .if-after :global(a:not(.ab-button)) {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    color: var(--color-link, #1f4f5f);
-    text-underline-offset: 0.2em;
-  }
-
+  .if-after :global(a:not(.ab-button)) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-link, #1f4f5f); text-underline-offset: 0.2em; }
   .if-intro :global(a:not(.ab-button):focus-visible),
   .if-after :global(a:not(.ab-button):focus-visible),
   .if-live-alert :global(a:focus-visible),
-  .if-live-receipt :global(.if-edit-btn:focus-visible) {
-    outline: 3px solid var(--color-focus, #1f4f5f);
-    outline-offset: 2px;
-  }
-
-  .if-notice {
-    margin: 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-accent, #1f4f5f);
-    background: var(--color-surface, #f3f4f1);
-    color: var(--color-text, #1b1f22);
-    font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem));
-    line-height: 1.45;
-  }
-
+  .if-live-receipt :global(.if-edit-btn:focus-visible) { outline: 3px solid var(--color-focus, #1f4f5f); outline-offset: 2px; }
+  .if-notice { margin: 0; padding: 0.75rem 1rem; border-inline-start: 3px solid var(--color-accent, #1f4f5f); background: var(--color-surface, #f3f4f1); color: var(--color-text, #1b1f22); font-size: var(--step--1, clamp(0.875rem, 0.84rem + 0.16vw, 0.95rem)); line-height: 1.45; }
   .tone-surface .if-notice,
-  .tone-surface .if-live-receipt {
-    background: var(--color-bg, #ffffff);
-  }
-
-  .if-form {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  .if-fieldset {
-    display: grid;
-    gap: 1.5rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-inline-size: 0;
-  }
-
-  .if-form[hidden],
-  .if-live-alert[hidden],
-  .if-live-receipt[hidden] {
-    display: none;
-  }
-
-  .if-fields {
-    display: grid;
-    gap: 1.15rem;
-  }
-
-  .if-live-alert,
-  .if-live-receipt {
-    box-sizing: border-box;
-    padding: 1.15rem 1.25rem;
-    border-radius: var(--radius-sm, 0.375rem);
-  }
-
-  .if-live-alert {
-    border: 1px solid var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor));
-    border-inline-start-width: 4px;
-    background: var(--color-bg, #ffffff);
-  }
-
-  .if-live-receipt {
-    border-inline-start: 4px solid var(--color-accent, #1f4f5f);
-    background: var(--color-surface, #f3f4f1);
-  }
-
-  .if-live-alert:focus,
-  .if-live-receipt:focus {
-    outline: 3px solid var(--color-focus, #1f4f5f);
-    outline-offset: 3px;
-  }
-
-  .if-live-alert :global(.if-status-title),
-  .if-live-receipt :global(.if-status-title) {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-display, system-ui, sans-serif);
-    font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem));
-    font-weight: var(--weight-display, 650);
-  }
-
-  .if-live-alert :global(.if-error-list) {
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .if-live-alert :global(a) {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    color: var(--color-link, #1f4f5f);
-  }
-
-  .if-live-receipt :global(.if-edit-btn) {
-    box-sizing: border-box;
-    min-block-size: 44px;
-    margin-block-start: 0.75rem;
-    padding: 0.45rem 0.95rem;
-    border: 1px solid var(--color-border, #8e979e);
-    border-radius: var(--radius-action, var(--radius-sm, 0.375rem));
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: var(--weight-action, 600);
-    cursor: pointer;
-  }
+  .tone-surface .if-live-receipt { background: var(--color-bg, #ffffff); }
+  .if-form { display: grid; gap: 1.5rem; }
+  .if-fieldset { display: grid; gap: 1.5rem; margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .if-form[hidden], .if-live-alert[hidden], .if-live-receipt[hidden] { display: none; }
+  .if-fields { display: grid; gap: 1.15rem; }
+  .if-live-alert, .if-live-receipt { box-sizing: border-box; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm, 0.375rem); }
+  .if-live-alert { border: 1px solid var(--color-error, color-mix(in oklab, #e5383b 60%, currentColor)); border-inline-start-width: 4px; background: var(--color-bg, #ffffff); }
+  .if-live-receipt { border-inline-start: 4px solid var(--color-accent, #1f4f5f); background: var(--color-surface, #f3f4f1); }
+  .if-live-alert:focus, .if-live-receipt:focus { outline: 3px solid var(--color-focus, #1f4f5f); outline-offset: 3px; }
+  .if-live-alert :global(.if-status-title), .if-live-receipt :global(.if-status-title) { margin: 0 0 0.5rem; font-family: var(--font-display, system-ui, sans-serif); font-size: var(--step-1, clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem)); font-weight: var(--weight-display, 650); }
+  .if-live-alert :global(.if-error-list) { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.25rem; }
+  .if-live-alert :global(a) { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--color-link, #1f4f5f); }
+  .if-live-receipt :global(.if-edit-btn) { box-sizing: border-box; min-block-size: 44px; margin-block-start: 0.75rem; padding: 0.45rem 0.95rem; border: 1px solid var(--color-border, #8e979e); border-radius: var(--radius-action, var(--radius-sm, 0.375rem)); background: transparent; color: inherit; font: inherit; font-weight: var(--weight-action, 600); cursor: pointer; }
 </style>

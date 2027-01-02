@@ -29,7 +29,15 @@ interface Props extends HTMLAttributes<"header"> {
   navLabel?: string;
 }
 
-const { brand, homeHref = "/", logo, links = [], action, tone = "light", solidOnScroll = true, menuId = "site-menu", menuLabel = "Menu", navLabel = "Primary", class: className, ...attrs } = Astro.props;
+const { id: rawRootId, brand, homeHref = "/", logo, links = [], action, tone = "light", solidOnScroll = true, menuId = "site-menu", menuLabel = "Menu", navLabel = "Primary", class: className, ...attrs } = Astro.props;
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -37,7 +45,7 @@ const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
-<header {...attrs} class:list={["header-transparent", `tone-${tone}`, { "solid-on-scroll": solidOnScroll }, className]}>
+<header {...attrs} id={resolvedRootId} class:list={["header-transparent", `tone-${tone}`, { "solid-on-scroll": solidOnScroll }, className]}>
   <div class="row">
     <a class="brand" href={homeHref}>
       {logo ? <img src={logo.src} alt={logo.alt ?? brand} width={logo.width} height={logo.height} /> : brand}

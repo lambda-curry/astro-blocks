@@ -34,10 +34,18 @@ interface Props extends HTMLAttributes<"header"> {
 }
 
 const {
-  brand, homeHref = "/", logo, tagline, meta, links = [], action, navLabel = "Sections",
+  id: rawRootId, brand, homeHref = "/", logo, tagline, meta, links = [], action, navLabel = "Sections",
   layout = "centered", menuId = "edition-sections", menuLabel = navLabel, closeLabel = "Close",
   class: className, ...attrs
 } = Astro.props;
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 // "_blank" opens another tab without handing it this page: rel="noopener noreferrer".
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
@@ -45,7 +53,7 @@ const here = trim(Astro.url.pathname);
 const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("//") && trim(href) === here ? "page" : undefined);
 ---
 
-<header {...attrs} class:list={["header-editorial", { edition: layout === "edition" }, className]}>
+<header {...attrs} id={resolvedRootId} class:list={["header-editorial", { edition: layout === "edition" }, className]}>
   {layout === "edition" ? (
     <div class="shell">
       <div class="folio">

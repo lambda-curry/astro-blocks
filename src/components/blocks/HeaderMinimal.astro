@@ -84,8 +84,17 @@ const isCurrent = (href: string) => (href.startsWith("/") && !href.startsWith("/
   }
   .header-minimal:not(.tone-base) .row {
     --color-muted: color-mix(in oklab, var(--_ink) 82%, var(--_band));
-    --color-accent: var(--_ink);
     --color-focus: var(--_ink);
+  }
+  .header-minimal:is(.tone-inverse, .tone-accent) .row {
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
+  }
+  .header-minimal.tone-accent .row {
+    --color-muted: var(--_ink);
   }
   .divider {
     border-block-end: 1px solid var(--color-rule, color-mix(in oklab, currentColor 13%, transparent));

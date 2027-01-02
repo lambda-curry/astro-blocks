@@ -48,8 +48,13 @@
   color: var(--_ink);
 }
 
-.ab-band[data-tone="inverse"] > *,
-.ab-band[data-tone="accent"] > * {
+.ab-band[data-tone="inverse"],
+.ab-band[data-tone="accent"] {
+  --color-rule: color-mix(in oklab, var(--_ink) 22%, transparent);
+}
+
+.ab-band[data-tone="inverse"] > :not(.ab-tray),
+.ab-band[data-tone="accent"] > :not(.ab-tray) {
   --color-bg: var(--_band);
   --color-surface: color-mix(in oklab, var(--_ink) 10%, var(--_band));
   --color-text: var(--_ink);
@@ -58,10 +63,13 @@
   --color-on-accent: var(--_band);
   --color-border: color-mix(in oklab, var(--_ink) 45%, transparent);
   --color-error: var(--_ink);
+  --field-bg: var(--_band);
   --action-border-color: var(--_ink);
+  --action-outline-color: var(--_ink);
+  --action-shadow: none;
 }
 
-.ab-band[data-tone="accent"] > * {
+.ab-band[data-tone="accent"] > :not(.ab-tray) {
   --color-muted: var(--_ink);
 }
 

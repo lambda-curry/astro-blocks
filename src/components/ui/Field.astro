@@ -67,14 +67,32 @@ const idFrom = (raw: string, fallback: string) => {
   const clean = raw.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || fallback;
   return `${clean}-${(hash >>> 0).toString(36)}`;
 };
-const controlId = id ?? idFrom(name, "field");
+const locals: App.Locals & { astroBlocksIds?: Set<string>; astroBlocksPreclaimed?: Map<string, string> } = Astro.locals;
+const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+const preclaimed = locals.astroBlocksPreclaimed;
+const { "data-ab-claim": claimNonce, ...restAttrs } = attrs as Record<string, unknown>;
+const affixed = Boolean((prefix || suffix) && type !== "textarea" && type !== "select");
+const baseId = id?.trim() || idFrom(name, "field");
+const fieldIdsFor = (c: string) => [
+  c,
+  ...(hint ? [`${c}-hint`] : []),
+  ...(error ? [`${c}-error`] : []),
+  ...(affixed && prefix ? [`${c}-prefix`] : []),
+  ...(affixed && suffix ? [`${c}-suffix`] : []),
+];
+let controlId = baseId;
+if (id && typeof claimNonce === "string" && preclaimed?.get(baseId) === claimNonce) {
+  preclaimed.delete(baseId);
+} else {
+  for (let n = 2; fieldIdsFor(controlId).some((item) => usedIds.has(item)); n++) controlId = `${baseId}-${n}`;
+}
+for (const item of fieldIdsFor(controlId)) usedIds.add(item);
 const hintId = hint ? `${controlId}-hint` : undefined;
 const errorId = error ? `${controlId}-error` : undefined;
-const affixed = Boolean((prefix || suffix) && type !== "textarea" && type !== "select");
 const prefixId = affixed && prefix ? `${controlId}-prefix` : undefined;
 const suffixId = affixed && suffix ? `${controlId}-suffix` : undefined;
 const control = {
-  ...attrs,
+  ...restAttrs,
   id: controlId,
   name,
   required,

@@ -71,10 +71,19 @@ const {
   menuLabel = "Menu",
   closeLabel = "Close",
   navLabel = "Primary",
+  id: rawRootId,
   class: className,
   style,
   ...attrs
 } = Astro.props;
+let resolvedRootId = rawRootId ? String(rawRootId).trim() || undefined : undefined;
+if (resolvedRootId) {
+  const locals: App.Locals & { astroBlocksIds?: Set<string> } = Astro.locals;
+  const usedIds = (locals.astroBlocksIds ??= new Set<string>());
+  const baseRoot = resolvedRootId;
+  for (let n = 2; usedIds.has(resolvedRootId); n++) resolvedRootId = `${baseRoot}-${n}`;
+  usedIds.add(resolvedRootId);
+}
 const opens = (target?: string) => (target ? { target, rel: target === "_blank" ? "noopener noreferrer" : undefined } : {});
 const trim = (path: string) => path.replace(/\/$/, "") || "/";
 const here = trim(Astro.url.pathname);
@@ -88,7 +97,7 @@ const week = days.slice(0, 7);
 const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", `--_days: ${Math.max(week.length, 1)}`].filter(Boolean).join("; ");
 ---
 
-<header {...attrs} class:list={["header-week", `tone-${tone}`, className]} style={rootStyle}>
+<header {...attrs} id={resolvedRootId} class:list={["header-week", `tone-${tone}`, className]} style={rootStyle}>
   <div class="bar">
     <div class="identity">
       <a class="brand" href={homeHref} aria-label={composed ? brand : undefined}>
@@ -219,7 +228,15 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
   .tone-inverse {
     --_band: var(--color-inverse-bg, #1b1f22);
     --_ink: var(--color-inverse-text, #ffffff);
+    --_rule: color-mix(in oklab, var(--_ink) 26%, transparent);
     --color-focus: var(--_ink);
+  }
+  .tone-inverse .bar > .action {
+    --color-accent: var(--_ink);
+    --color-on-accent: var(--_band);
+    --action-border-color: var(--_ink);
+    --action-outline-color: var(--_ink);
+    --action-shadow: none;
   }
 
   .bar,
@@ -437,9 +454,16 @@ const rootStyle = [typeof style === "string" ? style.replace(/;\s*$/, "") : "", 
     background: var(--color-accent, #1f4f5f);
     color: var(--color-on-accent, #ffffff);
   }
-  .tone-inverse .rail .current a {
+  .tone-inverse .rail a[aria-current="page"] {
+    box-shadow: inset 0 -4px 0 var(--_ink);
+  }
+  .tone-inverse .rail .current a,
+  .tone-inverse .rail .current .cell {
     background: var(--_ink);
     color: var(--_band);
+  }
+  .tone-inverse .rail .current a[aria-current="page"] {
+    box-shadow: inset 0 -4px 0 var(--_band);
   }
   .rail .closed .cell {
     color: color-mix(in oklab, var(--_ink) 62%, var(--_band));
